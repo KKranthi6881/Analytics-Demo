@@ -1,6 +1,3 @@
-{{ config(
-    materialized='table'
-) }}
 
 WITH marketo_person AS (
   

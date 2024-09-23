@@ -20,6 +20,15 @@ clean-targets:
     - "target"
     - "dbt_packages"
 
+# =====
+# dbt Flags
+# =====
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: true
+  partial_parse: true
+
 # ======
 # Snowflake Configs
 # ======

@@ -33,7 +33,7 @@ final AS (
         iterable_user_history_source_hash.additional_properties AS iterable_user_additional_properties,
         iterable_user_unsubscribed_channel_source.channel_id AS iterable_user_unsubscribe_channel_id,
         iterable_channel_source.channel_type AS iterable_user_unsubscribed_channel_type,
-        iterable_channel_source.message_medium AS iterable_user_unsubscribed_channel_message_medium,
+        iterable_channel_source.channel_message_medium AS iterable_user_unsubscribed_channel_message_medium,
         iterable_channel_source.name AS iterable_user_unsubscribed_channel_name
     FROM iterable_user_history_source_hash
     LEFT JOIN iterable_user_unsubscribed_channel_source

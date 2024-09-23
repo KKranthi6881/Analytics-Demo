@@ -30,9 +30,9 @@
         iterable_template_history_source.template_creator_user_id AS message_template_creator_user_id,
         iterable_template_history_source.template_name AS message_template_name,
         iterable_template_history_source.template_type AS message_template_type,
-        email_link_param_history.email_link_param_key AS iterable_email_link_key,
-        email_link_param_history.email_link_param_updated_at AS iterable_email_link_updated_at,
-        email_link_param_history.email_link_param_value AS iterable_email_link_value,
+        iterable_email_link_param_history_source.email_link_param_key AS iterable_email_link_key, 
+        iterable_email_link_param_history_source.email_link_param_updated_at AS iterable_email_link_updated_at,
+        iterable_email_link_param_history_source.email_link_param_value AS iterable_email_link_value,
         MAX(iterable_template_history_source.template_updated_at) AS message_template_updated_at_last
     FROM iterable_email_template_history_source
     LEFT JOIN iterable_template_history_source

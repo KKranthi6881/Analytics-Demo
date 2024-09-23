@@ -15,7 +15,7 @@
 final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash._fivetran_id','iterable_user_history_source_hash.updated_at']) }} AS iterable_user_unique_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.fivetran_id','iterable_user_history_source_hash.updated_at']) }} AS iterable_user_unique_id,
         iterable_user_history_source_hash.fivetran_id AS iterable_user_fivetran_id,
         iterable_user_history_source_hash.email_hash AS iterable_user_email_hash,
         iterable_user_history_source_hash.first_name_hash AS iterable_user_first_name_hash,
@@ -37,7 +37,7 @@ final AS (
         iterable_channel_source.name AS iterable_user_unsubscribed_channel_name
     FROM iterable_user_history_source_hash
     LEFT JOIN iterable_user_unsubscribed_channel_source
-        ON iterable_user_history_source_hash._fivetran_id=iterable_user_unsubscribed_channel_source._fivetran_id
+        ON iterable_user_history_source_hash.fivetran_id=iterable_user_unsubscribed_channel_source.unsubscribed_message_user_fivetran_id
     LEFT JOIN iterable_channel_source
         ON iterable_user_unsubscribed_channel_source.channel_id=iterable_channel_source.channel_id
 

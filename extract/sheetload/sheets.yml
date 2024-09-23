@@ -131,7 +131,6 @@ sheets:
     owner: '@iweeks'
     tabs:
       - hire_plan
-      - hire_forecast
   - name: hire_replan
     owner: '@iweeks'
     tabs:

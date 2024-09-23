@@ -108,21 +108,6 @@ models:
     data_tests:
     - not_null
     - unique
-- name: sheetload_hire_forecast_source
-  description: This is the source of forecasted hire counts by function and department for the end of each month.
-  columns:
-  - name: function
-    data_tests:
-    - not_null
-  - name: department
-    data_tests:
-    - not_null
-  - name: month_year
-    data_tests:
-    - not_null
-  - name: forecast
-    data_tests:
-    - not_null
 - name: sheetload_hire_plan_source
   description: This is the source of planned hire counts by function and department for the end of each month.
   columns:

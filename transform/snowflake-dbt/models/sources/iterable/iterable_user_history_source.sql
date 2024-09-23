@@ -9,6 +9,7 @@ WITH source AS (
         updated_at::TIMESTAMP                        AS updated_at,
         first_name::VARCHAR                          AS first_name,
         last_name::VARCHAR                           AS last_name,
+        _fivetran_id::VARCHAR                        AS fivetran_id,
         phone_number::VARCHAR                        AS phone_number,
         user_id::VARCHAR                             AS user_id,
         signup_date::TIMESTAMP                       AS signup_date,

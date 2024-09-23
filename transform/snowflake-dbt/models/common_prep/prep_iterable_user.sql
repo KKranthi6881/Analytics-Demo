@@ -15,8 +15,8 @@
 final AS (
 
     SELECT
-        CONCAT(iterable_user_history_source_hash._fivetran_id,iterable_user_history_source_hash.updated_at) AS iterable_user_unique_id,
-        iterable_user_history_source_hash._fivetran_id AS iterable_user_fivetran_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash._fivetran_id','iterable_user_history_source_hash.updated_at']) }} AS iterable_user_unique_id,
+        iterable_user_history_source_hash.fivetran_id AS iterable_user_fivetran_id,
         iterable_user_history_source_hash.email_hash AS iterable_user_email_hash,
         iterable_user_history_source_hash.first_name_hash AS iterable_user_first_name_hash,
         iterable_user_history_source_hash.last_name_hash AS iterable_user_last_name_hash,

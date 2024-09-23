@@ -1,14 +1,14 @@
 {{ simple_cte([
-    ('iterable_user_history_source_hash.', 'iterable_user_history_source_hash.'),
+    ('iterable_user_history_source', 'iterable_user_history_source'),
     ('iterable_user_unsubscribed_channel_source', 'iterable_user_unsubscribed_channel_source'),
     ('iterable_channel_source', 'iterable_channel_source')
 ]) }}
 
-, iterable_user_history_source_hash._hash AS (
+, iterable_user_history_source_hash AS (
 
     SELECT
-        {{ hash_sensitive_columns('iterable_user_history_source_hash.') }}
-    FROM iterable_user_history_source_hash.
+        {{ hash_sensitive_columns('iterable_user_history_source') }}
+    FROM iterable_user_history_source
 
 ), 
 

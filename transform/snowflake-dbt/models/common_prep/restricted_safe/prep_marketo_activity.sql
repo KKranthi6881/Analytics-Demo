@@ -17,13 +17,13 @@ prep_crm_person AS (
 
 ),
 
-dim_campaign AS (
+prep_campaign AS (
 
   SELECT
     dim_campaign_id,
     campaign_name,
     type
-  FROM {{ ref('dim_campaign') }}
+  FROM {{ ref('prep_campaign') }}
 
 ),
 
@@ -36,11 +36,11 @@ add_to_campaign AS (
     marketo_activity_add_to_sfdc_campaign_source.primary_attribute_value    AS campaign_name,
     marketo_activity_add_to_sfdc_campaign_source.primary_attribute_value_id AS campaign_id,
     marketo_activity_add_to_sfdc_campaign_source.campaign_id                AS marketo_campaign_id,
-    dim_campaign.type                                                       AS campaign_type,
+    prep_campaign.type                                                       AS campaign_type,
     marketo_activity_add_to_sfdc_campaign_source.status                     AS campaign_member_status
   FROM {{ ref('marketo_activity_add_to_sfdc_campaign_source') }}
-  LEFT JOIN dim_campaign
-    ON marketo_activity_add_to_sfdc_campaign_source.primary_attribute_value = dim_campaign.campaign_name
+  LEFT JOIN prep_campaign
+    ON marketo_activity_add_to_sfdc_campaign_source.primary_attribute_value = prep_campaign.campaign_name
 
 ),
 
@@ -53,11 +53,11 @@ change_campaign_status AS (
     marketo_activity_change_status_in_sfdc_campaign_source.primary_attribute_value    AS campaign_name,
     marketo_activity_change_status_in_sfdc_campaign_source.primary_attribute_value_id AS campaign_id,
     marketo_activity_change_status_in_sfdc_campaign_source.campaign_id                AS marketo_campaign_id,
-    dim_campaign.type                                                                 AS campaign_type,
+    prep_campaign.type                                                                 AS campaign_type,
     marketo_activity_change_status_in_sfdc_campaign_source.new_status                 AS campaign_member_status
   FROM {{ ref('marketo_activity_change_status_in_sfdc_campaign_source') }}
-  LEFT JOIN dim_campaign
-    ON marketo_activity_change_status_in_sfdc_campaign_source.primary_attribute_value = dim_campaign.campaign_name
+  LEFT JOIN prep_campaign
+    ON marketo_activity_change_status_in_sfdc_campaign_source.primary_attribute_value = prep_campaign.campaign_name
 
 ),
 

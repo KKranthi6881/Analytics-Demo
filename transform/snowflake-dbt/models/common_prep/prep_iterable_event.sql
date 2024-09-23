@@ -13,7 +13,7 @@
         event_created_at            AS iterable_event_created_at,
         event_name                  AS iterable_event_name,
         event_ip                    AS iterable_event_ip,
-        is_custom_event             AS iterable_is_custom_event,
+        is_custom_event             AS is_iterable_custom_event,
         event_message_bus_id        AS iterable_event_message_bus_id,
         event_message_type_id       AS iterable_event_message_type_id,
         event_recipient_state       AS iterable_event_recipient_state,

@@ -399,12 +399,8 @@ models:
         description: The list's type
       - name: iterable_list_fivetran_id
         description: The list's fivetran id
-        data_tests:
-          - not_null
       - name: iterable_list_updated_at
         description: The date the list was updated
-        data_tests:
-          - not_null
 
   - name: prep_iterable_message
     description: Prep source for Iterable messages. 

@@ -28,4 +28,4 @@ sources:
      - name: event
      - name: channel
      - name: campaign_suppression_list_history
-     - name: message
+     - name: message_type

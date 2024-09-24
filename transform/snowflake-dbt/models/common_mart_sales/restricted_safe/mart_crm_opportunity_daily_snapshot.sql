@@ -525,7 +525,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rakhireddy",
+    updated_by="@rkohnke",
     created_date="2022-05-05",
-    updated_date="2024-06-13"
+    updated_date="2024-09-24"
   ) }}

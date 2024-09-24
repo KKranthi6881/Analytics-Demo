@@ -92,7 +92,7 @@ def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
                     "id": report["id"],
                     "state": report["attributes"]["state"],
                     "created_at": report["attributes"]["created_at"],
-                    "bounties": json.dumps(report["relationships"]["bounties"]),
+                    "bounties": json.dumps(report["relationships"]["bounties"]["data"]),
                 }
                 reports_df = pd.concat(
                     [reports_df, pd.DataFrame([report_data])], ignore_index=True

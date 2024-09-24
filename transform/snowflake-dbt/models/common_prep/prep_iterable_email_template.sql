@@ -7,6 +7,7 @@
 , final AS (
 
     SELECT
+        {{ dbt_utils.generate_surrogate_key(['iterable_email_template_history_source.email_template_id','iterable_email_template_history_source.email_template_updated_at']) }} AS iterable_unique_email_template_id,
         iterable_email_template_history_source.email_template_id AS iterable_email_template_id,
         iterable_email_template_history_source.email_template_updated_at AS iterable_email_template_updated_at,
         iterable_email_template_history_source.email_template_campaign_id AS iterable_email_template_campaign_id,
@@ -37,9 +38,10 @@
     FROM iterable_email_template_history_source
     LEFT JOIN iterable_template_history_source
         ON iterable_email_template_history_source.email_template_id=iterable_template_history_source.template_id
+            AND iterable_email_template_history_source.email_template_updated_at=iterable_template_history_source.template_updated_at
     LEFT JOIN iterable_email_link_param_history_source
         ON iterable_email_template_history_source.email_template_id=iterable_email_link_param_history_source.email_template_id
-    {{dbt_utils.group_by(n=26)}}
+    {{dbt_utils.group_by(n=27)}}
 
 )
 
@@ -48,5 +50,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-23",
-    updated_date="2024-09-23"
+    updated_date="2024-09-24"
 ) }}

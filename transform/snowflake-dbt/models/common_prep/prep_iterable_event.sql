@@ -1,5 +1,5 @@
 {{ simple_cte([
-    ('iterable_event_source', 'iterable_event_source')
+    ('iterable_event_source', 'iterable_event_source') 
 ]) }}
 
 , final AS (
@@ -18,7 +18,7 @@
         event_message_type_id       AS iterable_event_message_type_id,
         event_recipient_state       AS iterable_event_recipient_state,
         event_status                AS iterable_event_status,
-        event_unsub_source          AS iterable_event_unsubscribe_source,
+        event_unsubscribe_source    AS iterable_event_unsubscribe_source,
         event_user_agent            AS iterable_event_user_agent,
         event_user_agent_device     AS iterable_event_user_agent_device,
         event_transactional_data    AS iterable_event_transactional_data,
@@ -32,5 +32,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-23",
-    updated_date="2024-09-23"
+    updated_date="2024-09-24"
 ) }}

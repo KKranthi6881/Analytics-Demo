@@ -26,7 +26,7 @@
     LEFT JOIN iterable_campaign_list_history_source
         ON iterable_campaign_history_source.id=iterable_campaign_list_history_source.campaign_id
             AND iterable_campaign_history_source.updated_at=iterable_campaign_list_history_source.campaign_updated_at
-    LEFT JOIN Riterable_campaign_suppression_list_history_source
+    LEFT JOIN iterable_campaign_suppression_list_history_source
         ON iterable_campaign_history_source.id=iterable_campaign_suppression_list_history_source.campaign_id
             AND iterable_campaign_history_source.updated_at=iterable_campaign_suppression_list_history_source.campaign_updated_at
     {{dbt_utils.group_by(n=13)}}
@@ -38,5 +38,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-23",
-    updated_date="2024-09-23"
+    updated_date="2024-09-24"
 ) }}

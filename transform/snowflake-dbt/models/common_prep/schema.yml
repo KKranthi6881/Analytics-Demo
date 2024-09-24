@@ -268,11 +268,13 @@ models:
   - name: prep_iterable_email_template
     description: Prep source for Iterable email templates. 
     columns:
-      - name: iterable_email_template_id
-        description: The email template's id
+      - name: iterable_unique_email_template_id
+        description: The email template's unique id - surrogate key of template_id and updated_at
         data_tests:
           - not_null
           - unique
+      - name: iterable_email_template_id
+        description: The email template's id
       - name: iterable_email_template_updated_at
         description: The date the email template was last updated
         data_tests:

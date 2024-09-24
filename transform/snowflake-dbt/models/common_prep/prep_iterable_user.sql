@@ -37,7 +37,7 @@ final AS (
         iterable_channel_source.channel_name AS iterable_user_unsubscribed_channel_name
     FROM iterable_user_history_source_hash
     LEFT JOIN iterable_user_unsubscribed_channel_source
-        ON iterable_user_history_source_hash.fivetran_id=iterable_user_unsubscribed_channel_source.unsubscribed_message_user_fivetran_id
+        ON iterable_user_history_source_hash.fivetran_id=iterable_user_unsubscribed_channel_source.user_unsubscribe_fivetran_id
     LEFT JOIN iterable_channel_source
         ON iterable_user_unsubscribed_channel_source.channel_id=iterable_channel_source.channel_id
 

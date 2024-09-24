@@ -13,7 +13,7 @@
         iterable_list_source.list_description AS iterable_list_description,
         iterable_list_source.list_type AS iterable_list_type,
         iterable_list_user_history_source.user_fivetran_id AS iterable_list_user_fivetran_id,
-        iterable_list_user_history_source.updated_at AS iterable_list_updated_at
+        iterable_list_user_history_source.list_user_history_updated_at AS iterable_list_user_updated_at
     FROM iterable_list_source
     LEFT JOIN iterable_list_user_history_source
         ON iterable_list_source.list_id=iterable_list_user_history_source.list_id

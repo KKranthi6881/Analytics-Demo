@@ -387,7 +387,7 @@ WITH map_merged_crm_account AS (
       END                                                                 AS crm_account_employee_count_band,
       sfdc_account.partner_vat_tax_id,
       sfdc_account.account_manager,
-      sfdc_account.business_development_rep,
+      sfdc_account.crm_business_dev_rep_id,
       sfdc_account.dedicated_service_engineer,
       sfdc_account.account_tier,
       sfdc_account.account_tier_notes,

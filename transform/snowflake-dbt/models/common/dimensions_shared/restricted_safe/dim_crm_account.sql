@@ -94,7 +94,7 @@
       prep_crm_account.crm_account_employee_count_band,
       prep_crm_account.partner_vat_tax_id,
       prep_crm_account.account_manager,
-      prep_crm_account.business_development_rep,
+      prep_crm_account.crm_business_dev_rep_id,
       prep_crm_account.dedicated_service_engineer,
       prep_crm_account.account_tier,
       prep_crm_account.account_tier_notes,

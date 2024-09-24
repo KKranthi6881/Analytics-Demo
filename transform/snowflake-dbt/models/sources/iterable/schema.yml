@@ -17,8 +17,8 @@ models:
     description: Base model for campaign_metrics
     columns:
     - name: campaign_id
-    data_tests:
-      - not_null
+      data_tests:
+        - not_null
   - name: iterable_campaign_suppression_list_history_source
     description: Base model for campaign_suppression_list_history
     columns:
@@ -46,7 +46,7 @@ models:
   - name: iterable_event_source
     description: Base model for events
     columns:
-    - name: event_id
+    - name: event_fivetran_id
       data_tests:
         - not_null
   - name: iterable_list_source
@@ -100,6 +100,6 @@ models:
   - name: iterable_user_unsubscribed_message_type_source
     description: Base model for user_unsubscribed_message_type
     columns:
-    - name: message_type_id
+    - name: unsubscribed_message_type_id
       data_tests:
         - not_null

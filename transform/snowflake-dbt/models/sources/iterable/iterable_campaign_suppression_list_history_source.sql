@@ -6,7 +6,7 @@ WITH source AS (
 ), final AS (
  
     SELECT
-        id::VARCHAR                      AS campaign_id,
+        campaign_id::VARCHAR             AS campaign_id,
         suppressed_list_id::VARCHAR      AS campaign_suppressed_list_id,
         updated_at::TIMESTAMP            AS campaign_list_updated_at
     FROM source

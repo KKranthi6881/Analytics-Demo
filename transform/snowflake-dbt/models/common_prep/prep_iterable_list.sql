@@ -12,7 +12,7 @@
         iterable_list_source.list_created_at AS iterable_list_created_at,
         iterable_list_source.list_description AS iterable_list_description,
         iterable_list_source.list_type AS iterable_list_type,
-        iterable_list_user_history_source._fivetran_id AS iterable_list_fivetran_id,
+        iterable_list_user_history_source.user_fivetran_id AS iterable_list_user_fivetran_id,
         iterable_list_user_history_source.updated_at AS iterable_list_updated_at
     FROM iterable_list_source
     LEFT JOIN iterable_list_user_history_source
@@ -25,5 +25,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-09-23",
-    updated_date="2024-09-23"
+    updated_date="2024-09-24"
 ) }}

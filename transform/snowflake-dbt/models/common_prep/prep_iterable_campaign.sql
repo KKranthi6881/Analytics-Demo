@@ -4,7 +4,7 @@
     ('iterable_campaign_suppression_list_history_source', 'iterable_campaign_suppression_list_history_source')
 ]) }}
 
-, final AS (
+, final AS ( 
 
     SELECT
         {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.campaign_id','iterable_campaign_history_source.campaign_updated_at']) }} AS iterable_campaign_unique_id,
@@ -20,12 +20,12 @@
         iterable_campaign_history_source.campaign_type AS iterable_campaign_type,
         iterable_campaign_history_source.campaign_message_medium AS iterable_campaign_message_medium,
         iterable_campaign_history_source.campaign_workflow_id AS iterable_campaign_workflow_id,
-        ARRAY_AGG(iterable_campaign_list_history_source.campaign_list_id) AS iterable_campaign_list_ids,
+        ARRAY_AGG(iterable_campaign_list_user_history_source.campaign_list_id) AS iterable_campaign_list_ids,
         ARRAY_AGG(iterable_campaign_suppression_list_history_source.campaign_suppressed_list_id) AS iterable_campaign_suppression_list_ids
     FROM iterable_campaign_history_source
-    LEFT JOIN iterable_campaign_list_history_source
-        ON iterable_campaign_history_source.campaign_id=iterable_campaign_list_history_source.campaign_id
-            AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_list_history_source.campaign_updated_at
+    LEFT JOIN iterable_campaign_list_user_history_source
+        ON iterable_campaign_history_source.campaign_id=iterable_campaign_list_user_history_source.campaign_id
+            AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_list_user_history_source.campaign_updated_at
     LEFT JOIN iterable_campaign_suppression_list_history_source
         ON iterable_campaign_history_source.campaign_id=iterable_campaign_suppression_list_history_source.campaign_id
             AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_suppression_list_history_source.campaign_updated_at

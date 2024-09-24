@@ -333,11 +333,13 @@ models:
   - name: prep_iterable_event
     description: Prep source for Iterable events. 
     columns:
-      - name: iterable_event_fivetran_id
-        description: The event's fivetran id
+      - name: iterable_event_unique_id
+        description: Unique ID - surrogate of both fivetran ids
         data_tests:
           - not_null
           - unique
+      - name: iterable_event_fivetran_id
+        description: The event's fivetran id
       - name: iterable_user_fivtran_id
         description: The event's user's fivetran id 
       - name: iterable_event_campaign_id

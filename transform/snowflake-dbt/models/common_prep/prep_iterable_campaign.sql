@@ -25,7 +25,7 @@
     FROM iterable_campaign_history_source
     LEFT JOIN iterable_campaign_list_history_source
         ON iterable_campaign_history_source.campaign_id=iterable_campaign_list_history_source.campaign_id
-            AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_list_history_source.campaign_updated_at
+            AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_list_history_source.campaign_list_updated_at
     LEFT JOIN iterable_campaign_suppression_list_history_source
         ON iterable_campaign_history_source.campaign_id=iterable_campaign_suppression_list_history_source.campaign_id
             AND iterable_campaign_history_source.campaign_updated_at=iterable_campaign_suppression_list_history_source.campaign_updated_at

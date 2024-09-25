@@ -14,7 +14,7 @@
         iterable_message_source.iterable_message_created_date,
         iterable_message_source.iterable_message_rate_limit_per_minute,
         iterable_message_source.iterable_message_subscription_policy,
-        MAX(iterable_message_source.message_updated_at)  AS iterable_message_updated_at_last
+        MAX(iterable_message_source.iterable_message_updated_at)  AS iterable_message_updated_at_last
     FROM iterable_message_source
     LEFT JOIN iterable_user_unsubscribed_message_type_source
         ON iterable_message_source.iterable_message_id=iterable_user_unsubscribed_message_type_source.iterable_unsubscribed_message_type_id

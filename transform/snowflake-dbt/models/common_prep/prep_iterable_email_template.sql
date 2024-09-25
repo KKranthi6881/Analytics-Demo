@@ -7,7 +7,7 @@
 , final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_email_template_history_source.iterable_email_template_id','iterable_email_template_history_source.iterable_email_template_updated_at']) }} AS iterable_unique_email_template_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_email_template_history_source.iterable_email_template_id','iterable_email_template_history_source.iterable_email_template_updated_at','iterable_email_link_param_history_source.iterable_email_link_param_key','iterable_email_link_param_history_source.iterable_email_link_param_value']) }} AS iterable_unique_email_template_id,
         iterable_email_template_history_source.iterable_email_template_id,
         iterable_email_template_history_source.iterable_email_template_updated_at,
         iterable_email_template_history_source.iterable_email_template_updated_date,

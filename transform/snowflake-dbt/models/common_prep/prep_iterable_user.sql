@@ -24,7 +24,6 @@ final AS (
         COALESCE(iterable_user_history_source_hash.iterable_user_default_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
         iterable_user_history_source_hash.iterable_user_updated_at,
         iterable_user_history_source_hash.iterable_user_updated_date,
-        iterable_user_history_source_hash.iterable_user_signup_at,
         iterable_user_history_source_hash.iterable_user_signup_date,
         iterable_user_history_source_hash.iterable_user_signup_source,
         iterable_user_history_source_hash.iterable_user_email_list_ids,

@@ -13,7 +13,6 @@ WITH source AS (
         _fivetran_id::VARCHAR                        AS iterable_user_fivetran_id,
         phone_number::VARCHAR                        AS iterable_user_phone_number,
         user_id::VARCHAR                             AS iterable_user_default_id,
-        signup_date::TIMESTAMP                       AS iterable_user_signup_at,
         signup_date::DATE                            AS iterable_user_signup_date,
         signup_source::VARCHAR                       AS iterable_user_signup_source,
         email_list_ids::VARIANT                      AS iterable_user_email_list_ids,

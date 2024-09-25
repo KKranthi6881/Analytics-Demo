@@ -2,12 +2,20 @@
     tags=["mnpi"]
 ) }}
 
-WITH map_merged_crm_account AS (
+{{ simple_cte([
+    ('map_merged_crm_account', 'map_merged_crm_account'),
+    ('zuora_rate_plan', 'zuora_central_sandbox_rate_plan_source'),
+    ('zuora_rate_plan_charge', 'zuora_central_sandbox_rate_plan_charge_source'),
+    ('zuora_order_action_rate_plan','zuora_query_api_order_action_rate_plan_source'),
+    ('zuora_order_action', 'zuora_order_action_source'),
+    ('revenue_contract_line', 'zuora_revenue_revenue_contract_line_source'),
+    ('zuora_order', 'zuora_order_source'),
+    ('charge_contractual_value', 'zuora_query_api_charge_contractual_value_source'),
+    ('booking_transaction', 'zuora_booking_transaction_source'),
+    ('zuora_charge_metrics', 'zuora_central_sandbox_charge_metrics_source')
+])}}
 
-    SELECT *
-    FROM {{ ref('map_merged_crm_account') }}
-
-), sfdc_account AS (
+, sfdc_account AS (
 
     SELECT *
     FROM {{ ref('sfdc_account_source') }}
@@ -21,16 +29,6 @@ WITH map_merged_crm_account AS (
     --Exclude Batch20 which are the test accounts. This method replaces the manual dbt seed exclusion file.
       AND LOWER(batch) != 'batch20'
 
-), zuora_rate_plan AS (
-
-    SELECT *
-    FROM {{ ref('zuora_central_sandbox_rate_plan_source') }}
-
-), zuora_rate_plan_charge AS (
-
-    SELECT *
-    FROM {{ ref('zuora_central_sandbox_rate_plan_charge_source') }}
-
 ), zuora_subscription AS (
 
     SELECT *
@@ -43,11 +41,6 @@ WITH map_merged_crm_account AS (
     SELECT *
     FROM zuora_subscription
     WHERE subscription_status IN ('Active', 'Cancelled')
-
-), revenue_contract_line AS (
-
-    SELECT *
-    FROM {{ ref('zuora_revenue_revenue_contract_line_source') }}
   
 ), mje AS (
 
@@ -195,6 +188,9 @@ WITH map_merged_crm_account AS (
 
       --Additive Fields
       zuora_rate_plan_charge.mrr,
+      zuora_charge_metrics.mrr_gross_amount                             AS zuora_charge_metrics_gross_amount_mrr,
+      zuora_charge_metrics.mrr_net_amount                               AS zuora_charge_metrics_net_amount_mrr,
+      zuora_charge_metrics.mrr_discount_amount                          AS zuora_charge_metrics_discount_amount_mrr,
       LAG(zuora_rate_plan_charge.mrr,1) OVER (PARTITION BY zuora_subscription.subscription_name, zuora_rate_plan_charge.rate_plan_charge_number
                                               ORDER BY zuora_rate_plan_charge.segment, zuora_subscription.version)
                                                                         AS previous_mrr_calc,
@@ -238,7 +234,9 @@ WITH map_merged_crm_account AS (
         ELSE 0
       END                                                               AS estimated_total_future_billings
 
-    FROM zuora_rate_plan
+    FROM zuora_rate_plan 
+    LEFT JOIN zuora_charge_metrics
+      ON zuora_rate_plan.rate_plan_id = zuora_charge_metrics.rate_plan_charge_id
     INNER JOIN zuora_rate_plan_charge
       ON zuora_rate_plan.rate_plan_id = zuora_rate_plan_charge.rate_plan_id
     INNER JOIN zuora_subscription
@@ -314,6 +312,9 @@ WITH map_merged_crm_account AS (
       revenue_contract_line_updated_date                                                    AS charge_updated_date,
       DATEDIFF('month', effective_start_month::DATE, effective_end_month::DATE)             AS charge_term,
       manual_charges_prep.mrr                                                               AS mrr,
+      NULL                                                                                  AS zuora_charge_metrics_gross_amount_mrr,
+      NULL                                                                                  AS zuora_charge_metrics_net_amount_mrr,
+      NULL                                                                                  AS zuora_charge_metrics_discount_amount_mrr,
       NULL                                                                                  AS previous_mrr_calc,
       NULL                                                                                  AS previous_mrr,
       NULL                                                                                  AS delta_mrr_calc,

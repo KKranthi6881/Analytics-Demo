@@ -186,7 +186,7 @@ WITH edm_opty AS (
     ----------------------------------------------------------
     -- Support Team Members
     edm_opty.crm_business_dev_rep_id,
-    edm_opty.opportunity_crm_sales_dev_rep_id,
+    edm_opty.crm_sales_dev_rep_id,
     edm_opty.opportunity_development_representative,
     -- Missing ISR & TAM
 

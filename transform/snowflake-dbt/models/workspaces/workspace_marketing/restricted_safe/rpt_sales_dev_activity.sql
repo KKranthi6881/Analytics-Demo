@@ -98,7 +98,7 @@
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
     mart_crm_opportunity.crm_business_dev_rep_id,
-    mart_crm_opportunity.opportunity_crm_sales_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id,
     mart_crm_account.bdr_next_steps,
     mart_crm_account.bdr_account_research,
     mart_crm_account.bdr_account_strategy,
@@ -108,10 +108,10 @@
     CASE 
     WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL 
     THEN 'BDR' 
-    WHEN mart_crm_opportunity.opportunity_crm_sales_dev_rep_id IS NOT NULL 
+    WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL 
     THEN 'SDR' 
     END AS sales_dev_bdr_or_sdr,
-    COALESCE(crm_business_dev_rep_id,opportunity_crm_sales_dev_rep_id) AS sdr_bdr_user_id
+    COALESCE(mart_crm_opportunity.crm_business_dev_rep_id,mart_crm_opportunity.crm_sales_dev_rep_id) AS sdr_bdr_user_id
     FROM mart_crm_opportunity
     LEFT JOIN dim_date 
       ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
@@ -387,7 +387,7 @@
     opp_to_lead.product_details,
     opp_to_lead.products_purchased,
     opp_to_lead.sales_dev_bdr_or_sdr,
-    opp_to_lead.opportunity_crm_sales_dev_rep_id,
+    opp_to_lead.crm_sales_dev_rep_id,
     opp_to_lead.crm_business_dev_rep_id,
     /* 
     opp_to_lead.crm_opp_owner_sales_segment_stamped,
@@ -589,7 +589,7 @@
     opps_missing_link.product_details,
     opps_missing_link.products_purchased,
     opps_missing_link.sales_dev_bdr_or_sdr,
-    opps_missing_link.opportunity_crm_sales_dev_rep_id,
+    opps_missing_link.crm_sales_dev_rep_id,
     opps_missing_link.crm_business_dev_rep_id,
     /* 
     opps_missing_link.crm_opp_owner_sales_segment_stamped,

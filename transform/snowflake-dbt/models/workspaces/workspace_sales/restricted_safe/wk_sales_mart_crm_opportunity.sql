@@ -67,7 +67,7 @@ WITH sfdc_users_xf AS (
        closed_buckets,
        opportunity_category,
        source_buckets,
-       opportunity_crm_sales_dev_rep_id,
+       crm_sales_dev_rep_id,
        crm_business_dev_rep_id,
        opportunity_development_representative,
        sdr_or_bdr,

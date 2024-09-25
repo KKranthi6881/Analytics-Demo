@@ -55,7 +55,7 @@ SELECT
     mart.gitlab_com_user,
     mart.account_manager,
     mart.account_owner,
-    mart.business_development_rep,
+    mart.crm_business_dev_rep_id,
     mart.dedicated_service_engineer,
     mart.crm_sales_dev_rep_id,
     mart.technical_account_manager_id,

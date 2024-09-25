@@ -68,7 +68,7 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.opportunity_owner_manager                                                  AS opportunity_owner_manager,
       opportunity_owner.role_name                                                                 AS opportunity_owner_role,
       opportunity_owner.title                                                                     AS opportunity_owner_title,
-      sfdc_opportunity.opportunity_crm_sales_dev_rep_id,
+      sfdc_opportunity.crm_sales_dev_rep_id,
       sfdc_opportunity.opportunity_development_representative,
       sfdc_opportunity.opportunity_term,
       sfdc_opportunity.primary_campaign_source_id                                                 AS primary_campaign_source_id,

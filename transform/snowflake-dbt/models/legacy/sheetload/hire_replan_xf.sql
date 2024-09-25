@@ -3,12 +3,8 @@ WITH hire_replan AS (
     SELECT * 
     FROM {{ ref ('sheetload_hire_replan') }}
     
-), original_FY21_plan AS (
-
-    SELECT *
-    FROM {{ ref ('hire_plan_xf') }}
-
-), employee_directory AS (
+), 
+ employee_directory AS (
 
     SELECT 
       date_actual,
@@ -108,12 +104,6 @@ WITH hire_replan AS (
     GROUP BY 1,2,3,4
 
 ), unioned AS (
-
-    SELECT *
-    FROM original_FY21_plan
-    ----this plan captures the monthly plan prior to 2020.05, whereas the replan captures months post 2020.05
-
-    UNION ALL
 
     SELECT *
     FROM all_company 

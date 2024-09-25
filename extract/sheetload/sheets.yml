@@ -127,10 +127,6 @@ sheets:
     owner: '@wwright'
     tabs:
       - headcount
-  - name: hire_plan_forecast
-    owner: '@iweeks'
-    tabs:
-      - hire_plan
   - name: hire_replan
     owner: '@iweeks'
     tabs:

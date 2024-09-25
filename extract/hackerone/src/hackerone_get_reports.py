@@ -55,10 +55,11 @@ def nullify_vulnerability_information(df: pd.DataFrame) -> pd.DataFrame:
     """
     info("Nullifying vulnerability_information")
     for report in df["bounties"]:
-        for bounty in report["data"]:
-            bounty["relationships"]["report"]["data"]["attributes"][
-                "vulnerability_information"
-            ] = "None"
+        for bounty in report:
+            if "relationships" in bounty:
+                bounty["relationships"]["report"]["data"]["attributes"][
+                    "vulnerability_information"
+                ] = "None"
     return df
 
 
@@ -92,7 +93,7 @@ def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
                     "id": report["id"],
                     "state": report["attributes"]["state"],
                     "created_at": report["attributes"]["created_at"],
-                    "bounties": json.dumps(report["relationships"]["bounties"]["data"]),
+                    "bounties": report["relationships"]["bounties"]["data"],
                 }
                 reports_df = pd.concat(
                     [reports_df, pd.DataFrame([report_data])], ignore_index=True
@@ -113,6 +114,7 @@ def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
             sys.exit(1)
 
     reports_df = nullify_vulnerability_information(reports_df)
+
     return reports_df
 
 

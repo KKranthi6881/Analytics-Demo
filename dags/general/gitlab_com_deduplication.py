@@ -3,6 +3,7 @@
 import os
 from datetime import datetime, timedelta
 import logging
+from typing import Any, Dict
 from yaml import safe_load, YAMLError
 from airflow import DAG
 from airflow.operators.dummy_operator import DummyOperator
@@ -40,10 +41,14 @@ default_args = {
     "start_date": datetime(2023, 2, 21),
     "dagrun_timeout": timedelta(hours=6),
 }
-
-full_path = f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
-task_name = "t_deduplication"
-
+config_dict: Dict[Any, Any] = {
+    "gitlab_dot_com":{
+        "full_path" : f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml",
+        "task_name" : "t_deduplication_gitlab_db"},
+    "customer_db": {
+        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml",
+        "task_name": "t_deduplication_customer_db"}
+}
 
 def get_yaml_file(path: str):
     """
@@ -59,9 +64,9 @@ def get_yaml_file(path: str):
             logging.error(f"Issue with the yaml file: {exc}")
             raise
 
-
-manifest_dict = get_yaml_file(path=full_path)
-table_list = manifest_dict["tables_to_de_duped"]
+# Iterate through config dict  
+manifest_dict_gitlab_com = get_yaml_file(path=full_path)
+table_list = manifest_dict_gitlab_com["tables_to_de_duped"]
 
 # Create the DAG  with one report at once
 dag = DAG(

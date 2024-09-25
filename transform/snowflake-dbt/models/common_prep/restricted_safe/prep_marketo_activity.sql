@@ -1002,7 +1002,7 @@ activities_final AS (
 
 final AS (
 
-  SELECT
+  SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','activity_datetime','activity_type','scored_action']) }} AS unique_id,
     activities_final.*
   FROM activities_final
@@ -1010,10 +1010,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2024-09-18",
-    updated_date="2024-09-24"
-) }}
+SELECT *
+FROM final

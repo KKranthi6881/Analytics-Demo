@@ -6,8 +6,8 @@
 
     SELECT
         {{ dbt_utils.generate_surrogate_key(['iterable_event_fivetran_id','iterable_user_fivetran_id']) }} AS iterable_event_unique_id,
-        iterable_event_fivetran_id,
-        iterable_user_fivtran_id,
+        iterable_event_fivetran_id, 
+        iterable_user_fivetran_id,
         iterable_event_campaign_id,
         iterable_event_message_id,
         iterable_event_content_id,

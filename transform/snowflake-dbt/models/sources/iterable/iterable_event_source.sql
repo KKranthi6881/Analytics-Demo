@@ -7,7 +7,7 @@ WITH source AS (
  
     SELECT
         _fivetran_id::VARCHAR           AS iterable_event_fivetran_id,
-        _fivetran_user_id::VARCHAR      AS iterable_user_fivtran_id,
+        _fivetran_user_id::VARCHAR      AS iterable_user_fivetran_id,
         campaign_id::VARCHAR            AS iterable_event_campaign_id,
         message_id::VARCHAR             AS iterable_event_message_id,
         content_id::VARCHAR             AS iterable_event_content_id,

@@ -11,7 +11,7 @@
         iterable_campaign_history_source.iterable_campaign_id,
         iterable_campaign_history_source.iterable_campaign_updated_at,
         iterable_campaign_history_source.iterable_campaign_updated_date,
-        iterable_campaign_history_source.terable_campaign_template_id,
+        iterable_campaign_history_source.iterable_campaign_template_id,
         iterable_campaign_history_source.iterable_recurring_campaign_id,
         iterable_campaign_history_source.iterable_campaign_state,
         iterable_campaign_history_source.iterable_campaign_created_at,

@@ -94,12 +94,12 @@ models:
   - name: iterable_user_unsubscribed_channel_source
     description: Base model for user_unsubscribed_channel
     columns:
-    - name: channel_id
+    - name: iterable_user_unsubscribed_channel_id
       data_tests:
         - not_null
   - name: iterable_user_unsubscribed_message_type_source
     description: Base model for user_unsubscribed_message_type
     columns:
-    - name: unsubscribed_message_type_id
+    - name: iterable_unsubscribed_message_type_id
       data_tests:
         - not_null

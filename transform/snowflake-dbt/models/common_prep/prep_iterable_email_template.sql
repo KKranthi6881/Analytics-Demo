@@ -24,7 +24,7 @@
         iterable_email_template_history_source.iterable_email_template_cache_data_feed,
         iterable_email_template_history_source.iterable_email_template_data_feed_id,
         iterable_email_template_history_source.iterable_email_template_data_feed_ids,
-        iterable_email_template_history_source.iterable_email_template_is_default_locale,
+        iterable_email_template_history_source.is_iterable_email_template_default_locale,
         iterable_email_template_history_source.iterable_email_template_merge_data_feed_context,
         iterable_template_history_source.iterable_template_message_type_id,
         iterable_template_history_source.iterable_template_client_id,

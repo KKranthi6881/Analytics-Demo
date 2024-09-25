@@ -21,7 +21,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_first_name_hash,
         iterable_user_history_source_hash.iterable_user_last_name_hash,
         iterable_user_history_source_hash.iterable_user_phone_number_hash,
-        COALESCE(iterable_user_history_source_hash.iterable_user_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
+        COALESCE(iterable_user_history_source_hash.iterable_user_default_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
         iterable_user_history_source_hash.iterable_user_updated_at,
         iterable_user_history_source_hash.iterable_user_updated_date,
         iterable_user_history_source_hash.iterable_user_signup_at,

@@ -12,7 +12,7 @@ WITH source AS (
         last_name::VARCHAR                           AS iterable_user_last_name,
         _fivetran_id::VARCHAR                        AS iterable_user_fivetran_id,
         phone_number::VARCHAR                        AS iterable_user_phone_number,
-        user_id::VARCHAR                             AS iterable_user_id,
+        user_id::VARCHAR                             AS iterable_user_default_id,
         signup_date::TIMESTAMP                       AS iterable_user_signup_at,
         signup_date::DATE                            AS iterable_user_signup_date,
         signup_source::VARCHAR                       AS iterable_user_signup_source,

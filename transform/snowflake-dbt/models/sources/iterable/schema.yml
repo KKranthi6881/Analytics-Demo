@@ -4,79 +4,79 @@ models:
   - name: iterable_campaign_history_source
     description: Base model for campaign_history
     columns:
-    - name: campaign_id
+    - name: iterable_campaign_id
       data_tests:
         - not_null
   - name: iterable_campaign_list_history_source
     description: Base model for campaign_list_history
     columns:
-    - name: campaign_id
+    - name: iterable_campaign_id
       data_tests:
         - not_null
   - name: iterable_campaign_metrics_source
     description: Base model for campaign_metrics
     columns:
-    - name: campaign_id
+    - name: iterable_campaign_id
       data_tests:
         - not_null
   - name: iterable_campaign_suppression_list_history_source
     description: Base model for campaign_suppression_list_history
     columns:
-    - name: campaign_id
+    - name: iterable_campaign_id
       data_tests:
         - not_null
   - name: iterable_channel_source
     description: Base model for channel
     columns:
-    - name: channel_id
+    - name: iterable_channel_id
       data_tests:
         - not_null
   - name: iterable_email_link_param_history_source
     description: Base model for email_link_parameter
     columns:
-    - name: email_link_param_key
+    - name: iterable_email_link_param_key
       data_tests:
         - not_null
   - name: iterable_email_template_history_source
     description: Base model for email_template
     columns:
-    - name: email_template_id
+    - name: iterable_email_template_id
       data_tests:
         - not_null
   - name: iterable_event_source
     description: Base model for events
     columns:
-    - name: event_fivetran_id
+    - name: iterable_event_fivetran_id
       data_tests:
         - not_null
   - name: iterable_list_source
     description: Base model for lists
     columns:
-    - name: list_id
+    - name: iterable_list_id
       data_tests:
         - not_null
   - name: iterable_list_user_history_source
     description: Base model for list_user interaction
     columns:
-    - name: list_id
+    - name: iterable_list_id
       data_tests:
         - not_null
   - name: iterable_message_source
     description: Base model for messages
     columns:
-    - name: message_id
+    - name: iterable_message_id
       data_tests:
         - not_null
   - name: iterable_templates_history_source
     description: Base model for templates
     columns:
-    - name: template_id
+    - name: iterable_template_id
       data_tests:
         - not_null
   - name: iterable_user_history_source
     description: Base model for user_history
     columns:
-    - name: updated_at
+    - name: iterable_user_updated_at
       data_tests:
         - not_null
     - name: first_name

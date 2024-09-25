@@ -52,7 +52,7 @@ renamed AS (
     opportunity_owner__c                                                             AS opportunity_owner,
     manager_current__c                                                               AS opportunity_owner_manager,
     sales_market__c                                                                  AS opportunity_owner_department,
-    sdr_lu__c                                                                        AS opportunity_crm_sales_dev_rep_id,
+    sdr_lu__c                                                                        AS crm_sales_dev_rep_id,
     business_development_representative__c                                           AS crm_business_dev_rep_id,
     NULL                                                                             AS crm_business_dev_rep_id_lookup,
     NULL                                                                             AS opportunity_development_representative,

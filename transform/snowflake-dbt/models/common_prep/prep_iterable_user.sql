@@ -31,7 +31,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_phone_number_carrier,
         iterable_user_history_source_hash.iterable_user_phone_number_country_code_iso,
         iterable_user_history_source_hash.iterable_user_phone_number_line_type,
-        iterable_user_history_source_hash.terable_user_phone_number_updated_at,
+        iterable_user_history_source_hash.iterable_user_phone_number_updated_at,
         iterable_user_history_source_hash.iterable_user_phone_number_updated_date,
         iterable_user_history_source_hash.iterable_user_additional_properties,
         iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id,

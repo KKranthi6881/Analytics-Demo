@@ -6,7 +6,7 @@
 , final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_list_source.iterable_list_id','iterable_list_user_history_source.iterable_user_fivetran_id','iterable_list_user_history_source.iterable_list_user_history_updated_at']) }} AS iterable_list_unique_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_list_source.iterable_list_id','iterable_list_user_history_source.iterable_list_user_fivetran_id','iterable_list_user_history_source.iterable_list_user_history_updated_at']) }} AS iterable_list_unique_id,
         iterable_list_source.iterable_list_id,
         iterable_list_source.iterable_list_name,
         iterable_list_source.iterable_list_created_at,

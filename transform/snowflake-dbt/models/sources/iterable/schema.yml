@@ -79,16 +79,16 @@ models:
     - name: iterable_user_updated_at
       data_tests:
         - not_null
-    - name: first_name
+    - name: iterable_user_first_name
       meta:
         sensitive: true
-    - name: last_name
+    - name: iterable_user_last_name
       meta:
         sensitive: true
-    - name: email
+    - name: iterable_user_email
       meta:
         sensitive: true
-    - name: phone_number
+    - name: iterable_user_phone_number
       meta:
         sensitive: true
   - name: iterable_user_unsubscribed_channel_source

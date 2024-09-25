@@ -191,7 +191,7 @@ final AS (
     prep_crm_opportunity.opportunity_owner,
     prep_crm_opportunity.opportunity_owner_manager,
     prep_crm_opportunity.opportunity_owner_department,
-    prep_crm_opportunity.opportunity_crm_sales_dev_rep_id,
+    prep_crm_opportunity.crm_sales_dev_rep_id,
     prep_crm_opportunity.crm_business_dev_rep_id,
     prep_crm_opportunity.crm_business_dev_rep_id_lookup,
     prep_crm_opportunity.opportunity_development_representative,

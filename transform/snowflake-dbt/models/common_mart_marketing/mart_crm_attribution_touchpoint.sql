@@ -287,7 +287,7 @@
       dim_crm_opportunity.sales_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.source_buckets                                   AS opportunity_source_buckets,
-      dim_crm_opportunity.opportunity_crm_sales_dev_rep_id,
+      dim_crm_opportunity.crm_sales_dev_rep_id,
       dim_crm_opportunity.crm_business_dev_rep_id,
       dim_crm_opportunity.sdr_or_bdr,
       dim_crm_opportunity.opportunity_development_representative,

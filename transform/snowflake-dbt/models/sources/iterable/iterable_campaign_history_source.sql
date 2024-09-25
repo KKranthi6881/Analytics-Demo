@@ -6,18 +6,21 @@ WITH source AS (
 ), final AS (
  
     SELECT
-        id::VARCHAR                      AS campaign_id,
-        updated_at::TIMESTAMP            AS campaign_updated_at,
-        template_id::VARCHAR             AS campaign_template_id,
-        name::VARCHAR                    AS campaign_name,
-        recurring_campaign_id::VARCHAR   AS recurring_campaign_id,
-        created_at::TIMESTAMP            AS campaign_created_at,
-        created_by_user_id::VARCHAR      AS campaign_created_by_user_id,
-        ended_at::TIMESTAMP              AS campaign_ended_at,
-        campaign_state::VARCHAR          AS campaign_state,
-        type::VARCHAR                    AS campaign_type,
-        message_medium::VARCHAR          AS campaign_message_medium,
-        workflow_id::VARCHAR             AS campaign_workflow_id
+        id::VARCHAR                      AS iterable_campaign_id,
+        updated_at::TIMESTAMP            AS iterable_campaign_updated_at,
+        updated_at::DATE                 AS iterable_campaign_updated_date,
+        template_id::VARCHAR             AS iterable_campaign_template_id,
+        name::VARCHAR                    AS iterable_campaign_name,
+        recurring_campaign_id::VARCHAR   AS iterable_recurring_campaign_id,
+        created_at::TIMESTAMP            AS iterable_campaign_created_at,
+        created_at::DATE                 AS iterable_campaign_created_date,
+        created_by_user_id::VARCHAR      AS iterable_campaign_created_by_user_id,
+        ended_at::TIMESTAMP              AS iterable_campaign_ended_at,
+        ended_at::DATE                   AS iterable_campaign_ended_date,
+        campaign_state::VARCHAR          AS iterable_campaign_state,
+        type::VARCHAR                    AS iterable_campaign_type,
+        message_medium::VARCHAR          AS iterable_campaign_message_medium,
+        workflow_id::VARCHAR             AS iterable_campaign_workflow_id
     FROM source
 
 )

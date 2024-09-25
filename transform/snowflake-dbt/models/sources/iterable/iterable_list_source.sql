@@ -6,11 +6,12 @@ WITH source AS (
 ), final AS (
 
     SELECT
-        id::VARCHAR              AS list_id,
-        created_at::TIMESTAMP    AS list_created_at,
-        description::VARCHAR     AS list_description,
-        list_type::VARCHAR       AS list_type,
-        name::VARCHAR            AS list_name
+        id::VARCHAR              AS iterable_list_id,
+        created_at::TIMESTAMP    AS iterable_list_created_at,
+        created_at::DATE         AS iterable_list_created_date,
+        description::VARCHAR     AS iterable_list_description,
+        list_type::VARCHAR       AS iterable_list_type,
+        name::VARCHAR            AS iterable_list_name
     FROM source
 
 )

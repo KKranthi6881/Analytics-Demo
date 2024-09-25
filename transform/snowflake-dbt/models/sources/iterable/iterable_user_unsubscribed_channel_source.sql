@@ -6,8 +6,8 @@ WITH source AS (
 ), final AS (
  
     SELECT   
-      channel_id::NUMBER     AS channel_id,
-      _fivetran_id::VARCHAR  AS user_unsubscribe_fivetran_id
+      channel_id::NUMBER     AS iterable_user_unsubscribed_channel_id,
+      _fivetran_id::VARCHAR  AS iterable_user_unsubscribed_fivetran_id
     FROM source
 )
 

@@ -6,9 +6,10 @@ WITH source AS (
 ), final AS (
 
     SELECT
-        list_id::VARCHAR          AS list_id,
-        updated_at::TIMESTAMP     AS list_user_history_updated_at,
-        _fivetran_id::VARCHAR     AS user_fivetran_id
+        list_id::VARCHAR          AS iterable_list_id,
+        updated_at::TIMESTAMP     AS iterable_list_user_history_updated_at,
+        updated_at::DATE          AS iterable_list_user_history_updated_date,
+        _fivetran_id::VARCHAR     AS iterable_user_fivetran_id
     FROM source
 
 )

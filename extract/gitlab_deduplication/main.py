@@ -197,7 +197,9 @@ def main(table_name: str, database_type: str) -> None:
     Swap the table with original table.
     Drop the swapped temp table.
     """
-
+    logging.info(f"Table name : {table_name}")
+    logging.info(f"Database type : {database_type}")
+    
     if database_type == "gitlab_com":
         file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
     else:

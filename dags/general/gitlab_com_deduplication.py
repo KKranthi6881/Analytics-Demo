@@ -99,7 +99,7 @@ for source_name, config in config_dict.items():
                 container_cmd_load = f"""
                     {clone_and_setup_extraction_cmd} &&
                     export SNOWFLAKE_LOAD_WAREHOUSE="LOADING_XL" &&
-                    python3 gitlab_deduplication/main.py deduplication  --table_name {table} --database_type "gitlab_com" 
+                    python3 gitlab_deduplication/main.py deduplication  --table_name {table} --database_type gitlab_com 
                     """
                 task_identifier = (
                     f"{config['task_name']}-{table.replace('_', '-').lower()}-transform"
@@ -147,7 +147,7 @@ for source_name, config in config_dict.items():
                 container_cmd_load = f"""
                     {clone_and_setup_extraction_cmd} &&
                     export SNOWFLAKE_LOAD_WAREHOUSE="LOADING" &&
-                    python3 gitlab_deduplication/main.py deduplication  --table_name {table} --database_type "customer_db" 
+                    python3 gitlab_deduplication/main.py deduplication  --table_name {table} --database_type customer_db
                     """
                 task_identifier = (
                     f"{config['task_name']}-{table.replace('_', '-').lower()}-transform"

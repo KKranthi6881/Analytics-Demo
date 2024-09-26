@@ -7,13 +7,14 @@ import json
 from datetime import datetime, timedelta
 from logging import basicConfig, error, getLogger, info
 from time import sleep
-from typing import Dict, Tuple, Union
+from typing import Dict, Tuple, Union, List
 
 import pandas as pd
 import requests
 from gitlabdata.orchestration_utils import (
     dataframe_uploader,
     snowflake_engine_factory,
+    snowflake_stage_load_copy_remove,
 )
 
 config_dict = os.environ.copy()
@@ -25,6 +26,7 @@ BASE_URL = "https://api.hackerone.com/v1/"
 HACKERONE_API_USERNAME = config_dict.get("HACKERONE_API_USERNAME")
 HACKERONE_API_TOKEN = config_dict.get("HACKERONE_API_TOKEN")
 is_full_refresh = os.environ["is_full_refresh"]
+RECORD_THRESHOLD = 2000
 
 
 def get_start_and_end_date() -> Tuple[str, str]:
@@ -49,26 +51,78 @@ def get_start_and_end_date() -> Tuple[str, str]:
     return start_date, end_date
 
 
-def nullify_vulnerability_information(df: pd.DataFrame) -> pd.DataFrame:
+def upload_events_to_snowflake(events: List[Dict]):
+    """Upload event payload to Snowflake"""
+    upload_dict = {"data": events}
+
+    schema_name = "hackerone"
+    stage_name = "hackerone_load_stage"
+    table_name = "reports"
+    json_dump_filename = f"hackerone_reports.json"
+    upload_payload_to_snowflake(
+        upload_dict, schema_name, stage_name, table_name, json_dump_filename
+    )
+
+
+def upload_payload_to_snowflake(
+    payload,
+    schema_name: str,
+    stage_name: str,
+    table_name: str,
+    json_dump_filename: str = "to_upload.json",
+):
+    """
+    Upload payload to Snowflake using snowflake_stage_load_copy_remove()
+    """
+    info("Uploading payload to Snowflake")
+    loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+    with open(json_dump_filename, "w+", encoding="utf8") as upload_file:
+        json.dump(payload, upload_file)
+
+    snowflake_stage_load_copy_remove(
+        json_dump_filename,
+        f"{schema_name}.{stage_name}",
+        f"{schema_name}.{table_name}",
+        loader_engine,
+    )
+    loader_engine.dispose()
+
+
+def nullify_vulnerability_information(report_data) -> List:
     """
     This function will nullify the vulnerability information
     """
-    info("Nullifying vulnerability_information")
-    for report in df["bounties"]:
-        for bounty in report:
+    # info("Nullifying vulnerability_information")
+    # for report in df["bounties"]:
+    #     for bounty in report:
+    #         if "relationships" in bounty:
+    #             bounty["relationships"]["report"]["data"]["attributes"][
+    #                 "vulnerability_information"
+    #             ] = "None"
+    # return df
+    if "bounties" in report_data:
+        for bounty in report_data["bounties"]:
             if "relationships" in bounty:
-                bounty["relationships"]["report"]["data"]["attributes"][
-                    "vulnerability_information"
-                ] = "None"
-    return df
+                if (
+                    "report" in bounty["relationships"]
+                    and "data" in bounty["relationships"]["report"]
+                ):
+                    if "attributes" in bounty["relationships"]["report"]["data"]:
+                        # print(bounty['relationships']['report']['data']['attributes']['vulnerability_information'])
+                        bounty["relationships"]["report"]["data"]["attributes"][
+                            "vulnerability_information"
+                        ] = "None"
+
+    return report_data
 
 
-def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
+def get_reports(start_date: str, end_date: str) -> List[Dict]:
     """
     This function will get the reports from hackerone
     """
     info(f"Getting reports from {start_date} to {end_date}")
-    reports_df = pd.DataFrame()
+    # reports_df = pd.DataFrame()
+    reports_list = []
     page = 1
     while True:
         info(f"Getting reports, extracting page {page}")
@@ -95,9 +149,18 @@ def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
                     "created_at": report["attributes"]["created_at"],
                     "bounties": report["relationships"]["bounties"]["data"],
                 }
-                reports_df = pd.concat(
-                    [reports_df, pd.DataFrame([report_data])], ignore_index=True
+                # reports_df = pd.concat(
+                #     [reports_df, pd.DataFrame([report_data])], ignore_index=True
+                # )
+
+            reports_list = nullify_vulnerability_information(report_data)
+
+            if len(reports_list) >= RECORD_THRESHOLD:
+                info(
+                    f"Reached record threshold of {RECORD_THRESHOLD}, uploading records to snowflake"
                 )
+                upload_events_to_snowflake(reports_list)
+                reports_list = []
 
             if "next" not in response_json["links"]:
                 break
@@ -113,29 +176,7 @@ def get_reports(start_date: str, end_date: str) -> pd.DataFrame:
             error(f"Error getting reports: {response.status_code}")
             sys.exit(1)
 
-    reports_df = nullify_vulnerability_information(reports_df)
-
-    return reports_df
-
-
-def upload_to_snowflake(output_df: pd.DataFrame) -> None:
-    """
-    This function will upload the dataframe to snowflake
-    """
-    try:
-        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-        dataframe_uploader(
-            output_df,
-            loader_engine,
-            table_name="reports",
-            schema="hackerone",
-            if_exists="append",
-            add_uploaded_at=True,
-        )
-        info("Uploaded 'reports' to Snowflake")
-    except Exception as e:
-        error(f"Error uploading to snowflake: {e}")
-        sys.exit(1)
+    return reports_list
 
 
 def main() -> None:
@@ -143,9 +184,9 @@ def main() -> None:
     # set start date and end date
     start_date, end_date = get_start_and_end_date()
     # get reports from endpoint
-    reports_df = get_reports(start_date, end_date)
+    reports_list = get_reports(start_date, end_date)
     # upload payload to snowflake
-    upload_to_snowflake(reports_df)
+    upload_events_to_snowflake(reports_list)
 
 
 if __name__ == "__main__":

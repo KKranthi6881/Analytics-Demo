@@ -130,7 +130,7 @@ def get_reports(start_date: str, end_date: str):
     page = 1
     while True:
         info(f"Getting reports, extracting page {page}")
-        params = {
+        params: Dict[str, Union[int, str]] = {
             "filter[program][]": "gitlab",
             "page[number]": page,
             "page[size]": 100,

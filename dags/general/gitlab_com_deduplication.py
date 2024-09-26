@@ -78,7 +78,7 @@ def get_yaml_file(path: str):
 for source_name, config in config_dict.items():
     manifest_dict = get_yaml_file(path=config["full_path"])
     # Get the list of tables
-    table_list = manifest_dict["tables_to_de_duped"]
+    table_list = manifest_dict["tables_to_de_duped"]  
     if "gitlab_db" in config["dag_name"]:
         # Create the DAG  with one report at once
         gitlab_com_dag = DAG(
@@ -126,7 +126,7 @@ for source_name, config in config_dict.items():
                 )
 
             start >> gitlab_deduplication_transform_run
-
+       # globals()[f"{config['dag_name']}"] = gitlab_com_dag
     else:
         # Create the DAG  with one report at once
         customer_db_dag = DAG(
@@ -174,3 +174,4 @@ for source_name, config in config_dict.items():
                 )
 
             start >> gitlab_deduplication_transform_run
+        #globals()[f"{config['dag_name']}"] = customer_db_dag

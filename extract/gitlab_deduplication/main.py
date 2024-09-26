@@ -200,12 +200,13 @@ def main(table_name: str, database_type: str) -> None:
     Swap the table with original table.
     Drop the swapped temp table.
     """
+    
     if database_type == "gitlab_com":
         file_name = file_name_gitlab_com
     else:
         file_name = file_name_customer_db
     # Process the manifest
-    logging.info(f"Proceeding with table {table_name} for deduplication")
+    logging.info(f"Proceeding with table {table_name} and {file_name} for deduplication")
     manifest_dict = get_yaml_file(path=file_name)
 
     # Update database name to the manifest for in case of MR branch.

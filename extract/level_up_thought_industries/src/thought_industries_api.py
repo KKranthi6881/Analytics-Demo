@@ -14,16 +14,11 @@ The parent class contains the bulk of the logic as the endpoints are very simili
 
 import os
 from abc import ABC, abstractmethod
-from datetime import datetime
 from logging import info
 from typing import Dict, List, Tuple
 
 from gitlabdata.orchestration_utils import make_request
-from sqlalchemy.engine.base import Engine
-from sqlalchemy.sql import text, quoted_name
 from thought_industries_api_helpers import (
-    epoch_ts_ms_to_datetime_str,
-    get_metadata_engine,
     is_invalid_ms_timestamp,
     iso8601_to_epoch_ts_ms,
     upload_dict_to_snowflake,
@@ -57,9 +52,14 @@ class ThoughtIndustries(ABC):
         self.name = self.get_name()
         self.endpoint_url = self.get_endpoint_url()
 
-    def base_upload_to_snowflake(self, upload_dict: dict, batch: int):
-        """Base function to upload dict to Snowflake as Variant"""
-        table_name = self.name
+    def upload_to_snowflake(self, results: list, batch: int):
+        """Upload dictionary to Snowflake"""
+        upload_dict = {
+            "data": results,
+            "data_interval_start": os.environ["data_interval_start"],
+            "data_interval_end": os.environ["data_interval_end"],
+        }
+
         json_dump_filename = f"level_up_{self.name}.json"
 
         info(
@@ -69,9 +69,21 @@ class ThoughtIndustries(ABC):
             upload_dict=upload_dict,
             schema_name=self.SCHEMA_NAME,
             stage_name=self.STAGE_NAME,
-            table_name=table_name,
+            table_name=self.name,
             json_dump_filename=json_dump_filename,
         )
+
+    def get_full_request_url(self, cursor: str) -> str:
+        """
+        In order to query for a page, the cursor must be passed into url
+        This function returns the properply formatted cursor url
+
+        If there is no cursor (first page of api call), just return the endpoint_url
+        """
+        if cursor:
+            formatted_cursor = f"?cursor={cursor}"
+            return f"{self.endpoint_url}{formatted_cursor}"
+        return self.endpoint_url
 
 
 # ------------- Cursor-based endpoints -------------
@@ -84,7 +96,6 @@ class CursorEndpoint(ThoughtIndustries):
     """
 
     ENDPOINT_PREFIX = f"{ThoughtIndustries.BASE_URL}incoming/v2/"
-    METADATA_SCHEMA = os.environ.get("LEVEL_UP_METADATA_SCHEMA")
 
     def __init__(self):
         super().__init__()
@@ -94,80 +105,21 @@ class CursorEndpoint(ThoughtIndustries):
         """implement abstract class"""
         return f"{self.ENDPOINT_PREFIX}{self.name}"
 
-    def get_cursor_url(self, cursor: str) -> str:
-        """
-        In order to query for a page, the cursor must be passed into url
-        This function returns the properply formatted cursor url
-
-        If there is no cursor (first page of api call), just return the endpoint_url
-        """
-        if cursor:
-            formatted_cursor = f"?cursor={cursor}"
-            return f"{self.endpoint_url}{formatted_cursor}"
-        return self.endpoint_url
-
-    def read_cursor_state(self, metadata_engine: Engine) -> str:
-        """
-        query the database to see if there's an existing cursor page
-            - If there's an existing cursor return it
-            - Else return blank string
-        """
-        safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
-
-        query = text(
-            f"""
-        SELECT cursor_id
-        FROM {safe_schema}.cursor_state
-        WHERE endpoint = :endpoint
-        ORDER BY uploaded_at DESC
-        LIMIT 1;
-        """
-        )
-
-        query_params = {"endpoint": self.name}
-        with metadata_engine.connect() as connection:
-            results = connection.execute(query, query_params).fetchall()
-        cursor = results[0][0] if results else ""
-        info(f"Cursor starting position: {cursor}")
-        return cursor
-
-    def write_cursor_state(self, cursor: str, metadata_engine: Engine):
-        """
-        After uploading to Snowflake, save the cursor into metadata db
-        Note: not all processed cursors are saved, just the most recent
-        after Snowflake upload.
-        """
-        safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
-
-        query = text(
-            f"""
-            INSERT INTO {safe_schema}.cursor_state (endpoint, cursor_id, uploaded_at)
-            VALUES (:endpoint, :cursor_id, :uploaded_at);
-            """
-        )
-        query_params = {
-            "endpoint": self.name,
-            "cursor_id": cursor,
-            "uploaded_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S.%f"),
-        }
-
-        with metadata_engine.connect() as connection:
-            connection.execute(query, query_params)
-        info(f"Wrote cursor {cursor} to cursor_state table")
-
-    def fetch_from_endpoint(self, metadata_engine: Engine) -> Tuple[list, str, bool]:
+    def fetch_from_endpoint(
+        self, cursor: str = "", request_params: dict = {}
+    ) -> Tuple[list, str, bool]:
         """Return results from cursor-based endpoints"""
         combined_results: List[Dict] = []
         has_more = True
-        cursor = self.read_cursor_state(metadata_engine)
 
         while has_more and len(combined_results) <= self.RECORD_THRESHOLD:
-            cursor_url = self.get_cursor_url(cursor)
-            info(f"Making request to cursor_url: {cursor_url}")
+            full_request_url = self.get_full_request_url(cursor)
+            info(f"Making request to full_request_url: {full_request_url}")
             response = make_request(
                 "GET",
-                cursor_url,
+                full_request_url,
                 headers=self.HEADERS,
+                params=request_params,
                 timeout=60,
                 max_retry_count=self.MAX_RETRY_COUNT,
             )
@@ -185,39 +137,28 @@ class CursorEndpoint(ThoughtIndustries):
 
         return combined_results, cursor, has_more
 
-    def upload_to_snowflake(self, results: list, batch: int):
-        """Upload dictionary to Snowflake"""
-        upload_dict = {
-            "data": results,
-            "data_interval_start": os.environ["data_interval_start"],
-            "data_interval_end": os.environ["data_interval_end"],
-        }
-        self.base_upload_to_snowflake(upload_dict, batch)
-
-    def fetch_and_upload_data(self):
+    def fetch_and_upload_data(self, request_params: dict = {}):
         """Fetch data and upload it to Snowflake"""
-        has_more, batch = True, 0
-        metadata_engine = get_metadata_engine()
+        batch, cursor, has_more = 0, "", True
 
         while has_more:
-            results, cursor, has_more = self.fetch_from_endpoint(metadata_engine)
+            results, cursor, has_more = self.fetch_from_endpoint(cursor, request_params)
             if results:
                 batch += 1
                 self.upload_to_snowflake(results, batch)
             # upon successful snowflake upload, write cursor state
-            self.write_cursor_state(cursor, metadata_engine)
 
         if batch == 0:
             info("No results data returned, nothing to upload")
         info(f"has_more={has_more}, there should be no more results to extract")
 
 
-class Users(CursorEndpoint):
+class Clients(CursorEndpoint):
     """Class for Users endpoint"""
 
     def get_name(self) -> str:
         """implement abstract class"""
-        return "users"
+        return "clients"
 
 
 class Content(CursorEndpoint):
@@ -232,6 +173,14 @@ class Content(CursorEndpoint):
         return "content"
 
 
+class Coupons(CursorEndpoint):
+    """Class for Users endpoint"""
+
+    def get_name(self) -> str:
+        """implement abstract class"""
+        return "coupons"
+
+
 class Meetings(CursorEndpoint):
     """Class for Users endpoint"""
 
@@ -240,36 +189,12 @@ class Meetings(CursorEndpoint):
         return "meetings"
 
 
-class Clients(CursorEndpoint):
+class Users(CursorEndpoint):
     """Class for Users endpoint"""
 
     def get_name(self) -> str:
         """implement abstract class"""
-        return "clients"
-
-
-class AssessmentAttempts(CursorEndpoint):
-    """Class for Users endpoint"""
-
-    def __init__(self):
-        super().__init__()
-        self.results_key = "assessmentAttempts"
-
-    def get_name(self) -> str:
-        """implement abstract class"""
-        return "assessment_attempts"
-
-    def get_endpoint_url(self) -> str:
-        """implement abstract class"""
-        return f"{self.ENDPOINT_PREFIX}assessmentAttempts"
-
-
-class Coupons(CursorEndpoint):
-    """Class for Users endpoint"""
-
-    def get_name(self) -> str:
-        """implement abstract class"""
-        return "coupons"
+        return "users"
 
 
 # ------------- Data Interval-based endpoints -------------
@@ -342,25 +267,6 @@ class DateIntervalEndpoint(ThoughtIndustries):
 
         return combined_results, current_epoch_end_ms
 
-    def upload_to_snowflake(
-        self, results: List[Dict], epoch_start_ms: int, epoch_end_ms: int, batch: int
-    ):
-        """Upload event dict to Snowflake"""
-
-        api_start_datetime = epoch_ts_ms_to_datetime_str(epoch_start_ms)
-        api_end_datetime = epoch_ts_ms_to_datetime_str(epoch_end_ms)
-        upload_dict = {
-            "data": results,
-            "api_start_datetime": api_start_datetime,
-            "api_end_datetime": api_end_datetime,
-        }
-
-        self.base_upload_to_snowflake(upload_dict, batch)
-        info(
-            f"Completed writing to Snowflake for api_start_datetime {api_start_datetime} "
-            f"& api_end_datetime {api_end_datetime}"
-        )
-
     def fetch_and_upload_data(
         self, original_epoch_start_ms: int, original_epoch_end_ms: int
     ) -> List:
@@ -391,9 +297,7 @@ class DateIntervalEndpoint(ThoughtIndustries):
 
             if results:
                 batch += 1
-                self.upload_to_snowflake(
-                    results, original_epoch_start_ms, original_epoch_end_ms, batch
-                )
+                self.upload_to_snowflake(results, batch)
                 all_results = all_results + results
 
         if batch == 0:
@@ -507,6 +411,52 @@ class CodeRedemptions(DateIntervalEndpoint):
     def get_endpoint_url(self) -> str:
         """implement abstract class"""
         return f"{self.ENDPOINT_PREFIX}redemptionCodeRedeem"
+
+
+# ------------- DateInterval + Cursor based endpoints -------------
+class DateIntervalCursorEndpoint(CursorEndpoint):
+    """
+    This is a class that handles endpoints who both have a start/end date,
+    as well as a cursor per response.
+
+    The logic is mostly a CursorEndpoint logic, with the addition of passing in
+    start/end_date parameters
+
+    Unlike other cursor-based endpoint classes, these endpoints are
+    called from the regular date_interval DAG, rather than the cursor DAG
+    """
+
+    def fetch_and_upload_data(self, epoch_start_ms: int, epoch_end_ms: int):  # type: ignore
+        """
+        main function, fetch data from API, and upload to snowflake.
+        """
+        if is_invalid_ms_timestamp(epoch_start_ms, epoch_end_ms):
+            raise ValueError(
+                "Invalid epoch timestamp(s). Make sure epoch timestamp is in MILLISECONDS. "
+                "Aborting now..."
+            )
+
+        request_params = {
+            "startDate": epoch_start_ms,
+            "endDate": epoch_end_ms,
+        }
+        super().fetch_and_upload_data(request_params)
+
+
+class AssessmentAttempts(DateIntervalCursorEndpoint):
+    """Class for Users endpoint"""
+
+    def __init__(self):
+        super().__init__()
+        self.results_key = "assessmentAttempts"
+
+    def get_name(self) -> str:
+        """implement abstract class"""
+        return "assessment_attempts"
+
+    def get_endpoint_url(self) -> str:
+        """implement abstract class"""
+        return f"{self.ENDPOINT_PREFIX}assessmentAttempts"
 
 
 if __name__ == "__main__":

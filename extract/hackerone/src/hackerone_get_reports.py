@@ -108,11 +108,11 @@ def nullify_vulnerability_information(report_data):
                     and "data" in bounty["relationships"]["report"]
                 ):
                     if "attributes" in bounty["relationships"]["report"]["data"]:
-                        print(
-                            bounty["relationships"]["report"]["data"]["attributes"][
-                                "vulnerability_information"
-                            ]
-                        )
+                        # print(
+                        #     bounty["relationships"]["report"]["data"]["attributes"][
+                        #         "vulnerability_information"
+                        #     ]
+                        # )
                         bounty["relationships"]["report"]["data"]["attributes"][
                             "vulnerability_information"
                         ] = "None"
@@ -130,7 +130,7 @@ def get_reports(start_date: str, end_date: str):
     page = 1
     while True:
         info(f"Getting reports, extracting page {page}")
-        params: Dict[str, Union[int, str]] = {
+        params = {
             "filter[program][]": "gitlab",
             "page[number]": page,
             "page[size]": 100,
@@ -156,10 +156,11 @@ def get_reports(start_date: str, end_date: str):
                 # reports_df = pd.concat(
                 #     [reports_df, pd.DataFrame([report_data])], ignore_index=True
                 # )
-            info(f"report data: {report_data}")
+            # info(f"report data: {report_data}")
             report_data = nullify_vulnerability_information(report_data)
             reports_list.append(report_data)
-            info(f"report list: {reports_list}")
+            info(f"current length of reports {len(reports_list)}")
+            # info(f"report list: {reports_list}")
             if len(reports_list) >= RECORD_THRESHOLD:
                 info(
                     f"Reached record threshold of {RECORD_THRESHOLD}, uploading records to snowflake"

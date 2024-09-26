@@ -11,7 +11,8 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
-file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
+file_name_gitlab_com = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
+file_name_customer_db = "gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml"
 
 
 def build_table_name(
@@ -188,8 +189,9 @@ def get_yaml_file(path: str):
             raise
 
 
-def main(table_name: str) -> None:
+def main(table_name: str, database_type: str) -> None:
     """
+    Check based on database type and the table name passed in the args to identify which yaml file to read.
     Read table name FROM manifest file and decide if the table exist in the database. Check if the advance metadata column `_task_instance`
     is present in the table.
     Check for backup schema is present in snowflake.
@@ -198,6 +200,10 @@ def main(table_name: str) -> None:
     Swap the table with original table.
     Drop the swapped temp table.
     """
+    if database_type == "gitlab_com":
+        file_name = file_name_gitlab_com
+    else:
+        file_name = file_name_customer_db
     # Process the manifest
     logging.info(f"Proceeding with table {table_name} for deduplication")
     manifest_dict = get_yaml_file(path=file_name)

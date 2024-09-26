@@ -11,9 +11,6 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
-file_name_gitlab_com = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
-file_name_customer_db = "gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml"
-
 
 def build_table_name(
     table_prefix: str = None, table_name: str = None, table_suffix: str = None
@@ -200,13 +197,15 @@ def main(table_name: str, database_type: str) -> None:
     Swap the table with original table.
     Drop the swapped temp table.
     """
-    
+
     if database_type == "gitlab_com":
-        file_name = file_name_gitlab_com
+        file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
     else:
-        file_name = file_name_customer_db
+        file_name = "gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml"
     # Process the manifest
-    logging.info(f"Proceeding with table {table_name} and {file_name} for deduplication")
+    logging.info(
+        f"Proceeding with table {table_name} and {file_name} for deduplication"
+    )
     manifest_dict = get_yaml_file(path=file_name)
 
     # Update database name to the manifest for in case of MR branch.

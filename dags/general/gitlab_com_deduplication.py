@@ -41,6 +41,8 @@ default_args = {
     "start_date": datetime(2023, 2, 21),
     "dagrun_timeout": timedelta(hours=6),
 }
+
+# Dictionary containing configuration for deduplication dags for customer DB and gitab.com
 config_dict: Dict[Any, Any] = {
     "gitlab_com": {
         "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml",
@@ -75,7 +77,8 @@ def get_yaml_file(path: str):
 # Iterate through config dict
 for source_name, config in config_dict.items():
     manifest_dict = get_yaml_file(path=config["full_path"])
-    table_list = manifest_dict["tables_to_de_duped"]  # Get the list of tables
+    # Get the list of tables
+    table_list = manifest_dict["tables_to_de_duped"]
     if "gitlab_db" in config["dag_name"]:
         # Create the DAG  with one report at once
         gitlab_com_dag = DAG(
@@ -123,7 +126,7 @@ for source_name, config in config_dict.items():
                 )
 
             start >> gitlab_deduplication_transform_run
-        # globals()[f"{config['dag_name']}"] = gitlab_com_dag
+
     else:
         # Create the DAG  with one report at once
         customer_db_dag = DAG(

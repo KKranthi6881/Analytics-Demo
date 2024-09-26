@@ -1,7 +1,7 @@
 generic_info:
   backup_schema: TAP_POSTGRES_BKP
   backup_retention_policy: 7 days
-  table_prefix: customer_db_
+  table_prefix: customers_db_
   raw_schema: TAP_POSTGRES
 tables_to_de_duped:
   - billing_accounts

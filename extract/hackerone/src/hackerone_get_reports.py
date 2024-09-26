@@ -51,7 +51,7 @@ def get_start_and_end_date() -> Tuple[str, str]:
     return start_date, end_date
 
 
-def upload_events_to_snowflake(events: List[Dict]):
+def upload_events_to_snowflake(events):
     """Upload event payload to Snowflake"""
     upload_dict = {"data": events}
 
@@ -88,11 +88,11 @@ def upload_payload_to_snowflake(
     loader_engine.dispose()
 
 
-def nullify_vulnerability_information(report_data) -> List:
+def nullify_vulnerability_information(report_data):
     """
     This function will nullify the vulnerability information
     """
-    # info("Nullifying vulnerability_information")
+    info("Nullifying vulnerability_information")
     # for report in df["bounties"]:
     #     for bounty in report:
     #         if "relationships" in bounty:
@@ -108,7 +108,11 @@ def nullify_vulnerability_information(report_data) -> List:
                     and "data" in bounty["relationships"]["report"]
                 ):
                     if "attributes" in bounty["relationships"]["report"]["data"]:
-                        # print(bounty['relationships']['report']['data']['attributes']['vulnerability_information'])
+                        print(
+                            bounty["relationships"]["report"]["data"]["attributes"][
+                                "vulnerability_information"
+                            ]
+                        )
                         bounty["relationships"]["report"]["data"]["attributes"][
                             "vulnerability_information"
                         ] = "None"
@@ -116,7 +120,7 @@ def nullify_vulnerability_information(report_data) -> List:
     return report_data
 
 
-def get_reports(start_date: str, end_date: str) -> List[Dict]:
+def get_reports(start_date: str, end_date: str):
     """
     This function will get the reports from hackerone
     """
@@ -152,9 +156,10 @@ def get_reports(start_date: str, end_date: str) -> List[Dict]:
                 # reports_df = pd.concat(
                 #     [reports_df, pd.DataFrame([report_data])], ignore_index=True
                 # )
-
-            reports_list = nullify_vulnerability_information(report_data)
-
+            info(f"report data: {report_data}")
+            report_data = nullify_vulnerability_information(report_data)
+            reports_list.append(report_data)
+            info(f"report list: {reports_list}")
             if len(reports_list) >= RECORD_THRESHOLD:
                 info(
                     f"Reached record threshold of {RECORD_THRESHOLD}, uploading records to snowflake"

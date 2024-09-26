@@ -113,7 +113,6 @@ WITH source AS (
         true_up_amount__c                                                                   AS true_up_amount,
         proserv_amount__c                                                                   AS proserv_amount,
         other_non_recurring_amount__c                                                       AS other_non_recurring_amount,
-        upside_iacv__c                                                                      AS upside_iacv,
         upside_swing_deal_iacv__c                                                           AS upside_swing_deal_iacv,
         web_portal_purchase__c                                                              AS is_web_portal_purchase,
         opportunity_term_new__c                                                             AS opportunity_term,

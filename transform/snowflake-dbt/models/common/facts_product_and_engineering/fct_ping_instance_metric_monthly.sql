@@ -1,4 +1,4 @@
-{% set filter_date = (run_started_at - modules.datetime.timedelta(days=30)).strftime('%Y-%m-%d') %}
+{% set filter_date = (run_started_at - modules.datetime.timedelta(days=60)).strftime('%Y-%m-%d') %}
 
 {{ config(
     tags=["product", "mnpi_exception"],
@@ -136,14 +136,18 @@ final AS (
     uploaded_at,
     is_current_ping
   FROM time_frame_all_time_metrics
-  WHERE lag_metric IS NOT NULL
+  {% if is_incremental() %}
+    WHERE lag_metric IS NOT NULL
+  {% endif %}
+  
 
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@mdrussell",
+    updated_by="@lisvinueza",
     created_date="2022-05-09",
-    updated_date="2024-05-21"
+    updated_date="2024-09-27"
 ) }}
+

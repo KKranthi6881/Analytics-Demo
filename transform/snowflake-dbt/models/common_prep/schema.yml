@@ -402,10 +402,10 @@ models:
       - name: iterable_list_updated_at
         description: The date the list was updated
 
-  - name: prep_iterable_message
+  - name: prep_iterable_message_type
     description: Prep source for Iterable messages. 
     columns:
-      - name: iterable_message_id
+      - name: iterable_message_type_id
         description: The message's id
         data_tests:
           - not_null

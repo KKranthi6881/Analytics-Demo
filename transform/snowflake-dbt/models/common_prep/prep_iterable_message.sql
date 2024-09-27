@@ -17,7 +17,7 @@
         MAX(iterable_message_source.iterable_message_updated_at)  AS iterable_message_updated_at_last
     FROM iterable_message_source
     LEFT JOIN iterable_user_unsubscribed_message_type_source
-        ON iterable_message_source.iterable_message_id=iterable_user_unsubscribed_message_type_source.iterable_unsubscribed_message_type_id
+        ON iterable_message_type_source.iterable_message_type_id=iterable_user_unsubscribed_message_type_source.iterable_unsubscribed_message_type_id
     {{dbt_utils.group_by(n=8)}}
 
 )

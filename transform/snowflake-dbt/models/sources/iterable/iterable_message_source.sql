@@ -6,7 +6,7 @@ WITH source AS (
 ), final AS (
 
     SELECT
-        id::VARCHAR                         AS iterable_message_id,
+        id::VARCHAR                         AS iterable_message_type_id,
         updated_at::TIMESTAMP               AS iterable_message_updated_at,
         updated_at::DATE                    AS iterable_message_updated_date,
         created_at::TIMESTAMP               AS iterable_message_created_at,

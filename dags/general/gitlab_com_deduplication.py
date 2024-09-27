@@ -26,7 +26,6 @@ from kube_secrets import (
 from kubernetes_helpers import get_affinity, get_toleration
 
 # Load the env vars into a dict and set Secrets
-env = os.environ.copy()
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 # Default arguments for the DAG
@@ -43,18 +42,22 @@ default_args = {
 }
 
 # Dictionary containing configuration for deduplication dags for customer DB and gitab.com
-config_dict: Dict[Any, Any] = {
+config_dict:  Dict[str, Dict[str, Any]] = {
     "gitlab_com": {
         "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml",
         "task_name": "t_deduplication_gitlab_db",
         "dag_name": "t_deduplication_gitlab_com",
         "dag_description": "This DAG removes duplicate data in gitlab.com tables in RAW layer",
+        "snowflake_warehouse": "LOADING_XL",
+        "database_type": "gitlab_com",
     },
     "customer_db": {
         "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml",
         "task_name": "t_deduplication_customer_db",
         "dag_name": "t_deduplication_customer_db",
         "dag_description": "This DAG removes duplicate data in customer database tables in RAW layer",
+        "snowflake_warehouse": "LOADING",
+        "database_type": "customer_db",
     },
 }
 
@@ -67,8 +70,7 @@ def get_yaml_file(path: str):
 
     with open(file=path, mode="r", encoding="utf-8") as file:
         try:
-            loaded_file = safe_load(stream=file)
-            return loaded_file
+            return safe_load(stream=file)
         except YAMLError as exc:
             logging.error(f"Issue with the yaml file: {exc}")
             raise
@@ -76,10 +78,11 @@ def get_yaml_file(path: str):
 
 # Iterate through config dict
 for source_name, config in config_dict.items():
-    manifest_dict = get_yaml_file(path=config["full_path"])
-    # Get the list of tables
-    table_list = manifest_dict["tables_to_de_duped"]
-    if "gitlab_db" in config["dag_name"]:
+    
+    if "gitlab_com" in source_name:
+        manifest_dict = get_yaml_file(path=config["full_path"])
+         # Get the list of tables
+        table_list = manifest_dict["tables_to_de_duped"]
         # Create the DAG  with one report at once
         gitlab_com_dag = DAG(
             config["dag_name"],
@@ -126,8 +129,11 @@ for source_name, config in config_dict.items():
                 )
 
             start >> gitlab_deduplication_transform_run
-    # globals()[f"{config['dag_name']}"] = gitlab_com_dag
+        globals()[f"{config['dag_name']}"] = gitlab_com_dag
     else:
+        manifest_dict = get_yaml_file(path=config["full_path"])
+        # Get the list of tables
+        table_list = manifest_dict["tables_to_de_duped"]
         # Create the DAG  with one report at once
         customer_db_dag = DAG(
             config["dag_name"],
@@ -174,4 +180,4 @@ for source_name, config in config_dict.items():
                 )
 
             start >> gitlab_deduplication_transform_run
-        # globals()[f"{config['dag_name']}"] = customer_db_dag
+        globals()[f"{config['dag_name']}"] = customer_db_dag

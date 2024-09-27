@@ -6,7 +6,7 @@
 , final AS (
 
     SELECT
-        iterable_message_type_source.iterable_message_id,
+        iterable_message_type_source.iterable_message_type_id,
         iterable_user_unsubscribed_message_type_source.iterable_user_fivetran_id,
         iterable_message_type_source.iterable_message_name,
         iterable_message_type_source.iterable_message_channel_id,

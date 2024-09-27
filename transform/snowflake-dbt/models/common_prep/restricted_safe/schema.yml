@@ -424,13 +424,13 @@ models:
         description: The Marketo Nurture's name
       - name: marketo_nurture_id
         description: The Marketo Nurture's ID
-       - name: marketo_nurture_previous_track_id
+      - name: marketo_nurture_previous_track_id
         description: The Marketo Nurture's previous track ID
       - name: marketo_nurture_new_track_id
         description: The Marketo Nurture's new track ID
       - name: marketo_email_name
         description: The name of the Marketo email
-       - name: marketo_email_id
+      - name: marketo_email_id
         description: The ID of the Marketo email
       - name: marketo_campaign_run_id
         description: The run ID of the Marketo campaign

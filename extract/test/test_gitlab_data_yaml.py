@@ -93,6 +93,7 @@ def test_get_base_url(url_specification, table_name, expected_value):
     [
         ("PRIVATE_TOKEN", "dummy_token123"),
         ("NON_EXISTENT", None),
+        (None, None),
     ],
 )
 def test_get_private_token(mock_env, attribute, expected_value):
@@ -181,3 +182,16 @@ def test_decode_file():
 
     expected_result = {"key": "value", "list": ["item1", "item2"]}
     assert result == expected_result
+
+
+def test_manifest_reader_token(manifest_file):
+    """
+    Test manifest file reader and look for token value and streaming
+    """
+    for _, spec in manifest_file.items():
+        assert spec.get("streaming") in [True, False]
+        assert spec.get("private_token") in [
+            None,
+            "GITLAB_INTERNAL_HANDBOOK_TOKEN",
+            "GITLAB_ANALYTICS_PRIVATE_TOKEN",
+        ]

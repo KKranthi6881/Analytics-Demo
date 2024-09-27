@@ -11,7 +11,7 @@
 
 SELECT *
 FROM {{ ref('prep_event') }}
-WHERE event_created_at >= (SELECT MAX(event_created_at) FROM {{ this }})
+WHERE event_created_at >= (SELECT DATEADD(DAY, -30 , max(event_created_at)) FROM {{ this }})
 
 {% else %}
 

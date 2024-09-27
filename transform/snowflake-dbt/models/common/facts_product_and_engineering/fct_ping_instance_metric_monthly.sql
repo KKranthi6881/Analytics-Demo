@@ -43,7 +43,7 @@ filtered_fct_ping_instance_metric AS (
     ON fct_ping_instance_metric.dim_ping_instance_id = dim_ping_instance.dim_ping_instance_id
   WHERE dim_ping_metric.time_frame IN ('28d', 'all')
     {% if is_incremental() %}
-    AND dim_ping_instance.next_ping_uploaded_at > '{{ filter_date }}'
+      AND dim_ping_instance.next_ping_uploaded_at > '{{ filter_date }}'
     {% else %}
     -- Only filtered on a full refresh as the post_hook DELETE step applies the filter during an incremental build
     AND dim_ping_instance.is_last_ping_of_month = TRUE
@@ -66,8 +66,14 @@ time_frame_all_time_metrics AS (
 
   SELECT
     *,
+    LAG(
+      metric_value) OVER
+    (
+      PARTITION BY dim_installation_id, metrics_path, is_current_ping
+      ORDER BY ping_created_at ASC
+    )                                      AS lag_metric,
       {{ monthly_all_time_metric_calc('metric_value', 'dim_installation_id',
-                                    'metrics_path', 'ping_created_at') }}
+                                    'metrics_path', 'ping_created_at', 'is_current_ping') }}
   FROM filtered_fct_ping_instance_metric
   WHERE time_frame = ('all')
 
@@ -121,7 +127,7 @@ final AS (
     dim_latest_available_app_release_major_minor_sk,
     metrics_path,
     metric_value,
-    IFF(monthly_metric_value < 0, 0, monthly_metric_value) AS monthly_metric_value,
+    IFF(monthly_metric_value < 0, 0, monthly_metric_value)                                                                                                                                                                                                                        AS monthly_metric_value,
     time_frame,
     has_timed_out,
     ping_created_at,
@@ -130,6 +136,7 @@ final AS (
     uploaded_at,
     is_current_ping
   FROM time_frame_all_time_metrics
+  WHERE lag_metric IS NOT NULL
 
 )
 

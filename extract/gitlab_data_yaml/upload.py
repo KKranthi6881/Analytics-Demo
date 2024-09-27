@@ -142,7 +142,7 @@ def batch_processing(
         command = f"curl {header} '{base_url}{file_name}%2Eyml/raw?ref=main' | yaml2json -o {json_file_name}.json"
     else:
         command = f"curl {base_url}{file_name} | yaml2json -o {json_file_name}.json"
-    info(f"COMMAND: {command}")
+    
     run_subprocess(command=command, file=file_name)
     info(f"... End downloading {file_name} to {json_file_name}.json file.")
 

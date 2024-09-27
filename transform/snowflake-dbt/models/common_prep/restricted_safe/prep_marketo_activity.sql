@@ -379,7 +379,7 @@ filled_out_form_general AS (
 fill_out_li_form AS (
 
   SELECT
-    marketo_activity_fill_out_linked_in_lead_gen_form_id
+    marketo_activity_fill_out_linkedin_lead_gen_form_id
                                AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,

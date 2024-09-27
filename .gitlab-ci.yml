@@ -267,7 +267,6 @@ clone_stop:
     changes:
       - "permissions/snowflake/roles.yml"
       - "permissions/snowflake/snowflake_usernames.yml"
-      - "extract/tableau_con_man_config/src/*"
     refs:
       - merge_requests
   allow_failure: true

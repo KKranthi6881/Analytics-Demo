@@ -22,8 +22,6 @@ DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
 DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
 ANALYST_IMAGE = "registry.gitlab.com/gitlab-data/analyst-image:v0.0.2"
-TABLEAU_CONFIG_IMAGE = "registry.gitlab.com/gitlab-data/tableauconman:v0.1.18"
-TABLEAU_CONFIG_REPO = "git@gitlab.com:gitlab-data/tableau-config.git"
 
 SALES_ANALYTICS_NOTEBOOKS_PATH = "analytics/sales_analytics_notebooks"
 # Needed to find the correct drives as the path when running in cloud in the latest Airflow is different
@@ -371,16 +369,3 @@ dbt_install_deps_and_seed_nosha_cmd = f"""
 
 # command to exclude models (for test models) in dbt test command
 run_command_test_exclude = "--exclude staging.gitlab_com edm_snapshot"
-
-# git commands
-tableau_config_ssh_key_cmd = """
-    mkdir ~/.ssh/ &&
-    touch ~/.ssh/id_rsa && touch ~/.ssh/config &&
-    echo "$TABLEAU_CONFIG_SSH_KEY" > ~/.ssh/id_rsa && chmod 0400 ~/.ssh/id_rsa &&
-    echo "$TABLEAU_CONFIG_SSH_CONFIG" > ~/.ssh/config"""
-
-
-clone_tableau_repo_command = f"""
-    {tableau_config_ssh_key_cmd} &&
-    git clone {TABLEAU_CONFIG_REPO}
-    """

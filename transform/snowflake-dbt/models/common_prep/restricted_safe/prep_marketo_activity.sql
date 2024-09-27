@@ -244,12 +244,7 @@ inbound_forms_high AS (
 
   SELECT
     marketo_activity_fill_out_form_id
-                               AS dim_marketo_activity_id, 
-    lead_id                    AS dim_marketo_person_id,
-    activity_date::TIMESTAMP   AS activity_datetime,
-    activity_date::DATE        AS activity_date,
-    primary_attribute_value    AS marketo_form_name,
-    primary_attribute   
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,

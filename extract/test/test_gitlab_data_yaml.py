@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+
 from extract.gitlab_data_yaml.upload import (
     decode_file,
     get_base_url,

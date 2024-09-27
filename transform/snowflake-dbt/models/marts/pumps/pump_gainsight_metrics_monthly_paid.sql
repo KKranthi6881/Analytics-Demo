@@ -17,7 +17,8 @@
     ('aggregated_metrics', 'redis_namespace_snowplow_clicks_aggregated_workspace'),
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
-    ('dim_product_detail', 'dim_product_detail')
+    ('dim_product_detail', 'dim_product_detail'),
+    ('zero_dollar_subscription_to_paid_subscription', 'zero_dollar_subscription_to_paid_subscription')
 ]) }}
 
 
@@ -190,7 +191,10 @@
       monthly_sm_metrics.dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-      monthly_sm_metrics.dim_subscription_id_original,
+      COALESCE(
+        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, 
+        monthly_sm_metrics.dim_subscription_id_original
+        )                                                                          AS dim_subscription_id_original,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status                         AS subscription_status_most_recent_version,
@@ -420,6 +424,8 @@
       ON monthly_sm_metrics.dim_location_country_id = location_country.dim_location_country_id
     LEFT JOIN subscriptions
       ON subscriptions.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
+    LEFT JOIN zero_dollar_subscription_to_paid_subscription
+      ON subscriptions.dim_subscription_id_original = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
     LEFT JOIN subscription_with_deployment_type
       ON subscription_with_deployment_type.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
     LEFT JOIN most_recent_subscription_version
@@ -440,8 +446,11 @@
       NULL                                                                          AS hostname,
       NULL                                                                          AS dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
-      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                      AS dim_crm_account_id,
-      monthly_saas_metrics.dim_subscription_id_original,
+      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
+      COALESCE(
+        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, 
+        monthly_saas_metrics.dim_subscription_id_original
+        )                                                                          AS dim_subscription_id_original,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status AS subscription_status_most_recent_version,
@@ -655,6 +664,8 @@
       ON monthly_saas_metrics.dim_billing_account_id = billing_accounts.dim_billing_account_id
     LEFT JOIN subscriptions
       ON subscriptions.dim_subscription_id = monthly_saas_metrics.dim_subscription_id
+    LEFT JOIN zero_dollar_subscription_to_paid_subscription
+      ON subscriptions.dim_subscription_id_original = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription 
@@ -738,7 +749,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@mdrussell",
+    updated_by="@michellecooper",
     created_date="2022-10-12",
-    updated_date="2024-09-09"
+    updated_date="2024-09-27"
 ) }}

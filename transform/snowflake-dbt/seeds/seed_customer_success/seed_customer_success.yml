@@ -6,3 +6,5 @@ seeds:
       description: ''
     - name: zuora_subscription_id
       description: ''
+  - name: zero_dollar_subscription_to_paid_subscription
+    description: '{{ doc("zero_dollar_subscription_to_paid_subscription") }}'

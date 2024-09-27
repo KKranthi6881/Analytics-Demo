@@ -2216,6 +2216,17 @@ roles:
           read:
             - raw.iterable.*
             - prep.iterable.*
+  - level_up_sensitive:
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.sensitive
+        tables:
+          read:
+            - prep.sensitive.level_up_users_source
   - linkedin_ads:
       privileges:
         databases:
@@ -4105,6 +4116,14 @@ roles:
         - dev_m
         - loading
         - reporting
+        - lab_transforming_xs
+        - lab_transforming_s
+        - lab_transforming_m
+        - lab_transforming_l
+        - lab_transforming_xl
+        - lab_transforming_2xl
+        - lab_transforming_3xl
+        - lab_transforming_4xl
       owns:
         databases:
           - juwong_prep
@@ -6308,6 +6327,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - scosentino:
+      member_of:
+        - snowflake_analyst
+        - level_up_sensitive
+      warehouses:
+        - dev_xs
 users:
   - aadesanya:
       can_login: true
@@ -7212,6 +7237,10 @@ users:
       can_login: true
       member_of:
         - nprabakaran
+  - scosentino:
+      can_login: true
+      member_of:
+        - scosentino
   - amcdonald:
       can_login: true
       member_of:
@@ -7365,6 +7394,22 @@ warehouses:
       size: x-small
   - gitlab_postgres:
       size: x-small
+  - lab_transforming_xs:
+      size: x-small
+  - lab_transforming_s:
+      size: small
+  - lab_transforming_m:
+      size: medium
+  - lab_transforming_l:
+      size: large
+  - lab_transforming_xl:
+      size: x-large
+  - lab_transforming_2xl:
+      size: 2-x-large
+  - lab_transforming_3xl:
+      size: 3-x-large
+  - lab_transforming_4xl:
+      size: 4-x-large
   - loading:
       size: x-small
   - loading_m:

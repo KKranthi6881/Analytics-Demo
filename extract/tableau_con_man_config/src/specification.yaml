@@ -2187,6 +2187,7 @@ groups:
 # ==========================================
 
   - group_name: Test Permissions Group
+  - group_name: Pulse Access Group
 
 # ==========================================
 # Users
@@ -2763,6 +2764,7 @@ users:
     groups:
       - General All Access
       - General SAFE Access
+      - Pulse Access Group
   - user_name: anganga
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -3576,7 +3578,6 @@ users:
       - General All Access
       - General SAFE Access
       - Engineering Project Lead
-      - Security Project Lead
   - user_name: cli
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -5540,6 +5541,7 @@ users:
       - Data Team All Access
       - General All Access
       - General SAFE Access
+      - Pulse Access Group
   - user_name: joshua
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -6385,8 +6387,6 @@ users:
       - Engineering All Access
       - General All Access
       - General SAFE Access
-      - Engineering Project Lead
-      - Security Project Lead
   - user_name: lmcandrew
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -7383,6 +7383,7 @@ users:
       - Go To Market Project Lead
       - Production Project Lead
       - Resources Project Lead
+      - Pulse Access Group
   - user_name: nmcdonald
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -7486,6 +7487,7 @@ users:
       - Production Project Lead
       - Resources Project Lead
       - Test Permissions Group
+      - Pulse Access Group
   - user_name: nshah
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -9577,13 +9579,6 @@ users:
     groups:
       - General All Access
       - General SAFE Access
-  - user_name: zchoquette
-    user_name_domain: gitlab.com
-    site_role: Viewer
-    auth_setting: SAML
-    groups:
-      - General All Access
-      - People All Access
   - user_name: zhenderson
     user_name_domain: gitlab.com
     site_role: Viewer
@@ -10224,6 +10219,77 @@ users:
       - General All Access
       - General SAFE Access
   - user_name: rshambhuni
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+      - General SAFE Access
+  - user_name: squadri
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name: dhom
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+      - General SAFE Access
+  - user_name: akoch
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name: dward
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name: nhouston
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name: srank
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name:  mhall-ext
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+  - user_name:  meddington
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+      - General SAFE Access
+  - user_name:  sgillespie
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+      - General SAFE Access
+  - user_name:  cablett
+    user_name_domain: gitlab.com
+    site_role: Viewer
+    auth_setting: SAML
+    groups:
+      - General All Access
+      - General SAFE Access
+  - user_name:  rschulman
     user_name_domain: gitlab.com
     site_role: Viewer
     auth_setting: SAML

@@ -15,8 +15,8 @@
 -- This approach may be non standard and may not work in all situations
 -- Joining the namespace and project dimensions directly resulted in a large negative impact to performance
 -- this may be due to the size of the dimensions and the limited number of records needed from them but that was not verified
--- the `namespace_project_map` finds the unique combination fo namespace and project ids directly from the fct_event_valid table
--- and not the fct_event_valid CTE as refereeing the CTE caused significant spilling and a negative impact to performance.
+-- the `namespace_project_map` finds the unique combination of namespace and project ids directly from the fct_event_valid table
+-- and not the fct_event_valid CTE as referencing the CTE caused significant spilling and a negative impact to performance.
 -- Having the `namespace_project_map` built as a temp table in a pre-hook may be more stable long term but added complexity. 
 -- The  `namespace_project_attrs` CTE JOINs the namespace and project dimensions and with this set up Snowflake is able to pre-filter the dimensions to only the records needed.
 

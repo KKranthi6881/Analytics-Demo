@@ -73,18 +73,6 @@ class ThoughtIndustries(ABC):
             json_dump_filename=json_dump_filename,
         )
 
-    def get_full_request_url(self, cursor: str) -> str:
-        """
-        In order to query for a page, the cursor must be passed into url
-        This function returns the properply formatted cursor url
-
-        If there is no cursor (first page of api call), just return the endpoint_url
-        """
-        if cursor:
-            formatted_cursor = f"?cursor={cursor}"
-            return f"{self.endpoint_url}{formatted_cursor}"
-        return self.endpoint_url
-
 
 # ------------- Cursor-based endpoints -------------
 class CursorEndpoint(ThoughtIndustries):
@@ -104,6 +92,18 @@ class CursorEndpoint(ThoughtIndustries):
     def get_endpoint_url(self) -> str:
         """implement abstract class"""
         return f"{self.ENDPOINT_PREFIX}{self.name}"
+
+    def get_full_request_url(self, cursor: str) -> str:
+        """
+        In order to query for a page, the cursor must be passed into url
+        This function returns the properply formatted cursor url
+
+        If there is no cursor (first page of api call), just return the endpoint_url
+        """
+        if cursor:
+            formatted_cursor = f"?cursor={cursor}"
+            return f"{self.endpoint_url}{formatted_cursor}"
+        return self.endpoint_url
 
     def fetch_from_endpoint(
         self, cursor: str = "", request_params: dict = {}

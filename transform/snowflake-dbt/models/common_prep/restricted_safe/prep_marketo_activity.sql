@@ -30,6 +30,8 @@ prep_campaign AS (
 add_to_campaign AS (
 
   SELECT
+    marketo_activity_add_to_sfdc_campaign_source.marketo_activity_add_to_sfdc_campaign_id
+                                                                            AS dim_marketo_activity_id,
     marketo_activity_add_to_sfdc_campaign_source.lead_id                    AS dim_marketo_person_id,
     marketo_activity_add_to_sfdc_campaign_source.activity_date::TIMESTAMP   AS activity_datetime,
     marketo_activity_add_to_sfdc_campaign_source.activity_date::DATE        AS activity_date,
@@ -47,6 +49,8 @@ add_to_campaign AS (
 change_campaign_status AS (
 
   SELECT
+    marketo_activity_change_status_in_sfdc_campaign_source.marketo_activity_change_status_in_sfdc_campaign_id
+                                                                                      AS dim_marketo_activity_id,
     marketo_activity_change_status_in_sfdc_campaign_source.lead_id                    AS dim_marketo_person_id,
     marketo_activity_change_status_in_sfdc_campaign_source.activity_date::TIMESTAMP   AS activity_datetime,
     marketo_activity_change_status_in_sfdc_campaign_source.activity_date::DATE        AS activity_date,
@@ -239,6 +243,13 @@ marketo_form_fill AS (
 inbound_forms_high AS (
 
   SELECT
+    marketo_activity_fill_out_form_id
+                               AS dim_marketo_activity_id, 
+    lead_id                    AS dim_marketo_person_id,
+    activity_date::TIMESTAMP   AS activity_datetime,
+    activity_date::DATE        AS activity_date,
+    primary_attribute_value    AS marketo_form_name,
+    primary_attribute   
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -266,6 +277,8 @@ inbound_forms_high AS (
 subscription AS (
 
   SELECT
+    marketo_activity_fill_out_form_id
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -298,6 +311,8 @@ subscription AS (
 self_managed_trial AS (
 
   SELECT
+    marketo_activity_fill_out_form_id
+                                AS dim_marketo_activity_id,
     lead_id                     AS dim_marketo_person_id,
     activity_date::TIMESTAMP    AS activity_datetime,
     activity_date::DATE         AS activity_date,
@@ -324,6 +339,8 @@ self_managed_trial AS (
 filled_out_form_general AS (
 
   SELECT
+    marketo_activity_fill_out_form_id
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -367,6 +384,8 @@ filled_out_form_general AS (
 fill_out_li_form AS (
 
   SELECT
+    marketo_activity_fill_out_linked_in_lead_gen_form_id
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -390,6 +409,8 @@ marketo_visit_web_page AS (
 visit_key_page AS (
 
   SELECT
+    marketo_activity_visit_webpage_id
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -420,6 +441,8 @@ visit_key_page AS (
 visit_low_page AS (
 
   SELECT
+    marketo_activity_visit_webpage_id
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -444,18 +467,20 @@ visit_low_page AS (
 visit_multi_pages_base AS (
 
   SELECT
+    marketo_activity_visit_webpage_id                 AS dim_marketo_activity_id,
     lead_id                                           AS dim_marketo_person_id,
     activity_date::TIMESTAMP                          AS activity_datetime,
     activity_date::DATE                               AS activity_date,
     COUNT(DISTINCT marketo_activity_visit_webpage_id) AS visits
   FROM marketo_visit_web_page
-  {{ dbt_utils.group_by(n=3) }}
+  {{ dbt_utils.group_by(n=4) }}
 
 ),
 
 visit_multi_pages AS (
 
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_date::TIMESTAMP AS activity_datetime,
     activity_date::DATE      AS activity_date,
@@ -470,6 +495,8 @@ visit_multi_pages AS (
 email_bounced AS (
 
   SELECT
+    marketo_activity_email_bounced_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -492,6 +519,8 @@ email_bounced AS (
 email_unsubscribe AS (
 
   SELECT
+    marketo_activity_unsubscribe_email_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -515,6 +544,8 @@ email_unsubscribe AS (
 lead_score_decay AS (
 
   SELECT
+    marketo_activity_change_score_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -535,6 +566,7 @@ lead_score_decay AS (
 trial_self_managed_personal AS (
 
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date,
@@ -560,6 +592,7 @@ trial_self_managed_personal AS (
 trial_saas_personal AS (
 
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date,
@@ -584,6 +617,8 @@ trial_saas_personal AS (
 add_to_nurture AS (
 
   SELECT
+    marketo_activity_add_to_nurture_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -601,6 +636,8 @@ add_to_nurture AS (
 change_nurture_track AS (
 
   SELECT
+    marketo_activity_change_nurture_track_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -619,6 +656,8 @@ change_nurture_track AS (
 change_score AS (
 
   SELECT
+    marketo_activity_change_score_id 
+                             AS dim_marketo_activity_id,
     lead_id                  AS dim_marketo_person_id,
     activity_date::TIMESTAMP AS activity_datetime,
     activity_date::DATE      AS activity_date,
@@ -636,6 +675,8 @@ change_score AS (
 click_link AS (
 
   SELECT
+    marketo_activity_click_link_id 
+                             AS dim_marketo_activity_id,
     lead_id                  AS dim_marketo_person_id,
     activity_date::TIMESTAMP AS activity_datetime,
     activity_date::DATE      AS activity_date,
@@ -654,6 +695,8 @@ click_link AS (
 email_delivered AS (
 
   SELECT
+    marketo_activity_email_delivered_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -672,6 +715,8 @@ email_delivered AS (
 email_opened AS (
 
   SELECT
+    marketo_activity_open_email_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -690,6 +735,8 @@ email_opened AS (
 push_lead_to_marketo AS (
 
   SELECT
+    marketo_activity_push_lead_to_marketo_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -706,6 +753,8 @@ push_lead_to_marketo AS (
 email_sent AS (
 
   SELECT
+    marketo_activity_send_email_id 
+                               AS dim_marketo_activity_id,
     lead_id                    AS dim_marketo_person_id,
     activity_date::TIMESTAMP   AS activity_datetime,
     activity_date::DATE        AS activity_date,
@@ -723,6 +772,8 @@ email_sent AS (
 push_lead_to_sfdc AS (
 
   SELECT
+    marketo_activity_sync_lead_to_sfdc_id 
+                              AS dim_marketo_activity_id,
     lead_id                   AS dim_marketo_person_id,
     activity_date::TIMESTAMP  AS activity_datetime,
     activity_date::DATE       AS activity_date,
@@ -737,132 +788,154 @@ push_lead_to_sfdc AS (
 activities_date_prep AS (
 
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM combined_campaigns_with_activity_type
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM inbound_forms_high
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM subscription
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM fill_out_li_form
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM visit_key_page
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM visit_low_page
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM visit_multi_pages
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM email_bounced
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM email_unsubscribe
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM lead_score_decay
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM trial_self_managed_personal
   UNION ALL
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM trial_saas_personal
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM filled_out_form_general
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM add_to_nurture
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM change_nurture_track
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM change_score
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM click_link
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM email_delivered
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM email_sent
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM email_opened
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
   FROM push_lead_to_marketo
   UNION
   SELECT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
@@ -873,6 +946,7 @@ activities_date_prep AS (
 activites_date_final AS (
 
   SELECT DISTINCT
+    dim_marketo_activity_id,
     dim_marketo_person_id,
     activity_datetime,
     activity_date
@@ -884,6 +958,7 @@ activities_final AS (
 
   SELECT
     activites_date_final.dim_marketo_person_id,
+    activites_date_final.dim_marketo_activity_id,
     activites_date_final.activity_datetime,
     activites_date_final.activity_date,
     COALESCE(combined_campaigns_with_activity_type.campaign_name, trial_saas_personal.campaign_name)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       AS campaign_name,
@@ -1003,7 +1078,7 @@ activities_final AS (
 final AS (
 
   SELECT DISTINCT
-    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','activity_datetime','activity_type','scored_action']) }} AS unique_id,
+    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action']) }} AS marketo_activity_unique_id,
     activities_final.*
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL

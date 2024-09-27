@@ -1,4 +1,4 @@
-{% set filter_date = (run_started_at - modules.datetime.timedelta(days=31)).strftime('%Y-%m-%d') %}
+{% set filter_date = (run_started_at - modules.datetime.timedelta(days=60)).strftime('%Y-%m-%d') %}
 
 {{ config(
     tags=["product", "mnpi_exception"],

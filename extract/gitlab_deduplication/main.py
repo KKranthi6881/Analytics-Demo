@@ -186,6 +186,32 @@ def get_yaml_file(path: str):
             raise
 
 
+def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
+    """
+    This function is responsible for dropping the backup tables older than 15 days.
+    """
+    raw_database = manifest_dict["raw_database"]
+    backup_schema = manifest_dict["generic_info"]["backup_schema"]
+    table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    _, original_table_name = create_table_name(
+        table_prefix=table_prefix, table_name=table_name
+    )
+    drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.', TABLE_NAME, ';')
+                                from {raw_database}.INFORMATION_SCHEMA.TABLES 
+                                where TABLE_CATALOG = '{raw_database}' 
+                                and TABLE_SCHEMA = '{backup_schema}' 
+                                and TABLE_NAME like '{original_table_name}%' 
+                                and DATEDIFF(day, to_date(CREATED), to_date(CURRENT_DATE())) > 15
+                                order by created ASC"""
+    logging.info(f"Drop table query:{drop_table_statement}")
+    # Execute the query
+    drop_query_result = query_executor(snowflake_engine, drop_table_statement)
+    logging.info(drop_query_result)
+    if drop_query_result:
+        logging.info(drop_query_result[0][0])
+        #query_executor(snowflake_engine, drop_query_result[0][0])
+
+
 def main(table_name: str, database_type: str) -> None:
     """
     Check based on database type and the table name passed in the args to identify which yaml file to read.
@@ -221,6 +247,11 @@ def main(table_name: str, database_type: str) -> None:
     if create_clone_table:
         create_temp_table(manifest_dict, table_name)
         swap_and_drop_temp_table(manifest_dict, table_name)
+        drop_table_older_than_15_days(manifest_dict, table_name)
+    else:
+        logging.error(
+            f"Backup table creation failed for table: {table_name} and yaml file: {file_name}"
+        )
 
 
 if __name__ == "__main__":

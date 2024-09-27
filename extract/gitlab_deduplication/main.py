@@ -17,8 +17,7 @@ def build_table_name(
 ) -> str:
     """The function is responsible for adding prefix and suffix to create table name"""
 
-    return f"{table_prefix}{table_name}{table_suffix}"
-    """res = ""
+    res = ""
     if table_prefix:
         res += table_prefix
 
@@ -28,7 +27,7 @@ def build_table_name(
     if table_suffix:
         res += table_suffix
 
-    return res"""
+    return res
 
 
 def create_table_name(table_prefix: str, table_name: str) -> tuple:

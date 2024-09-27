@@ -17,7 +17,8 @@ def build_table_name(
 ) -> str:
     """The function is responsible for adding prefix and suffix to create table name"""
 
-    res = ""
+    return f"{table_prefix}{table_name}{table_suffix}"
+    """res = ""
     if table_prefix:
         res += table_prefix
 
@@ -27,7 +28,7 @@ def build_table_name(
     if table_suffix:
         res += table_suffix
 
-    return res
+    return res"""
 
 
 def create_table_name(table_prefix: str, table_name: str) -> tuple:
@@ -199,7 +200,7 @@ def main(table_name: str, database_type: str) -> None:
     """
     logging.info(f"Table name : {table_name}")
     logging.info(f"Database type : {database_type}")
-    
+
     if database_type == "gitlab_com":
         file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
     else:

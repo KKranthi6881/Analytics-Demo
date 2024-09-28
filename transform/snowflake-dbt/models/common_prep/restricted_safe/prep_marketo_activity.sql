@@ -1077,6 +1077,7 @@ final AS (
     activities_final.*
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL
+    AND marketo_activity_unique_id IS NOT NULL
 
 )
 

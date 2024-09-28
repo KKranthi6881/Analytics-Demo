@@ -1073,7 +1073,7 @@ activities_final AS (
 final AS (
 
   SELECT DISTINCT
-    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action','form_fields','campaign_id','marketo_campaign_id','marketo_email_id']) }} AS marketo_activity_unique_id,
+    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action','form_fields','campaign_id','marketo_campaign_id','marketo_email_id','marketo_webpage_id']) }} AS marketo_activity_unique_id,
     activities_final.*
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL

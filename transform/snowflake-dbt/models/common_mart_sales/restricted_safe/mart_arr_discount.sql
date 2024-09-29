@@ -43,7 +43,7 @@ discount_prep_step_1 AS (
       WHEN fct_charge.list_price IS NOT NULL
         THEN fct_charge.list_price / NULLIFZERO(fct_invoice_item.quantity)
       WHEN dim_charge.billing_period = 'Month' AND fct_charge.list_price IS NULL
-        THEN (fct_charge.extended_list_price/NULLIFZERO(fct_invoice_item.quantity))/dim_subscription.current_term
+        THEN (fct_charge.extended_list_price / NULLIFZERO(fct_invoice_item.quantity)) / dim_subscription.current_term
       ELSE (fct_charge.extended_list_price * 365 / NULLIFZERO(effective_days)) / NULLIFZERO(fct_invoice_item.quantity)
     END                                                                                                 AS list_price_per_unit,
     fct_invoice_item.arr / NULLIFZERO(fct_invoice_item.quantity)                                        AS arpu,
@@ -115,6 +115,7 @@ discount_prep_step_1 AS (
     ON dim_subscription.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN sheetload_partner_discount
     ON mart_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
+  WHERE fct_invoice_item.invoice_date > '2022-01-31'
   ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
 ),
 
@@ -176,7 +177,7 @@ discount_prep_step_2 AS (
       WHEN billing_period = 'Five Years'
         THEN list_price_per_unit / 5
       WHEN billing_period = 'Specific Months' 
-        THEN list_price_per_unit*12/specific_billing_period
+        THEN list_price_per_unit * 12 / specific_billing_period
       ELSE list_price_per_unit
     END), 2)                                                     AS list_price_per_unit_calc,
 

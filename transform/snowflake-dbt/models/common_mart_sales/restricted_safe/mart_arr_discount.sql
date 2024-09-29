@@ -52,11 +52,12 @@ discount_prep_step_1 AS (
     fct_invoice_item.is_last_segment_version,
     fct_invoice_item.dim_crm_account_id_invoice,
     fct_invoice_item.charge_id,
+    fct_invoice_item.invoice_item_charge_amount,
     (fct_invoice_item.quantity - ZEROIFNULL(
       LAG(fct_invoice_item.quantity)
         OVER (
           PARTITION BY fct_invoice_item.invoice_number, dim_charge.rate_plan_charge_number
-          ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC
+          ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
         )
     ))                                                                                                  AS delta_quantity, --delta quantity on add-on orders
     fct_invoice_item.invoice_item_unit_price,
@@ -65,7 +66,6 @@ discount_prep_step_1 AS (
     fct_invoice_item.dim_product_detail_id,
     fct_invoice_item.mrr,
     fct_invoice_item.arr,
-    fct_invoice_item.invoice_item_charge_amount,
     fct_invoice_item.quantity,
     dim_crm_account.parent_crm_account_name,
     dim_crm_account.is_jihu_account,
@@ -76,6 +76,7 @@ discount_prep_step_1 AS (
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_upa_country,
     fct_charge.delta_mrc                                                                                AS delta_mrr,
+    dim_charge.specific_billing_period,
     dim_charge.billing_period,
     dim_charge.effective_start_date,
     dim_charge.effective_end_date,
@@ -114,7 +115,7 @@ discount_prep_step_1 AS (
     ON dim_subscription.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN sheetload_partner_discount
     ON mart_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
-
+  ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
 ),
 
 discount_prep_step_2 AS (
@@ -138,6 +139,7 @@ discount_prep_step_2 AS (
     discount_prep_step_1.arpu,
     discount_prep_step_1.invoice_item_charge_amount,
     discount_prep_step_1.billing_period,
+    discount_prep_step_1.specific_billing_period,
     discount_prep_step_1.dim_subscription_id,
     discount_prep_step_1.subscription_name,
     discount_prep_step_1.term_start_date,
@@ -173,6 +175,8 @@ discount_prep_step_2 AS (
         THEN list_price_per_unit / 4
       WHEN billing_period = 'Five Years'
         THEN list_price_per_unit / 5
+      WHEN billing_period = 'Specific Months' 
+        THEN list_price_per_unit*12/specific_billing_period
       ELSE list_price_per_unit
     END), 2)                                                     AS list_price_per_unit_calc,
 
@@ -398,6 +402,6 @@ final AS (
 cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
-created_date="2024-08-02",
-updated_date="2024-08-02"
+created_date="2024-09-29",
+updated_date="2024-09-29"
 ) }}

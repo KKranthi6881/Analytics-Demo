@@ -96,7 +96,7 @@ class CursorEndpoint(ThoughtIndustries):
     def get_full_request_url(self, cursor: str) -> str:
         """
         In order to query for a page, the cursor must be passed into url
-        This function returns the properply formatted cursor url
+        This function returns the properly formatted cursor URL
 
         If there is no cursor (first page of api call), just return the endpoint_url
         """

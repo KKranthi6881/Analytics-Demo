@@ -431,7 +431,7 @@
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription 
-      ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
+      ON COALESCE(zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, zuora_licenses_per_subscription.dim_subscription_id_original) = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
 
 ), saas_paid_user_metrics AS (
@@ -669,7 +669,7 @@
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription 
-      ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_saas_metrics.dim_subscription_id_original
+      ON COALESCE(zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, zuora_licenses_per_subscription.dim_subscription_id_original) = monthly_saas_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_saas_metrics.snapshot_month
     LEFT JOIN namespaces 
       ON namespaces.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
@@ -751,5 +751,5 @@
     created_by="@mdrussell",
     updated_by="@michellecooper",
     created_date="2022-10-12",
-    updated_date="2024-09-27"
+    updated_date="2024-09-30"
 ) }}

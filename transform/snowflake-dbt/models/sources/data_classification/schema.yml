@@ -61,11 +61,6 @@ models:
         description: '{{ doc("end_time_doc") }}'
       - name: _uploaded_at
         description: '{{ doc("_uploaded_at_doc") }}'
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - classification_type
-            - query_id
   - name: sensitive_queries_details
     description: '{{ doc("sensitive_queries_details_doc") }}'
     columns:

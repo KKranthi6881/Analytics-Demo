@@ -3,7 +3,7 @@
  ('rpt_retention_future_parent_account', 'rpt_retention_future_parent_account')
 ]) }},
 
-final AS (
+unioned AS (
 
   SELECT
     primary_key,
@@ -71,17 +71,20 @@ final AS (
 -- find the max month that actually has any retention data, because there are future months with no data in them yet.
   SELECT
     MAX(retention_month) AS max_month
-  FROM rpt_retention_parent_account_combined
+  FROM unioned
   WHERE net_retention_arr != NULL
 
 )
 
+, final AS (
 
 SELECT
-  final.*,
+  unioned.*,
   max_retention_month.max_month
-FROM final
+FROM unioned
   CROSS JOIN max_retention_month
+  
+)
 
 {{ dbt_audit(
  cte_ref="final",

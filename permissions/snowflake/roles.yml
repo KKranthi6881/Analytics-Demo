@@ -3242,18 +3242,6 @@ roles:
   - bmandavia:
       member_of: []
       warehouses: []
-  - bnguyen:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - bamboohr_analytics
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - xactly
-      warehouses:
-        - dev_xs
   - bvandre:
       member_of: []
       warehouses: []
@@ -6428,10 +6416,6 @@ users:
   - bmandavia:
       can_login: false
       member_of: []
-  - bnguyen:
-      can_login: true
-      member_of:
-        - bnguyen
   - bvandre:
       can_login: false
       member_of: []

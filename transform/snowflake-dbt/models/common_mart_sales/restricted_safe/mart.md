@@ -88,7 +88,41 @@ This CTE amortizes the ARR by month over the effective term of the rate plan cha
 
 {% docs mart_arr_discount %}
 
-Documentation will be added here
+## Introduction:
+
+Data mart to explore discount trends with relation to ARR. This model is designed for analyzing sales discounts, partner margins, and related metrics across different dimensions such as product, geography, and sales segments. Data starts in FY23. 
+
+### ERD:
+
+<div style="width: 640px; height: 480px; margin: 10px; position: relative;"><iframe allowfullscreen frameborder="0" style="width:640px; height:480px" src="https://lucid.app/documents/embedded/43b011d2-7efd-4f83-9428-5cf80dc7fe6c" id="Z6Md75a4G~UC"></iframe></div>
+
+The code uses several CTEs to prepare and transform data from various source tables.
+
+### Main data preparation steps
+
+sheetload_partner_discount: Provides maximum discount percent for older opportunities as this was not tracked through a dedicated field earlier.
+discount_prep_step_1: Joins multiple tables to gather relevant information about invoices, charges, accounts, subscriptions, and opportunities.
+discount_prep_step_2: Checks eligibility of use cases to be included in the discount mart and calculates list prices and discounts.
+discount_prep_step_3: Calculates additional metrics for reseller/partner orders.
+discount_prep_step_4: Prepares data for the Sales Analytics - Discount Analysis Dashboard.
+manager_data: Retrieves opportunity owner information for the Revenue & Analytics - Discounting Historicals report.
+
+## Final output
+
+### Key calculations
+
+List price per unit
+Discount on deal
+End-user discount
+ARR (Annual Recurring Revenue) including channel margin
+Programmatic discount
+Overall discount
+
+### Categorization
+The code creates various buckets for seats, list prices, and discount percentages to facilitate analysis.
+
+### Filtering
+The data is filtered to include only eligible discounts and fiscal quarters from FY23-Q1 onwards.
 
 {% enddocs %}
 

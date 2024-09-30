@@ -50,7 +50,6 @@ discount_prep_step_1 AS (
     fct_invoice_item.invoice_number,
     fct_invoice_item.invoice_item_id,
     fct_invoice_item.is_last_segment_version,
-    fct_invoice_item.dim_crm_account_id_invoice,
     fct_invoice_item.charge_id,
     fct_invoice_item.invoice_item_charge_amount,
     (fct_invoice_item.quantity - ZEROIFNULL(

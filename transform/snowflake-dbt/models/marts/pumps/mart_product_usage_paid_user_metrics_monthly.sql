@@ -80,13 +80,13 @@
     FROM aggregated_metrics 
     WHERE event_action = 'action_active_users_project_repo'
   
-), p_terraform_state_api_unique_users AS (	
-  	
-    SELECT	
-      *	
-    FROM aggregated_metrics 	
-    WHERE event_action = 'p_terraform_state_api_unique_users'	
-   	
+), p_terraform_state_api_unique_users AS (  
+    
+    SELECT  
+      * 
+    FROM aggregated_metrics   
+    WHERE event_action = 'p_terraform_state_api_unique_users' 
+    
 ), user_packages AS (
 
     SELECT
@@ -191,10 +191,7 @@
       monthly_sm_metrics.dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-      COALESCE(
-        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, 
-        monthly_sm_metrics.dim_subscription_id_original
-        )                                                                          AS dim_subscription_id_original,
+      monthly_sm_metrics.dim_subscription_id_original,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status                         AS subscription_status_most_recent_version,
@@ -424,14 +421,12 @@
       ON monthly_sm_metrics.dim_location_country_id = location_country.dim_location_country_id
     LEFT JOIN subscriptions
       ON subscriptions.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
-    LEFT JOIN zero_dollar_subscription_to_paid_subscription
-      ON subscriptions.dim_subscription_id_original = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
     LEFT JOIN subscription_with_deployment_type
       ON subscription_with_deployment_type.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription 
-      ON COALESCE(zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, zuora_licenses_per_subscription.dim_subscription_id_original) = monthly_sm_metrics.dim_subscription_id_original
+      ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
 
 ), saas_paid_user_metrics AS (
@@ -446,11 +441,8 @@
       NULL                                                                          AS hostname,
       NULL                                                                          AS dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
-      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
-      COALESCE(
-        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, 
-        monthly_saas_metrics.dim_subscription_id_original
-        )                                                                          AS dim_subscription_id_original,
+      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                      AS dim_crm_account_id,
+      monthly_saas_metrics.dim_subscription_id_original,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status AS subscription_status_most_recent_version,
@@ -664,20 +656,18 @@
       ON monthly_saas_metrics.dim_billing_account_id = billing_accounts.dim_billing_account_id
     LEFT JOIN subscriptions
       ON subscriptions.dim_subscription_id = monthly_saas_metrics.dim_subscription_id
-    LEFT JOIN zero_dollar_subscription_to_paid_subscription
-      ON subscriptions.dim_subscription_id_original = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
     LEFT JOIN zuora_licenses_per_subscription 
-      ON COALESCE(zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan, zuora_licenses_per_subscription.dim_subscription_id_original) = monthly_saas_metrics.dim_subscription_id_original
+      ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_saas_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_saas_metrics.snapshot_month
     LEFT JOIN namespaces 
       ON namespaces.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN action_active_users_project_repo_users
       ON action_active_users_project_repo_users.date_month = monthly_saas_metrics.snapshot_month 
       AND action_active_users_project_repo_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
-    LEFT JOIN p_terraform_state_api_unique_users	
-      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month 	
+    LEFT JOIN p_terraform_state_api_unique_users  
+      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month  
       AND p_terraform_state_api_unique_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN user_packages
       ON user_packages.date_month = monthly_saas_metrics.snapshot_month
@@ -728,6 +718,18 @@
 
     SELECT *
     FROM saas_paid_user_metrics
+
+), manual_adjustment_for_zero_dollar_trial_subs AS (
+
+    SELECT
+      unioned.* EXCLUDE(dim_subscription_id),
+      COALESCE(
+        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
+        unioned.dim_subscription_id
+      )                                                                                       AS dim_subscription_id
+    FROM unioned
+    LEFT JOIN zero_dollar_subscription_to_paid_subscription
+      ON unioned.dim_subscription_id = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
 
 ), final AS (
   

@@ -19,6 +19,7 @@
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
     ('zero_dollar_subscription_to_paid_subscription', 'zero_dollar_subscription_to_paid_subscription')
+
 ]) }}
 
 
@@ -182,7 +183,7 @@
 
     SELECT
       monthly_sm_metrics.snapshot_month,
-      monthly_sm_metrics.dim_subscription_id,
+      monthly_sm_metrics.dim_subscription_id                                       AS dim_subscription_id,
       NULL                                                                         AS dim_namespace_id,
       NULL                                                                         AS namespace_name,
       NULL                                                                         AS namespace_creation_date,
@@ -191,7 +192,7 @@
       monthly_sm_metrics.dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-      monthly_sm_metrics.dim_subscription_id_original,
+      monthly_sm_metrics.dim_subscription_id_original                              AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status                         AS subscription_status_most_recent_version,
@@ -433,7 +434,7 @@
 
     SELECT
       monthly_saas_metrics.snapshot_month,
-      monthly_saas_metrics.dim_subscription_id,
+      monthly_saas_metrics.dim_subscription_id                                      AS dim_subscription_id,
       monthly_saas_metrics.dim_namespace_id::VARCHAR                                AS dim_namespace_id,
       namespaces.namespace_name,
       namespaces.created_at                                                         AS namespace_creation_date,
@@ -441,8 +442,8 @@
       NULL                                                                          AS hostname,
       NULL                                                                          AS dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
-      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                      AS dim_crm_account_id,
-      monthly_saas_metrics.dim_subscription_id_original,
+      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
+      monthly_saas_metrics.dim_subscription_id_original                             AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status AS subscription_status_most_recent_version,
@@ -722,19 +723,19 @@
 ), manual_adjustment_for_zero_dollar_trial_subs AS (
 
     SELECT
-      unioned.* EXCLUDE(dim_subscription_id),
+      unioned.*,
       COALESCE(
         zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
-        unioned.dim_subscription_id
-      )                                                                                       AS dim_subscription_id
+        unioned.dim_subscription_id_original_recorded
+      )                                                                                       AS dim_subscription_id_original
     FROM unioned
     LEFT JOIN zero_dollar_subscription_to_paid_subscription
-      ON unioned.dim_subscription_id = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
+      ON unioned.dim_subscription_id_original_recorded = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
 
 ), final AS (
   
     SELECT
-      unioned.*,
+      manual_adjustment_for_zero_dollar_trial_subs.*,
       {{ dbt_utils.generate_surrogate_key(
         [
           'snapshot_month',
@@ -745,7 +746,7 @@
           'dim_namespace_id'
         ]
       ) }} AS primary_key
-    FROM unioned
+    FROM manual_adjustment_for_zero_dollar_trial_subs
   
 )
 

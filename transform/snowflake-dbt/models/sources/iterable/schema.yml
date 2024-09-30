@@ -61,13 +61,13 @@ models:
     - name: iterable_list_id
       data_tests:
         - not_null
-  - name: iterable_message_source
+  - name: iterable_message_type_source
     description: Base model for messages
     columns:
-    - name: iterable_message_id
+    - name: iterable_message_type_id
       data_tests:
         - not_null
-  - name: iterable_templates_history_source
+  - name: iterable_template_history_source
     description: Base model for templates
     columns:
     - name: iterable_template_id

@@ -67,6 +67,22 @@ final AS (
 
 )
 
+, max_retention_month AS (
+-- find the max month that actually has any retention data, because there are future months with no data in them yet.
+  SELECT
+    MAX(retention_month) AS max_month
+  FROM rpt_retention_parent_account_combined
+  WHERE net_retention_arr != NULL
+
+)
+
+
+SELECT
+  final.*,
+  max_retention_month.max_month
+FROM final
+  CROSS JOIN max_retention_month
+
 {{ dbt_audit(
  cte_ref="final",
  created_by="@chrissharp",

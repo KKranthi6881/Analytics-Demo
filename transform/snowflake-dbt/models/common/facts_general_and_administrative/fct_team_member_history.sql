@@ -24,7 +24,7 @@ final AS (
 
   FROM prep_team_member_history
 
-)ß
+)
 
 {{ dbt_audit(
     cte_ref='final',

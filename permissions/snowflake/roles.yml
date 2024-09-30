@@ -5230,6 +5230,7 @@ roles:
       member_of:
         - analyst_marketing
         - bizible
+        - commonroom_sensitive
         - data_team_analyst
         - data_science_readonly
         - facebook_ads

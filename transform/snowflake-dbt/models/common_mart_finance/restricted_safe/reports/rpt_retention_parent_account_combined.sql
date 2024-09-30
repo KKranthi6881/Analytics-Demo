@@ -70,9 +70,9 @@ unioned AS (
 , max_retention_month AS (
 -- find the max month that actually has any retention data, because there are future months with no data in them yet.
   SELECT
-    MAX(retention_month) AS max_month
+    MAX(retention_month) AS max_retention_month
   FROM unioned
-  WHERE net_retention_arr != NULL
+  WHERE net_retention_arr != 0
 
 )
 
@@ -80,10 +80,10 @@ unioned AS (
 
 SELECT
   unioned.*,
-  max_retention_month.max_month
+  max_retention_month.max_retention_month
 FROM unioned
   CROSS JOIN max_retention_month
-  
+
 )
 
 {{ dbt_audit(

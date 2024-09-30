@@ -198,10 +198,10 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
     )
     drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.', TABLE_NAME, ';')
                                 from {raw_database}.INFORMATION_SCHEMA.TABLES 
-                                where TABLE_CATALOG = '{raw_database}' 
+                                where TABLE_CATALOG = {raw_database}
                                 and TABLE_SCHEMA = '{backup_schema}' 
-                                and TABLE_NAME like '{original_table_name}%' 
-                                and DATEDIFF(day, to_date(CREATED), to_date(CURRENT_DATE())) > 15
+                                and TABLE_NAME ilike '{original_table_name}%' 
+                                and DATEDIFF(day, to_date(CREATED), to_date(CURRENT_DATE())) > 2
                                 order by created ASC"""
     logging.info(f"Drop table query:{drop_table_statement}")
     # Execute the query

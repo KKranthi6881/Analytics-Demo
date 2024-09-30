@@ -472,21 +472,6 @@ visit_multi_pages_base AS (
 
 ),
 
-visit_multi_pages AS (
-
-  SELECT
-    dim_marketo_activity_id,
-    dim_marketo_person_id,
-    activity_date::TIMESTAMP AS activity_datetime,
-    activity_date::DATE      AS activity_date,
-    'Multiple Pages'         AS activity_type,
-    TRUE                     AS in_current_scoring_model,
-    'Visits Mult Webpages'   AS scored_action
-  FROM visit_multi_pages_base
-  WHERE visits >= 7
-
-),
-
 email_bounced AS (
 
   SELECT
@@ -829,13 +814,6 @@ activities_date_prep AS (
     dim_marketo_person_id,
     activity_datetime,
     activity_date
-  FROM visit_multi_pages
-  UNION
-  SELECT
-    dim_marketo_activity_id,
-    dim_marketo_person_id,
-    activity_datetime,
-    activity_date
   FROM email_bounced
   UNION
   SELECT
@@ -997,83 +975,101 @@ activities_final AS (
     lead_score_decay.marketo_score_decay_reason,
     lead_score_decay.marketo_score_decay_type,
     COALESCE(trial_self_managed_personal.trial_type, trial_saas_personal.trial_type)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       AS trial_type,
-    COALESCE(combined_campaigns_with_activity_type.activity_type, inbound_forms_high.activity_type, subscription.activity_type, fill_out_li_form.activity_type, visit_key_page.activity_type, visit_low_page.activity_type, visit_multi_pages.activity_type, email_bounced.activity_type, email_unsubscribe.activity_type, lead_score_decay.activity_type, trial_self_managed_personal.activity_type, trial_saas_personal.activity_type, filled_out_form_general.activity_type, change_nurture_track.activity_type, change_score.activity_type, click_link.activity_type, email_delivered.activity_type, email_opened.activity_type, push_lead_to_marketo.activity_type, email_sent.activity_type, push_lead_to_sfdc.activity_type)                                                                                                                                                                        AS activity_type,
-    COALESCE(inbound_forms_high.in_current_scoring_model, subscription.in_current_scoring_model, fill_out_li_form.in_current_scoring_model, visit_key_page.in_current_scoring_model, visit_low_page.in_current_scoring_model, visit_multi_pages.in_current_scoring_model, email_bounced.in_current_scoring_model, email_unsubscribe.in_current_scoring_model, lead_score_decay.in_current_scoring_model, trial_self_managed_personal.in_current_scoring_model, trial_saas_personal.in_current_scoring_model, filled_out_form_general.in_current_scoring_model, change_nurture_track.in_current_scoring_model, change_score.in_current_scoring_model, click_link.in_current_scoring_model, email_delivered.in_current_scoring_model, email_opened.in_current_scoring_model, push_lead_to_marketo.in_current_scoring_model, email_sent.in_current_scoring_model, push_lead_to_sfdc.in_current_scoring_model) AS in_current_scoring_model,
-    COALESCE(inbound_forms_high.scored_action, subscription.scored_action, fill_out_li_form.scored_action, visit_key_page.scored_action, visit_low_page.scored_action, visit_multi_pages.scored_action, email_bounced.scored_action, email_unsubscribe.scored_action, lead_score_decay.scored_action, trial_self_managed_personal.scored_action, trial_saas_personal.scored_action, filled_out_form_general.scored_action, change_nurture_track.scored_action, change_score.scored_action, click_link.scored_action, email_delivered.scored_action, email_opened.scored_action, push_lead_to_marketo.scored_action, email_sent.scored_action, push_lead_to_sfdc.scored_action)                                                                                                                                                                                                                             AS scored_action
+    COALESCE(combined_campaigns_with_activity_type.activity_type, inbound_forms_high.activity_type, subscription.activity_type, fill_out_li_form.activity_type, visit_key_page.activity_type, visit_low_page.activity_type, email_bounced.activity_type, email_unsubscribe.activity_type, lead_score_decay.activity_type, trial_self_managed_personal.activity_type, trial_saas_personal.activity_type, filled_out_form_general.activity_type, change_nurture_track.activity_type, change_score.activity_type, click_link.activity_type, email_delivered.activity_type, email_opened.activity_type, push_lead_to_marketo.activity_type, email_sent.activity_type, push_lead_to_sfdc.activity_type)                                                                                                                                                                        AS activity_type,
+    COALESCE(inbound_forms_high.in_current_scoring_model, subscription.in_current_scoring_model, fill_out_li_form.in_current_scoring_model, visit_key_page.in_current_scoring_model, visit_low_page.in_current_scoring_model, email_bounced.in_current_scoring_model, email_unsubscribe.in_current_scoring_model, lead_score_decay.in_current_scoring_model, trial_self_managed_personal.in_current_scoring_model, trial_saas_personal.in_current_scoring_model, filled_out_form_general.in_current_scoring_model, change_nurture_track.in_current_scoring_model, change_score.in_current_scoring_model, click_link.in_current_scoring_model, email_delivered.in_current_scoring_model, email_opened.in_current_scoring_model, push_lead_to_marketo.in_current_scoring_model, email_sent.in_current_scoring_model, push_lead_to_sfdc.in_current_scoring_model) AS in_current_scoring_model,
+    COALESCE(inbound_forms_high.scored_action, subscription.scored_action, fill_out_li_form.scored_action, visit_key_page.scored_action, visit_low_page.scored_action, email_bounced.scored_action, email_unsubscribe.scored_action, lead_score_decay.scored_action, trial_self_managed_personal.scored_action, trial_saas_personal.scored_action, filled_out_form_general.scored_action, change_nurture_track.scored_action, change_score.scored_action, click_link.scored_action, email_delivered.scored_action, email_opened.scored_action, push_lead_to_marketo.scored_action, email_sent.scored_action, push_lead_to_sfdc.scored_action)                                                                                                                                                                                                                             AS scored_action
   FROM activites_date_final
   LEFT JOIN combined_campaigns_with_activity_type
     ON activites_date_final.dim_marketo_person_id = combined_campaigns_with_activity_type.dim_marketo_person_id
       AND activites_date_final.activity_datetime = combined_campaigns_with_activity_type.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = combined_campaigns_with_activity_type.dim_marketo_activity_id
   LEFT JOIN inbound_forms_high
     ON activites_date_final.dim_marketo_person_id = inbound_forms_high.dim_marketo_person_id
       AND activites_date_final.activity_datetime = inbound_forms_high.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = inbound_forms_high.dim_marketo_activity_id
   LEFT JOIN subscription
     ON activites_date_final.dim_marketo_person_id = subscription.dim_marketo_person_id
       AND activites_date_final.activity_datetime = subscription.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = subscription.dim_marketo_activity_id
   LEFT JOIN fill_out_li_form
     ON activites_date_final.dim_marketo_person_id = fill_out_li_form.dim_marketo_person_id
       AND activites_date_final.activity_datetime = fill_out_li_form.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = fill_out_li_form.dim_marketo_activity_id
   LEFT JOIN visit_key_page
     ON activites_date_final.dim_marketo_person_id = visit_key_page.dim_marketo_person_id
       AND activites_date_final.activity_datetime = visit_key_page.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = visit_key_page.dim_marketo_activity_id
   LEFT JOIN visit_low_page
     ON activites_date_final.dim_marketo_person_id = visit_low_page.dim_marketo_person_id
       AND activites_date_final.activity_datetime = visit_low_page.activity_datetime
-  LEFT JOIN visit_multi_pages
-    ON activites_date_final.dim_marketo_person_id = visit_multi_pages.dim_marketo_person_id
-      AND activites_date_final.activity_datetime = visit_multi_pages.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = visit_low_page.dim_marketo_activity_id
   LEFT JOIN email_bounced
     ON activites_date_final.dim_marketo_person_id = email_bounced.dim_marketo_person_id
       AND activites_date_final.activity_datetime = email_bounced.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = email_bounced.dim_marketo_activity_id
   LEFT JOIN email_unsubscribe
     ON activites_date_final.dim_marketo_person_id = email_unsubscribe.dim_marketo_person_id
       AND activites_date_final.activity_datetime = email_unsubscribe.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = email_unsubscribe.dim_marketo_activity_id
   LEFT JOIN lead_score_decay
     ON activites_date_final.dim_marketo_person_id = lead_score_decay.dim_marketo_person_id
       AND activites_date_final.activity_datetime = lead_score_decay.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = lead_score_decay.dim_marketo_activity_id
   LEFT JOIN trial_self_managed_personal
     ON activites_date_final.dim_marketo_person_id = trial_self_managed_personal.dim_marketo_person_id
       AND activites_date_final.activity_datetime = trial_self_managed_personal.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = trial_self_managed_personal.dim_marketo_activity_id
   LEFT JOIN trial_saas_personal
     ON activites_date_final.dim_marketo_person_id = trial_saas_personal.dim_marketo_person_id
       AND activites_date_final.activity_datetime = trial_saas_personal.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = trial_saas_personal.dim_marketo_activity_id
   LEFT JOIN filled_out_form_general
     ON activites_date_final.dim_marketo_person_id = filled_out_form_general.dim_marketo_person_id
       AND activites_date_final.activity_datetime = filled_out_form_general.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = filled_out_form_general.dim_marketo_activity_id
   LEFT JOIN add_to_nurture
     ON activites_date_final.dim_marketo_person_id = add_to_nurture.dim_marketo_person_id
       AND activites_date_final.activity_datetime = add_to_nurture.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = add_to_nurture.dim_marketo_activity_id
   LEFT JOIN change_nurture_track
     ON activites_date_final.dim_marketo_person_id = change_nurture_track.dim_marketo_person_id
       AND activites_date_final.activity_datetime = change_nurture_track.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = change_nurture_track.dim_marketo_activity_id
   LEFT JOIN change_score
     ON activites_date_final.dim_marketo_person_id = change_score.dim_marketo_person_id
       AND activites_date_final.activity_datetime = change_score.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = change_score.dim_marketo_activity_id
   LEFT JOIN click_link
     ON activites_date_final.dim_marketo_person_id = click_link.dim_marketo_person_id
       AND activites_date_final.activity_datetime = click_link.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = click_link.dim_marketo_activity_id
   LEFT JOIN email_delivered
     ON activites_date_final.dim_marketo_person_id = email_delivered.dim_marketo_person_id
       AND activites_date_final.activity_datetime = email_delivered.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = email_delivered.dim_marketo_activity_id
   LEFT JOIN email_opened
     ON activites_date_final.dim_marketo_person_id = email_opened.dim_marketo_person_id
       AND activites_date_final.activity_datetime = email_opened.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = email_opened.dim_marketo_activity_id
   LEFT JOIN push_lead_to_marketo
     ON activites_date_final.dim_marketo_person_id = push_lead_to_marketo.dim_marketo_person_id
       AND activites_date_final.activity_datetime = push_lead_to_marketo.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = push_lead_to_marketo.dim_marketo_activity_id
   LEFT JOIN email_sent
     ON activites_date_final.dim_marketo_person_id = email_sent.dim_marketo_person_id
       AND activites_date_final.activity_datetime = email_sent.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = email_sent.dim_marketo_activity_id
   LEFT JOIN push_lead_to_sfdc
     ON activites_date_final.dim_marketo_person_id = push_lead_to_sfdc.dim_marketo_person_id
       AND activites_date_final.activity_datetime = push_lead_to_sfdc.activity_datetime
+      AND activites_date_final.dim_marketo_activity_id = push_lead_to_sfdc.dim_marketo_activity_id
 
 ),
 
 final AS (
 
   SELECT DISTINCT
-    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action','form_fields','campaign_id','marketo_campaign_id','marketo_email_id','marketo_webpage_id']) }} AS marketo_activity_unique_id,
+    {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action']) }} AS marketo_activity_unique_id,
     activities_final.*
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL

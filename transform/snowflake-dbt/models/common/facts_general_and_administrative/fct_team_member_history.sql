@@ -17,14 +17,14 @@ final AS (
         AND hire_rank_asc = 2
         THEN '2021-02-15'
       ELSE hired_date
-    END              AS hired_date,
+    END              AS hire_date,
     termination_date AS term_date,
     term_rank_asc,
     last_date
 
   FROM prep_team_member_history
 
-)
+)ß
 
 {{ dbt_audit(
     cte_ref='final',

@@ -213,7 +213,6 @@ renamed AS (
     groove_removed_from_flow_date__c::DATE AS groove_removed_from_flow_date,
     groove_removed_from_flow_reason__c AS groove_removed_from_flow_reason,
     dascoopcomposer__groove_create_opportunity__c AS groove_create_opportunity_url,
-    dascoopcomposer__email_domain__c AS groove_email_domain,
     groove_engagement_score__c AS groove_engagement_score,
     groove_outbound_email_counter__c AS groove_outbound_email_counter,
 

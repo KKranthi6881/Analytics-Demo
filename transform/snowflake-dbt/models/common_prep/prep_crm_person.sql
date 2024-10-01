@@ -319,7 +319,7 @@ WITH biz_person AS (
       groove_removed_from_flow_date,
       groove_removed_from_flow_reason,
       groove_create_opportunity_url,
-      groove_email_domain,
+      NULL AS groove_email_domain,
       groove_engagement_score,
       groove_outbound_email_counter,
       NULL AS is_groove_converted,  

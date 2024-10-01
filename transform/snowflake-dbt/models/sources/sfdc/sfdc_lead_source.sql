@@ -195,10 +195,10 @@ renamed AS (
     --Groove
     groove_active_flows_count__c AS groove_active_flows_count,
     groove_added_to_flow_date__c::DATE AS groove_added_to_flow_date,
-    dascoopcomposer__groove_convert__c::BOOLEAN AS is_groove_converted,
+    dascoopcomposer__groove_convert__c AS is_groove_converted,
     groove_flow_completed_date__c::DATE AS groove_flow_completed_date,
     dascoopcomposer__groove_notes__c AS groove_notes,
-    dascoopcomposer__is_created_by_groove__c::BOOLEAN AS is_created_by_groove,
+    dascoopcomposer__is_created_by_groove__c AS is_created_by_groove,
     groove_last_engagement__c AS groove_last_engagement,
     groove_last_engagement_type__c AS groove_last_engagement_type,
     groove_last_flow_name__c AS groove_last_flow_name,

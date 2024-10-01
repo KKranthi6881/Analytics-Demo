@@ -520,7 +520,7 @@ WITH biz_person AS (
       groove_notes,
       is_created_by_groove,
       groove_last_engagement,
-      roove_last_engagement_type,
+      groove_last_engagement_type,
       groove_last_flow_name,
       groove_last_flow_status,
       groove_last_flow_step_number,

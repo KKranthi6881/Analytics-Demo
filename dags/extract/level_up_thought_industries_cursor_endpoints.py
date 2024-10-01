@@ -61,11 +61,12 @@ dag = DAG(
 )
 
 endpoint_classes = (
-    "Users",
-    "Content",
-    "Meetings",
+    "AssessmentAttempts",
     "Clients",
+    "Content",
     "Coupons",
+    "Meetings",
+    "Users",
 )
 extract_tasks = []
 

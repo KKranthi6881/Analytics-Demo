@@ -127,9 +127,9 @@ renamed AS (
     dnbconnect__d_b_match_confidence_code__c::NUMERIC AS dnb_match_confidence_score,
     dnbconnect__d_b_match_grade__c::TEXT AS dnb_match_grade,
     dnbconnect__d_b_connect_company_profile__c::TEXT AS dnb_connect_company_profile_id,
-    duns__c::NUMERIC AS dnb_duns,
-    global_ultimate_duns__c::NUMERIC AS dnb_global_ultimate_duns,
-    domestic_ultimate_duns__c::NUMERIC AS dnb_domestic_ultimate_duns,
+    IFF( duns__c REGEXP '^\\d{9}$', duns__c, NULL ) AS dnb_duns,
+    IFF( global_ultimate_duns__c REGEXP '^\\d{9}$', global_ultimate_duns__c , NULL ) AS dnb_global_ultimate_duns,
+    IFF( domestic_ultimate_duns__c REGEXP '^\\d{9}$', domestic_ultimate_duns__c , NULL ) AS dnb_domestic_ultimate_duns,
     dnb_exclude_company__c::BOOLEAN AS dnb_exclude_company,
 
     -- present state info
@@ -153,14 +153,14 @@ renamed AS (
     using_ce__c AS count_using_ce,
 
     --account based marketing fields
-    abm_tier__c AS abm_tier,
+    NULL AS abm_tier,
     gtm_strategy__c AS gtm_strategy,
     gtm_acceleration_date__c AS gtm_acceleration_date,
     gtm_account_based_date__c AS gtm_account_based_date,
     gtm_account_centric_date__c AS gtm_account_centric_date,
-    abm_tier_1_date__c AS abm_tier_1_date,
-    abm_tier_2_date__c AS abm_tier_2_date,
-    abm_tier_3_date__c AS abm_tier_3_date,
+    NULL AS abm_tier_1_date,
+    NULL AS abm_tier_2_date,
+    NULL AS abm_tier_3_date,
 
     --demandbase fields
     NULL AS demandbase_account_list,

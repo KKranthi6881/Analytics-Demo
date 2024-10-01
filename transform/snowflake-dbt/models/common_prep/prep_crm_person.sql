@@ -291,7 +291,7 @@ WITH biz_person AS (
       groove_active_flows_count,
       groove_added_to_flow_date,
       NULL AS is_groove_converted,
-      groove_email,
+      NULL AS groove_email,
       groove_flow_completed_date,
       groove_notes,
       is_created_by_groove,

@@ -111,18 +111,55 @@ manager_data: Retrieves opportunity owner information for the Revenue & Analytic
 
 ### Key calculations
 
-List price per unit
-Discount on deal
-End-user discount
-ARR (Annual Recurring Revenue) including channel margin
-Programmatic discount
-Overall discount
+List price per unit - calculated as list price divided by quantity
+End-user discount - discount given to the end user (encluding reseller discount)
+ARR and ARR including channel margin per invoice item
+Programmatic discount - reseller discount
+Overall discount - end user plus reseller discount
 
 ### Categorization
 The code creates various buckets for seats, list prices, and discount percentages to facilitate analysis.
 
 ### Filtering
 The data is filtered to include only eligible discounts and fiscal quarters from FY23-Q1 onwards.
+
+### Other fields
+
+dim_parent_crm_account_id - CRM ID of the parent account for subscription owner
+dim_crm_opportunity_id - opportunity ID related to the invoice item
+invoice_item_id - smallest grain of the model, singular item on the invoice
+dim_subscription_id - subscription ID for the subscription version created by the order leading to the invoice creation
+resale_partner_name - reseller name
+parent_crm_account_segment
+parent_crm_account_geo
+parent_crm_account_region
+parent_crm_account_country
+product_name
+product_delivery_type
+product_tier_name
+rate_plan_charge_description
+deal_path_name
+sales_type
+order_type
+seats_bucket
+list_price_buckets
+end_user_discount_buckets
+quantity
+list_price
+arr
+opportunity_name
+report_geo_updated
+report_area
+report_region
+report_segment
+opportunity_owner_id
+dim_crm_account_id
+opportunity_owner
+opportunity_owner_email
+opportunity_owner_manager_name
+opportunity_owner_manager_email
+opportunity_owner_3rd_line_manager_email
+opportunity_owner_4th_line_manager_email
 
 {% enddocs %}
 

@@ -235,10 +235,10 @@
       END                                                               AS estimated_total_future_billings
 
     FROM zuora_rate_plan 
-    LEFT JOIN zuora_charge_metrics
-      ON zuora_rate_plan.rate_plan_id = zuora_charge_metrics.rate_plan_charge_id
     INNER JOIN zuora_rate_plan_charge
       ON zuora_rate_plan.rate_plan_id = zuora_rate_plan_charge.rate_plan_id
+    LEFT JOIN zuora_charge_metrics
+      ON zuora_rate_plan_charge.rate_plan_charge_id = zuora_charge_metrics.rate_plan_charge_id
     INNER JOIN zuora_subscription
       ON zuora_rate_plan.subscription_id = zuora_subscription.subscription_id
     INNER JOIN zuora_account

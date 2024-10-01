@@ -126,6 +126,20 @@
       AND ABS(ROUND(adjustment,5)) > 0
     {{ dbt_utils.group_by(n=7) }}
 
+), charge_to_order AS (
+
+    SELECT 
+      zuora_rate_plan_charge.rate_plan_charge_id,
+      zuora_order_action.order_id
+    FROM zuora_rate_plan
+    INNER JOIN zuora_rate_plan_charge
+      ON zuora_rate_plan.rate_plan_id = zuora_rate_plan_charge.rate_plan_id
+    INNER JOIN zuora_order_action_rate_plan
+      ON zuora_rate_plan.rate_plan_id = zuora_order_action_rate_plan.rate_plan_id
+    INNER JOIN zuora_order_action
+      ON zuora_order_action_rate_plan.order_action_id = zuora_order_action.order_action_id
+    {{ dbt_utils.group_by(n=2) }}
+
 ), non_manual_charges AS (
 
     SELECT
@@ -133,6 +147,7 @@
       zuora_subscription.subscription_name,
       zuora_subscription.subscription_name_slugify,
       zuora_subscription.version                                        AS subscription_version,
+      zuora_subscription.created_by_id                                  AS subscription_created_by_id,
       zuora_rate_plan_charge.rate_plan_charge_number,
       zuora_rate_plan_charge.version                                    AS rate_plan_charge_version,
       zuora_rate_plan_charge.segment                                    AS rate_plan_charge_segment,
@@ -147,6 +162,7 @@
       zuora_rate_plan_charge.account_id                                 AS dim_billing_account_id,
       map_merged_crm_account.dim_crm_account_id                         AS dim_crm_account_id,
       sfdc_account.ultimate_parent_account_id                           AS dim_parent_crm_account_id,
+      charge_to_order.order_id                                          AS dim_order_id,
       {{ get_date_id('zuora_rate_plan_charge.effective_start_date') }}  AS effective_start_date_id,
       {{ get_date_id('zuora_rate_plan_charge.effective_end_date') }}    AS effective_end_date_id,
 
@@ -158,7 +174,7 @@
       zuora_rate_plan_charge.is_last_segment,
       zuora_rate_plan_charge.discount_level,
       zuora_rate_plan_charge.charge_type,
-      zuora_rate_plan.amendment_type                                    AS rate_plan_charge_amendement_type,
+      zuora_rate_plan.amendment_type                                    AS rate_plan_charge_amendment_type,
       zuora_rate_plan_charge.unit_of_measure,
       CASE
         WHEN DATE_TRUNC('month',zuora_rate_plan_charge.charged_through_date) = zuora_rate_plan_charge.effective_end_month::DATE
@@ -175,6 +191,7 @@
       END                                                               AS is_included_in_arr_calc,
 
       --Dates
+      zuora_subscription.subscription_start_date                        AS subscription_start_date,
       zuora_subscription.subscription_end_date                          AS subscription_end_date,
       zuora_rate_plan_charge.effective_start_date::DATE                 AS effective_start_date,
       zuora_rate_plan_charge.effective_end_date::DATE                   AS effective_end_date,
@@ -185,6 +202,7 @@
       zuora_rate_plan_charge.updated_date::DATE                         AS charge_updated_date,
       DATEDIFF(month, zuora_rate_plan_charge.effective_start_month::DATE, zuora_rate_plan_charge.effective_end_month::DATE)
                                                                         AS charge_term,
+      zuora_rate_plan_charge.billing_period,
 
       --Additive Fields
       zuora_rate_plan_charge.mrr,
@@ -211,6 +229,8 @@
       previous_mrr * 12                                                 AS previous_arr,
       zuora_rate_plan_charge.delta_mrc * 12                             AS delta_arc,
       delta_mrr * 12                                                    AS delta_arr,
+      booking_transaction.list_price,
+      charge_contractual_value.elp                                      AS extended_list_price,
       zuora_rate_plan_charge.quantity,
       LAG(zuora_rate_plan_charge.quantity,1) OVER (PARTITION BY zuora_subscription.subscription_name, zuora_rate_plan_charge.rate_plan_charge_number
                                                    ORDER BY zuora_rate_plan_charge.segment, zuora_subscription.version)
@@ -232,9 +252,10 @@
       CASE
         WHEN is_paid_in_full = FALSE THEN months_of_future_billings * zuora_rate_plan_charge.mrr
         ELSE 0
-      END                                                               AS estimated_total_future_billings
+      END                                                               AS estimated_total_future_billings,
+      0                                                                 AS is_manual_charge
 
-    FROM zuora_rate_plan 
+    FROM zuora_rate_plan
     INNER JOIN zuora_rate_plan_charge
       ON zuora_rate_plan.rate_plan_id = zuora_rate_plan_charge.rate_plan_id
     LEFT JOIN zuora_charge_metrics
@@ -247,6 +268,12 @@
       ON zuora_account.crm_id = map_merged_crm_account.sfdc_account_id
     LEFT JOIN sfdc_account
       ON map_merged_crm_account.dim_crm_account_id = sfdc_account.account_id
+    LEFT JOIN charge_to_order
+      ON zuora_rate_plan_charge.rate_plan_charge_id = charge_to_order.rate_plan_charge_id
+    LEFT JOIN charge_contractual_value
+      ON charge_contractual_value.rate_plan_charge_id = zuora_rate_plan_charge.rate_plan_charge_id
+    LEFT JOIN booking_transaction
+      ON booking_transaction.rate_plan_charge_id = zuora_rate_plan_charge.rate_plan_charge_id
 
  ), manual_charges_prep AS (
   
@@ -274,6 +301,7 @@
       active_zuora_subscription.subscription_name                                           AS subscription_name,
       active_zuora_subscription.subscription_name_slugify                                   AS subscription_name_slugify,
       active_zuora_subscription.version                                                     AS subscription_version,
+      active_zuora_subscription.created_by_id                                               AS subscription_created_by_id,
       NULL                                                                                  AS rate_plan_charge_number,
       NULL                                                                                  AS rate_plan_charge_version,
       NULL                                                                                  AS rate_plan_charge_segment,
@@ -284,6 +312,7 @@
       manual_charges_prep.dim_billing_account_id                                            AS dim_billing_account_id,
       zuora_account.crm_id                                                                  AS dim_crm_account_id,
       sfdc_account.ultimate_parent_account_id                                               AS dim_parent_crm_account_id,
+      MD5(-1)                                                                               AS dim_order_id,
       {{ get_date_id('manual_charges_prep.effective_start_date') }}                         AS effective_start_date_id,
       {{ get_date_id('manual_charges_prep.effective_end_date') }}                           AS effective_end_date_id,
       active_zuora_subscription.subscription_status                                         AS subscription_status,
@@ -293,7 +322,7 @@
       'TRUE'                                                                                AS is_last_segment,
       NULL                                                                                  AS discount_level,
       'Recurring'                                                                           AS charge_type,
-      NULL                                                                                  AS rate_plan_charge_amendement_type,
+      NULL                                                                                  AS rate_plan_charge_amendment_type,
       manual_charges_prep.unit_of_measure                                                   AS unit_of_measure,
       'TRUE'                                                                                AS is_paid_in_full,
       active_zuora_subscription.current_term                                                AS months_of_future_billings,
@@ -302,6 +331,7 @@
           THEN TRUE
         ELSE FALSE
       END                                                                                   AS is_included_in_arr_calc,
+      active_zuora_subscription.subscription_start_date                                     AS subscription_start_date,
       active_zuora_subscription.subscription_end_date                                       AS subscription_end_date,
       effective_start_date                                                                  AS effective_start_date,
       effective_end_date                                                                    AS effective_end_date,
@@ -311,6 +341,7 @@
       revenue_contract_line_created_date                                                    AS charge_created_date,
       revenue_contract_line_updated_date                                                    AS charge_updated_date,
       DATEDIFF('month', effective_start_month::DATE, effective_end_month::DATE)             AS charge_term,
+      NULL                                                                                  AS billing_period,
       manual_charges_prep.mrr                                                               AS mrr,
       NULL                                                                                  AS zuora_charge_metrics_gross_amount_mrr,
       NULL                                                                                  AS zuora_charge_metrics_net_amount_mrr,
@@ -324,6 +355,8 @@
       NULL                                                                                  AS previous_arr,
       NULL                                                                                  AS delta_arc,
       NULL                                                                                  AS delta_arr,
+      NULL                                                                                  AS list_price,
+      NULL                                                                                  AS extended_list_price,
       0                                                                                     AS quantity,
       NULL                                                                                  AS previous_quantity_calc,
       NULL                                                                                  AS previous_quantity,
@@ -334,7 +367,9 @@
       CASE
         WHEN is_paid_in_full = FALSE THEN months_of_future_billings * manual_charges_prep.mrr
         ELSE 0
-      END                                                                         AS estimated_total_future_billings
+      END                                                                                   AS estimated_total_future_billings,
+      1                                                                                     AS is_manual_charge
+
     FROM manual_charges_prep
     INNER JOIN active_zuora_subscription
       ON manual_charges_prep.subscription_name = active_zuora_subscription.subscription_name
@@ -381,7 +416,7 @@
 {{ dbt_audit(
     cte_ref="arr_analysis_framework",
     created_by="@michellecooper",
-    updated_by="@nmcavinue",
+    updated_by="@chrissharp",
     created_date="2022-04-13",
-    updated_date="2023-05-30"
+    updated_date="2024-10-01"
 ) }}

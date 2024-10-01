@@ -275,6 +275,12 @@
     mart_crm_person.source_buckets,
     mart_crm_person.email_domain_type,
     mart_crm_person.sfdc_record_type,
+    mart_crm_person.mql_worked_by_user_name,
+    mart_crm_person.mql_worked_by_user_manager_name,
+    mart_crm_person.last_worked_by_date,
+    mart_crm_person.last_worked_by_datetime,
+    mart_crm_person.last_worked_by_user_manager_name,
+    mart_crm_person.last_worked_by_user_name,
     CASE 
       WHEN mart_crm_person.propensity_to_purchase_score_group IS NULL 
         THEN 'No PTP Score' 
@@ -489,6 +495,12 @@
     NULL AS source_buckets,
     NULL AS email_domain_type,
     NULL AS sfdc_record_type,
+    NULL AS mql_worked_by_user_name,
+    NULL AS mql_worked_by_user_manager_name,
+    NULL AS last_worked_by_date,
+    NULL AS last_worked_by_datetime,
+    NULL AS last_worked_by_user_manager_name,
+    NULL AS last_worked_by_user_name,
     NULL AS propensity_to_purchase_score_group,
     NULL AS is_high_ptp_lead,
     NULL AS marketo_last_interesting_moment,
@@ -649,7 +661,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rkohnke",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2023-09-06",
-    updated_date="2024-09-09",
+    updated_date="2024-10-01",
   ) }}

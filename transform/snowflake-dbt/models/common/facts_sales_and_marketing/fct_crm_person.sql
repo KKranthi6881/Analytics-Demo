@@ -40,7 +40,9 @@ WITH account_dims_mapping AS (
       high_priority_datetime,
       propensity_to_purchase_days_since_trial_start,
       propensity_to_purchase_score_date,
-
+      last_worked_by_date,
+      last_worked_by_datetime,
+      
     --Groove
       groove_active_flows_count,
       groove_added_to_flow_date,

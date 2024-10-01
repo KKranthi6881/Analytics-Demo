@@ -243,6 +243,14 @@
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
 
+    -- Worked By
+      dim_crm_person.mql_worked_by_user_name,
+      dim_crm_person.mql_worked_by_user_manager_name,
+      fct_crm_person.last_worked_by_date,
+      fct_crm_person.last_worked_by_datetime,
+      dim_crm_person.last_worked_by_user_manager_name,
+      dim_crm_person.last_worked_by_user_name,
+
       --Groove
       dim_crm_person.is_groove_converted,
       dim_crm_person.groove_email,

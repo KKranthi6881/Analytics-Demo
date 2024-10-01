@@ -133,6 +133,12 @@ WITH final AS (
       six_sense_person_update_date,
       six_sense_segments,  
 
+    -- Worked By
+      mql_worked_by_user_name,
+      mql_worked_by_user_manager_name,
+      last_worked_by_user_manager_name,
+      last_worked_by_user_name,
+
     --Groove
       is_groove_converted,
       groove_email,

@@ -138,6 +138,13 @@ renamed AS (
     is_defaulted_trial__c as is_defaulted_trial,
     {{ sfdc_source_buckets('leadsource') }}
 
+    -- worked by
+    mql_worked_by_user_name__c AS mql_worked_by_user_name,
+    mql_worked_by_user_manager_name__c AS mql_worked_by_user_manager_name,
+    last_worked_by_date_time__c::DATE AS last_worked_by_date,
+    last_worked_by_date_time__c::TIMESTAMP AS last_worked_by_datetime,
+    last_worked_by_user_manager_name__c AS last_worked_by_user_manager_name,
+    last_worked_by_user_name__c AS last_worked_by_user_name,
 
     -- account demographics fields
     account_demographics_sales_segment__c AS account_demographics_sales_segment,

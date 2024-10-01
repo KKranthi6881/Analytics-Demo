@@ -341,6 +341,8 @@ WITH account_dims_mapping AS (
       crm_person.is_partner_recalled,
       crm_person.is_lead_source_trial,
       crm_person.is_high_priority,
+      crm_person.last_worked_by_date,
+      crm_person.last_worked_by_datetime,
 
     --Groove
       crm_person.groove_active_flows_count,

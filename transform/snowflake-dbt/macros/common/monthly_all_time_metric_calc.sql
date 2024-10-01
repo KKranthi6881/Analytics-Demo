@@ -1,4 +1,4 @@
-{%- macro monthly_all_time_metric_calc(metric_value, dim_installation_id, metrics_path, ping_created_at, is_current_ping) -%}
+{%- macro monthly_all_time_metric_calc(metric_value, dim_installation_id, metrics_path, ping_created_at) -%}
 
 {{ metric_value }} -
 COALESCE(LAG({{ metric_value }}) OVER

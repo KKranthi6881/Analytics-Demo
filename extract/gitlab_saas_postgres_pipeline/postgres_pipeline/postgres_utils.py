@@ -45,7 +45,7 @@ DELETE_METADATA_TABLE = "delete_metadata"
 
 INCREMENTAL_LOAD_TYPE_BY_ID = "load_by_id"
 
-IS_CELLS_LIVE = True  # when true a cells db is live and the regular legacy upload process is not run, instead a leader <> follower process is run
+IS_CELLS_LIVE = False  # when true a cells db is live and the regular legacy upload process is not run, instead a leader <> follower process is run
 
 
 def get_gcs_scoped_credentials():

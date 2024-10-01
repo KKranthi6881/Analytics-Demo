@@ -40,6 +40,17 @@ WITH account_dims_mapping AS (
       high_priority_datetime,
       propensity_to_purchase_days_since_trial_start,
       propensity_to_purchase_score_date,
+
+    --Groove
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      groove_flow_completed_date,
+      groove_next_step_due_date,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_engagement_score,
+      groove_outbound_email_counter,
+
       email_hash,
       CASE
         WHEN LOWER(lead_source) LIKE '%trial - gitlab.com%' THEN TRUE
@@ -329,6 +340,16 @@ WITH account_dims_mapping AS (
       crm_person.is_lead_source_trial,
       crm_person.is_high_priority,
 
+    --Groove
+      crm_person.groove_active_flows_count,
+      crm_person.groove_added_to_flow_date,
+      crm_person.groove_flow_completed_date,
+      crm_person.groove_next_step_due_date,
+      crm_person.groove_overdue_days,
+      crm_person.groove_removed_from_flow_date,
+      crm_person.groove_engagement_score,
+      crm_person.groove_outbound_email_counter,
+
      -- information fields
       crm_person.name_of_active_sequence,
       crm_person.sequence_task_due_date,
@@ -476,5 +497,5 @@ WITH account_dims_mapping AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-01",
-    updated_date="2024-07-31"
+    updated_date="2024-10-01"
 ) }}

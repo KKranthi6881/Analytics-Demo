@@ -242,7 +242,38 @@
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
-      
+
+      --Groove
+      dim_crm_person.is_groove_converted,
+      dim_crm_person.groove_email,
+      dim_crm_person.groove_notes,
+      dim_crm_person.is_created_by_groove,
+      dim_crm_person.groove_last_engagement,
+      dim_crm_person.groove_last_engagement_type,
+      dim_crm_person.groove_last_flow_name,
+      dim_crm_person.groove_last_flow_status,
+      dim_crm_person.groove_last_flow_step_number,
+      dim_crm_person.groove_last_flow_step_type,
+      dim_crm_person.groove_last_step_completed,
+      dim_crm_person.groove_last_step_skipped,
+      dim_crm_person.groove_last_touch,
+      dim_crm_person.groove_last_touch_type,
+      dim_crm_person.groove_log_a_call_url,
+      dim_crm_person.groove_mobile_number,
+      dim_crm_person.groove_phone_number,
+      dim_crm_person.groove_removed_from_flow_reason,
+      dim_crm_person.groove_create_opportunity_url,
+      dim_crm_person.groove_email_domain,
+      dim_crm_person.is_groove_converted,
+      fct_crm_person.groove_active_flows_count,
+      fct_crm_person.groove_added_to_flow_date,
+      fct_crm_person.groove_flow_completed_date,
+      fct_crm_person.groove_next_step_due_date,
+      fct_crm_person.groove_overdue_days,
+      fct_crm_person.groove_removed_from_flow_date,
+      fct_crm_person.groove_engagement_score,
+      fct_crm_person.groove_outbound_email_counter,
+
       --MQL and Most Recent Touchpoint info
       dim_crm_person.bizible_mql_touchpoint_id,
       dim_crm_person.bizible_mql_touchpoint_date,
@@ -353,5 +384,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-07-31",
+    updated_date="2024-10-01",
   ) }}  

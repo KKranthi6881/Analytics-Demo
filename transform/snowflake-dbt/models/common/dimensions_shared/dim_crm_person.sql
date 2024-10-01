@@ -140,7 +140,6 @@ WITH final AS (
       last_worked_by_user_name,
 
     --Groove
-      is_groove_converted,
       groove_email,
       groove_notes,
       is_created_by_groove,

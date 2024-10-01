@@ -252,7 +252,6 @@
       dim_crm_person.last_worked_by_user_name,
 
       --Groove
-      dim_crm_person.is_groove_converted,
       dim_crm_person.groove_email,
       dim_crm_person.groove_notes,
       dim_crm_person.is_created_by_groove,

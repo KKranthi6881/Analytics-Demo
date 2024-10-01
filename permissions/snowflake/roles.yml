@@ -160,6 +160,10 @@ databases:
       shared: false
   - pempey_prep:
       shared: false
+  - psmith_prod:
+      shared: false
+  - psmith_prep:
+      shared: false
   - rakreddy_prod:
       shared: false
   - rakreddy_prep:
@@ -322,6 +326,7 @@ roles:
   - analyst_core:
       warehouses:
         - dev_xs
+        - dev_s
         - dev_l
       member_of:
         - boneyard
@@ -509,6 +514,8 @@ roles:
         - snowplow
         - snowflake_db
         - version_db
+        - workday_hcm
+        - workday_hcm_sandbox
         - zendesk
         - zuora
         - zuora_central_sandbox
@@ -537,6 +544,22 @@ roles:
   - analyst_sales_sensitive:
       warehouses:
         - dev_xs
+  - analyst_support:
+      warehouses:
+        - dev_xs
+      member_of:
+        - snowflake_analyst
+        - zendesk
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.sensitive
+        tables:
+          read:
+            - prep.sensitive.zendesk_ticket_custom_field_values_sensitive
   - analyst_marketing_sensitive:
       warehouses:
         - dev_xs
@@ -640,6 +663,7 @@ roles:
       warehouses:
         - dev_l
         - dev_xs
+        - dev_s
         - dev_m
         - loading
         - loading_xl
@@ -784,6 +808,7 @@ roles:
             - raw.*.*
   - data_science:
       warehouses:
+        - dev_s
         - dev_xs
         - dev_l
       privileges:
@@ -797,6 +822,7 @@ roles:
             - prod.workspace_data_science
             - prod.common
             - prod.legacy
+            - prod.specific
             - prod.common_mart_product
             - prod.restricted_safe_common_mart_sales
             - prod.common_mart_marketing
@@ -821,6 +847,7 @@ roles:
             - prep.customers.*
             - prod.common.*
             - prod.legacy.*
+            - prod.specific.*
             - prod.common_mart_product.*
             - prod.restricted_safe_common_mart_sales.*
             - prod.restricted_safe_common.*
@@ -831,6 +858,7 @@ roles:
             - raw.data_science.*
   - data_science_sensitive:
       warehouses:
+        - dev_s
         - dev_xs
         - dev_l
       member_of:
@@ -846,6 +874,7 @@ roles:
             - prod.workspace_data_science
             - prod.common
             - prod.legacy
+            - prod.specific
             - prod.common_mart_product
             - prod.restricted_safe_common_mart_sales
             - prod.common_mart_marketing
@@ -871,6 +900,7 @@ roles:
             - prep.customers.*
             - prod.common.*
             - prod.legacy.*
+            - prod.specific.*
             - prod.common_mart_product.*
             - prod.restricted_safe_common_mart_sales.*
             - prod.restricted_safe_common.*
@@ -907,6 +937,7 @@ roles:
             - prod.common_prep
             - prod.common_mapping
             - prod.legacy
+            - prod.specific
             - prod.common_mart_product
             - prod.restricted_safe_common_mart_sales
             - prod.common_mart_sales
@@ -943,6 +974,7 @@ roles:
             - prod.common_prep.*
             - prod.common_mapping.*
             - prod.legacy.*
+            - prod.specific.*
             - prod.common_mart_product.*
             - prod.restricted_safe_common_mart_sales.*
             - prod.common_mart_sales.*
@@ -995,6 +1027,7 @@ roles:
   - product_manager:
       warehouses:
         - dev_xs
+        - dev_s
         - dev_l
         - dev_xl
       member_of:
@@ -1080,9 +1113,10 @@ roles:
         - snowflake_db
   - transformer:
       warehouses:
-        - dev_l
-        - dev_m
         - dev_xs
+        - dev_s
+        - dev_m
+        - dev_l
         - dev_xl
         - transforming_s
         - transforming_l
@@ -1091,6 +1125,14 @@ roles:
         - transforming_4xl
         - backups_xs
         - datasiren
+        - lab_transforming_xs
+        - lab_transforming_s
+        - lab_transforming_m
+        - lab_transforming_l
+        - lab_transforming_xl
+        - lab_transforming_2xl
+        - lab_transforming_3xl
+        - lab_transforming_4xl
       member_of:
         - covid19
         - snowflake_db
@@ -1106,6 +1148,7 @@ roles:
           - prod.common_mart_product
           - prod.common_mart_people
           - prod.legacy
+          - prod.specific
           - prep.sensitive
           - monte_carlo.prod_insights
         tables:
@@ -1117,6 +1160,7 @@ roles:
           - prod.common_mart_product.*
           - prod.common_mart_people.*
           - prod.legacy.*
+          - prod.specific.*
           - prep.sensitive.*
           - monte_carlo.prod_insights.*
       privileges:
@@ -1174,6 +1218,7 @@ roles:
             - raw.sales_analytics
             - prod.workspace_sales
             - prep.tableau_cloud
+            - prep.seed_sales
           write:
             - raw.sales_analytics
         tables:
@@ -1181,6 +1226,7 @@ roles:
             - raw.sales_analytics.*
             - prod.workspace_sales.*
             - prep.tableau_cloud.*
+            - prep.seed_sales.*
           write:
             - raw.sales_analytics.*
   - sales_analytics_read:
@@ -1282,12 +1328,15 @@ roles:
         databases:
           read:
             - raw
+            - prep
         schemas:
           read:
             - raw.aws_billing
+            - prep.aws_billing
         tables:
           read:
             - raw.aws_billing.*
+            - prep.aws_billing.*
   - bamboohr_analytics:
       warehouses:
         - dev_xs
@@ -1301,11 +1350,13 @@ roles:
             - prod.common
             - prod.pumps_sensitive
             - prod.legacy
+            - prod.specific
         tables:
           read:
             - prod.common.*
             - prod.pumps_sensitive.pump_disaster_relief_fund
             - prod.legacy.*
+            - prod.specific.*
             - prep.sensitive.employee_directory
             - prep.sensitive.employee_directory_intermediate
             - prep.sensitive.employee_locality
@@ -1433,6 +1484,7 @@ roles:
             - prod.common_mart_people
             - prod.common_prep
             - prod.legacy
+            - prod.specific
             - prod.workspace_customer_success
             - prod.workspace_data
             - prod.workspace_data_science
@@ -1453,6 +1505,7 @@ roles:
             - prod.common_mart_people.*
             - prod.common_prep.*
             - prod.legacy.*
+            - prod.specific.*
             - prod.workspace_customer_success.*
             - prod.workspace_data.*
             - prod.workspace_data_science.*
@@ -1559,6 +1612,7 @@ roles:
             - prod.common_prep
             - prod.data_quality
             - prod.legacy
+            - prod.specific
             - prod.pumps
             - prod.workspace_customer_success
             - prod.workspace_data
@@ -1570,6 +1624,14 @@ roles:
             - prod.workspace_people
             - prep.dbt
             - prep.preparation
+            - prep.seed_customer_success
+            - prep.seed_data
+            - prep.seed_finance
+            - prep.seed_marketing
+            - prep.seed_product
+            - prep.seed_sales
+            - prep.seed_engineering
+            - prep.seed_people
             - raw.dbt
         tables:
           read:
@@ -1583,6 +1645,7 @@ roles:
             - prod.common_prep.*
             - prod.data_quality.*
             - prod.legacy.*
+            - prod.specific.*
             - prod.pumps.*
             - prod.workspace_customer_success.*
             - prod.workspace_data.*
@@ -1594,6 +1657,14 @@ roles:
             - prod.workspace_people.*
             - prep.dbt.*
             - prep.preparation.*
+            - prep.seed_customer_success.*
+            - prep.seed_data.*
+            - prep.seed_finance.*
+            - prep.seed_marketing.*
+            - prep.seed_product.*
+            - prep.seed_sales.*
+            - prep.seed_engineering.*
+            - prep.seed_people.*
             - raw.dbt.*
   - dbt_analytics_clones:
       warehouses:
@@ -1945,6 +2016,7 @@ roles:
             - raw.tap_postgres.gitlab_db_notes
             - raw.tap_postgres.gitlab_db_notification_settings
             - raw.tap_postgres.gitlab_db_oauth_access_tokens
+            - raw.tap_postgres.gitlab_db_onboarding_progresses
             - raw.tap_postgres.gitlab_db_packages_packages
             - raw.tap_postgres.gitlab_db_pages_domains
             - raw.tap_postgres.gitlab_db_plans
@@ -1956,7 +2028,6 @@ roles:
             - raw.tap_postgres.gitlab_db_project_import_data
             - raw.tap_postgres.gitlab_db_project_mirror_data
             - raw.tap_postgres.gitlab_db_project_statistics
-            - raw.tap_postgres.gitlab_db_prometheus_alerts
             - raw.tap_postgres.gitlab_db_protected_branches
             - raw.tap_postgres.gitlab_db_releases
             - raw.tap_postgres.gitlab_db_repository_languages
@@ -2153,6 +2224,17 @@ roles:
           read:
             - raw.iterable.*
             - prep.iterable.*
+  - level_up_sensitive:
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.sensitive
+        tables:
+          read:
+            - prep.sensitive.level_up_users_source
   - linkedin_ads:
       privileges:
         databases:
@@ -2683,6 +2765,32 @@ roles:
           read:
             - prep.workday.*
             - raw.workday.*
+  - workday_hcm:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm
+        tables:
+          read:
+            - raw.workday_hcm.*
+  - workday_hcm_sandbox:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox
+        tables:
+          read:
+            - raw.workday_hcm_sandbox.*
   - xactly:
       warehouses:
         - dev_xs
@@ -2845,6 +2953,19 @@ roles:
           read:
             - raw.zuora_stitch_rest_api.*
             - prep.zuora_stitch_rest_api.*
+  - zuora_query_api_sandbox:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.zuora_query_api_sandbox
+        tables:
+          read:
+            - raw.zuora_query_api_sandbox.*
   - zuora_query_api:
       warehouses:
         - dev_xs
@@ -3059,6 +3180,7 @@ roles:
         - analyst_engineering
         - snowflake_analyst_safe
         - zuora_query_api
+        - zuora_query_api_sandbox
       warehouses:
         - dev_xs
       owns:
@@ -3120,18 +3242,6 @@ roles:
   - bmandavia:
       member_of: []
       warehouses: []
-  - bnguyen:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - bamboohr_analytics
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - xactly
-      warehouses:
-        - dev_xs
   - bvandre:
       member_of: []
       warehouses: []
@@ -3222,6 +3332,7 @@ roles:
         - salesforce_sandbox
         - zuora_api_sandbox_stitch
         - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
         - zuora
       warehouses:
         - dev_xs
@@ -3385,6 +3496,7 @@ roles:
         - analyst_marketing
         - data_team_analyst
         - snowflake_analyst_safe
+        - zuora_query_api_sandbox
       warehouses:
         - dev_xs
   - dmack:
@@ -4000,6 +4112,14 @@ roles:
         - dev_m
         - loading
         - reporting
+        - lab_transforming_xs
+        - lab_transforming_s
+        - lab_transforming_m
+        - lab_transforming_l
+        - lab_transforming_xl
+        - lab_transforming_2xl
+        - lab_transforming_3xl
+        - lab_transforming_4xl
       owns:
         databases:
           - juwong_prep
@@ -4338,6 +4458,7 @@ roles:
         - salesforce_sandbox
         - workday
         - zendesk
+        - zuora_order
       warehouses:
         - dev_xs
       owns:
@@ -5109,6 +5230,7 @@ roles:
       member_of:
         - analyst_marketing
         - bizible
+        - commonroom_sensitive
         - data_team_analyst
         - data_science_readonly
         - facebook_ads
@@ -5608,6 +5730,7 @@ roles:
         - data_team_analyst
         - snowflake_analyst_safe
         - xactly
+        - zuora_query_api_sandbox
       warehouses:
         - dev_xs
   - vburton:
@@ -5619,6 +5742,7 @@ roles:
       member_of:
         - data_team_analyst
         - analyst_core
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -5792,9 +5916,8 @@ roles:
         - dev_xs
   - mmagoma:
       member_of:
+        - analyst_support
         - gitlab_dotcom
-        - snowflake_analyst
-        - zendesk
       warehouses:
         - dev_xs
   - tganga:
@@ -5871,6 +5994,44 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - psmith:
+      member_of:
+        - analyst_sales
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+      owns:
+        databases:
+          - psmith_prep
+          - psmith_prod
+        schemas:
+          - psmith_prep.*
+          - psmith_prod.*
+        tables:
+          - psmith_prep.*.*
+          - psmith_prod.*.*
+      privileges:
+        databases:
+          read:
+            - psmith_prep
+            - psmith_prod
+          write:
+            - psmith_prep
+            - psmith_prod
+        schemas:
+          read:
+            - psmith_prep.*
+            - psmith_prod.*
+          write:
+            - psmith_prep.*
+            - psmith_prod.*
+        tables:
+          read:
+            - psmith_prep.*.*
+            - psmith_prod.*.*
+          write:
+            - psmith_prep.*.*
+            - psmith_prod.*.*
   - ballam:
       member_of:
         - snowflake_account_usage
@@ -5997,6 +6158,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ndular:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - krichardson:
       member_of:
         - snowflake_analyst
@@ -6052,6 +6218,11 @@ roles:
   - testtableau:
       member_of:
         - reporter
+      warehouses:
+        - dev_xs
+  - lmcandrew:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - nscoville:
@@ -6148,6 +6319,17 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - swiskow:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - scosentino:
+      member_of:
+        - snowflake_analyst
+        - level_up_sensitive
+      warehouses:
+        - dev_xs
 users:
   - aadesanya:
       can_login: true
@@ -6235,10 +6417,6 @@ users:
   - bmandavia:
       can_login: false
       member_of: []
-  - bnguyen:
-      can_login: true
-      member_of:
-        - bnguyen
   - bvandre:
       can_login: false
       member_of: []
@@ -7036,6 +7214,10 @@ users:
       can_login: true
       member_of:
         - rhook
+  - ndular:
+      can_login: true
+      member_of:
+        - ndular
   - fkhalid:
       can_login: true
       member_of:
@@ -7048,6 +7230,10 @@ users:
       can_login: true
       member_of:
         - nprabakaran
+  - scosentino:
+      can_login: true
+      member_of:
+        - scosentino
   - amcdonald:
       can_login: true
       member_of:
@@ -7072,6 +7258,14 @@ users:
       can_login: true
       member_of:
         - jaltherr
+  - swiskow:
+      can_login: true
+      member_of:
+        - swiskow
+  - psmith:
+      can_login: true
+      member_of:
+        - psmith
   - dchevalier:
       can_login: true
       member_of:
@@ -7108,6 +7302,10 @@ users:
       can_login: true
       member_of:
         - mvanremmerden
+  - lmcandrew:
+      can_login: true
+      member_of:
+        - lmcandrew
   - jmcdonnell:
       can_login: true
       member_of:
@@ -7177,6 +7375,8 @@ warehouses:
       size: 4-x-large
   - dev_xs:
       size: x-small
+  - dev_s:
+      size: small
   - dev_m:
       size: medium
   - dev_l:
@@ -7187,6 +7387,22 @@ warehouses:
       size: x-small
   - gitlab_postgres:
       size: x-small
+  - lab_transforming_xs:
+      size: x-small
+  - lab_transforming_s:
+      size: small
+  - lab_transforming_m:
+      size: medium
+  - lab_transforming_l:
+      size: large
+  - lab_transforming_xl:
+      size: x-large
+  - lab_transforming_2xl:
+      size: 2-x-large
+  - lab_transforming_3xl:
+      size: 3-x-large
+  - lab_transforming_4xl:
+      size: 4-x-large
   - loading:
       size: x-small
   - loading_m:

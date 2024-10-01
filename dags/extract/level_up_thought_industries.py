@@ -1,5 +1,9 @@
 """
-Run daily Level Up extract
+Run daily Level Up extract.
+
+This DAG is used for endpoints that take a start/end date argument.
+
+Each Airflow task returns just that day's data idempotently.
 """
 
 import os
@@ -60,13 +64,16 @@ endpoint_classes = (
     "CoursePurchases",
     "LearningPathActions",
     "EmailCaptures",
+    "CodeRedemptions",
+    "AssessmentAttempts",
 )
 extract_tasks = []
 
 for endpoint_class in endpoint_classes:
     extract_command = (
         f"{clone_and_setup_extraction_cmd} && "
-        f"python level_up_thought_industries/src/execute.py --class_name_to_run={endpoint_class}"
+        f"""python level_up_thought_industries/src/execute.py \
+        execute-date-interval-endpoint --class-name-to-run={endpoint_class}"""
     )
 
     extract_task = KubernetesPodOperator(
@@ -93,6 +100,8 @@ for endpoint_class in endpoint_classes:
                 "{{ next_execution_date.replace(hour=0, minute=0, second=0, microsecond=0)"
                 ".int_timestamp }}"
             ),
+            "data_interval_start": "{{ data_interval_start }}",
+            "data_interval_end": "{{ data_interval_end }}",
         },
         affinity=get_affinity("extraction"),
         tolerations=get_toleration("extraction"),

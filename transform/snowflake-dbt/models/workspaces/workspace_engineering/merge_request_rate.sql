@@ -16,10 +16,11 @@ team_member_history AS (
   WHERE date_actual <= CURRENT_DATE
     AND date_actual >= '2020-01-01'
     AND department != 'CEO'
+    AND division = 'Engineering'
 
 ),
 
-team_author_product_mrs AS (
+team_author_product_mrs AS ( --this is used to calculate department MR rate outside Development; for Development we count all product MRs regardless of author
 
   SELECT
     merged_merge_requests.merge_month,
@@ -79,6 +80,24 @@ aggregated AS (
   FROM team_author_product_mrs
   LEFT JOIN team_member_history ON team_author_product_mrs.merge_month = team_member_history.employee_month AND team_author_product_mrs.department = team_member_history.department
   WHERE team_member_history.division = 'Engineering'
+  AND team_author_product_mrs.department != 'Development'
+  GROUP BY ALL
+
+  UNION ALL
+
+  SELECT
+    merged_merge_requests.merge_month,
+    ''                                                        AS group_name,
+    'Development' AS department,
+    ''                                                        AS technology_group,
+    COUNT(DISTINCT team_member_history.employee_id) AS employees,
+    COUNT(DISTINCT merged_merge_requests.merge_request_id)    AS mrs,
+    ROUND(mrs / (NULLIF(employees, 0) - 3), 2)                AS mr_rate,
+    'department'                                              AS granularity_level
+  FROM merged_merge_requests
+  LEFT JOIN team_member_history ON merged_merge_requests.merge_month = team_member_history.employee_month 
+  WHERE team_member_history.division = 'Engineering'
+  AND  department in ('Core Development','Expansion','Development')
   GROUP BY ALL
 
 )

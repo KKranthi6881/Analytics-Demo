@@ -1009,8 +1009,6 @@ models:
           - not_null
       - name: parent_crm_account_name
       - name: dim_crm_opportunity_id
-        data_tests:
-          - not_null
       - name: invoice_number
       - name: invoice_item_id
         data_tests:

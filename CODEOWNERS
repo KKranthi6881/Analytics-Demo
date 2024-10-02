@@ -140,8 +140,8 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/marts/sales_funnel          @iweeks @michellecooper @snalamaru
 
 transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
-transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @mdrussell 
-transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql  @mdrussell 
+transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @mdrussell @utkarsh060 @michellecooper
+transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql  @mdrussell @utkarsh060 @michellecooper
 transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong               
 
 /transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @iweeks @michellecooper

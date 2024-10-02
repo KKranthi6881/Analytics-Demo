@@ -14,14 +14,18 @@ The parent class contains the bulk of the logic as the endpoints are very simili
 
 import os
 from abc import ABC, abstractmethod
+from datetime import datetime
 from logging import info
 from typing import Dict, List, Tuple
 
 from gitlabdata.orchestration_utils import make_request
+from sqlalchemy.engine.base import Engine
+from sqlalchemy.sql import text, quoted_name
 from thought_industries_api_helpers import (
     is_invalid_ms_timestamp,
     iso8601_to_epoch_ts_ms,
     upload_dict_to_snowflake,
+    get_metadata_engine,
 )
 
 config_dict = os.environ.copy()
@@ -81,9 +85,22 @@ class CursorEndpoint(ThoughtIndustries):
 
     The cursor position is saved within a metadata database
     so that the position can be retrieved in future runs.
+
+    Currently, all cursor endpoints do a full_load per extract.
+    In this case, why is the metadata necessary?
+
+    Well, for certain endpoints such as `users` and `assessment_attempts`,
+    there is a lot of data, and if there is an http network error,
+    it better to start from the hanging position, rather than from the beginning.
+
+    A full load is necessary each extract because,
+    the endpoints go from latest->earliest.
+    Therefore, on the next run, you can't start from the latest cursor,
+    because it's actually the earliest data.
     """
 
     ENDPOINT_PREFIX = f"{ThoughtIndustries.BASE_URL}incoming/v2/"
+    METADATA_SCHEMA = os.environ.get("LEVEL_UP_METADATA_SCHEMA")
 
     def __init__(self):
         super().__init__()
@@ -104,6 +121,55 @@ class CursorEndpoint(ThoughtIndustries):
             formatted_cursor = f"?cursor={cursor}"
             return f"{self.endpoint_url}{formatted_cursor}"
         return self.endpoint_url
+
+    def read_cursor_state(self, metadata_engine: Engine) -> str:
+        """
+        query the database to see if there's an existing cursor page
+            - If there's an existing cursor return it
+            - Else return blank string
+        """
+        safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
+
+        query = text(
+            f"""
+        SELECT cursor_id
+        FROM {safe_schema}.cursor_state
+        WHERE endpoint = :endpoint
+        ORDER BY uploaded_at DESC
+        LIMIT 1;
+        """
+        )
+
+        query_params = {"endpoint": self.name}
+        with metadata_engine.connect() as connection:
+            results = connection.execute(query, query_params).fetchall()
+        cursor = results[0][0] if results else ""
+        info(f"Cursor starting position: {cursor}")
+        return cursor
+
+    def write_cursor_state(self, cursor: str, metadata_engine: Engine):
+        """
+        After uploading to Snowflake, save the cursor into metadata db
+        Note: not all processed cursors are saved, just the most recent
+        after Snowflake upload.
+        """
+        safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
+
+        query = text(
+            f"""
+            INSERT INTO {safe_schema}.cursor_state (endpoint, cursor_id, uploaded_at)
+            VALUES (:endpoint, :cursor_id, :uploaded_at);
+            """
+        )
+        query_params = {
+            "endpoint": self.name,
+            "cursor_id": cursor,
+            "uploaded_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S.%f"),
+        }
+
+        with metadata_engine.connect() as connection:
+            connection.execute(query, query_params)
+        info(f"Wrote cursor {cursor} to cursor_state table")
 
     def fetch_from_endpoint(
         self, cursor: str = "", request_params: dict = {}
@@ -138,23 +204,50 @@ class CursorEndpoint(ThoughtIndustries):
         return combined_results, cursor, has_more
 
     def fetch_and_upload_data(self, request_params: dict = {}):
-        """Fetch data and upload it to Snowflake"""
-        batch, cursor, has_more = 0, "", True
+        """
+        Fetch data and upload it to Snowflake
+        request_params: currently unused param, but can be useful because some..
+        cursor endpoints accept this argument, i.e AssessmentAttempts
+        """
+        metadata_engine = get_metadata_engine()
+        # must read cursor state initially because we could be in hanging extract
+        cursor = self.read_cursor_state(metadata_engine)
+        batch, has_more = 0, True
 
         while has_more:
             results, cursor, has_more = self.fetch_from_endpoint(cursor, request_params)
             if results:
                 batch += 1
                 self.upload_to_snowflake(results, batch)
-            # upon successful snowflake upload, write cursor state
+                # upon successful snowflake upload, write cursor state
+                self.write_cursor_state(cursor, metadata_engine)
 
         if batch == 0:
             info("No results data returned, nothing to upload")
+
         info(f"has_more={has_more}, there should be no more results to extract")
+        info(f"Resetting cursor position for {self.name} endpoint...")
+        self.write_cursor_state("", metadata_engine)
+
+
+class AssessmentAttempts(CursorEndpoint):
+    """Class for AssessmentAttempts endpoint"""
+
+    def __init__(self):
+        super().__init__()
+        self.results_key = "assessmentAttempts"
+
+    def get_name(self) -> str:
+        """implement abstract class"""
+        return "assessment_attempts"
+
+    def get_endpoint_url(self) -> str:
+        """implement abstract class"""
+        return f"{self.ENDPOINT_PREFIX}assessmentAttempts"
 
 
 class Clients(CursorEndpoint):
-    """Class for Users endpoint"""
+    """Class for Clients endpoint"""
 
     def get_name(self) -> str:
         """implement abstract class"""
@@ -162,7 +255,7 @@ class Clients(CursorEndpoint):
 
 
 class Content(CursorEndpoint):
-    """Class for Users endpoint"""
+    """Class for Content endpoint"""
 
     def __init__(self):
         super().__init__()
@@ -174,7 +267,7 @@ class Content(CursorEndpoint):
 
 
 class Coupons(CursorEndpoint):
-    """Class for Users endpoint"""
+    """Class for Coupons endpoint"""
 
     def get_name(self) -> str:
         """implement abstract class"""
@@ -182,7 +275,7 @@ class Coupons(CursorEndpoint):
 
 
 class Meetings(CursorEndpoint):
-    """Class for Users endpoint"""
+    """Class for Meetings endpoint"""
 
     def get_name(self) -> str:
         """implement abstract class"""
@@ -411,52 +504,6 @@ class CodeRedemptions(DateIntervalEndpoint):
     def get_endpoint_url(self) -> str:
         """implement abstract class"""
         return f"{self.ENDPOINT_PREFIX}redemptionCodeRedeem"
-
-
-# ------------- DateInterval + Cursor based endpoints -------------
-class DateIntervalCursorEndpoint(CursorEndpoint):
-    """
-    This is a class that handles endpoints who both have a start/end date,
-    as well as a cursor per response.
-
-    The logic is mostly a CursorEndpoint logic, with the addition of passing in
-    start/end_date parameters
-
-    Unlike other cursor-based endpoint classes, these endpoints are
-    called from the regular date_interval DAG, rather than the cursor DAG
-    """
-
-    def fetch_and_upload_data(self, epoch_start_ms: int, epoch_end_ms: int):  # type: ignore
-        """
-        main function, fetch data from API, and upload to snowflake.
-        """
-        if is_invalid_ms_timestamp(epoch_start_ms, epoch_end_ms):
-            raise ValueError(
-                "Invalid epoch timestamp(s). Make sure epoch timestamp is in MILLISECONDS. "
-                "Aborting now..."
-            )
-
-        request_params = {
-            "startDate": epoch_start_ms,
-            "endDate": epoch_end_ms,
-        }
-        super().fetch_and_upload_data(request_params)
-
-
-class AssessmentAttempts(DateIntervalCursorEndpoint):
-    """Class for Users endpoint"""
-
-    def __init__(self):
-        super().__init__()
-        self.results_key = "assessmentAttempts"
-
-    def get_name(self) -> str:
-        """implement abstract class"""
-        return "assessment_attempts"
-
-    def get_endpoint_url(self) -> str:
-        """implement abstract class"""
-        return f"{self.ENDPOINT_PREFIX}assessmentAttempts"
 
 
 if __name__ == "__main__":

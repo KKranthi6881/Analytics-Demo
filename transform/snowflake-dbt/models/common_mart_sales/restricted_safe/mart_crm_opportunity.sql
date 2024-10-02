@@ -126,6 +126,7 @@
       dim_crm_opportunity.renewal_forecast_health,
       dim_crm_opportunity.ptc_predicted_arr,
       dim_crm_opportunity.ptc_predicted_renewal_risk_category,    
+      dim_crm_opportunity.startup_type,
 
        -- Account fields
       dim_crm_account.crm_account_name,

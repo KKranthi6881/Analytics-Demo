@@ -378,7 +378,7 @@ sheets:
     owner: '@mfleisher'
     tabs: 
       - case_creation_data
-  - name: zero_dollar_trial_sub_mapping
+  - name: zero_dollar_subscription_to_paid_subscription
     owner: '@bbutterfield'
     tabs: 
-      - zero_dollar_trial_sub_mapping
+      - zero_dollar_subscription_to_paid_subscription

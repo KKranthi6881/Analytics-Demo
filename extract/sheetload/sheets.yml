@@ -383,3 +383,7 @@ sheets:
     owner: '@mfleisher'
     tabs: 
       - case_creation_data
+  - name: zero_dollar_trial_sub_mapping
+    owner: '@bbutterfield'
+    tabs: 
+      - zero_dollar_trial_sub_mapping

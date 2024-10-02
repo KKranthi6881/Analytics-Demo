@@ -195,3 +195,14 @@ models:
     - name: dimension_scope
       data_tests:
         - not_null
+- name: sheetload_zero_dollar_trial_sub_mapping
+  description: Manual mapping of $0 trial subscriptions to paid tier subscription
+  columns:
+    - name: dim_original_subscription_id_zero_duo_trial
+      data_tests:
+        - not_null
+        - unique
+    - name: dim_original_subscription_id_paid_plan
+      data_tests:
+        - not_null
+

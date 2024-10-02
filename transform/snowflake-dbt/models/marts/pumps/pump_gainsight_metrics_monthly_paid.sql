@@ -18,7 +18,7 @@
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
-    ('zero_dollar_subscription_to_paid_subscription', 'zero_dollar_subscription_to_paid_subscription')
+    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription')
 ]) }}
 
 
@@ -724,12 +724,12 @@
     SELECT
       unioned.*,
       COALESCE(
-        zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
+        sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
         unioned.dim_subscription_id_original_recorded
       )                                                                                       AS dim_subscription_id_original
     FROM unioned
-    LEFT JOIN zero_dollar_subscription_to_paid_subscription
-      ON unioned.dim_subscription_id_original_recorded = zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
+    LEFT JOIN sheetload_zero_dollar_subscription_to_paid_subscription
+      ON unioned.dim_subscription_id_original_recorded = sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
 
 ), final AS (
   
@@ -753,5 +753,5 @@
     created_by="@mdrussell",
     updated_by="@michellecooper",
     created_date="2022-10-12",
-    updated_date="2024-09-30"
+    updated_date="2024-10-02"
 ) }}

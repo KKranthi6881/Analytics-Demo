@@ -671,3 +671,13 @@ models:
   description: This is the historical dataload of cost center information
 - name: sheetload_case_creation_data_source
   description: This is sheetload for case creation data
+- name: sheetload_zero_dollar_subscription_to_paid_subscription_source
+  description: Manual mapping of $0 trial subscriptions to paid tier subscription
+  columns:
+    - name: dim_original_subscription_id_zero_duo_trial
+      data_tests:
+        - not_null
+        - unique
+    - name: dim_original_subscription_id_paid_plan
+      data_tests:
+        - not_null

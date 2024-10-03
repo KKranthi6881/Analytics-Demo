@@ -36,6 +36,12 @@
     WHERE is_deleted = FALSE
       AND exclude_from_analysis IN ('False', '')
 
+), latest_zuora_charge_metrics AS (
+
+    SELECT *
+    FROM zuora_charge_metrics
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY rate_plan_charge_id ORDER BY start_date DESC) = 1
+
 ), active_zuora_subscription AS (
 
     SELECT *
@@ -206,12 +212,12 @@
 
       --Additive Fields
       zuora_rate_plan_charge.mrr,
-      zuora_charge_metrics.mrr_gross_amount                             AS zuora_charge_metrics_gross_amount_mrr,
-      zuora_charge_metrics.mrr_net_amount                               AS zuora_charge_metrics_net_amount_mrr,
-      zuora_charge_metrics.mrr_discount_amount                          AS zuora_charge_metrics_discount_amount_mrr,
-      zuora_charge_metrics.tcv_gross_amount                             AS zuora_charge_metrics_gross_amount_tcv,
-      zuora_charge_metrics.tcv_net_amount                               AS zuora_charge_metrics_net_amount_tcv,
-      zuora_charge_metrics.tcv_discount_amount                          AS zuora_charge_metrics_discount_amount_tcv,
+      latest_zuora_charge_metrics.mrr_gross_amount                             AS zuora_charge_metrics_gross_amount_mrr,
+      latest_zuora_charge_metrics.mrr_net_amount                               AS zuora_charge_metrics_net_amount_mrr,
+      latest_zuora_charge_metrics.mrr_discount_amount                          AS zuora_charge_metrics_discount_amount_mrr,
+      latest_zuora_charge_metrics.tcv_gross_amount                             AS zuora_charge_metrics_gross_amount_tcv,
+      latest_zuora_charge_metrics.tcv_net_amount                               AS zuora_charge_metrics_net_amount_tcv,
+      latest_zuora_charge_metrics.tcv_discount_amount                          AS zuora_charge_metrics_discount_amount_tcv,
       LAG(zuora_rate_plan_charge.mrr,1) OVER (PARTITION BY zuora_subscription.subscription_name, zuora_rate_plan_charge.rate_plan_charge_number
                                               ORDER BY zuora_rate_plan_charge.segment, zuora_subscription.version)
                                                                         AS previous_mrr_calc,
@@ -261,8 +267,8 @@
     FROM zuora_rate_plan
     INNER JOIN zuora_rate_plan_charge
       ON zuora_rate_plan.rate_plan_id = zuora_rate_plan_charge.rate_plan_id
-    LEFT JOIN zuora_charge_metrics
-      ON zuora_rate_plan_charge.rate_plan_charge_id = zuora_charge_metrics.rate_plan_charge_id
+    LEFT JOIN latest_zuora_charge_metrics
+      ON zuora_rate_plan_charge.rate_plan_charge_id = latest_zuora_charge_metrics.rate_plan_charge_id
     INNER JOIN zuora_subscription
       ON zuora_rate_plan.subscription_id = zuora_subscription.subscription_id
     INNER JOIN zuora_account

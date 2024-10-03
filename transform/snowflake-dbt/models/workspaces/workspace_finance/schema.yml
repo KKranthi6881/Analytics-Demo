@@ -1207,6 +1207,6 @@ models:
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
   
-  - name: wk_rpt_net_dollar_retention_year_on_year
+  - name: wk_rpt_delta_arr_year_on_year
 
-  - name: wk_rpt_net_dollar_retention_quarter_on_quarter
+  - name: wk_rpt_delta_arr_quarter_on_quarter

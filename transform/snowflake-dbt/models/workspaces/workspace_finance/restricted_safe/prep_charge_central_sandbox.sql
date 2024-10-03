@@ -209,6 +209,9 @@
       zuora_charge_metrics.mrr_gross_amount                             AS zuora_charge_metrics_gross_amount_mrr,
       zuora_charge_metrics.mrr_net_amount                               AS zuora_charge_metrics_net_amount_mrr,
       zuora_charge_metrics.mrr_discount_amount                          AS zuora_charge_metrics_discount_amount_mrr,
+      zuora_charge_metrics.tcv_gross_amount                             AS zuora_charge_metrics_gross_amount_tcv,
+      zuora_charge_metrics.tcv_net_amount                               AS zuora_charge_metrics_net_amount_tcv,
+      zuora_charge_metrics.tcv_discount_amount                          AS zuora_charge_metrics_discount_amount_tcv,
       LAG(zuora_rate_plan_charge.mrr,1) OVER (PARTITION BY zuora_subscription.subscription_name, zuora_rate_plan_charge.rate_plan_charge_number
                                               ORDER BY zuora_rate_plan_charge.segment, zuora_subscription.version)
                                                                         AS previous_mrr_calc,
@@ -346,6 +349,9 @@
       NULL                                                                                  AS zuora_charge_metrics_gross_amount_mrr,
       NULL                                                                                  AS zuora_charge_metrics_net_amount_mrr,
       NULL                                                                                  AS zuora_charge_metrics_discount_amount_mrr,
+      NULL                                                                                  AS zuora_charge_metrics_gross_amount_tcv,
+      NULL                                                                                  AS zuora_charge_metrics_net_amount_tcv,
+      NULL                                                                                  AS zuora_charge_metrics_discount_amount_tcv,
       NULL                                                                                  AS previous_mrr_calc,
       NULL                                                                                  AS previous_mrr,
       NULL                                                                                  AS delta_mrr_calc,

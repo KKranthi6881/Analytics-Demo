@@ -1215,3 +1215,18 @@ models:
           - unique
 
   - name: wk_rpt_arr_snapshot
+
+  - name: prep_charge_central_sandbox
+    description: '{{ doc("prep_charge") }}'
+    columns:
+      - name: dim_charge_id
+        description: The unique identifier of the rate plan charge.
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_date_id
+        description: The identifier of date month in dim_date
+      - name: dim_subscription_id
+        description: The identifier of subscription in dim_subscriptions table
+        data_tests:
+          - not_null

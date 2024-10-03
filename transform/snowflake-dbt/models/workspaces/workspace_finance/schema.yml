@@ -1207,14 +1207,9 @@ models:
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
   
-  - name: wk_rpt_retention_future_parent_account_inc_delta_arr
-    columns:
-      - name: primary_key
-        data_tests:
-          - not_null
-          - unique
+  - name: wk_rpt_delta_arr_year_on_year
 
-  - name: wk_rpt_arr_snapshot
+  - name: wk_rpt_delta_arr_quarter_on_quarter
 
   - name: prep_charge_central_sandbox
     description: '{{ doc("prep_charge") }}'

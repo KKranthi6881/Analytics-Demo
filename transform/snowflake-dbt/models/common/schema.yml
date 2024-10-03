@@ -5291,6 +5291,8 @@ models:
         description: Amount on an opportunity that is from Educational Services only
       - name: investment_services_value
         description: Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: fct_charge
     description: '{{ doc("fct_charge") }}'

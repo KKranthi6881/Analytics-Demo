@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('user_history_source') }}
+    FROM {{ ref('iterable_user_history_source') }}
 
 )
 

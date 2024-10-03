@@ -2,8 +2,9 @@
 
 import os
 import unittest
-from unittest.mock import patch, Mock
+from unittest.mock import patch, Mock, MagicMock
 import pytest
+from sqlalchemy.engine.base import Engine
 
 # can't import without key
 os.environ["LEVEL_UP_THOUGHT_INDUSTRIES_API_KEY"] = "some_key"
@@ -34,7 +35,7 @@ class TestCursorEndpoint(unittest.TestCase):
         assert self.user_endpoint.endpoint_url == expected_result
 
     def test_get_full_request_url(self):
-        """test get_cursor_url()"""
+        """test get_full_request_url()"""
         cursor = "someCursor"
         formatted_cursor = f"?cursor={cursor}"
         expected_result = f"{self.user_endpoint.endpoint_url}{formatted_cursor}"
@@ -46,12 +47,16 @@ class TestCursorEndpoint(unittest.TestCase):
         expected_result = self.user_endpoint.endpoint_url
         assert result == expected_result
 
+    @patch("thought_industries_api.CursorEndpoint.read_cursor_state")
     @patch("thought_industries_api.make_request")
-    def test_fetch_from_endpoint_termination_by_has_more(self, mock_make_request):
+    def test_fetch_from_endpoint_termination_by_has_more(
+        self, mock_make_request, mock_read_cursor_state
+    ):
         """
         Test that `fetch_from_endpoint` terminates on first response once hasMore=False
         Response is mocked so that hasMore=False on first response
         """
+        mock_read_cursor_state.return_value = "some_cursor"
         users_value = [{"name": "John Doe"}]
 
         mock_response = Mock()
@@ -61,20 +66,23 @@ class TestCursorEndpoint(unittest.TestCase):
         }
         mock_make_request.return_value = mock_response
 
-        results, _, has_more = self.user_endpoint.fetch_from_endpoint()
+        metadata_engine = MagicMock(spec=Engine)
+        results, _, has_more = self.user_endpoint.fetch_from_endpoint(metadata_engine)
 
         self.assertEqual(results, users_value)
         self.assertEqual(has_more, False)
         mock_make_request.assert_called_once()  # Only one call due to termination
 
+    @patch("thought_industries_api.CursorEndpoint.read_cursor_state")
     @patch("thought_industries_api.make_request")
     def test_fetch_from_endpoint_termination_by_record_threshold(
-        self, mock_make_request
+        self, mock_make_request, mock_read_cursor_state
     ):
         """
         Test that `fetch_from_endpoint` terminates after RECORD_THRESHOLD has been reached
         Response is mocked so that RECORD_THRESHOLD is reached by the 2nd response
         """
+        mock_read_cursor_state.return_value = "some_cursor"
         # this multipler always ensures we'll reach the record threshold within 2 calls
         multiplier = int(self.user_endpoint.RECORD_THRESHOLD * 0.6)
         users_value = [{"name": "John Doe"}] * multiplier
@@ -88,7 +96,8 @@ class TestCursorEndpoint(unittest.TestCase):
         # Setting the mock to return two responses sequentially
         mock_make_request.side_effect = [mock_response, mock_response]
 
-        results, _, has_more = self.user_endpoint.fetch_from_endpoint()
+        metadata_engine = MagicMock(spec=Engine)
+        results, _, has_more = self.user_endpoint.fetch_from_endpoint(metadata_engine)
 
         self.assertEqual(results, users_value * 2)
         self.assertEqual(has_more, True)

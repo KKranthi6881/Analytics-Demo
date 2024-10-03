@@ -16,6 +16,7 @@ exposures:
       - ref('monthly_stage_usage_by_account')
       - ref('zendesk_tickets_xf')
       - ref('zendesk_satisfaction_ratings_source')
+      - ref('dim_ping_metric')
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -35,6 +36,7 @@ exposures:
       - ref('mart_product_usage_free_user_metrics_monthly')
       - ref('zendesk_tickets_xf')
       - ref('zendesk_satisfaction_ratings_source')
+      - ref('dim_ping_metric')
     owner:
       name: Klaudia Magda
       email: kmagda@gitlab.com
@@ -55,6 +57,7 @@ exposures:
       - ref('dim_billing_account')    
       - ref('fct_event') 
       - ref('map_gitlab_dotcom_xmau_metrics')
+      - ref('dim_ping_metric')
     owner:
       name: Klaudia Magda
       email: kmagda@gitlab.com
@@ -78,6 +81,7 @@ exposures:
       - ref('mart_product_usage_free_user_metrics_monthly')
       - ref('monthly_stage_usage_by_namespace')
       - ref('map_gitlab_dotcom_xmau_metrics')
+      - ref('dim_ping_metric')
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -99,6 +103,7 @@ exposures:
       - ref('dim_marketing_contact_no_pii')
       - ref('mart_crm_attribution_touchpoint')
       - ref('map_gitlab_dotcom_xmau_metrics')
+      - ref('dim_ping_metric')
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -137,6 +142,9 @@ exposures:
       - ref('mart_product_usage_free_user_metrics_monthly')
       - ref('zendesk_tickets_xf')
       - ref('zendesk_satisfaction_ratings_source')
+      - ref('dim_ping_metric')
+      - ref('sfdc_opportunity_snapshot_history_xf')
+      - ref('monthly_stage_usage_by_account')
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -158,6 +166,7 @@ exposures:
       - ref('customers_db_orders_source')
       - ref('fct_event')
       - ref('map_gitlab_dotcom_xmau_metrics')
+      - ref('dim_ping_metric')
     owner:
       name: Klaudia Magda
       email: kmagda@gitlab.com

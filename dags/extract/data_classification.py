@@ -39,7 +39,7 @@ from kubernetes_helpers import get_affinity, get_toleration
 
 pod_env_vars = {
     "RUN_DATE": "{{ next_ds }}",
-    "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
+    "SNOWFLAKE_LOAD_WAREHOUSE": "DATA_CLASSIFICATION",
 }
 
 pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}

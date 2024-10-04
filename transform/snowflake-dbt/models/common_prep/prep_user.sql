@@ -15,9 +15,29 @@
     ('identity','gitlab_dotcom_identities_source'),
     ('gitlab_dotcom_user_preferences_source','gitlab_dotcom_user_preferences_source'),
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
-    ('customers_db_leads_source','customers_db_leads_source')
-
+    ('customers_db_leads_source','customers_db_leads_source'),
+    ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan'),
+    ('customers','prep_user_trial'),
+    ('trials','fct_trial_first')
 ]) }},
+
+customers_with_trial AS (
+
+  SELECT
+    customers.user_provider_user_id                             AS user_id,
+    MIN(customers.dim_user_id)                                  AS first_customer_id,
+    MIN(customers.user_created_at)                              AS first_customer_created_at,
+    ARRAY_AGG(customers.dim_user_id)
+    WITHIN GROUP (ORDER BY customers.dim_user_id)               AS customer_id_list,
+    MAX(IFF(trials.internal_order_id IS NOT NULL, TRUE, FALSE)) AS has_started_trial,
+    MIN(trials.trial_start_date)                                AS has_started_trial_at
+  FROM customers
+  LEFT JOIN trials
+    ON customers.dim_user_id = trials.internal_customer_id
+  WHERE customers.user_provider = 'gitlab'
+  GROUP BY 1
+
+),
 
 email_classification_dedup AS (
 
@@ -30,8 +50,8 @@ email_classification_dedup AS (
 closest_provider AS (
 
   SELECT
-    source.user_id             AS user_id,
-    identity.identity_provider AS identity_provider
+    source.user_id,
+    identity.identity_provider
   FROM source
   LEFT JOIN identity
     ON source.user_id = identity.user_id
@@ -47,8 +67,8 @@ closest_provider AS (
 user_preferences AS (
 
   SELECT
-    user_id                                         AS user_id,
-    COALESCE(setup_for_company::VARCHAR, 'Unknown') AS setup_for_company,
+    user_id,
+    COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
     COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant
   FROM gitlab_dotcom_user_preferences_source
 
@@ -57,7 +77,7 @@ user_preferences AS (
 user_details AS (
 
   SELECT
-    user_id AS user_id,
+    user_id,
     CASE COALESCE(registration_objective, -1)
       WHEN 0 THEN 'basics'
       WHEN 1 THEN 'move_repository'
@@ -67,7 +87,7 @@ user_details AS (
       WHEN 5 THEN 'other'
       WHEN 6 THEN 'joining_team'
       WHEN -1 THEN 'Unknown'
-    END     AS jobs_to_be_done
+    END AS jobs_to_be_done
   FROM gitlab_dotcom_user_details_source
 
 ),
@@ -75,7 +95,7 @@ user_details AS (
 customer_leads AS (
 
   SELECT
-    user_id                                                AS user_id,
+    user_id,
     COALESCE(MAX(is_for_business_use)::VARCHAR, 'Unknown') AS for_business_use,
     COALESCE(MAX(employees_bucket)::VARCHAR, 'Unknown')    AS employee_count,
     COALESCE(MAX(country)::VARCHAR, 'Unknown')             AS country,
@@ -83,13 +103,6 @@ customer_leads AS (
   FROM customers_db_leads_source
   GROUP BY
     user_id
-
-),
-
-highest_paid_subscription_plan AS (
-
-  SELECT *
-  FROM {{ ref('gitlab_dotcom_highest_paid_subscription_plan') }}
 
 ),
 
@@ -106,46 +119,46 @@ renamed AS (
     source.user_id                                                                              AS dim_user_id,
 
     --Other attributes
-    source.remember_created_at                                                                  AS remember_created_at,
-    source.sign_in_count                                                                        AS sign_in_count,
-    source.current_sign_in_at                                                                   AS current_sign_in_at,
-    source.last_sign_in_at                                                                      AS last_sign_in_at,
-    source.created_at                                                                           AS created_at,
+    source.remember_created_at,
+    source.sign_in_count,
+    source.current_sign_in_at,
+    source.last_sign_in_at,
+    source.created_at,
     dim_date.date_id                                                                            AS created_date_id,
-    source.updated_at                                                                           AS updated_at,
-    source.is_admin                                                                             AS is_admin,
+    source.updated_at,
+    source.is_admin,
     source.state                                                                                AS user_state,
     TIMESTAMPDIFF(DAYS, source.created_at, CURRENT_TIMESTAMP(2))                                AS account_age,
-    COALESCE (source.state IN ('blocked', 'banned'), FALSE)                                     AS is_blocked_user,
-    source.notification_email_domain                                                            AS notification_email_domain,
+    COALESCE(source.state IN ('blocked', 'banned'), FALSE)                                      AS is_blocked_user,
+    source.notification_email_domain,
     notification_email_domain.classification                                                    AS notification_email_domain_classification,
-    source.email_domain                                                                         AS email_domain,
+    source.email_domain,
     email_domain.classification                                                                 AS email_domain_classification,
-    source.public_email_domain                                                                  AS public_email_domain,
+    source.public_email_domain,
     public_email_domain.classification                                                          AS public_email_domain_classification,
-    source.commit_email_domain                                                                  AS commit_email_domain,
+    source.commit_email_domain,
     commit_email_domain.classification                                                          AS commit_email_domain_classification,
-    closest_provider.identity_provider                                                          AS identity_provider,
-    source.user_type_id                                                                         AS user_type_id,
-    source.user_type                                                                            AS user_type,
-    source.is_bot                                                                               AS is_bot,
-    source.is_auditor                                                                           AS is_auditor,
-    source.has_create_group_permissions                                                         AS has_create_group_permissions,
-    source.has_create_team_permissions                                                          AS has_create_team_permissions,
-    source.has_hide_no_password_enabled                                                         AS has_hide_no_password_enabled,
-    source.has_hide_no_ssh_key_enabled                                                          AS has_hide_no_ssh_key_enabled,
-    source.has_hide_project_limit_enabled                                                         AS has_hide_project_limit_enabled,
-    source.include_private_contributions                                                         AS include_private_contributions,
-    source.is_external_user                                                         AS is_external_user,
-    source.is_notified_of_own_activity                                                         AS is_notified_of_own_activity,
-    source.is_private_profile                                                         AS is_private_profile,
-    source.locked_at                                                         AS locked_at,
-    source.preferred_language                                                         AS preferred_language,
-    source.public_email                                                         AS public_email,
-    source.updated_at                                                         AS updated_at,
-    source.user_locked                                                         AS user_locked,
-    source.user_name                                                         AS user_name,
-    source.users_name                                                         AS users_name,
+    closest_provider.identity_provider,
+    source.user_type_id,
+    source.user_type,
+    source.is_bot,
+    source.is_auditor,
+    source.has_create_group_permissions,
+    source.has_create_team_permissions,
+    source.has_hide_no_password_enabled,
+    source.has_hide_no_ssh_key_enabled,
+    source.has_hide_project_limit_enabled,
+    source.include_private_contributions,
+    source.is_external_user,
+    source.is_notified_of_own_activity,
+    source.is_private_profile,
+    source.locked_at,
+    source.preferred_language,
+    source.public_email,
+    source.updated_at,
+    source.user_locked,
+    source.user_name,
+    source.users_name,
 
     -- Expanded Attributes  (Not Found = Joined Row Not found for the Attribute)
     COALESCE(source.role, 'Unknown')                                                            AS role,
@@ -158,7 +171,30 @@ renamed AS (
     COALESCE(customer_leads.employee_count, 'Not Found')                                        AS employee_count,
     COALESCE(customer_leads.country, 'Not Found')                                               AS country,
     COALESCE(customer_leads.state, 'Not Found')                                                 AS state,
-    highest_paid_subscription_plan.highest_paid_subscription_plan_id
+    highest_paid_subscription_plan.highest_paid_subscription_plan_id,
+    TIMESTAMPDIFF(DAYS, user_created_at, last_activity_on)                                      AS days_active,
+    TIMESTAMPDIFF(DAYS, user_created_at, CURRENT_TIMESTAMP(2))                                  AS account_age,
+    CASE
+      WHEN account_age <= 1 THEN '1 - 1 day or less'
+      WHEN account_age <= 7 THEN '2 - 2 to 7 days'
+      WHEN account_age <= 14 THEN '3 - 8 to 14 days'
+      WHEN account_age <= 30 THEN '4 - 15 to 30 days'
+      WHEN account_age <= 60 THEN '5 - 31 to 60 days'
+      WHEN account_age > 60 THEN '6 - Over 60 days'
+    END                                                                                         AS account_age_cohort,
+
+    highest_paid_subscription_plan.highest_paid_subscription_plan_id,
+    highest_paid_subscription_plan.highest_paid_subscription_plan_is_paid                       AS is_paid_user,
+    highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
+    highest_paid_subscription_plan.highest_paid_subscription_ultimate_parent_id,
+    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_type,
+    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_id,
+    IFF(customers_with_trial.first_customer_id IS NOT NULL, TRUE, FALSE)                        AS has_customer_account,
+    customers_with_trial.first_customer_created_at,
+    customers_with_trial.first_customer_id,
+    customers_with_trial.customer_id_list,
+    customers_with_trial.has_started_trial,
+    customers_with_trial.has_started_trial_at
 
 
   FROM source
@@ -182,6 +218,8 @@ renamed AS (
     ON source.user_id = customer_leads.user_id
   LEFT JOIN highest_paid_subscription_plan
     ON source.user_id = highest_paid_subscription_plan.user_id
+  LEFT JOIN customers_with_trial
+    ON sources.user_id::VARCHAR = customers_with_trial.user_id::VARCHAR
 
 )
 

@@ -49,6 +49,8 @@ WITH source AS (
       source.outreach_meeting_type,
       source.customer_interaction_sentiment,
       source.task_owner_role,
+      source.products_positioned,
+
 
       -- Activity infromation
       source.activity_disposition,

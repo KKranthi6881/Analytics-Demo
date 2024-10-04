@@ -52,6 +52,8 @@
     dim_crm_task.outreach_meeting_type,
     dim_crm_task.customer_interaction_sentiment,
     dim_crm_task.task_owner_role,
+    dim_crm_task.products_positioned,
+
 
     -- Activity infromation
     dim_crm_task.activity_disposition,

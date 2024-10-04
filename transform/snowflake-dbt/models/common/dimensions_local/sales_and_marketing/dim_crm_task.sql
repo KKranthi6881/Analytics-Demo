@@ -27,6 +27,7 @@ WITH final AS (
     prep_crm_task.outreach_meeting_type,
     prep_crm_task.customer_interaction_sentiment,
     prep_crm_task.task_owner_role,
+    prep_crm_task.products_positioned,
 
     -- Activity infromation
     prep_crm_task.activity_disposition,

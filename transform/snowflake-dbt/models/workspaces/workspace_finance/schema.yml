@@ -1206,3 +1206,7 @@ models:
         description: Raw value of the actuals for the quaerter
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
+  
+  - name: wk_rpt_delta_arr_year_on_year
+
+  - name: wk_rpt_delta_arr_quarter_on_quarter

@@ -127,11 +127,6 @@ sheets:
     owner: '@wwright'
     tabs:
       - headcount
-  - name: hire_plan_forecast
-    owner: '@iweeks'
-    tabs:
-      - hire_plan
-      - hire_forecast
   - name: hire_replan
     owner: '@iweeks'
     tabs:
@@ -379,3 +374,11 @@ sheets:
     owner: '@rakhireddy'
     tabs: 
       - cost_centers_historical
+  - name: case_creation_data
+    owner: '@mfleisher'
+    tabs: 
+      - case_creation_data
+  - name: zero_dollar_subscription_to_paid_subscription
+    owner: '@bbutterfield'
+    tabs: 
+      - zero_dollar_subscription_to_paid_subscription

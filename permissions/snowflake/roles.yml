@@ -6300,6 +6300,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ogonzalez:
+      member_of:
+        - snowflake_analyst
+        - analyst_engineering
+      warehouses:
+        - dev_xs
   - clohr:
       member_of:
         - snowflake_analyst
@@ -7279,6 +7285,10 @@ users:
       can_login: true
       member_of:
         - plopez
+  - ogonzalez:
+      can_login: true
+      member_of:
+        - ogonzalez
   - eludaway:
       can_login: true
       member_of:

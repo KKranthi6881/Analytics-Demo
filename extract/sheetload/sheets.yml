@@ -75,7 +75,6 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - employee_location_factor
-      - comp_band
       - location_factor_temporary_2020_december
   - name: fy23_quota
     owner: '@hselim'

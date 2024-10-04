@@ -258,9 +258,7 @@ models:
       - name: id
           - not_null
       - name: dbt_valid_from
-          - not_null
-  - name: sheetload_comp_band_snapshot_base
-    description: Captures % over comp band and is valid from 2020.10 onwards.        
+          - not_null       
   - name: zuora_account_snapshots_source
     description: Source layer for Zuora Accounts Snapshots for cleaning and renaming
   - name: zuora_amendment_snapshots_source

@@ -13,18 +13,17 @@ WITH base AS (
 ),
 
 reporting_eligibility AS (
-
   SELECT
     dim_crm_opportunity_id,
     CASE
-      WHEN (is_eligible_open_pipeline = 1 OR LOWER(stage_name) NOT LIKE '%clos%')
+      WHEN (is_eligible_open_pipeline = 1 OR LOWER(stage_name) NOT LIKE '%close%')
         AND sales_qualified_source_name != 'Web Direct Generated'
         AND created_date >= '2020-02-01'
-        AND sales_type != 'Renewal'
+        -- AND sales_type != 'Renewal'
         AND is_web_portal_purchase = FALSE
-        AND opportunity_category NOT IN ('Decommission', 'Internal Correction')
-        AND LOWER(opportunity_name) NOT LIKE '%rebook%'
-        AND net_arr > 0
+        -- AND opportunity_category NOT IN ('Decommission', 'Internal Correction')
+        -- AND LOWER(opportunity_name) NOT LIKE '%rebook%'
+        -- AND net_arr > 0
         THEN 1
       ELSE 0
     END AS is_eligible_reporting

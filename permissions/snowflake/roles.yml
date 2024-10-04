@@ -5941,6 +5941,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - vwolanyk:
+      member_of:
+        - snowflake_analyst
+        - analyst_engineering
+      warehouses:
+        - dev_xs
   - acunskis:
       member_of:
         - snowflake_analyst
@@ -7237,6 +7243,10 @@ users:
       can_login: true
       member_of:
         - nprabakaran
+  - vwolanyk:
+      can_login: true
+      member_of:
+        - vwolanyk
   - scosentino:
       can_login: true
       member_of:

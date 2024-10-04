@@ -1,5 +1,6 @@
 {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_installation_id', not_null_test_cols = []) }}",
+    "tags":["mnpi_exception"]
 }) }}
 
 {{ simple_cte([
@@ -98,6 +99,7 @@ seat_link_installations AS (
     ON prep_latest_seat_link_installation.dim_product_tier_id = prep_product_tier.dim_product_tier_id
   INNER JOIN prep_host
     ON prep_latest_seat_link_installation.dim_host_id = prep_host.dim_host_id
+  WHERE prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
 
 ),
 

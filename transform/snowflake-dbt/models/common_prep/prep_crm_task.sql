@@ -51,7 +51,6 @@ WITH source AS (
       source.task_owner_role,
       source.products_positioned,
 
-
       -- Activity infromation
       source.activity_disposition,
       source.activity_source,

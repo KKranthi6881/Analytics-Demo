@@ -54,7 +54,6 @@
     dim_crm_task.task_owner_role,
     dim_crm_task.products_positioned,
 
-
     -- Activity infromation
     dim_crm_task.activity_disposition,
     dim_crm_task.activity_source,

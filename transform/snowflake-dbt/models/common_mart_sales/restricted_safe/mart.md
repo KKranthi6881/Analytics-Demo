@@ -129,37 +129,6 @@ dim_parent_crm_account_id - CRM ID of the parent account for subscription owner
 dim_crm_opportunity_id - opportunity ID related to the invoice item
 invoice_item_id - smallest grain of the model, singular item on the invoice
 dim_subscription_id - subscription ID for the subscription version created by the order leading to the invoice creation
-resale_partner_name - reseller name
-parent_crm_account_segment
-parent_crm_account_geo
-parent_crm_account_region
-parent_crm_account_country
-product_name
-product_delivery_type
-product_tier_name
-rate_plan_charge_description
-deal_path_name
-sales_type
-order_type
-seats_bucket
-list_price_buckets
-end_user_discount_buckets
-quantity
-list_price
-arr
-opportunity_name
-report_geo_updated
-report_area
-report_region
-report_segment
-opportunity_owner_id
-dim_crm_account_id
-opportunity_owner
-opportunity_owner_email
-opportunity_owner_manager_name
-opportunity_owner_manager_email
-opportunity_owner_3rd_line_manager_email
-opportunity_owner_4th_line_manager_email
 
 {% enddocs %}
 

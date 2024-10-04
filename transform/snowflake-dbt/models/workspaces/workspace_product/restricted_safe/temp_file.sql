@@ -9,4 +9,4 @@ Relates to https://gitlab.com/gitlab-data/analytics/-/merge_requests/10710
 */
 
 SELECT
-  1;
+  1

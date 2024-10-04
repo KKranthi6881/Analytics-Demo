@@ -13,8 +13,8 @@
     ('source', 'gitlab_dotcom_users_source'),
     ('email_classification', 'driveload_email_domain_classification_source'),
     ('identity','gitlab_dotcom_identities_source'),
-    ('gitlab_dotcom_user_preferences_source','gitlab_dotcom_user_preferences_source'),
-    ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
+    ('gitlab_dotcom_user_preferences','gitlab_dotcom_user_preferences_source'),
+    ('gitlab_dotcom_user_details','gitlab_dotcom_user_details_source'),
     ('customers_db_leads_source','customers_db_leads_source'),
     ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan'),
     ('customers','prep_user_trial'),
@@ -69,8 +69,9 @@ user_preferences AS (
   SELECT
     user_id,
     COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
-    COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant
-  FROM gitlab_dotcom_user_preferences_source
+    COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant,
+    COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone
+  FROM gitlab_dotcom_user_preferences
 
 ),
 
@@ -87,8 +88,11 @@ user_details AS (
       WHEN 5 THEN 'other'
       WHEN 6 THEN 'joining_team'
       WHEN -1 THEN 'Unknown'
-    END AS jobs_to_be_done
-  FROM gitlab_dotcom_user_details_source
+    END AS jobs_to_be_done,
+    initial_email_opt_in_value,
+    job_title,
+    registration_objective
+  FROM gitlab_dotcom_user_details
 
 ),
 

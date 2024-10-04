@@ -27,7 +27,6 @@ WITH final AS (
     prep_crm_task.outreach_meeting_type,
     prep_crm_task.customer_interaction_sentiment,
     prep_crm_task.task_owner_role,
-    prep_crm_task.products_positioned,
 
     -- Activity infromation
     prep_crm_task.activity_disposition,
@@ -39,6 +38,7 @@ WITH final AS (
     prep_crm_task.gs_meeting_type,
     prep_crm_task.is_gs_exec_sponsor_present,
     prep_crm_task.is_meeting_cancelled,
+    prep_crm_task.products_positioned,
 
     -- Call information
     prep_crm_task.call_type,

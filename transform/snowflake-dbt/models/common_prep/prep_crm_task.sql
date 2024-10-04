@@ -49,7 +49,6 @@ WITH source AS (
       source.outreach_meeting_type,
       source.customer_interaction_sentiment,
       source.task_owner_role,
-      source.products_positioned,
 
       -- Activity infromation
       source.activity_disposition,
@@ -61,6 +60,7 @@ WITH source AS (
       source.gs_meeting_type,
       source.is_gs_exec_sponsor_present,
       source.is_meeting_cancelled,
+      source.products_positioned,
 
       -- Call information
       source.call_type,

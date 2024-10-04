@@ -46,7 +46,6 @@ WITH source AS (
       outreach_meeting_type__c                  AS outreach_meeting_type,
       customer_interaction_sentiment__c         AS customer_interaction_sentiment,
       assigned_to_role__c                       AS task_owner_role,
-      products_positioned__c                    AS products_positioned,
 
       -- Activity infromation
       activity_disposition__c                   AS activity_disposition,
@@ -58,6 +57,7 @@ WITH source AS (
       gs_meeting_type__c                        AS gs_meeting_type,
       gs_exec_sponsor_present__c                AS is_gs_exec_sponsor_present,
       meeting_cancelled__c                      AS is_meeting_cancelled,
+      products_positioned__c                    AS products_positioned,
 
       -- Call information
       calltype                                  AS call_type,

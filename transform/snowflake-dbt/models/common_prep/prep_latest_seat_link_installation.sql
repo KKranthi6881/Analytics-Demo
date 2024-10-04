@@ -3,7 +3,17 @@
     tags=["mnpi_exception"]
 ) }}
 
-WITH seat_link AS (
+WITH product_details AS (
+
+    SELECT DISTINCT
+      product_rate_plan_id,
+      dim_product_tier_id
+    FROM {{ ref('dim_product_detail') }}
+    WHERE product_deployment_type IN ('Self-Managed', 'Dedicated')
+
+),
+
+seat_link AS (
 
     SELECT
       {{ dbt_utils.generate_surrogate_key(['hostname', 'uuid']) }}                  AS latest_seat_link_installation_sk,
@@ -13,6 +23,7 @@ WITH seat_link AS (
       hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       uuid                                                                          AS dim_instance_id,
+      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                  AS dim_product_tier_id,
       order_id,
       report_timestamp,
       report_date,
@@ -25,6 +36,8 @@ WITH seat_link AS (
     FROM {{ ref('customers_db_license_seat_links_source') }}
     LEFT JOIN {{ ref('prep_host') }}
       ON customers_db_license_seat_links_source.hostname = prep_host.host_name
+    LEFT OUTER JOIN product_details
+      ON customers_orders.product_rate_plan_id = product_details.product_rate_plan_id
     QUALIFY ROW_NUMBER() OVER (PARTITION BY host_name, dim_instance_id ORDER BY report_date DESC, updated_at DESC) = 1
 
 )

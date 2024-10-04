@@ -11,6 +11,7 @@ WITH seat_link AS (
       zuora_subscription_id                                                         AS dim_subscription_id,
       zuora_subscription_name                                                       AS subscription_name,
       hostname                                                                      AS host_name,
+      prep_host.dim_host_id,
       uuid                                                                          AS dim_instance_id,
       order_id,
       report_timestamp,

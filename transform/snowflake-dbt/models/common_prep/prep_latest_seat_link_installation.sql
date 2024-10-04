@@ -11,9 +11,7 @@ WITH product_details AS (
     FROM {{ ref('dim_product_detail') }}
     WHERE product_deployment_type IN ('Self-Managed', 'Dedicated')
 
-),
-
-seat_link AS (
+), seat_link AS (
 
     SELECT
       {{ dbt_utils.generate_surrogate_key(['hostname', 'uuid']) }}                  AS latest_seat_link_installation_sk,
@@ -34,10 +32,12 @@ seat_link AS (
       license_user_count,
       max_historical_user_count
     FROM {{ ref('customers_db_license_seat_links_source') }}
+    INNER JOIN {{ ref('prep_order') }}
+      ON customers_db_license_seat_links_source.order_id = prep_order.internal_order_id
     LEFT JOIN {{ ref('prep_host') }}
       ON customers_db_license_seat_links_source.hostname = prep_host.host_name
     LEFT OUTER JOIN product_details
-      ON customers_orders.product_rate_plan_id = product_details.product_rate_plan_id
+      ON prep_order.product_rate_plan_id = product_details.product_rate_plan_id
     QUALIFY ROW_NUMBER() OVER (PARTITION BY host_name, dim_instance_id ORDER BY report_date DESC, updated_at DESC) = 1
 
 )

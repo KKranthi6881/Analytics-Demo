@@ -3140,6 +3140,7 @@ roles:
         - dev_xs
   - anelson:
       member_of:
+        - analyst_core
         - snowflake_analyst_safe
       warehouses:
         - dev_xs

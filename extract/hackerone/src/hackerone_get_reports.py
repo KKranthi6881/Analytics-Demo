@@ -12,7 +12,6 @@ from typing import Dict, Tuple, Union, List
 import pandas as pd
 import requests
 from gitlabdata.orchestration_utils import (
-    dataframe_uploader,
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
@@ -33,7 +32,7 @@ def get_start_and_end_date() -> Tuple[str, str]:
     """
     This function will get the start and end date
     """
-    # set start date as yesterdays date time and end data as todays date(start of the day at 00:00:00hrs) , if a full refresh is required then default date will be set
+    # set start date as yesterdays date time and end data as todays date(start of the day at 00:00:00hrs) , if a full refresh is required then a default date will be set
     info(f"Full refresh is set to : {is_full_refresh}")
 
     if is_full_refresh.lower() == "true":
@@ -51,7 +50,7 @@ def get_start_and_end_date() -> Tuple[str, str]:
     return start_date, end_date
 
 
-def upload_events_to_snowflake(events):
+def upload_events_to_snowflake(events) -> None:
     """Upload event payload to Snowflake"""
     upload_dict = {"data": events}
 
@@ -65,7 +64,7 @@ def upload_events_to_snowflake(events):
 
 
 def upload_payload_to_snowflake(
-    payload,
+    payload: Dict,
     schema_name: str,
     stage_name: str,
     table_name: str,
@@ -93,13 +92,6 @@ def nullify_vulnerability_information(report_data):
     This function will nullify the vulnerability information
     """
     info("Nullifying vulnerability_information")
-    # for report in df["bounties"]:
-    #     for bounty in report:
-    #         if "relationships" in bounty:
-    #             bounty["relationships"]["report"]["data"]["attributes"][
-    #                 "vulnerability_information"
-    #             ] = "None"
-    # return df
     if "bounties" in report_data:
         for bounty in report_data["bounties"]:
             if "relationships" in bounty:
@@ -108,11 +100,6 @@ def nullify_vulnerability_information(report_data):
                     and "data" in bounty["relationships"]["report"]
                 ):
                     if "attributes" in bounty["relationships"]["report"]["data"]:
-                        # print(
-                        #     bounty["relationships"]["report"]["data"]["attributes"][
-                        #         "vulnerability_information"
-                        #     ]
-                        # )
                         bounty["relationships"]["report"]["data"]["attributes"][
                             "vulnerability_information"
                         ] = "None"
@@ -125,7 +112,6 @@ def get_reports(start_date: str, end_date: str):
     This function will get the reports from hackerone
     """
     info(f"Getting reports from {start_date} to {end_date}")
-    # reports_df = pd.DataFrame()
     reports_list = []
     page = 1
     while True:
@@ -153,15 +139,10 @@ def get_reports(start_date: str, end_date: str):
                     "created_at": report["attributes"]["created_at"],
                     "bounties": report["relationships"]["bounties"]["data"],
                 }
-                # reports_df = pd.concat(
-                #     [reports_df, pd.DataFrame([report_data])], ignore_index=True
-                # )
-            # info(f"report data: {report_data}")
             report_data = nullify_vulnerability_information(report_data)
             reports_list.append(report_data)
             info(f"current length of reports {len(reports_list)}")
-            # info(f"report list: {reports_list}")
-            if len(reports_list) >= RECORD_THRESHOLD:
+            if len(reports_list) >= RECORD_THRESHOLD: # if record threshold is reached, upload to snowflake
                 info(
                     f"Reached record threshold of {RECORD_THRESHOLD}, uploading records to snowflake"
                 )

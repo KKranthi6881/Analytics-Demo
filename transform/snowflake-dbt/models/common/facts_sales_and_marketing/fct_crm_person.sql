@@ -346,6 +346,7 @@ WITH account_dims_mapping AS (
       crm_person.last_worked_by_datetime,
 
     --Groove
+      crm_person.groove_last_engagement_datetime,
       crm_person.groove_active_flows_count,
       crm_person.groove_added_to_flow_date,
       crm_person.groove_flow_completed_date,
@@ -502,5 +503,5 @@ WITH account_dims_mapping AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-01",
-    updated_date="2024-10-01"
+    updated_date="2024-10-07"
 ) }}

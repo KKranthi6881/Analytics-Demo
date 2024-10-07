@@ -25,15 +25,24 @@ Calendar quarter, e.g. '1' for 2019-02-02
 {% enddocs %}
 
 {% docs date_day_of_week %}
-Number of the day of the week, with Sunday = 1 and Saturday = 7
+Number of the day of the week, with Monday = 1 and Sunday = 7
 {% enddocs %}
 
 {% docs date_first_day_of_week %}
-Calendar date of the first Sunday of that week, e.g. '2019-01-27' for 2019-02-02
+Calendar date of the first Monday of that week, e.g. '2019-01-28' for 2019-02-02
 {% enddocs %}
 
 {% docs date_week_of_year %}
 Calendar week of year, e.g. '5' for 2019-02-02
+
+special_considerations:
+  - Week numbers range from 1 to 53.
+  - The first week of the year is the week containing January 1st.
+  - Week numbering is consistent with Snowflake's WEEK function, using WEEK_OF_YEAR_POLICY = 0.
+  - This approach ensures consistent week numbering across year boundaries.
+  - The last few days of December might be part of week 1 of the next year if January 1st falls early in the week.
+  - Similarly, the first few days of January might be part of the last week of the previous year if January 1st falls late in the week.
+
 {% enddocs %}
 
 {% docs date_day_of_month %}

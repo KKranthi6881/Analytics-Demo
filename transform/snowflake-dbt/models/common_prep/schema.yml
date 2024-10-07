@@ -122,6 +122,359 @@ models:
           - not_null
           - unique
 
+  - name: prep_iterable_campaign_metrics
+    description: Prep source for Iterable campaign metrics. 
+    columns:
+      - name: iterable_campaign_id
+        description: Iterable's campaign id. 
+        data_tests:
+          - not_null
+      - name: iterable_campaign_date
+        description: The Iterable date of the campaign
+      - name: is_iterable_campaign_deleted
+        description: Boolean field showing if the campaign is deleted
+      - name: iterable_campaign_average_order_value
+        description: The average order value of the campaign engagements
+      - name: iterable_campaign_purchases
+        description: The number of purchases attributed to the campagin
+      - name: iterable_campaign_revenue
+        description: The total revenue of purchases attributed to the campaign
+      - name: iterable_campaign_revenue_m
+        description: The total revenue of purchases attributed to the campaign
+      - name: iterable_campaign_app_uninstalls_total
+        description: The total uninstalls from the campaign
+      - name: iterable_campaign_complaints_total
+        description: The total complains from the campaign
+      - name: iterable_campaign_email_bounced_total
+        description: The total bounced emails from the campaign
+      - name: iterable_campaign_email_clicked_total
+        description: The total clicked emails from the campaign
+      - name: iterable_campaign_email_delivered_total
+        description: The total delivered emails from the campaign
+      - name: iterable_campaign_email_sends_total
+        description: The total sent emails from the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_total
+        description: The total unsubscribe clicks from the campaign
+      - name: iterable_campaign_purchases_total
+        description: The total purchase from the campaign
+      - name: iterable_campaign_pushes_bounced_total
+        description:  The total bounced pushes from the campaign
+      - name: iterable_campaign_pushes_opened_total
+        description: The total opened pushes from the campaign
+      - name: iterable_campaign_pushes_sent_total
+        description: The total sent pushes from the campaign
+      - name: iterable_campaign_unsubscribes_total
+        description: The total unsubscribes from the campaign
+      - name: iterable_campaign_email_bounced_unique
+        description: The unique bounced emails from the campaign
+      - name: iterable_campaign_email_clicks_unique
+        description: The unique clicks emails from the campaign
+      - name: iterable_campaign_email_opens_or_clicks_unique
+        description: The unique opens or clicks emails from the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_unique
+        description: The unique unsubscribe clicks from the campaign
+      - name: iterable_campaign_purchases_unique
+        description: The unique purchases from the campaign
+      - name: iterable_campaign_pushes_bounced_unique
+        description: The unique bounced pushes from the campaign
+      - name: iterable_campaign_pushes_opened_unique
+        description: The unique opened pushes from the campaign
+      - name: iterable_campaign_pushes_sent_unique
+        description: The unique sent pushes from the campaign
+      - name: iterable_campaign_unsubscribes_unique
+        description: The unique unsubscribes from the campaign
+      - name: iterable_campaign_email_opens_filtered_unique
+        description: The unique filtered opened emails from the campaign
+      - name: iterable_campaign_purchases_email_m
+        description: The total purchases from email from the campaign
+      - name: iterable_campaign_custom_conversions_sum
+        description: The total custom conversions from the campaign
+      - name: iterable_campaign_emails_delivered_unique
+        description: The unique emails delivered from the campaign
+      - name: iterable_campaign_custom_conversions_unique
+        description: The unique custom conversions from the campaign
+      - name: iterable_campaign_email_opens_filtered_total
+        description: The total opened filtered emails from the campaign
+      - name: iterable_campaign_email_opens_unique
+        description: The unique opened emails from the campaign
+      - name: iterable_campaign_custom_conversions_total
+        description: The total custom conversions from the campaign
+      - name: iterable_campaign_email_holdouts_total
+        description: The total email holdouts from the campaign
+      - name: iterable_campaign_custom_conversion_value_average
+        description: The average custom conversions from the campaign
+      - name: iterable_campaign_email_send_skips_total
+        description: The total skipped sent emails from the campaign
+      - name: iterable_campaign_email_sends_unique
+        description: The unique email sends from the campaign
+      - name: iterable_campaign_revenue_m_email
+        description: The total revenue from the campaign
+      - name: iterable_campaign_delivery_rate
+        description: The campaign's calculated delivery rate
+      - name: iterable_campaign_click_rate
+        description: The campaign's calculated click rate
+      - name: iterable_campaign_unique_click_rate
+        description: The campaign's calculated unique click rate 
+      - name: iterable_campaign_click_to_open_rate
+        description: The campaign's calculated click to open rate
+      - name: iterable_campaign_unique_click_to_open_rate
+        description: The campaign's calculated unique click to open rate
+      - name: iterable_campaign_unsubscribe_rate
+        description: The campaign's calculated unsubscribe rate
+      - name: iterable_campaign_unique_unsubscribe_rate
+        description: The campaign's calculated unique unsubscribe rate
+
+  - name: prep_iterable_campaign
+    description: Prep source for Iterable campaigns. 
+    columns:
+      - name: iterable_campaign_unique_id
+        description: A surrogate unique key for the campaign
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_campaign_id
+        description: Iterable's campaign id.
+        data_tests:
+          - not_null
+      - name: iterable_campaign_updated_at
+        description: The date the campaign was updated
+        data_tests:
+          - not_null
+      - name: iterable_campaign_template_id
+        description: The campaign's template id
+      - name: iterable_recurring_campaign_id
+        description: The id of the recurring campaign
+      - name: iterable_campaign_state
+        description: The current state of the campaign
+      - name: iterable_campaign_created_at
+        description: The date the campaign was created
+      - name: iterable_campaign_created_by_user_id
+        description: The campaign's creator's user id
+      - name: iterable_campaign_ended_at
+        description: The date the campaign ended
+      - name: iterable_campaign_name
+        description: The name of the campaign
+      - name: iterable_campaign_type
+        description: The type of the campaign
+      - name: iterable_campaign_message_medium
+        description: The medium of the campaign's messages
+      - name: iterable_campaign_workflow_id
+        description: The campaign's workflow id
+      - name: iterable_campaign_list_ids
+        description: An array of the campaign's lists
+      - name: iterable_campaign_suppression_list_ids
+        description: An array of the campaign's suppression lists
+
+  - name: prep_iterable_email_template
+    description: Prep source for Iterable email templates. 
+    columns:
+      - name: iterable_unique_email_template_id
+        description: The email template's unique id - surrogate key of template_id and updated_at
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_email_template_id
+        description: The email template's id
+      - name: iterable_email_template_updated_at
+        description: The date the email template was last updated
+        data_tests:
+          - not_null
+      - name: iterable_email_template_campaign_id
+        description: The email template's campaign id
+      - name: iterable_email_template_from_email
+        description: The email template's from email
+      - name: iterable_email_template_from_name
+        description: The email template's from name
+      - name: iterable_email_template_google_analytics_campaign_name
+        description: The email template's google analytics campaign name
+      - name: iterable_email_template_html
+        description: The email template's html version
+      - name: iterable_email_template_plain_text
+        description: The email template's plain text version
+      - name: iterable_email_template_preheader_text
+        description: The email template's preheader text
+      - name: iterable_email_template_reply_to_email
+        description: The email template's reply to email
+      - name: iterable_email_template_subject
+        description: The email template's subject
+      - name: iterable_email_template_locale
+        description: The email template's locale
+      - name: iterable_email_template_cache_data_feed
+        description: The email template's cache data feed
+      - name: iterable_email_template_data_feed_id
+        description: The email template's data feed id
+      - name: iterable_email_template_data_feed_ids
+        description: The email template's data feed ids
+      - name: iterable_email_template_is_default_locale
+        description: If the email template is set to the default locale
+      - name: iterable_email_template_merge_data_feed_context
+        description: The email template's merge data feed context
+      - name: message_template_type_id
+        description: The email template's type id
+      - name: message_template_client_id
+        description: The email template's client id
+      - name: message_template_created_at
+        description: The date the email template was created
+      - name: message_template_creator_user_id
+        description: The email template's creator's user id
+      - name: message_template_name
+        description: The email template's name
+      - name: message_template_type
+        description: The email template's type
+      - name: iterable_email_link_key
+        description: The email template's link's key
+      - name: iterable_email_link_updated_at
+        description: The date the email template's link was updated
+      - name: iterable_email_link_value
+        description: The email template's link's value
+      - name: message_template_updated_at_last
+        description: The last date the email template was updated
+
+  - name: prep_iterable_event
+    description: Prep source for Iterable events. 
+    columns:
+      - name: iterable_event_unique_id
+        description: Unique ID - surrogate of both fivetran ids
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_event_fivetran_id
+        description: The event's fivetran id
+      - name: iterable_user_fivtran_id
+        description: The event's user's fivetran id 
+      - name: iterable_event_campaign_id
+        description: The event's campaign id
+      - name: iterable_event_message_id
+        description: The event's message id
+      - name: iterable_event_content_id
+        description: The event's content id
+      - name: iterable_event_created_at
+        description: The event's creation date
+      - name: iterable_event_name
+        description: The event's name
+      - name: iterable_event_ip
+        description: The event's ip
+      - name: is_iterable_custom_event
+        description: If the event is a custom event
+      - name: iterable_event_message_bus_id
+        description: The event's message bus id
+      - name: iterable_event_message_type_id
+        description: The event's message type id
+      - name: iterable_event_recipient_state
+        description: The event's recipient state
+      - name: iterable_event_status
+        description: The event's status
+      - name: iterable_event_unsubscribe_source
+        description: The event's unsubscribe source
+      - name: iterable_event_user_agent
+        description: The event's user agent
+      - name: iterable_event_user_agent_device
+        description: The event's user agent's device
+      - name: iterable_event_transactional_data
+        description: The event's transactional data
+      - name: iterable_event_additional_properties
+        description: The event's additional properties.
+
+  - name: prep_iterable_list
+    description: Prep source for Iterable lists. 
+    columns:
+      - name: iterable_list_unique_id
+        description: Surrogate unique id for lists
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_list_id
+        description: The list's id
+        data_tests:
+          - not_null
+      - name: iterable_list_name
+        description: The list's name
+      - name: iterable_list_created_at
+        description: The date the list was created
+        data_tests:
+          - not_null
+      - name: iterable_list_description
+        description: The list's description
+      - name: iterable_list_type
+        description: The list's type
+      - name: iterable_list_fivetran_id
+        description: The list's fivetran id
+      - name: iterable_list_updated_at
+        description: The date the list was updated
+
+  - name: prep_iterable_message_type
+    description: Prep source for Iterable messages. 
+    columns:
+      - name: iterable_message_type_id
+        description: The message's id
+        data_tests:
+          - not_null
+      - name: iterable_user_fivetran_id
+        description: The message's user's fivetran id
+      - name: iterable_message_name
+        description: The message's name
+      - name: iterable_message_channel_id
+        description: The message's channel id
+      - name: iterable_message_created_at
+        description: The date the message was created
+      - name: iterable_message_rate_limit_per_minute
+        description: The message's rate limit
+      - name: iterable_message_subscription_policy
+        description: The message's subscription policy
+      - name: iterable_message_updated_at_last
+        description: The date the message was last updated
+
+  - name: prep_iterable_user
+    description: Prep source for Iterable users. 
+    columns:
+      - name: iterable_user_unique_id
+        description: Surrogate unique id for users
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_user_fivetran_id
+        description: The user's fivetran id
+      - name: iterable_user_email_hash
+        description: The user's hashed email
+      - name: iterable_user_first_name_hash
+        description: The user's hashed first name
+      - name: iterable_user_last_name_hash
+        description: The user's hashed last name
+      - name: iterable_user_phone_number_hash
+        description: The user's hashed phone number
+      - name: iterable_user_id
+        description: The user's id
+        data_tests:
+          - not_null
+      - name: iterable_user_updated_at
+        description: The date the user was updated
+        data_tests:
+          - not_null
+      - name: iterable_user_signup_date
+        description: The user's signup date
+      - name: iterable_user_signup_source
+        description: The user's signup source
+      - name: iterable_user_email_list_ids
+        description: The ids of the email lists the user is in
+      - name: iterable_user_phone_number_carrier
+        description: The user's phone carrier
+      - name: iterable_user_phone_number_country_code_iso
+        description: The user's phone number country code
+      - name: iterable_user_phone_number_line_type
+        description: The user's phone number type
+      - name: iterable_user_phone_number_updated_at
+        description: Th date the user's phone number was updated
+      - name: iterable_user_additional_properties
+        description: The user's additional properties
+      - name: iterable_user_unsubscribe_channel_id
+        description: The user's unsubscribe channel id
+      - name: iterable_user_unsubscribed_channel_type
+        description: The user's unsubscribe channel type
+      - name: iterable_user_unsubscribed_channel_message_medium
+        description: The user's unsubscribe channel message medium
+      - name: iterable_user_unsubscribed_channel_name
+        description: The user's unsubscribe channel name
+
   - name: prep_campaign
     description: '{{ doc("prep_campaign") }}'
     columns:
@@ -182,6 +535,24 @@ models:
         description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
+      - name: has_six_sense_6_qa
+        description: The 6QA status of the person for the product.
+      - name: six_sense_account_6_qa_end_date
+        description: The date the person's account was disqualified from 6QA status 
+      - name: six_sense_account_6_qa_start_date
+        description: The date the person's account qualified for 6QA status 
+      - name: six_sense_account_buying_stage
+        description: The 6QA buying stage of the person's account
+      - name: six_sense_account_profile_fit
+        description: A measure of how similar a person's company is to the ideal customer profile.
+      - name: six_sense_person_grade
+        description: The 6Sense gradation of a person's engagement score. 
+      - name: six_sense_person_profile_fit
+        description: A measure of how similar a person is to the ideal customer profile.
+      - name: six_sense_person_update_date
+        description: The latest update date and time when 6sense Scores were updated.
+      - name: six_sense_segments
+        description: The Person's 6QA segment. 
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
 
@@ -190,7 +561,7 @@ models:
     columns:
       - name: sfdc_record_id
         description: Primary key for Salesforce person records and the primary key for this dimension
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: bizible_mql_touchpoint_id
@@ -257,6 +628,12 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: crm_user_geo
+        data_tests:
+          - not_null
+      - name: crm_user_sales_segment
+        data_tests:
+          - not_null
 
   - name: prep_app_release_major_minor
     description: '{{ doc("prep_app_release_major_minor") }}'
@@ -699,6 +1076,16 @@ models:
         description: '{{ doc("dim_crm_opportunity_id_current_open_renewal") }}'
       - name: dim_crm_opportunity_id_closed_lost_renewal
         description: '{{ doc("dim_crm_opportunity_id_closed_lost_renewal") }}'
+      - name: ramp_id
+        description: The unique identifier of each ramp deal.
+      - name: is_ramp
+        description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
+      - name: subscription_created_datetime
+        description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_created_datetime_adjusted
+        description: '{{ doc("subscription_created_datetime_adjusted") }}'
+      - name: next_subscription_created_datetime
+        description: '{{ doc("next_subscription_created_datetime") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'
@@ -888,6 +1275,12 @@ models:
         description: Flags rows where the `product_rate_plan_id` from `customers_db_orders_source` is not found in `dim_product_tier`.
       - name: is_active_user_count_available
         description: Flags rows where `active_user_count` is NULL in source.
+      - name: dim_installation_id
+        description: ' {{ doc("dim_installation_id") }} '
+      - name: dim_instance_id
+        description: ' {{ doc("dim_instance_id") }} '
+      - name: dim_host_id
+        description: ' {{ doc("dim_host_id") }} '
 
   - name: prep_latest_seat_link_installation
     description: '{{ doc("prep_latest_seat_link_installation") }}'
@@ -1136,6 +1529,8 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: ci_pipeline_source 
+        description: Defines failure reasions based on the [pipeline.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/pipeline.rb#L8-21) file
 
   - name: prep_action
     description: '{{ doc("prep_action") }}'
@@ -1178,6 +1573,12 @@ models:
         description: User Country selected during registration
       - name: state
         description: A state that is part of the given country selected during registration 
+      - name: user_type_id
+        description: '{{ doc("user_type_id") }}'
+      - name: user_type
+        description: '{{ doc("user_type") }}'
+      - name: is_bot
+        description: '{{ doc("is_bot") }}'
 
   - name: prep_ci_build
     description: '{{ doc("prep_ci_build") }}'
@@ -1201,6 +1602,8 @@ models:
       - name: dim_ci_runner_id
         description: ID of the runner with which the CI build has been run.
       - name: dim_ci_stage_id
+      - name: failure_reason
+        description: The reason for build failure as defined in [commit_status.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/commit_status.rb)
 
   - name: prep_ci_runner
     description: '{{ doc("prep_ci_runner") }}'
@@ -1800,8 +2203,6 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
-      - name: ping_type
-        description: '{{ doc("ping_type") }}'
       - name: is_saas_dedicated
         description: '{{ doc("is_saas_dedicated") }}'
       - name: ping_delivery_type
@@ -1868,8 +2269,6 @@ models:
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
-      - name: ping_type
-        description: '{{ doc("ping_type") }}'
       - name: version
         description: '{{ doc("version_ping_model") }}'
 
@@ -2170,7 +2569,7 @@ models:
       - name: is_staging_event
         description: '{{ doc("is_staging_event") }}'
       - name: gitlab_global_user_id
-        description: '{{ doc("code_suggestions_gitlab_global_user_id") }}'
+        description: '{{ doc("gitlab_global_user_id") }}'
       - name: gsc_feature_enabled_by_namespace_ids
         description: '{{ doc("gsc_feature_enabled_by_namespace_ids") }}'
       - name: suggestion_source
@@ -2185,6 +2584,32 @@ models:
         description: ' {{ doc("code_suggestions_has_advanced_context") }} '
       - name: is_direct_connection
         description: ' {{ doc("code_suggestions_is_direct_connection") }} '
+      - name: instance_version
+        description: ' {{ doc("gsc_instance_version") }} '
+      - name: correlation_id
+        description: ' { doc("gsc_correlation_id") } '
+      - name: dim_instance_id
+        description: ' { doc("dim_instance_id") } '
+      - name: total_context_size_bytes
+        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
+      - name: content_above_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
+      - name: content_below_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
+      - name: context_items
+        description: ' {{ doc("code_suggestions_context_items") }}'
+      - name: context_items_count
+        description: ' {{ doc("code_suggestions_context_items_count") }}'
+      - name: input_tokens
+        description: ' {{ doc("code_suggestions_input_tokens") }}'
+      - name: output_tokens
+        description: ' {{ doc("code_suggestions_output_tokens") }}'
+      - name: context_tokens_sent
+        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
+      - name: context_tokens_used
+        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: debounce_interval
+        description: ' {{ doc("code_suggestions_debounce_interval") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -2665,6 +3090,8 @@ models:
         description: '{{ doc("dim_billing_account_id") }}'
       - name: crm_account_name
         description: '{{ doc("crm_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
       - name: dim_parent_crm_account_id
         description: '{{ doc("dim_parent_crm_account_id") }}'
       - name: parent_crm_account_name
@@ -2937,17 +3364,17 @@ models:
     columns:
       - name: hr_employee_id
         description: The employee id of Workday
-        tests:
+        data_tests:
           - not_null
       - name: start_date
         description: The team member's absence start date
-        tests: 
+        data_tests: 
           - not_null
       - name: end_date
         description: The team member's absence end date
       - name: pto_date  
         description: The team member's day of absence   
-        tests: 
+        data_tests: 
           - not_null
       - name: is_pto
         description: If this absence day overlaps with a PTO.
@@ -3001,4 +3428,21 @@ models:
       - name: old_value
       - name: is_deleted
       - name: field_modified_at
-      
+
+  - name: prep_team_member_history
+    description: '{{ doc("prep_team_member_history") }}'
+    columns:
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+      - name: employee_id
+        description: Workday Employee Identification 
+      - name: hire_rank_asc
+        description: Hire event of a team member ranked earliest by date
+      - name: hired_date
+        description: Date of hire
+      - name: termination_date
+        description: Date of termination of employment  
+      - name: term_rank_asc
+        description: Termination event of a team member ranked earliest by date
+      - name: last_date
+        description:  Date of termination or current date, whichever comes first

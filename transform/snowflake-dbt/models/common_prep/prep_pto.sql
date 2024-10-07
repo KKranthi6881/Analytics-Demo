@@ -19,7 +19,7 @@ report AS (
       WHEN 'RQ' THEN 'Requested'
       WHEN 'CN' THEN 'Cancelled'
     END                AS pto_status_name,
-    map.wk_employee_id AS hr_employee_id
+    COALESCE(map.wk_employee_id, source.hr_employee_id) AS hr_employee_id
   FROM source
   LEFT JOIN map
     ON source.hr_employee_id = map.bhr_employee_id
@@ -48,7 +48,7 @@ final AS (
   LEFT JOIN prep_date
     ON pto.pto_date = prep_date.date_actual
   WHERE pto.pto_status = 'AP'
-    AND pto_day_of_week BETWEEN 2 AND 6
+    AND NOT prep_date.day_name in ('Sat','Sun')
 )
 
 SELECT *

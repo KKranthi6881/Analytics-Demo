@@ -27,6 +27,7 @@ target_user_roles AS (
     ('CMO', TRUE),
     ('CRO', TRUE),
     ('Director - SA High Velocity', TRUE),
+    ('XDR Operations Sr.Manager_ALL_ALL_ALL', TRUE),
     ('Director CSM', TRUE),
     ('Director of Professional Services', TRUE),
     ('Executive', TRUE),
@@ -36,10 +37,12 @@ target_user_roles AS (
     ('Global CSE Director', TRUE),
     ('VP Sales Development', TRUE),
     ('VPSA', TRUE),
+    ('RM_ALL', TRUE),
     ('Executive - Global Minus Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),
-    ('Marketing Program Manager', FALSE)
+    ('Marketing Program Manager', FALSE),
+    ('ABM Manager', FALSE)
   ) AS roles (target_roles, has_pubsec)
 ),
 

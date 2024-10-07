@@ -207,7 +207,7 @@ tables:
       FROM ci_pipeline_schedules
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
-  ci_pipelines:
+  p_ci_pipelines:
     dbt_source_model: true
     is_incremental: True
     database_type: ci
@@ -238,7 +238,7 @@ tables:
       , failure_reason
       , iid
       , merge_request_id
-      FROM ci_pipelines
+      FROM p_ci_pipelines
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   ci_pipelines_internal_only:
@@ -1056,6 +1056,87 @@ tables:
       FROM gpg_signatures
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  incident_management_issuable_escalation_statuses:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: incident_management_issuable_escalation_statuses
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , issue_id
+      , policy_id
+      , escalations_started_at
+      , resolved_at
+      , status
+      FROM incident_management_issuable_escalation_statuses
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  incident_management_timeline_events:
+    additional_filtering: |-
+      AND occurred_at NOT IN (
+        '202112-09-07 09:30:00+00'
+        , '12023-07-06 20:09:00+00'
+        , '12023-07-06 10:53:00+00'
+        )
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: incident_management_timeline_events
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , occurred_at
+      , project_id
+      , author_id
+      , issue_id
+      , updated_by_user_id
+      , promoted_from_note_id
+      , cached_markdown_version
+      , editable
+      FROM incident_management_timeline_events
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  incident_management_timeline_event_tags:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: incident_management_timeline_event_tags
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , project_id
+      FROM incident_management_timeline_event_tags
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  incident_management_timeline_event_tag_links:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: incident_management_timeline_event_tag_links
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , timeline_event_id
+      , timeline_event_tag_id
+      , created_at
+      FROM incident_management_timeline_event_tag_links
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   identities:
     dbt_source_model: true
     deletes_exempt: True
@@ -1308,6 +1389,25 @@ tables:
       , vulnerabilities_issuetype
       , vulnerabilities_enabled
       FROM jira_tracker_data
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  keys:
+    dbt_source_model: true
+    is_incremental: False
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'keys'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , user_id
+      , created_at
+      , updated_at
+      , type
+      , public
+      , last_used_at
+      FROM keys
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   label_priorities:
@@ -1969,6 +2069,36 @@ tables:
       FROM notification_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  onboarding_progresses:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'onboarding_progresses'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , namespace_id
+      , created_at
+      , updated_at
+      , git_write_at
+      , merge_request_created_at
+      , pipeline_created_at
+      , user_added_at
+      , trial_started_at
+      , required_mr_approvals_enabled_at
+      , code_owners_enabled_at
+      , issue_created_at
+      , license_scanning_run_at
+      , secure_dependency_scanning_run_at
+      , secure_dast_run_at
+      , code_added_at
+      , ended_at
+      FROM onboarding_progresses
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   operations_feature_flags:
     deletes_exempt: True
     is_incremental: True
@@ -2207,24 +2337,6 @@ tables:
       FROM projects
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
-  prometheus_alerts:
-    dbt_source_model: true
-    deletes_exempt: True
-    is_incremental: True
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'prometheus_alerts'
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , created_at
-      , updated_at
-      , environment_id
-      , project_id
-      FROM prometheus_alerts
-      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
-        AND '{END_TIMESTAMP}'::timestamp
   protected_branch_merge_access_levels:
     dbt_source_model: true
     deletes_exempt: True
@@ -2264,6 +2376,29 @@ tables:
       , group_id
       , deploy_key_id
       FROM protected_branch_push_access_levels
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  protected_branches:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'protected_branches'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , project_id
+      , CASE
+            WHEN name = 'main' THEN 'main'
+            WHEN name = 'master' THEN 'master'
+            ELSE NULL
+        END as name
+      , created_at
+      , updated_at
+      , code_owner_approval_required
+      FROM protected_branches
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   protected_environment_approval_rules:
@@ -2306,6 +2441,22 @@ tables:
       , group_id
       , required_approval_count
       FROM protected_environments
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  related_epic_links:
+    advanced_metadata: true
+    dbt_source_model: true
+    is_incremental: False
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'related_epic_links'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      FROM related_epic_links
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   releases:
@@ -2887,6 +3038,7 @@ tables:
       , id
       , gitpod_enabled
       , use_new_navigation
+      , early_access_program_participant
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3085,6 +3237,22 @@ tables:
       FROM work_item_types
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  work_item_parent_links:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: work_item_parent_links
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , work_item_parent_id
+      , created_at
+      , updated_at
+      FROM work_item_parent_links
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   work_item_progresses:
     deletes_exempt: True
     is_incremental: True
@@ -3115,6 +3283,22 @@ tables:
       , created_at
       , updated_at
       FROM workspaces
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  workspaces_agent_configs:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: workspaces_agent_configs
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , cluster_agent_id
+      FROM workspaces_agent_configs
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   zoekt_enabled_namespaces:

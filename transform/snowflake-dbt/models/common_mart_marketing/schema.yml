@@ -288,8 +288,24 @@ models:
           description: The bizible touchpoint marketing channel path, of the most recent touchpoint.  
         - name: net_arr_stage_1
           description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
-        - name: inactive_contact
-          description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+        - name: has_six_sense_6_qa
+          description: The 6QA status of the person for the product.
+        - name: six_sense_account_6_qa_end_date
+          description: The date the person's account was disqualified from 6QA status 
+        - name: six_sense_account_6_qa_start_date
+          description: The date the person's account qualified for 6QA status 
+        - name: six_sense_account_buying_stage
+          description: The 6QA buying stage of the person's account
+        - name: six_sense_account_profile_fit
+          description: A measure of how similar a person's company is to the ideal customer profile.
+        - name: six_sense_person_grade
+          description: The 6Sense gradation of a person's engagement score. 
+        - name: six_sense_person_profile_fit
+          description: A measure of how similar a person is to the ideal customer profile.
+        - name: six_sense_person_update_date
+          description: The latest update date and time when 6sense Scores were updated.
+        - name: six_sense_segments
+          description: The Person's 6QA segment. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.
@@ -979,6 +995,9 @@ models:
 
     - name: rpt_l2r_campaign_interactions_paid_account
       description: filtered version of rpt_l2r_campaign_interactions on current paying accounts only  
+
+    - name: rpt_l2r_prospects
+      description: A refined subset of the rpt_lead_to_revenue, focused exclusively on prospect data. It includes records where touchpoint dates and pipeline creation dates fall within the rolling past 365-day window
 
     - name: mart_marketo_person
       description: The core Mart table of Marketo's person data.  

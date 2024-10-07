@@ -18,6 +18,7 @@
 
       --primary key
       fct_crm_opportunity.dim_crm_opportunity_id,
+      fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
       
       --surrogate keys
       dim_crm_account.dim_parent_crm_account_id,
@@ -61,8 +62,6 @@
       fct_crm_opportunity.opportunity_deal_size,
       dim_crm_opportunity.primary_campaign_source_id,
       fct_crm_opportunity.ga_client_id,
-      dim_crm_opportunity.military_invasion_comments,
-      dim_crm_opportunity.military_invasion_risk_scale,
       dim_crm_opportunity.vsa_readout,
       dim_crm_opportunity.vsa_start_date,
       dim_crm_opportunity.vsa_end_date,
@@ -176,6 +175,19 @@
       dim_crm_opportunity.critical_deal_flag,
       fct_crm_opportunity.is_abm_tier_sao,
       fct_crm_opportunity.is_abm_tier_closed_won,
+
+      -- Hierarchy reporting fields
+      report_hierarchy.crm_user_sales_segment                                                         AS report_segment,
+      report_hierarchy.crm_user_geo                                                                   AS report_geo,
+      report_hierarchy.crm_user_region                                                                AS report_region,
+      report_hierarchy.crm_user_area                                                                  AS report_area,
+      report_hierarchy.crm_user_business_unit                                                         AS report_business_unit,
+      report_hierarchy.crm_user_role_name                                                             AS report_role_name,
+      report_hierarchy.crm_user_role_level_1                                                          AS report_role_level_1,
+      report_hierarchy.crm_user_role_level_2                                                          AS report_role_level_2,
+      report_hierarchy.crm_user_role_level_3                                                          AS report_role_level_3,
+      report_hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
+      report_hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
 
       -- crm owner/sales rep live fields
       dim_crm_user_hierarchy_live.crm_user_sales_segment,
@@ -316,35 +328,6 @@
 
       -- Pipeline Velocity Account and Opp Owner Fields and Key Reporting Fields
       dim_crm_opportunity.opportunity_owner_user_segment,
-      dim_crm_opportunity.opportunity_owner_user_geo,
-      dim_crm_opportunity.opportunity_owner_user_region,
-      dim_crm_opportunity.opportunity_owner_user_area,
-      dim_crm_opportunity.report_opportunity_user_segment,
-      dim_crm_opportunity.report_opportunity_user_geo,
-      dim_crm_opportunity.report_opportunity_user_region,
-      dim_crm_opportunity.report_opportunity_user_area,
-      dim_crm_opportunity.report_user_segment_geo_region_area,
-      dim_crm_opportunity.report_user_segment_geo_region_area_sqs_ot,
-      dim_crm_opportunity.key_segment,
-      dim_crm_opportunity.key_sqs,
-      dim_crm_opportunity.key_ot,
-      dim_crm_opportunity.key_segment_sqs,
-      dim_crm_opportunity.key_segment_ot,
-      dim_crm_opportunity.key_segment_geo,
-      dim_crm_opportunity.key_segment_geo_sqs,
-      dim_crm_opportunity.key_segment_geo_ot,
-      dim_crm_opportunity.key_segment_geo_region,
-      dim_crm_opportunity.key_segment_geo_region_sqs,
-      dim_crm_opportunity.key_segment_geo_region_ot,
-      dim_crm_opportunity.key_segment_geo_region_area,
-      dim_crm_opportunity.key_segment_geo_region_area_sqs,
-      dim_crm_opportunity.key_segment_geo_region_area_ot,
-      dim_crm_opportunity.key_segment_geo_area,
-      dim_crm_opportunity.sales_team_cro_level,
-      dim_crm_opportunity.sales_team_rd_asm_level,
-      dim_crm_opportunity.sales_team_vp_level,
-      dim_crm_opportunity.sales_team_avp_rd_level,
-      dim_crm_opportunity.sales_team_asm_level,
       LOWER(
         dim_crm_opportunity.crm_account_owner_sales_segment
       ) AS account_owner_user_segment,
@@ -381,6 +364,7 @@
       fct_crm_opportunity.partner_discount,
       fct_crm_opportunity.partner_discount_calc,
       fct_crm_opportunity.comp_channel_neutral,
+      fct_crm_opportunity.aggregate_partner,
       fct_crm_opportunity.count_crm_attribution_touchpoints,
       fct_crm_opportunity.weighted_linear_iacv,
       fct_crm_opportunity.count_campaigns,
@@ -549,16 +533,19 @@
       fct_crm_opportunity.calculated_age_in_days,
       fct_crm_opportunity.days_since_last_activity,
 
-      -- Additive fields
+      --additive fields
       fct_crm_opportunity.arr_basis,
       fct_crm_opportunity.iacv,
       fct_crm_opportunity.net_iacv,
+      fct_crm_opportunity.opportunity_based_iacv_to_net_arr_ratio,
       fct_crm_opportunity.segment_order_type_iacv_to_net_arr_ratio,
       fct_crm_opportunity.calculated_from_ratio_net_arr,
       fct_crm_opportunity.net_arr,
       fct_crm_opportunity.net_arr_stage_1,
       fct_crm_opportunity.xdr_net_arr_stage_1,
       fct_crm_opportunity.xdr_net_arr_stage_3,
+      fct_crm_opportunity.enterprise_agile_planning_net_arr,
+      fct_crm_opportunity.duo_net_arr,
       fct_crm_opportunity.raw_net_arr,
       fct_crm_opportunity.created_and_won_same_quarter_net_arr,
       fct_crm_opportunity.new_logo_count,
@@ -584,12 +571,22 @@
       fct_crm_opportunity.renewal_amount,
       fct_crm_opportunity.total_contract_value,
       fct_crm_opportunity.days_in_stage,
-      fct_crm_opportunity.pre_military_invasion_arr,
       fct_crm_opportunity.vsa_start_date_net_arr,
       fct_crm_opportunity.won_arr_basis_for_clari,
       fct_crm_opportunity.arr_basis_for_clari,
       fct_crm_opportunity.forecasted_churn_for_clari,
-      fct_crm_opportunity.override_arr_basis_clari
+      fct_crm_opportunity.override_arr_basis_clari,
+      fct_crm_opportunity.cycle_time_in_days,
+      fct_crm_opportunity.created_arr,
+      fct_crm_opportunity.closed_won_opps,
+      fct_crm_opportunity.closed_opps,
+      fct_crm_opportunity.created_deals,
+      fct_crm_opportunity.positive_booked_deal_count,
+      fct_crm_opportunity.positive_booked_net_arr,
+      fct_crm_opportunity.positive_open_deal_count,
+      fct_crm_opportunity.positive_open_net_arr,
+      fct_crm_opportunity.closed_deals,
+      fct_crm_opportunity.closed_net_arr
 
     FROM fct_crm_opportunity
     LEFT JOIN dim_crm_opportunity
@@ -612,6 +609,8 @@
       ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
     LEFT JOIN dim_date                                       AS dim_date_close_date
       ON fct_crm_opportunity.close_date = dim_date_close_date.date_day
+    LEFT JOIN dim_crm_user_hierarchy AS report_hierarchy
+      ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = report_hierarchy.dim_crm_user_hierarchy_sk
     LEFT JOIN dim_crm_user_hierarchy
       ON fct_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
     LEFT JOIN dim_crm_user_hierarchy AS dim_crm_user_hierarchy_live

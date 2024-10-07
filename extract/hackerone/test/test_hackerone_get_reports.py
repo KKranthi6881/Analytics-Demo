@@ -72,4 +72,3 @@ class TestHackerOneGetReports(unittest.TestCase):
     @patch("hackerone_get_reports.nullify_vulnerability_information")
     def test_nullify_vulnerability_information(self, return_df):
         """Check dataframe result"""
-        

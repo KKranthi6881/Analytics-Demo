@@ -142,7 +142,9 @@ def get_reports(start_date: str, end_date: str):
             report_data = nullify_vulnerability_information(report_data)
             reports_list.append(report_data)
             info(f"current length of reports {len(reports_list)}")
-            if len(reports_list) >= RECORD_THRESHOLD: # if record threshold is reached, upload to snowflake
+            if (
+                len(reports_list) >= RECORD_THRESHOLD
+            ):  # if record threshold is reached, upload to snowflake
                 info(
                     f"Reached record threshold of {RECORD_THRESHOLD}, uploading records to snowflake"
                 )

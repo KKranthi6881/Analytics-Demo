@@ -7,7 +7,9 @@ from unittest.mock import patch
 import pytest
 
 from extract.saas_usage_ping.internal_namespace_metrics import (
-    InternalNamespaceMetrics, SQLGenerate)
+    InternalNamespaceMetrics,
+    SQLGenerate,
+)
 
 
 @pytest.fixture(name="internal_namespace_metrics")
@@ -39,7 +41,7 @@ def test_sql_generate_get_event_list(sql_generate):
     """Test the get_event_list method of SQLGenerate class"""
     metrics = {
         "events": [{"name": "event1"}, {"name": "event2"}],
-        "options": {'events': ['option1', 'option2']},
+        "options": {"events": ["option1", "option2"]},
     }
     expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
     assert sql_generate.get_event_list(metrics) == expected
@@ -147,3 +149,62 @@ def test_analytics_g_analytics_contribution_monthly(sql_generate):
     result = sql_generate.transform(metrics=metrics)
     assert "redis_event_name = 'g_analytics_contribution'" in result
     assert "redis_event_name = 'events'" not in result
+
+
+def test_analytics_web_ide_pipelines(sql_generate):
+    """
+    the filter should be AND redis_event_name = 'g_analytics_contribution'
+    """
+
+    metrics = {
+        "data_category": "optional",
+        "key_path": "counts.web_ide_pipelines",
+        "description": "Count of Pipeline tab views in the Web IDE",
+        "product_group": "remote_development",
+        "value_type": "number",
+        "status": "active",
+        "time_frame": "all",
+        "data_source": "redis",
+        "instrumentation_class": "RedisMetric",
+        "options": {
+            "prefix": "web_ide",
+            "event": "pipelines_count",
+            "include_usage_prefix": False,
+        },
+        "distribution": ["ce", "ee"],
+        "tier": ["free", "premium", "ultimate"],
+        "performance_indicator_type": [],
+        "milestone": "<13.9",
+        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332",
+    }
+
+    result = sql_generate.transform(metrics=metrics)
+    print(result)
+
+
+@pytest.mark.parametrize(
+    "metrics_definition, expected_value",
+    [
+        ({"data_source": "redis"}, "COUNT(1)"),
+        ({"data_source": "redis_hll"}, "COUNT(DISTINCT gsc_pseudonymized_user_id)"),
+        (
+            {"data_source": "internal_events", "events": [{"name": "event_name"}]},
+            "COUNT(1)",
+        ),
+        (
+            {
+                "data_source": "internal_events",
+                "events": [{"name": "event_name", "unique": "user.id"}],
+            },
+            "COUNT(DISTINCT gsc_pseudonymized_user_id)",
+        ),
+        ({"data_source": "unknown"}, ""),
+        ({}, ""),
+    ],
+)
+def test_determine_count_type_redis(sql_generate, metrics_definition, expected_value):
+    """
+    Test determine_count_type method for redis data source
+    """
+
+    assert sql_generate.determine_count_type(metrics_definition) == expected_value

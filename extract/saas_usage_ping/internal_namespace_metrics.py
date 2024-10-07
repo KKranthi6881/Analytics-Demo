@@ -1,6 +1,7 @@
 """
 Routines for Internal Namespace Metrics
 """
+
 from logging import info
 from typing import Any, Dict, Optional
 
@@ -24,7 +25,6 @@ class SQLGenerate:
 
     @staticmethod
     def get_time_frame(time_frame: Optional[Dict[Any, Any]] = None) -> str:
-
         """
         Get time frame for specific SQL
         """
@@ -47,7 +47,7 @@ class SQLGenerate:
         if events:
             events_list.extend([event.get("name") for event in events])
 
-        if options:
+        if options and options.get("events", None):
             events_list.extend(options.get("events"))
 
         if events_list:
@@ -64,9 +64,31 @@ class SQLGenerate:
         depends on the rules:
         * data_source: redis -> COUNT
         * data_source: redis_hll -> DISTINCT COUNT
-        * data_source: just name -> COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/count_total_dependency_proxy_packages_maven_file_pulled_from_external_monthly.yml#L18-19)
-        * data_source: if they have "unique", -> DISTINCT COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/20210310164247_g_project_management_epic_reopened_monthly.yml#L14)
+        * data_source: internal_events just name -> COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/count_total_dependency_proxy_packages_maven_file_pulled_from_external_monthly.yml#L18-19)
+        * data_source: internal_events if they have "unique", -> DISTINCT COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/20210310164247_g_project_management_epic_reopened_monthly.yml#L14)
         """
+        res = ""
+
+        if metrics.get("data_source") == "redis":
+            res = "COUNT(1)"
+
+        if metrics.get("data_source") == "redis_hll":
+            res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
+
+        if (
+            metrics.get("data_source") == "internal_events"
+            and metrics.get("events")[0].get("name")
+            and not metrics.get("events")[0].get("unique", None)
+        ):
+            res = "COUNT(1)"
+
+        if (
+            metrics.get("data_source") == "internal_events"
+            and metrics.get("events")[0].get("unique") == "user.id"
+        ):
+            res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
+
+        return res
 
     def transform(self, metrics: dict) -> str:
         """
@@ -78,7 +100,7 @@ class SQLGenerate:
             f"SELECT "
             f"ultimate_parent_namespace_id AS id, "
             f"ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-            f"COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
+            f"{self.determine_count_type(metrics=metrics)} AS counter_value "
             f"FROM {self.table_name} "
         )
         # Generate WHERE clause for metrics
@@ -162,6 +184,7 @@ class InternalNamespaceMetrics:
         metrics_prepared = self.transform_yml_json(
             yml_file=self.yml_file_name, data=metrics_raw
         )
+
         metrics = self.generate_sql_metrics(metrics_data=metrics_prepared)
         self.util.save_to_json_file(file_name=self.sql_file_name, json_data=metrics)
 

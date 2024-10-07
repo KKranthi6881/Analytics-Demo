@@ -1,6 +1,7 @@
 """
 Test engine_factory
 """
+
 import pytest
 from extract.saas_usage_ping.engine_factory import EngineFactory
 

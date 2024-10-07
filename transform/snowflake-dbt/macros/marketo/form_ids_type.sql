@@ -1,4 +1,4 @@
-{%- macro forms_ids_type(primary_attribute_value) -%}
+{%- macro forms_ids_type(primary_attribute_value) %}
 
 CASE
     WHEN {{ primary_attribute_value }} LIKE 'FORM 3162%'
@@ -49,4 +49,4 @@ CASE
     THEN 'General'
 END AS form_ids_type
 
-{%- endmacro -%}
+{%- endmacro %}

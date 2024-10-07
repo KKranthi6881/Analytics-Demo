@@ -1,4 +1,4 @@
-{%- macro marketo_campaign_activity_type(campaign_type,campaign_member_status,campaign_name) -%}
+{%- macro marketo_campaign_activity_type(campaign_type,campaign_member_status,campaign_name) %}
 
 
 
@@ -154,4 +154,4 @@
     END AS activity_type
   
 
-{%- endmacro -%}
+{%- endmacro %}

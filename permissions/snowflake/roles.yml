@@ -6001,6 +6001,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - sdevries:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - psmith:
       member_of:
         - analyst_sales
@@ -7344,6 +7349,10 @@ users:
       can_login: true
       member_of:
         - azubov
+  - sdevries:
+      can_login: true
+      member_of:
+        - sdevries
   - arivera:
       can_login: true
       member_of:

@@ -284,6 +284,7 @@ final AS (
   SELECT
     {{ dbt_utils.generate_surrogate_key(['emails.email_address']) }}                                AS dim_marketing_contact_id,
     emails.email_address,
+    SPLIT_PART(emails.email_address, '@', 2)                                                                                         AS email_domain,
     COALESCE(zuora.first_name, marketo_lead.first_name, sfdc.first_name, customer_db.first_name, gitlab_dotcom.first_name)
       AS first_name,
     COALESCE(zuora.last_name, marketo_lead.last_name, sfdc.last_name, customer_db.last_name, gitlab_dotcom.last_name)                AS last_name,
@@ -348,7 +349,16 @@ final AS (
     CASE
       WHEN NOT wip_is_valid_email_address
         THEN dnc_list.result
-    END                                                                                                                              AS wip_invalid_email_address_reason
+    END                                                                                                                              AS wip_invalid_email_address_reason,
+    CASE
+      WHEN email_domain LIKE '%.ru%'
+        THEN TRUE
+      WHEN email_domain IN ('yandex.ru','mail.ru')
+        THEN TRUE
+      WHEN country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+        THEN TRUE
+      ELSE FALSE
+    END AS is_in_embargoed_country
 
   FROM emails
   LEFT JOIN sfdc
@@ -369,7 +379,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rmistry",
-    updated_by="@jpeguero",
+    updated_by="@rkohnke",
     created_date="2021-01-19",
-    updated_date="2023-06-19"
+    updated_date="2024-10-07"
 ) }}

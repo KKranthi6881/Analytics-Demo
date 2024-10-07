@@ -528,6 +528,13 @@ WITH biz_person AS (
         '-',
         prep_date.fiscal_year
       ) AS dim_account_demographics_hierarchy_sk,
+      CASE
+        WHEN LOWER(email_domain) LIKE '%gitlab.%'
+          THEN TRUE
+        WHEN LOWER(account_demographics_geo) = 'jihu'
+          THEN TRUE
+        ELSE FALSE
+      END AS is_exclude_from_reporting,
 
     --MQL and Most Recent Touchpoint info
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,

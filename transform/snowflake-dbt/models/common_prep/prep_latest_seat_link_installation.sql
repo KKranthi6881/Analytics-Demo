@@ -6,10 +6,12 @@
 WITH product_details AS (
 
     SELECT DISTINCT
-      product_rate_plan_id,
-      dim_product_tier_id
-    FROM {{ ref('dim_product_detail') }}
-    WHERE product_deployment_type IN ('Self-Managed', 'Dedicated')
+      prep_product_detail.product_rate_plan_id,
+      prep_product_detail.dim_product_tier_id,
+      prep_product_detail.product_delivery_type,
+      prep_product_detail.product_deployment_type
+    FROM {{ ref('prep_product_detail') }}
+    WHERE prep_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
 
 ), seat_link AS (
 
@@ -22,6 +24,8 @@ WITH product_details AS (
       prep_host.dim_host_id,
       uuid                                                                          AS dim_instance_id,
       {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                  AS dim_product_tier_id,
+      product_delivery_type,
+      product_deployment_type,
       order_id,
       report_timestamp,
       report_date,
@@ -47,5 +51,5 @@ WITH product_details AS (
     created_by="@mdrussell",
     updated_by="@michellecooper",
     created_date="2024-03-06",
-    updated_date="2024-10-03"
+    updated_date="2024-10-07"
 ) }}

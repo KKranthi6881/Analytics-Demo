@@ -8,8 +8,7 @@
   ('prep_host', 'prep_host'),
   ('prep_ping_instance', 'prep_ping_instance'),
   ('prep_ping_instance_flattened', 'prep_ping_instance_flattened'),
-  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation'),
-  ('prep_product_tier', 'prep_product_tier')
+  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation')
   ]
 
 )}},
@@ -89,21 +88,19 @@ seat_link_installations AS (
 
     -- Dimensional contexts
     prep_host.host_name,
-    NULL                                                                        AS installation_creation_date,
+    NULL                                                                                          AS installation_creation_date,
     IFF(
-      prep_product_tier.product_delivery_type = '(Unknown Delivery Type)',
+      prep_latest_seat_link_installation.product_delivery_type = '(Unknown Delivery Type)',
       NULL,
-      prep_product_tier.product_delivery_type)                                  AS product_delivery_type,
+      prep_latest_seat_link_installation.product_delivery_type)                                   AS product_delivery_type,
     IFF(
-      prep_product_tier.product_deployment_type = '(Unknown Deployment Type)',
+      prep_latest_seat_link_installation.product_deployment_type = '(Unknown Deployment Type)',
       NULL,
-      prep_product_tier.product_deployment_type
-      )                                                                         AS product_deployment_type,
+      prep_latest_seat_link_installation.product_deployment_type
+      )                                                                                           AS product_deployment_type,
   FROM prep_latest_seat_link_installation
   INNER JOIN prep_host
     ON prep_latest_seat_link_installation.dim_host_id = prep_host.dim_host_id
-  LEFT JOIN prep_product_tier
-    ON prep_latest_seat_link_installation.dim_product_tier_id = prep_product_tier.dim_product_tier_id
   WHERE prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
 
 ),
@@ -121,7 +118,7 @@ joined AS (
     -- Dimensional contexts  
     COALESCE(service_ping_installations.host_name, seat_link_installations.host_name)                                     AS host_name,
     COALESCE(service_ping_installations.installation_creation_date, seat_link_installations.installation_creation_date)   AS installation_creation_date,
-    COALESCE(service_ping_installations.product_delivery_type, seat_link_installations.product_delivery_type)             AS ping_delivery_type,
+    COALESCE(service_ping_installations.product_delivery_type, seat_link_installations.product_delivery_type)             AS product_delivery_type,
     COALESCE(service_ping_installations.product_deployment_type, seat_link_installations.product_deployment_type)         AS product_deployment_type
 
   FROM service_ping_installations
@@ -135,5 +132,5 @@ joined AS (
     created_by="@mpeychet_",
     updated_by="@michellecooper",
     created_date="2021-05-20",
-    updated_date="2024-10-03"
+    updated_date="2024-10-07"
 ) }}

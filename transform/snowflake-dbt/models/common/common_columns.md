@@ -832,6 +832,12 @@ The unique identifier of a product tier, easily joined to `dim_product_tier`. Th
 
 {% enddocs %}
 
+{% docs dim_product_tier_id %}
+
+The unique identifier of a product tier, easily joined to `dim_product_tier`.
+
+{% enddocs %}
+
 {% docs dim_subscription_id_ping_model %}
 
 The unique identifier of a subscription, easily joined to `dim_subscription`. This is defined as the subscription_id associated with the license, with `license_subscription_id` from the ping payload as a fallback value.

@@ -68,24 +68,23 @@ class SQLGenerate:
         * data_source: internal_events if they have "unique", -> DISTINCT COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/20210310164247_g_project_management_epic_reopened_monthly.yml#L14)
         """
         res = ""
+        metric = metrics.get("data_source")
+        event = metrics.get("events", None)
 
-        if metrics.get("data_source") == "redis":
+        if metric == "redis":
             res = "COUNT(1)"
 
-        if metrics.get("data_source") == "redis_hll":
+        if metric == "redis_hll":
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         if (
-            metrics.get("data_source") == "internal_events"
-            and metrics.get("events")[0].get("name")
-            and not metrics.get("events")[0].get("unique", None)
+            metric == "internal_events"
+            and event[0].get("name")
+            and not event[0].get("unique", None)
         ):
             res = "COUNT(1)"
 
-        if (
-            metrics.get("data_source") == "internal_events"
-            and metrics.get("events")[0].get("unique") == "user.id"
-        ):
+        if metric == "internal_events" and metrics.get("events", None)[0].get("unique") == "user.id":
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         return res

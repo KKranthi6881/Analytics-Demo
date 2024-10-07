@@ -57,6 +57,7 @@ def test_sql_generate_transform(sql_generate):
     """
 
     metrics = {
+        "data_source": "redis",
         "key_path": "***********",
         "events": [{"name": "event1"}],
         "time_frame": "7d",
@@ -64,7 +65,7 @@ def test_sql_generate_transform(sql_generate):
     expected = (
         "SELECT ultimate_parent_namespace_id AS id, "
         "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-        "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
+        "COUNT(1) AS counter_value "
         "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
         "WHERE metrics_path = '***********' "
         "AND redis_event_name = 'event1' "

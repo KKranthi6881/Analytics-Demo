@@ -355,7 +355,13 @@ final AS (
         THEN TRUE
       WHEN email_domain IN ('yandex.ru','mail.ru')
         THEN TRUE
-      WHEN country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+      WHEN zuora.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+        THEN TRUE
+      WHEN marketo_lead.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+        THEN TRUE
+      WHEN sfdc.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+        THEN TRUE
+      WHEN customer_db.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
         THEN TRUE
       ELSE FALSE
     END AS is_in_embargoed_country

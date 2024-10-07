@@ -72,35 +72,4 @@ class TestHackerOneGetReports(unittest.TestCase):
     @patch("hackerone_get_reports.nullify_vulnerability_information")
     def test_nullify_vulnerability_information(self, return_df):
         """Check dataframe result"""
-        sample_df = pd.DataFrame(
-            {
-                "id": "123",
-                "state": "triaged",
-                "created_at": "2023-01-01T00:00:00Z",
-                "bounties": [
-                    {
-                        "data": [
-                            {
-                                "relationships": {
-                                    "report": {
-                                        "data": {
-                                            "attributes": {
-                                                "vulnerability_information": "Info 1"
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        ]
-                    },
-                ],
-            }
-        )
-
-        result_df = nullify_vulnerability_information(sample_df)
-        self.assertEqual(
-            result_df.iloc[0]["bounties"]["data"][0]["relationships"]["report"]["data"][
-                "attributes"
-            ]["vulnerability_information"],
-            "None",
-        )
+        

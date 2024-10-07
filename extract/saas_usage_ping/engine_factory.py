@@ -1,4 +1,3 @@
-# Write docstring for the EngineFactory class
 """
 A factory class for managing connections to Snowflake and handling data uploads.
 
@@ -22,7 +21,8 @@ Methods:
 from os import environ as env
 
 import pandas as pd
-from gitlabdata.orchestration_utils import dataframe_uploader, snowflake_engine_factory
+from gitlabdata.orchestration_utils import (dataframe_uploader,
+                                            snowflake_engine_factory)
 
 
 class EngineFactory:

@@ -48,7 +48,7 @@ class SQLGenerate:
             events_list.extend([event.get("name") for event in events])
 
         if options:
-            events_list.extend(options)
+            events_list.extend(options.get("events"))
 
         if events_list:
             if len(events_list) == 1:
@@ -56,6 +56,17 @@ class SQLGenerate:
             else:
                 res += f"AND redis_event_name IN ({','.join([self.util.quoted(event) for event in events_list])}) "
         return res
+
+    def determine_count_type(self, metrics: dict) -> str:
+        """
+
+        Determine either (COUNT 1) or COUNT(DISTINCT gsc_pseudonymized_user_id)
+        depends on the rules:
+        * data_source: redis -> COUNT
+        * data_source: redis_hll -> DISTINCT COUNT
+        * data_source: just name -> COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/count_total_dependency_proxy_packages_maven_file_pulled_from_external_monthly.yml#L18-19)
+        * data_source: if they have "unique", -> DISTINCT COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/20210310164247_g_project_management_epic_reopened_monthly.yml#L14)
+        """
 
     def transform(self, metrics: dict) -> str:
         """
@@ -71,7 +82,7 @@ class SQLGenerate:
             f"FROM {self.table_name} "
         )
         # Generate WHERE clause for metrics
-        res += f"WHERE metrics_path={self.util.quoted(metrics.get('key_path'))} "
+        res += f"WHERE metrics_path = {self.util.quoted(metrics.get('key_path'))} "
         # Generate list of event, if any
         res += self.get_event_list(metrics=metrics)
         # Generate time frame, if any
@@ -95,6 +106,7 @@ class InternalNamespaceMetrics:
         - yml_file_name: The name of the YAML file containing metric definitions.
         - sql_file_name: The name of the JSON file to
         """
+        self.url = "https://gitlab.com/api/v4/usage_data/metric_definitions"
         self.yml_file_name = "internal_namespace_metrics_definition.yml"
         self.sql_file_name = "internal_namespace_metrics_queries.json"
         self.util = Utils()
@@ -144,8 +156,8 @@ class InternalNamespaceMetrics:
         4. Save SQL to file
         """
         info("Start generating internal namespace metrics")
-        url = "https://gitlab.com/api/v4/usage_data/metric_definitions"
-        metrics_raw = self.util.get_response(url=url)
+
+        metrics_raw = self.util.get_response(url=self.url)
 
         metrics_prepared = self.transform_yml_json(
             yml_file=self.yml_file_name, data=metrics_raw

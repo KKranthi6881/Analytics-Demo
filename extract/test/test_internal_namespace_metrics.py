@@ -1,14 +1,13 @@
 """
 Test internal namespace metrics
 """
+
 from unittest.mock import patch
 
 import pytest
 
 from extract.saas_usage_ping.internal_namespace_metrics import (
-    InternalNamespaceMetrics,
-    SQLGenerate,
-)
+    InternalNamespaceMetrics, SQLGenerate)
 
 
 @pytest.fixture(name="internal_namespace_metrics")
@@ -40,7 +39,7 @@ def test_sql_generate_get_event_list(sql_generate):
     """Test the get_event_list method of SQLGenerate class"""
     metrics = {
         "events": [{"name": "event1"}, {"name": "event2"}],
-        "options": ["option1", "option2"],
+        "options": {'events': ['option1', 'option2']},
     }
     expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
     assert sql_generate.get_event_list(metrics) == expected
@@ -51,7 +50,10 @@ def test_sql_generate_get_event_list(sql_generate):
 
 
 def test_sql_generate_transform(sql_generate):
-    """Test the transform method of SQLGenerate class"""
+    """
+    Test the transform method of SQLGenerate class
+    """
+
     metrics = {
         "key_path": "***********",
         "events": [{"name": "event1"}],
@@ -62,7 +64,7 @@ def test_sql_generate_transform(sql_generate):
         "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
         "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
         "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
-        "WHERE metrics_path='***********' "
+        "WHERE metrics_path = '***********' "
         "AND redis_event_name = 'event1' "
         "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
         "GROUP BY ALL;"
@@ -117,3 +119,31 @@ def test_internal_namespace_metrics_transform_yml_json(internal_namespace_metric
                 mock_load.assert_called_once_with(file_name="test.yml")
                 mock_delete.assert_called_once_with(file_name="test.yml")
                 assert result == yml_data
+
+
+def test_analytics_g_analytics_contribution_monthly(sql_generate):
+    """
+    the filter should be AND redis_event_name = 'g_analytics_contribution'
+    """
+
+    metrics = {
+        "data_category": "optional",
+        "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+        "description": "Unique visitors to /groups/:group/-/contribution_analytics by month",
+        "product_group": "optimize",
+        "value_type": "number",
+        "status": "active",
+        "time_frame": "28d",
+        "data_source": "redis_hll",
+        "instrumentation_class": "RedisHLLMetric",
+        "options": {"events": ["g_analytics_contribution"]},
+        "distribution": ["ee"],
+        "tier": ["premium", "ultimate"],
+        "performance_indicator_type": [],
+        "milestone": "<13.9",
+        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332",
+    }
+
+    result = sql_generate.transform(metrics=metrics)
+    assert "redis_event_name = 'g_analytics_contribution'" in result
+    assert "redis_event_name = 'events'" not in result

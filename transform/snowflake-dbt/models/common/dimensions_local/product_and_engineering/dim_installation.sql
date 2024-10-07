@@ -79,26 +79,31 @@ service_ping_installations AS (
 
 seat_link_installations AS (
 
-  SELECT DISTINCT
+    SELECT DISTINCT
+    -- Primary Key
     prep_latest_seat_link_installation.dim_installation_id,
+
+    -- Natural Keys
     prep_latest_seat_link_installation.dim_instance_id,
     prep_latest_seat_link_installation.dim_host_id,
-    prep_latest_seat_link_installation.host_name,
+
+    -- Dimensional contexts
+    prep_host.host_name,
+    NULL                                                                        AS installation_creation_date,
     IFF(
-      prep_product_tier.product_delivery_type = '(Unknown Delivery Type)', 
-      NULL, 
+      prep_product_tier.product_delivery_type = '(Unknown Delivery Type)',
+      NULL,
       prep_product_tier.product_delivery_type)                                  AS product_delivery_type,
     IFF(
-      prep_product_tier.product_deployment_type = '(Unknown Deployment Type)', 
-      NULL, 
+      prep_product_tier.product_deployment_type = '(Unknown Deployment Type)',
+      NULL,
       prep_product_tier.product_deployment_type
       )                                                                         AS product_deployment_type,
-    NULL                                                                        AS installation_creation_date
   FROM prep_latest_seat_link_installation
-  LEFT JOIN prep_product_tier
-    ON prep_latest_seat_link_installation.dim_product_tier_id = prep_product_tier.dim_product_tier_id
   INNER JOIN prep_host
     ON prep_latest_seat_link_installation.dim_host_id = prep_host.dim_host_id
+  LEFT JOIN prep_product_tier
+    ON prep_latest_seat_link_installation.dim_product_tier_id = prep_product_tier.dim_product_tier_id
   WHERE prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
 
 ),

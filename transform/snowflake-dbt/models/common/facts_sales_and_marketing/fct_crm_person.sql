@@ -44,6 +44,7 @@ WITH account_dims_mapping AS (
       last_worked_by_datetime,
       
     --Groove
+      groove_last_engagement_datetime,
       groove_active_flows_count,
       groove_added_to_flow_date,
       groove_flow_completed_date,

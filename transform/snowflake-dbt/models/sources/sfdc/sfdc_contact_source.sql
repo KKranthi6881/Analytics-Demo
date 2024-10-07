@@ -139,12 +139,12 @@ renamed AS (
     {{ sfdc_source_buckets('leadsource') }}
 
     -- worked by
-    mql_worked_by_user_name__c AS mql_worked_by_user_name,
-    mql_worked_by_user_manager_name__c AS mql_worked_by_user_manager_name,
+    mql_worked_by_user_name__c AS mql_worked_by_user_id,
+    mql_worked_by_user_manager_name__c AS mql_worked_by_user_manager_id,
     last_worked_by_date_time__c::DATE AS last_worked_by_date,
     last_worked_by_date_time__c::TIMESTAMP AS last_worked_by_datetime,
-    last_worked_by_user_manager_name__c AS last_worked_by_user_manager_name,
-    last_worked_by_user_name__c AS last_worked_by_user_name,
+    last_worked_by_user_manager_name__c AS last_worked_by_user_manager_id,
+    last_worked_by_user_name__c AS last_worked_by_user_id,
 
     -- account demographics fields
     account_demographics_sales_segment__c AS account_demographics_sales_segment,
@@ -193,9 +193,8 @@ renamed AS (
     groove_active_flows_count__c AS groove_active_flows_count,
     groove_added_to_flow_date__c::DATE AS groove_added_to_flow_date,
     groove_flow_completed_date__c::DATE AS groove_flow_completed_date,
-    dascoopcomposer__groove_notes__c AS groove_notes,
     dascoopcomposer__is_created_by_groove__c AS is_created_by_groove,
-    groove_last_engagement__c AS groove_last_engagement,
+    groove_last_engagement__c AS groove_last_engagement_datetime,
     groove_last_engagement_type__c AS groove_last_engagement_type,
     groove_last_flow_name__c AS groove_last_flow_name,
     groove_last_flow_status__c AS groove_last_flow_status,

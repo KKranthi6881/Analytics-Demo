@@ -134,16 +134,14 @@ WITH final AS (
       six_sense_segments,  
 
     -- Worked By
-      mql_worked_by_user_name,
-      mql_worked_by_user_manager_name,
-      last_worked_by_user_manager_name,
-      last_worked_by_user_name,
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
 
     --Groove
       groove_email,
-      groove_notes,
       is_created_by_groove,
-      groove_last_engagement,
       groove_last_engagement_type,
       groove_last_flow_name,
       groove_last_flow_status,
@@ -184,5 +182,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-10-01"
+    updated_date="2024-10-07"
 ) }}

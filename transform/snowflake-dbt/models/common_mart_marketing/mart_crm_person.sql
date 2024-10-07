@@ -244,18 +244,17 @@
       dim_crm_person.person_first_country,
 
     -- Worked By
-      dim_crm_person.mql_worked_by_user_name,
-      dim_crm_person.mql_worked_by_user_manager_name,
+      dim_crm_person.mql_worked_by_user_id,
+      dim_crm_person.mql_worked_by_user_manager_id,
       fct_crm_person.last_worked_by_date,
       fct_crm_person.last_worked_by_datetime,
-      dim_crm_person.last_worked_by_user_manager_name,
-      dim_crm_person.last_worked_by_user_name,
+      dim_crm_person.last_worked_by_user_manager_id,
+      dim_crm_person.last_worked_by_user_id,
 
       --Groove
       dim_crm_person.groove_email,
-      dim_crm_person.groove_notes,
       dim_crm_person.is_created_by_groove,
-      dim_crm_person.groove_last_engagement,
+      fct_crm_person.groove_last_engagement_datetime,
       dim_crm_person.groove_last_engagement_type,
       dim_crm_person.groove_last_flow_name,
       dim_crm_person.groove_last_flow_status,
@@ -391,5 +390,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-10-01",
+    updated_date="2024-10-07",
   ) }}  

@@ -5979,7 +5979,7 @@ roles:
         - dev_xs
   - mdunleavy:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - fmcwilliams:
@@ -6041,7 +6041,7 @@ roles:
             - psmith_prod.*.*
   - bslee:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - ballam:

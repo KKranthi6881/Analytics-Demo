@@ -6039,6 +6039,11 @@ roles:
           write:
             - psmith_prep.*.*
             - psmith_prod.*.*
+  - bslee:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ballam:
       member_of:
         - snowflake_account_usage
@@ -7359,6 +7364,10 @@ users:
       can_login: true
       member_of:
         - jgdoyon
+  - bslee:
+      can_login: true
+      member_of:
+        - bslee
   - julee:
       can_login: true
       member_of:

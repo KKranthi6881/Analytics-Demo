@@ -61,8 +61,7 @@ default_args = {
 }
 
 DAG_DESCRIPTION = (
-    "This DAG run to calculate metrics: "
-    "1) Internal events namespace metrics "
+    "This DAG run to calculate metrics: Internal events namespace metrics "
 )
 
 # Create the DAG

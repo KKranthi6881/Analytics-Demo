@@ -6,6 +6,7 @@ import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Dict, List
 
+from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
@@ -18,6 +19,7 @@ from kube_secrets import (
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_USER,
 )
+from kubernetes_helpers import get_affinity, get_toleration
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -426,7 +428,65 @@ service_ping_dag_config = {
         "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
         "task_name": "internal-event-namespace-usage-ping-chunk",
         "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py internal_events_namespace_metrics",
-        "affinity": "extraction_highmem",
-        "toleration": "extraction_highmem",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
     },
 }
+
+
+def get_task_name(metrics_type: str, current_chunk: int, number_of_tasks: int) -> str:
+    """
+    Generate task name
+    """
+
+    return f"{service_ping_dag_config[metrics_type]['task_name_namespace']}-{current_chunk:02}-{number_of_tasks:02}"
+
+
+def generate_command(metrics_type: str, chunk_no: int, number_of_tasks: int):
+    """
+    Generate command to run instance_namespace_metrics (per chunk)
+    """
+    # Namespace, Group, Project, User Level Usage Ping
+    return f"""
+        {clone_repo_cmd} && 
+        {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
+    """
+
+
+def generate_namespace_task(
+    dag, metrics_type: str, current_chunk: int, number_of_tasks: int
+) -> KubernetesPodOperator:
+    """
+    Generate tasks for namespace
+    """
+    task_id = task_name = get_task_name(
+        metrics_type=metrics_type,
+        current_chunk=current_chunk,
+        number_of_tasks=number_of_tasks,
+    )
+
+    command = generate_command(
+        metrics_type=metrics_type,
+        chunk_no=current_chunk,
+        number_of_tasks=number_of_tasks,
+    )
+
+    pod_env_vars = {**gitlab_pod_env_vars, **default_pod_env_vars}
+
+    return KubernetesPodOperator(
+        **gitlab_defaults,
+        image=DATA_IMAGE,
+        task_id=task_id,
+        name=task_name,
+        secrets=service_ping_dag_secrets,
+        env_vars=pod_env_vars,
+        arguments=[command],
+        dag=dag,
+        retries=2,
+        affinity=get_affinity(
+            service_ping_dag_config[metrics_type]["affinity"]["namespace"]
+        ),
+        tolerations=get_toleration(
+            service_ping_dag_config[metrics_type]["toleration"]["namespace"]
+        ),
+    )

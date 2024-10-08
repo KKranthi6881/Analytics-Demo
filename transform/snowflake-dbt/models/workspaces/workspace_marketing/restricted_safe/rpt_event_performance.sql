@@ -76,6 +76,7 @@
 
   WHERE true_event_date >= '2023-02-01'
   AND campaign_type in ('Owned Event', 'Workshop', 'Executive Roundtables', 'Webcast', 'Sponsored Webcast', 'Conference', 'Speaking Session', 'Virtual Sponsorship', 'Self-Service Virtual Event', 'Vendor Arranged Meetings')
+  AND campaign_status in ('In Progress', 'Planned', 'Completed')
 
 ),
 

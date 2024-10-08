@@ -150,6 +150,7 @@ class InternalEventsNamespaceMetrics:
         template["counter_query"] = sql.transform(metrics=metric)
         template["time_window_query"] = metric.get("time_frame") in ("7d", "28d")
         template["level"] = "namespace"
+        template["time_frame"] = metric.get("time_frame")
 
         return template
 
@@ -159,8 +160,7 @@ class InternalEventsNamespaceMetrics:
         """
         res = []
         for metric in metrics_data:
-            if metric.get("status") == "active":
-                res.append(self.get_sql_metrics_definition(metric=metric))
+            res.append(self.get_sql_metrics_definition(metric=metric))
 
         return res
 

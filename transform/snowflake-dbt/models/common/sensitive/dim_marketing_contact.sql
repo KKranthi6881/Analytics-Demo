@@ -351,9 +351,7 @@ final AS (
         THEN dnc_list.result
     END                                                                                                                              AS wip_invalid_email_address_reason,
     CASE
-      WHEN email_domain LIKE '%.ru%'
-        THEN TRUE
-      WHEN email_domain IN ('yandex.ru','mail.ru')
+      WHEN RLIKE(email_address, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.ru$')
         THEN TRUE
       WHEN zuora.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
         THEN TRUE
@@ -387,5 +385,5 @@ final AS (
     created_by="@rmistry",
     updated_by="@rkohnke",
     created_date="2021-01-19",
-    updated_date="2024-10-07"
+    updated_date="2024-10-08"
 ) }}

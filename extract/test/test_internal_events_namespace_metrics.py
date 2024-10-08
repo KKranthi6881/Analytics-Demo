@@ -6,16 +6,16 @@ from unittest.mock import patch
 
 import pytest
 
-from extract.saas_usage_ping.internal_namespace_metrics import (
-    InternalNamespaceMetrics,
+from extract.saas_usage_ping.internal_events_namespace_metrics import (
+    InternalEventsNamespaceMetrics,
     SQLGenerate,
 )
 
 
-@pytest.fixture(name="internal_namespace_metrics")
-def get_internal_namespace_metrics():
+@pytest.fixture(name="internal_events_namespace_metrics")
+def get_internal_events_namespace_metrics():
     """Fixture to create an instance of InternalNamespaceMetrics"""
-    return InternalNamespaceMetrics()
+    return InternalEventsNamespaceMetrics()
 
 
 @pytest.fixture(name="sql_generate")
@@ -75,8 +75,8 @@ def test_sql_generate_transform(sql_generate):
     assert sql_generate.transform(metrics) == expected
 
 
-def test_internal_namespace_metrics_get_sql_metrics_definition(
-    internal_namespace_metrics,
+def test_internal_events_namespace_metrics_get_sql_metrics_definition(
+    internal_events_namespace_metrics,
 ):
     """Test the get_sql_metrics_definition method of InternalNamespaceMetrics class"""
     metric = {
@@ -84,38 +84,44 @@ def test_internal_namespace_metrics_get_sql_metrics_definition(
         "events": [{"name": "event1"}],
         "time_frame": "7d",
     }
-    result = internal_namespace_metrics.get_sql_metrics_definition(metric)
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
     assert result["counter_name"] == "test.metric"
     assert "SELECT" in result["counter_query"]
     assert result["time_window_query"] is True
     assert result["level"] == "namespace"
 
 
-def test_internal_namespace_metrics_generate_sql_metrics(internal_namespace_metrics):
+def test_internal_events_namespace_metrics_generate_sql_metrics(
+    internal_events_namespace_metrics,
+):
     """Test the generate_sql_metrics method of InternalNamespaceMetrics class"""
     metrics_data = [
         {"key_path": "metric1", "status": "active"},
         {"key_path": "metric2", "status": "inactive"},
         {"key_path": "metric3", "status": "active"},
     ]
-    result = internal_namespace_metrics.generate_sql_metrics(metrics_data)
+    result = internal_events_namespace_metrics.generate_sql_metrics(metrics_data)
     assert len(result) == 2
     assert result[0]["counter_name"] == "metric1"
     assert result[1]["counter_name"] == "metric3"
 
 
-def test_internal_namespace_metrics_transform_yml_json(internal_namespace_metrics):
+def test_internal_events_namespace_metrics_transform_yml_json(
+    internal_events_namespace_metrics,
+):
     """Test the transform_yml_json method of InternalNamespaceMetrics class"""
     yml_data = {"key": "value"}
-    with patch.object(internal_namespace_metrics.util, "save_to_yml_file") as mock_save:
+    with patch.object(
+        internal_events_namespace_metrics.util, "save_to_yml_file"
+    ) as mock_save:
         with patch.object(
-            internal_namespace_metrics.util, "load_from_yml_file"
+            internal_events_namespace_metrics.util, "load_from_yml_file"
         ) as mock_load:
             with patch.object(
-                internal_namespace_metrics.util, "delete_file"
+                internal_events_namespace_metrics.util, "delete_file"
             ) as mock_delete:
                 mock_load.return_value = yml_data
-                result = internal_namespace_metrics.transform_yml_json(
+                result = internal_events_namespace_metrics.transform_yml_json(
                     "test.yml", yml_data
                 )
                 mock_save.assert_called_once_with(file_name="test.yml", data=yml_data)
@@ -180,7 +186,9 @@ def test_analytics_web_ide_pipelines(sql_generate):
     }
 
     result = sql_generate.transform(metrics=metrics)
-    print(result)
+
+    assert "COUNT(1)" in result
+    assert "counts.web_ide_pipelines" in result
 
 
 @pytest.mark.parametrize(
@@ -199,8 +207,9 @@ def test_analytics_web_ide_pipelines(sql_generate):
             },
             "COUNT(DISTINCT gsc_pseudonymized_user_id)",
         ),
-        ({"data_source": "unknown"}, ""),
-        ({}, ""),
+        ({"data_source": "unknown"}, "COUNT(1)"),
+        ({"data_source": "database"}, "COUNT(1)"),
+        ({}, "COUNT(1)"),
     ],
 )
 def test_determine_count_type_redis(sql_generate, metrics_definition, expected_value):
@@ -209,3 +218,30 @@ def test_determine_count_type_redis(sql_generate, metrics_definition, expected_v
     """
 
     assert sql_generate.determine_count_type(metrics_definition) == expected_value
+
+
+def test_filter_metrics(internal_events_namespace_metrics):
+    """
+    Test the filter_metrics method of InternalNamespaceMetrics class
+    """
+
+    test_metrics = [
+        {"data_source": "redis", "status": "active"},
+        {"data_source": "redis_hll", "status": "active"},
+        {"data_source": "internal_events", "status": "active"},
+        {"data_source": "database", "status": "active"},
+        {"data_source": "redis", "status": "inactive"},
+        {"data_source": "redis_hll", "status": "deprecated"},
+    ]
+
+    filtered_metrics = internal_events_namespace_metrics.filter_metrics(test_metrics)
+
+    assert len(filtered_metrics) == 3
+    assert all(
+        metric["data_source"] in internal_events_namespace_metrics.data_source
+        for metric in filtered_metrics
+    )
+    assert all(
+        metric["status"] in internal_events_namespace_metrics.metrics_status
+        for metric in filtered_metrics
+    )

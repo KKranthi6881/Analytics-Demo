@@ -1,5 +1,5 @@
 """
-Routines for Internal Namespace Metrics
+Routines for internal events namespace Metrics
 """
 
 from logging import info
@@ -67,7 +67,7 @@ class SQLGenerate:
         * data_source: internal_events just name -> COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/count_total_dependency_proxy_packages_maven_file_pulled_from_external_monthly.yml#L18-19)
         * data_source: internal_events if they have "unique", -> DISTINCT COUNT (example: https://gitlab.com/gitlab-org/gitlab/blob/master/ee/config/metrics/counts_28d/20210310164247_g_project_management_epic_reopened_monthly.yml#L14)
         """
-        res = ""
+        res = "COUNT(1)"
         metric = metrics.get("data_source")
         event = metrics.get("events", None)
 
@@ -84,7 +84,10 @@ class SQLGenerate:
         ):
             res = "COUNT(1)"
 
-        if metric == "internal_events" and metrics.get("events", None)[0].get("unique") == "user.id":
+        if (
+            metric == "internal_events"
+            and metrics.get("events", None)[0].get("unique") == "user.id"
+        ):
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         return res
@@ -113,9 +116,9 @@ class SQLGenerate:
         return res
 
 
-class InternalNamespaceMetrics:
+class InternalEventsNamespaceMetrics:
     """
-    Routines for internal namespace metrics
+    Routines for internal events namespace metrics
     """
 
     def __init__(self):
@@ -128,15 +131,17 @@ class InternalNamespaceMetrics:
         - sql_file_name: The name of the JSON file to
         """
         self.url = "https://gitlab.com/api/v4/usage_data/metric_definitions"
-        self.yml_file_name = "internal_namespace_metrics_definition.yml"
-        self.sql_file_name = "internal_namespace_metrics_queries.json"
+        self.yml_file_name = "internal_events_namespace_metrics_definition.yml"
+        self.sql_file_name = "internal_events_namespace_metrics_queries.json"
+        self.data_source = ["redis", "redis_hll", "internal_events"]
+        self.metrics_status = ["active"]
         self.util = Utils()
         self.util.headers = {}
 
     @staticmethod
     def get_sql_metrics_definition(metric: dict) -> dict:
         """
-        Generate SQL template for internal namespace metrics
+        Generate SQL template for internal events namespace metrics
         """
         template = {}
         sql = SQLGenerate()
@@ -150,7 +155,7 @@ class InternalNamespaceMetrics:
 
     def generate_sql_metrics(self, metrics_data: dict) -> list:
         """
-        Generate SQL metrics for internal namespace metrics.
+        Generate SQL metrics for internal events namespace metrics.
         """
         res = []
         for metric in metrics_data:
@@ -169,6 +174,17 @@ class InternalNamespaceMetrics:
         finally:
             self.util.delete_file(file_name=yml_file)
 
+    def filter_metrics(self, metrics: dict) -> list:
+        """
+        Function to filter out the metrics we do not want to calculate
+        """
+        return [
+            metric
+            for metric in metrics
+            if metric.get("data_source") in self.data_source
+            and metric.get("status") in self.metrics_status
+        ]
+
     def generate(self):
         """
         1. Get metrics definition from API
@@ -176,20 +192,23 @@ class InternalNamespaceMetrics:
         3. Transform JSON to SQL
         4. Save SQL to file
         """
-        info("Start generating internal namespace metrics")
+        info("Start generating internal events namespace metrics")
 
         metrics_raw = self.util.get_response(url=self.url)
 
         metrics_prepared = self.transform_yml_json(
             yml_file=self.yml_file_name, data=metrics_raw
         )
+        metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
+        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
-        metrics = self.generate_sql_metrics(metrics_data=metrics_prepared)
-        self.util.save_to_json_file(file_name=self.sql_file_name, json_data=metrics)
+        self.util.save_to_json_file(
+            file_name=self.sql_file_name, json_data=metrics_prepared
+        )
 
-        info("End generating internal namespace metrics")
+        info("End generating internal events namespace metrics")
 
 
 if __name__ == "__main__":
-    internal_namespace_metrics = InternalNamespaceMetrics()
-    internal_namespace_metrics.generate()
+    internal_events_namespace_metrics = InternalEventsNamespaceMetrics()
+    internal_events_namespace_metrics.generate()

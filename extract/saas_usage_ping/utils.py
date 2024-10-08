@@ -98,7 +98,7 @@ class Utils:
         get response from the server
         """
         try:
-            response = requests.get(url=url, headers=self.headers)
+            response = requests.get(url=url, headers=self.headers, timeout=120)
             response.raise_for_status()
 
             return response

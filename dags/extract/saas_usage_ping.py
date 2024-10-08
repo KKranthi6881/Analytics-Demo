@@ -119,7 +119,7 @@ def generate_command(chunk_no: int, number_of_tasks: int):
     return f"""
         {clone_repo_cmd} &&
         cd analytics/extract/saas_usage_ping/ &&
-        python3 instance_namespace_metrics.py saas_instance_namespace_metrics --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
+        python3 instance_events_namespace_metrics.py saas_instance_namespace_metrics --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
     """
 
 

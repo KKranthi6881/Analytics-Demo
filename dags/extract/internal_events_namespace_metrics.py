@@ -13,12 +13,14 @@ from airflow_utils import (
     slack_failed_task,
     service_ping_default_args,
     default_pod_env_vars,
-    service_ping_dag_secrets
+    service_ping_dag_secrets,
+    service_ping_dag_config,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
 
-NUMBER_OF_TASKS = 30
+config = service_ping_dag_config["internal_events_namespace_metrics"]
+NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
 
 # tomorrow_ds -  the day after the execution date as YYYY-MM-DD
 # ds - the execution date as YYYY-MM-DD
@@ -30,14 +32,12 @@ secrets = service_ping_dag_secrets
 # Default arguments for the DAG
 default_args = service_ping_default_args
 
-DAG_DESCRIPTION = (
-    "This DAG run to calculate metrics: Internal events namespace metrics "
-)
+DAG_DESCRIPTION = config["DAG_DESCRIPTION"]
 
 # Create the DAG
 #  Monday at 0900 UTC
 dag = DAG(
-    "internal_events_namespace_metrics",
+    config["DAG_NAME"],
     default_args=default_args,
     concurrency=5,
     description=DAG_DESCRIPTION,
@@ -45,16 +45,14 @@ dag = DAG(
     catchup=False,
 )
 
-dummy_start_namespace = DummyOperator(
-    task_id="start_saas-namespace-usage-ping", dag=dag
-)
+dummy_start_namespace = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
 
 
 def get_task_name(current_chunk: int, number_of_tasks: int) -> str:
     """
     Generate task name
     """
-    return f"internal-event-namespace-usage-ping-chunk-{current_chunk:02}-{number_of_tasks:02}"
+    return f"{config['task_name']}-{current_chunk:02}-{number_of_tasks:02}"
 
 
 def generate_command(chunk_no: int, number_of_tasks: int):
@@ -63,9 +61,8 @@ def generate_command(chunk_no: int, number_of_tasks: int):
     """
     # Namespace, Group, Project, User Level Usage Ping
     return f"""
-        {clone_repo_cmd} &&
-        cd analytics/extract/saas_usage_ping/ &&
-        python3 instance_namespace_metrics.py internal_events_namespace_metrics --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
+        {clone_repo_cmd} && 
+        {config["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
     """
 
 
@@ -93,8 +90,8 @@ def generate_namespace_task(
         arguments=[namespace_command],
         dag=dag,
         retries=2,
-        affinity=get_affinity("extraction_highmem"),
-        tolerations=get_toleration("extraction_highmem"),
+        affinity=get_affinity(config["affinity"]["namespace"]),
+        tolerations=get_toleration(config["toleration"]["namespace"]),
     )
 
 

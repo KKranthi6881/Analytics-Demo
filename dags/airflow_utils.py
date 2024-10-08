@@ -3,12 +3,21 @@
 import os
 import pathlib
 import urllib.parse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Dict, List
 
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
+from kube_secrets import (
+    GITLAB_ANALYTICS_PRIVATE_TOKEN,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_USER,
+)
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -369,3 +378,42 @@ dbt_install_deps_and_seed_nosha_cmd = f"""
 
 # command to exclude models (for test models) in dbt test command
 run_command_test_exclude = "--exclude staging.gitlab_com edm_snapshot"
+
+# Add common components for the Service ping DAGs
+service_ping_default_args = {
+    "depends_on_past": False,
+    "on_failure_callback": slack_failed_task,
+    "owner": "airflow",
+    "retries": 0,
+    "start_date": datetime(2020, 6, 7),
+    "dagrun_timeout": timedelta(hours=8),
+}
+
+service_ping_dag_secrets = [
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_USER,
+    GITLAB_ANALYTICS_PRIVATE_TOKEN,
+]
+
+default_pod_env_vars = {
+    "RUN_DATE": "{{ next_ds }}",
+    "SNOWFLAKE_SYSADMIN_ROLE": "TRANSFORMER",
+    "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
+}
+
+service_ping_dag_config = {
+    "saas_usage_ping": {
+        "NUMBER_OF_TASKS": 30,
+        "task_name": "saas-namespace-usage-ping-chunk",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py saas_instance_namespace_metrics",
+    },
+    "internal_events_namespace_metrics": {
+        "NUMBER_OF_TASKS": 30,
+        "task_name": "internal-event-namespace-usage-ping-chunk",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py internal_events_namespace_metrics",
+    },
+}

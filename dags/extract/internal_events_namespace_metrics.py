@@ -1,11 +1,7 @@
 """
-saas_usage_ping.py is responsible for orchestrating:
-- usage ping combined metrics (sql + redis)
-- usage ping namespace
+internal_events_namespace_metrics.py is responsible for orchestrating:
+- Internal events namespace metrics
 """
-
-from datetime import datetime, timedelta
-
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.operators.dummy_operator import DummyOperator
@@ -15,57 +11,31 @@ from airflow_utils import (
     gitlab_defaults,
     gitlab_pod_env_vars,
     slack_failed_task,
+    service_ping_default_args,
+    default_pod_env_vars,
+    service_ping_dag_secrets
 )
-from kube_secrets import (
-    GITLAB_ANALYTICS_PRIVATE_TOKEN,
-    SNOWFLAKE_ACCOUNT,
-    SNOWFLAKE_LOAD_PASSWORD,
-    SNOWFLAKE_LOAD_ROLE,
-    SNOWFLAKE_LOAD_USER,
-    SNOWFLAKE_PASSWORD,
-    SNOWFLAKE_USER,
-)
+
 from kubernetes_helpers import get_affinity, get_toleration
 
 NUMBER_OF_TASKS = 30
 
 # tomorrow_ds -  the day after the execution date as YYYY-MM-DD
 # ds - the execution date as YYYY-MM-DD
-pod_env_vars = {
-    "RUN_DATE": "{{ next_ds }}",
-    "SNOWFLAKE_SYSADMIN_ROLE": "TRANSFORMER",
-    "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
-}
-
+pod_env_vars = default_pod_env_vars
 pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
 
-
-secrets = [
-    SNOWFLAKE_ACCOUNT,
-    SNOWFLAKE_LOAD_ROLE,
-    SNOWFLAKE_LOAD_USER,
-    SNOWFLAKE_LOAD_PASSWORD,
-    SNOWFLAKE_PASSWORD,
-    SNOWFLAKE_USER,
-    GITLAB_ANALYTICS_PRIVATE_TOKEN,
-]
+secrets = service_ping_dag_secrets
 
 # Default arguments for the DAG
-default_args = {
-    "depends_on_past": False,
-    "on_failure_callback": slack_failed_task,
-    "owner": "airflow",
-    "retries": 0,
-    "start_date": datetime(2020, 6, 7),
-    "dagrun_timeout": timedelta(hours=8),
-}
+default_args = service_ping_default_args
 
 DAG_DESCRIPTION = (
     "This DAG run to calculate metrics: Internal events namespace metrics "
 )
 
 # Create the DAG
-#  Monday at 0700 UTC
+#  Monday at 0900 UTC
 dag = DAG(
     "internal_events_namespace_metrics",
     default_args=default_args,
@@ -84,7 +54,6 @@ def get_task_name(current_chunk: int, number_of_tasks: int) -> str:
     """
     Generate task name
     """
-
     return f"internal-event-namespace-usage-ping-chunk-{current_chunk:02}-{number_of_tasks:02}"
 
 

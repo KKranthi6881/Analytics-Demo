@@ -112,7 +112,7 @@ manager_data: Retrieves opportunity owner information for the Revenue & Analytic
 ### Key calculations
 
 List price per unit - calculated as list price divided by quantity
-End-user discount - discount given to the end user (encluding reseller discount)
+End-user discount - discount given to the end user (excluding reseller discount)
 ARR and ARR including channel margin per invoice item
 Programmatic discount - reseller discount
 Overall discount - end user plus reseller discount

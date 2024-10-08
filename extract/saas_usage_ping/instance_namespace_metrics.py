@@ -310,7 +310,6 @@ class InstanceNamespaceMetrics:
 
         info("<<<END2 PROCESSING>>>")
 
-
     def internal_events_namespace_metrics(self, metrics_filter=lambda _: True):
         """
         Take a dictionary of the following type and run each

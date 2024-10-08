@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from extract.saas_usage_ping.instance_events_namespace_metrics import (
+from extract.saas_usage_ping.instance_namespace_metrics import (
     InstanceNamespaceMetrics,
 )
 

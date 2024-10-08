@@ -1,7 +1,7 @@
 """
 Namespace module for support instance_namespace_ping pipeline
 
-instance_events_namespace_metrics.py is responsible for uploading the following into Snowflake:
+instance_namespace_metrics.py is responsible for uploading the following into Snowflake:
 - usage ping namespace
 """
 

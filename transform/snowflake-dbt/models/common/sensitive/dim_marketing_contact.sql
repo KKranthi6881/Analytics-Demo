@@ -351,7 +351,7 @@ final AS (
         THEN dnc_list.result
     END                                                                                                                              AS wip_invalid_email_address_reason,
     CASE
-      WHEN RLIKE(email_address, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.ru$')
+      WHEN RLIKE(emails.email_address, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.ru$')
         THEN TRUE
       WHEN zuora.country IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
         THEN TRUE

@@ -27,7 +27,7 @@
         is_defaulted_trial,
 
     --Person Dates
-        TRUE_inquiry_date_pt,
+        true_inquiry_date_pt,
         mql_date_first_pt,
         mql_date_latest_pt,
 
@@ -72,9 +72,9 @@
 
     SELECT
         date_base.*,
-        TRUE_inquiry_date_pt,
+        true_inquiry_date_pt,
         CASE 
-            WHEN TRUE_inquiry_date_pt IS NOT NULL 
+            WHEN true_inquiry_date_pt IS NOT NULL 
                 THEN email_hash
             ELSE NULL
         END AS actual_inquiry,

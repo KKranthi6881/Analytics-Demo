@@ -363,8 +363,8 @@ models:
   - name: prep_marketo_activity
     description: The core prep table of Marketo's activity data. 
     columns:
-      - name: marketo_activity_unique_id
-        description: The unique identifier for each marketo person's activity.
+      - name: marketo_activity_sk
+        description: The surrogate key for each marketo person's activity.
         data_tests:
           - not_null
           - unique

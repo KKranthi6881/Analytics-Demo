@@ -39,7 +39,7 @@ target_user_roles AS (
     ('VPSA', TRUE),
     ('RM_ALL', TRUE),
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
-    ('XDR Operations Senior Associate ALL_ ALL_', TRUE),
+    ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),
     ('Executive - Global Minus Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),

@@ -5979,7 +5979,7 @@ roles:
         - dev_xs
   - mdunleavy:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - fmcwilliams:
@@ -5997,6 +5997,11 @@ roles:
       warehouses:
         - dev_xs
   - seanhall:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sdevries:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6039,6 +6044,11 @@ roles:
           write:
             - psmith_prep.*.*
             - psmith_prod.*.*
+  - bslee:
+      member_of:
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - ballam:
       member_of:
         - snowflake_account_usage
@@ -7339,6 +7349,10 @@ users:
       can_login: true
       member_of:
         - azubov
+  - sdevries:
+      can_login: true
+      member_of:
+        - sdevries
   - arivera:
       can_login: true
       member_of:
@@ -7359,6 +7373,10 @@ users:
       can_login: true
       member_of:
         - jgdoyon
+  - bslee:
+      can_login: true
+      member_of:
+        - bslee
   - julee:
       can_login: true
       member_of:

@@ -10,7 +10,8 @@ from airflow_utils import (
     service_ping_default_args,
 )
 
-config = service_ping_dag_config["internal_events_namespace_metrics"]
+metrics_type = "internal_events_namespace_metrics"
+config = service_ping_dag_config[metrics_type]
 NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
 
 dag = DAG(
@@ -26,5 +27,8 @@ dummy_start_namespace = DummyOperator(task_id=f"start_{config['task_name']}", da
 
 for i in range(1, NUMBER_OF_TASKS + 1):
     dummy_start_namespace >> generate_namespace_task(
-        dag=dag, current_chunk=i, number_of_tasks=NUMBER_OF_TASKS
+        metrics_type=metrics_type,
+        dag=dag,
+        current_chunk=i,
+        number_of_tasks=NUMBER_OF_TASKS,
     )

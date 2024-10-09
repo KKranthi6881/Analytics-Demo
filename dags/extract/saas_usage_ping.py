@@ -55,7 +55,7 @@ instance_combined_metrics_ping = KubernetesPodOperator(
 )
 
 dummy_start_namespace = DummyOperator(
-    task_id=f"start_{config['task_name_namespace']}", dag=dag
+    task_id=f"start_{config['task_name']}", dag=dag
 )
 
 [instance_combined_metrics_ping]

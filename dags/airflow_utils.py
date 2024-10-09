@@ -416,7 +416,7 @@ service_ping_dag_config = {
             "1) instance_combined_metrics and "
             "2) instance_namespace_metrics "
         ),
-        "task_name_namespace": "saas-namespace-usage-ping-chunk",
+        "task_name": "saas-namespace-usage-ping-chunk",
         "task_name_usage_ping": "saas-instance-usage-ping-combined-metrics",
         "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py saas_instance_namespace_metrics",
         "affinity": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
@@ -439,7 +439,7 @@ def get_task_name(metrics_type: str, current_chunk: int, number_of_tasks: int) -
     Generate task name
     """
 
-    return f"{service_ping_dag_config[metrics_type]['task_name_namespace']}-{current_chunk:02}-{number_of_tasks:02}"
+    return f"{service_ping_dag_config[metrics_type]['task_name']}-{current_chunk:02}-{number_of_tasks:02}"
 
 
 def generate_command(metrics_type: str, chunk_no: int, number_of_tasks: int):

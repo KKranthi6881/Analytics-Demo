@@ -70,7 +70,7 @@ class SQLGenerate:
         """
         res = "COUNT(1)"
         metric = metrics.get("data_source")
-        event: list | Any = metrics.get("events")
+        event: Any = metrics.get("events")
 
         if metric == "redis":
             res = "COUNT(1)"

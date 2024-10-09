@@ -101,9 +101,10 @@ def test_internal_events_namespace_metrics_generate_sql_metrics(
         {"key_path": "metric3", "status": "active"},
     ]
     result = internal_events_namespace_metrics.generate_sql_metrics(metrics_data)
-    assert len(result) == 2
+    assert len(result) == 3
     assert result[0]["counter_name"] == "metric1"
-    assert result[1]["counter_name"] == "metric3"
+    assert result[1]["counter_name"] == "metric2"
+    assert result[2]["counter_name"] == "metric3"
 
 
 def test_internal_events_namespace_metrics_transform_yml_json(
@@ -158,6 +159,35 @@ def test_analytics_g_analytics_contribution_monthly(sql_generate):
     assert "redis_event_name = 'events'" not in result
 
 
+@pytest.mark.parametrize(
+    "metrics_definition, expected_value",
+    [
+        ({"data_source": "redis"}, "COUNT(1)"),
+        ({"data_source": "redis_hll"}, "COUNT(DISTINCT gsc_pseudonymized_user_id)"),
+        (
+            {"data_source": "internal_events", "events": [{"name": "event_name"}]},
+            "COUNT(1)",
+        ),
+        (
+            {
+                "data_source": "internal_events",
+                "events": [{"name": "event_name", "unique": "user.id"}],
+            },
+            "COUNT(DISTINCT gsc_pseudonymized_user_id)",
+        ),
+        ({"data_source": "unknown"}, "COUNT(1)"),
+        ({"data_source": "database"}, "COUNT(1)"),
+        ({"data_source": "internal_events"}, "COUNT(1)"),
+    ],
+)
+def test_determine_count_type(sql_generate, metrics_definition, expected_value):
+    """
+    Test determine_count_type method for various
+    """
+
+    assert sql_generate.determine_count_type(metrics_definition) == expected_value
+
+
 def test_analytics_web_ide_pipelines(sql_generate):
     """
     the filter should be AND redis_event_name = 'g_analytics_contribution'
@@ -189,35 +219,6 @@ def test_analytics_web_ide_pipelines(sql_generate):
 
     assert "COUNT(1)" in result
     assert "counts.web_ide_pipelines" in result
-
-
-@pytest.mark.parametrize(
-    "metrics_definition, expected_value",
-    [
-        ({"data_source": "redis"}, "COUNT(1)"),
-        ({"data_source": "redis_hll"}, "COUNT(DISTINCT gsc_pseudonymized_user_id)"),
-        (
-            {"data_source": "internal_events", "events": [{"name": "event_name"}]},
-            "COUNT(1)",
-        ),
-        (
-            {
-                "data_source": "internal_events",
-                "events": [{"name": "event_name", "unique": "user.id"}],
-            },
-            "COUNT(DISTINCT gsc_pseudonymized_user_id)",
-        ),
-        ({"data_source": "unknown"}, "COUNT(1)"),
-        ({"data_source": "database"}, "COUNT(1)"),
-        ({}, "COUNT(1)"),
-    ],
-)
-def test_determine_count_type_redis(sql_generate, metrics_definition, expected_value):
-    """
-    Test determine_count_type method for redis data source
-    """
-
-    assert sql_generate.determine_count_type(metrics_definition) == expected_value
 
 
 def test_filter_metrics(internal_events_namespace_metrics):

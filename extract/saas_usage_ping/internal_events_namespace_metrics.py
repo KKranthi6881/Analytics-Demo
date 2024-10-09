@@ -5,6 +5,7 @@ Routines for internal events namespace Metrics
 from logging import info
 from typing import Any, Dict, Optional
 
+import yaml
 from utils import Utils
 
 
@@ -69,7 +70,7 @@ class SQLGenerate:
         """
         res = "COUNT(1)"
         metric = metrics.get("data_source")
-        event = metrics.get("events", None)
+        event = metrics.get("events")
 
         if metric == "redis":
             res = "COUNT(1)"
@@ -77,18 +78,17 @@ class SQLGenerate:
         if metric == "redis_hll":
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
-        if (
-            metric == "internal_events"
-            and event[0].get("name")
-            and not event[0].get("unique", None)
-        ):
-            res = "COUNT(1)"
+        if metric == "internal_events":
+            try:
+                event_details = event[0]
+            except TypeError:
+                event_details = {}
 
-        if (
-            metric == "internal_events"
-            and metrics.get("events", None)[0].get("unique") == "user.id"
-        ):
-            res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
+            if event_details.get("name") and not event_details.get("unique"):
+                res = "COUNT(1)"
+
+            if event_details.get("unique") == "user.id":
+                res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         return res
 
@@ -131,7 +131,6 @@ class InternalEventsNamespaceMetrics:
         - sql_file_name: The name of the JSON file to
         """
         self.url = "https://gitlab.com/api/v4/usage_data/metric_definitions"
-        self.yml_file_name = "internal_events_namespace_metrics_definition.yml"
         self.sql_file_name = "internal_events_namespace_metrics_queries.json"
         self.data_source = ["redis", "redis_hll", "internal_events"]
         self.metrics_status = ["active"]
@@ -164,16 +163,6 @@ class InternalEventsNamespaceMetrics:
 
         return res
 
-    def transform_yml_json(self, yml_file: str, data) -> dict:
-        """
-        transform yml to json file
-        """
-        try:
-            self.util.save_to_yml_file(file_name=yml_file, data=data)
-            return self.util.load_from_yml_file(file_name=yml_file)
-        finally:
-            self.util.delete_file(file_name=yml_file)
-
     def filter_metrics(self, metrics: dict) -> list:
         """
         Function to filter out the metrics we do not want to calculate
@@ -196,9 +185,7 @@ class InternalEventsNamespaceMetrics:
 
         metrics_raw = self.util.get_response(url=self.url)
 
-        metrics_prepared = self.transform_yml_json(
-            yml_file=self.yml_file_name, data=metrics_raw
-        )
+        metrics_prepared = yaml.safe_load(metrics_raw.text)
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
         metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
@@ -207,8 +194,3 @@ class InternalEventsNamespaceMetrics:
         )
 
         info("End generating internal events namespace metrics")
-
-
-if __name__ == "__main__":
-    internal_events_namespace_metrics = InternalEventsNamespaceMetrics()
-    internal_events_namespace_metrics.generate()

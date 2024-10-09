@@ -31,6 +31,7 @@ def upload_blob(bucket_name, source_file_name, destination_blob_name):
         f"File {source_file_name} uploaded to {destination_blob_name} in bucket {bucket_name}."
     )
 
+
 if __name__ == "__main__":
     config_name = sys.argv[1]
     file_name = get_file_name(config_name)
@@ -44,11 +45,9 @@ if __name__ == "__main__":
     storage_client = storage.Client(credentials=scoped_credentials)
 
     if os.path.exists(file_name):
-        upload_blob('atlan_landing', file_name, file_name)
+        upload_blob("atlan_landing", file_name, file_name)
 
     else:
         logging.error(
             f"Dbt File {file_name} is missing. Check if dbt run completed successfully"
         )
-
-

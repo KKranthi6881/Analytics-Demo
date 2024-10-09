@@ -1,9 +1,6 @@
 """
 Test internal namespace metrics
 """
-
-from unittest.mock import patch
-
 import pytest
 
 from extract.saas_usage_ping.internal_events_namespace_metrics import (
@@ -105,30 +102,6 @@ def test_internal_events_namespace_metrics_generate_sql_metrics(
     assert result[0]["counter_name"] == "metric1"
     assert result[1]["counter_name"] == "metric2"
     assert result[2]["counter_name"] == "metric3"
-
-
-def test_internal_events_namespace_metrics_transform_yml_json(
-    internal_events_namespace_metrics,
-):
-    """Test the transform_yml_json method of InternalNamespaceMetrics class"""
-    yml_data = {"key": "value"}
-    with patch.object(
-        internal_events_namespace_metrics.util, "save_to_yml_file"
-    ) as mock_save:
-        with patch.object(
-            internal_events_namespace_metrics.util, "load_from_yml_file"
-        ) as mock_load:
-            with patch.object(
-                internal_events_namespace_metrics.util, "delete_file"
-            ) as mock_delete:
-                mock_load.return_value = yml_data
-                result = internal_events_namespace_metrics.transform_yml_json(
-                    "test.yml", yml_data
-                )
-                mock_save.assert_called_once_with(file_name="test.yml", data=yml_data)
-                mock_load.assert_called_once_with(file_name="test.yml")
-                mock_delete.assert_called_once_with(file_name="test.yml")
-                assert result == yml_data
 
 
 def test_analytics_g_analytics_contribution_monthly(sql_generate):

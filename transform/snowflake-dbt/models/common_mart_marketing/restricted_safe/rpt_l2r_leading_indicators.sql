@@ -27,7 +27,7 @@
         is_defaulted_trial,
 
     --Person Dates
-        true_inquiry_date,
+        true_inquiry_date_pt,
         mql_date_first_pt,
         mql_date_latest_pt,
 
@@ -53,16 +53,10 @@
         is_mql,
         is_sao
     FROM rpt_lead_to_revenue
-    LEFT JOIN dim_date inquiry_date 
-        ON rpt_lead_to_revenue.true_inquiry_date=inquiry_date.date_actual
-    LEFT JOIN dim_date mql_date 
-        ON rpt_lead_to_revenue.mql_date_first_pt=mql_date.date_actual
-    LEFT JOIN dim_date sao_date 
-        ON rpt_lead_to_revenue.sales_accepted_date=sao_date.date_actual
     WHERE (account_demographics_geo != 'JIHU'
-     OR account_demographics_geo IS null) 
+        OR account_demographics_geo IS NULL) 
      AND (report_geo != 'JIHU'
-     OR report_geo IS null)
+        OR report_geo IS NULL)
 
 ), date_base AS (
 
@@ -78,11 +72,11 @@
 
     SELECT
         date_base.*,
-        true_inquiry_date,
+        true_inquiry_date_pt,
         CASE 
-            WHEN true_inquiry_date IS NOT null 
+            WHEN true_inquiry_date_pt IS NOT NULL 
                 THEN email_hash
-            ELSE null
+            ELSE NULL
         END AS actual_inquiry,
         email_domain_type,
         person_order_type,
@@ -97,10 +91,10 @@
         parent_crm_account_lam_dev_count
     FROM rpt_lead_to_revenue_base
     LEFT JOIN date_base
-        ON rpt_lead_to_revenue_base.true_inquiry_date=date_base.date_day    
+        ON rpt_lead_to_revenue_base.true_inquiry_date_pt=date_base.date_day    
     WHERE 1=1
     AND (account_demographics_geo != 'JIHU'
-        OR account_demographics_geo IS null)
+        OR account_demographics_geo IS NULL)
 
  ), mql_prep AS (
      
@@ -108,8 +102,8 @@
         date_base.*,
         is_mql,
         CASE 
-        WHEN is_mql = true THEN email_hash
-        ELSE null
+        WHEN is_mql = TRUE THEN email_hash
+        ELSE NULL
         END AS mqls,
         email_domain_type,
         person_order_type,
@@ -127,7 +121,7 @@
     ON rpt_lead_to_revenue_base.mql_date_latest_pt=date_base.date_day
   WHERE 1=1 
    AND (account_demographics_geo != 'JIHU'
-     OR account_demographics_geo IS null) 
+     OR account_demographics_geo IS NULL) 
   
 ), sao_prep AS (
      
@@ -149,9 +143,9 @@
         report_geo,
         sales_qualified_source_name,
         CASE 
-            WHEN is_sao = true 
+            WHEN is_sao = TRUE 
                 THEN dim_crm_opportunity_id 
-            ELSE null 
+            ELSE NULL 
         END AS saos,
         sales_accepted_date,
         parent_crm_account_lam,
@@ -165,7 +159,7 @@
     WHERE 1=1
         AND sales_accepted_date <= CURRENT_DATE
         AND (report_geo != 'JIHU'
-        OR report_geo IS null)
+        OR report_geo IS NULL)
 
 ), inquiries AS (
 
@@ -322,5 +316,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-06-21",
-    updated_date="2024-07-24",
+    updated_date="2024-10-07",
   ) }}

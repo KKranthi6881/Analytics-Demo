@@ -1041,6 +1041,10 @@ models:
       - name: arr_with_channel_margin
       - name: programmatic_discount
       - name: discount_end_user
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
       - name: discount_overall
       - name: opportunity_name
       - name: report_geo_updated

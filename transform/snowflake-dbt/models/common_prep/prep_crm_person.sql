@@ -529,7 +529,7 @@ WITH biz_person AS (
         prep_date.fiscal_year
       ) AS dim_account_demographics_hierarchy_sk,
       CASE
-        WHEN LOWER(email_domain) LIKE '%gitlab.%'
+        WHEN LOWER(email_domain) = 'gitlab.com'
           THEN TRUE
         WHEN LOWER(account_demographics_geo) = 'jihu'
           THEN TRUE

@@ -19,7 +19,6 @@ class Utils:
     """
 
     ENCODING = "utf8"
-
     SQL_KEY = "sql"
     REDIS_KEY = "redis"
 
@@ -34,7 +33,7 @@ class Utils:
 
     TRANSFORMED_INSTANCE_SQL_QUERIES_FILE = "transformed_instance_queries.json"
     META_DATA_INSTANCE_SQL_QUERIES_FILE = "meta_data_instance_queries.json"
-    NAMESPACE_FILE = "usage_ping_namespace_queries.json"
+
 
     HAVING_CLAUSE_PATTERN = re.compile(
         "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED",

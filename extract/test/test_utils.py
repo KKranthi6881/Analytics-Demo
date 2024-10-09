@@ -13,7 +13,7 @@ import requests
 import responses
 from extract.saas_usage_ping.utils import Utils
 
-
+# TODO: rbacovic rename variables to be consistent
 @pytest.fixture(autouse=True, name="set_env_variables")
 def mock_settings_env_vars():
     """
@@ -57,7 +57,7 @@ def test_static_variables(utils):
     assert (
         utils.META_DATA_INSTANCE_SQL_QUERIES_FILE == "meta_data_instance_queries.json"
     )
-    assert utils.NAMESPACE_FILE == "usage_ping_namespace_queries.json"
+    assert utils.SAAS_NAMESPACE_QUERIES == "usage_ping_namespace_queries.json"
     assert utils.HAVING_CLAUSE_PATTERN == re.compile(
         "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED", re.IGNORECASE
     )

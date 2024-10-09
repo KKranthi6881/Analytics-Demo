@@ -418,7 +418,7 @@ service_ping_dag_config = {
         ),
         "task_name": "saas-namespace-usage-ping-chunk",
         "task_name_usage_ping": "saas-instance-usage-ping-combined-metrics",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py saas_instance_namespace_metrics",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
         "affinity": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
         "toleration": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
     },
@@ -427,7 +427,7 @@ service_ping_dag_config = {
         "DAG_NAME": "internal_events_namespace_metrics",
         "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
         "task_name": "internal-event-namespace-usage-ping-chunk",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 instance_namespace_metrics.py internal_events_namespace_metrics",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },
@@ -449,7 +449,7 @@ def generate_command(metrics_type: str, chunk_no: int, number_of_tasks: int):
     # Namespace, Group, Project, User Level Usage Ping
     return f"""
         {clone_repo_cmd} && 
-        {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks}
+        {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}
     """
 
 

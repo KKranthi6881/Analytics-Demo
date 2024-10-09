@@ -124,12 +124,8 @@ class InternalEventsNamespaceMetrics:
         Initialize the InternalNamespaceMetrics class.
 
         This method sets up the initial state of the InternalNamespaceMetrics object.
-        It initializes the following attributes:
-        - yml_file_name: The name of the YAML file containing metric definitions.
-        - sql_file_name: The name of the JSON file to
         """
         self.url = "https://gitlab.com/api/v4/usage_data/metric_definitions"
-        self.sql_file_name = "internal_events_namespace_metrics_queries.json"
         self.data_source = ["redis", "redis_hll", "internal_events"]
         self.metrics_status = ["active"]
         self.util = Utils()
@@ -188,7 +184,7 @@ class InternalEventsNamespaceMetrics:
         metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
         self.util.save_to_json_file(
-            file_name=self.sql_file_name, json_data=metrics_prepared
+            file_name=self.util.INTERNAL_EVENTS_NAMESPACE_QUERIES, json_data=metrics_prepared
         )
 
         info("End generating internal events namespace metrics")

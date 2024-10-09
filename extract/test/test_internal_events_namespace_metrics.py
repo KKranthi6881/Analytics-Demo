@@ -8,7 +8,6 @@ from extract.saas_usage_ping.internal_events_namespace_metrics import (
     SQLGenerate,
 )
 
-
 @pytest.fixture(name="internal_events_namespace_metrics")
 def get_internal_events_namespace_metrics():
     """Fixture to create an instance of InternalNamespaceMetrics"""

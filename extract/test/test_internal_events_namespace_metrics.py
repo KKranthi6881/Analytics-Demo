@@ -101,9 +101,10 @@ def test_internal_events_namespace_metrics_generate_sql_metrics(
         {"key_path": "metric3", "status": "active"},
     ]
     result = internal_events_namespace_metrics.generate_sql_metrics(metrics_data)
-    assert len(result) == 2
+    assert len(result) == 3
     assert result[0]["counter_name"] == "metric1"
-    assert result[1]["counter_name"] == "metric3"
+    assert result[1]["counter_name"] == "metric2"
+    assert result[2]["counter_name"] == "metric3"
 
 
 def test_internal_events_namespace_metrics_transform_yml_json(

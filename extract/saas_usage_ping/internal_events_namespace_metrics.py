@@ -69,7 +69,7 @@ class SQLGenerate:
         """
         res = "COUNT(1)"
         metric = metrics.get("data_source")
-        event = metrics.get("events", None)
+        event = metrics.get("events")
 
         if metric == "redis":
             res = "COUNT(1)"
@@ -80,13 +80,13 @@ class SQLGenerate:
         if (
             metric == "internal_events"
             and event[0].get("name")
-            and not event[0].get("unique", None)
+            and not event[0].get("unique")
         ):
             res = "COUNT(1)"
 
         if (
             metric == "internal_events"
-            and metrics.get("events", None)[0].get("unique") == "user.id"
+            and metrics.get("events")[0].get("unique") == "user.id"
         ):
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 

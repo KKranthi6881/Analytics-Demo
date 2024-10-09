@@ -4,12 +4,11 @@ Extract HackerOne reports from the HackerOne API.
 import os
 import sys
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from logging import basicConfig, error, getLogger, info
 from time import sleep
-from typing import Dict, Tuple, Union, List
+from typing import Dict, Tuple, Union
 
-import pandas as pd
 import requests
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
@@ -57,7 +56,7 @@ def upload_events_to_snowflake(events) -> None:
     schema_name = "hackerone"
     stage_name = "hackerone_load_stage"
     table_name = "reports"
-    json_dump_filename = f"hackerone_reports.json"
+    json_dump_filename = "hackerone_reports.json"
     upload_payload_to_snowflake(
         upload_dict, schema_name, stage_name, table_name, json_dump_filename
     )
@@ -157,7 +156,7 @@ def get_reports(start_date: str, end_date: str):
         elif (
             response.status_code == 429
         ):  # if we hit rate limit, wait 60 seconds and try again
-            error(
+            info(
                 f"Rate limit exceeded: {response.status_code}, waiting for 60 seconds before sending another request"
             )
             sleep(60)

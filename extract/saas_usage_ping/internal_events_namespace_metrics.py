@@ -79,10 +79,13 @@ class SQLGenerate:
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         if metric == "internal_events":
-            if event[0].get("name") and not event[0].get("unique"):
+
+            event_details = {} if event is None else event[0]
+
+            if event_details.get("name") and not event_details.get("unique"):
                 res = "COUNT(1)"
 
-            if event[0].get("unique") == "user.id":
+            if event_details.get("unique") == "user.id":
                 res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         return res

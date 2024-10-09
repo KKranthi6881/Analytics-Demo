@@ -1,14 +1,14 @@
 """
 Tests for hackerone_get_reports.py
 """
-import unittest
-from unittest.mock import patch, MagicMock
 import os
+import unittest
+from unittest.mock import MagicMock, patch
 
 # Import the functions to test
 from hackerone_get_reports import (
-    get_start_and_end_date,
     get_reports,
+    get_start_and_end_date,
     nullify_vulnerability_information,
 )
 

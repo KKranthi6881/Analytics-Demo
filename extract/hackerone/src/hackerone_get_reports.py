@@ -1,9 +1,9 @@
 """
 Extract HackerOne reports from the HackerOne API.
 """
+import json
 import os
 import sys
-import json
 from datetime import datetime
 from logging import basicConfig, error, getLogger, info
 from time import sleep

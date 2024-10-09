@@ -13,7 +13,7 @@ import requests
 import responses
 from extract.saas_usage_ping.utils import Utils
 
-# TODO: rbacovic rename variables to be consistent
+
 @pytest.fixture(autouse=True, name="set_env_variables")
 def mock_settings_env_vars():
     """

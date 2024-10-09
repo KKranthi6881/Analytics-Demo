@@ -304,19 +304,19 @@ class NamespaceMetricsCalculation:
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
             internal_events.generate()
-        #
-        # namespace_queries = self.get_queries(file_name=self.source_file)
-        #
-        # start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
-        # namespace_queries = namespace_queries[start_slice:end_slice]
-        #
-        # info(f"Will process: {len(namespace_queries)} queries")
-        #
+
+        namespace_queries = self.get_queries(file_name=self.source_file)
+
+        start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
+        namespace_queries = namespace_queries[start_slice:end_slice]
+
+        info(f"Will process: {len(namespace_queries)} queries")
+
         # self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 
         info("<<<END PROCESSING>>>")
 
-    # TODO: rbacovic fix backfilling
+
     def backfill(self):
         """
         Routine to back-filling

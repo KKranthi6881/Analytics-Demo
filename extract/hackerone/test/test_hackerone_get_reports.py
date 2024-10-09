@@ -1,74 +1,99 @@
 """
-Test for hackerone_get_reports.py
+Tests for hackerone_get_reports.py
 """
-
-import os
 import unittest
 from unittest.mock import patch, MagicMock
 from datetime import datetime, timedelta
-import pandas as pd
+import json
+import os
 
-os.environ["is_full_refresh"] = "False"
-os.environ["date_interval_start"] = "2022-01-01T08:00:00Z"
-os.environ["date_interval_end"] = "2022-01-02T08:00:00Z"
+# Import the functions to test
 from hackerone_get_reports import (
     get_start_and_end_date,
     get_reports,
     nullify_vulnerability_information,
+    upload_events_to_snowflake,
 )
 
-
+os.environ["is_full_refresh"] = 'false'
 class TestHackerOneGetReports(unittest.TestCase):
-    """Test Class for hackerone_get_reports.py"""
 
-    @patch("hackerone_get_reports.is_full_refresh", "False")
-    def test_get_start_and_end_date_not_full_refresh(self):
-        """Test get_start_and_end_date() when is_full_refresh is False"""
+    def setUp(self):
+        # Set up environment variables for testing
+        os.environ['data_interval_start'] = '2024-09-02T00:00:00+00:00'
+        os.environ['data_interval_end'] = '2024-09-03T00:00:00+00:00'
+
+    def test_get_start_and_end_date(self):
         start_date, end_date = get_start_and_end_date()
-        yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%dT08:00:00Z")
-        today = datetime.now().strftime("%Y-%m-%dT08:00:00Z")
-        self.assertEqual(start_date, yesterday)
-        self.assertEqual(end_date, today)
+        self.assertEqual(start_date, '2024-09-02T00:00:00Z')
+        self.assertEqual(end_date, '2024-09-03T00:00:00Z')
 
-    @patch("hackerone_get_reports.is_full_refresh", "True")
     def test_get_start_and_end_date_full_refresh(self):
-        """Test get_start_and_end_date() when is_full_refresh is True"""
+        os.environ['is_full_refresh'] = 'true'
         start_date, end_date = get_start_and_end_date()
-        self.assertEqual(start_date, "2020-01-01T08:00:00Z")
-        self.assertTrue(
-            end_date.startswith(datetime.now().strftime("%Y-%m-%dT08:00:00Z"))
-        )
+        self.assertEqual(start_date, '2020-01-01T00:00:00Z')
+        self.assertEqual(end_date, '2024-09-03T00:00:00Z')
 
-    @patch("hackerone_get_reports.requests.get")
+    @patch('hackerone_get_reports.requests.get')
     def test_get_reports(self, mock_get):
-        """Test get_reports()"""
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            "data": [
+            'data': [
                 {
-                    "id": "123",
-                    "attributes": {
-                        "state": "triaged",
-                        "created_at": "2023-01-01T00:00:00Z",
+                    'id': '123',
+                    'attributes': {
+                        'state': 'triaged',
+                        'created_at': '2024-09-02T12:00:00Z'
                     },
-                    "bounties": {},
+                    'relationships': {
+                        'bounties': {
+                            'data': [
+                                {
+                                    'attributes': {
+                                        'amount': '500'
+                                    }
+                                }
+                            ]
+                        }
+                    }
                 }
             ],
-            "links": {},
+            'links': {}
         }
         mock_get.return_value = mock_response
 
-        start_date = "2023-01-01T00:00:00Z"
-        end_date = "2023-01-02T00:00:00Z"
-        result = get_reports(start_date, end_date)
+        reports = get_reports('2024-09-02T00:00:00Z', '2024-09-03T00:00:00Z')
+        
+        self.assertEqual(len(reports), 1)
+        self.assertEqual(reports[0]['id'], '123')
+        self.assertEqual(reports[0]['state'], 'triaged')
+        self.assertEqual(reports[0]['created_at'], '2024-09-02T12:00:00Z')
+        self.assertIn('bounties', reports[0])
 
-        self.assertIsInstance(result, pd.DataFrame)
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result.iloc[0]["id"], "123")
-        self.assertEqual(result.iloc[0]["state"], "triaged")
-        self.assertEqual(result.iloc[0]["created_at"], "2023-01-01T00:00:00Z")
+    def test_nullify_vulnerability_information(self):
+        report_data = {
+            'bounties': [
+                {
+                    'relationships': {
+                        'report': {
+                            'data': {
+                                'attributes': {
+                                    'vulnerability_information': 'sensitive info'
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+        
+        nullified_data = nullify_vulnerability_information(report_data)
+        
+        self.assertEqual(
+            nullified_data['bounties'][0]['relationships']['report']['data']['attributes']['vulnerability_information'],
+            'None'
+        )
 
-    @patch("hackerone_get_reports.nullify_vulnerability_information")
-    def test_nullify_vulnerability_information(self, return_df):
-        """Check dataframe result"""
+if __name__ == '__main__':
+    unittest.main()

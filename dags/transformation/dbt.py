@@ -39,6 +39,7 @@ from kube_secrets import (
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -131,9 +132,11 @@ dbt_non_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --exclude tag:product tag:six_hourly legacy.sheetload legacy.snapshots sources.gitlab_dotcom sources.sheetload sources.sfdc sources.zuora sources.dbt workspaces.* ; ret=$?;
+    dbt --no-use-colors run --profiles-dir profile --target prod --models dim_subscription; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_gcp.py results; $ret
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+    
 """
 
 dbt_non_product_models_task = KubernetesPodOperator(

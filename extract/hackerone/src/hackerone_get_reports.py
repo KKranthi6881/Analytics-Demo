@@ -1,6 +1,7 @@
 """
 Extract HackerOne reports from the HackerOne API.
 """
+
 import json
 import os
 import sys
@@ -23,7 +24,6 @@ TIMEOUT = 60
 BASE_URL = "https://api.hackerone.com/v1/"
 HACKERONE_API_USERNAME = config_dict.get("HACKERONE_API_USERNAME")
 HACKERONE_API_TOKEN = config_dict.get("HACKERONE_API_TOKEN")
-is_full_refresh = os.environ["is_full_refresh"]
 RECORD_THRESHOLD = 2000
 
 
@@ -32,6 +32,7 @@ def get_start_and_end_date() -> Tuple[str, str]:
     This function will get the start and end date
     """
     # set start date as yesterdays date time and end data as todays date(start of the day at 00:00:00hrs) , if a full refresh is required then a default date will be set
+    is_full_refresh = os.environ["is_full_refresh"]
     info(f"Full refresh is set to : {is_full_refresh}")
 
     if is_full_refresh.lower() == "true":

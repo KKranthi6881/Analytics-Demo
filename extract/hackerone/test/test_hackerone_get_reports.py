@@ -1,6 +1,7 @@
 """
 Tests for hackerone_get_reports.py
 """
+
 import os
 import unittest
 from unittest.mock import MagicMock, patch
@@ -31,12 +32,12 @@ class TestHackerOneGetReports(unittest.TestCase):
         self.assertEqual(start_date, "2024-09-02T00:00:00Z")
         self.assertEqual(end_date, "2024-09-03T00:00:00Z")
 
-    # def test_get_start_and_end_date_full_refresh(self):
-    #     "Test get_start_and_end_date with is_full_refresh"
-    #     os.environ["is_full_refresh"] = "true"
-    #     start_date, end_date = get_start_and_end_date()
-    #     self.assertEqual(start_date, "2020-01-01T00:00:00Z")
-    #     self.assertEqual(end_date, "2024-09-03T00:00:00Z")
+    def test_get_start_and_end_date_full_refresh(self):
+        "Test get_start_and_end_date with is_full_refresh"
+        os.environ["is_full_refresh"] = "true"
+        start_date, end_date = get_start_and_end_date()
+        self.assertEqual(start_date, "2020-01-01T00:00:00Z")
+        self.assertEqual(end_date, "2024-09-03T00:00:00Z")
 
     @patch("hackerone_get_reports.requests.get")
     def test_get_reports(self, mock_get):

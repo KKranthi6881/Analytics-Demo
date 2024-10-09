@@ -160,13 +160,12 @@ activation_events AS ( --Event part of the activation definition occuring while 
 second_billable_member AS ( -- 2nd part of the activation definition - 2nd billable member added within 14 days
 -- using a window function to calculate the cumulative number of new members added to a namespace within 14 days so that I can identify the # days it took for a namespace to add a 2nd user
 
-  SELECT DISTINCT
+  SELECT
     namespaces.ultimate_parent_namespace_id,
     DATEDIFF(DAY, namespace_created_date, dim_user.created_at::DATE)                                                                               AS days_since_namespace_creation_at_2nd_user_add, --2nd user add date
     dim_user.created_at::DATE                                                                                                                      AS second_user_created_date,
     COUNT(DISTINCT dim_user.dim_user_id)                                                                                                           AS count_billable_members, -- # of users added on the date of the 2nd add - could be 1 or 2 - field is not in final output
-    SUM(count_billable_members) OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY days_since_namespace_creation_at_2nd_user_add)
-      AS total_users_added   -- always 2 - field is not in final output    
+    SUM(count_billable_members) OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY days_since_namespace_creation_at_2nd_user_add) AS total_users_added   -- always 2 - field is not in final output    
   FROM namespaces
   INNER JOIN gitlab_dotcom_memberships AS mships -- legacy shema
     ON namespaces.ultimate_parent_namespace_id = mships.ultimate_parent_id
@@ -357,6 +356,21 @@ team_activation AS ( -- CTEs activation_events and second_billable_member are th
 
 ),
 
+user_registration AS (
+
+  SELECT
+    user_id,
+    TRIM(
+        PARSE_JSON(onboarding_status)['registration_type'],
+        '"'
+    ) as registration_type
+  FROM
+    {{ ref('gitlab_dotcom_user_details_dedupe_source') }}
+  WHERE
+    onboarding_status ilike '%registration_type%'
+
+),
+
 base AS (
 
   SELECT DISTINCT
@@ -378,11 +392,7 @@ base AS (
     IFF(namespaces.handraise_pql_date IS NOT NULL, TRUE, FALSE)                                    AS is_hand_raise_pql,
     IFF(namespaces.is_namespace_created_within_2min_of_creator_invite_acceptance = 1, TRUE, FALSE)
       AS is_namespace_created_within_2min_of_creator_invite_acceptance, --consistent TRUE/FALSE formatting to match the rest of the resulting boolean values
-    CASE
-      WHEN namespaces.namespace_created_date = creator_invite_accepted_date THEN 'invite'
-      WHEN namespaces.creator_created_date = trials.trial_start_date THEN 'trial'
-      ELSE 'free'
-    END                                                                                            AS registration_type,
+    COALESCE(user_registration.registration_type,'free') as registration_type,
     trials.all_trials, -- array that includes all trials linked to the namespace
     trials.trial_start_date, -- trial 1
     trials.trial_type, -- trial 1
@@ -461,6 +471,8 @@ base AS (
     ON namespaces.ultimate_parent_namespace_id = first_last_activity.ultimate_parent_namespace_id
   LEFT JOIN team_activation
     ON namespaces.ultimate_parent_namespace_id = team_activation.ultimate_parent_namespace_id
+  LEFT JOIN user_registration
+    ON namespaces.creator_id = user_registration.user_id
 
 )
 
@@ -469,5 +481,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2024-09-17"
+    updated_date="2024-10-09"
 ) }}

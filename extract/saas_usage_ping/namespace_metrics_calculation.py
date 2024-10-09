@@ -13,9 +13,9 @@ import sys
 from logging import basicConfig, info
 
 from engine_factory import EngineFactory
-from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from fire import Fire
 from utils import Utils
+from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 
 
 # TODO: rbacovic rename variables to be consistent
@@ -309,8 +309,9 @@ class NamespaceMetricsCalculation:
         info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
 
         if self.metrics_type == "internal_events_namespace_metrics":
-            InternalEventsNamespaceMetrics.generate()
-        #     
+            internal_events = InternalEventsNamespaceMetrics()
+            internal_events.generate()
+        #
         # namespace_queries = self.get_queries(file_name=self.source_file)
         #
         # start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))

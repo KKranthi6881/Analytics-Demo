@@ -2,12 +2,12 @@
 Routines for internal events namespace Metrics
 """
 
-from logging import info
+from logging import info, basicConfig
 from typing import Any, Dict, Optional
-
+from fire import Fire
 import yaml
 from utils import Utils
-
+import sys
 
 class SQLGenerate:
     """
@@ -188,3 +188,8 @@ class InternalEventsNamespaceMetrics:
         )
 
         info("End generating internal events namespace metrics")
+
+if __name__ == "__main__":
+    basicConfig(stream=sys.stdout, level=20)
+    Fire(InternalEventsNamespaceMetrics)
+    info("Done with getting Internal Events Namespace Metrics get file.")

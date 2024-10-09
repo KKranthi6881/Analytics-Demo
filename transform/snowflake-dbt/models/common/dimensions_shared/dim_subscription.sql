@@ -37,7 +37,7 @@ WITH prep_amendment AS (
     used to filter out these subscriptions from the model. The data quality issue causes a fanout with the subscription 
     lineages that are used to group on in the data model.
     This DQ issue has been fixed and the way subscriptions are named now does not have this problem.
-    So this CTE is for cleaning up historical data and future proofing the model in case this DQ issue come again.
+    So this CTE is for cleaning up historical data and future proofing the model in case this DQ issue come again
     */
 
     SELECT 

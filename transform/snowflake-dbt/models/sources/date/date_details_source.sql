@@ -229,7 +229,8 @@ final AS (
     DATEDIFF('week', calculated.date_actual, CURRENT_DATE)                                                                                 AS fiscal_weeks_ago,
     DATEDIFF('months', calculated.first_day_of_month, current_date_information.current_first_day_of_month)                                 AS fiscal_months_ago,
     ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_quarter, current_date_information.current_first_day_of_fiscal_quarter) / 3, 0) AS fiscal_quarters_ago,
-    ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago
+    ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago,
+    IFF(calculated.date_actual = CURRENT_DATE, 1,0)                                                                                        AS is_current_date
 
   FROM calculated
   CROSS JOIN current_date_information

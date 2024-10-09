@@ -401,7 +401,7 @@ service_ping_dag_secrets = [
     GITLAB_ANALYTICS_PRIVATE_TOKEN,
 ]
 
-default_pod_env_vars = {
+service_ping_default_pod_env_vars = {
     "RUN_DATE": "{{ next_ds }}",
     "SNOWFLAKE_SYSADMIN_ROLE": "TRANSFORMER",
     "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
@@ -471,7 +471,7 @@ def generate_namespace_task(
         number_of_tasks=number_of_tasks,
     )
 
-    pod_env_vars = {**gitlab_pod_env_vars, **default_pod_env_vars}
+    pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
 
     return KubernetesPodOperator(
         **gitlab_defaults,

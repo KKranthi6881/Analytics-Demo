@@ -9,20 +9,19 @@ from airflow.operators.dummy_operator import DummyOperator
 from airflow_utils import (
     DATA_IMAGE,
     clone_repo_cmd,
-    default_pod_env_vars,
     generate_namespace_task,
     gitlab_defaults,
     gitlab_pod_env_vars,
     service_ping_dag_config,
     service_ping_dag_secrets,
     service_ping_default_args,
+    service_ping_default_pod_env_vars,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
 config = service_ping_dag_config["saas_usage_ping"]
 NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
-pod_env_vars = {**gitlab_pod_env_vars, **default_pod_env_vars}
-secrets = service_ping_dag_secrets
+pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
 
 dag = DAG(
     config["DAG_NAME"],
@@ -46,7 +45,7 @@ instance_combined_metrics_ping = KubernetesPodOperator(
     image=DATA_IMAGE,
     task_id=config["task_name_usage_ping"],
     name=config["task_name_usage_ping"],
-    secrets=secrets,
+    secrets=service_ping_dag_secrets,
     env_vars=pod_env_vars,
     arguments=[instance_combined_metrics_cmd],
     affinity=get_affinity(config["affinity"]["usage_ping"]),
@@ -54,9 +53,7 @@ instance_combined_metrics_ping = KubernetesPodOperator(
     dag=dag,
 )
 
-dummy_start_namespace = DummyOperator(
-    task_id=f"start_{config['task_name']}", dag=dag
-)
+dummy_start_namespace = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
 
 [instance_combined_metrics_ping]
 

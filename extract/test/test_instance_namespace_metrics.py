@@ -194,7 +194,7 @@ def test_prepare_insert_query(namespace_file, namespace_ping):
         ((2, 19), (31, 62)),
     ],
 )
-def test_chunk_list(namespace_file, namespace_ping, test, expected):
+def test_chunk_list(namespace_ping, test, expected):
     """
     Test list slicing
     for dynamic queries splitting

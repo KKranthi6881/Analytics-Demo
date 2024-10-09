@@ -3972,3 +3972,9 @@ The month when the segmented charge starts or started.
 The month when the segmented charge ends or ended.
 
 {% enddocs %}
+
+{% docs is_current_date %}
+
+Flag to filter a given model to today's data.
+
+{% enddocs %}

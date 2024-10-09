@@ -71,6 +71,16 @@ class Utils:
             "PRIVATE-TOKEN": config_dict.get("GITLAB_ANALYTICS_PRIVATE_TOKEN", None)
         }
 
+        self.config = {
+            "saas_usage_ping": {
+                "source_file": "usage_ping_namespace_queries.json",
+                "table_name": "gitlab_dotcom_namespace",
+            },
+            "internal_events_namespace_metrics": {
+                "source_file": "internal_events_namespace_queries.json",
+                "table_name": "internal_events_namespace_metrics",
+            },
+        }
     @staticmethod
     def quoted(input_str: str) -> str:
         """

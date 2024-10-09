@@ -184,7 +184,7 @@ class InternalEventsNamespaceMetrics:
         metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
         self.util.save_to_json_file(
-            file_name=self.util.INTERNAL_EVENTS_NAMESPACE_QUERIES, json_data=metrics_prepared
+            file_name=self.util.config["internal_events_namespace_metrics"]["source_file"], json_data=metrics_prepared
         )
 
         info("End generating internal events namespace metrics")

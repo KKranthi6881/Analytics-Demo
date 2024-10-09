@@ -44,21 +44,11 @@ class NamespaceMetricsCalculation:
         else:
             self.metrics_backfill_filter = []
 
-        config = {
-            "saas_usage_ping": {
-                "source_file": "usage_ping_namespace_queries.json",
-                "table_name": "gitlab_dotcom_namespace",
-            },
-            "internal_events_namespace_metrics": {
-                "source_file": "internal_events_namespace_queries.json",
-                "table_name": "internal_events_namespace_metrics",
-            },
-        }
+
 
         self.metrics_type = metrics_type
 
-        self.source_file = config[metrics_type]["source_file"]
-        self.table_name = config[metrics_type]["table_name"]
+
 
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks
@@ -67,6 +57,9 @@ class NamespaceMetricsCalculation:
 
         self.engine_factory = EngineFactory()
         self.utils = Utils()
+
+        self.source_file = self.utils.config[metrics_type]["source_file"]
+        self.table_name = self.utils.config[metrics_type]["table_name"]
 
         self.SQL_INSERT_PART = (
             "INSERT INTO "

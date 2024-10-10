@@ -31,6 +31,8 @@
       mql_date_first_pt.date_day               AS mql_date_first_pt,
       mql_date_first.first_day_of_month        AS mql_month_first,
       mql_date_first_pt.first_day_of_month     AS mql_month_first_pt,
+      mql_date_latest_pt.fiscal_quarter_name_fy
+                                               AS mql_fiscal_quarter_name_fy,
       mql_date_latest.date_day                 AS mql_date_latest,
       initial_mql_date_first_pt.date_day       AS initial_mql_date_first_pt,
       initial_mql_date_first.first_day_of_month
@@ -71,7 +73,12 @@
       contact_created_date.first_day_of_month  AS contact_created_month,
       contact_created_date_pt.first_day_of_month
                                                AS contact_created_month_pt,
-      fct_crm_person.true_inquiry_date         AS true_inquiry_date,
+      true_inquiry_date.date_day               AS true_inquiry_date,
+      true_inquiry_date_pt.date_day            AS true_inquiry_date_pt,
+      true_inquiry_date.first_day_of_month     AS true_inquiry_month,
+      true_inquiry_date_pt.first_day_of_month  AS true_inquiry_month_pt,
+      true_inquiry_date_pt.fiscal_quarter_name_fy
+                                               AS true_inquiry_fiscal_quarter_name_fy,
       inquiry_date.date_day                    AS inquiry_date,
       inquiry_date_pt.date_day                 AS inquiry_date_pt,
       inquiry_date.first_day_of_month          AS inquiry_month,
@@ -116,14 +123,27 @@
       worked_date_pt.date_day                  AS worked_date_pt,
       worked_date.first_day_of_month           AS worked_month,
       worked_date_pt.first_day_of_month        AS worked_month_pt,
+      initial_recycle_date.date_day            AS initial_recycle_date,
+      initial_recycle_date_pt.date_day         AS initial_recycle_date_pt,
+      initial_recycle_date.first_day_of_month  AS initial_recycle_month,
+      initial_recycle_date_pt.first_day_of_month 
+                                               AS initial_recycle_month_pt,
+      most_recent_recycle_date.date_day        AS most_recent_recycle_date,
+      most_recent_recycle_date_pt.date_day     AS most_recent_recycle_date_pt,
+      most_recent_recycle_date.first_day_of_month           
+                                               AS most_recent_recycle_month,
+      most_recent_recycle_date_pt.first_day_of_month       
+                                               AS most_recent_recycle_month_pt,
       fct_crm_person.high_priority_datetime,
       dim_crm_person.email_domain,
       dim_crm_person.email_domain_type,
       is_valuable_signup,
+      dim_crm_person.person_role,
       dim_crm_person.email_hash,
       dim_crm_person.status,
       dim_crm_person.sfdc_record_type,
       dim_crm_person.lead_source,
+      dim_crm_person.inactive_contact,
       dim_crm_person.title,
       dim_crm_person.was_converted_lead,
       dim_crm_person.source_buckets,
@@ -146,6 +166,15 @@
       dim_crm_person.propensity_to_purchase_past_score_group,
       fct_crm_person.propensity_to_purchase_score_date,
       fct_crm_person.propensity_to_purchase_days_since_trial_start,
+      dim_crm_person.has_account_six_sense_6_qa,
+      dim_crm_person.six_sense_account_6_qa_end_date,
+      dim_crm_person.six_sense_account_6_qa_start_date,
+      dim_crm_person.six_sense_account_buying_stage,
+      dim_crm_person.six_sense_account_profile_fit,
+      dim_crm_person.six_sense_person_grade,
+      dim_crm_person.six_sense_person_profile,
+      dim_crm_person.six_sense_person_update_date,
+      dim_crm_person.six_sense_segments,  
       dim_crm_person.is_defaulted_trial,
       dim_crm_person.lead_score_classification,
       fct_crm_person.ga_client_id,
@@ -170,6 +199,8 @@
       dim_crm_person.matched_account_owner_role,
       dim_crm_person.matched_account_account_owner_name,
       dim_crm_person.matched_account_sdr_assigned,
+      dim_crm_person.assignment_date,
+      dim_crm_person.assignment_type,
       dim_crm_person.matched_account_type,
       dim_crm_person.matched_account_gtm_strategy,
       dim_crm_person.matched_account_bdr_prospecting_status,
@@ -218,7 +249,45 @@
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
-      
+      dim_crm_person.is_exclude_from_reporting,
+
+    -- Worked By
+      dim_crm_person.mql_worked_by_user_id,
+      dim_crm_person.mql_worked_by_user_manager_id,
+      fct_crm_person.last_worked_by_date,
+      fct_crm_person.last_worked_by_datetime,
+      dim_crm_person.last_worked_by_user_manager_id,
+      dim_crm_person.last_worked_by_user_id,
+
+      --Groove
+      dim_crm_person.groove_email,
+      dim_crm_person.is_created_by_groove,
+      fct_crm_person.groove_last_engagement_datetime,
+      dim_crm_person.groove_last_engagement_type,
+      dim_crm_person.groove_last_flow_name,
+      dim_crm_person.groove_last_flow_status,
+      dim_crm_person.groove_last_flow_step_number,
+      dim_crm_person.groove_last_flow_step_type,
+      dim_crm_person.groove_last_step_completed_datetime,
+      dim_crm_person.groove_last_step_skipped,
+      dim_crm_person.groove_last_touch_datetime,
+      dim_crm_person.groove_last_touch_type,
+      dim_crm_person.groove_log_a_call_url,
+      dim_crm_person.groove_mobile_number,
+      dim_crm_person.groove_phone_number,
+      dim_crm_person.groove_removed_from_flow_reason,
+      dim_crm_person.groove_create_opportunity_url,
+      dim_crm_person.groove_email_domain,
+      dim_crm_person.is_groove_converted,
+      fct_crm_person.groove_active_flows_count,
+      fct_crm_person.groove_added_to_flow_date,
+      fct_crm_person.groove_flow_completed_date,
+      fct_crm_person.groove_next_step_due_date,
+      fct_crm_person.groove_overdue_days,
+      fct_crm_person.groove_removed_from_flow_date,
+      fct_crm_person.groove_engagement_score,
+      fct_crm_person.groove_outbound_email_counter,
+
       --MQL and Most Recent Touchpoint info
       dim_crm_person.bizible_mql_touchpoint_id,
       dim_crm_person.bizible_mql_touchpoint_date,
@@ -253,6 +322,10 @@
       ON fct_crm_person.contact_created_date_id = contact_created_date.date_id
     LEFT JOIN dim_date AS contact_created_date_pt
       ON fct_crm_person.contact_created_date_pt_id = contact_created_date_pt.date_id
+    LEFT JOIN dim_date AS true_inquiry_date
+      ON fct_crm_person.true_inquiry_date_id = true_inquiry_date.date_id
+    LEFT JOIN dim_date AS true_inquiry_date_pt
+      ON fct_crm_person.true_inquiry_date_pt_id = true_inquiry_date_pt.date_id
     LEFT JOIN dim_date AS inquiry_date
       ON fct_crm_person.inquiry_date_id = inquiry_date.date_id
     LEFT JOIN dim_date AS inquiry_date_pt
@@ -281,6 +354,14 @@
       ON fct_crm_person.legacy_mql_date_latest_id = legacy_mql_date_latest.date_id
     LEFT JOIN dim_date AS legacy_mql_date_latest_pt
       ON fct_crm_person.legacy_mql_date_latest_pt_id = legacy_mql_date_latest_pt.date_id
+    LEFT JOIN dim_date AS initial_recycle_date
+      ON fct_crm_person.initial_recycle_date_id = initial_recycle_date.date_id
+    LEFT JOIN dim_date AS initial_recycle_date_pt
+      ON fct_crm_person.initial_recycle_date_pt_id = initial_recycle_date_pt.date_id
+    LEFT JOIN dim_date AS most_recent_recycle_date
+      ON fct_crm_person.most_recent_recycle_date_id = most_recent_recycle_date.date_id
+    LEFT JOIN dim_date AS most_recent_recycle_date_pt
+      ON fct_crm_person.most_recent_recycle_date_pt_id = most_recent_recycle_date_pt.date_id
     LEFT JOIN dim_date AS mql_sfdc_date
       ON fct_crm_person.mql_sfdc_date_id = mql_sfdc_date.date_id
     LEFT JOIN dim_date AS mql_sfdc_date_pt
@@ -321,5 +402,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-05-17",
+    updated_date="2024-10-10",
   ) }}  

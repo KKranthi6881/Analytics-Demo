@@ -5,7 +5,7 @@ models:
       description: Model containing Bizible attribution touchpoints along with contact, lead, account, campaign, and opportunity details.
       columns:
         - name: dim_crm_touchpoint_id
-          tests:
+          data_tests:
               - not_null
         - name: touchpoint_person_campaign_date_id
           description: A concatenation of fields from the mart that can be used to join attribution and person touchpoints together. 
@@ -82,12 +82,34 @@ models:
           description: The initial grouping of bizible touchpoint dimensions, creating an offer type bucket. 
         - name: touchpoint_offer_type_grouped
           description: The final grouping of bizible touchpoint dimensions, creating an offer type bucket.
+        - name: utm_campaign_date
+          description: The date portion of the new utm_campaign structure.
+        - name: utm_campaign_region
+          description: The region portion of the new utm_campaign structure.
+        - name: utm_campaign_budget
+          description: The budget portion of the new utm_campaign structure.
+        - name: utm_campaign_type
+          description: The campaign type portion of the new utm_campaign structure.
+        - name: utm_campaign_gtm
+          description: The gtm portion of the new utm_campaign structure.
+        - name: utm_campaign_language
+          description: The language portion of the new utm_campaign structure.
+        - name: utm_campaign_name
+          description: The name portion of the new utm_campaign structure.
+        - name: utm_campaign_agency
+          description: The agency portion of the new utm_campaign structure.
+        - name: utm_content_offer
+          description: The offer portion of the new utm_content structure.
+        - name: utm_content_asset_type
+          description: The asset type portion of the new utm_content structure.
+        - name: utm_content_industry
+          description: The industry portion of the new utm_content structure.
 
     - name: mart_crm_touchpoint
       description: Model containing Bizible touchpoints (non-attribution) along with contact, lead, account, and campaign details.
       columns:
         - name: dim_crm_touchpoint_id
-          tests:
+          data_tests:
               - not_null
         - name: touchpoint_person_campaign_date_id
           description: A concatenation of fields from the mart that can be used to join attribution and person touchpoints together. 
@@ -139,12 +161,34 @@ models:
           description: The initial grouping of bizible touchpoint dimensions, creating an offer type bucket. 
         - name: touchpoint_offer_type_grouped
           description: The final grouping of bizible touchpoint dimensions, creating an offer type bucket.
+        - name: utm_campaign_date
+          description: The date portion of the new utm_campaign structure.
+        - name: utm_campaign_region
+          description: The region portion of the new utm_campaign structure.
+        - name: utm_campaign_budget
+          description: The budget portion of the new utm_campaign structure.
+        - name: utm_campaign_type
+          description: The campaign type portion of the new utm_campaign structure.
+        - name: utm_campaign_gtm
+          description: The gtm portion of the new utm_campaign structure.
+        - name: utm_campaign_language
+          description: The language portion of the new utm_campaign structure.
+        - name: utm_campaign_name
+          description: The name portion of the new utm_campaign structure.
+        - name: utm_campaign_agency
+          description: The agency portion of the new utm_campaign structure.
+        - name: utm_content_offer
+          description: The offer portion of the new utm_content structure.
+        - name: utm_content_asset_type
+          description: The asset type portion of the new utm_content structure.
+        - name: utm_content_industry
+          description: The industry portion of the new utm_content structure.
 
     - name: mart_crm_person
       description: Model with person and MQL business logic.
       columns:
         - name: dim_crm_person_id
-          tests:
+          data_tests:
               - not_null
               - unique
           tags: ["tdf", "mart", "sales_funnel"]
@@ -244,6 +288,24 @@ models:
           description: The bizible touchpoint marketing channel path, of the most recent touchpoint.  
         - name: net_arr_stage_1
           description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+        - name: has_six_sense_6_qa
+          description: The 6QA status of the person for the product.
+        - name: six_sense_account_6_qa_end_date
+          description: The date the person's account was disqualified from 6QA status 
+        - name: six_sense_account_6_qa_start_date
+          description: The date the person's account qualified for 6QA status 
+        - name: six_sense_account_buying_stage
+          description: The 6QA buying stage of the person's account
+        - name: six_sense_account_profile_fit
+          description: A measure of how similar a person's company is to the ideal customer profile.
+        - name: six_sense_person_grade
+          description: The 6Sense gradation of a person's engagement score. 
+        - name: six_sense_person_profile_fit
+          description: A measure of how similar a person is to the ideal customer profile.
+        - name: six_sense_person_update_date
+          description: The latest update date and time when 6sense Scores were updated.
+        - name: six_sense_segments
+          description: The Person's 6QA segment. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.
@@ -295,7 +357,7 @@ models:
       description: Maps a person (unconverted lead or a contact) to an opportunity through their associated Salesforce account and connects any of their related touchpoints.
       columns:
         - name: lead_to_revenue_id
-          tests:
+          data_tests:
               - not_null
               - unique
           description: The primary key in the lead to revenue table - a compilation of the person, touchpoint, and opportunity ids.
@@ -707,6 +769,47 @@ models:
           description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
         - name: bizible_most_recent_marketing_channel_path
           description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
+        - name: utm_campaign_date
+          description: The date portion of the new utm_campaign structure.
+        - name: utm_campaign_region
+          description: The region portion of the new utm_campaign structure.
+        - name: utm_campaign_budget
+          description: The budget portion of the new utm_campaign structure.
+        - name: utm_campaign_type
+          description: The campaign type portion of the new utm_campaign structure.
+        - name: utm_campaign_gtm
+          description: The gtm portion of the new utm_campaign structure.
+        - name: utm_campaign_language
+          description: The language portion of the new utm_campaign structure.
+        - name: utm_campaign_name
+          description: The name portion of the new utm_campaign structure.
+        - name: utm_campaign_agency
+          description: The agency portion of the new utm_campaign structure.
+        - name: utm_content_offer
+          description: The offer portion of the new utm_content structure.
+        - name: utm_content_asset_type
+          description: The asset type portion of the new utm_content structure.
+        - name: utm_content_industry
+          description: The industry portion of the new utm_content structure.
+        - name: is_renewal
+          description: Boolean flag from the Opportunity in SFDC - indicates if it is a renewal. 
+        - name: is_eligible_open_pipeline
+          description: Boolean flag from the Opportunity in SFDC - indicates if it is eligible to be counted as pipeline. 
+        - name: pipeline_created_date
+          description: Date from the Opportunity in SFDC - indicates the date that pipeline was added to the opp.
+        - name: opportunity_category
+          description: Text field from the Opportunity in SFDC - indicates the current category of the opp.
+        - name: stage_name
+          description: Text field from the Opportunity in SFDC - indicates the current stage of the opp. 
+        - name: is_jihu_account
+          description: Boolean flag from the Account in SFDC - indicates if it is a JIHU account.
+        - name: is_edu_oss
+          description: Boolean flag from the Opportunity in SFDC - indicates if it is an edu/oss opp.
+        - name: stage_1_discovery_date
+          description: Date field from the Opportunity in SFDC - indicates the date that the opp reached stage 1.
+        - name: crm_account_type
+          description: Text field from the Account in SFDC - indicates the Type of the account.  
+
 
     - name: rpt_l2r_campaign_interactions
       description: Tableau-specific table that unions `mart_crm_touchpoint` with person, campaign data joined on and `mart_crm_attribution_touchpoint` with person, campaign and oppunitiy data 
@@ -779,6 +882,28 @@ models:
           description: Campagin field of the Alliance partner name
         - name: crm_account_type
           description: The account type from SFDC (Customer, Former Customer, etc...)
+        - name: utm_campaign_date
+          description: The date portion of the new utm_campaign structure.
+        - name: utm_campaign_region
+          description: The region portion of the new utm_campaign structure.
+        - name: utm_campaign_budget
+          description: The budget portion of the new utm_campaign structure.
+        - name: utm_campaign_type
+          description: The campaign type portion of the new utm_campaign structure.
+        - name: utm_campaign_gtm
+          description: The gtm portion of the new utm_campaign structure.
+        - name: utm_campaign_language
+          description: The language portion of the new utm_campaign structure.
+        - name: utm_campaign_name
+          description: The name portion of the new utm_campaign structure.
+        - name: utm_campaign_agency
+          description: The agency portion of the new utm_campaign structure.
+        - name: utm_content_offer
+          description: The offer portion of the new utm_content structure.
+        - name: utm_content_asset_type
+          description: The asset type portion of the new utm_content structure.
+        - name: utm_content_industry
+          description: The industry portion of the new utm_content structure.
 
     - name: rpt_l2r_community_data
       description: Tableau-specific table that joins Zuora, Opportunity, and Lead To Revenue data to hone in on the community-owned opportunities and their related data points. 
@@ -871,12 +996,15 @@ models:
     - name: rpt_l2r_campaign_interactions_paid_account
       description: filtered version of rpt_l2r_campaign_interactions on current paying accounts only  
 
+    - name: rpt_l2r_prospects
+      description: A refined subset of the rpt_lead_to_revenue, focused exclusively on prospect data. It includes records where touchpoint dates and pipeline creation dates fall within the rolling past 365-day window
+
     - name: mart_marketo_person
       description: The core Mart table of Marketo's person data.  
       columns:
         - name: dim_marketo_person_id
           description: The Unique person ID from Marketo
-          tests:
+          data_tests:
           - not_null
           - unique
         - name: dim_crm_person_id

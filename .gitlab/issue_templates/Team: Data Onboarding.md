@@ -3,15 +3,15 @@
 Welcome to the GitLab Data Program -- we're excited to have you! The goal of this issue is to help bring you, our new data team member, up to speed in the GitLab Data Team's analytics stack as efficiently as possible, without sacrificing quality for speed. You should complete and close the Data Team on-boarding issue within 1 week after you have completed the GitLab company on-boarding issue. 
 
 ## Table of Contents
-- [Getting Started](#getting-started)
-- [Access Requests](#access-requests)
-- [Slack Channels](#slack-channels)
-- [Team Introductions](#team-introductions)
-- [Computer Set Up](#computer-set-up)
-- [Data Stack](#data-stack)
-- [Data Operations](#data-operations)
-- [Important Data Sets](#important-data-sets)
-- [Supporting Information](#supporting-information)
+- [Getting Started](#getting-started-)
+- [Access Requests](#access-requests-)
+- [Slack Channels](#slack-channels-)
+- [Team Introductions](#team-introductions-)
+- [Computer Set Up](#computer-set-up-)
+- [Data Stack](#data-stack-)
+- [Data Operations](#data-operations-)
+- [Important Data Sets](#important-data-sets-)
+- [Supporting Information](#supporting-information-)
 
 ## Getting Started <!-- The purpose of this section is to give the new team member a foundation upon which the subsequent sections build. -->
 
@@ -21,7 +21,7 @@ Welcome to the GitLab Data Program -- we're excited to have you! The goal of thi
    - [ ] [Data Team](https://about.gitlab.com/handbook/business-technology/data-team/)
    - [ ] [Data Direction page](https://about.gitlab.com/handbook/business-technology/data-team/direction/) to get a sense of what our short and longer-term roadmap.
    - [ ] [Data Catalog](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/)
-- [ ] Watch @rbacovic [talk at the Crunch Conference](https://www.youtube.com/watch?v=2_O3jGpicOg&list=PLQyyxph2CGupNGhGLZ1ofCxqJe_RzM7ME&index=19&t=3s&ab_channel=CraftHubEvents) that gives a phenomenal overview of how the team works.
+- [ ] Watch @rbacovic [talk at the DevOps Days Europe](https://www.youtube.com/watch?v=9b4KCKbXLP4) Conference, that gives a phenomenal overview of how the team works.
    - Optional: Watch former GitLab Team Member Thomas La Piana [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team worked back in 2018.
 - [ ] Watch [this great talk](https://www.youtube.com/watch?v=prcz0ubTAAg) on what Analytics is.
 - [ ] Browse a few of the [Data Team videos in GitLab Unfiltered](https://www.youtube.com/playlist?list=PL05JrBw4t0KrRVTZY33WEHv8SjlA_-keI)
@@ -48,34 +48,35 @@ You will need access to several groups, applications, tools, and data sources fo
 
 **Note:** Manager, many if not all of these [Access Request](https://about.gitlab.com/handbook/business-technology/team-member-enablement/onboarding-access-requests/access-requests/) can be done with a single issue.  Please review this section for all relevant requests and combine as many of them as possible.
 
-| Access To | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | Method |
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ |
-|  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Access Request |
-|  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
-|  Stitch |  No | No  | No | No | Yes | ? |
-|  Fivetran | No  | No  | No | No | Yes | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
-|  Airflow |  No | Analyst | Admin| Analyst | Admin | |
-|  GCP group: `analytics`| No | No | No | Yes  | Yes  | Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10306#note_622125437)  |
+| Access To | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | Data Governance & Quality Analyst|Method |
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ | 
+|  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Yes |Access Request |
+|  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Creator |Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
+|  Stitch |  No | No  | No | No | Yes |No | ? |
+|  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
+|  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
+|  GCP group: `analytics`| No | No | No | Yes  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10306#note_622125437)  |
 |  Slack alias: `@datateam` | No | Yes | Yes | Yes | Yes |  PeopleOps Onboarding |
-|  Slack alias: `@data-analysts` | No | Yes | No | Yes | No |  PeopleOps Onboarding |
-|  Slack alias: `@data-engineers` | No | No | No | No | Yes |  PeopleOps Onboarding |
-|  Slack alias: `@analytics-engineers` | No | No | Yes | No | No |  PeopleOps Onboarding |
-|  Slack alias: `gtmanalyticstriage` | Yes | Yes | Yes | No | No |  PeopleOps Onboarding |
-|  Slack alias: `randdanalyticstriage` | Yes | Yes | Yes | No | No |  PeopleOps Onboarding |
-|  Slack alias: `peopleanalyticstriage` | Yes | Yes | Yes | No | No |  PeopleOps Onboarding |
-|  Slack alias: `engineeringanalyticstriage` | Yes | Yes | Yes | No | No |  PeopleOps Onboarding |
-|  Slack alias: `datacollaborationtriage` | No | Yes | No | No | No |  PeopleOps Onboarding |
-|  Slack alias: `dataplatformtriage` | No | No | No | No | Yes |  PeopleOps Onboarding |
-|  Project: `GitLab Data Team` | Developer | Developer | Developer | Developer | Developer |
-|  1password vault: `Data Team` | No | Yes | Yes | Yes | Yes |  PeopleOps Onboarding |
-|  Namespace: `gitlab-data` |  Developer | Developer | Developer | Developer | Developer | ? |
-| daily Geekbot standup  | No | Optional | Optional | Yes | Yes | [Instructions](https://geekbot.com/faq/#:~:text=How%20can%20i%20add%20new,participants%20with%20the%20broadcast%20channel.)  |
-|  Data Program calendar |  Yes | Yes | Yes | Yes | Yes | ?  |
-|  Lucidchart folder: `Data Team` | Yes |Yes | Yes | Yes | Yes |  ? |
-|  Google Drive folder: SheetLoad | No |Yes | Yes | Yes | Yes |  ? |
-|  Google Drive folder: Boneyard | No |Yes | Yes | Yes | Yes |  ? |
-|  Service Account Credentials: Google Cloud | No | No | ? | No | Yes | ? |
-|  Monte Carlo Data | No | No | Editor | Editor | Editor | Access Request | 
+|  Slack alias: `@data-analysts` | No | Yes | No | Yes | No | Yes |PeopleOps Onboarding |
+|  Slack alias: `@data-engineers` | No | No | No | No | Yes | No |PeopleOps Onboarding |
+|  Slack alias: `@analytics-engineers` | No | No | Yes | No | No | No | PeopleOps Onboarding |
+|  Slack alias: `@data-governance` | No | No| No | No | No | Yes | PeopleOps Onboarding |
+|  Slack alias: `gtmanalyticstriage` | Yes | Yes | Yes | No | No | No |PeopleOps Onboarding |
+|  Slack alias: `randdanalyticstriage` | Yes | Yes | Yes | No | No | No |PeopleOps Onboarding |
+|  Slack alias: `peopleanalyticstriage` | Yes | Yes | Yes | No | No | No |PeopleOps Onboarding |
+|  Slack alias: `engineeringanalyticstriage` | Yes | Yes | Yes | No | No | No |PeopleOps Onboarding |
+|  Slack alias: `datacollaborationtriage` | No | Yes | No | No | No | No |PeopleOps Onboarding |
+|  Slack alias: `dataplatformtriage` | No | No | No | No | Yes | No | No|PeopleOps Onboarding |
+|  Project: `GitLab Data Team` | Developer | Developer | Developer | Developer | Developer | Developer |
+|  1password vault: `Data Team` | No | Yes | Yes | Yes | Yes | Yes |PeopleOps Onboarding |
+|  Namespace: `gitlab-data` |  Developer | Developer | Developer | Developer | Developer| Developer | ? |
+| daily Geekbot standup  | No | Optional | Optional | Yes | Yes | Yes|[Instructions](https://geekbot.com/faq/#:~:text=How%20can%20i%20add%20new,participants%20with%20the%20broadcast%20channel.)  |
+|  Data Program calendar |  Yes | Yes | Yes | Yes | Yes | Yes| ?  |
+|  Lucidchart folder: `Data Team` | Yes |Yes | Yes | Yes | Yes | Yes |? |
+|  Google Drive folder: SheetLoad | No |Yes | Yes | Yes | Yes | Yes |? |
+|  Google Drive folder: Boneyard | No |Yes | Yes | Yes | Yes | Yes |? |
+|  Service Account Credentials: Google Cloud | No | No | ? | No | Yes |No |? |
+|  Monte Carlo Data | No | No | Editor | Editor | Editor | Editor | Access Request | 
 
 - [ ] Manager: Complete access requests for the new team member based on there assigned responsibilities following the provided method.
     - [ ] Snowflake - Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10857)
@@ -111,18 +112,19 @@ There are many slack channels for communication of data team needs and informati
 
 - [ ] Join the Slack channels appropriate for your role:
 
-| Channel | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | 
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | 
-| `data` | Yes | Yes | Yes | Yes | Yes | 
-| `data-lounge` | Yes | Yes | Yes | Yes | Yes |
-| `data-daily` | No | Yes | Yes | Yes | Yes |
-| `data-weekly` | No | Yes | Yes | Yes | Yes |
-| `data-triage` | No | Yes | Yes | Yes | Yes |
-| `data-engineering` | No | Yes | Yes | Yes | Yes |
-| `analytics-pipelines` | No | No | Yes | No | No |
-| `data-prom-alerts` | No | No | No | No | Yes |
-| `bt-data-science` | No | No | No | Yes | No |
-| `data-pipelines` | No | No | No | No | Yes |
+| Channel | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | Data Governance & Quality Analyst|
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: |  :-----------: | 
+| `data` | Yes | Yes | Yes | Yes | Yes | Yes|
+| `data-lounge` | Yes | Yes | Yes | Yes | Yes | Yes|
+| `data-daily` | No | Yes | Yes | Yes | Yes | Yes|
+| `data-weekly` | No | Yes | Yes | Yes | Yes | Yes|
+| `data-triage` | No | Yes | Yes | Yes | Yes | Yes|
+| `data-engineering` | No | Yes | Yes | Yes | Yes | Yes|
+| `analytics-pipelines` | No | No | Yes | No | No | No|
+| `data-prom-alerts` | No | No | No | No | Yes | No|
+| `bt-data-science` | No | No | No | Yes | No | No|
+| `data-pipelines` | No | No | No | No | Yes | No|
+| `data-governance-quality-team` | No | No | No | No | No | Yes|
 
 </details>
 
@@ -136,14 +138,14 @@ Your computer set up is critical to working efficiently.  This section will help
 
 - [ ] Set up your machine for everyday use based on your role and the steps outlined in the table below
 
-| Step | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | 
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | 
-| [Core Steps](#core-steps) | Yes | Yes | Yes | Yes | Yes | 
-| [Command Line Interface](#command-line-interface) | No | No | No | No | Yes |
-| [Google Cloud](#google-cloud) | No | No | No | Yes | Yes |
-| [Jupyter](#jupyter) | No | No | No | Yes | No |
-| [Airflow local development environment](#airflow) | No | No | No | No | Yes |
-| [Optional Steps](#optional-steps) | No | No | No | Yes | Yes |
+| Step | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer |  Data Governance & Quality Analyst | 
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | :-----------: | 
+| [Core Steps](#core-steps) | Yes | Yes | Yes | Yes | Yes | Yes|
+| [Command Line Interface](#command-line-interface) | No | No | No | No | Yes | No|
+| [Google Cloud](#google-cloud) | No | No | No | Yes | Yes | No|
+| [Jupyter](#jupyter) | No | No | No | Yes | No | No|
+| [Airflow local development environment](#airflow) | No | No | No | No | Yes | No|
+| [Optional Steps](#optional-steps) | No | No | No | Yes | Yes | No|
 
 
 ### Core Steps
@@ -224,10 +226,12 @@ And the `config_docker` file will be used by the docker containers when you are 
 - [ ] Install [Rancher Desktop](https://rancherdesktop.io/) using the UI install specified for your system
   - [ ] Make sure to download Rancher Desktop version `1.4.1` - you can find the correct version for your system here https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.4.1
   - [ ] If you have trouble installing v1.4.1 on a new Mac M1 machine, try v1.2.1, which has been tested and it is known it works
-  - [ ] Airflow does not require a huge amount of resources, 4GB of RAM and 2 CPUs should be sufficient.  
-  - [ ] Ensure that you select the `dockerd` container runtime in `Kubernetes Settings`. 
+  - [ ] If that also does not work, try v1.13.1 (You can get it here: https://github.com/rancher-sandbox/rancher-desktop/releases/tag/v1.13.1)
+  - [ ] Airflow does not require a huge amount of resources, 4GB of RAM and 2 CPUs should be sufficient.
+  - [ ] Ensure that you select the `dockerd` container runtime in `Kubernetes Settings`.
+      - [ ] If you installed v1.13.1 you can find `dockerd` under Preferences and then Container Engine. It can happen that the Preferences screen does not load. A restart of your machine should help.
   - [ ] Ensure that you select to create symbologic links to the docker command line path (`/usr/local/bin/docker`) in the `Supporting Utilities` section. 
-  - [ ] Install the docker-compose cli by running through the below: 
+  - [ ] Install the docker-compose cli by running through the below:
     - `brew install docker docker-compose`
     - Confirm install
     - `docker-compose --version`

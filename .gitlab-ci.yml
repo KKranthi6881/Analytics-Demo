@@ -186,7 +186,7 @@ clone_stop:
   stage: 🐍 Python
   image: registry.gitlab.com/gitlab-data/ci-python-image:v0.0.4
   before_script:
-    - CHANGED_FILES=$(git diff --name-only ${CI_COMMIT_SHA} origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} | grep '\.py'$)
+    - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$)
   tags:
     - analytics
   only:
@@ -244,6 +244,7 @@ clone_stop:
 ✅python_pytest:
   <<: *python_testing
   script:
+    - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)
     - python -m pytest -vv -x --junitxml=report.xml
   artifacts:
     reports:
@@ -266,7 +267,6 @@ clone_stop:
     changes:
       - "permissions/snowflake/roles.yml"
       - "permissions/snowflake/snowflake_usernames.yml"
-      - "extract/tableau_con_man_config/src/*"
     refs:
       - merge_requests
   allow_failure: true
@@ -346,10 +346,9 @@ snowflake_provisioning_snowflake_users:
 
     - echo "Below are CI job arguments, missing key/values will use default Python values:"
     - echo -e "IS_TEST_RUN=$IS_TEST_RUN_FINAL\n\
-               USERS_TO_ADD=$USERS_TO_ADD_FINAL\n
                IS_DEV_DB=$IS_DEV_DB_FINAL"
 
-    - python3 provision_users/provision_users.py $IS_TEST_RUN_FINAL $USERS_TO_ADD_FINAL $IS_DEV_DB_FINAL
+    - python3 provision_users/provision_users.py $IS_TEST_RUN_FINAL $IS_DEV_DB_FINAL
 
 snowflake_provisioning_roles_yaml:
   <<: *snowflake_provisioning_automation
@@ -396,7 +395,7 @@ snowflake_provisioning_roles_yaml:
 
 .pages_job_template: &pages_job_template
   stage: 📚 dbt Docs
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.3
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
   variables:
     SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
     SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
@@ -414,6 +413,8 @@ snowflake_provisioning_roles_yaml:
     - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
     - rm packages.yml
     - mv docs-packages.yml packages.yml
+    - export DBT_RUNNER="${GITLAB_USER_ID}-0-${CI_JOB_ID}"
+    - echo $DBT_RUNNER
     - dbt deps --profiles-dir profile --target prod
     - dbt docs generate --profiles-dir profile --target prod
     - mkdir -p $CI_PROJECT_DIR/public/

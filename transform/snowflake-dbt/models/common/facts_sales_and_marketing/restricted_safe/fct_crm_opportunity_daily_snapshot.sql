@@ -27,7 +27,7 @@ final AS (
     {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_user_id') }}                                                               AS dim_crm_user_id,
     {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_account_user_id') }}                                                       AS dim_crm_account_user_id,
     {{ get_keyed_nulls('order_type.dim_order_type_id') }}                                                                       AS dim_order_type_id,
-    {{ get_keyed_nulls('order_type_live.dim_order_type_id') }}                                                                  AS dim_order_type_live_id,
+    {{ get_keyed_nulls('order_type_current.dim_order_type_id') }}                                                               AS dim_order_type_current_id,
     {{ get_keyed_nulls('dr_partner_engagement.dim_dr_partner_engagement_id') }}                                                 AS dim_dr_partner_engagement_id,
     {{ get_keyed_nulls('channel_type.dim_channel_type_id') }}                                                                   AS dim_channel_type_id,
     {{ get_keyed_nulls('sales_qualified_source.dim_sales_qualified_source_id') }}                                               AS dim_sales_qualified_source_id,
@@ -71,11 +71,7 @@ final AS (
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}                                                     AS dim_crm_account_user_role_level_3_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}                                                     AS dim_crm_account_user_role_level_4_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}                                                     AS dim_crm_account_user_role_level_5_id,
-    CASE
-      WHEN close_fiscal_year < prep_date.current_fiscal_year
-        THEN dim_crm_user_hierarchy_account_user_sk  -- live account owner hierarchy
-      ELSE {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk') }} -- stamped opp owner hierarchy
-    END                                                                                                                         AS dim_crm_current_account_set_hierarchy_sk,
+    prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     CASE
       WHEN close_fiscal_year < prep_date.current_fiscal_year
         THEN dim_crm_account_user_sales_segment_id
@@ -132,6 +128,17 @@ final AS (
       ELSE dim_crm_opp_owner_role_level_5_id
     END                                                                                                                         AS dim_crm_current_account_set_role_level_5_id,
     
+    --live fields
+    prep_crm_opportunity.sales_qualified_source_live,
+    prep_crm_opportunity.sales_qualified_source_grouped_live,
+    prep_crm_opportunity.is_edu_oss_live,
+    prep_crm_opportunity.opportunity_category_live,
+    prep_crm_opportunity.is_jihu_account_live,
+    prep_crm_opportunity.deal_path_live,
+    prep_crm_opportunity.parent_crm_account_geo_live,
+    prep_crm_opportunity.order_type_live,
+    prep_crm_opportunity.order_type_grouped_live,
+
     prep_crm_opportunity.order_type,
     prep_crm_opportunity.opportunity_term_base,
     prep_crm_opportunity.sales_qualified_source,
@@ -169,9 +176,6 @@ final AS (
     prep_crm_opportunity.dim_parent_crm_account_id,
     prep_crm_opportunity.is_open,
     prep_crm_opportunity.opportunity_owner_user_segment,
-    prep_crm_opportunity.opportunity_owner_user_geo,
-    prep_crm_opportunity.opportunity_owner_user_region,
-    prep_crm_opportunity.opportunity_owner_user_area,
     prep_crm_opportunity.opportunity_owner_role,
     prep_crm_opportunity.opportunity_owner_title,
     prep_crm_opportunity.opportunity_account_owner_role,
@@ -217,6 +221,8 @@ final AS (
     prep_crm_opportunity.primary_campaign_source_id,
     prep_crm_opportunity.probability,
     prep_crm_opportunity.professional_services_value,
+    prep_crm_opportunity.edu_services_value,
+    prep_crm_opportunity.investment_services_value,
     prep_crm_opportunity.pushed_count,
     prep_crm_opportunity.reason_for_loss,
     prep_crm_opportunity.reason_for_loss_details,
@@ -242,7 +248,7 @@ final AS (
     prep_crm_opportunity.subscription_start_date,
     prep_crm_opportunity.subscription_end_date,
     prep_crm_opportunity.true_up_value,
-    prep_crm_opportunity.order_type_live,
+    prep_crm_opportunity.order_type_current,
     prep_crm_opportunity.order_type_grouped,
     prep_crm_opportunity.growth_type,
     prep_crm_opportunity.arr_basis,
@@ -282,7 +288,6 @@ final AS (
     prep_crm_opportunity.products_purchased,
     prep_crm_opportunity.opportunity_deal_size,
     prep_crm_opportunity.payment_schedule,
-    prep_crm_opportunity.comp_y2_iacv,
     prep_crm_opportunity.comp_new_logo_override,
     prep_crm_opportunity.is_pipeline_created_eligible,
     prep_crm_opportunity.next_steps,
@@ -294,7 +299,6 @@ final AS (
     prep_crm_opportunity.renewal_swing_arr,
     prep_crm_opportunity.renewal_manager,
     prep_crm_opportunity.renewal_forecast_health,
-    prep_crm_opportunity.renewal_ownership,
     prep_crm_opportunity.sales_segment,
     prep_crm_opportunity.parent_segment,
     prep_crm_opportunity.days_in_0_pending_acceptance,
@@ -334,6 +338,7 @@ final AS (
     prep_crm_opportunity.partner_discount_calc,
     prep_crm_opportunity.partner_margin_percentage,
     prep_crm_opportunity.comp_channel_neutral,
+    prep_crm_opportunity.aggregate_partner,
     prep_crm_opportunity.cp_champion,
     prep_crm_opportunity.cp_close_plan,
     prep_crm_opportunity.cp_decision_criteria,
@@ -365,9 +370,6 @@ final AS (
     prep_crm_opportunity.vsa_url,
     prep_crm_opportunity.vsa_status,
     prep_crm_opportunity.vsa_end_date,
-    prep_crm_opportunity.military_invasion_comments,
-    prep_crm_opportunity.pre_military_invasion_arr,
-    prep_crm_opportunity.military_invasion_risk_scale,
     prep_crm_opportunity.downgrade_details,
     prep_crm_opportunity.won_arr_basis_for_clari,
     prep_crm_opportunity.arr_basis_for_clari,
@@ -518,32 +520,6 @@ final AS (
     prep_crm_opportunity.competitors_circleci_flag,
     prep_crm_opportunity.competitors_bamboo_flag,
     prep_crm_opportunity.competitors_aws_flag,
-    prep_crm_opportunity.report_opportunity_user_segment,
-    prep_crm_opportunity.report_opportunity_user_geo,
-    prep_crm_opportunity.report_opportunity_user_region,
-    prep_crm_opportunity.report_opportunity_user_area,
-    prep_crm_opportunity.report_user_segment_geo_region_area,
-    prep_crm_opportunity.key_sqs,
-    prep_crm_opportunity.report_user_segment_geo_region_area_sqs_ot,
-    prep_crm_opportunity.key_segment,
-    prep_crm_opportunity.key_ot,
-    prep_crm_opportunity.key_segment_sqs,
-    prep_crm_opportunity.key_segment_ot,
-    prep_crm_opportunity.key_segment_geo,
-    prep_crm_opportunity.key_segment_geo_sqs,
-    prep_crm_opportunity.key_segment_geo_ot,
-    prep_crm_opportunity.key_segment_geo_region,
-    prep_crm_opportunity.key_segment_geo_region_sqs,
-    prep_crm_opportunity.key_segment_geo_region_ot,
-    prep_crm_opportunity.key_segment_geo_region_area,
-    prep_crm_opportunity.key_segment_geo_region_area_sqs,
-    prep_crm_opportunity.key_segment_geo_region_area_ot,
-    prep_crm_opportunity.key_segment_geo_area,
-    prep_crm_opportunity.sales_team_cro_level,
-    prep_crm_opportunity.sales_team_rd_asm_level,
-    prep_crm_opportunity.sales_team_vp_level,
-    prep_crm_opportunity.sales_team_avp_rd_level,
-    prep_crm_opportunity.sales_team_asm_level,
     prep_crm_opportunity.cycle_time_in_days,
     prep_crm_opportunity.created_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_won_opps_in_snapshot_quarter,
@@ -600,8 +576,8 @@ final AS (
     ON prep_crm_opportunity.sales_qualified_source = sales_qualified_source.sales_qualified_source_name
   LEFT JOIN order_type
     ON prep_crm_opportunity.order_type = order_type.order_type_name
-  LEFT JOIN order_type AS order_type_live
-    ON prep_crm_opportunity.order_type_live = order_type_live.order_type_name
+  LEFT JOIN order_type AS order_type_current
+    ON prep_crm_opportunity.order_type_current = order_type_current.order_type_name
   LEFT JOIN deal_path
     ON prep_crm_opportunity.deal_path = deal_path.deal_path_name
   LEFT JOIN sales_segment
@@ -626,7 +602,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@lisvinueza",
+    updated_by="@chrissharp",
     created_date="2022-02-23",
-    updated_date="2024-05-20"
+    updated_date="2024-06-07"
 ) }}

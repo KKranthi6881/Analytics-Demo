@@ -98,6 +98,13 @@ renamed AS (
     number_of_employees_manual_source_admin__c AS admin_manual_source_number_of_employees,
     account_address_manual_source_admin__c AS admin_manual_source_account_address,
     focus_partner__c AS is_focus_partner,
+    bdr_next_steps__c AS bdr_next_steps,
+    bdr_next_step_date__c::DATE AS bdr_recycle_date,
+    actively_working_start_date__c::DATE AS actively_working_start_date,
+    bdr_account_research__c AS bdr_account_research,
+    bdr_account_strategy__c AS bdr_account_strategy,
+    account_bdr_assigned_user_role__c AS account_bdr_assigned_user_role,
+    domains__c AS account_domains,
 
     --6 Sense Fields
     x6sense_6qa__c::BOOLEAN AS has_six_sense_6_qa,
@@ -113,6 +120,20 @@ renamed AS (
     x6sense_account_6qa_start_date__c::DATE AS six_sense_account_6_qa_start_date,
     x6sense_account_intent_score__c AS six_sense_account_intent_score,
     x6sense_segments__c AS six_sense_segments,
+
+    --Qualified Fields
+    days_since_last_activity_qualified__c AS qualified_days_since_last_activity,
+    qualified_signals_active_session_time__c AS qualified_signals_active_session_time,
+    qualified_signals_bot_conversation_count__c AS qualified_signals_bot_conversation_count,
+    q_condition__c AS qualified_condition,
+    q_score__c AS qualified_score,
+    q_trend__c AS qualified_trend,
+    q_meetings_booked__c AS qualified_meetings_booked,
+    qualified_signals_rep_conversation_count__c AS qualified_signals_rep_conversation_count,
+    signals_research_state__c AS qualified_signals_research_state,
+    signals_research_score__c AS qualified_signals_research_score,
+    qualified_signals_session_count__c AS qualified_signals_session_count,
+    q_visitor_count__c AS qualified_visitors_count,
 
     -- account demographics fields
 
@@ -134,6 +155,15 @@ renamed AS (
     account_demographics_upa_city__c AS account_upa_city,
     account_demographics_upa_street__c AS account_upa_street,
     account_demographics_upa_postal_code__c AS account_upa_postal_code,
+
+      --D&B Fields
+    dnbconnect__d_b_match_confidence_code__c::NUMERIC AS dnb_match_confidence_score,
+    dnbconnect__d_b_match_grade__c::TEXT AS dnb_match_grade,
+    dnbconnect__d_b_connect_company_profile__c::TEXT AS dnb_connect_company_profile_id,
+    IFF( duns__c REGEXP '^\\d{9}$', duns__c, NULL ) AS dnb_duns,
+    IFF( global_ultimate_duns__c REGEXP '^\\d{9}$', global_ultimate_duns__c , NULL ) AS dnb_global_ultimate_duns,
+    IFF( domestic_ultimate_duns__c REGEXP '^\\d{9}$', domestic_ultimate_duns__c , NULL ) AS dnb_domestic_ultimate_duns,
+    dnb_exclude_company__c::BOOLEAN AS dnb_exclude_company,
 
     -- present state info
     gs_health_score__c AS health_number,

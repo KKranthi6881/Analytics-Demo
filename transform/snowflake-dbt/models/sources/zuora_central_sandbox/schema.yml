@@ -8,12 +8,12 @@ models:
     columns:
       - name: accounting_period_id
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
       - name: accounting_period_start_date
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
   - name: zuora_central_sandbox_amendment_source
@@ -21,7 +21,7 @@ models:
     columns:
       - name: amendment_id
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
           - unique:
@@ -35,7 +35,7 @@ models:
     columns:
       - name: invoice_payment_id
         tags: ["tdf", "zuora_central_sandbox"]      
-        tests:
+        data_tests:
           - not_null: 
               severity: warn
           - unique:
@@ -65,12 +65,12 @@ models:
     columns:
       - name: product_id
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
       - name: product_name
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
   - name: zuora_central_sandbox_rate_plan_charge_source
@@ -86,8 +86,19 @@ models:
     columns:
       - name: accounting_period_id
         tags: ["tdf", "zuora_central_sandbox"]
-        tests:
+        data_tests:
           - not_null:
               severity: warn
   - name: zuora_central_sandbox_subscription_source
     description: Source layer for Zuora Subscriptions for cleaning and renaming. This is from zuora_central_sandbox used to UAT changes to the Zuora Program.
+
+  - name: zuora_central_sandbox_charge_metrics_source
+    description: Source layer for Zuora charge metrics from the sandbox environment
+    columns:
+      - name: charge_metrics_id
+        tags: ["tdf", "zuora_central_sandbox"]
+        data_tests:
+          - not_null:
+              severity: warn
+          - unique:
+              severity: warn

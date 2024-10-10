@@ -52,6 +52,7 @@ WITH source AS (
         leadsource                                                                          AS lead_source,
         merged_opportunity__c                                                               AS merged_opportunity_id,
         duplicate_opportunity__c                                                            AS duplicate_opportunity_id,
+        contract_reset_opportunity__c                                                       AS contract_reset_opportunity_id,
         account_owner__c                                                                    AS account_owner,
         opportunity_owner__c                                                                AS opportunity_owner,
         manager_current__c                                                                  AS opportunity_owner_manager,
@@ -69,7 +70,6 @@ WITH source AS (
         type                                                                                AS sales_type,
         {{  sfdc_source_buckets('leadsource') }}
         stagename                                                                           AS stage_name,
-        revenue_type__c                                                                     AS order_type,
         {{ deal_path_cleaning('deal_path__c') }}                                            AS deal_path,
 
         -- opportunity information
@@ -93,6 +93,8 @@ WITH source AS (
         campaignid                                                                          AS primary_campaign_source_id,
         probability                                                                         AS probability,
         professional_services_value__c                                                      AS professional_services_value,
+        edu_services_value__c                                                               AS edu_services_value,
+        investment_services_value__c                                                        AS investment_services_value,
         push_counter__c                                                                     AS pushed_count,
         reason_for_lost__c                                                                  AS reason_for_loss,
         reason_for_lost_details__c                                                          AS reason_for_loss_details,
@@ -120,7 +122,7 @@ WITH source AS (
         start_date__c::DATE                                                                 AS subscription_start_date,
         end_date__c::DATE                                                                   AS subscription_end_date,
         true_up_value__c                                                                    AS true_up_value,
-        order_type_live__c                                                                  AS order_type_live,
+        order_type_live__c                                                                  AS order_type_current,
         order_type_test__c                                                                  AS order_type_stamped,
         CASE
           WHEN order_type_stamped = '1. New - First Order'
@@ -196,7 +198,6 @@ WITH source AS (
           ELSE 'Missing opportunity_deal_size'
         END opportunity_deal_size,
         payment_schedule__c                                                                 AS payment_schedule,
-        comp_y2_iacv__c                                                                     AS comp_y2_iacv,
         comp_new_logo_override__c                                                           AS comp_new_logo_override,
         is_pipeline_created_eligible_flag__c                                                AS is_pipeline_created_eligible,
         next_steps__c                                                                       AS next_steps,
@@ -208,7 +209,7 @@ WITH source AS (
         renewal_swing_arr__c                                                                AS renewal_swing_arr,
         isr__c                                                                              AS renewal_manager, 
         renewal_forecast_category__c                                                        AS renewal_forecast_health,
-        isr_priority__c                                                                     AS renewal_ownership,
+        startup_type__c                                                                     AS startup_type,
 
       -- ************************************
       -- sales segmentation deprecated fields - 2020-09-03
@@ -264,6 +265,7 @@ WITH source AS (
         partner_discount_calc__c                                                            AS partner_discount_calc,
         partner_margin__c                                                                   AS partner_margin_percentage,
         comp_channel_neutral__c                                                             AS comp_channel_neutral,
+        aggregate_partner__c                                                                AS aggregate_partner,
 
         -- command plan fields
         fm_champion__c                                                                      AS cp_champion,
@@ -306,9 +308,6 @@ WITH source AS (
         vsa_end_date__c                                                                     AS vsa_end_date,
 
        -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
-        military_invasion_comments__c                   AS military_invasion_comments,
-        pre_military_invasion_arr__c                    AS pre_military_invasion_arr,
-        military_invasion_risk_scale__c                 AS military_invasion_risk_scale,
         downgrade_details__c                            AS downgrade_details,
         won_arr_basis_for_clari__c                      AS won_arr_basis_for_clari,
         arr_basis_for_clari__c                          AS arr_basis_for_clari,

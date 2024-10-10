@@ -17,7 +17,9 @@
     ('aggregated_metrics', 'redis_namespace_snowplow_clicks_aggregated_workspace'),
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
-    ('dim_product_detail', 'dim_product_detail')
+    ('dim_product_detail', 'dim_product_detail'),
+    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription')
+
 ]) }}
 
 
@@ -69,13 +71,7 @@
       AND dates.day_of_month = 1
     LEFT JOIN subscriptions ON charges.dim_subscription_id = subscriptions.dim_subscription_id
     WHERE charges.subscription_status IN ('Active','Cancelled')
-      AND charges.product_tier_name != 'Storage'
-      AND charges.rate_plan_charge_name NOT IN (
-        'Dedicated - Administration Fee [Large] - 1 Year',
-        'Dedicated - Administration Fee  [XLarge] - 1 Year',
-        'Dedicated - Administration Fee [2XLarge] - 1 Year',
-        'Dedicated - Storage 10GB - 1 Year'
-      )
+      AND charges.is_licensed_user = TRUE
     {{ dbt_utils.group_by(n = 2) }}
     
 ), action_active_users_project_repo_users AS (
@@ -85,13 +81,13 @@
     FROM aggregated_metrics 
     WHERE event_action = 'action_active_users_project_repo'
   
-), p_terraform_state_api_unique_users AS (	
-  	
-    SELECT	
-      *	
-    FROM aggregated_metrics 	
-    WHERE event_action = 'p_terraform_state_api_unique_users'	
-   	
+), p_terraform_state_api_unique_users AS (  
+    
+    SELECT  
+      * 
+    FROM aggregated_metrics   
+    WHERE event_action = 'p_terraform_state_api_unique_users' 
+    
 ), user_packages AS (
 
     SELECT
@@ -162,13 +158,6 @@
     FROM redis_metrics_28d_user
     WHERE metrics_path = 'redis_hll_counters.code_review.i_code_review_user_approve_mr_monthly'
 
-), audit_users AS (
-
-    SELECT
-      *
-    FROM redis_metrics_28d_user
-    WHERE metrics_path = 'counts_monthly.aggregated_metrics.compliance_features_track_unique_visits_union'
-
 ), epics_users AS (
 
     SELECT
@@ -194,7 +183,7 @@
 
     SELECT
       monthly_sm_metrics.snapshot_month,
-      monthly_sm_metrics.dim_subscription_id,
+      monthly_sm_metrics.dim_subscription_id                                       AS dim_subscription_id,
       NULL                                                                         AS dim_namespace_id,
       NULL                                                                         AS namespace_name,
       NULL                                                                         AS namespace_creation_date,
@@ -203,7 +192,7 @@
       monthly_sm_metrics.dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-      monthly_sm_metrics.dim_subscription_id_original,
+      monthly_sm_metrics.dim_subscription_id_original                              AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status                         AS subscription_status_most_recent_version,
@@ -220,10 +209,22 @@
       location_country.country_name,
       location_country.iso_2_country_code,
       location_country.iso_3_country_code,
-      COALESCE(monthly_sm_metrics.ping_delivery_type, subscription_with_deployment_type.product_delivery_type, 'Self-Managed')
-                                                                                   AS delivery_type,
-      COALESCE(monthly_sm_metrics.ping_deployment_type, subscription_with_deployment_type.product_deployment_type, 'Self-Managed')
-                                                                                   AS deployment_type,
+      CASE
+        WHEN monthly_sm_metrics.is_dedicated_metric = TRUE THEN 'SaaS'
+        WHEN monthly_sm_metrics.is_dedicated_metric = FALSE THEN 'Self-Managed'
+        WHEN subscription_with_deployment_type.product_delivery_type IS NOT NULL THEN subscription_with_deployment_type.product_delivery_type
+        WHEN monthly_sm_metrics.is_dedicated_hostname = TRUE THEN 'SaaS'
+        WHEN monthly_sm_metrics.is_dedicated_hostname = FALSE THEN 'Self-Managed'
+        ELSE 'Self-Managed'
+      END AS delivery_type,
+      CASE
+        WHEN monthly_sm_metrics.is_dedicated_metric = TRUE THEN 'Dedicated'
+        WHEN monthly_sm_metrics.is_dedicated_metric = FALSE THEN 'Self-Managed'
+        WHEN subscription_with_deployment_type.product_deployment_type IS NOT NULL THEN subscription_with_deployment_type.product_deployment_type
+        WHEN monthly_sm_metrics.is_dedicated_hostname = TRUE THEN 'Dedicated'
+        WHEN monthly_sm_metrics.is_dedicated_hostname = FALSE THEN 'Self-Managed'
+        ELSE 'Self-Managed'
+      END AS deployment_type,
       monthly_sm_metrics.installation_creation_date,
       -- Wave 1
       DIV0(
@@ -406,7 +407,6 @@
       monthly_sm_metrics.ci_internal_pipelines_28_days_event,
       -- Wave 9
       monthly_sm_metrics.ci_builds_28_days_event,
-      monthly_sm_metrics.audit_features_28_days_user,
       monthly_sm_metrics.groups_all_time_event,
       monthly_sm_metrics.commit_ci_config_file_7_days_user,
       monthly_sm_metrics.ci_pipeline_config_repository_all_time_user,
@@ -434,7 +434,7 @@
 
     SELECT
       monthly_saas_metrics.snapshot_month,
-      monthly_saas_metrics.dim_subscription_id,
+      monthly_saas_metrics.dim_subscription_id                                      AS dim_subscription_id,
       monthly_saas_metrics.dim_namespace_id::VARCHAR                                AS dim_namespace_id,
       namespaces.namespace_name,
       namespaces.created_at                                                         AS namespace_creation_date,
@@ -442,8 +442,8 @@
       NULL                                                                          AS hostname,
       NULL                                                                          AS dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
-      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                      AS dim_crm_account_id,
-      monthly_saas_metrics.dim_subscription_id_original,
+      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
+      monthly_saas_metrics.dim_subscription_id_original                             AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status AS subscription_status_most_recent_version,
@@ -644,7 +644,6 @@
       monthly_saas_metrics.ci_internal_pipelines_28_days_event,
       --Wave 9
       monthly_saas_metrics.ci_builds_28_days_event,
-      COALESCE(audit_users.distinct_users_whole_month, 0) AS audit_features_28_days_user,
       monthly_saas_metrics.groups_all_time_event,
       monthly_saas_metrics.commit_ci_config_file_7_days_user,
       monthly_saas_metrics.ci_pipeline_config_repository_all_time_user,
@@ -668,8 +667,8 @@
     LEFT JOIN action_active_users_project_repo_users
       ON action_active_users_project_repo_users.date_month = monthly_saas_metrics.snapshot_month 
       AND action_active_users_project_repo_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
-    LEFT JOIN p_terraform_state_api_unique_users	
-      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month 	
+    LEFT JOIN p_terraform_state_api_unique_users  
+      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month  
       AND p_terraform_state_api_unique_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN user_packages
       ON user_packages.date_month = monthly_saas_metrics.snapshot_month
@@ -701,9 +700,6 @@
     LEFT JOIN user_approve_mr
       ON user_approve_mr.date_month = monthly_saas_metrics.snapshot_month
       AND user_approve_mr.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
-    LEFT JOIN audit_users
-      ON audit_users.date_month = monthly_saas_metrics.snapshot_month
-      AND audit_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN epics_users
       ON epics_users.date_month = monthly_saas_metrics.snapshot_month
       AND epics_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
@@ -724,10 +720,22 @@
     SELECT *
     FROM saas_paid_user_metrics
 
+), manual_adjustment_for_zero_dollar_trial_subs AS (
+
+    SELECT
+      unioned.*,
+      COALESCE(
+        sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
+        unioned.dim_subscription_id_original_recorded
+      )                                                                                       AS dim_subscription_id_original
+    FROM unioned
+    LEFT JOIN sheetload_zero_dollar_subscription_to_paid_subscription
+      ON unioned.dim_subscription_id_original_recorded = sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
+
 ), final AS (
   
     SELECT
-      unioned.*,
+      manual_adjustment_for_zero_dollar_trial_subs.*,
       {{ dbt_utils.generate_surrogate_key(
         [
           'snapshot_month',
@@ -738,14 +746,14 @@
           'dim_namespace_id'
         ]
       ) }} AS primary_key
-    FROM unioned
+    FROM manual_adjustment_for_zero_dollar_trial_subs
   
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2021-06-11",
-    updated_date="2024-03-13"
+    updated_date="2024-10-02"
 ) }}

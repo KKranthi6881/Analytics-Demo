@@ -78,6 +78,8 @@
       ping_instance_wave_sm.installation_creation_date,
       ping_instance_wave_sm.ping_delivery_type,
       ping_instance_wave_sm.ping_deployment_type,
+      ping_instance_wave_sm.is_dedicated_metric,
+      ping_instance_wave_sm.is_dedicated_hostname,
       -- Wave 1
       DIV0(
           ping_instance_wave_sm.license_billable_users,
@@ -251,7 +253,6 @@
       ping_instance_wave_sm.ci_internal_pipelines_28_days_event,
       -- Wave 9
       ping_instance_wave_sm.ci_builds_28_days_event,
-      ping_instance_wave_sm.audit_features_28_days_user,
       ping_instance_wave_sm.groups_all_time_event,
       ping_instance_wave_sm.commit_ci_config_file_7_days_user,
       ping_instance_wave_sm.ci_pipeline_config_repository_all_time_user,
@@ -307,7 +308,7 @@
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@snalamaru",
-    updated_by="@annapiaseczna",
+    updated_by="@mdrussell",
     created_date="2022-07-21",
-    updated_date="2023-12-08"
+    updated_date="2024-09-04"
 ) }}

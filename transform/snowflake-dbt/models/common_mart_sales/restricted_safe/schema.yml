@@ -7,7 +7,7 @@ models:
       - name: arr
         description: "Calculated as 12 * MRR value"
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: is_reseller
@@ -15,34 +15,34 @@ models:
       - name: subscription_sales_type
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
       - name: billing_account_number
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name_slugify
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name
-        tests:
+        data_tests:
           - not_null
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
       - name: arr_month
-        tests:
+        data_tests:
           - not_null
       - name: subscription_cohort_month
       - name: subscription_cohort_quarter
       - name: mrr
-        tests:
+        data_tests:
           - not_null
       - name: months_since_subscription_cohort_start
       - name: quarters_since_subscription_cohort_start
       - name: dim_billing_account_id
-        tests:
+        data_tests:
           - not_null
       - name: billing_account_name
-        tests:
+        data_tests:
           - not_null
       - name: product_tier_name
-        tests:
+        data_tests:
           - not_null
       - name: unit_of_measure
       - name: quantity
@@ -86,7 +86,7 @@ models:
       - name: arr
         description: "Calculated as 12 * MRR value"
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: is_reseller
@@ -94,34 +94,34 @@ models:
       - name: subscription_sales_type
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
       - name: billing_account_number
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name_slugify
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name
-        tests:
+        data_tests:
           - not_null
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
       - name: arr_month
-        tests:
+        data_tests:
           - not_null
       - name: subscription_cohort_month
       - name: subscription_cohort_quarter
       - name: mrr
-        tests:
+        data_tests:
           - not_null
       - name: months_since_subscription_cohort_start
       - name: quarters_since_subscription_cohort_start
       - name: dim_billing_account_id
-        tests:
+        data_tests:
           - not_null
       - name: billing_account_name
-        tests:
+        data_tests:
           - not_null
       - name: product_tier_name
-        tests:
+        data_tests:
           - not_null
       - name: unit_of_measure
       - name: quantity
@@ -151,7 +151,7 @@ models:
     description: Daily snapshots of MRR/ARR by month values per customer, subscription and product. Built using the snapshotted source tables.
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - unique:
               config:
                 where: "arr_month >= DATEADD('month',-3,CURRENT_DATE())"
@@ -166,16 +166,24 @@ models:
     description: Simpler incremental version of the mart_arr snapshot model
     columns:
         - name: primary_key
-          tests:
+          data_tests:
             - not_null
           tags: [ "tdf", "mart", "arr" ]
+
+  - name: mart_arr_weekly_with_zero_dollar_charges
+    description: A version of mart_arr aggregated by arr_week. This allows more frequent updates to the arr and quantity fields for faster analysis.
+    columns:
+      - name: primary_key
+        data_tests:
+          - not_null
+          - unique
 
   - name: mart_charge
     description: Model combining Subscription related objects such as product details and rate plan charge details into a mart.
     columns:
       - name: dim_charge_id
         description: The unique identifier of a rate plan charge
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: was_purchased_through_reseller
@@ -336,7 +344,7 @@ models:
     description: Model containing Salesforce crm accounts details for existing and historical customers.
     columns:
       - name: dim_crm_account_id
-        tests:
+        data_tests:
             - not_null
             - unique
       - name: gs_health_user_engagement
@@ -401,6 +409,58 @@ models:
         description: The name of the manager of the crm account owner
       - name: executive_sponsor
         description: executive sponsor of this account
+      - name: bdr_next_steps
+        description: Outlines the next steps that connect to the prospecting strategy for this account.
+      - name: bdr_account_research
+        description: Displays the research that was made on account to justify the account's addition to a prospecting list.
+      - name: bdr_account_strategy
+        description: Aggregates the path for approaching the account into some more general buckets
+      - name: account_bdr_assigned_user_role
+        description: The region and segment specific role of the BDR assigned to an account.
+      - name: bdr_recycle_date
+        description: Automatically populates two months out from the actively working start date to indicate when an outbound account should be considered for removal from the outbound pipeline.
+      - name: actively_working_start_date
+        description: Automatically datestamps the date and time that an account was moved to a BDRs outbound prospecting list.
+      - name: qualified_days_since_last_activity
+        description: Qualified's calculation, in days, of time elapsed since last activity on the account. 
+      - name: qualified_signals_active_session_time
+        description: Qualified's calculation of active session time. 
+      - name: qualified_signals_bot_conversation_count
+        description: Qualified's count of bot conversations. 
+      - name: qualified_condition
+        description: Qualified's Account condition
+      - name: qualified_score
+        description: Qualified's Account score
+      - name: qualified_trend
+        description: Qualified's Account trend
+      - name: qualified_meetings_booked
+        description: Qualified's count of booked meetings on the account
+      - name: qualified_signals_rep_conversation_count
+        description: Qualified's count of rep conversations
+      - name: qualified_signals_research_state
+        description: Qualified's Account research state.
+      - name: qualified_signals_research_score
+        description: Qualified's Account research score
+      - name: qualified_signals_session_count
+        description: Qualified's count of sessions on the account
+      - name: qualified_visitors_count
+        description: Qualified's count of visitors on the account
+      - name: account_domains
+        description: All domain names associated with this account, separated by a comma.
+      - name: dnb_match_confidence_score
+        description: This is a 1-10 number that describes the level of confidence in match quality between our Salesforce record and D&B's Company record. 10 means D&B is confident that this is a high quality match.
+      - name: dnb_match_grade
+        description: This is a series of letters (A, B, F, Z) that describe the match grade between our Salesforce record and D&B's Company record within particular fields. A means values match exactly, B means values are similar, F means values are different, and Z means values are missing. Fields are graded in this order - Account Name, Street number, Street Name, City, State/Region, Mailing Address, Telephone, Postal Code, Density, Uniqueness, Industry.
+      - name: dnb_connect_company_profile_id
+        description: This is the id of the D&B Connect Company Profile record that has been matched to this Salesforce Account record.
+      - name: dnb_duns
+        description: The Data Universal Numbering System (DUNS) is a 9-digit id number created by D&B to identify a business entity at a particular location.
+      - name: dnb_global_ultimate_duns
+        description: This is the DUNS of the highest global corporate linkage in this company hierarchy.
+      - name: dnb_domestic_ultimate_duns
+        description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
+      - name: dnb_exclude_company
+        description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
 
   - name: mart_crm_opportunity
     description:  >-
@@ -408,14 +468,14 @@ models:
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
     columns:
       - name: dim_crm_opportunity_id
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_live
-        description: '{{ doc("order_type_live") }}'
+      - name: order_type_current
+        description: '{{ doc("order_type_current") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr
@@ -428,8 +488,6 @@ models:
         description: '{{ doc("vsa_status") }}'
       - name: vsa_end_date
         description: '{{ doc("vsa_end_date") }}'
-      - name: pre_military_invasion_arr
-        description: '{{ doc("pre_military_invasion_arr") }}'
       - name: won_arr_basis_for_clari
         description: '{{ doc("won_arr_basis_for_clari") }}'
       - name: arr_basis_for_clari
@@ -438,10 +496,6 @@ models:
         description: '{{ doc("forecasted_churn_for_clari") }}'
       - name: override_arr_basis_clari
         description: '{{ doc("override_arr_basis_clari") }}'
-      - name: military_invasion_comments
-        description: '{{ doc("military_invasion_comments") }}'
-      - name: military_invasion_risk_scale
-        description: '{{ doc("military_invasion_risk_scale") }}'
       - name: downgrade_details
         description: '{{ doc("downgrade_details") }}'
       - name: intended_product_tier
@@ -465,8 +519,6 @@ models:
         description:  Renewals Manager supporting this Opportunity
       - name: renewal_forecast_health
         description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: renewal_ownership
-        description: This field determines Rules of Engagement (ROE) and ownership for the Renewal between the Renewals Manager and the Account Executive
       - name: is_abm_tier_sao
         description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of SAO
       - name: is_abm_tier_closed_won
@@ -489,13 +541,34 @@ models:
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
       - name: valid_deal_count
         description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
-
+      - name: professional_services_value
+        description: Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: Amount on an opportunity that is from Investment Services only
+      - name: sales_dev_rep_user_role_level_1
+        description: The Sales Dev Rep's role hierarchy level 1
+      - name: sales_dev_rep_user_role_level_2
+        description: The Sales Dev Rep's role hierarchy level 2
+      - name: sales_dev_rep_user_role_level_3
+        description: The Sales Dev Rep's role hierarchy level 3
+      - name: sales_dev_rep_leader_full_name
+        description: The Sales Dev Rep's Leader's full name. 
+      - name: sales_dev_manager_full_name
+        description: The Sales Dev Rep's Manager's full name. 
+      - name: sales_dev_rep_user_full_name
+        description: The Sales Dev Rep's Full Name
+      - name: aggregate_partner
+        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
     columns:
       - name: crm_opportunity_snapshot_id
-        tests:
+        data_tests:
             - not_null
             - unique
             - relationships:
@@ -503,15 +576,15 @@ models:
                 field: crm_opportunity_snapshot_id
         tags: ["tdf", "mart", "sales_funnel"]
       - name: dim_crm_opportunity_id
-        tests:
+        data_tests:
             - not_null
       - name: snapshot_date
-        tests:
+        data_tests:
           - not_null
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_live
-        description: '{{ doc("order_type_live") }}'
+      - name: order_type_current
+        description: '{{ doc("order_type_current") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr
@@ -524,8 +597,6 @@ models:
         description: '{{ doc("vsa_status") }}'
       - name: vsa_end_date
         description: '{{ doc("vsa_end_date") }}'
-      - name: pre_military_invasion_arr
-        description: '{{ doc("pre_military_invasion_arr") }}'
       - name: won_arr_basis_for_clari
         description: '{{ doc("won_arr_basis_for_clari") }}'
       - name: arr_basis_for_clari
@@ -534,10 +605,6 @@ models:
         description: '{{ doc("forecasted_churn_for_clari") }}'
       - name: override_arr_basis_clari
         description: '{{ doc("override_arr_basis_clari") }}'
-      - name: military_invasion_comments
-        description: '{{ doc("military_invasion_comments") }}'
-      - name: military_invasion_risk_scale
-        description: '{{ doc("military_invasion_risk_scale") }}'
       - name: downgrade_details
         description: '{{ doc("downgrade_details") }}'
       - name: cycle_time_in_days
@@ -554,7 +621,14 @@ models:
         description: The XDR influenced value of an Opportunity's Net ARR as of Stage 3 in SFDC.
       - name: net_arr_stage_1
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
-          
+      - name: professional_services_value
+        description: Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: Amount on an opportunity that is from Investment Services only
+      - name: aggregate_partner
+        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
 
   - name: mart_crm_opportunity_stamped_hierarchy_hist
     description: >-
@@ -564,14 +638,14 @@ models:
       instead of showing the value Non-Alliance it shows Channel Partners.
     columns:
       - name: dim_crm_opportunity_id
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
       - name: order_type
         description: '{{ doc("order_type") }}'
-      - name: order_type_live
-        description: '{{ doc("order_type_live") }}'
+      - name: order_type_current
+        description: '{{ doc("order_type_current") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr
@@ -584,8 +658,6 @@ models:
         description: '{{ doc("vsa_status") }}'
       - name: vsa_end_date
         description: '{{ doc("vsa_end_date") }}'
-      - name: pre_military_invasion_arr
-        description: '{{ doc("pre_military_invasion_arr") }}'
       - name: won_arr_basis_for_clari
         description: '{{ doc("won_arr_basis_for_clari") }}'
       - name: arr_basis_for_clari
@@ -594,10 +666,6 @@ models:
         description: '{{ doc("forecasted_churn_for_clari") }}'
       - name: override_arr_basis_clari
         description: '{{ doc("override_arr_basis_clari") }}'
-      - name: military_invasion_comments
-        description: '{{ doc("military_invasion_comments") }}'
-      - name: military_invasion_risk_scale
-        description: '{{ doc("military_invasion_risk_scale") }}'
       - name: downgrade_details
         description: '{{ doc("downgrade_details") }}' 
       - name: next_steps
@@ -617,8 +685,6 @@ models:
         description:  Renewals Manager supporting this Opportunity
       - name: renewal_forecast_health
         description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: renewal_ownership
-        description: This field determines Rules of Engagement (ROE) and ownership for the Renewal between the Renewals Manager and the Account Executive
       - name: xdr_net_arr_stage_1
         description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
       - name: xdr_net_arr_stage_3
@@ -632,7 +698,7 @@ models:
     description: Model with Sales targets used for planning the go to market Sales and Marketing motion.
     columns:
       - name: sales_funnel_target_id
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
@@ -641,7 +707,7 @@ models:
     description: Model with Sales targets at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
     columns:
       - name: primary_key
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
@@ -660,7 +726,7 @@ models:
     description: Model with Sales targets for partner and alliances used for planning the go to market Sales and Marketing motion.
     columns:
       - name: sales_funnel_partner_alliance_target_id
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
@@ -669,7 +735,7 @@ models:
     description: Model with Sales targets for partner and alliances at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
     columns:
       - name: primary_key
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
@@ -689,7 +755,7 @@ models:
     columns:
       - name: primary_key
         description: Unique identifier of a product charge on the invoice amortized by month.
-        tests:
+        data_tests:
             - not_null
             - unique
         tags: ["tdf", "mart", "arr"]
@@ -704,7 +770,7 @@ models:
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer level"
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "mart", "arr"]
@@ -713,20 +779,20 @@ models:
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer || product category level"
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "mart", "arr"]
       - name: product_tier_name
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
       - name: product_delivery_type
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
       - name: product_ranking
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
 
@@ -734,20 +800,20 @@ models:
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription || product_category level"
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "mart", "arr"]
       - name: product_category
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
       - name: delivery
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
       - name: product_ranking
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "mart", "arr"]
 
@@ -755,7 +821,7 @@ models:
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription level"
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "mart", "arr"]
@@ -764,7 +830,7 @@ models:
     description: "Mart table to support retention analysis at the ultimate_parent_account || product level."
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "mart", "arr"]
@@ -774,7 +840,7 @@ models:
     columns:
     - name: fct_retention_id
       description: A unique identifier of the retention record.
-      tests:
+      data_tests:
         - not_null
         - unique
       tags: ["tdf", "mart", "arr", "retention"]
@@ -784,7 +850,7 @@ models:
     columns:
     - name: fct_retention_id
       description: A unique identifier of the retention record.
-      tests:
+      data_tests:
         - not_null
         - unique
       tags: ["tdf", "mart", "arr", "retention"]
@@ -794,11 +860,11 @@ models:
     description: '{{ doc("mart_arr_with_zero_dollar_charges") }}'
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: arr_month
-        tests:
+        data_tests:
           - not_null
       - name: fiscal_quarter_name_fy
       - name: fiscal_year
@@ -820,31 +886,31 @@ models:
       - name: subscription_sales_type
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
       - name: billing_account_number
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name_slugify
-        tests:
+        data_tests:
           - not_null
       - name: subscription_name
-        tests:
+        data_tests:
           - not_null
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
       - name: subscription_cohort_month
       - name: subscription_cohort_quarter
       - name: mrr
-        tests:
+        data_tests:
           - not_null
       - name: months_since_subscription_cohort_start
       - name: quarters_since_subscription_cohort_start
       - name: dim_billing_account_id
-        tests:
+        data_tests:
           - not_null
       - name: billing_account_name
-        tests:
+        data_tests:
           - not_null
       - name: product_tier_name
-        tests:
+        data_tests:
           - not_null
       - name: unit_of_measure
       - name: quantity
@@ -886,7 +952,7 @@ models:
   - name: mart_targets_actuals_7th_day_weekly_snapshot
     columns: 
       - name: targets_actuals_weekly_snapshot_pk
-        tests:
+        data_tests:
           - not_null
           - unique
           - relationships:
@@ -897,7 +963,7 @@ models:
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
-        tests:
+        data_tests:
           - not_null
           - unique
           - relationships:
@@ -906,7 +972,7 @@ models:
   - name: mart_crm_opportunity_7th_day_weekly_snapshot_aggregate
     columns:
       - name: opportunity_weekly_snapshot_aggregate_pk
-        tests:
+        data_tests:
           - not_null
           - unique
           - relationships:

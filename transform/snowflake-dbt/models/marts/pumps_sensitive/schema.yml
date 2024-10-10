@@ -120,7 +120,7 @@ models:
 
   - name: pump_disaster_relief_fund
     description: '{{ doc("pump_disaster_relief_fund") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - Employeenumber
@@ -153,3 +153,41 @@ models:
     description: '{{ doc("pump_churn_forecasting_scores") }}'
   - name: pump_opportunity_forecasting_scores
     description: '{{ doc("pump_opportunity_forecasting_scores") }}'
+
+  - name: pump_smb_daily_case_automation
+    description: '{{ doc("pump_smb_daily_case_automation") }}'
+    columns:
+      - name: CASE_TRIGGER
+        data_tests:
+          - not_null
+      - name: ACCOUNT_ID
+        data_tests:
+          - not_null
+      - name: ACCOUNT_TIER
+      - name: CASE_TRIGGER_ID
+        data_tests:
+          - not_null
+      - name: STATUS
+      - name: CASE_ORIGIN
+      - name: TYPE
+      - name: CASE_SUBJECT
+        data_tests:
+          - not_null
+      - name: OWNER_ID
+      - name: CASE_REASON
+      - name: RECORD_TYPE_ID
+        data_tests:
+          - not_null
+      - name: PRIORITY
+      - name: CASE_OPPORTUNITY_ID
+      - name: CASE_CONTACT_ID
+      - name: CASE_CTA
+      - name: CONTEXT_FINAL
+      - name: REMOVE_FLAG
+      - name: CURRENT_PRICE
+      - name: RENEWAL_PRICE
+
+
+
+      
+  

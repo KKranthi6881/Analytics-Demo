@@ -16,18 +16,26 @@ final AS (
 
   SELECT
 
-    {{ dbt_utils.generate_surrogate_key(['snapshot_id', 'dim_crm_current_account_set_hierarchy_sk', 'order_type', 'order_type_live', 'stage_name', 'deal_path', 'sales_type', 'sales_qualified_source', 'close_fiscal_quarter_date', 'created_fiscal_quarter_date', 'arr_created_fiscal_quarter_date']) }} AS opportunity_weekly_snapshot_aggregate_pk,
+    {{ dbt_utils.generate_surrogate_key(['snapshot_id', 'dim_crm_current_account_set_hierarchy_sk', 'order_type', 'order_type_grouped', 'stage_name', 'deal_path', 'sales_type', 'sales_qualified_source', 'sales_qualified_source_grouped', 'close_fiscal_quarter_date', 'created_fiscal_quarter_date', 'arr_created_fiscal_quarter_date', 'deal_path_live','sales_qualified_source_live','sales_qualified_source_grouped_live','order_type_live','order_type_grouped_live']) }} AS opportunity_weekly_snapshot_aggregate_pk,
 
     -- keys and attributes
     dim_crm_current_account_set_hierarchy_sk,
-    order_type,
-    order_type_live,
-    order_type_grouped,
+    
+    --snapshot fields
     stage_name,
-    deal_path,
     sales_type,
+    deal_path,
     sales_qualified_source,
     sales_qualified_source_grouped,
+    order_type,
+    order_type_grouped,
+    
+    --live fields
+    deal_path_live,
+    sales_qualified_source_live,
+    sales_qualified_source_grouped_live,
+    order_type_live,
+    order_type_grouped_live,
 
     --dates
     snapshot_id,
@@ -112,7 +120,6 @@ final AS (
     SUM(days_in_stage)                                                 AS days_in_stage,
     SUM(calculated_age_in_days)                                        AS calculated_age_in_days,
     SUM(days_since_last_activity)                                      AS days_since_last_activity,
-    SUM(pre_military_invasion_arr)                                     AS pre_military_invasion_arr,
     SUM(won_arr_basis_for_clari)                                       AS won_arr_basis_for_clari,
     SUM(arr_basis_for_clari)                                           AS arr_basis_for_clari,
     SUM(forecasted_churn_for_clari)                                    AS forecasted_churn_for_clari,

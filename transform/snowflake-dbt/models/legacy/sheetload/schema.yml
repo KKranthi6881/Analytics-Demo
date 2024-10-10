@@ -22,30 +22,30 @@ models:
   columns:
   - name: completed_date
     description: The date the form was submitted.
-    tests:
+    data_tests:
     - not_null
   - name: submitter_name
     description: The name of the submitter, if one was provided.
   - name: correct_responses
     description: The number of correctly submitted responses.
-    tests:
+    data_tests:
     - not_null
   - name: total_responses
     description: The number of total responses submited.
-    tests:
+    data_tests:
     - not_null
   - name: is_team_member
     description: A boolean flag that looks for an `@gitlab.com` email address to identify if someone is a team member.
-    tests:
+    data_tests:
     - not_null
   - name: submitter_email
     description: If the person is a team member, share their email; otherwise, this is a hash.
   - name: certificate_name
     description: The name of the certificate- there are multiple kinds (Values, Ally, Certification, etc.)
-    tests:
+    data_tests:
     - not_null
   - name: last_updated_at
-    tests:
+    data_tests:
     - not_null
 - name: sheetload_clari_forecast
 - name: sheetload_clari_ai_projection
@@ -66,7 +66,6 @@ models:
 - name: sheetload_gitlab_contributing_organizations
 - name: sheetload_gitlab_slack_stats
 - name: sheetload_headcount
-- name: sheetload_hire_plan
 - name: sheetload_hire_replan
 - name: sheetload_infrastructure_missing_employees
 - name: sheetload_job_roles_prior_to_2020_02
@@ -112,49 +111,17 @@ models:
   description: Base model for marketing territory mapping.
   columns:
     - name: segment
-      tests:
+      data_tests:
         - not_null
     - name: region
-      tests:
+      data_tests:
         - not_null
     - name: area
     - name: territory
-      tests:
+      data_tests:
         - not_null
 - name: sheetload_values_certificate
 - name: sheetload_yc_companies
-
-
-
-- name: hire_plan_xf
-  description: This provides a data model of the headcount and hire planned by month broken into 3 levels - company, division, and department. This is for 2019.02 through 2020.04.
-  columns:
-    - name: month_date
-    - name: breakout_type
-      description: Identifies if the plan is at a department or division level, or aggregated up to all company.
-    - name: department
-    - name: division
-    - name: planned_headcount
-    - name: planned_hires
-      description: This is calculated based on the difference between the month_date and the month prior.
-
-- name: hire_replan_xf
-  description: This provides a data model of the headcount and hire planned by month broken into 3 levels - company, division, and department. This combines the hire_plan_xf model for data between 2019.02 and 2020.05, and uses rehire_plan from 2020.06 onwards. The headcount plan was changed in 2020 to account for COVID impact.
-  columns:
-    - name: month_date
-      tests:
-        - not_null
-    - name: breakout_type
-      description: Identifies if the plan is at a department or division level, or aggregated up to all company.
-      tests:
-        - not_null
-    - name: department
-      tests:
-        - not_null
-    - name: division
-    - name: planned_headcount
-    - name: planned_hires
-      description: This is calculated based on the difference between the month_date and the month prior.
 
 - name: data_team_milestone_capacity
   description: This data model represents the capacity of each data team member per milestone.
@@ -175,7 +142,7 @@ models:
   description: Internal MR ID that were deleted and not captured by our system.
   columns:
     - name: deleted_merge_request_id
-      tests:
+      data_tests:
         - not_null
         - unique
 - name: sheetload_sales_analytics_tableau_rls_users
@@ -186,12 +153,24 @@ models:
   description: Custom Dimension Name field from Google Analytics (GA360). Custom dimensions are subject to change or new dimensions may be added. This Google Sheet will automatically update at the 1st of every month powered by a Google Apps Script function.
   columns: 
     - name: dimension_name
-      tests:
+      data_tests:
         - not_null 
     - name: dimension_index
-      tests:
+      data_tests:
         - not_null
         - unique
     - name: dimension_scope
-      tests:
+      data_tests:
         - not_null
+        
+- name: sheetload_zero_dollar_subscription_to_paid_subscription
+  description: Manual mapping of $0 trial subscriptions to paid tier subscription
+  columns:
+    - name: dim_original_subscription_id_zero_duo_trial
+      data_tests:
+        - not_null
+        - unique
+    - name: dim_original_subscription_id_paid_plan
+      data_tests:
+        - not_null
+

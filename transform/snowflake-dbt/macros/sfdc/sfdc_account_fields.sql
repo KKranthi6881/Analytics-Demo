@@ -215,6 +215,15 @@ WITH map_merged_crm_account AS (
       --executive sponsor field
       executive_sponsor.name AS executive_sponsor,
 
+      --D&B Fields
+      sfdc_account.dnb_match_confidence_score,
+      sfdc_account.dnb_match_grade,
+      sfdc_account.dnb_connect_company_profile_id,
+      sfdc_account.dnb_duns,
+      sfdc_account.dnb_global_ultimate_duns,
+      sfdc_account.dnb_domestic_ultimate_duns,
+      sfdc_account.dnb_exclude_company,
+
       --6 sense fields
       sfdc_account.has_six_sense_6_qa,
       sfdc_account.risk_rate_guid,
@@ -229,6 +238,20 @@ WITH map_merged_crm_account AS (
       sfdc_account.six_sense_account_6_qa_start_date,
       sfdc_account.six_sense_account_intent_score,
       sfdc_account.six_sense_segments, 
+
+       --Qualified Fields
+      sfdc_account.qualified_days_since_last_activity,
+      sfdc_account.qualified_signals_active_session_time,
+      sfdc_account.qualified_signals_bot_conversation_count,
+      sfdc_account.qualified_condition,
+      sfdc_account.qualified_score,
+      sfdc_account.qualified_trend,
+      sfdc_account.qualified_meetings_booked,
+      sfdc_account.qualified_signals_rep_conversation_count,
+      sfdc_account.qualified_signals_research_state,
+      sfdc_account.qualified_signals_research_score,
+      sfdc_account.qualified_signals_session_count,
+      sfdc_account.qualified_visitors_count,
 
       --descriptive attributes
       sfdc_account.account_name                                           AS crm_account_name,
@@ -382,6 +405,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.demandbase_sessions,
       sfdc_account.demandbase_trending_offsite_intent,
       sfdc_account.demandbase_trending_onsite_engagement,
+      sfdc_account.account_domains,
       sfdc_account.is_locally_managed_account,
       sfdc_account.is_strategic_account,
       sfdc_account.partner_track,
@@ -428,6 +452,10 @@ WITH map_merged_crm_account AS (
       sfdc_account.last_at_risk_update_comments,
       sfdc_account.bdr_prospecting_status,
       sfdc_account.gs_health_csm_sentiment,
+      sfdc_account.bdr_next_steps,
+      sfdc_account.bdr_account_research,
+      sfdc_account.bdr_account_strategy,
+      sfdc_account.account_bdr_assigned_user_role,
 
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,
@@ -543,6 +571,8 @@ WITH map_merged_crm_account AS (
       sfdc_account.gs_first_value_date,
       {{ get_date_id('sfdc_account.gs_last_csm_activity_date') }}         AS gs_last_csm_activity_date_id,
       sfdc_account.gs_last_csm_activity_date,
+      sfdc_account.bdr_recycle_date,
+      sfdc_account.actively_working_start_date,
 
 
       --measures

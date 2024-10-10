@@ -6,7 +6,7 @@ models:
     columns:
       - name: bizible_marketing_channel_path
         description: Channel path to map
-        tests:
+        data_tests:
           - not_null
       - name: bizible_marketing_channel_path_name_grouped
         description: Mapped marketing channel name.
@@ -15,14 +15,14 @@ models:
     description: '{{ doc("map_bizible_campaign_grouping") }}'
     columns:
       - name: bizible_campaign_grouping_id
-        tests:
+        data_tests:
           - not_null
           
   - name: map_gitlab_dotcom_xmau_metrics
     description: '{{ doc("map_gitlab_dotcom_xmau_metrics") }}'
     columns:
       - name: common_events_to_include
-        tests:
+        data_tests:
           - unique
           - not_null
 
@@ -30,7 +30,7 @@ models:
     description: '{{ doc("map_ip_to_country") }}'
     columns:
       - name: ip_address_hash
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: location_id
@@ -39,11 +39,11 @@ models:
     description: '{{ doc("map_moved_duplicated_issue") }}'
     columns:
       - name: issue_id
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: dim_issue_sk
-        tests:
+        data_tests:
           - not_null
 
   - name: map_license_subscription_account
@@ -61,7 +61,7 @@ models:
     columns:
       - name: product_rate_plan_id
         description: "Rate Plan ID for Zuora Product"
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
@@ -69,7 +69,7 @@ models:
         description: "rate plan name from Zuora product source"
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: product_delivery_type
@@ -80,7 +80,7 @@ models:
         description: "Numeric product pricing tier, independent of delivery type"
       - name: product_tier
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: product_category
@@ -92,7 +92,7 @@ models:
     columns:
       - name: ultimate_parent_namespace_id
         description: "The ultimate parent namespace identifiers that are internal to gitlab."
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -118,56 +118,56 @@ models:
     description: This models takes the `prep_subscription_intermediate` model and joins it to the `prep_subscription_lineage` model. The end result is every subscription is linked to its lineage (or null).
     columns:
       - name: dim_subscription_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: subscription_lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: oldest_subscription_in_cohort
       - name: subscription_cohort_month
-        tests:
+        data_tests:
           - not_null
       - name: subscription_cohort_quarter
-        tests:
+        data_tests:
           - not_null
       - name: subscription_cohort_year
-        tests:
+        data_tests:
           - not_null
 
   - name: map_subscription_opportunity
     description: '{{ doc("map_subscription_opportunity") }}'
     columns:
       - name: dim_subscription_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_crm_opportunity_id
-        tests:
+        data_tests:
           - not_null
 
   - name: map_ci_runner_project
     description: '{{ doc("map_ci_runner_project") }}'
     columns:
       - name: dim_ci_runner_project_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_ci_runner_id
-        tests:
+        data_tests:
           - not_null
       - name: dim_project_id
-        tests:
+        data_tests:
           - not_null
 
   - name: map_team_member_user
     description: '{{ doc("map_team_member_user") }}'
     columns:
       - name: dim_team_member_sk
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_user_sk
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: employee_id
@@ -177,7 +177,7 @@ models:
 
   - name: map_latest_subscription_namespace_monthly
     description: '{{ doc("map_latest_subscription_namespace_monthly") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - dim_namespace_id
@@ -200,7 +200,7 @@ models:
     columns:
       - name: project_id
         description: '{{ doc("dim_project_id") }}' 
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: ultimate_parent_namespace_id
@@ -217,7 +217,7 @@ models:
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}' 
       - name: namespace_id
         description: The namespace id that the epic is directly related to.
-        tests: 
+        data_tests: 
           - not_null
       - name: epic_id
         description: The namespace_id that represents the epic
@@ -226,8 +226,57 @@ models:
     description: A table to map current and former team members to there employee id
     columns:
       - name: employee_id
-        tests:
+        data_tests:
           - unique
       - name: snowflake_user_name
         description: '{{ doc("snowflake_user_name") }}' 
 
+  - name: map_namespace_subscription_product
+    description: '{{ doc("map_namespace_subscription_product") }}'
+    columns:
+      - name: primary_key
+        data_tests:
+          - unique
+          - not_null
+      - name: date_actual
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: subscription_version
+        description: '{{ doc("subscription_version") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: charge_type
+        description: '{{ doc("charge_type") }}'
+      - name: is_current_date
+        description: '{{ doc("is_current_date") }}'
+
+  - name: map_installation_subscription_product
+    description: '{{ doc("map_namespace_subscription_product") }}'
+    columns:
+      - name: primary_key
+        data_tests:
+          - unique
+          - not_null
+      - name: date_actual
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: subscription_version
+        description: '{{ doc("subscription_version") }}'
+      - name: dim_product_detail_id
+        description: '{{ doc("dim_product_detail_id") }}'
+      - name: charge_type
+        description: '{{ doc("charge_type") }}'
+      - name: is_current_date
+        description: '{{ doc("is_current_date") }}'

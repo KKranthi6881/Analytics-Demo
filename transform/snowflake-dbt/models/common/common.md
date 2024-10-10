@@ -334,16 +334,6 @@ Data comes from [Zuora Documentation](https://knowledgecenter.zuora.com/Billing/
 
 {% enddocs %}
 
-{% docs fct_invoice_aging_detail %}
-
-Fact table providing invoice aging details at the single transaction grain, e.g. payment, IIA, CBA.
-
-The invoicing to customers business process can be found in the [handbook](https://about.gitlab.com/handbook/finance/sox-internal-controls/quote-to-cash/#6-invoicing-to-customers).
-
-Data comes from [Zuora Documentation](https://knowledgecenter.zuora.com/Zuora_Payments/Zuora_Finance/E_Accounting_Periods/F_View_Accounting_Period_Balances/Accounts_Receivable_Aging#Invoice_Aging_Details).
-
-{% enddocs %}
-
 {% docs fct_invoice_item %}
 Fact table providing invoice line item details.
 
@@ -770,7 +760,9 @@ Industry dimension, based off of salesforce account data, using the `generate_si
 
 {% docs dim_installation %}
 
-Installation dimension, based off of version ping data and version host table. The primary key comes from `prep_ping_instance` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`
+Installation dimension, based off of version ping data, version host table, and Seat Link data. The primary key comes from `prep_ping_instance` and `Seat Link` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping or Seat Link record will not appear in this table.
+
+An installtion can change from one delivery/deployment type to another. For example, an installation can start as a Self-Managed installation, but later transition to GitLab Dedicated. In this case, the installation would have multiple valid `product_delivery_type` and `product_deployment_type` values. To account for this, in this model, these fields are [Type 1 Slowly Changing Dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/), meaning that we always populate the field with the most recent value.
 
 {% enddocs %}
 
@@ -1085,7 +1077,6 @@ The grain of the table is the `dim_locality_id` and the `valid_from` date filed.
 **Business Logic in this Model:**
 - `is_last_ping_of_month` = last ping created per calendar month per installation (`dim_installation_id`)
 - `is_last_ping_of_week` = last ping created per calendar week per installation (`dim_installation_id`)
-- `ping_delivery_type` = `IFF(uuid/dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f', 'SaaS', 'Self-Managed')`
 - `is_internal` = TRUE WHERE:
   - uuid/dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
   - (OR) installation_type = 'gitlab-development-kit'
@@ -1528,14 +1519,15 @@ Daily [snapshot](https://about.gitlab.com/handbook/business-technology/data-team
 
 {% docs bdg_metrics_redis_events %}
 ## Overview
-This model records the many-to-many relationship between Service Ping Metrics and Redis events. It pulls from the metrics dictionary yml files via `dim_ping_metric`, and contains the
-metric name, and the Redis event name. It will be joined to Snowplow events that contain the Service Ping Context to get SaaS product usage data at the namespace level.
+This model records the many-to-many relationship between Service Ping Metrics, internal events, and internal event filters.
+The grain is one record per metric, event, and filter. It pulls from the metrics dictionary yml files via `dim_ping_metric`, and contains the
+metric name, and the internal event name. It will be joined to Snowplow events that contain the Service Ping Context to get Gitlab.com product usage data at the namespace level.
 
 ## Aggregation Strategies
-[This thread](https://gitlab.com/gitlab-org/gitlab/-/issues/376244#note_1167575425) has a nice summary of the possible aggregation strategies. The important thing to know from an analyst perspective is that Redis-based metrics come in three basic varities:
-1. Have only one associated Redis event; if that event occurs, count the metric
-1. Have multiple associated Redis events; count the metric if _any_ Redis event in that list occurs
-1. Have multiple associated Redis events; count the metric if _all_ Redis events in that list occur
+[This thread](https://gitlab.com/gitlab-org/gitlab/-/issues/376244#note_1167575425) has a nice summary of the possible aggregation strategies. The important thing to know from an analyst perspective is that internal events metrics come in three basic varities:
+1. Have only one associated internal event; if that event occurs, count the metric
+1. Have multiple associated internal events; count the metric if _any_ internal event in that list occurs
+1. Have multiple associated internal events; count the metric if _all_ internal events in that list occur
 
 As a result, this bridge table will be used a bit differently to count intersection metrics compared to how it will be used to count union metrics.
 
@@ -2115,5 +2107,18 @@ This query aggregates key sales metrics and attributes from the actuals table to
 Derived fact table from `fct_crm_opportunity_daily_snapshot` and `fct_sales_funnel_target_daily`. This fct table simplifies tracking sales performance by showing targets and actuals combined, every seven days within a quarter. 
 
 It combines daily targets, daily actuals along with the total quarterly targets and actuals. This model includes both the numerator and denominator for calculating coverage throughout a quarter
+
+{% enddocs %}
+
+{% docs fct_team_member_absence %}
+
+This table is a derived fact from fct_team_status and gitlab_pto. Sensitive columns are masked and only visible by team members with the `analyst_people` role assigned in Snowflake.
+The grain of this table is one row per pto_uuid per absence_date per dim_team_member_sk combination. 
+
+{% enddocs %}
+
+{% docs fct_team_member_history %}
+
+Contains the team members' employment history.
 
 {% enddocs %}

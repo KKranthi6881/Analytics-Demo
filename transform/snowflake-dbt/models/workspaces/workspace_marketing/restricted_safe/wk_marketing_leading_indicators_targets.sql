@@ -52,16 +52,16 @@
         mql_sum,
 
     --Person Dates
-        true_inquiry_date,
+        true_inquiry_date_pt,
         mql_date_first_pt,
         mql_date_latest_pt,
 
     --Opportunity Data
         opp_order_type,
-        crm_opp_owner_sales_segment_stamped,
-        crm_opp_owner_geo_stamped,
-        crm_opp_owner_region_stamped,
-        crm_opp_owner_area_stamped,
+        report_segment,
+        report_geo,
+        report_region,
+        report_area,
         sales_qualified_source_name,
 
     --Opportunity Dates
@@ -82,8 +82,8 @@
     FROM rpt_lead_to_revenue
     WHERE (account_demographics_geo != 'JIHU'
      OR account_demographics_geo IS null) 
-     AND (crm_opp_owner_geo_stamped != 'JIHU'
-     OR crm_opp_owner_geo_stamped IS null)
+     AND (report_geo != 'JIHU'
+     OR report_geo IS null)
 
 ), date_base AS (
 
@@ -99,9 +99,9 @@
 
     SELECT
         date_base.*,
-        true_inquiry_date,
+        true_inquiry_date_pt,
         CASE 
-            WHEN true_inquiry_date IS NOT null 
+            WHEN true_inquiry_date_pt IS NOT null 
                 THEN email_hash
             ELSE null
         END AS actual_inquiry,
@@ -113,7 +113,7 @@
         sales_qualified_source_name
     FROM rpt_lead_to_revenue_base
     LEFT JOIN date_base
-        ON rpt_lead_to_revenue_base.true_inquiry_date=date_base.date_day    
+        ON rpt_lead_to_revenue_base.true_inquiry_date_pt=date_base.date_day    
     WHERE 1=1
     AND (account_demographics_geo != 'JIHU'
         OR account_demographics_geo IS null)
@@ -147,19 +147,19 @@
         is_sao,
         opp_order_type,
         CASE 
-            WHEN crm_opp_owner_sales_segment_stamped = 'LARGE' 
+            WHEN report_segment = 'LARGE' 
                 THEN 'Large'
-            WHEN crm_opp_owner_sales_segment_stamped = 'MID-MARKET' 
+            WHEN report_segment = 'MID-MARKET' 
                 THEN 'Mid-Market'
-            WHEN crm_opp_owner_sales_segment_stamped = 'PUBSEC' 
+            WHEN report_segment = 'PUBSEC' 
                 THEN 'PubSec'
-            WHEN crm_opp_owner_sales_segment_stamped = 'OTHER' 
+            WHEN report_segment = 'OTHER' 
                 THEN 'Other'
-            ELSE crm_opp_owner_sales_segment_stamped
-        END AS crm_opp_owner_sales_segment_stamped_clean,
-        crm_opp_owner_geo_stamped,
-        crm_opp_owner_region_stamped,
-        crm_opp_owner_area_stamped,
+            ELSE report_segment
+        END AS report_segment_clean,
+        report_geo,
+        report_region,
+        report_area,
         sales_qualified_source_name,
         CASE 
             WHEN is_sao = true 
@@ -172,8 +172,8 @@
         ON rpt_lead_to_revenue_base.sales_accepted_date=date_base.date_day
     WHERE 1=1
         AND sales_accepted_date <= CURRENT_DATE
-        AND (crm_opp_owner_geo_stamped != 'JIHU'
-        OR crm_opp_owner_geo_stamped IS null)
+        AND (report_geo != 'JIHU'
+        OR report_geo IS null)
 
 ), inquiries AS (
 
@@ -221,10 +221,10 @@
         date_range_month,
         date_range_quarter,
         date_range_year,
-        crm_opp_owner_sales_segment_stamped_clean AS sales_segment, 
-        crm_opp_owner_geo_stamped AS geo,
-        crm_opp_owner_region_stamped AS region,
-        crm_opp_owner_area_stamped AS area,
+        report_segment_clean AS sales_segment, 
+        report_geo AS geo,
+        report_region AS region,
+        report_area AS area,
         sales_qualified_source_name,
         opp_order_type AS order_type,
         'SAO' AS metric_type,
@@ -303,5 +303,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-08-22",
-    updated_date="2023-08-22",
+    updated_date="2023-10-07",
   ) }}

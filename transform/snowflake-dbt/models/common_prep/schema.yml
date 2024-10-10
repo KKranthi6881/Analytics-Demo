@@ -5,7 +5,7 @@ models:
     description: '{{ doc("prep_alliance_type_scd") }}'
     columns:
       - name: dim_alliance_type_id
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
@@ -14,7 +14,7 @@ models:
     description: Prep table for Zuora Amendments that increment subscription versions. This prep table will be used in Facts and Dimensions.
     columns:
       - name: dim_amendment_id
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "arr"]
@@ -24,7 +24,7 @@ models:
     columns:
       - name: dim_app_release_sk
         description: '{{ ("dim_app_release_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: app_release_id
@@ -34,7 +34,7 @@ models:
     description: Prep table to select the kubernetes with agents and add aditional information such as the ultimate_namespace_id.
     columns:
       - name: cluster_agent_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -42,17 +42,17 @@ models:
     description: Base model for the dim_subscription snapshot data
     columns:
       - name: dim_subscription_id
-        tests:
+        data_tests:
           - not_null
       - name: dbt_valid_from
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_dr_partner_engagement
     description: '{{ doc("prep_dr_partner_engagement") }}'
     columns:
       - name: dim_dr_partner_engagement_id
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
@@ -61,7 +61,7 @@ models:
     description: Prep table for the source data of the data being exposed in dimensional tables where various sources are combined.
     columns:
       - name: dim_environment_id
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common"]
@@ -70,13 +70,13 @@ models:
     description: ' {{ doc("prep_epic_user_request_collaboration_project") }} '
     columns:
       - name: epic_id
-        tests:
+        data_tests:
           - not_null
       - name: dim_crm_account_id
-        tests:
+        data_tests:
           - not_null
       - name: CONCAT(epic_id, dim_crm_account_id)
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -84,13 +84,13 @@ models:
     description: ' {{ doc("prep_epic_user_request") }} '
     columns:
       - name: epic_id
-        tests:
+        data_tests:
           - not_null
       - name: dim_crm_account_id
-        tests:
+        data_tests:
           - not_null
       - name: CONCAT(epic_id, dim_crm_account_id, dim_crm_opportunity_id, dim_ticket_id)
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -98,13 +98,13 @@ models:
     description: ' {{ doc("prep_issue_user_request_collaboration_project") }} '
     columns:
       - name: dim_issue_sk
-        tests:
+        data_tests:
           - not_null
       - name: dim_crm_account_id
-        tests:
+        data_tests:
           - not_null
       - name: CONCAT(issue_id, dim_crm_account_id, dim_original_issue_project_id, original_issue_internal_id)
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -112,22 +112,375 @@ models:
     description: ' {{ doc("prep_issue_user_request") }} '
     columns:
       - name: dim_issue_sk
-        tests:
+        data_tests:
           - not_null
       - name: dim_crm_account_id
-        tests:
+        data_tests:
           - not_null
       - name: CONCAT(issue_id, dim_crm_account_id, dim_crm_opportunity_id, dim_ticket_id)
-        tests:
+        data_tests:
           - not_null
           - unique
+
+  - name: prep_iterable_campaign_metrics
+    description: Prep source for Iterable campaign metrics. 
+    columns:
+      - name: iterable_campaign_id
+        description: Iterable's campaign id. 
+        data_tests:
+          - not_null
+      - name: iterable_campaign_date
+        description: The Iterable date of the campaign
+      - name: is_iterable_campaign_deleted
+        description: Boolean field showing if the campaign is deleted
+      - name: iterable_campaign_average_order_value
+        description: The average order value of the campaign engagements
+      - name: iterable_campaign_purchases
+        description: The number of purchases attributed to the campagin
+      - name: iterable_campaign_revenue
+        description: The total revenue of purchases attributed to the campaign
+      - name: iterable_campaign_revenue_m
+        description: The total revenue of purchases attributed to the campaign
+      - name: iterable_campaign_app_uninstalls_total
+        description: The total uninstalls from the campaign
+      - name: iterable_campaign_complaints_total
+        description: The total complains from the campaign
+      - name: iterable_campaign_email_bounced_total
+        description: The total bounced emails from the campaign
+      - name: iterable_campaign_email_clicked_total
+        description: The total clicked emails from the campaign
+      - name: iterable_campaign_email_delivered_total
+        description: The total delivered emails from the campaign
+      - name: iterable_campaign_email_sends_total
+        description: The total sent emails from the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_total
+        description: The total unsubscribe clicks from the campaign
+      - name: iterable_campaign_purchases_total
+        description: The total purchase from the campaign
+      - name: iterable_campaign_pushes_bounced_total
+        description:  The total bounced pushes from the campaign
+      - name: iterable_campaign_pushes_opened_total
+        description: The total opened pushes from the campaign
+      - name: iterable_campaign_pushes_sent_total
+        description: The total sent pushes from the campaign
+      - name: iterable_campaign_unsubscribes_total
+        description: The total unsubscribes from the campaign
+      - name: iterable_campaign_email_bounced_unique
+        description: The unique bounced emails from the campaign
+      - name: iterable_campaign_email_clicks_unique
+        description: The unique clicks emails from the campaign
+      - name: iterable_campaign_email_opens_or_clicks_unique
+        description: The unique opens or clicks emails from the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_unique
+        description: The unique unsubscribe clicks from the campaign
+      - name: iterable_campaign_purchases_unique
+        description: The unique purchases from the campaign
+      - name: iterable_campaign_pushes_bounced_unique
+        description: The unique bounced pushes from the campaign
+      - name: iterable_campaign_pushes_opened_unique
+        description: The unique opened pushes from the campaign
+      - name: iterable_campaign_pushes_sent_unique
+        description: The unique sent pushes from the campaign
+      - name: iterable_campaign_unsubscribes_unique
+        description: The unique unsubscribes from the campaign
+      - name: iterable_campaign_email_opens_filtered_unique
+        description: The unique filtered opened emails from the campaign
+      - name: iterable_campaign_purchases_email_m
+        description: The total purchases from email from the campaign
+      - name: iterable_campaign_custom_conversions_sum
+        description: The total custom conversions from the campaign
+      - name: iterable_campaign_emails_delivered_unique
+        description: The unique emails delivered from the campaign
+      - name: iterable_campaign_custom_conversions_unique
+        description: The unique custom conversions from the campaign
+      - name: iterable_campaign_email_opens_filtered_total
+        description: The total opened filtered emails from the campaign
+      - name: iterable_campaign_email_opens_unique
+        description: The unique opened emails from the campaign
+      - name: iterable_campaign_custom_conversions_total
+        description: The total custom conversions from the campaign
+      - name: iterable_campaign_email_holdouts_total
+        description: The total email holdouts from the campaign
+      - name: iterable_campaign_custom_conversion_value_average
+        description: The average custom conversions from the campaign
+      - name: iterable_campaign_email_send_skips_total
+        description: The total skipped sent emails from the campaign
+      - name: iterable_campaign_email_sends_unique
+        description: The unique email sends from the campaign
+      - name: iterable_campaign_revenue_m_email
+        description: The total revenue from the campaign
+      - name: iterable_campaign_delivery_rate
+        description: The campaign's calculated delivery rate
+      - name: iterable_campaign_click_rate
+        description: The campaign's calculated click rate
+      - name: iterable_campaign_unique_click_rate
+        description: The campaign's calculated unique click rate 
+      - name: iterable_campaign_click_to_open_rate
+        description: The campaign's calculated click to open rate
+      - name: iterable_campaign_unique_click_to_open_rate
+        description: The campaign's calculated unique click to open rate
+      - name: iterable_campaign_unsubscribe_rate
+        description: The campaign's calculated unsubscribe rate
+      - name: iterable_campaign_unique_unsubscribe_rate
+        description: The campaign's calculated unique unsubscribe rate
+
+  - name: prep_iterable_campaign
+    description: Prep source for Iterable campaigns. 
+    columns:
+      - name: iterable_campaign_unique_id
+        description: A surrogate unique key for the campaign
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_campaign_id
+        description: Iterable's campaign id.
+        data_tests:
+          - not_null
+      - name: iterable_campaign_updated_at
+        description: The date the campaign was updated
+        data_tests:
+          - not_null
+      - name: iterable_campaign_template_id
+        description: The campaign's template id
+      - name: iterable_recurring_campaign_id
+        description: The id of the recurring campaign
+      - name: iterable_campaign_state
+        description: The current state of the campaign
+      - name: iterable_campaign_created_at
+        description: The date the campaign was created
+      - name: iterable_campaign_created_by_user_id
+        description: The campaign's creator's user id
+      - name: iterable_campaign_ended_at
+        description: The date the campaign ended
+      - name: iterable_campaign_name
+        description: The name of the campaign
+      - name: iterable_campaign_type
+        description: The type of the campaign
+      - name: iterable_campaign_message_medium
+        description: The medium of the campaign's messages
+      - name: iterable_campaign_workflow_id
+        description: The campaign's workflow id
+      - name: iterable_campaign_list_ids
+        description: An array of the campaign's lists
+      - name: iterable_campaign_suppression_list_ids
+        description: An array of the campaign's suppression lists
+
+  - name: prep_iterable_email_template
+    description: Prep source for Iterable email templates. 
+    columns:
+      - name: iterable_unique_email_template_id
+        description: The email template's unique id - surrogate key of template_id and updated_at
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_email_template_id
+        description: The email template's id
+      - name: iterable_email_template_updated_at
+        description: The date the email template was last updated
+        data_tests:
+          - not_null
+      - name: iterable_email_template_campaign_id
+        description: The email template's campaign id
+      - name: iterable_email_template_from_email
+        description: The email template's from email
+      - name: iterable_email_template_from_name
+        description: The email template's from name
+      - name: iterable_email_template_google_analytics_campaign_name
+        description: The email template's google analytics campaign name
+      - name: iterable_email_template_html
+        description: The email template's html version
+      - name: iterable_email_template_plain_text
+        description: The email template's plain text version
+      - name: iterable_email_template_preheader_text
+        description: The email template's preheader text
+      - name: iterable_email_template_reply_to_email
+        description: The email template's reply to email
+      - name: iterable_email_template_subject
+        description: The email template's subject
+      - name: iterable_email_template_locale
+        description: The email template's locale
+      - name: iterable_email_template_cache_data_feed
+        description: The email template's cache data feed
+      - name: iterable_email_template_data_feed_id
+        description: The email template's data feed id
+      - name: iterable_email_template_data_feed_ids
+        description: The email template's data feed ids
+      - name: iterable_email_template_is_default_locale
+        description: If the email template is set to the default locale
+      - name: iterable_email_template_merge_data_feed_context
+        description: The email template's merge data feed context
+      - name: message_template_type_id
+        description: The email template's type id
+      - name: message_template_client_id
+        description: The email template's client id
+      - name: message_template_created_at
+        description: The date the email template was created
+      - name: message_template_creator_user_id
+        description: The email template's creator's user id
+      - name: message_template_name
+        description: The email template's name
+      - name: message_template_type
+        description: The email template's type
+      - name: iterable_email_link_key
+        description: The email template's link's key
+      - name: iterable_email_link_updated_at
+        description: The date the email template's link was updated
+      - name: iterable_email_link_value
+        description: The email template's link's value
+      - name: message_template_updated_at_last
+        description: The last date the email template was updated
+
+  - name: prep_iterable_event
+    description: Prep source for Iterable events. 
+    columns:
+      - name: iterable_event_unique_id
+        description: Unique ID - surrogate of both fivetran ids
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_event_fivetran_id
+        description: The event's fivetran id
+      - name: iterable_user_fivtran_id
+        description: The event's user's fivetran id 
+      - name: iterable_event_campaign_id
+        description: The event's campaign id
+      - name: iterable_event_message_id
+        description: The event's message id
+      - name: iterable_event_content_id
+        description: The event's content id
+      - name: iterable_event_created_at
+        description: The event's creation date
+      - name: iterable_event_name
+        description: The event's name
+      - name: iterable_event_ip
+        description: The event's ip
+      - name: is_iterable_custom_event
+        description: If the event is a custom event
+      - name: iterable_event_message_bus_id
+        description: The event's message bus id
+      - name: iterable_event_message_type_id
+        description: The event's message type id
+      - name: iterable_event_recipient_state
+        description: The event's recipient state
+      - name: iterable_event_status
+        description: The event's status
+      - name: iterable_event_unsubscribe_source
+        description: The event's unsubscribe source
+      - name: iterable_event_user_agent
+        description: The event's user agent
+      - name: iterable_event_user_agent_device
+        description: The event's user agent's device
+      - name: iterable_event_transactional_data
+        description: The event's transactional data
+      - name: iterable_event_additional_properties
+        description: The event's additional properties.
+
+  - name: prep_iterable_list
+    description: Prep source for Iterable lists. 
+    columns:
+      - name: iterable_list_unique_id
+        description: Surrogate unique id for lists
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_list_id
+        description: The list's id
+        data_tests:
+          - not_null
+      - name: iterable_list_name
+        description: The list's name
+      - name: iterable_list_created_at
+        description: The date the list was created
+        data_tests:
+          - not_null
+      - name: iterable_list_description
+        description: The list's description
+      - name: iterable_list_type
+        description: The list's type
+      - name: iterable_list_fivetran_id
+        description: The list's fivetran id
+      - name: iterable_list_updated_at
+        description: The date the list was updated
+
+  - name: prep_iterable_message_type
+    description: Prep source for Iterable messages. 
+    columns:
+      - name: iterable_message_type_id
+        description: The message's id
+        data_tests:
+          - not_null
+      - name: iterable_user_fivetran_id
+        description: The message's user's fivetran id
+      - name: iterable_message_name
+        description: The message's name
+      - name: iterable_message_channel_id
+        description: The message's channel id
+      - name: iterable_message_created_at
+        description: The date the message was created
+      - name: iterable_message_rate_limit_per_minute
+        description: The message's rate limit
+      - name: iterable_message_subscription_policy
+        description: The message's subscription policy
+      - name: iterable_message_updated_at_last
+        description: The date the message was last updated
+
+  - name: prep_iterable_user
+    description: Prep source for Iterable users. 
+    columns:
+      - name: iterable_user_unique_id
+        description: Surrogate unique id for users
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_user_fivetran_id
+        description: The user's fivetran id
+      - name: iterable_user_email_hash
+        description: The user's hashed email
+      - name: iterable_user_first_name_hash
+        description: The user's hashed first name
+      - name: iterable_user_last_name_hash
+        description: The user's hashed last name
+      - name: iterable_user_phone_number_hash
+        description: The user's hashed phone number
+      - name: iterable_user_id
+        description: The user's id
+        data_tests:
+          - not_null
+      - name: iterable_user_updated_at
+        description: The date the user was updated
+        data_tests:
+          - not_null
+      - name: iterable_user_signup_date
+        description: The user's signup date
+      - name: iterable_user_signup_source
+        description: The user's signup source
+      - name: iterable_user_email_list_ids
+        description: The ids of the email lists the user is in
+      - name: iterable_user_phone_number_carrier
+        description: The user's phone carrier
+      - name: iterable_user_phone_number_country_code_iso
+        description: The user's phone number country code
+      - name: iterable_user_phone_number_line_type
+        description: The user's phone number type
+      - name: iterable_user_phone_number_updated_at
+        description: Th date the user's phone number was updated
+      - name: iterable_user_additional_properties
+        description: The user's additional properties
+      - name: iterable_user_unsubscribe_channel_id
+        description: The user's unsubscribe channel id
+      - name: iterable_user_unsubscribed_channel_type
+        description: The user's unsubscribe channel type
+      - name: iterable_user_unsubscribed_channel_message_medium
+        description: The user's unsubscribe channel message medium
+      - name: iterable_user_unsubscribed_channel_name
+        description: The user's unsubscribe channel name
 
   - name: prep_campaign
     description: '{{ doc("prep_campaign") }}'
     columns:
       - name: dim_campaign_id
         description: Unique identifier of a marketing campaign
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: campaign_partner_crm_id
@@ -142,7 +495,7 @@ models:
     columns:
       - name: dim_crm_person_id
         description: Unique identifier of a Salesforce contact or lead
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: is_high_priority
@@ -182,13 +535,33 @@ models:
         description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
+      - name: has_six_sense_6_qa
+        description: The 6QA status of the person for the product.
+      - name: six_sense_account_6_qa_end_date
+        description: The date the person's account was disqualified from 6QA status 
+      - name: six_sense_account_6_qa_start_date
+        description: The date the person's account qualified for 6QA status 
+      - name: six_sense_account_buying_stage
+        description: The 6QA buying stage of the person's account
+      - name: six_sense_account_profile_fit
+        description: A measure of how similar a person's company is to the ideal customer profile.
+      - name: six_sense_person_grade
+        description: The 6Sense gradation of a person's engagement score. 
+      - name: six_sense_person_profile_fit
+        description: A measure of how similar a person is to the ideal customer profile.
+      - name: six_sense_person_update_date
+        description: The latest update date and time when 6sense Scores were updated.
+      - name: six_sense_segments
+        description: The Person's 6QA segment. 
+      - name: inactive_contact
+        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
 
   - name: prep_bizible_touchpoint_information
     description: Touchpoint information from key marketing and sales milestones.
     columns:
-      - name: bizible_person_id
-        description: Primary key for Bizible person records and the primary key for this dimension
-        tests:
+      - name: sfdc_record_id
+        description: Primary key for Salesforce person records and the primary key for this dimension
+        data_tests:
           - unique
           - not_null
       - name: bizible_mql_touchpoint_id
@@ -225,7 +598,7 @@ models:
     columns:
       - name: dim_crm_user_id
         description: Unique identifier of a Salesforce user
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -234,7 +607,7 @@ models:
     columns:
       - name: touchpoint_id
         description: Unique identifier of a Salesforce Bizible Person touchpoint
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -243,7 +616,7 @@ models:
     columns:
       - name: touchpoint_id
         description: Unique identifier of a Salesforce Bizible Attribution touchpoint
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -252,16 +625,22 @@ models:
     columns:
       - name: dim_crm_user_hierarchy_id
         description: Unique identifier of a sales hierarchy tier
-        tests:
+        data_tests:
           - not_null
           - unique
+      - name: crm_user_geo
+        data_tests:
+          - not_null
+      - name: crm_user_sales_segment
+        data_tests:
+          - not_null
 
   - name: prep_app_release_major_minor
     description: '{{ doc("prep_app_release_major_minor") }}'
     columns:
       - name: dim_app_release_major_minor_sk
         description: '{{ doc("dim_app_release_major_minor_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: app_release_major_minor_id
@@ -272,7 +651,7 @@ models:
     columns:
       - name: dim_industry_id
         description: Unique identifier of an industry
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -281,7 +660,7 @@ models:
     columns:
       - name: dim_location_country_id
         description: Unique identifier of a country
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -290,7 +669,7 @@ models:
     columns:
       - name: dim_location_region_id
         description: Unique identifier of a geographical region
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -299,7 +678,7 @@ models:
     columns:
       - name: dim_bizible_marketing_channel_path_id
         description: Unique identifier of a Bizible marketing channel path
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -307,14 +686,14 @@ models:
     description: '{{ doc("dim_namespace_hist") }}'
     columns:
       - name: namespace_snapshot_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_namespace_id
-        tests:
+        data_tests:
           - not_null
       - name: valid_from
-        tests:
+        data_tests:
           - not_null
       - name: valid_to
 
@@ -322,10 +701,10 @@ models:
     description: '{{ doc("dim_namespace_plan_hist") }}'
     columns:
       - name: dim_namespace_id
-        tests:
+        data_tests:
           - not_null
       - name: dim_namespace_plan_subscription_hist_id
-        tests:
+        data_tests:
           - unique
           - not_null
 
@@ -333,11 +712,11 @@ models:
     description: '{{ doc("dim_namespace") }}'
     columns:
       - name: dim_namespace_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: ultimate_parent_namespace_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: namespace_is_ultimate_parent
@@ -348,7 +727,7 @@ models:
       - name: owner_id
       - name: namespace_type
         description: '{{ doc("namespace_type") }}'
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: has_avatar
@@ -393,7 +772,7 @@ models:
         description: '{{ doc("namespace_has_code_suggestions_enabled") }}'
       - name: is_currently_valid
         description: Flags whether the namespace is currently valid. `FALSE` if the namespace has been deleted.
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: namespace_name_unmasked
@@ -405,20 +784,20 @@ models:
     description: '{{ doc("dim_order_hist") }}'
     columns:
       - name: dim_order_id
-        tests:
+        data_tests:
           - not_null
       - name: customer_id
-        tests:
+        data_tests:
           - not_null
       - name: product_rate_plan_id
       - name: dim_subscription_id
       - name: dim_namespace_id
       - name: dim_billing_account_id
       - name: order_created_at
-        tests:
+        data_tests:
           - not_null
       - name: valid_from
-        tests:
+        data_tests:
           - not_null
       - name: valid_to
 
@@ -427,7 +806,7 @@ models:
     columns:
       - name: dim_sales_qualified_source_id
         description: Unique identifier of a sales qualified opportunity source
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -436,7 +815,7 @@ models:
     columns:
       - name: dim_order_type_id
         description: Unique identifier of an order type
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -445,12 +824,12 @@ models:
     columns:
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: sales_funnel_kpi_name
         description: '{{ doc("sales_funnel_kpi_name") }}'
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_deal_path
@@ -458,7 +837,7 @@ models:
     columns:
       - name: dim_deal_path_id
         description: Unique identifier of a deal_path
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -466,29 +845,29 @@ models:
     description: '{{ doc("prep_gitlab_dotcom_application_settings_monthly") }}'
     columns:
       - name: primary_key
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: snapshot_month
-        tests:
+        data_tests:
           - not_null
       - name: application_settings_id
-        tests:
+        data_tests:
           - not_null
       - name: shared_runners_minutes
         description: Default CI minutes limit for new all namespaces when no paid plan has been purchased.
-        tests:
+        data_tests:
           - not_null
       - name: repository_size_limit
         description: Default storage limit (per project reposity) for new all namespaces when no paid plan has been purchased.
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_gitlab_dotcom_plan
     description: '{{ doc("prep_gitlab_dotcom_plan") }}'
     columns:
       - name: dim_plan_id
-        tests:
+        data_tests:
           - not_null
           - unique
         description: '{{ doc("dim_plan_id") }}'
@@ -545,7 +924,7 @@ models:
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
-        tests:
+        data_tests:
           - not_null
           
   - name: prep_ptp_scores_by_user_historical
@@ -553,18 +932,18 @@ models:
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
-        tests:
+        data_tests:
           - not_null
       - name: valid_from
         description: First date score_group and ptp_source combo is valid from for the marketing contact
-        tests:
+        data_tests:
           - not_null
       - name: valid_to
         description: Last date score_group and ptp_source combo is valid from for the marketin contact
 
   - name: prep_ptpt_scores_by_user
     description: '{{ doc("prep_ptpt_scores_by_user") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - dim_marketing_contact_id
@@ -572,16 +951,16 @@ models:
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
-        tests:
+        data_tests:
           - not_null
       - name: score_date
         description: Date of the score.
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_ptpf_scores_by_user
     description: '{{ doc("prep_ptpf_scores_by_user") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - dim_marketing_contact_id
@@ -589,16 +968,16 @@ models:
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
-        tests:
+        data_tests:
           - not_null
       - name: score_date
         description: Date of the score.
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_ptpl_scores_by_user
     description: '{{ doc("prep_ptpl_scores_by_user") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - dim_marketing_contact_id
@@ -606,11 +985,11 @@ models:
     columns:
       - name: dim_marketing_contact_id
         description: Unique identifier for the marketing contact.
-        tests:
+        data_tests:
           - not_null
       - name: score_date
         description: Date of the score.
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_sales_segment
@@ -618,7 +997,7 @@ models:
     columns:
       - name: dim_sales_segment_id
         description: Unique identifier of a sales segment
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -627,7 +1006,7 @@ models:
     columns:
       - name: dim_sales_territory_id
         description: Unique identifier of a geo area
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -636,7 +1015,7 @@ models:
     columns:
       - name: dim_subscription_id
         description: Unique identifier of a version of a subscription
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
@@ -653,7 +1032,7 @@ models:
         description: The unique identifier of the subscription
       - name: subscription_status
         description: The status of the subscription
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
@@ -680,7 +1059,7 @@ models:
         description: The month when the subscription term ends. This month is the same as the term end month or the cancelation month, as appropriate.
       - name: subscription_sales_type
         description: Identifies whether a subscription is Sales-Assisted or Self-Service / Web Direct.
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
                   values: ['Sales-Assisted', 'Self-Service']
@@ -697,12 +1076,22 @@ models:
         description: '{{ doc("dim_crm_opportunity_id_current_open_renewal") }}'
       - name: dim_crm_opportunity_id_closed_lost_renewal
         description: '{{ doc("dim_crm_opportunity_id_closed_lost_renewal") }}'
+      - name: ramp_id
+        description: The unique identifier of each ramp deal.
+      - name: is_ramp
+        description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
+      - name: subscription_created_datetime
+        description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_created_datetime_adjusted
+        description: '{{ doc("subscription_created_datetime_adjusted") }}'
+      - name: next_subscription_created_datetime
+        description: '{{ doc("next_subscription_created_datetime") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'
     columns:
         - name: subscription_name_slugify
-          tests:
+          data_tests:
             - not_null
             - unique
         - name: lineage
@@ -712,20 +1101,20 @@ models:
     description: '{{ doc("prep_subscription_lineage_parentage_finish") }}'
     columns:
         - name: ultimate_parent_sub
-          tests:
+          data_tests:
             - not_null
         - name: child_sub
-          tests:
+          data_tests:
             - not_null
             - unique
         - name: cohort_month
-          tests:
+          data_tests:
             - not_null
         - name: cohort_quarter
-          tests:
+          data_tests:
             - not_null
         - name: cohort_year
-          tests:
+          data_tests:
             - not_null
   - name: prep_subscription_lineage_parentage_start
     description: '{{doc("prep_subscription_lineage_parentage_start")}}'
@@ -734,16 +1123,16 @@ models:
     description: '{{ doc("prep_subscription_lineage_intermediate") }}'
     columns:
       - name: sub_row
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
               values: [ '1' ]
       - name: subscription_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: subscription_status
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
               values: [ 'Active','Cancelled' ]
@@ -753,13 +1142,13 @@ models:
     columns:
       - name: dim_product_tier_id
         description: "The unique identifier of Pricing tiers for Zuora Products"
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
@@ -767,7 +1156,7 @@ models:
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: product_tier_name_short
@@ -784,19 +1173,19 @@ models:
     columns:
       - name: dim_license_id
         description: The unique ID of a generated license.
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
       - name: license_md5
         description: The md5 hash of the license file. Use this field to join to fct_usage_ping_payloads.
-        tests:
+        data_tests:
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
       - name: license_sha256
         description: The license_sha256 is a secure hash created off the license file to be compliant with FIPS. This field can be used to join to the Service ping data.
-        tests: 
+        data_tests: 
           - not_null
           - unique
         tags: ["tdf", "common", "gainsight"]
@@ -831,33 +1220,33 @@ models:
     description: '{{ doc("prep_usage_self_managed_seat_link") }}'
     columns:
       - name: customers_db_order_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: order_subscription_id
         description: Zuora subscription ID listed on the order in the Customers source database.
       - name: dim_subscription_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_subscription_id_original
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_subscription_id_previous
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_crm_account_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_billing_account_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_product_tier_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: subscription_name
@@ -866,14 +1255,14 @@ models:
         description: Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
       - name: license_user_count
         description: Count of licensed users purchased with the customer's subcription.
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: max_historical_user_count
         description: Maximum active user count ever reported over the lifetime of the customer's subcription.
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
@@ -886,16 +1275,48 @@ models:
         description: Flags rows where the `product_rate_plan_id` from `customers_db_orders_source` is not found in `dim_product_tier`.
       - name: is_active_user_count_available
         description: Flags rows where `active_user_count` is NULL in source.
+      - name: dim_installation_id
+        description: ' {{ doc("dim_installation_id") }} '
+      - name: dim_instance_id
+        description: ' {{ doc("dim_instance_id") }} '
+      - name: dim_host_id
+        description: ' {{ doc("dim_host_id") }} '
 
   - name: prep_latest_seat_link_installation
     description: '{{ doc("prep_latest_seat_link_installation") }}'
     columns:
       - name: latest_seat_link_installation_sk
-        tests:
+        data_tests:
           - not_null
           - unique:
               config:
                 where: "report_date >= DATEADD('day', -3, CURRENT_DATE())"
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: host_name
+        description: '{{ doc("host_name") }}'
+      - name: dim_host_id
+        description: '{{ doc("dim_host_id") }}'
+      - name: dim_instance_id
+        description: '{{ doc("dim_instance_id") }}'
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: order_id
+        description: '{{ doc("dim_order_id") }}'
+      - name: license_starts_on
+        description: '{{ doc("license_starts_at") }}'
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
+      - name: max_historical_user_count
+        description: '{{ doc("historical_max_users") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
@@ -909,17 +1330,17 @@ models:
     description: '{{ doc("prep_saas_usage_ping_free_user_metrics") }}'
     columns:
       - name: dim_namespace_id
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: dim_subscription_id
       - name: dim_crm_account_id
       - name: reporting_month
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: ping_date
-        tests:
+        data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: usage_activity_by_stage_monthly.manage.events
@@ -1121,7 +1542,7 @@ models:
     description: '{{ doc("prep_event_all") }}'
     columns:
       - name: event_pk
-        # tests:
+        # data_tests:
           # - not_null
           # - unique
       - name: event_id
@@ -1131,15 +1552,17 @@ models:
     description: '{{ doc("prep_ci_pipeline") }}'
     columns:
       - name: dim_ci_pipeline_id
-        tests:
+        data_tests:
           - not_null
           - unique
+      - name: ci_pipeline_source 
+        description: Defines failure reasions based on the [pipeline.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/pipeline.rb#L8-21) file
 
   - name: prep_action
     description: '{{ doc("prep_action") }}'
     columns:
       - name: dim_action_id
-        tests:
+        data_tests:
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
@@ -1153,7 +1576,7 @@ models:
     description: '{{ doc("prep_user") }}'
     columns:
       - name: dim_user_id
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: is_blocked_user
@@ -1176,13 +1599,19 @@ models:
         description: User Country selected during registration
       - name: state
         description: A state that is part of the given country selected during registration 
+      - name: user_type_id
+        description: '{{ doc("user_type_id") }}'
+      - name: user_type
+        description: '{{ doc("user_type") }}'
+      - name: is_bot
+        description: '{{ doc("is_bot") }}'
 
   - name: prep_ci_build
     description: '{{ doc("prep_ci_build") }}'
     columns:
       - name: dim_ci_build_id
         description: Unique key of CI Build
-        tests:
+        data_tests:
           - not_null
           - unique:
               config:
@@ -1199,13 +1628,15 @@ models:
       - name: dim_ci_runner_id
         description: ID of the runner with which the CI build has been run.
       - name: dim_ci_stage_id
+      - name: failure_reason
+        description: The reason for build failure as defined in [commit_status.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/commit_status.rb)
 
   - name: prep_ci_runner
     description: '{{ doc("prep_ci_runner") }}'
     columns:
       - name: dim_ci_runner_id
         description: The unique ID of the runner with which the CI build has been run
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: created_date_id
@@ -1234,32 +1665,32 @@ models:
     description: '{{ doc("dim_ci_stage") }}'
     columns:
       - name: dim_ci_stage_id
-        tests:
+        data_tests:
           - not_null
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: dim_project_id
         description: Foreign key to `dim_project` that shows the ID of the project in which the stage was run. Defaults to `-1` if a project ID from the CI builds source table is not found in `dim_project`.
-        tests:
+        data_tests:
           - not_null
       - name: dim_ci_pipeline_id
         description: Foreign key to `dim_ci_pipeline` that shows the ID of the pipeline in which the stage was run. Defaults to `-1` if a CI pipeline ID from the CI builds source table is not found in `dim_ci_pipeline`.
-        tests:
+        data_tests:
           - not_null
       - name: created_date_id
         description: Foreign key to `dim_date` that shows the ID of the date on which the stage was created. Defaults to `-1` if a date ID from the CI builds source table is not found in `dim_date`.
-        tests:
+        data_tests:
           - not_null
       - name: created_at
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_issue
     description: '{{ doc("prep_issue") }}'
     columns:
       - name: dim_issue_sk
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: masked_label_title
@@ -1269,7 +1700,7 @@ models:
     description: '{{ doc("prep_note") }}'
     columns:
       - name: dim_note_id
-        tests:
+        data_tests:
           - unique
           - not_null
 
@@ -1277,7 +1708,7 @@ models:
     description: '{{ doc("prep_merge_request") }}'
     columns:
       - name: dim_merge_request_sk
-        tests:
+        data_tests:
           - unique
           - not_null
 
@@ -1285,18 +1716,18 @@ models:
     description: '{{ doc("prep_member_accepted_invites") }}'
     columns:
       - name: dim_member_id
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: ultimate_parent_namespace_id
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_epic
     description: '{{ doc("prep_epic") }}'
     columns:
       - name: dim_epic_sk
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: dim_plan_id_at_creation
@@ -1308,48 +1739,48 @@ models:
     description: '{{ doc("prep_deployment") }}'
     columns:
       - name: dim_deployment_id
-        tests:
+        data_tests:
           - not_null
           - unique
   - name: prep_issue_severity
     description: '{{ doc("prep_issue_severity") }}'
     columns:
       - name: dim_issue_severity_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: issue_id
-        tests:
+        data_tests:
           - not_null
           - unique
   - name: prep_label_links
     description: '{{ doc("prep_label_links") }}'
     columns:
       - name: dim_label_link_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_label_id
-        tests:
+        data_tests:
           - not_null
   - name: prep_labels
     description: '{{ doc("prep_labels") }}'
     columns:
       - name: dim_label_id
-        tests:
+        data_tests:
           - not_null
           - unique
   - name: prep_issue_links
     description: '{{ doc("prep_issue_links") }}'
     columns:
       - name: dim_issue_link_id
-        tests:
+        data_tests:
           - not_null
       - name: dim_issue_sk_source
-        tests:
+        data_tests:
           - not_null
       - name: dim_issue_sk_target
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_package
@@ -1357,7 +1788,7 @@ models:
     columns:
       - name: dim_package_sk
         description: '{{ ("dim_package_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: package_id
@@ -1385,7 +1816,7 @@ models:
     description: '{{ doc("prep_release") }}'
     columns:
       - name: dim_release_id
-        tests:
+        data_tests:
           - unique
           - not_null
 
@@ -1394,7 +1825,7 @@ models:
     columns:
       - name: dim_requirement_sk
         description: '{{ doc("dim_requirement_sk") }}'
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: requirement_id
@@ -1425,7 +1856,7 @@ models:
         description: The label of a geographical region.
       - name: geozone_factor
         description: The location factor for the given geozone.
-        tests:
+        data_tests:
           - not_null
       - name: geozone_locality
         description: The locality at the level of the given geozone.
@@ -1455,7 +1886,7 @@ models:
         description: The metro area of a given locality.
       - name: locality
         description: The combination of area and country that uniquely defines a geographic location.
-        tests:
+        data_tests:
           - not_null
       - name: location_factor
         description: The label of a geographical region.
@@ -1470,7 +1901,7 @@ models:
     description: The host_id and host_name of the self-managed instance.
     columns:
       - name: dim_host_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: host_name
@@ -1479,7 +1910,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_todo_id
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: author_id
@@ -1493,7 +1924,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_issue_label_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1501,7 +1932,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_environment_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1509,7 +1940,7 @@ models:
     desctiption: Prep table used in `prep_event`
     columns:
       - name: dim_resource_milestone_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1517,7 +1948,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_ci_job_artifact_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1525,7 +1956,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_board_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1533,7 +1964,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_auto_devops_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1542,7 +1973,7 @@ models:
     columns:
       - name: dim_integration_sk
         description: '{{ doc("dim_integration_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: integration_id
@@ -1568,7 +1999,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_resource_weight_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1577,7 +2008,7 @@ models:
     columns:
       - name: dim_milestone_sk
         description: '{{ doc("dim_milestone_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: milestone_id
@@ -1611,7 +2042,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_ci_pipeline_schedule_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1619,7 +2050,7 @@ models:
     description: Prep table used in `prep_event`
     columns:
       - name: dim_ci_trigger_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
@@ -1628,7 +2059,7 @@ models:
     columns:
       - name: dim_snippet_sk
         description: '{{ doc("dim_snippet_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: snippet_id
@@ -1654,7 +2085,7 @@ models:
     description: ' {{ doc("prep_ping_instance") }} '
     columns:
       - name: dim_ping_instance_id
-        tests:
+        data_tests:
           - not_null
           - unique
         description: '{{ doc("dim_ping_instance_id") }}'
@@ -1668,7 +2099,7 @@ models:
         description: '{{ doc("ping_created_at") }}'
       - name: uploaded_at
         description: '{{ doc("uploaded_at") }}'
-        tests:
+        data_tests:
           - not_null
       - name: original_edition
         description: '{{ doc("original_edition") }}'
@@ -1798,8 +2229,6 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
-      - name: ping_type
-        description: '{{ doc("ping_type") }}'
       - name: is_saas_dedicated
         description: '{{ doc("is_saas_dedicated") }}'
       - name: ping_delivery_type
@@ -1812,7 +2241,7 @@ models:
     description: ' {{ doc("prep_ping_instance_flattened") }} '
     columns:
       - name: ping_instance_flattened_id
-        tests:
+        data_tests:
           - not_null
           #- unique --Commenting this as the model is erroring out due to a waarehouse timeout limit of 1800 seconds
         description: The unique ID of the prep_ping_instance_flattened model consisting of dim_ping_instance_id and path
@@ -1866,8 +2295,6 @@ models:
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
-      - name: ping_type
-        description: '{{ doc("ping_type") }}'
       - name: version
         description: '{{ doc("version_ping_model") }}'
 
@@ -1876,7 +2303,7 @@ models:
     columns:
       - name: zuora_user_id
         description: Unique identifier of a Zuora Billing user
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: email
@@ -1897,7 +2324,7 @@ models:
     columns:
       - name: dim_crm_task_sk
         description: The unique surrogate key of a [task activity](https://help.salesforce.com/s/articleView?id=sf.tasks.htm&type=5) related to Salesforce account, opportunity, lead, or contact.
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: full_comments
@@ -1912,7 +2339,7 @@ models:
     columns:
       - name: performance_indicator_pk
         description: The unique composite ID for the prep_performance_indicators_yaml consisting of _dbt_source_relation and unique_key
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: _dbt_source_relation
@@ -1973,138 +2400,96 @@ models:
     columns:
         - name: date_day
           description: '{{ doc("date_date_day") }}'
-
         - name: date_actual
           description: '{{ doc("date_date_actual") }}'
-
         - name: day_name
           description: '{{ doc("date_day_name") }}'
-
         - name: month_actual
           description: '{{ doc("date_month_actual") }}'
-
         - name: year_actual
           description: '{{ doc("date_year_actual") }}'
-
         - name: quarter_actual
           description: '{{ doc("date_quarter_actual") }}'
-
         - name: day_of_week
           description: '{{ doc("date_day_of_week") }}'
-
         - name: first_day_of_week
           description: '{{ doc("date_first_day_of_week") }}'
-
         - name: week_of_year
           description: '{{ doc("date_week_of_year") }}'
-
         - name: day_of_month
           description: '{{ doc("date_day_of_month") }}'
-
         - name: day_of_quarter
           description: '{{ doc("date_day_of_quarter") }}'
-
         - name: day_of_year
           description: '{{ doc("date_day_of_year") }}'
-
         - name: fiscal_year
           description: '{{ doc("date_fiscal_year") }}'
-
         - name: fiscal_quarter
           description: '{{ doc("date_fiscal_quarter") }}'
-
         - name: day_of_fiscal_quarter
           description: '{{ doc("date_day_of_fiscal_quarter") }}'
-
         - name: day_of_fiscal_year
           description: '{{ doc("date_day_of_fiscal_year") }}'
-
         - name: month_name
           description: '{{ doc("date_month_name") }}'
-
         - name: first_day_of_month
           description: '{{ doc("date_first_day_of_month") }}'
-
         - name: last_day_of_month
           description: '{{ doc("date_last_day_of_month") }}'
-
         - name: first_day_of_year
           description: '{{ doc("date_first_day_of_year") }}'
-
         - name: last_day_of_year
           description: '{{ doc("date_last_day_of_year") }}'
-
         - name: first_day_of_quarter
           description: '{{ doc("date_first_day_of_quarter") }}'
-
         - name: last_day_of_quarter
           description: '{{ doc("date_last_day_of_quarter") }}'
-
         - name: first_day_of_fiscal_quarter
           description: '{{ doc("date_first_day_of_fiscal_quarter") }}'
-
         - name: last_day_of_fiscal_quarter
           description: '{{ doc("date_last_day_of_fiscal_quarter") }}'
-
         - name: first_day_of_fiscal_year
           description: '{{ doc("date_first_day_of_fiscal_year") }}'
-
         - name: last_day_of_fiscal_year
           description: '{{ doc("date_last_day_of_fiscal_year") }}'
-
         - name: week_of_fiscal_year
           description: '{{ doc("date_week_of_fiscal_year") }}'
-
         - name: month_of_fiscal_year
           description: '{{ doc("date_month_of_fiscal_year") }}'
-
         - name: last_day_of_week
           description: '{{ doc("date_last_day_of_week") }}'
-
         - name: quarter_name
           description: '{{ doc("date_quarter_name") }}'
-
         - name: fiscal_quarter_name
           description: '{{ doc("date_fiscal_quarter_name") }}'
-
         - name: fiscal_quarter_name_fy
           description: '{{ doc("date_fiscal_quarter_name_fy") }}'
-
         - name: fiscal_quarter_number_absolute
           description: '{{ doc("date_fiscal_quarter_number_absolute") }}'
-
         - name: fiscal_month_name
           description: '{{ doc("date_fiscal_month_name") }}'
-
         - name: fiscal_month_name_fy
           description: '{{ doc("date_fiscal_month_name_fy") }}'
-
         - name: holiday_desc
           description: '{{ doc("date_holiday_desc") }}'
-
         - name: is_holiday
           description: '{{ doc("date_is_holiday") }}'
-
         - name: last_month_of_fiscal_quarter
           description: '{{ doc("date_last_month_of_fiscal_quarter") }}'
-
         - name: is_first_day_of_last_month_of_fiscal_quarter
           description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_quarter") }}'
-
         - name: last_month_of_fiscal_year
           description: '{{ doc("date_last_month_of_fiscal_year") }}'
-
         - name: is_first_day_of_last_month_of_fiscal_year
-          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}'
-          
+          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}' 
         - name: snapshot_date_fpa
           description: '{{ doc("date_snapshot_date_fpa") }}'
-
         - name: snapshot_date_billings
           description: '{{ doc("date_snapshot_date_billings") }}'
-
         - name: days_in_month_count
           description: '{{ doc("date_days_in_month_count") }}'
+        - name: is_current_date
+          description: '{{ doc("is_current_date") }}'
 
   - name: prep_project
     description: Prep table for project-level data. Used to build `dim_project`, in addition to other facts and dimensions
@@ -2168,7 +2553,7 @@ models:
       - name: is_staging_event
         description: '{{ doc("is_staging_event") }}'
       - name: gitlab_global_user_id
-        description: '{{ doc("code_suggestions_gitlab_global_user_id") }}'
+        description: '{{ doc("gitlab_global_user_id") }}'
       - name: gsc_feature_enabled_by_namespace_ids
         description: '{{ doc("gsc_feature_enabled_by_namespace_ids") }}'
       - name: suggestion_source
@@ -2183,12 +2568,38 @@ models:
         description: ' {{ doc("code_suggestions_has_advanced_context") }} '
       - name: is_direct_connection
         description: ' {{ doc("code_suggestions_is_direct_connection") }} '
+      - name: instance_version
+        description: ' {{ doc("gsc_instance_version") }} '
+      - name: correlation_id
+        description: ' { doc("gsc_correlation_id") } '
+      - name: dim_instance_id
+        description: ' { doc("dim_instance_id") } '
+      - name: total_context_size_bytes
+        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
+      - name: content_above_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
+      - name: content_below_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
+      - name: context_items
+        description: ' {{ doc("code_suggestions_context_items") }}'
+      - name: context_items_count
+        description: ' {{ doc("code_suggestions_context_items_count") }}'
+      - name: input_tokens
+        description: ' {{ doc("code_suggestions_input_tokens") }}'
+      - name: output_tokens
+        description: ' {{ doc("code_suggestions_output_tokens") }}'
+      - name: context_tokens_sent
+        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
+      - name: context_tokens_used
+        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: debounce_interval
+        description: ' {{ doc("code_suggestions_debounce_interval") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
     
   - name: prep_team_member
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - employee_id
@@ -2196,10 +2607,10 @@ models:
     columns:
       - name: employee_id
         description: Workday Employee Identification 
-        tests:
+        data_tests:
           - not_null
       - name: valid_from
-        tests:
+        data_tests:
           - not_null
       - name: first_name
       - name: last_name
@@ -2209,6 +2620,14 @@ models:
         description: Team member gitlab username 
       - name: region
         description: Current/latest region the team member resides in
+      - name: age_calculated 
+        description: Masked. Team member's age
+        meta:
+          masking_policy: analyst_people_sensitive    
+      - name: age_cohort 
+        description: Masked. Team member's age bucket
+        meta:
+          masking_policy: analyst_people_sensitive      
       - name: team_id
         description: Identification number of the team to which the particular team member belongs
       - name: hire_date
@@ -2241,6 +2660,14 @@ models:
         description: Masked. Team member date of birth
         meta:
           masking_policy: analyst_people_sensitive
+      - name: age_calculated 
+        description: Masked. Team member's age
+        meta:
+          masking_policy: analyst_people_sensitive    
+      - name: age_cohort 
+        description: Masked. Team member's age bucket
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: key_talent_status 
         description: Masked. Team member Key Talent status
         meta:
@@ -2254,16 +2681,36 @@ models:
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_type
-        description: The employee type from the following list - Employee (PEO or Entity), Contractor (Independent, customer-to-customer or PEO), Intern, Consultant.
+        description: Masked. The employee type from the following list - Employee (PEO or Entity), Contractor (Independent, customer-to-customer or PEO), Intern, Consultant.
         meta:
           masking_policy: analyst_people_sensitive
+      - name: region_modified
+        description: Region modified for team members from the Americas. Team members are split into LATAM or NORAM
+      - name: gender_region
+        description: Masked. Team member's gender and region combined
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: ethnicity_region
+        description: Masked. Team member's ethnicity and region combined
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: urg_group
+        description: Masked. Team member's URG group
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: urg_region
+        description: Masked. Team member's URG region
+        meta:
+          masking_policy: analyst_people_sensitive
+  
+
 
   - name: prep_billing_account
     description: '{{ doc("prep_billing_account") }}'
     columns:
       - name: dim_billing_account_sk
         description: '{{ doc("dim_billing_account_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_crm_account_id
@@ -2297,7 +2744,7 @@ models:
     columns:
       - name: dim_user_sk
         description: '{{ doc("dim_user_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_user_id
@@ -2343,7 +2790,7 @@ models:
 
   - name: prep_team_member_position
     description: '{{ doc("prep_team_member_position") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - employee_id
@@ -2352,13 +2799,13 @@ models:
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
-        tests:
+        data_tests:
           - not_null
       - name: dim_team_sk
         description: A unique ID for each team. This field didn't exist before the move to Workday
       - name: employee_id
         description: Unique ID of the team member.
-        tests:
+        data_tests:
           - not_null
       - name: manager
         description: The team member's manager name
@@ -2391,13 +2838,13 @@ models:
       - name: is_current
         description: Whether the team member's job position is the most current as of the date the query is run
       - name: valid_from
-        tests: 
+        data_tests: 
           - not_null
       - name: valid_to
-        tests: 
+        data_tests: 
           - not_null
   - name: prep_team_status
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - dim_team_member_sk
@@ -2405,15 +2852,15 @@ models:
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
-        tests:
+        data_tests:
           - not_null
       - name: dim_team_sk
         description: A unique ID for each team.
-        tests:
+        data_tests:
           - not_null
       - name: employee_id
         description: Unique ID of the team member.
-        tests:
+        data_tests:
           - not_null
       - name: team_id
         description: Unique ID of the team.
@@ -2439,7 +2886,7 @@ models:
         description: Whether the team member's job position is active.
       - name: employment_status
         description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
-        tests:
+        data_tests:
           - not_null
       - name: termination_reason
         description: Categorical variable that indicates the reason why a team member has been terminated
@@ -2456,10 +2903,10 @@ models:
       - name: is_current
         description: Whether the team status is the most current as of the date the query is run.
       - name: valid_from
-        tests: 
+        data_tests: 
           - not_null
       - name: valid_to
-        tests: 
+        data_tests: 
           - not_null
  
   - name: prep_namespace_order_trial
@@ -2467,7 +2914,7 @@ models:
     columns:
       - name: dim_namespace_order_trial_sk
         description: '{{ doc("dim_namespace_order_trial_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_namespace_id
@@ -2503,12 +2950,12 @@ models:
     columns:
       - name: dim_order_sk
         description: The unique surrogate key of an Order that is created by hashing the `Order_id` column from Customers_db.
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: internal_order_id
         description: The unique Id of the Order from Customers db. Can only be used to join back to CDot Orders
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: user_id
@@ -2557,17 +3004,17 @@ models:
     columns:
       - name: dim_cloud_activation_sk
         description: '{{ doc("dim_cloud_activation_sk") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_cloud_activation_id
         description: '{{ doc("dim_plan_id") }}'
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: internal_customer_id
         description: Membership Customer ID. This is internal to a Customer in CDot and can only be joined back to Customers db data.
-        tests:
+        data_tests:
           - not_null
       - name: dim_billing_account_id
         description: Membership Account ID. Join key between Customers and billings_accounts.
@@ -2579,16 +3026,16 @@ models:
         description: Timestamp when reminder email to submit seat utilization data was sent.
       - name: cloud_activation_created_at
         description: The date when the cloud licensing was activated/created on customer's instance
-        tests:
+        data_tests:
           - not_null
       - name: cloud_activation_updated_at
         description: The date when the cloud activation/licensing was updated on customer's instance
-        tests:
+        data_tests:
           - not_null
 
   - name: prep_license_subscription
     description: '{{ doc("prep_license_subscription") }}'
-    tests:
+    data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - reporting_month
@@ -2597,11 +3044,11 @@ models:
     columns:
       - name: reporting_month
         description: '{{ doc("reporting_month") }}'
-        tests:
+        data_tests:
           - not_null
       - name: license_id
         description: '{{ doc("license_id") }}'
-        tests:
+        data_tests:
           - not_null
       - name: license_md5
         description: '{{ doc("license_md5") }}'
@@ -2627,6 +3074,8 @@ models:
         description: '{{ doc("dim_billing_account_id") }}'
       - name: crm_account_name
         description: '{{ doc("crm_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
       - name: dim_parent_crm_account_id
         description: '{{ doc("dim_parent_crm_account_id") }}'
       - name: parent_crm_account_name
@@ -2651,13 +3100,14 @@ models:
         description: '{{ doc("product_rate_plan_name_array") }}'
       - name: latest_subscription_id
         description: '{{ doc("latest_subscription_id") }}'
+
   
   - name: prep_marketo_person
     description: The core prep table of Marketo's person data.  
     columns:
       - name: dim_marketo_person_id
         description: The Unique person ID from Marketo
-        tests:
+        data_tests:
           - not_null
           - unique
       - name: dim_crm_person_id
@@ -2837,3 +3287,146 @@ models:
 
   - name: prep_snowplow_sessions_all
     description: '{{ doc("prep_snowplow_sessions_all") }}'
+
+  - name: prep_crm_case
+    description: '{{ doc("prep_crm_case") }}'
+    columns:
+      - name: case_id
+      - name: dim_crm_case_sk
+        description: surrogate key generated with dbt_utils
+      - name: dim_crm_case_pk
+        description: primary key
+      - name: dim_crm_account_id
+      - name: business_hours_id
+      - name: case_number
+      - name: contact_id
+      - name: from_chatter_feed_id
+      - name: owner_id AS dim_crm_user_id
+      - name: record_type_id
+      - name: source_id
+      - name: opportunity_id AS dim_crm_opportunity_id
+      - name: created_by_id
+      - name: closed_date
+      - name: description
+      - name: is_closed
+      - name: is_closed_on_create
+      - name: is_escalated
+      - name: origin
+      - name: priority
+      - name: reason
+      - name: resolution_action
+      - name: status
+      - name: subject
+      - name: case_type
+      - name: created_date
+      - name: spam_checkbox
+      - name: context
+      - name: feedback
+      - name: first_responded_date
+      - name: time_to_first_response
+      - name: next_steps
+      - name: next_steps_date
+      - name: is_deleted
+      - name: contact_email
+      - name: contact_fax
+      - name: contact_mobile
+      - name: contact_phone
+      - name: supplied_company
+      - name: supplied_email
+      - name: supplied_name
+      - name: supplied_phone
+      - name: days_create_to_close
+        description: DATEDIFF('DAY',source.created_date,source.closed_date)
+      - name: days_create_to_today
+        description: DATEDIFF('DAY',source.created_date,CURRENT_DATE)
+      - name: last_modified_by_id
+      - name: last_modified_date
+      - name: systemmodstamp
+
+  - name: prep_pto
+    description: '{{ doc("prep_pto") }}'
+    columns:
+      - name: hr_employee_id
+        description: The employee id of Workday
+        data_tests:
+          - not_null
+      - name: start_date
+        description: The team member's absence start date
+        data_tests: 
+          - not_null
+      - name: end_date
+        description: The team member's absence end date
+      - name: pto_date  
+        description: The team member's day of absence   
+        data_tests: 
+          - not_null
+      - name: is_pto
+        description: If this absence day overlaps with a PTO.
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: is_holiday
+        description: If this absence day overlaps with a holiday.
+      - name: pto_uuid
+        description: Unique identifier for this pto event
+      - name: pto_type_uuid
+        description: The UUID of this OOO Type.
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: pto_group_type
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: pto_status
+        description: Enum:"AP" "RQ" "DN" "CN" 2-character enumeration denoting the status of the OOO Event.
+          "AP" = Approved  "RQ" = Requested  "DN" = Denied  "CN" = Cancelled
+      - name: pto_status_name
+        description: The decoded pto_status
+      - name: total_hours
+        description: How long the user was OOO for. This is different from recorded_hours in that it is unaware of holidays and weekends.
+      - name: recorded_hours
+        description: How many hours were recorded as OOO for this event.
+      - name: absence_status
+        description: The team member's absence status.
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: employee_day_length
+        description: How long this User's "day" is in hours
+      - name: pto_day_of_week
+        description: Absence's day of the week. Number of the day of the week, with Sunday = 1 and Saturday = 7
+      - name: pto_type_name
+        meta:
+          masking_policy: analyst_people_sensitive
+
+
+  - name: prep_crm_case_history
+    description: '{{ doc("prep_crm_case_history") }}'
+    columns:
+      - name: case_history_id
+        description: primary key for the field value change
+      - name: case_id
+        description: id of the SFDC case that had a tracked field value change
+      - name: created_by_id
+        description: SFDC user id of the user that made the change
+      - name: case_field
+      - name: data_type
+      - name: new_value
+      - name: old_value
+      - name: is_deleted
+      - name: field_modified_at
+
+  - name: prep_team_member_history
+    description: '{{ doc("prep_team_member_history") }}'
+    columns:
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+      - name: employee_id
+        description: Workday Employee Identification 
+      - name: hire_rank_asc
+        description: Hire event of a team member ranked earliest by date
+      - name: hired_date
+        description: Date of hire
+      - name: termination_date
+        description: Date of termination of employment  
+      - name: term_rank_asc
+        description: Termination event of a team member ranked earliest by date
+      - name: last_date
+        description:  Date of termination or current date, whichever comes first

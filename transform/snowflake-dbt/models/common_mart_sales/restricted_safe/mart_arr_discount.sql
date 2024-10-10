@@ -38,6 +38,11 @@ discount_prep_step_1 AS (
       WHEN '2024-02-29' BETWEEN dim_charge.effective_start_date AND dim_charge.effective_end_date
         THEN DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date) - 1
       ELSE DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date)
+      WHEN '2028-02-29' BETWEEN dim_charge.effective_start_date AND dim_charge.effective_end_date
+        THEN DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date) - 1
+      WHEN '2032-02-29' BETWEEN dim_charge.effective_start_date AND dim_charge.effective_end_date
+        THEN DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date) - 1
+      ELSE DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date)
     END                                                                                                 AS effective_days,
     CASE
       WHEN fct_charge.list_price IS NOT NULL

@@ -22,11 +22,11 @@ WITH sfdc_campaign_info AS (
       strategic_marketing_contribution,
       region,
       CASE
-        WHEN sub_region = 'Central'
+        WHEN sub_region = 'Central' AND region = 'EMEA'
             THEN 'Central Europe'
-        WHEN sub_region = 'Northern'
+        WHEN sub_region = 'Northern' AND region = 'EMEA'
             THEN 'Northern Europe'
-        WHEN sub_region = 'Southern'
+        WHEN sub_region = 'Southern' AND region = 'EMEA'
             THEN 'Southern Europe'
         ELSE sub_region
       END AS sub_region,

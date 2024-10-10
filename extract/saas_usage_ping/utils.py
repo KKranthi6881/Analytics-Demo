@@ -7,10 +7,8 @@ import json
 import re
 from hashlib import md5
 from os import environ as env
-from os import path, remove
 
 import requests
-import yaml
 
 
 class Utils:
@@ -152,29 +150,6 @@ class Utils:
         """
         with open(file=file_name, mode="r", encoding=self.ENCODING) as file:
             return json.load(file)
-
-    @staticmethod
-    def save_to_yml_file(file_name: str, data: dict) -> None:
-        """
-        Save to yml file
-        """
-        with open(file=file_name, mode="wb") as file:
-            file.writelines(data)
-
-    def load_from_yml_file(self, file_name: str):
-        """
-        Load from YAML file
-        """
-        with open(file=file_name, mode="r", encoding=self.ENCODING) as file:
-            return yaml.load(file, Loader=yaml.FullLoader)
-
-    @staticmethod
-    def delete_file(file_name: str) -> None:
-        """
-        Delete file if exists
-        """
-        if path.exists(file_name):
-            remove(file_name)
 
     @staticmethod
     def get_loaded_metadata(keys: list, values: list) -> dict:

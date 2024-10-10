@@ -16,12 +16,11 @@ def get_file_name(config_name):
         return "target/run_results.json"
 
 
-def upload_blob(bucket_name, source_file_name, destination_blob_name):
+def upload_blob(storage_client, bucket_name, source_file_name, destination_blob_name):
     """Uploads a file to the bucket."""
     # The ID of your GCP project
     # If you don't specify credentials when constructing the client, the
     # client library will look for credentials in the environment.
-    storage_client = storage.Client()
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(destination_blob_name)
 
@@ -45,7 +44,7 @@ if __name__ == "__main__":
     storage_client = storage.Client(credentials=scoped_credentials)
 
     if os.path.exists(file_name):
-        upload_blob("atlan_landing", file_name, file_name)
+        upload_blob(storage_client, "atlan_landing", file_name, file_name)
 
     else:
         logging.error(

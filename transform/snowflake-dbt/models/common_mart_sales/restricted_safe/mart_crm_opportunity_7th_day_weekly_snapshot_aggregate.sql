@@ -216,6 +216,8 @@ final AS (
     fct_crm_opportunity.positive_open_net_arr,
     fct_crm_opportunity.closed_deals,
     fct_crm_opportunity.closed_net_arr,
+    is_stage_3_plus,
+    is_stage_4_plus,
     'aggregate'                                                                                           AS source,
     IFF(dim_date.current_first_day_of_fiscal_quarter = snapshot_first_day_of_fiscal_quarter, TRUE, FALSE) AS is_current_snapshot_quarter,
     IFF(dim_date.current_first_day_of_week = dim_date.first_day_of_week, TRUE, FALSE)                     AS is_current_snapshot_week

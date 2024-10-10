@@ -308,7 +308,7 @@ class NamespaceMetricsCalculation:
 
         info(f"Will process: {len(namespace_queries)} queries")
 
-        # self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
+        self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 
         info("<<<END PROCESSING>>>")
 

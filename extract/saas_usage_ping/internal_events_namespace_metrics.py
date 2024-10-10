@@ -191,8 +191,5 @@ class InternalEventsNamespaceMetrics:
         info("End generating internal events namespace metrics")
 
 if __name__ == "__main__":
-    # basicConfig(stream=sys.stdout, level=20)
-    # Fire(InternalEventsNamespaceMetrics)
-    # info("Done with getting Internal Events Namespace Metrics get file.")
-    i = InternalEventsNamespaceMetrics()
-    i.generate()
+    basicConfig(stream=sys.stdout, level=20)
+    Fire(InternalEventsNamespaceMetrics)

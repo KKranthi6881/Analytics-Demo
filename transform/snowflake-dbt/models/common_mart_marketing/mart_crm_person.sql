@@ -249,6 +249,7 @@
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
+      dim_crm_person.is_exclude_from_reporting,
 
     -- Worked By
       dim_crm_person.mql_worked_by_user_id,
@@ -401,5 +402,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-10-07",
+    updated_date="2024-10-10",
   ) }}  

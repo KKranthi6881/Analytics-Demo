@@ -32,6 +32,11 @@ final AS (
                                                                         AS most_recent_snapshot_week
   FROM unioned 
   WHERE snapshot_fiscal_quarter_date >= DATEADD(QUARTER, -9, CURRENT_DATE())
+  -- filter out unneeded opps
+  AND (SOURCE IN ('final_bookings','targets_actuals')
+    OR CREATED_DEALS_IN_SNAPSHOT_QUARTER IS NOT NULL
+    OR OPEN_1PLUS_DEAL_COUNT_IN_SNAPSHOT_QUARTER IS NOT NULL
+    OR CLOSED_DEALS_IN_SNAPSHOT_QUARTER IS NOT NULL)
 
 )
 

@@ -265,7 +265,6 @@ renamed AS (
     --Groove Fields
     dascoopcomposer__engagement_status__c AS groove_engagement_status,
     dascoopcomposer__groove_notes__c AS groove_notes,
-    groove_tag__c	AS groove_tag,
     dascoopcomposer__inferred_status__c AS groove_inferred_status,
 
     -- metadata

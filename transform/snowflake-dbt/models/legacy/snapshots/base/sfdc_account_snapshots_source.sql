@@ -267,12 +267,18 @@ renamed AS (
     gs_health_ci__c AS gs_health_ci,
     gs_health_scm__c AS gs_health_scm,
     health__c AS gs_health_csm_sentiment,
+    csm_compensation_pool__c AS gs_csm_compensation_pool,
 
     -- Risk Fields
     risk_impact__c AS risk_impact,
     risk_reason__c AS risk_reason,
     last_timeline_at_risk_update__c AS last_timeline_at_risk_update,
     last_at_risk_update_comments__c AS last_at_risk_update_comments,
+
+    --Groove Fields
+    dascoopcomposer__engagement_status__c AS groove_engagement_status,
+    dascoopcomposer__groove_notes__c AS groove_notes,
+    dascoopcomposer__inferred_status__c AS groove_inferred_status,
 
     -- metadata
     createdbyid AS created_by_id,

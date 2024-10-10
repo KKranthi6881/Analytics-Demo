@@ -189,6 +189,7 @@ def test_internal_events_namespace_metrics_get_sql_metrics_definition(
     assert result["level"] == "namespace"
     assert result["time_frame"] == "all"
 
+
 def test_internal_events_namespace_metrics_generate_sql_metrics(
     internal_events_namespace_metrics,
 ):

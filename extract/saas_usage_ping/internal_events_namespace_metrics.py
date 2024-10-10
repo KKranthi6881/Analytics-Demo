@@ -180,6 +180,7 @@ class InternalEventsNamespaceMetrics:
         metrics_raw = self.util.get_response(url=self.url)
 
         metrics_prepared = yaml.safe_load(metrics_raw.text)
+        self.util.save_to_json_file(file_name="metrics_raw.json", json_data=metrics_prepared)
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
         metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
@@ -190,10 +191,8 @@ class InternalEventsNamespaceMetrics:
         info("End generating internal events namespace metrics")
 
 if __name__ == "__main__":
-    basicConfig(stream=sys.stdout, level=20)
-    Fire(InternalEventsNamespaceMetrics)
-    info("Done with getting Internal Events Namespace Metrics get file.")
-
-if __name__ == '__main__':
+    # basicConfig(stream=sys.stdout, level=20)
+    # Fire(InternalEventsNamespaceMetrics)
+    # info("Done with getting Internal Events Namespace Metrics get file.")
     i = InternalEventsNamespaceMetrics()
     i.generate()

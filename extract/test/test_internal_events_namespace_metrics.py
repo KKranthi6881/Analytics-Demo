@@ -2,11 +2,11 @@
 Test internal namespace metrics
 """
 import pytest
-
 from extract.saas_usage_ping.internal_events_namespace_metrics import (
     InternalEventsNamespaceMetrics,
     SQLGenerate,
 )
+
 
 @pytest.fixture(name="internal_events_namespace_metrics")
 def get_internal_events_namespace_metrics():
@@ -20,21 +20,30 @@ def get_sql_generate():
     return SQLGenerate()
 
 
-def test_sql_generate_get_time_frame(sql_generate):
+@pytest.mark.parametrize(
+    "time_frame, expected_value",
+    [
+        (
+            "7d",
+            "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date ",
+        ),
+        (
+            "28d",
+            "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date ",
+        ),
+        ("1d", ""),
+    ],
+)
+def test_sql_generate_get_time_frame(sql_generate, time_frame, expected_value):
     """Test the get_time_frame method of SQLGenerate class"""
-    assert (
-        sql_generate.get_time_frame("7d")
-        == "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
-    )
-    assert (
-        sql_generate.get_time_frame("28d")
-        == "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
-    )
-    assert sql_generate.get_time_frame("1d") == ""
+
+    assert sql_generate.get_time_frame(time_frame=time_frame) == expected_value
 
 
 def test_sql_generate_get_event_list(sql_generate):
-    """Test the get_event_list method of SQLGenerate class"""
+    """
+    Test the get_event_list method of SQLGenerate class
+    """
     metrics = {
         "events": [{"name": "event1"}, {"name": "event2"}],
         "options": {"events": ["option1", "option2"]},
@@ -47,28 +56,109 @@ def test_sql_generate_get_event_list(sql_generate):
     assert sql_generate.get_event_list(metrics_single) == expected_single
 
 
-def test_sql_generate_transform(sql_generate):
+@pytest.mark.parametrize(
+    "metrics, result",
+    [
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {"events": ["g_analytics_contribution"]},
+            },
+            "AND redis_event_name = 'g_analytics_contribution' ",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {"events": []},
+            },
+            "",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {},
+            },
+            "",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+            },
+            "",
+        ),
+    ],
+)
+def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
+    """
+    Test the get_event_list method of SQLGenerate class
+    where no events and no options are provided or combination
+    """
+
+    assert sql_generate.get_event_list(metrics) == result
+
+
+@pytest.mark.parametrize(
+    "metrics, result",
+    [
+        (
+            {
+                "data_source": "redis",
+                "key_path": "***********",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            (
+                "SELECT ultimate_parent_namespace_id AS id, "
+                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
+                "COUNT(1) AS counter_value "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "WHERE metrics_path = '***********' "
+                "AND redis_event_name = 'event1' "
+                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
+                "GROUP BY ALL;"
+            ),
+        ),
+        (
+            {
+                "data_source": "redis_hll",
+                "key_path": "***********",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            (
+                "SELECT ultimate_parent_namespace_id AS id, "
+                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
+                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "WHERE metrics_path = '***********' "
+                "AND redis_event_name = 'event1' "
+                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
+                "GROUP BY ALL;"
+            ),
+        ),
+    ],
+)
+def test_sql_generate_transform(sql_generate, metrics, result):
     """
     Test the transform method of SQLGenerate class
     """
-
-    metrics = {
-        "data_source": "redis",
-        "key_path": "***********",
-        "events": [{"name": "event1"}],
-        "time_frame": "7d",
-    }
-    expected = (
-        "SELECT ultimate_parent_namespace_id AS id, "
-        "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
-        "COUNT(1) AS counter_value "
-        "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
-        "WHERE metrics_path = '***********' "
-        "AND redis_event_name = 'event1' "
-        "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
-        "GROUP BY ALL;"
-    )
-    assert sql_generate.transform(metrics) == expected
+    assert sql_generate.transform(metrics) == result
 
 
 def test_internal_events_namespace_metrics_get_sql_metrics_definition(
@@ -85,7 +175,19 @@ def test_internal_events_namespace_metrics_get_sql_metrics_definition(
     assert "SELECT" in result["counter_query"]
     assert result["time_window_query"] is True
     assert result["level"] == "namespace"
+    assert result["time_frame"] == "7d"
 
+    metric = {
+        "key_path": "test.metric",
+        "events": [{"name": "event1"}],
+        "time_frame": "all",
+    }
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
+    assert result["counter_name"] == "test.metric"
+    assert "SELECT" in result["counter_query"]
+    assert result["time_window_query"] is False
+    assert result["level"] == "namespace"
+    assert result["time_frame"] == "all"
 
 def test_internal_events_namespace_metrics_generate_sql_metrics(
     internal_events_namespace_metrics,

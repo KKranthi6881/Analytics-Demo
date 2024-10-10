@@ -40,7 +40,7 @@ models:
         description: '{{ doc("wk_start_time_doc") }}'
       - name: _uploaded_at
         description: '{{ doc("wk_uploaded_at_doc") }}'
-  - name: sensitive_queries_tags
+  - name: wk_sensitive_queries_tags
     description: '{{ doc("wk_sensitive_queries_tags_doc") }}'
     columns:
       - name: classification_type

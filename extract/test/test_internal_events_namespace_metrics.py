@@ -203,7 +203,7 @@ def test_filter_metrics(internal_events_namespace_metrics):
         {"data_source": "redis", "status": "active"},
         {"data_source": "redis_hll", "status": "active"},
         {"data_source": "internal_events", "status": "active"},
-        {"data_source": "database", "status": "active"},
+        {"data_source": "some_invalid_data_source", "status": "active"},
         {"data_source": "redis", "status": "inactive"},
         {"data_source": "redis_hll", "status": "deprecated"},
     ]

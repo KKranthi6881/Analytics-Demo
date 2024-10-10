@@ -121,6 +121,7 @@ WITH final AS (
       person_first_country,
       assignment_date,
       assignment_type,
+      is_exclude_from_reporting,
 
     --6 Sense Fields
       has_account_six_sense_6_qa,

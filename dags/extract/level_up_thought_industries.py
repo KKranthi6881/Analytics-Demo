@@ -56,16 +56,15 @@ dag = DAG(
 )
 
 endpoint_classes = (
+    "CodeRedemptions",
     "CourseActions",
     "CourseCompletions",
+    "CoursePurchases",
     "CourseViews",
+    "EmailCaptures",
+    "LearningPathActions",
     "Logins",
     "Visits",
-    "CoursePurchases",
-    "LearningPathActions",
-    "EmailCaptures",
-    "CodeRedemptions",
-    "AssessmentAttempts",
 )
 extract_tasks = []
 

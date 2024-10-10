@@ -1,3 +1,8 @@
+{{ config(
+    materialized='incremental',
+    unique_key='answer_id'
+) }}
+
 {{ level_up_intermediate('assessment_attempts') }}
 
 parsed AS (

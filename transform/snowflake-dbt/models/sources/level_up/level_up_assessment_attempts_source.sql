@@ -1,7 +1,13 @@
+{{ config(
+    materialized='incremental',
+    unique_key='assessment_attempt_id'
+) }}
+
 {{ level_up_intermediate('assessment_attempts') }}
 
 parsed AS (
   SELECT
+    value['id']::VARCHAR                  AS assessment_attempt_id,
     value['assessment']['id']::VARCHAR    AS assessment_id,
     value['assessment']['title']::VARCHAR AS assessment_title,
     value['assessment']['type']::VARCHAR  AS assessment_type,
@@ -9,7 +15,6 @@ parsed AS (
     value['courseId']::VARCHAR            AS course_id,
     value['createdAt']::TIMESTAMP         AS created_at,
     value['grade']::INT                   AS grade,
-    value['id']::VARCHAR                  AS assessment_attempt_id,
     value['passed']::BOOLEAN              AS has_passed,
     value['status']::VARCHAR              AS status,
     value['timeElapsedInSeconds']::INT    AS time_elapsed_in_seconds,

@@ -8,6 +8,7 @@ models:
           combination_of_columns:
             - reporting_month
             - dim_subscription_id
+            - add_on_name
             - product_deployment
             - paired_tier
     columns:
@@ -87,11 +88,12 @@ models:
           combination_of_columns:
             - reporting_week
             - dim_subscription_id
+            - add_on_name
             - product_deployment
             - paired_tier
     columns:
       - name: reporting_week
-        description: Week of reported seats associated with Duo Pro subscription and usage behavior starting on Sunday.
+        description: Week of reported seats associated with Duo Pro subscription and usage behavior starting on Monday.
       - name: subscription_name
         description: '{{ doc("subscription_name") }}'
       - name: dim_subscription_id

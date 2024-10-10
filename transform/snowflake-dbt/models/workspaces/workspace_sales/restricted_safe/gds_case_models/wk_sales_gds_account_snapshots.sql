@@ -86,7 +86,7 @@ high_value_case_prep AS (
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
     --    and account_id = '0014M00001gTGESQA4'
-    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
 ),
 
 high_value_case AS (
@@ -125,7 +125,7 @@ first_high_value_case_prep AS (
   LEFT JOIN dim_crm_user
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
 ), -----subject placeholder - this could change
 
 first_high_value_case AS (
@@ -234,7 +234,7 @@ amer_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('AMER SMB Sales', 'APAC SMB Sales')
+    ('AMER SMB Sales')
     OR owner_role = 'Advocate_SMB_AMER'
 ),
 
@@ -242,7 +242,7 @@ emea_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('EMEA SMB Sales')
+    ('EMEA SMB Sales', 'APAC SMB Sales')
     OR owner_role = 'Advocate_SMB_EMEA'
 ),
 
@@ -363,5 +363,5 @@ account_base AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-07-15"
+    updated_date="2024-10-02"
 ) }}

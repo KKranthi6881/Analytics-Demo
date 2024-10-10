@@ -166,7 +166,7 @@ gitlab-org/security-products/demos/go-tree-sitter,25582532
 gitlab-org/security-products/demos/pmd,25582534
 gitlab-org/security-products/demos/socket-io,25582535
 gitlab-org/security-products/demos/spring-framework,25582562
-gitlab-com/gl-security/engineering-and-research/inventory,26580586
+gitlab-com/gl-security/product-security/inventory,26580586
 gitlab-org/opstrace/cortex-operator,32304444
 gitlab-com/gl-security/security-assurance/team-security-dedicated-compliance/team-files,35717415
 gitlab-org/plan-stage/frontend-engineers/test-project,37633363
@@ -225,3 +225,4 @@ gitlab-com/gl-security/security-assurance/fedramp/conmon-scans,44355113
 gitlab-com/gl-security/security-assurance/team-commercial-compliance/user-access-review,32941490
 gitlab-org/quality/pipeline-triage,15291320
 gitlab-com/gl-security/product-security/product-security-engineering/product-security-engineering-team,49199627
+gitlab-com/gl-security/security-assurance/governance-and-field-security/field-security-team/customer-assurance-activities/caa-servicedesk,26487887

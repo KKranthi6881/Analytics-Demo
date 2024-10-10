@@ -209,6 +209,7 @@ WITH source AS (
         renewal_swing_arr__c                                                                AS renewal_swing_arr,
         isr__c                                                                              AS renewal_manager, 
         renewal_forecast_category__c                                                        AS renewal_forecast_health,
+        startup_type__c                                                                     AS startup_type,
 
       -- ************************************
       -- sales segmentation deprecated fields - 2020-09-03

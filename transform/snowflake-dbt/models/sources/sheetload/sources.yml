@@ -67,7 +67,6 @@ sources:
       - name: gitlab_slack_stats
       - name: google_referrals
       - name: headcount
-      - name: hire_forecast
       - name: hire_plan
       - name: hire_replan
       - name: hiring_manager_survey_responses
@@ -138,3 +137,4 @@ sources:
       - name: ci_runner_machine_type_mapping
       - name: cost_centers_historical
       - name: case_creation_data
+      - name: zero_dollar_subscription_to_paid_subscription

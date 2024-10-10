@@ -193,3 +193,7 @@ if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
     Fire(InternalEventsNamespaceMetrics)
     info("Done with getting Internal Events Namespace Metrics get file.")
+
+if __name__ == '__main__':
+    i = InternalEventsNamespaceMetrics()
+    i.generate()

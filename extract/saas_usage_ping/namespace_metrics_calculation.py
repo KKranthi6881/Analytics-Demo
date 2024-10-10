@@ -14,14 +14,15 @@ from logging import basicConfig, info
 
 from engine_factory import EngineFactory
 from fire import Fire
-from utils import Utils
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
+from utils import Utils
 
 
-# TODO: rbacovic rename variables to be consistent
 class NamespaceMetricsCalculation:
     """
     Handling NamespaceMetricsCalculation pipeline
+    - usage ping namespace
+    - internal events namespace
     """
 
     def __init__(
@@ -44,11 +45,7 @@ class NamespaceMetricsCalculation:
         else:
             self.metrics_backfill_filter = []
 
-
-
         self.metrics_type = metrics_type
-
-
 
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks
@@ -58,12 +55,9 @@ class NamespaceMetricsCalculation:
         self.engine_factory = EngineFactory()
         self.utils = Utils()
 
-        self.source_file = self.utils.config[metrics_type]["source_file"]
-        self.table_name = self.utils.config[metrics_type]["table_name"]
-
         self.SQL_INSERT_PART = (
             "INSERT INTO "
-            f"{self.engine_factory.schema_name}.{self.table_name}"
+            f"{self.engine_factory.schema_name}.{self.utils.config[metrics_type]['table_name']}"
             "(id, "
             "namespace_ultimate_parent_id, "
             "counter_value, "
@@ -168,7 +162,7 @@ class NamespaceMetricsCalculation:
 
         return res
 
-    def error_insert(
+    def error_query(
         self,
         metrics_name: str,
         metrics_level: str,
@@ -223,7 +217,7 @@ class NamespaceMetricsCalculation:
                 f"{error_message}"
             )
 
-            insert_error_record = self.error_insert(
+            insert_error_record = self.error_query(
                 metrics_name=name,
                 metrics_level=level,
                 metric_sql_select=sql_select,
@@ -261,7 +255,7 @@ class NamespaceMetricsCalculation:
         info(f"...Start loading metrics: {metric_name}")
 
         if "namespace_ultimate_parent_id" not in metric_query:
-            info(f"Skipping ping {metric_name} due to no namespace information.")
+            info(f"Skipping ping {metric_name} due to lack of namespace information.")
             return
 
         self.upload(query_dict=query_dict, conn=connection)
@@ -305,17 +299,18 @@ class NamespaceMetricsCalculation:
             internal_events = InternalEventsNamespaceMetrics()
             internal_events.generate()
 
-        namespace_queries = self.get_queries(file_name=self.source_file)
+        namespace_queries = self.get_queries(
+            file_name=self.utils.config[self.metrics_type]["source_file"]
+        )
 
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
 
         info(f"Will process: {len(namespace_queries)} queries")
 
-        # self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
+        self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 
         info("<<<END PROCESSING>>>")
-
 
     def backfill(self):
         """

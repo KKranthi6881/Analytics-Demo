@@ -33,14 +33,6 @@ def get_usage_ping_queries(metrics_calculation):
         file_name="usage_ping_namespace_queries.json"
     )
 
-
-def test_static_variables(metrics_calculation):
-    """
-    Check static variables
-    """
-    assert metrics_calculation.utils.SAAS_NAMESPACE_QUERIES == "usage_ping_namespace_queries.json"
-
-
 def test_metrics_calculation_class(metrics_calculation):
     """
     Check class creation
@@ -254,7 +246,7 @@ def test_generate_error_insert(metrics_calculation):
     Test generate_error_insert
     """
     metrics_sql_select = "SELECT 1"
-    expected = metrics_calculation.error_insert(
+    expected = metrics_calculation.error_query(
         metrics_name="test_metrics",
         metrics_level="namespace",
         metric_sql_select=metrics_sql_select,

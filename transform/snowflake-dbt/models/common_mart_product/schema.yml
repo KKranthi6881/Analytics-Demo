@@ -604,3 +604,31 @@ models:
         description: '{{ doc("time_frame") }}'
       - name: data_source
         description: '{{ doc("data_source_ping_metric") }}'
+
+  - name: mart_behavior_structured_event_service_ping_metrics_7d
+    description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_7d") }}'
+    columns:
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: gsc_pseudonymized_user_id
+        description: '{{ doc("gsc_pseudonymized_user_id") }}'
+      - name: behavior_at
+        description: '{{ doc("behavior_at") }}'
+      - name: metrics_path
+        description: '{{ doc("metrics_path") }}'
+      - name: redis_event_name
+        description: ' {{ doc("redis_event_name") }}'
+
+  - name: mart_behavior_structured_event_service_ping_metrics_28d
+    description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_28d") }}'
+    columns:
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: gsc_pseudonymized_user_id
+        description: '{{ doc("gsc_pseudonymized_user_id") }}'
+      - name: behavior_at
+        description: '{{ doc("behavior_at") }}'
+      - name: metrics_path
+        description: '{{ doc("metrics_path") }}'
+      - name: redis_event_name
+        description: ' {{ doc("redis_event_name") }}'

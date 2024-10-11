@@ -22,8 +22,13 @@ prep_campaign AS (
   SELECT
     dim_campaign_id,
     campaign_name,
-    type
+    CASE
+      WHEN campaign_name = '20200420_Enterprise_CODE_VE'
+        THEN 'Webcast'
+      ELSE type
+    END AS type
   FROM {{ ref('prep_campaign') }}
+  WHERE status != 'Aborted'
 
 ),
 

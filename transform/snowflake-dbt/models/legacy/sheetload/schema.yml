@@ -174,3 +174,6 @@ models:
       data_tests:
         - not_null
 
+- name: sheetload_license_md5_to_subscription_mapping
+  description: Manual mapping for licenses that did not have a subscription mapping
+

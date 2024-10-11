@@ -651,5 +651,5 @@ models:
     - name: dim_original_subscription_id_paid_plan
       data_tests:
         - not_null
-- name: license_md5_to_subscription_mapping
+- name: license_md5_to_subscription_mapping_source
   description: Manual mapping for licenses that did not have a subscription mapping

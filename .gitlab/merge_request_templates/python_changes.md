@@ -22,20 +22,9 @@ Closes
 
 #### Security Merge Request Review
 
-**Detailed Description:**
-
-- Summary of changes made
-- Reasons for changes
-- Link to related issue/ticket
-
-**Files Changed**:
-
-- List of files changed
-
 **Testing**:
 
 - Summary of testing performed
-- Test cases created/modified
 
 **Potential Impact**:
 
@@ -43,9 +32,8 @@ Closes
 
 **Security Considerations**:
 
-- Highlight any security-related changes
+- Highlight any security-related changes/[Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
 - Data handling/processing changes
-- Changes related to [Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
 
 **Areas of Focus:**
 
@@ -53,13 +41,8 @@ Closes
 
 **Data Engineer Checklists:**
 
-- [ ] Code follows naming conventions and free of syntax errors
-- [ ] Code is well-commented
 - [ ] Dependencies and third-party libraries are up-to-date and secure
-- [ ] Automated tests passed
 - [ ] Code follows Secure Coding Standards
-- [ ] Relevant documentation is updated
-- [ ] Code keeps the code quality standards
 
 **Reviewer Checklist**:
 

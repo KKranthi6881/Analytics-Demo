@@ -22,6 +22,7 @@ WHERE 1=1
 
 AND time_frame     = '7d'
 AND metrics_status = 'active'
+AND data_source   IN ('internal_events', 'redis', 'redis_hll')
 
 {{ dbt_audit(
     cte_ref="joined",

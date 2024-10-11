@@ -107,6 +107,7 @@ Use filter:
 ```sql
   WHERE time_frame     = '7d'
     AND metrics_status = 'active'
+    AND data_source    IN ('internal_events', 'redis', 'redis_hll')
 ```
 
 {% enddocs %}
@@ -118,6 +119,7 @@ Use filter:
 ```sql
   WHERE time_frame     = '28d'
     AND metrics_status = 'active'
+    AND data_source    IN ('internal_events', 'redis', 'redis_hll')
 ```
 
 {% enddocs %}

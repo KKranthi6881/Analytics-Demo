@@ -6,6 +6,7 @@
 {{ simple_cte([
     ('dim_invoice', 'dim_invoice'),
     ('fct_invoice', 'fct_invoice'),
+    ('fct_invoice_item', 'fct_invoice_item'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_crm_account', 'dim_crm_account'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),

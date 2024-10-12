@@ -120,4 +120,9 @@ models:
       - name: dso and cei
         description: all columns described in ' {{ doc("rpt_dso_cei_monthly") }} '
         
-
+  - name: rpt_potential_bad_debt 
+    description:  ' {{ doc("rpt_potential_bad_debt") }} '
+    columns:
+      - name: period
+        description: Calendar month and year for which the metric is calculated
+      

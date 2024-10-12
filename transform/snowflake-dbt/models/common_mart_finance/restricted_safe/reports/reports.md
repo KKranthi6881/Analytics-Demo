@@ -128,3 +128,9 @@ Collection Effectiveness Index
 CEI = (Total Beginning AR + Total Billing - Total AR at End of Period) / (Total Beginning AR + Total Billing - Total Current AR) * 100
 
 {% enddocs %}
+
+{% docs rpt_potential_bad_debt %}
+
+TBC
+
+{% enddocs %}

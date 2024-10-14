@@ -24,7 +24,12 @@ class SQLGenerate:
         Initialize the SQLGenerate class with the table name and utility object.
         """
         self.util = Utils()
-        self.database = self.util.database
+        self.database = (
+            self.util.database
+            if self.util.database == "PROD"
+            else self.util.double_quoted(self.util.database)
+        )
+        self.schema = "common_mart_product"
         self.schema = "common_mart_product"
 
     @staticmethod

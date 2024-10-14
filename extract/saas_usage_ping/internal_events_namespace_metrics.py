@@ -98,10 +98,10 @@ class SQLGenerate:
         DATABASE = self.util.double_quoted("21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_RAW")
         SCHEMA = "common_mart_product"
         tables = {
-            "7d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
-            "28d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
-            "all": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
-            "backfill": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "7d": "common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
+            "28d": "common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
+            "all": "common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "backfill": "mart_behavior_structured_event_service_ping_metrics",
         }
 
         return F"{DATABASE}.{SCHEMA}.{tables.get(time_frame, '')}"

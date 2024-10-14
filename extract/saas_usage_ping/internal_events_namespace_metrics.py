@@ -25,7 +25,8 @@ class SQLGenerate:
         """
         self.util = Utils()
         self.database = self.util.double_quoted(
-            "21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD")
+            "21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD"
+        )
         self.schema = "common_mart_product"
 
     @staticmethod
@@ -106,7 +107,7 @@ class SQLGenerate:
             "backfill": "mart_behavior_structured_event_service_ping_metrics",
         }
 
-        return F"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
+        return f"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
 
     def get_additional_filters(self, metrics: dict, backfill: bool = False) -> str:
         """

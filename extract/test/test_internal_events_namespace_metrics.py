@@ -11,7 +11,9 @@ from extract.saas_usage_ping.internal_events_namespace_metrics import (
 
 @pytest.fixture(name="internal_events_namespace_metrics")
 def get_internal_events_namespace_metrics():
-    """Fixture to create an instance of InternalNamespaceMetrics"""
+    """
+    Fixture to create an instance of InternalNamespaceMetrics
+    """
     return InternalEventsNamespaceMetrics()
 
 
@@ -128,7 +130,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(1) AS counter_value "
-                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d "
+                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -146,7 +148,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d "
+                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -164,7 +166,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d "
+                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_28d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
@@ -177,7 +179,10 @@ def test_sql_generate_transform(sql_generate, metrics, result):
     """
     Test the transform method of SQLGenerate class
     """
-    assert sql_generate.transform(metrics) == result
+    result_replaced = result.replace("database_placeholder", sql_generate.database)
+    result_replaced = result_replaced.replace("schema_placeholder", sql_generate.schema)
+
+    assert sql_generate.transform(metrics=metrics) == result_replaced
 
 
 def test_internal_events_namespace_metrics_get_sql_metrics_definition(
@@ -347,19 +352,19 @@ def test_filter_metrics(internal_events_namespace_metrics):
     [
         (
             "7d",
-            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
+            "mart_behavior_structured_event_service_ping_metrics_7d",
         ),
         (
             "28d",
-            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
+            "mart_behavior_structured_event_service_ping_metrics_28d",
         ),
         (
             "all",
-            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "mart_behavior_structured_event_service_ping_metrics",
         ),
         (
             "backfill",
-            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "mart_behavior_structured_event_service_ping_metrics",
         ),
         ("invalid", ""),
     ],
@@ -368,7 +373,10 @@ def test_sql_generate_get_table_name(sql_generate, time_frame, expected_table):
     """
     Test the get_table_name method of SQLGenerate class
     """
-    assert sql_generate.get_table_name(time_frame) == expected_table
+    assert (
+        sql_generate.get_table_name(time_frame)
+        == f"{sql_generate.database}.{sql_generate.schema}.{expected_table}"
+    )
 
 
 @pytest.mark.parametrize(

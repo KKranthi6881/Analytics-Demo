@@ -44,5 +44,16 @@ WITH snapshot_dates AS (
 )
 
 
-SELECT *
+SELECT 
+  *,
+  CASE WHEN product_name ilike '%Premium%' then 'Premium'
+    WHEN product_rate_plan_name ilike '%duo%' then 'Duo Pro'
+    WHEN product_rate_plan_name ilike '%Success%Plan%Services%' THEN 'Success Plan Services'
+    WHEN product_rate_plan_name ilike '%Dedicate%' then 'Dedicated-Ultimate'
+    WHEN product_name ilike '%Ultimate%' then 'Ultimate'
+    WHEN product_rate_plan_name ilike '%Enterprise%Agile%Planning%' then 'Enterprise Agile Planning'
+    WHEN product_rate_plan_name ilike '%Gitlab%Storage%' THEN 'Storage'
+    WHEN product_rate_plan_name ilike '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+    WHEN product_name ilike '%Bronze%' or product_tier_name ilike '%Starter%' THEN 'Bronze/Starter'  else 'Others' end
+  as product_name_modified
 FROM final

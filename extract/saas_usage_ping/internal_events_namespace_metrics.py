@@ -95,7 +95,7 @@ class SQLGenerate:
         """
         Get table name for specific time_frame
         """
-        DATABASE = self.util.double_quoted("21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_RAW")
+        DATABASE = self.util.double_quoted("21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD")
         SCHEMA = "common_mart_product"
         tables = {
             "7d": "common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",

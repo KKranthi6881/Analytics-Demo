@@ -1207,11 +1207,21 @@ models:
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
   
-  - name: wk_rpt_retention_future_parent_account_inc_delta_arr
+  - name: wk_rpt_delta_arr_year_on_year
+
+  - name: wk_rpt_delta_arr_quarter_on_quarter
+
+  - name: prep_charge_central_sandbox
+    description: '{{ doc("prep_charge") }}'
     columns:
-      - name: primary_key
+      - name: dim_charge_id
+        description: The unique identifier of the rate plan charge.
         data_tests:
           - not_null
           - unique
-
-  - name: wk_rpt_arr_snapshot
+      - name: dim_date_id
+        description: The identifier of date month in dim_date
+      - name: dim_subscription_id
+        description: The identifier of subscription in dim_subscriptions table
+        data_tests:
+          - not_null

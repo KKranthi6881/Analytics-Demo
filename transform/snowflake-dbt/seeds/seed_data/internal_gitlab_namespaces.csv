@@ -21,6 +21,7 @@ gitlab-cookbooks,650153
 gitlab-services,5723700
 gitlab-qa-sandbox-group,4909902
 gitlab-sirt,52999839
+gitlab-sirt/phishing,53269860
 gitlab-internal/trust-and-safety,8737881
 gitlab-com/gl-security/security-operations/sirt,8614184
 gitlab-com/gl-security/security-operations/trust-and-safety,8614186

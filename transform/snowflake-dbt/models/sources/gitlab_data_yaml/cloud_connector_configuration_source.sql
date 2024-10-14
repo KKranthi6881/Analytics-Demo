@@ -4,7 +4,9 @@ WITH source AS (
     FROM {{ source('gitlab_data_yaml', 'cloud_connector') }}
 
 ), renamed AS (
+
     SELECT DISTINCT
+      DATE_TRUNC('day', source.uploaded_at)::DATE                                 AS snapshot_date,
       f.key                                                                       AS environment_name,
       f1.value['backend']::VARCHAR                                                AS backend,
       f1.key                                                                      AS feature_name,
@@ -22,5 +24,15 @@ WITH source AS (
 
 )
 
-SELECT *
+SELECT 
+  renamed.*,
+  {{ dbt_utils.generate_surrogate_key(
+      [
+         'environment_name',
+         'backend',
+         'feature_name',
+         'bundled_with_add_on_name',
+         'unit_primitive_name',
+      ]
+     ) }}                                       AS cloud_connector_configuration_snapshot_id
 FROM renamed

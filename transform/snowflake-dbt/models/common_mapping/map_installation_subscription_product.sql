@@ -110,7 +110,7 @@ installations that send Seat Link data overlaps, but both may contain additional
     prep_subscription.dim_subscription_id_original,
     prep_subscription.subscription_name
   FROM ping_daily_mapping
-  LEFT OUTER JOIN seat_link_records
+  FULL OUTER JOIN seat_link_records
     ON ping_daily_mapping.dim_installation_id = seat_link_records.dim_installation_id
       AND ping_daily_mapping.date_actual = seat_link_records.date_actual
   LEFT JOIN prep_subscription
@@ -159,7 +159,8 @@ between the subscription_created_datetime (adjusted for the first version of a s
         'COALESCE(subscriptions_ping.dim_subscription_id, subscriptions_charge.dim_subscription_id)',
         'prep_charge_mrr_daily_latest.dim_product_detail_id'
       ]) 
-    }}                                                                                                            AS primary_key
+    }}                                                                                                            AS primary_key,
+    prep_date.is_current_date
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN joined
     ON prep_charge_mrr_daily_latest.dim_subscription_id_original = joined.dim_subscription_id_original
@@ -171,6 +172,8 @@ between the subscription_created_datetime (adjusted for the first version of a s
       AND prep_charge_mrr_daily_latest.date_actual BETWEEN subscriptions_charge.subscription_created_datetime_adjusted AND subscriptions_charge.next_subscription_created_datetime
   LEFT JOIN prep_product_detail
     ON prep_charge_mrr_daily_latest.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  LEFT JOIN prep_date
+    ON prep_charge_mrr_daily_latest.date_actual = prep_date.date_actual
   WHERE prep_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
 
 )

@@ -822,13 +822,19 @@ The first day of the calendar week when the ping was created (YYYY-MM-DOW)
 
 {% docs is_last_ping_of_week %}
 
-Boolean flag set to True if this is the installation's (defined by `dim_installation_id`) last ping of the calendar week (defined by `ping_created_at`). This field leverages `first_day_of_week` from `common.dim_date`, which defines a week as starting on Sunday and ending on Saturday.
+Boolean flag set to True if this is the installation's (defined by `dim_installation_id`) last ping of the calendar week (defined by `ping_created_at`). This field leverages `first_day_of_week` from `common.dim_date`, which defines a week as starting on Monday and ending on Sunday.
 
 {% enddocs %}
 
 {% docs dim_product_tier_id_ping_model %}
 
 The unique identifier of a product tier, easily joined to `dim_product_tier`. This will reflect the tier of the installation at time of ping creation.
+
+{% enddocs %}
+
+{% docs dim_product_tier_id %}
+
+The unique identifier of a product tier, easily joined to `dim_product_tier`.
 
 {% enddocs %}
 
@@ -3970,5 +3976,11 @@ The month when the segmented charge starts or started.
 {% docs effective_end_month %}
 
 The month when the segmented charge ends or ended.
+
+{% enddocs %}
+
+{% docs is_current_date %}
+
+Flag to filter a given model to today's data.
 
 {% enddocs %}

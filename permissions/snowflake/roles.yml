@@ -1535,6 +1535,7 @@ roles:
             - prod.restricted_safe_workspace_finance
             - prod.restricted_safe_workspace_marketing
             - prod.restricted_safe_workspace_sales
+            - prod.restricted_safe_workspace_product
         tables:
           read:
             - prod.restricted_safe_common.*
@@ -1550,6 +1551,7 @@ roles:
             - prod.restricted_safe_workspace_finance.*
             - prod.restricted_safe_workspace_marketing.*
             - prod.restricted_safe_workspace_sales.*
+            - prod.restricted_safe_workspace_product.*
   - container_registry:
       privileges:
         databases:
@@ -2146,6 +2148,19 @@ roles:
           read:
             - prep.google_ads.*
             - raw.google_ads.*
+  - hackerone:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.hackerone
+        tables:
+          read:
+            - raw.hackerone.*
   - handbook:
       warehouses:
         - dev_xs
@@ -2433,6 +2448,7 @@ roles:
             - prod.restricted_safe_workspace_engineering
             - prod.workspace_data_science
             - prod.workspace_sales
+            - prod.restricted_safe_workspace_product
         tables:
           read:
             - prod.restricted_safe_common.*
@@ -2449,6 +2465,7 @@ roles:
             - prod.restricted_safe_common_mart_product.*
             - prod.workspace_data_science.*
             - prod.workspace_sales.*
+            - prod.restricted_safe_workspace_product.*
   - commonroom_sensitive:
       warehouses:
         - dev_xs
@@ -3140,6 +3157,7 @@ roles:
         - dev_xs
   - anelson:
       member_of:
+        - analyst_core
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3399,6 +3417,7 @@ roles:
         - analyst_engineering
         - prometheus
         - snowflake_analyst_safe
+        - hackerone
       warehouses:
         - dev_xs
       owns:
@@ -5940,6 +5959,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - vwolanyk:
+      member_of:
+        - snowflake_analyst
+        - analyst_engineering
+      warehouses:
+        - dev_xs
   - acunskis:
       member_of:
         - snowflake_analyst
@@ -5972,7 +5997,7 @@ roles:
         - dev_xs
   - mdunleavy:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - fmcwilliams:
@@ -5990,6 +6015,11 @@ roles:
       warehouses:
         - dev_xs
   - seanhall:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sdevries:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6032,6 +6062,11 @@ roles:
           write:
             - psmith_prep.*.*
             - psmith_prod.*.*
+  - bslee:
+      member_of:
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - ballam:
       member_of:
         - snowflake_account_usage
@@ -6297,6 +6332,12 @@ roles:
   - mvanremmerden:
       member_of:
         - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - ogonzalez:
+      member_of:
+        - snowflake_analyst
+        - analyst_engineering
       warehouses:
         - dev_xs
   - clohr:
@@ -7230,6 +7271,10 @@ users:
       can_login: true
       member_of:
         - nprabakaran
+  - vwolanyk:
+      can_login: true
+      member_of:
+        - vwolanyk
   - scosentino:
       can_login: true
       member_of:
@@ -7278,6 +7323,10 @@ users:
       can_login: true
       member_of:
         - plopez
+  - ogonzalez:
+      can_login: true
+      member_of:
+        - ogonzalez
   - eludaway:
       can_login: true
       member_of:
@@ -7318,6 +7367,10 @@ users:
       can_login: true
       member_of:
         - azubov
+  - sdevries:
+      can_login: true
+      member_of:
+        - sdevries
   - arivera:
       can_login: true
       member_of:
@@ -7338,6 +7391,10 @@ users:
       can_login: true
       member_of:
         - jgdoyon
+  - bslee:
+      can_login: true
+      member_of:
+        - bslee
   - julee:
       can_login: true
       member_of:

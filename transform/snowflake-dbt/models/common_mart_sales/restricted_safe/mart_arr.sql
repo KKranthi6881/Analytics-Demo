@@ -201,17 +201,7 @@ WITH dim_billing_account AS (
         WHEN arr >5000 and arr <=100000 THEN '$5k-$100K'
         WHEN arr >100000 and arr <=1000000 THEN '$100K-$1M'
         ELSE '>$1M'
-      END                                        AS customer_band_level_2,
-      CASE WHEN product_name ilike '%Premium%' then 'Premium'
-        WHEN product_rate_plan_name ilike '%duo%' then 'Duo Pro'
-        WHEN product_rate_plan_name ilike '%Success%Plan%Services%' THEN 'Success Plan Services'
-        WHEN product_rate_plan_name ilike '%Dedicate%' then 'Dedicated-Ultimate'
-        WHEN product_name ilike '%Ultimate%' then 'Ultimate'
-        WHEN product_rate_plan_name ilike '%Enterprise%Agile%Planning%' then 'Enterprise Agile Planning'
-        WHEN product_rate_plan_name ilike '%Gitlab%Storage%' THEN 'Storage'
-        WHEN product_rate_plan_name ilike '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
-        WHEN product_name ilike '%Bronze%' or product_tier_name ilike '%Starter%' THEN 'Bronze/Starter'  else 'Others' end
-      as product_name_modified
+      END                                        AS customer_band_level_2
 
     FROM parent_arr
 
@@ -219,7 +209,17 @@ WITH dim_billing_account AS (
 
     SELECT
       cohort_diffs.*,
-      arr_band_calc
+      arr_band_calc,
+        CASE WHEN product_name ilike '%Premium%' then 'Premium'
+          WHEN product_rate_plan_name ilike '%duo%' then 'Duo Pro'
+          WHEN product_rate_plan_name ilike '%Success%Plan%Services%' THEN 'Success Plan Services'
+          WHEN product_rate_plan_name ilike '%Dedicate%' then 'Dedicated-Ultimate'
+          WHEN product_name ilike '%Ultimate%' then 'Ultimate'
+          WHEN product_rate_plan_name ilike '%Enterprise%Agile%Planning%' then 'Enterprise Agile Planning'
+          WHEN product_rate_plan_name ilike '%Gitlab%Storage%' THEN 'Storage'
+          WHEN product_rate_plan_name ilike '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+        WHEN product_name ilike '%Bronze%' or product_tier_name ilike '%Starter%' THEN 'Bronze/Starter'  else 'Others' end
+      as product_name_modified
     FROM cohort_diffs
     LEFT JOIN parent_arr_band_calc
       ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month

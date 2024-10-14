@@ -11,6 +11,7 @@
       SUM(quantity)                              AS parent_quantity,
     FROM rpt_arr_snapshot_combined
     {{ dbt_utils.group_by(n=2) }}
+)
 
 , delta_changes as (
 

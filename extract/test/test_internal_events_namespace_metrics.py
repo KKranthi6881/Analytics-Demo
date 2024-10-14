@@ -2,6 +2,7 @@
 Test internal namespace metrics
 """
 import pytest
+
 from extract.saas_usage_ping.internal_events_namespace_metrics import (
     InternalEventsNamespaceMetrics,
     SQLGenerate,
@@ -127,7 +128,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(1) AS counter_value "
-                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -145,10 +146,28 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
+                "GROUP BY ALL;"
+            ),
+        ),
+        (
+            {
+                "data_source": "redis_hll",
+                "key_path": "***********",
+                "events": [{"name": "event1"}],
+                "time_frame": "28d",
+            },
+            (
+                "SELECT ultimate_parent_namespace_id AS id, "
+                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
+                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d "
+                "WHERE metrics_path = '***********' "
+                "AND redis_event_name = 'event1' "
+                "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
                 "GROUP BY ALL;"
             ),
         ),
@@ -321,3 +340,127 @@ def test_filter_metrics(internal_events_namespace_metrics):
         metric["status"] in internal_events_namespace_metrics.metrics_status
         for metric in filtered_metrics
     )
+
+
+@pytest.mark.parametrize(
+    "time_frame, expected_table",
+    [
+        (
+            "7d",
+            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
+        ),
+        (
+            "28d",
+            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
+        ),
+        (
+            "all",
+            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+        ),
+        (
+            "backfill",
+            "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+        ),
+        ("invalid", ""),
+    ],
+)
+def test_sql_generate_get_table_name(sql_generate, time_frame, expected_table):
+    """
+    Test the get_table_name method of SQLGenerate class
+    """
+    assert sql_generate.get_table_name(time_frame) == expected_table
+
+
+@pytest.mark.parametrize(
+    "metrics",
+    [
+        {
+            "key_path": "counts.web_ide_pipelines",
+            "status": "active",
+            "time_frame": "7d",
+            "data_source": "redis",
+        },
+        {
+            "key_path": "counts.web_ide_pipelines",
+            "status": "active",
+            "time_frame": "28d",
+            "data_source": "redis",
+        },
+        {
+            "key_path": "counts.web_ide_pipelines",
+            "status": "active",
+            "time_frame": "all",
+            "data_source": "redis",
+        },
+    ],
+)
+def test_sql_generate_transform_backfill(sql_generate, metrics):
+    """
+    Test the transform method of SQLGenerate class
+    """
+
+    no_backfill = sql_generate.transform(metrics=metrics, backfill=False)
+    backfill = sql_generate.transform(metrics=metrics, backfill=True)
+
+    if metrics.get("time_frame") == "all":
+        assert no_backfill == backfill
+        assert (
+            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+            in backfill
+        )
+        assert (
+            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_"
+            not in backfill
+        )
+    else:
+        assert no_backfill != backfill
+        assert (
+            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_"
+            in no_backfill
+        )
+        assert (
+            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+            not in no_backfill
+        )
+
+
+@pytest.mark.parametrize(
+    "metrics, backfill, expected_result",
+    [
+        (
+            {"data_source": "redis", "time_frame": "7d"},
+            False,
+            "",
+        ),
+        (
+            {"data_source": "redis_hll", "time_frame": "28d"},
+            False,
+            "",
+        ),
+        (
+            {"data_source": "internal_events", "time_frame": "all"},
+            False,
+            "AND data_source='internal_events' AND time_frame='all' ",
+        ),
+        (
+            {"data_source": "redis", "time_frame": "7d"},
+            True,
+            "AND data_source='redis' AND time_frame='7d' ",
+        ),
+        (
+            {"data_source": "redis_hll", "time_frame": "28d"},
+            True,
+            "AND data_source='redis_hll' AND time_frame='28d' ",
+        ),
+        (
+            {"data_source": "internal_events", "time_frame": "all"},
+            True,
+            "AND data_source='internal_events' AND time_frame='all' ",
+        ),
+    ],
+)
+def test_get_additional_filters(sql_generate, metrics, backfill, expected_result):
+    """
+    Test the get_additional_filters method of SQLGenerate class
+    """
+    assert sql_generate.get_additional_filters(metrics, backfill) == expected_result

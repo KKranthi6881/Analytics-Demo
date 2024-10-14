@@ -18,7 +18,9 @@ def get_metrics_calculation():
     """
     metrics_calculation = NamespaceMetricsCalculation()
     metrics_calculation.end_date = datetime.now()
-    metrics_calculation.start_date_28 = metrics_calculation.end_date - timedelta(days=28)
+    metrics_calculation.start_date_28 = metrics_calculation.end_date - timedelta(
+        days=28
+    )
 
     return metrics_calculation
 
@@ -32,6 +34,7 @@ def get_usage_ping_queries(metrics_calculation):
     return metrics_calculation.get_queries(
         file_name="usage_ping_namespace_queries.json"
     )
+
 
 def test_metrics_calculation_class(metrics_calculation):
     """
@@ -54,9 +57,7 @@ def test_metrics_calculation_class(metrics_calculation):
         ("counts_monthly.deployments", True),
     ],
 )
-def test_get_backfill_filter(
-    metrics_calculation, queries, test_value, expected_value
-):
+def test_get_backfill_filter(metrics_calculation, queries, test_value, expected_value):
     """
     test backfill filter accuracy with
     lambda as a return statement

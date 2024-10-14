@@ -95,7 +95,8 @@ class SQLGenerate:
         """
         Get table name for specific time_frame
         """
-
+        DATABASE = self.util.double_quoted("21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_RAW")
+        SCHEMA = "common_mart_product"
         tables = {
             "7d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
             "28d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
@@ -103,7 +104,7 @@ class SQLGenerate:
             "backfill": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
         }
 
-        return tables.get(time_frame, "")
+        return F"{DATABASE}.{SCHEMA}.{tables.get(time_frame, '')}"
 
     def get_additional_filters(self, metrics: dict, backfill: bool = False) -> str:
         """

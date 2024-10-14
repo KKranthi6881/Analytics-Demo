@@ -224,7 +224,7 @@ WITH dim_billing_account AS (
         (CASE WHEN Product_Rate_plan_name like 'SaaS%' THEN 'SaaS' 
           WHEN Product_Rate_plan_name like 'Self-Managed%' THEN 'Self-Managed' 
           WHEN Product_Rate_plan_name like 'Dedicated%' THEN 'SaaS' END) 
-        ELSE product_delivery_type END) 
+        ELSE product_delivery_type END 
       as product_delivery_type_modified
 
     FROM cohort_diffs

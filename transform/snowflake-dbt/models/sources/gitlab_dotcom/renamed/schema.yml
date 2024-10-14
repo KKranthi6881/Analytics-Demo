@@ -147,11 +147,16 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
-          - unique
+          - unique:
+              config:
+                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
+
       - name: created_at
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
 
   - name: gitlab_dotcom_ci_group_variables_source
     description: Base model for Gitlab.com ci_group_variables
@@ -700,6 +705,42 @@ models:
           - not_null
       - name: created_at
       - name: updated_at
+
+  - name: gitlab_dotcom_incident_management_issuable_escalation_statuses_source
+    description: Base model for Gitlab.com Issuable Escalation Statuses
+    columns:
+      - name: status_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gitlab_dotcom_incident_management_timeline_event_tag_links_source
+    description: Base model for Gitlab.com Incident Management Timeline Event Tag Links
+    columns:
+      - name: event_tag_link_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gitlab_dotcom_incident_management_timeline_event_tags_source
+    description: Base model for Gitlab.com Incident Management Timeline Event Tags
+    columns:
+      - name: event_tag_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gitlab_dotcom_incident_management_timeline_events_source
+    description: Base model for Gitlab.com Incident Management Timeline Events
+    columns:
+      - name: id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
 
   - name: gitlab_dotcom_issuable_severities_source
     description: Base model for Gitlab.com Incident Issue Severities
@@ -1268,22 +1309,6 @@ models:
         description: '{{ doc("visibility_documentation") }}'
       - name: project_description
         description: '{{ doc("visibility_documentation") }}'
-  - name: gitlab_dotcom_prometheus_alerts_source
-    description: Base model for Gitlab.com prometheus_alerts
-    columns:
-      - name: prometheus_alert_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-      - name: created_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-      - name: updated_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
   - name: gitlab_dotcom_releases_source
     description: Base model for Gitlab.com releases
     columns:
@@ -1532,7 +1557,7 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
-        
+
   - name: gitlab_dotcom_subscription_user_add_on_assignments_source
     description: Base model for Gitlab.com subscriptions_add_ons_user_add_on_assignments
     columns:

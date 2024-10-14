@@ -1,0 +1,323 @@
+"""
+Test internal namespace metrics
+"""
+import pytest
+from extract.saas_usage_ping.internal_events_namespace_metrics import (
+    InternalEventsNamespaceMetrics,
+    SQLGenerate,
+)
+
+
+@pytest.fixture(name="internal_events_namespace_metrics")
+def get_internal_events_namespace_metrics():
+    """Fixture to create an instance of InternalNamespaceMetrics"""
+    return InternalEventsNamespaceMetrics()
+
+
+@pytest.fixture(name="sql_generate")
+def get_sql_generate():
+    """Fixture to create an instance of SQLGenerate"""
+    return SQLGenerate()
+
+
+@pytest.mark.parametrize(
+    "time_frame, expected_value",
+    [
+        (
+            "7d",
+            "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date ",
+        ),
+        (
+            "28d",
+            "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date ",
+        ),
+        ("1d", ""),
+    ],
+)
+def test_sql_generate_get_time_frame(sql_generate, time_frame, expected_value):
+    """Test the get_time_frame method of SQLGenerate class"""
+
+    assert sql_generate.get_time_frame(time_frame=time_frame) == expected_value
+
+
+def test_sql_generate_get_event_list(sql_generate):
+    """
+    Test the get_event_list method of SQLGenerate class
+    """
+    metrics = {
+        "events": [{"name": "event1"}, {"name": "event2"}],
+        "options": {"events": ["option1", "option2"]},
+    }
+    expected = "AND redis_event_name IN ('event1','event2','option1','option2') "
+    assert sql_generate.get_event_list(metrics) == expected
+
+    metrics_single = {"events": [{"name": "single_event"}]}
+    expected_single = "AND redis_event_name = 'single_event' "
+    assert sql_generate.get_event_list(metrics_single) == expected_single
+
+
+@pytest.mark.parametrize(
+    "metrics, result",
+    [
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {"events": ["g_analytics_contribution"]},
+            },
+            "AND redis_event_name = 'g_analytics_contribution' ",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {"events": []},
+            },
+            "",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+                "options": {},
+            },
+            "",
+        ),
+        (
+            {
+                "data_category": "optional",
+                "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+                "status": "active",
+                "time_frame": "28d",
+                "data_source": "redis_hll",
+            },
+            "",
+        ),
+    ],
+)
+def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
+    """
+    Test the get_event_list method of SQLGenerate class
+    where no events and no options are provided or combination
+    """
+
+    assert sql_generate.get_event_list(metrics) == result
+
+
+@pytest.mark.parametrize(
+    "metrics, result",
+    [
+        (
+            {
+                "data_source": "redis",
+                "key_path": "***********",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            (
+                "SELECT ultimate_parent_namespace_id AS id, "
+                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
+                "COUNT(1) AS counter_value "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "WHERE metrics_path = '***********' "
+                "AND redis_event_name = 'event1' "
+                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
+                "GROUP BY ALL;"
+            ),
+        ),
+        (
+            {
+                "data_source": "redis_hll",
+                "key_path": "***********",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            (
+                "SELECT ultimate_parent_namespace_id AS id, "
+                "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
+                "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
+                "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+                "WHERE metrics_path = '***********' "
+                "AND redis_event_name = 'event1' "
+                "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
+                "GROUP BY ALL;"
+            ),
+        ),
+    ],
+)
+def test_sql_generate_transform(sql_generate, metrics, result):
+    """
+    Test the transform method of SQLGenerate class
+    """
+    assert sql_generate.transform(metrics) == result
+
+
+def test_internal_events_namespace_metrics_get_sql_metrics_definition(
+    internal_events_namespace_metrics,
+):
+    """Test the get_sql_metrics_definition method of InternalNamespaceMetrics class"""
+    metric = {
+        "key_path": "test.metric",
+        "events": [{"name": "event1"}],
+        "time_frame": "7d",
+    }
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
+    assert result["counter_name"] == "test.metric"
+    assert "SELECT" in result["counter_query"]
+    assert result["time_window_query"] is True
+    assert result["level"] == "namespace"
+    assert result["time_frame"] == "7d"
+
+    metric = {
+        "key_path": "test.metric",
+        "events": [{"name": "event1"}],
+        "time_frame": "all",
+    }
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
+    assert result["counter_name"] == "test.metric"
+    assert "SELECT" in result["counter_query"]
+    assert result["time_window_query"] is False
+    assert result["level"] == "namespace"
+    assert result["time_frame"] == "all"
+
+
+def test_internal_events_namespace_metrics_generate_sql_metrics(
+    internal_events_namespace_metrics,
+):
+    """Test the generate_sql_metrics method of InternalNamespaceMetrics class"""
+    metrics_data = [
+        {"key_path": "metric1", "status": "active"},
+        {"key_path": "metric2", "status": "inactive"},
+        {"key_path": "metric3", "status": "active"},
+    ]
+    result = internal_events_namespace_metrics.generate_sql_metrics(metrics_data)
+    assert len(result) == 3
+    assert result[0]["counter_name"] == "metric1"
+    assert result[1]["counter_name"] == "metric2"
+    assert result[2]["counter_name"] == "metric3"
+
+
+def test_analytics_g_analytics_contribution_monthly(sql_generate):
+    """
+    the filter should be AND redis_event_name = 'g_analytics_contribution'
+    """
+
+    metrics = {
+        "data_category": "optional",
+        "key_path": "redis_hll_counters.analytics.g_analytics_contribution_monthly",
+        "description": "Unique visitors to /groups/:group/-/contribution_analytics by month",
+        "product_group": "optimize",
+        "value_type": "number",
+        "status": "active",
+        "time_frame": "28d",
+        "data_source": "redis_hll",
+        "instrumentation_class": "RedisHLLMetric",
+        "options": {"events": ["g_analytics_contribution"]},
+        "distribution": ["ee"],
+        "tier": ["premium", "ultimate"],
+        "performance_indicator_type": [],
+        "milestone": "<13.9",
+        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332",
+    }
+
+    result = sql_generate.transform(metrics=metrics)
+    assert "redis_event_name = 'g_analytics_contribution'" in result
+    assert "redis_event_name = 'events'" not in result
+
+
+@pytest.mark.parametrize(
+    "metrics_definition, expected_value",
+    [
+        ({"data_source": "redis"}, "COUNT(1)"),
+        ({"data_source": "redis_hll"}, "COUNT(DISTINCT gsc_pseudonymized_user_id)"),
+        (
+            {"data_source": "internal_events", "events": [{"name": "event_name"}]},
+            "COUNT(1)",
+        ),
+        (
+            {
+                "data_source": "internal_events",
+                "events": [{"name": "event_name", "unique": "user.id"}],
+            },
+            "COUNT(DISTINCT gsc_pseudonymized_user_id)",
+        ),
+        ({"data_source": "unknown"}, "COUNT(1)"),
+        ({"data_source": "database"}, "COUNT(1)"),
+        ({"data_source": "internal_events"}, "COUNT(1)"),
+    ],
+)
+def test_determine_count_type(sql_generate, metrics_definition, expected_value):
+    """
+    Test determine_count_type method for various
+    """
+
+    assert sql_generate.determine_count_type(metrics_definition) == expected_value
+
+
+def test_analytics_web_ide_pipelines(sql_generate):
+    """
+    the filter should be AND redis_event_name = 'g_analytics_contribution'
+    """
+
+    metrics = {
+        "data_category": "optional",
+        "key_path": "counts.web_ide_pipelines",
+        "description": "Count of Pipeline tab views in the Web IDE",
+        "product_group": "remote_development",
+        "value_type": "number",
+        "status": "active",
+        "time_frame": "all",
+        "data_source": "redis",
+        "instrumentation_class": "RedisMetric",
+        "options": {
+            "prefix": "web_ide",
+            "event": "pipelines_count",
+            "include_usage_prefix": False,
+        },
+        "distribution": ["ce", "ee"],
+        "tier": ["free", "premium", "ultimate"],
+        "performance_indicator_type": [],
+        "milestone": "<13.9",
+        "introduced_by_url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332",
+    }
+
+    result = sql_generate.transform(metrics=metrics)
+
+    assert "COUNT(1)" in result
+    assert "counts.web_ide_pipelines" in result
+
+
+def test_filter_metrics(internal_events_namespace_metrics):
+    """
+    Test the filter_metrics method of InternalNamespaceMetrics class
+    """
+
+    test_metrics = [
+        {"data_source": "redis", "status": "active"},
+        {"data_source": "redis_hll", "status": "active"},
+        {"data_source": "internal_events", "status": "active"},
+        {"data_source": "some_invalid_data_source", "status": "active"},
+        {"data_source": "redis", "status": "inactive"},
+        {"data_source": "redis_hll", "status": "deprecated"},
+    ]
+
+    filtered_metrics = internal_events_namespace_metrics.filter_metrics(test_metrics)
+
+    assert len(filtered_metrics) == 3
+    assert all(
+        metric["data_source"] in internal_events_namespace_metrics.data_source
+        for metric in filtered_metrics
+    )
+    assert all(
+        metric["status"] in internal_events_namespace_metrics.metrics_status
+        for metric in filtered_metrics
+    )

@@ -77,13 +77,13 @@ seeds:
       director_location_factors:
         +column_types:
           valid_to: date # Not behaving well when the column is all null
-    
+
     seed_product:
       +schema: seed_product
 
     seed_sales:
       +schema: seed_sales
-    
+
 
 # ==================
 # Variable Configs
@@ -230,6 +230,10 @@ models:
           +schema: sensitive
           secure: true
 
+      data_classification:
+        +schema: data_classification
+        +tags: ["data_classification"]
+
       data_science:
         +schema: data_science
         +tags: ["data_science"]
@@ -344,6 +348,9 @@ models:
       level_up:
         +materialized: table
         +schema: level_up
+        sensitive:
+          +schema: sensitive
+          secure: true
 
       linkedin_ads:
         +schema: linkedin_ads
@@ -696,6 +703,10 @@ models:
           +schema: workspace_product
         snowplow:
           +schema: workspace_product
+        restricted_safe:
+          +schema: restricted_safe_workspace_product
+          +tags: ["safe"]
+          secure: true
 
       workspace_saas_usage_ping:
         +tags: ["product", "service_ping"]

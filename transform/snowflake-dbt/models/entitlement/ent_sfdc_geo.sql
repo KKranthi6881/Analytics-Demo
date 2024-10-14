@@ -38,10 +38,13 @@ target_user_roles AS (
     ('VP Sales Development', TRUE),
     ('VPSA', TRUE),
     ('RM_ALL', TRUE),
+    ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
+    ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),
     ('Executive - Global Minus Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),
-    ('Marketing Program Manager', FALSE)
+    ('Marketing Program Manager', FALSE),
+    ('ABM Manager', FALSE)
   ) AS roles (target_roles, has_pubsec)
 ),
 

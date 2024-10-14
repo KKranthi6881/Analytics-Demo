@@ -21,7 +21,6 @@ README.md          @iweeks @dvanrooijen2 @nmcavinue @amiebright
 [Data Engineering]
 /dags/                              @paul_armstrong @vedprakash2021 @rbacovic @jjstark
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-/extract/tableau_con_man_config/    @nscoville @paul_armstrong @pempey @jjstark @vedprakash2021
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /permissions/                       @dvanrooijen2 @paul_armstrong @jjstark @juwong
@@ -140,8 +139,10 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/marts/arr                   @paul_armstrong @iweeks @michellecooper @snalamaru
 /transform/snowflake-dbt/models/marts/sales_funnel          @iweeks @michellecooper @snalamaru
 
-transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong @dparker @Karuna16
-transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong @dparker @Karuna16
+transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
+transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @mdrussell @utkarsh060 @michellecooper
+transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql  @mdrussell @utkarsh060 @michellecooper
+transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong               
 
 /transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @iweeks @michellecooper
 

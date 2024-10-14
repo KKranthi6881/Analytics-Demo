@@ -53,14 +53,21 @@ default_args = {
 dag = DAG(
     "el_level_up_thought_industries_cursor_endpoints",
     default_args=default_args,
-    # Run daily at 6:00am UTC, prior to the dbt run
-    schedule_interval="0 6 * * *",
+    # Run daily at 4:00am UTC, prior to the dbt run
+    schedule_interval="0 4 * * *",
     start_date=datetime(2024, 8, 28),
     catchup=False,
     concurrency=2,  # num of max_tasks, limit due to API rate limiting
 )
 
-endpoint_classes = ("Users",)
+endpoint_classes = (
+    "AssessmentAttempts",
+    "Clients",
+    "Content",
+    "Coupons",
+    "Meetings",
+    "Users",
+)
 extract_tasks = []
 
 for endpoint_class in endpoint_classes:

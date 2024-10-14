@@ -56,14 +56,15 @@ dag = DAG(
 )
 
 endpoint_classes = (
+    "CodeRedemptions",
     "CourseActions",
     "CourseCompletions",
+    "CoursePurchases",
     "CourseViews",
+    "EmailCaptures",
+    "LearningPathActions",
     "Logins",
     "Visits",
-    "CoursePurchases",
-    "LearningPathActions",
-    "EmailCaptures",
 )
 extract_tasks = []
 
@@ -98,6 +99,8 @@ for endpoint_class in endpoint_classes:
                 "{{ next_execution_date.replace(hour=0, minute=0, second=0, microsecond=0)"
                 ".int_timestamp }}"
             ),
+            "data_interval_start": "{{ data_interval_start }}",
+            "data_interval_end": "{{ data_interval_end }}",
         },
         affinity=get_affinity("extraction"),
         tolerations=get_toleration("extraction"),

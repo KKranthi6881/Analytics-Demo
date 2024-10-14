@@ -1,9 +1,21 @@
-{{ config(
-    materialized='incremental',
-    unique_key='email_capture_id'
-) }}
+{{ level_up_intermediate('email_captures') }}
 
-{{ level_up_incremental('email_captures') }}
+users AS (
+  SELECT
+    user_id,
+    username
+  FROM {{ ref('level_up_users_source') }}
+),
+
+-- used to get the `user_id` in parsed cte
+intermediate_users AS (
+  SELECT
+    intermediate.*,
+    users.user_id
+  FROM intermediate
+  LEFT JOIN users
+    ON intermediate.value['user'] = users.username
+),
 
 parsed AS (
   SELECT
@@ -18,12 +30,14 @@ parsed AS (
     value['source']::VARCHAR                                AS source,
     value['notifiableId']::VARCHAR                          AS notifiable_id,
     value['timestamp']::TIMESTAMP                           AS event_timestamp,
+
+    user_id,
     {{ level_up_filter_gitlab_email("value['user']") }} AS username,
     value['event']::VARCHAR                                 AS event, -- noqa: RF04
     SHA2(CONCAT(course_id, value['user'], event_timestamp)) AS email_capture_id,
 
     uploaded_at
-  FROM intermediate
+  FROM intermediate_users
 
   -- remove dups in case 'raw' is reloaded
   QUALIFY

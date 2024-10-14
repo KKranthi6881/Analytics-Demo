@@ -109,7 +109,7 @@ class SQLGenerate:
         res += self.get_event_list(metrics=metrics)
         # Generate time frame, if any
         res += self.get_time_frame(time_frame=metrics.get("time_frame"))
-
+        
         res += "GROUP BY ALL;"
         return res
 
@@ -178,9 +178,8 @@ class InternalEventsNamespaceMetrics:
         info("Start generating internal events namespace metrics")
 
         metrics_raw = self.util.get_response(url=self.url)
-
         metrics_prepared = yaml.safe_load(metrics_raw.text)
-        self.util.save_to_json_file(file_name="metrics_raw.json", json_data=metrics_prepared)
+
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
         metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 

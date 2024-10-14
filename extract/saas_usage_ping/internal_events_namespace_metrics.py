@@ -95,11 +95,12 @@ class SQLGenerate:
         """
         Get table name for specific time_frame
         """
+
         tables = {
-            "7d": "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
-            "28d": "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
-            "all": "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
-            "backfill": "prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "7d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_7d",
+            "28d": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_28d",
+            "all": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
+            "backfill": "rbacovic_prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics",
         }
 
         return tables.get(time_frame, "")

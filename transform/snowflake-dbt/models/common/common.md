@@ -760,7 +760,7 @@ Industry dimension, based off of salesforce account data, using the `generate_si
 
 {% docs dim_installation %}
 
-Installation dimension, based off of version ping data and version host table. The primary key comes from `prep_ping_instance` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping will not appear in this table. We want to add installations that have never sent a ping to this model, that work will be coordinated [here](https://gitlab.com/gitlab-data/analytics/-/issues/21661).
+Installation dimension, based off of version ping data, version host table, and Seat Link data. The primary key comes from `prep_ping_instance` and `Seat Link` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping or Seat Link record will not appear in this table.
 
 An installtion can change from one delivery/deployment type to another. For example, an installation can start as a Self-Managed installation, but later transition to GitLab Dedicated. In this case, the installation would have multiple valid `product_delivery_type` and `product_deployment_type` values. To account for this, in this model, these fields are [Type 1 Slowly Changing Dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/), meaning that we always populate the field with the most recent value.
 

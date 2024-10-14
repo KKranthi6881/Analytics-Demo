@@ -24,9 +24,7 @@ class SQLGenerate:
         Initialize the SQLGenerate class with the table name and utility object.
         """
         self.util = Utils()
-        self.database = self.util.double_quoted(
-            "21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD"
-        )
+        self.database = self.util.database
         self.schema = "common_mart_product"
 
     @staticmethod

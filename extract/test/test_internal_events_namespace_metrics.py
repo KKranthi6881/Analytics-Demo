@@ -1,6 +1,8 @@
 """
 Test internal namespace metrics
 """
+from os import environ
+
 import pytest
 
 from extract.saas_usage_ping.internal_events_namespace_metrics import (
@@ -14,13 +16,29 @@ def get_internal_events_namespace_metrics():
     """
     Fixture to create an instance of InternalNamespaceMetrics
     """
+
     return InternalEventsNamespaceMetrics()
 
 
 @pytest.fixture(name="sql_generate")
 def get_sql_generate():
     """Fixture to create an instance of SQLGenerate"""
+    environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
     return SQLGenerate()
+
+
+@pytest.mark.parametrize(
+    "attribute, expected_value",
+    [
+        ("database", "PROD"),
+        ("schema", "common_mart_product"),
+    ],
+)
+def test_initialization(sql_generate, attribute, expected_value):
+    """
+    Test class creation attributes
+    """
+    assert getattr(sql_generate, attribute) == expected_value
 
 
 @pytest.mark.parametrize(

@@ -27,14 +27,14 @@
     (main.parent_quantity-year.parent_quantity) as parent_quantity_delta_year
     from parent_arr main 
     left join parent_arr month
-    on a.dim_parent_crm_account_id=m.dim_parent_crm_account_id
-    and m.arr_month=DATEADD('month',-1,a.arr_month)
+    on main.dim_parent_crm_account_id=month.dim_parent_crm_account_id
+    and month.arr_month=DATEADD('month',-1,main.arr_month)
     left join parent_arr quarter
-    on a.dim_parent_crm_account_id=b.dim_parent_crm_account_id
-    and b.arr_month=DATEADD('month',-3,a.arr_month)
+    on main.dim_parent_crm_account_id=quarter.dim_parent_crm_account_id
+    and quarter.arr_month=DATEADD('month',-3,main.arr_month)
     left join parent_arr year
-    on a.dim_parent_crm_account_id=c.dim_parent_crm_account_id
-    and c.arr_month=DATEADD('month',-12,a.arr_month)
+    on main.dim_parent_crm_account_id=quarter.dim_parent_crm_account_id
+    and year.arr_month=DATEADD('month',-12,main.arr_month)
 )
 
 

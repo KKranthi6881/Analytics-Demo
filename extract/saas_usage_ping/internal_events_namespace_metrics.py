@@ -24,6 +24,9 @@ class SQLGenerate:
         Initialize the SQLGenerate class with the table name and utility object.
         """
         self.util = Utils()
+        self.database = self.util.double_quoted(
+            "21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD")
+        self.schema = "common_mart_product"
 
     @staticmethod
     def get_time_frame(time_frame: Optional[Dict[Any, Any]] = None) -> str:
@@ -95,17 +98,15 @@ class SQLGenerate:
         """
         Get table name for specific time_frame
         """
-        DATABASE = self.util.double_quoted("21632-INTERNAL-EVENT-BASED-NAMESPACE-METRICS-CREATE-PYTHON-CODE-AND-DAG-FOR-THE-EVENT-BASED_PROD")
-        SCHEMA = "common_mart_product"
 
         tables = {
-            "7d": ".mart_behavior_structured_event_service_ping_metrics_7d",
+            "7d": "mart_behavior_structured_event_service_ping_metrics_7d",
             "28d": "mart_behavior_structured_event_service_ping_metrics_28d",
             "all": "mart_behavior_structured_event_service_ping_metrics",
             "backfill": "mart_behavior_structured_event_service_ping_metrics",
         }
 
-        return F"{DATABASE}.{SCHEMA}.{tables.get(time_frame, '')}"
+        return F"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
 
     def get_additional_filters(self, metrics: dict, backfill: bool = False) -> str:
         """
@@ -139,6 +140,7 @@ class SQLGenerate:
             f"{self.determine_count_type(metrics=metrics)} AS counter_value "
             f"FROM {table_name_filter} "
         )
+
         # Generate WHERE clause for metrics
         res += f"WHERE metrics_path = {self.util.quoted(metrics.get('key_path'))} "
         # Generate list of event, if any
@@ -152,6 +154,7 @@ class SQLGenerate:
             res += self.get_additional_filters(metrics=metrics, backfill=backfill)
         # Generate GROUP BY clause
         res += "GROUP BY ALL;"
+
         return res
 
 

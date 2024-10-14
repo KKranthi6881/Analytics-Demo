@@ -405,21 +405,21 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
     if metrics.get("time_frame") == "all":
         assert no_backfill == backfill
         assert (
-            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics "
             in backfill
         )
         assert (
-            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_"
+            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics_"
             not in backfill
         )
     else:
         assert no_backfill != backfill
         assert (
-            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics_"
+            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics_"
             in no_backfill
         )
         assert (
-            "FROM prod.common_mart_product.mart_behavior_structured_event_service_ping_metrics "
+            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics "
             not in no_backfill
         )
 

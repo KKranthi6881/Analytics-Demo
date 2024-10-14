@@ -30,7 +30,6 @@ class SQLGenerate:
             else self.util.double_quoted(self.util.database)
         )
         self.schema = "common_mart_product"
-        self.schema = "common_mart_product"
 
     @staticmethod
     def get_time_frame(time_frame: Optional[Dict[Any, Any]] = None) -> str:
@@ -66,7 +65,8 @@ class SQLGenerate:
                 res += f"AND redis_event_name IN ({','.join([self.util.quoted(event) for event in events_list])}) "
         return res
 
-    def determine_count_type(self, metrics: dict) -> str:
+    @staticmethod
+    def determine_count_type(metrics: dict) -> str:
         """
 
         Determine either (COUNT 1) or COUNT(DISTINCT gsc_pseudonymized_user_id)

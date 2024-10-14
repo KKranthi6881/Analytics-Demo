@@ -125,7 +125,7 @@ FROM unioned
 
 ,final as (
 Select 
-  *,
+  unioned.*,
   segment_maxed.segment as segment_modified
 from unioned  
 left join segment_maxed

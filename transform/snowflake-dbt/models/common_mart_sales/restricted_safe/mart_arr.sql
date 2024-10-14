@@ -219,7 +219,14 @@ WITH dim_billing_account AS (
           WHEN product_rate_plan_name ilike '%Gitlab%Storage%' THEN 'Storage'
           WHEN product_rate_plan_name ilike '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
         WHEN product_name ilike '%Bronze%' or product_tier_name ilike '%Starter%' THEN 'Bronze/Starter'  else 'Others' end
-      as product_name_modified
+      as product_name_modified,
+      CASE WHEN product_delivery_type = 'Not Applicable' THEN 
+        (CASE WHEN Product_Rate_plan_name like 'SaaS%' THEN 'SaaS' 
+          WHEN Product_Rate_plan_name like 'Self-Managed%' THEN 'Self-Managed' 
+          WHEN Product_Rate_plan_name like 'Dedicated%' THEN 'SaaS' END) 
+        ELSE product_delivery_type END) 
+      as product_delivery_type_modified
+
     FROM cohort_diffs
     LEFT JOIN parent_arr_band_calc
       ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month

@@ -99,6 +99,38 @@ unioned AS (
 
 )
 
+,segment_ranking as (
+   SELECT 
+  *,
+  (CASE WHEN parent_crm_account_sales_segment='Large' THEN 4
+        WHEN parent_crm_account_sales_segment='Mid-Market' THEN 3
+        WHEN parent_crm_account_sales_segment='SMB' THEN 2
+        WHEN parent_crm_account_sales_segment='PubSec' THEN 1 End) as Segment_ranking
+
+FROM unioned
+)
+
+,segment_maxed as (
+  Select dim_parent_crm_account_id, 
+  max(Segment_ranking) as Segment_ranked ,
+    (CASE WHEN Segment_ranked=4 THEN 'Large' 
+          WHEN Segment_ranked=3 THEN 'Mid-Market'
+          WHEN Segment_ranked=2 THEN 'SMB'
+          WHEN Segment_ranked=1 THEN 'PubSec' End) as segment 
+     from segment_ranking
+     group by 1
+)
+
+,final as (
+Select 
+  unioned.*,
+  segment_maxed.segment as segment_modified
+from unioned  
+left join segment_maxed
+on unioned.dim_parent_crm_account_id=segment_maxed.dim_parent_crm_account_id
+
+)
+
 SELECT *,
   MAX(arr_month) OVER () AS max_arr_month
 FROM final

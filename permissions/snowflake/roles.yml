@@ -2148,6 +2148,19 @@ roles:
           read:
             - prep.google_ads.*
             - raw.google_ads.*
+  - hackerone:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.hackerone
+        tables:
+          read:
+            - raw.hackerone.*
   - handbook:
       warehouses:
         - dev_xs
@@ -3404,6 +3417,7 @@ roles:
         - analyst_engineering
         - prometheus
         - snowflake_analyst_safe
+        - hackerone
       warehouses:
         - dev_xs
       owns:

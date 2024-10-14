@@ -6267,6 +6267,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ahaider:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -7402,6 +7407,10 @@ users:
       can_login: true
       member_of:
         - lionel
+  - ahaider:
+      can_login: true
+      member_of:
+        - ahaider
   - ohoralkoretska:
       can_login: true
       member_of:

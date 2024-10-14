@@ -65,9 +65,3 @@ Name of the tag (PII, MNPI...).
 Value of the tag (example: `MNPI=Yes`).
 
 {% enddocs %}
-
-{% docs wk_sensitive_queries_tags_doc %}
-
-Set of `MNPI` and `PII` tags we want to track.
-
-{% enddocs %}

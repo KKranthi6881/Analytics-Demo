@@ -16,7 +16,7 @@ def get_internal_events_namespace_metrics():
     """
     Fixture to create an instance of InternalNamespaceMetrics
     """
-
+    environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
     return InternalEventsNamespaceMetrics()
 
 
@@ -203,33 +203,40 @@ def test_sql_generate_transform(sql_generate, metrics, result):
     assert sql_generate.transform(metrics=metrics) == result_replaced
 
 
+@pytest.mark.parametrize(
+    "metrics, expected",
+    [
+        (
+            {
+                "key_path": "test.metric",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            ["test.metric", "SELECT", True, "namespace", "7d"],
+        ),
+        (
+            {
+                "key_path": "test.metric",
+                "events": [{"name": "event1"}],
+                "time_frame": "all",
+            },
+            ["test.metric", "SELECT", False, "namespace", "all"],
+        ),
+    ],
+)
 def test_internal_events_namespace_metrics_get_sql_metrics_definition(
-    internal_events_namespace_metrics,
+    internal_events_namespace_metrics, metrics, expected
 ):
-    """Test the get_sql_metrics_definition method of InternalNamespaceMetrics class"""
-    metric = {
-        "key_path": "test.metric",
-        "events": [{"name": "event1"}],
-        "time_frame": "7d",
-    }
-    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
-    assert result["counter_name"] == "test.metric"
-    assert "SELECT" in result["counter_query"]
-    assert result["time_window_query"] is True
-    assert result["level"] == "namespace"
-    assert result["time_frame"] == "7d"
+    """
+    Test the get_sql_metrics_definition method of InternalNamespaceMetrics class
+    """
 
-    metric = {
-        "key_path": "test.metric",
-        "events": [{"name": "event1"}],
-        "time_frame": "all",
-    }
-    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
-    assert result["counter_name"] == "test.metric"
-    assert "SELECT" in result["counter_query"]
-    assert result["time_window_query"] is False
-    assert result["level"] == "namespace"
-    assert result["time_frame"] == "all"
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metrics)
+    assert result["counter_name"] == expected[0]
+    assert expected[1] in result["counter_query"]
+    assert result["time_window_query"] is expected[2]
+    assert result["level"] == expected[3]
+    assert result["time_frame"] == expected[4]
 
 
 def test_internal_events_namespace_metrics_generate_sql_metrics(

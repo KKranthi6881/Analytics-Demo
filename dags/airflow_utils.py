@@ -431,6 +431,32 @@ service_ping_dag_config = {
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },
+    "saas_usage_ping_backfill": {
+        "DAG_NAME": "saas_usage_ping_backfill",
+        "DAG_DESCRIPTION": (
+            "This DAG runs on demand to do a backfill "
+            "for namespace metrics. "
+            "In order to have this DAG run properly, "
+            "the variable NAMESPACE_BACKFILL_VAR should be filled"
+        ),
+        "task_name": "namespace",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill run",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
+    },
+    "internal_events_namespace_metrics_backfill": {
+        "DAG_NAME": "internal_events_namespace_metrics_backfill",
+        "DAG_DESCRIPTION": (
+            "This DAG runs on demand to do a backfill "
+            "for internal_events_namespace_metrics_backfill metrics. "
+            "In order to have this DAG run properly, "
+            "the variable NAMESPACE_BACKFILL_VAR should be filled"
+        ),
+        "task_name": "internal_events_backfill",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill run",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
+    },
 }
 
 
@@ -489,4 +515,100 @@ def generate_namespace_task(
         tolerations=get_toleration(
             service_ping_dag_config[metrics_type]["toleration"]["namespace"]
         ),
+    )
+
+
+# Backfill routines
+def get_backfill_command(metrics_type: str):
+    """
+    Namespace, Group, Project, User Level Usage Ping
+    Generate execution command to call Python code
+    """
+    cmd = f"""
+            {clone_repo_cmd} &&
+            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL
+        """
+    return cmd
+
+
+def date_to_str(input_date: date) -> str:
+    """
+    Convert date to string to assign it to DAG name
+    """
+    return input_date.strftime("%Y%m%d")
+
+
+def get_backfill_task_name(metrics_type: str, start: date) -> str:
+    """
+    Generate task name
+    """
+    start_monday = date_to_str(input_date=start)
+    return f"{service_ping_dag_config[metrics_type]['task_name']}-{start_monday}"
+
+
+def get_date_range(start: date, end: date) -> list:
+    """
+    Generate date range for loop to create tasks
+    """
+    res = []
+    curr_date = start
+
+    while curr_date < end:
+        res.append(curr_date.date())
+
+        curr_date += timedelta(days=7)
+
+    return res
+
+
+def get_monday(day: datetime):
+    """
+    Get Monday from the input day
+    """
+    res = day - timedelta(days=day.weekday())
+
+    return res
+
+
+def get_date(parameters, date_param: str) -> datetime:
+    """
+    Get starting date (Monday in this case)
+    """
+    res = parameters.get(date_param)
+
+    return datetime.strptime(res, "%Y-%m-%d")
+
+
+def generate_backfill_task(
+    metrics_type: str, metrics, run_date: date, attach_to_dag
+) -> None:
+    """
+    Generate tasks for back-filling DAG start from Monday,
+    as the original pipeline run on Monday
+    """
+
+    pod_env_vars = service_ping_default_pod_env_vars
+    # override default parameters
+    pod_env_vars["RUN_DATE"] = run_date.isoformat()
+    pod_env_vars["METRICS_BACKFILL"] = metrics
+
+    pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
+
+    task_id = task_name = get_backfill_task_name(
+        metrics_type=metrics_type, start=run_date
+    )
+
+    command = get_backfill_command(metrics_type=metrics_type)
+
+    return KubernetesPodOperator(
+        **gitlab_defaults,
+        image=DATA_IMAGE,
+        task_id=task_id,
+        name=task_name,
+        secrets=service_ping_dag_secrets,
+        env_vars=pod_env_vars,
+        arguments=[command],
+        affinity=get_affinity("extraction_highmem"),
+        tolerations=get_toleration("extraction_highmem"),
+        dag=attach_to_dag,
     )

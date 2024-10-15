@@ -209,7 +209,7 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
     logging.info(drop_query_result)
     if drop_query_result:
         logging.info(drop_query_result[0][0])
-        #query_executor(snowflake_engine, drop_query_result[0][0])
+        # query_executor(snowflake_engine, drop_query_result[0][0])
 
 
 def main(table_name: str, database_type: str) -> None:

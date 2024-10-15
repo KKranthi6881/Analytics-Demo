@@ -31,7 +31,7 @@ source AS (
 
   SELECT
     cloud_connector_configuration.*,
-    TO_TIMESTAMP(snapshot_date)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    AS uploaded_at,
+    TO_TIMESTAMP(snapshot_date)                             AS uploaded_at,
     {{ 
          dbt_utils.generate_surrogate_key(
            [

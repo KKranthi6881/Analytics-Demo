@@ -5,23 +5,7 @@ WITH prep_team_member_history AS (
 
 final AS (
 
-  SELECT
-    dim_team_member_sk,
-    employee_id,
-    hire_rank_asc,
-    CASE
-      WHEN employee_id = '11595'
-        AND hire_rank_asc = 1
-        THEN '2020-09-10'
-      WHEN employee_id = '10718'
-        AND hire_rank_asc = 2
-        THEN '2021-02-15'
-      ELSE hired_date
-    END              AS hire_date,
-    termination_date AS term_date,
-    term_rank_asc,
-    last_date
-
+  SELECT *
   FROM prep_team_member_history
 
 )
@@ -31,5 +15,5 @@ final AS (
     created_by='@rakhireddy',
     updated_by='@rakhireddy',
     created_date='2024-08-14',
-    updated_date='2024-09-30',
+    updated_date='2024-09-05',
 ) }}

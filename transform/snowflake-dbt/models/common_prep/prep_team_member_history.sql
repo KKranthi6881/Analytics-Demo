@@ -199,10 +199,30 @@ combined AS (
   FROM start_date
   LEFT JOIN end_date ON start_date.hire_id = end_date.term_id
     AND start_date.hire_rank_asc = end_date.term_rank_asc
+),
+
+final AS (
+  SELECT
+    dim_team_member_sk,
+    employee_id,
+    hire_rank_asc,
+    CASE
+      WHEN employee_id = '11595'
+        AND hire_rank_asc = 1
+        THEN '2020-09-10'
+      WHEN employee_id = '10718'
+        AND hire_rank_asc = 2
+        THEN '2021-02-15'
+      ELSE hire_date
+    END AS hire_date,
+    term_date,
+    term_rank_asc,
+    last_date
+  FROM combined
+  ORDER BY
+    employee_id ASC,
+    hire_rank_asc DESC
 )
 
 SELECT *
-FROM combined
-ORDER BY
-  employee_id ASC,
-  hire_rank_asc DESC
+FROM final

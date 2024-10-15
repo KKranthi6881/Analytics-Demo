@@ -10045,7 +10045,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - dim_team_member_sk
-              - hired_date
+              - hire_date
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.

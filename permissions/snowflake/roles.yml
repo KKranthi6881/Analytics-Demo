@@ -6168,6 +6168,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jlouw:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jslaughter:
       member_of:
         - snowflake_analyst
@@ -7195,6 +7200,10 @@ users:
       can_login: true
       member_of:
         - jclapper
+  - jlouw:
+      can_login: true
+      member_of:
+        - jlouw
   - judume:
       can_login: true
       member_of:

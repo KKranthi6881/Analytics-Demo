@@ -6314,6 +6314,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - jlouw:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ttavares:
       member_of:
         - snowflake_analyst
@@ -7327,6 +7332,10 @@ users:
       can_login: true
       member_of:
         - eludaway
+  - jlouw:
+      can_login: true
+      member_of:
+        - jlouw
   - jbaumgardner:
       can_login: true
       member_of:

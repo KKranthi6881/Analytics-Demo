@@ -13,7 +13,7 @@ This extract addresses these issues:
 
 Please review the [public-facing handbook page for SaaS Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/) for more information about this process.
 
-### Technical Implementation
+### Technical Implementation 
 There are 3 relevant data structures:
 - SaaS SQL service ping: generated from running a series of `SQL` queries on top of to Snowflake replicated Gitlab.com SAAS Postgres data.
   - `Instance SQL metrics` - SQL queries stored in Snowflake which are translated from `Postgres` to `Snowflake` sql language. 

@@ -448,7 +448,7 @@ def generate_command(metrics_type: str, chunk_no: int, number_of_tasks: int):
     """
     # Namespace, Group, Project, User Level Usage Ping
     return f"""
-        {clone_repo_cmd} && 
+        {clone_repo_cmd} &&
         {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}
     """
 

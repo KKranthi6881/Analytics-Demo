@@ -35,3 +35,13 @@ models:
           data_tests:
             - not_null
             - unique
+    - name: internal_events_ping_namespace
+      tags: ["product", "service_ping"]
+      description: '{{ doc("internal_events_ping_namespace") }}'
+      columns:
+        - name: saas_usage_ping_gitlab_dotcom_namespace_id
+          data_tests:
+            - not_null
+            - unique:
+                config:
+                  where: "ping_date >= DATEADD('day',-3,CURRENT_DATE())"

@@ -4577,11 +4577,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - mnuzzo:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - mpetersen:
       member_of:
         - analyst_growth
@@ -6272,6 +6267,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ahaider:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -6771,10 +6771,6 @@ users:
       can_login: true
       member_of:
         - mnohr
-  - mnuzzo:
-      can_login: true
-      member_of:
-        - mnuzzo
   - mpetersen:
       can_login: true
       member_of:
@@ -7411,6 +7407,10 @@ users:
       can_login: true
       member_of:
         - lionel
+  - ahaider:
+      can_login: true
+      member_of:
+        - ahaider
   - ohoralkoretska:
       can_login: true
       member_of:

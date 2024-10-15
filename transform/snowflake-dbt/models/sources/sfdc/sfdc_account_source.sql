@@ -102,6 +102,7 @@ renamed AS (
     bdr_account_strategy__c AS bdr_account_strategy,
     account_bdr_assigned_user_role__c AS account_bdr_assigned_user_role,
     domains__c AS account_domains,
+    fy22_new_logo_target_list__c AS compensation_target_account,
 
     -- account demographics fields
 

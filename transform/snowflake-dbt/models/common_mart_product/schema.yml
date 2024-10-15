@@ -607,6 +607,9 @@ models:
 
   - name: mart_behavior_structured_event_service_ping_metrics_7d
     description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_7d") }}'
+    freshness:
+      warn_after: {count: 4, period: day}
+      error_after: {count: 6, period: day}
     columns:
       - name: ultimate_parent_namespace_id
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
@@ -621,6 +624,9 @@ models:
 
   - name: mart_behavior_structured_event_service_ping_metrics_28d
     description: '{{ doc("mart_behavior_structured_event_service_ping_metrics_28d") }}'
+    freshness:
+      warn_after: {count: 4, period: day}
+      error_after: {count: 6, period: day}
     columns:
       - name: ultimate_parent_namespace_id
         description: '{{ doc("dim_ultimate_parent_namespace_id") }}'

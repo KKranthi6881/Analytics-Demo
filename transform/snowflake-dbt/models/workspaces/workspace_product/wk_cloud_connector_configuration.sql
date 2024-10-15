@@ -30,7 +30,7 @@ id_uploaded_date AS (
 source AS (
 
   SELECT
-    *,
+    cloud_connector_configuration.*,
     TO_TIMESTAMP(snapshot_date)                                             AS uploaded_at,
     {{ 
          dbt_utils.generate_surrogate_key(

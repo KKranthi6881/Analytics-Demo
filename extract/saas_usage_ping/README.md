@@ -1,3 +1,5 @@
+# Automated Service Ping
+
 ## SaaS Service Ping
 
 SaaS `Service Ping` (formerly known as `usage ping`) is the Service ping process for `GitLab.com`, which is essentially a GitLab-hosted version of `GitLab`. This feature allows GitLab to understand usage data for the SAAS instance broken down on an instance and namespace level.
@@ -178,5 +180,6 @@ There is a separate backfill `DAG` that allows back filling service pings for th
 The process backfills by filtering the queries to only those that query over a specific timeframe defined in the `NAMESPACE_BACKFILL_VAR` variable in the `Airflow`,
 and then passing in the month it is backfilling for as the timeframe.
 
+## Internal Events Namespace Metrics
 
 

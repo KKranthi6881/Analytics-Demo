@@ -54,7 +54,9 @@ final AS (
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.deal_path,
     fct_crm_opportunity.sales_type,
-
+    fct_crm_opportunity.is_stage_3_plus,
+    fct_crm_opportunity.is_stage_4_plus,
+    
     --live fields
     fct_crm_opportunity.sales_qualified_source_live,
     fct_crm_opportunity.sales_qualified_source_grouped_live,
@@ -216,8 +218,6 @@ final AS (
     fct_crm_opportunity.positive_open_net_arr,
     fct_crm_opportunity.closed_deals,
     fct_crm_opportunity.closed_net_arr,
-    is_stage_3_plus,
-    is_stage_4_plus,
     'aggregate'                                                                                           AS source,
     IFF(dim_date.current_first_day_of_fiscal_quarter = snapshot_first_day_of_fiscal_quarter, TRUE, FALSE) AS is_current_snapshot_quarter,
     IFF(dim_date.current_first_day_of_week = dim_date.first_day_of_week, TRUE, FALSE)                     AS is_current_snapshot_week

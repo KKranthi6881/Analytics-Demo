@@ -10,6 +10,7 @@ from unittest import mock
 import pytest
 import requests
 import responses
+
 from extract.saas_usage_ping.utils import Utils
 
 
@@ -20,8 +21,7 @@ def mock_settings_env_vars():
     """
     with mock.patch.dict(
         os.environ,
-        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx",
-         "SNOWFLAKE_PROD_DATABASE": "PROD"},
+        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx", "SNOWFLAKE_PROD_DATABASE": "PROD"},
     ):
         yield
 
@@ -73,7 +73,7 @@ def test_static_variables(utils, attribute, expected_value):
     """
     Test case: check static variables
     """
-    getattr(utils, attribute) == expected_value
+    assert getattr(utils, attribute) == expected_value
 
 
 def test_excluded_sql_metrics(utils):

@@ -19,8 +19,7 @@ prep_crm_person AS (
 
 prep_campaign AS (
 
-  SELECT
-    dim_campaign_id,
+  SELECT DISTINCT
     campaign_name,
     CASE
       WHEN campaign_name = '20200420_Enterprise_CODE_VE'

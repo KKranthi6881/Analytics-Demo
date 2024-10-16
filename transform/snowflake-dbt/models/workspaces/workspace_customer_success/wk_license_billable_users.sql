@@ -20,7 +20,7 @@ SELECT
   prep_product_detail.product_deployment_type,
   SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) AS add_on_name,
 
-  SUM(prep_charge_mrr_daily.quantity)                                  AS license_user_count
+  SUM(prep_charge_mrr_daily.quantity)                                  AS license_user_count_zuora
 FROM prep_charge_mrr_daily
 INNER JOIN prep_product_detail
   ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id

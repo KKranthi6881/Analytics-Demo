@@ -347,8 +347,6 @@ models:
           combination_of_columns:
             - reporting_date
             - dim_subscription_id
-            - dim_crm_account_id
-            - product_deployment_type
             - add_on_name
     columns:
       - name: reporting_date

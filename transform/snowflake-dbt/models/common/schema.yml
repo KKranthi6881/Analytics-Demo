@@ -6280,6 +6280,7 @@ models:
       - name: partner_marketing_task_subject
         description: A non-pii field with the type of subject.
       - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: dim_sales_dev_user_hierarchy
     description: A snapshotted history of sales dev user hierarchy from SFDC.

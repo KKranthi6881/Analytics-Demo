@@ -2334,6 +2334,7 @@ models:
         meta:
            masking_policy: data_science_sensitive
       - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: prep_performance_indicators_yaml
     description: '{{ doc("prep_performance_indicators_yaml") }}'

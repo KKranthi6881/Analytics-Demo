@@ -30,4 +30,3 @@ WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
   AND add_on_name IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
   AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
 GROUP BY ALL
-ORDER BY 1 DESC, 2

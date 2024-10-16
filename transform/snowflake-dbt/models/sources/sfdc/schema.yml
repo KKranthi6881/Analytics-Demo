@@ -635,6 +635,8 @@ models:
       - name: task_subject
         meta:
            masking_policy: data_science_sensitive
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
            
   - name: sfdc_customer_subscription_source
     description: Source model for SFDC custom object customer customer_subscription

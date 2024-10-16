@@ -456,6 +456,11 @@ WITH map_merged_crm_account AS (
       sfdc_account.bdr_account_research,
       sfdc_account.bdr_account_strategy,
       sfdc_account.account_bdr_assigned_user_role,
+      sfdc_account.gs_csm_compensation_pool,
+      sfdc_account.groove_notes,
+      sfdc_account.groove_engagement_status,
+      sfdc_account.groove_inferred_status,
+      sfdc_account.compensation_target_account,
 
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,

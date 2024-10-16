@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('rpt_arr_snapshot_combined','rpt_arr_snapshot_combined')
-]) }}
+]) }} 
 
 , parent_arr AS (
 

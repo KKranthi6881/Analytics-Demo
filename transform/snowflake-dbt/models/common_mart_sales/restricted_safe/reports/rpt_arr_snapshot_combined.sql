@@ -97,57 +97,62 @@ unioned AS (
   FROM rpt_arr_snapshot_combined_5th_calendar_day
   WHERE arr_month >= '2024-03-01'
 
+),
+
+segment_ranking AS (
+  SELECT
+    *,
+    (CASE WHEN parent_crm_account_sales_segment = 'Large' THEN 4
+      WHEN parent_crm_account_sales_segment = 'Mid-Market' THEN 3
+      WHEN parent_crm_account_sales_segment = 'SMB' THEN 2
+      WHEN parent_crm_account_sales_segment = 'PubSec' THEN 1
+    END) AS segment_ranking
+
+  FROM unioned
+),
+
+segment_maxed AS (
+  SELECT
+    dim_parent_crm_account_id,
+    MAX(segment_ranking) AS segment_ranked,
+    (CASE WHEN segment_ranked = 4 THEN 'Large'
+      WHEN segment_ranked = 3 THEN 'Mid-Market'
+      WHEN segment_ranked = 2 THEN 'SMB'
+      WHEN segment_ranked = 1 THEN 'PubSec'
+    END)                 AS segment
+  FROM segment_ranking
+  GROUP BY 1
+),
+
+final AS (
+  SELECT
+    unioned.*,
+    segment_maxed.segment AS segment_modified
+  FROM unioned
+  LEFT JOIN segment_maxed
+    ON unioned.dim_parent_crm_account_id = segment_maxed.dim_parent_crm_account_id
+
 )
 
-,segment_ranking as (
-   SELECT 
+SELECT
   *,
-  (CASE WHEN parent_crm_account_sales_segment='Large' THEN 4
-        WHEN parent_crm_account_sales_segment='Mid-Market' THEN 3
-        WHEN parent_crm_account_sales_segment='SMB' THEN 2
-        WHEN parent_crm_account_sales_segment='PubSec' THEN 1 End) as Segment_ranking
-
-FROM unioned
-)
-
-,segment_maxed as (
-  Select dim_parent_crm_account_id, 
-  max(Segment_ranking) as Segment_ranked ,
-    (CASE WHEN Segment_ranked=4 THEN 'Large' 
-          WHEN Segment_ranked=3 THEN 'Mid-Market'
-          WHEN Segment_ranked=2 THEN 'SMB'
-          WHEN Segment_ranked=1 THEN 'PubSec' End) as segment 
-     from segment_ranking
-     group by 1
-)
-
-,final as (
-Select 
-  unioned.*,
-  segment_maxed.segment as segment_modified
-from unioned  
-left join segment_maxed
-on unioned.dim_parent_crm_account_id=segment_maxed.dim_parent_crm_account_id
-
-)
-
-SELECT 
-  *,
-  MAX(arr_month) OVER () AS max_arr_month,
-  CASE WHEN product_name ilike '%Premium%' then 'Premium'
-    WHEN product_rate_plan_name ilike '%duo%' then 'Duo Pro'
-    WHEN product_rate_plan_name ilike '%Success%Plan%Services%' THEN 'Success Plan Services'
-    WHEN product_rate_plan_name ilike '%Dedicate%' then 'Dedicated-Ultimate'
-    WHEN product_name ilike '%Ultimate%' then 'Ultimate'
-    WHEN product_rate_plan_name ilike '%Enterprise%Agile%Planning%' then 'Enterprise Agile Planning'
-    WHEN product_rate_plan_name ilike '%Gitlab%Storage%' THEN 'Storage'
-    WHEN product_rate_plan_name ilike '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
-    WHEN product_name ilike '%Bronze%' or product_tier_name ilike '%Starter%' THEN 'Bronze/Starter'  else 'Others' end
-  as product_name_modified,
-    CASE WHEN product_delivery_type = 'Not Applicable' THEN 
-      (CASE WHEN Product_Rate_plan_name like 'SaaS%' THEN 'SaaS' 
-        WHEN Product_Rate_plan_name like 'Self-Managed%' THEN 'Self-Managed' 
-        WHEN Product_Rate_plan_name like 'Dedicated%' THEN 'SaaS' END) 
-      ELSE product_delivery_type END 
-    as product_delivery_type_modified
+  MAX(arr_month) OVER ()                                                                                              AS max_arr_month,
+  CASE WHEN product_name ILIKE '%Premium%' THEN 'Premium'
+    WHEN product_rate_plan_name ILIKE '%duo%' THEN 'Duo Pro'
+    WHEN product_rate_plan_name ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
+    WHEN product_rate_plan_name ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
+    WHEN product_name ILIKE '%Ultimate%' THEN 'Ultimate'
+    WHEN product_rate_plan_name ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
+    WHEN product_rate_plan_name ILIKE '%Gitlab%Storage%' THEN 'Storage'
+    WHEN product_rate_plan_name ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+    WHEN product_name ILIKE '%Bronze%' OR product_tier_name ILIKE '%Starter%' THEN 'Bronze/Starter' ELSE 'Others' END
+    AS product_name_modified,
+  CASE WHEN product_delivery_type = 'Not Applicable'
+      THEN
+        (CASE WHEN product_rate_plan_name LIKE 'SaaS%' THEN 'SaaS'
+          WHEN product_rate_plan_name LIKE 'Self-Managed%' THEN 'Self-Managed'
+          WHEN product_rate_plan_name LIKE 'Dedicated%' THEN 'SaaS'
+        END)
+    ELSE product_delivery_type END
+    AS product_delivery_type_modified
 FROM final

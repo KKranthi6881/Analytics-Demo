@@ -193,7 +193,7 @@ combined AS (
     start_date.hire_id                                                                              AS employee_id,
     start_date.hire_rank_asc,
     start_date.hire_date                                                                            AS hired_date,
-    end_date.term_date                                                                              AS termination_date,
+    end_date.term_date                                                                              AS term_date,
     end_date.term_rank_asc,
     COALESCE(end_date.term_date, CURRENT_DATE())                                                    AS last_date
   FROM start_date
@@ -213,7 +213,7 @@ final AS (
       WHEN employee_id = '10718'
         AND hire_rank_asc = 2
         THEN '2021-02-15'
-      ELSE hire_date
+      ELSE hired_date
     END AS hire_date,
     term_date,
     term_rank_asc,

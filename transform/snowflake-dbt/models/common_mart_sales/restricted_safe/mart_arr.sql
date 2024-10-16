@@ -209,7 +209,9 @@ WITH dim_billing_account AS (
 
     SELECT
       cohort_diffs.*,
-      arr_band_calc
+      arr_band_calc,
+      customer_band_level_1,
+      customer_band_level_2
     FROM cohort_diffs
     LEFT JOIN parent_arr_band_calc
       ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month

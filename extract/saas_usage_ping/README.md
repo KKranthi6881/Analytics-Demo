@@ -203,24 +203,23 @@ subgraph RESTful API
     METRICS[Metrics list]
 end
 subgraph Transform YML to SQL file
-    DWN>Download metrics file]
-    DWN --> TR{{Transform YML -> SQL file}}
+    DWN>Metrics file]
+    DWN --Transform--> TR{{Transform YML -> SQL file}}
     TR --> GEN{{Generate queries}}
-    GEN --> SAV[Save to json file]
+    GEN --Save--> SAV[Save to json file]
 end
 
-METRICS -->DWN
+METRICS -- Download metrics file -->DWN
 
 subgraph Calculate metrics
     CAL[(Calculate metrics value)]
-    CAL --> INS[Insert data into table]
-    INS --> RAWT[Final Table in RAW]
+    CAL --Insert--> INS[Insert data into table]
 end
 
-7D -..-> CAL  
-28D -..-> CAL  
-ALL -..-> CAL  
-RAWT -..-> INT   
+7D -.Calculate.-> CAL  
+28D -.Calculate.-> CAL  
+ALL -.Calculate.-> CAL  
+INS -.Upload to the table.-> INT   
 
 subgraph Snowflake
     subgraph RAW        

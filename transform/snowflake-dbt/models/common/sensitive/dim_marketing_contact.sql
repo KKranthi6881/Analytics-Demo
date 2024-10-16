@@ -353,7 +353,7 @@ final AS (
     CASE
       WHEN RLIKE(emails.email_address, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.ru$')
         THEN TRUE
-      WHEN COALESCE(zuora.country, marketo_lead.country, sfdc.country, customer_db.country) IN ('Iran, Islamic Republic of','Cuba','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+      WHEN COALESCE(zuora.country, marketo_lead.country, sfdc.country, customer_db.country) IN ('Iran, Islamic Republic of','Cuba','North Korea','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
         THEN TRUE
       ELSE FALSE
     END AS is_in_embargoed_country

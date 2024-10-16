@@ -234,3 +234,6 @@ subgraph Snowflake
 end
     
 ```
+
+Other details are located in the handbook page [Internal events namespace metrics](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#internal-events-namespace-metrics).
+

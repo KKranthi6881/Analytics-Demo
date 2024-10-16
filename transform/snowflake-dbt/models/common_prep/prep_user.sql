@@ -1,5 +1,5 @@
 {{ config(
-    tags=["product"]
+    tags=["mnpi_exception", "product"]
 ) }}
 
 {{ config({

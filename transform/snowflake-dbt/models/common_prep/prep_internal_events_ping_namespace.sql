@@ -3,7 +3,7 @@
 ) }}
 
 {{ simple_cte([
-    ('saas_usage_ping_namespace', 'internal_events_ping_namespace'),
+    ('internal_events_ping_namespace', 'internal_events_ping_namespace'),
     ('dim_date', 'dim_date')
 ]) }}
 
@@ -16,7 +16,7 @@
       ping_date, --currently wrong date input in the airflow run
       TO_DATE(_uploaded_at)                                           AS run_date,
       counter_value
-    FROM saas_usage_ping_namespace
+    FROM internal_events_ping_namespace
     WHERE error = 'Success'
 
 ), joined AS (

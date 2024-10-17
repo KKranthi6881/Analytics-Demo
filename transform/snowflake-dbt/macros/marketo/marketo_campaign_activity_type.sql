@@ -151,6 +151,9 @@
       WHEN {{ campaign_type }} = 'Nurture'
         AND LOWER({{ campaign_member_status }}) IN ('influenced')
         THEN 'Nurture: Influenced'
+      WHEN LOWER({{ campaign_name }})  LIKE '%saas%'
+        AND LOWER({{ campaign_name }})  LIKE '%trial%'
+        THEN 'Form - SaaS Trial'
     END AS activity_type
   
 

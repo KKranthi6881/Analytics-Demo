@@ -414,8 +414,7 @@ trial_saas_personal AS (
   LEFT JOIN prep_crm_person
     ON combined_campaigns_with_activity_type.dim_marketo_person_id = prep_crm_person.marketo_lead_id
   WHERE prep_crm_person.email_domain_type = 'Personal email domain'
-    AND LOWER(combined_campaigns_with_activity_type.campaign_name) LIKE '%saas%'
-    AND LOWER(combined_campaigns_with_activity_type.campaign_name) LIKE '%trial%'
+    AND activity_type = 'Form - SaaS Trial'
 
 ),
 

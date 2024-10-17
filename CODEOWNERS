@@ -59,25 +59,25 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/common/dimensions_local/financial/                   @chrissharp @michellecooper @iweeks @snalamaru
 /transform/snowflake-dbt/models/common/dimensions_local/general_and_administrative/  @pempey @iweeks @lisvinueza
 /transform/snowflake-dbt/models/common/dimensions_local/product_and_engineering/     @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @michellecooper @iweeks @snalamaru @mdrussell
-/transform/snowflake-dbt/models/common/dimensions_shared/   @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
+/transform/snowflake-dbt/models/common/dimensions_local/sales_and_marketing/         @chrissharp @michellecooper @iweeks @snalamaru @mdrussell @lisvinueza
+/transform/snowflake-dbt/models/common/dimensions_shared/   @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
 /transform/snowflake-dbt/models/common/facts_general_and_administrative/             @pempey @iweeks @lisvinueza
 /transform/snowflake-dbt/models/common/facts_product_and_engineering/                @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @michellecooper @iweeks @snalamaru @mdrussell
+/transform/snowflake-dbt/models/common/facts_sales_and_marketing/                    @chrissharp @michellecooper @iweeks @snalamaru @mdrussell @lisvinueza
 /transform/snowflake-dbt/models/common/facts_financial/                              @chrissharp @michellecooper @iweeks @snalamaru
 
 /transform/snowflake-dbt/models/common_mapping/     @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
-/transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
+/transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
 
-/transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
+/transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
 /transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru
 /transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @michellecooper @iweeks @snalamaru
 /transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
-/transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @michellecooper @iweeks @snalamaru
+/transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza
 
-/transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru @mdrussell @iweeks  @michellecooper
+/transform/snowflake-dbt/models/legacy/smau_events/ @chrissharp @snalamaru @mdrussell @iweeks @michellecooper
 /transform/snowflake-dbt/models/legacy/snapshots/   @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks
-/transform/snowflake-dbt/models/legacy/snowplow/    @chrissharp @snalamaru @mdrussell @pempey @iweeks  @michellecooper
+/transform/snowflake-dbt/models/legacy/snowplow/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
 
 /transform/snowflake-dbt/models/sources/customers/  @vedprakash2021 @rbacovic @chrissharp @snalamaru @mdrussell @iweeks
 /transform/snowflake-dbt/models/legacy/customers/   @chrissharp @snalamaru @mdrussell @iweeks
@@ -122,7 +122,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/sources/saas_usage_ping     @vedprakash @rbacovic @jjstark
 
 /transform/snowflake-dbt/models/sources/sfdc/               @jjstark @paul_armstrong @michellecooper @iweeks @chrissharp @snalamaru
-/transform/snowflake-dbt/models/legacy/sfdc/                @michellecooper @iweeks @chrissharp @snalamaru
+/transform/snowflake-dbt/models/legacy/sfdc/                @michellecooper @iweeks @chrissharp @snalamaru @lisvinueza
 
 /transform/snowflake-dbt/models/sources/snowflake/          @jjstark @paul_armstrong @pempey @iweeks
 /transform/snowflake-dbt/models/legacy/snowflake/           @pempey @iweeks

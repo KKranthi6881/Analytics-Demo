@@ -12,7 +12,7 @@ renamed AS (
     id::NUMBER                    AS id,
     trial_account_id::NUMBER      AS trial_account_id,
     quantity::NUMBER              AS quantity,
-    product_rate_plan_id::VARCHAR AS product_rate_plan_id,
+    product_rate_plan_id          AS product_rate_plan_id,
     subscription_name::VARCHAR    AS subscription_name,
     start_date::DATE              AS start_date,
     end_date::DATE                AS end_date,

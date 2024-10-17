@@ -20,7 +20,8 @@ WITH source AS (
         WHEN trial_type::INTEGER = 1 THEN 'Ultimate/Premium'
         WHEN trial_type::INTEGER = 2 THEN 'DuoPro'
         ELSE NULL
-      END AS trial_type_name
+      END AS trial_type_name,
+      product_rate_plan_id             AS product_rate_plan_id
     FROM source
 
 

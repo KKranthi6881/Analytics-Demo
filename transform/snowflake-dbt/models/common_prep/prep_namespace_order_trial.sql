@@ -32,6 +32,8 @@ WITH trial_histories AS (
     order_created_at, 
     order_updated_at, 
     order_source,
+    subscription_id                                        AS dim_subscription_id,
+    product_rate_plan_id,
     'orders'                                               AS record_source 
 
     FROM {{ ref('customers_db_orders_source') }} 
@@ -59,7 +61,9 @@ WITH trial_histories AS (
       COALESCE(trial_histories.expired_on, trial_orders.order_end_date)                                              AS order_end_date,
       COALESCE(trial_histories.created_at, trial_orders.order_created_at)                                            AS order_created_at,
       COALESCE(trial_histories.updated_at, trial_orders.order_updated_at)                                            AS order_updated_at,
-      COALESCE(trial_histories.glm_source, trial_orders.order_source)                                                AS glm_source,   
+      COALESCE(trial_histories.glm_source, trial_orders.order_source)                                                AS glm_source,
+      trial_orders.dim_subscription_id,
+      trial_orders.product_rate_plan_id,
       trial_histories.glm_content,
       trial_histories.trial_entity,
       trial_histories.trial_type,
@@ -76,7 +80,7 @@ WITH trial_histories AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2023-06-19",
-    updated_date="2024-04-12"
+    updated_date="2024-10-17"
 ) }}

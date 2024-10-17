@@ -49,10 +49,10 @@ WITH dim_billing_account AS (
 
 ), joined AS (
 
-  SELECT
-    --primary_key
-    {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 'dim_subscription.subscription_name', 'fct_mrr.dim_product_detail_id']) }}
-      AS primary_key,
+    SELECT
+      --primary_key
+      {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 'dim_subscription.subscription_name', 'fct_mrr.dim_product_detail_id']) }}
+                                                                                      AS primary_key,
 
       --date info
       dim_date.date_actual                                                            AS arr_month,
@@ -61,7 +61,7 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_start_month                                       AS subscription_start_month,
       dim_subscription.subscription_end_month                                         AS subscription_end_month,
 
-    --billing account info
+      --billing account info
       dim_billing_account.dim_billing_account_id                                      AS dim_billing_account_id,
       dim_billing_account.sold_to_country                                             AS sold_to_country,
       dim_billing_account.billing_account_name                                        AS billing_account_name,
@@ -71,7 +71,7 @@ WITH dim_billing_account AS (
       dim_billing_account.auto_pay                                                    AS auto_pay,
       dim_billing_account.default_payment_method_type                                 AS default_payment_method_type,
 
-    -- crm account info
+      -- crm account info
       dim_crm_account.dim_crm_account_id                                              AS dim_crm_account_id,
       dim_crm_account.crm_account_name                                                AS crm_account_name,
       dim_crm_account.dim_parent_crm_account_id                                       AS dim_parent_crm_account_id,
@@ -99,7 +99,7 @@ WITH dim_billing_account AS (
       dim_crm_account.parent_crm_account_upa_postal_code                              AS parent_crm_account_upa_postal_code,
       dim_crm_account.crm_account_employee_count                                      AS crm_account_employee_count,
 
-    --subscription info
+      --subscription info
       dim_subscription.dim_subscription_id                                            AS dim_subscription_id,
       dim_subscription.dim_subscription_id_original                                   AS dim_subscription_id_original,
       dim_subscription.subscription_status                                            AS subscription_status,
@@ -116,20 +116,20 @@ WITH dim_billing_account AS (
       dim_crm_account.crm_account_arr_cohort_quarter                                  AS crm_account_cohort_quarter,
       dim_crm_account.parent_account_arr_cohort_month                                 AS parent_account_cohort_month,
       dim_crm_account.parent_account_arr_cohort_quarter                               AS parent_account_cohort_quarter,
-    dim_subscription.auto_renew_native_hist,
-    dim_subscription.auto_renew_customerdot_hist,
-    dim_subscription.turn_on_cloud_licensing,
-    dim_subscription.turn_on_operational_metrics,
-    dim_subscription.contract_operational_metrics,
-    dim_subscription.contract_auto_renewal,
-    dim_subscription.turn_on_auto_renewal,
-    dim_subscription.contract_seat_reconciliation,
-    dim_subscription.turn_on_seat_reconciliation,
-    dim_subscription.invoice_owner_account,
-    dim_subscription.creator_account,
-    dim_subscription.was_purchased_through_reseller,
+      dim_subscription.auto_renew_native_hist,
+      dim_subscription.auto_renew_customerdot_hist,
+      dim_subscription.turn_on_cloud_licensing,
+      dim_subscription.turn_on_operational_metrics,
+      dim_subscription.contract_operational_metrics,
+      dim_subscription.contract_auto_renewal,
+      dim_subscription.turn_on_auto_renewal,
+      dim_subscription.contract_seat_reconciliation,
+      dim_subscription.turn_on_seat_reconciliation,
+      dim_subscription.invoice_owner_account,
+      dim_subscription.creator_account,
+      dim_subscription.was_purchased_through_reseller,
 
-    --product info
+      --product info
       dim_product_detail.dim_product_detail_id                                        AS dim_product_detail_id,
       dim_product_detail.product_tier_name                                            AS product_tier_name,
       dim_product_detail.product_delivery_type                                        AS product_delivery_type,
@@ -143,25 +143,25 @@ WITH dim_billing_account AS (
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
-    -- MRR values
-    --  not needed as all charges in fct_mrr are recurring
-    --  fct_mrr.charge_type,
+      -- MRR values
+      --  not needed as all charges in fct_mrr are recurring
+      --  fct_mrr.charge_type,
       fct_mrr.unit_of_measure                                                         AS unit_of_measure,
       fct_mrr.mrr                                                                     AS mrr,
       fct_mrr.arr                                                                     AS arr,
       fct_mrr.quantity                                                                AS quantity
-  FROM fct_mrr
-  INNER JOIN dim_subscription
+    FROM fct_mrr
+    INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
-  INNER JOIN dim_product_detail
+    INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr.dim_product_detail_id
-  INNER JOIN dim_billing_account
+    INNER JOIN dim_billing_account
       ON dim_billing_account.dim_billing_account_id = fct_mrr.dim_billing_account_id
-  INNER JOIN dim_date
+    INNER JOIN dim_date
       ON dim_date.date_id = fct_mrr.dim_date_id
-  LEFT JOIN dim_crm_account
-    ON dim_billing_account.dim_crm_account_id = dim_crm_account.dim_crm_account_id
-  WHERE dim_crm_account.is_jihu_account != 'TRUE'
+    LEFT JOIN dim_crm_account
+      ON dim_billing_account.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+    WHERE dim_crm_account.is_jihu_account != 'TRUE'
 
 ), cohort_diffs AS (
 
@@ -179,32 +179,32 @@ WITH dim_billing_account AS (
 
 ), parent_arr AS (
 
-  SELECT
-    arr_month,
-    dim_parent_crm_account_id,
+    SELECT
+      arr_month,
+      dim_parent_crm_account_id,
       SUM(arr)                                   AS arr
-  FROM joined
-  {{ dbt_utils.group_by(n=2) }}
+    FROM joined
+    {{ dbt_utils.group_by(n=2) }}
 
 ), parent_arr_band_calc AS (
 
-  SELECT
-    arr_month,
-    dim_parent_crm_account_id,
-    CASE
-      WHEN arr > 5000 THEN 'ARR > $5K'
-      WHEN arr <= 5000 THEN 'ARR <= $5K'
+    SELECT
+      arr_month,
+      dim_parent_crm_account_id,
+      CASE
+        WHEN arr > 5000 THEN 'ARR > $5K'
+        WHEN arr <= 5000 THEN 'ARR <= $5K'
       END                                        AS arr_band_calc
-  FROM parent_arr
+    FROM parent_arr
 
 ), final_table AS (
 
-  SELECT
-    cohort_diffs.*,
+    SELECT
+      cohort_diffs.*,
       arr_band_calc
-  FROM cohort_diffs
-  LEFT JOIN parent_arr_band_calc
-    ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
+    FROM cohort_diffs
+    LEFT JOIN parent_arr_band_calc
+      ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
       AND cohort_diffs.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
 
 )

@@ -16,7 +16,8 @@
     ('dim_date', 'dim_date'),
     ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_deal_path', 'dim_deal_path')
+    ('dim_deal_path', 'dim_deal_path'),
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }},
 
 sheetload_partner_discount AS (
@@ -383,7 +384,7 @@ final AS (
       WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'
         THEN 'APJ'
       ELSE dim_crm_user_hierarchy.crm_user_geo
-    END                                           AS report_geo_updated, --need to check this field
+    END                                           AS report_geo_updated, 
     dim_crm_user_hierarchy.crm_user_area          AS report_area,
     dim_crm_user_hierarchy.crm_user_region        AS report_region,
     dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,
@@ -396,13 +397,13 @@ final AS (
     manager_data_3rd_line.user_email              AS opportunity_owner_3rd_line_manager_email,
     manager_data_4th_line.user_email              AS opportunity_owner_4th_line_manager_email
   FROM discount_prep_step_4
-  LEFT JOIN prod.restricted_safe_common.dim_crm_opportunity
+  LEFT JOIN dim_crm_opportunity
     ON discount_prep_step_4.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-  LEFT JOIN prod.restricted_safe_common.fct_crm_opportunity -- updated
-    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id -- updated
-  LEFT JOIN prod.common.dim_crm_user_hierarchy -- updated
+  LEFT JOIN fct_crm_opportunity
+    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_user_hierarchy
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk -- updated
-  LEFT JOIN prod.common.dim_crm_user
+  LEFT JOIN dim_crm_user
     ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN manager_data
     ON dim_crm_user.manager_id = manager_data.dim_crm_user_id

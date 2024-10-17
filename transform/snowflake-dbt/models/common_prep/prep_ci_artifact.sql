@@ -41,10 +41,11 @@
     SELECT
       dim_namespace_id,
       dim_plan_id,
+      plan_group,
       MIN(valid_from) AS valid_from,
       MAX(valid_to) AS valid_to
     FROM dim_namespace_plan_lag
-    GROUP BY 1, 2
+    GROUP BY 1, 2, 3
 
 ), joined AS (
     

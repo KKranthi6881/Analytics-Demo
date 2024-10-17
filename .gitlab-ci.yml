@@ -333,7 +333,7 @@ clone_stop:
   when: manual
   allow_failure: true
 
-snowflake_provisioning_snowflake_users:
+👥 snowflake_provisioning_snowflake_users:
   <<: *snowflake_provisioning_automation
   rules:
     # only allow trigger if MR approved
@@ -350,7 +350,7 @@ snowflake_provisioning_snowflake_users:
 
     - python3 provision_users/provision_users.py $IS_TEST_RUN_FINAL $IS_DEV_DB_FINAL
 
-snowflake_provisioning_roles_yaml:
+📚 snowflake_provisioning_roles_yaml:
   <<: *snowflake_provisioning_automation
   script:
     # update_roles_yaml.py specific arguments below

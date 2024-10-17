@@ -17,7 +17,7 @@
 
         ![image](/uploads/2a5ecbdf3adc6093069bf8951282af43/image.png){width=525 height=116}
         </details>
-    - [ ] Run CI job: Stage :snake: Python `snowflake_provisioning_snowflake_users`
+    - [ ] Run CI job: Stage :snake: Python `👥 snowflake_provisioning_snowflake_users`
     - [ ] Run CI job: Stage :snake: Python: `🧊permifrost_spec_test`
 1. [ ] Merge MR
 1. [ ] Add or remove email(s) in the [Snowflake Okta Google Group](https://groups.google.com/a/gitlab.com/g/okta-snowflake-users/members?pli=1)

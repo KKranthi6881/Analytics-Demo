@@ -356,7 +356,7 @@ tables:
         , expired_on
         , created_at
         , updated_at
-        , glm_sourcex
+        , glm_source
         , glm_content
         , trial_entity
         , trial_type

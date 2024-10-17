@@ -24,14 +24,27 @@
 
     {% endif %}
 
-), dim_namespace_agg AS (
+), dim_namespace_plan_lag AS ( -- this is a gaps and islands problem so we need the min and max valid_from per each group
 
     SELECT 
-      dim_namespace_id, 
-      dim_plan_id, 
-      MIN(valid_from) AS valid_from, 
-      MAX(valid_to) AS valid_to
+      dim_namespace_id,
+      dim_plan_id,
+      valid_from,
+      IFNULL(valid_to, CURRENT_TIMESTAMP())                                                                    AS valid_to,      
+      LAG(dim_plan_id, 1, 0) OVER (PARTITION BY dim_namespace_id ORDER BY valid_from)                          AS lag_plan,
+      CONDITIONAL_TRUE_EVENT(dim_plan_id != lag_plan) OVER (PARTITION BY dim_namespace_id ORDER BY valid_from) AS plan_group,
+      LEAD(valid_from,1) OVER (PARTITION BY dim_namespace_id, dim_plan_id ORDER BY valid_from)                 AS next_entry
     FROM dim_namespace_plan_hist
+    GROUP BY 1, 2
+
+), dim_namespace_agg AS (
+
+    SELECT
+      dim_namespace_id,
+      dim_plan_id,
+      MIN(valid_from) AS valid_from,
+      MAX(valid_to) AS valid_to
+    FROM dim_namespace_plan_lag
     GROUP BY 1, 2
 
 ), joined AS (

@@ -35,7 +35,6 @@
       CONDITIONAL_TRUE_EVENT(dim_plan_id != lag_plan) OVER (PARTITION BY dim_namespace_id ORDER BY valid_from) AS plan_group,
       LEAD(valid_from,1) OVER (PARTITION BY dim_namespace_id, dim_plan_id ORDER BY valid_from)                 AS next_entry
     FROM dim_namespace_plan_hist
-    GROUP BY 1, 2
 
 ), dim_namespace_agg AS (
 

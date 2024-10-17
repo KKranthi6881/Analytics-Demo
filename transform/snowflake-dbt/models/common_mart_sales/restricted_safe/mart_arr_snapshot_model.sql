@@ -40,9 +40,6 @@ WITH snapshot_dates AS (
        {{ dbt_utils.generate_surrogate_key(['snapshot_id', 'primary_key']) }} AS mart_arr_snapshot_id,
        *
      FROM mart_arr_spined
-      LEFT JOIN parent_arr_band_calc
-      ON cohort_diffs.arr_month = parent_arr_band_calc.arr_month
-      AND cohort_diffs.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
 
 )
 

@@ -3963,11 +3963,6 @@ roles:
           write:
             - jonglee_prep.*.*
             - jonglee_prod.*.*
-  - joshua:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jpeguero:
       member_of:
         - analyst_finance
@@ -6655,10 +6650,6 @@ users:
       can_login: true
       member_of:
         - jonglee
-  - joshua:
-      can_login: true
-      member_of:
-        - joshua
   - jpeguero:
       can_login: true
       member_of:

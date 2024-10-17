@@ -189,7 +189,7 @@ class PostgresPipelineTable:
         target_engine: Engine,
         metadata_engine: Engine,
         database_type: str,
-    ) -> bool:  ## edit this for cells iteration 2
+    ) -> bool:
         load_by_id_export_type = "backfill"
         (
             is_backfill_needed,
@@ -207,8 +207,28 @@ class PostgresPipelineTable:
         if not self.is_incremental() or not is_backfill_needed:
             logging.info("table does not need incremental backfill")
             return False
-
         target_table = self.get_temp_target_table_name()
+        if database_type == "cells":
+            # run backfill for cells only when legacy db backfill is completed and loaded to respective temp table successfully.
+            # check legacy backfill completion status, if built successfully, run cells backfill
+            if target_engine.has_table(target_table):
+                logging.info(
+                    "Found the corresponding legacy db temp table, starting cells backfill"
+                )
+
+            # else don't run cells backfill
+            else:
+                logging.info(
+                    "Legacy db backfill not completed, aborting cells backfill"
+                )
+                return False
+        else:
+            # if legacy temp table exists, this means the follower cells table backfill needs to complete before uploading, don't run backfill for legacy db
+            if target_engine.has_table(target_table):
+                logging.info(
+                    f"Found the corresponding legacy db temp table {target_table}, aborting backfill"
+                )
+                return False
         return self._do_load_by_id(
             source_engine,
             target_engine,
@@ -272,7 +292,11 @@ class PostgresPipelineTable:
             self.query, self.source_table_primary_key
         )
         load_by_id_export_type = "deletes"
-        deletes_table = self.get_temp_target_table_name()
+
+        if database_type == "cells":
+            deletes_table = self.get_temp_target_table_name() + "_CELLS"
+        else:
+            deletes_table = self.get_temp_target_table_name()
 
         is_delete_export_needed, initial_load_start_date, start_pk = self.check_deletes(
             metadata_engine, DELETE_METADATA_TABLE

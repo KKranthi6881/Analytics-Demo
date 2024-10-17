@@ -21,7 +21,15 @@ WITH sfdc_campaign_info AS (
       bizible_touchpoint_enabled_setting,
       strategic_marketing_contribution,
       region,
-      sub_region,
+      CASE
+        WHEN sub_region = 'Central' AND region = 'EMEA'
+            THEN 'Central Europe'
+        WHEN sub_region = 'Northern' AND region = 'EMEA'
+            THEN 'Northern Europe'
+        WHEN sub_region = 'Southern' AND region = 'EMEA'
+            THEN 'Southern Europe'
+        ELSE sub_region
+      END AS sub_region,
       large_bucket,
       reporting_type,
       allocadia_id,
@@ -73,7 +81,7 @@ WITH sfdc_campaign_info AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@degan",
+    updated_by="@rkohnke",
     created_date="2021-03-01",
-    updated_date="2024-05-06"
+    updated_date="2024-10-09"
 ) }}

@@ -138,6 +138,13 @@ renamed AS (
     is_defaulted_trial__c as is_defaulted_trial,
     {{ sfdc_source_buckets('leadsource') }}
 
+    -- worked by
+    mql_worked_by_user_name__c AS mql_worked_by_user_id,
+    mql_worked_by_user_manager_name__c AS mql_worked_by_user_manager_id,
+    last_worked_by_date_time__c::DATE AS last_worked_by_date,
+    last_worked_by_date_time__c::TIMESTAMP AS last_worked_by_datetime,
+    last_worked_by_user_manager_name__c AS last_worked_by_user_manager_id,
+    last_worked_by_user_name__c AS last_worked_by_user_id,
 
     -- account demographics fields
     account_demographics_sales_segment__c AS account_demographics_sales_segment,
@@ -181,6 +188,32 @@ renamed AS (
     tracrtc__first_response_time_start__c AS traction_first_response_time,
     tracrtc__first_response_time_in_seconds__c AS traction_first_response_time_seconds,
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
+
+    --Groove
+    groove_active_flows_count__c AS groove_active_flows_count,
+    groove_added_to_flow_date__c::DATE AS groove_added_to_flow_date,
+    groove_flow_completed_date__c::DATE AS groove_flow_completed_date,
+    dascoopcomposer__is_created_by_groove__c AS is_created_by_groove,
+    groove_last_engagement__c AS groove_last_engagement_datetime,
+    groove_last_engagement_type__c AS groove_last_engagement_type,
+    groove_last_flow_name__c AS groove_last_flow_name,
+    groove_last_flow_status__c AS groove_last_flow_status,
+    groove_last_flow_step_number__c AS groove_last_flow_step_number,
+    groove_last_flow_step_type__c AS groove_last_flow_step_type,
+    groove_last_step_completed__c AS groove_last_step_completed_datetime,
+    groove_last_step_skipped__c AS groove_last_step_skipped,
+    groove_last_touch__c AS groove_last_touch_datetime,
+    groove_last_touch_type__c AS groove_last_touch_type,
+    dascoopcomposer__groove_log_a_call__c AS groove_log_a_call_url,
+    groove_next_step_due_date__c::DATE AS groove_next_step_due_date,
+    dascoopcomposer__normalized_mobile__c AS groove_mobile_number,
+    dascoopcomposer__normalized_phone__c AS groove_phone_number,
+    groove_overdue_days__c AS groove_overdue_days,
+    groove_removed_from_flow_date__c::DATE AS groove_removed_from_flow_date,
+    groove_removed_from_flow_reason__c AS groove_removed_from_flow_reason,
+    dascoopcomposer__groove_create_opportunity__c AS groove_create_opportunity_url,
+    groove_engagement_score__c AS groove_engagement_score,
+    groove_outbound_email_counter__c AS groove_outbound_email_counter,
 
     --gl info
     account_owner__c AS account_owner,

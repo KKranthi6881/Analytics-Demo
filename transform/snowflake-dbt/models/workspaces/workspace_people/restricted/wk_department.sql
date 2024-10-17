@@ -64,8 +64,8 @@ SELECT
       THEN 'Product Leadership'
     WHEN department = 'Product Monetization'
       THEN 'Monetization'
-    WHEN department IN ('UX Research', 'Technical Writing (inactive)', 'Product Design (inactive)')
-      THEN 'UX'
+    WHEN department = 'UX'
+      THEN 'UX Research'
     WHEN department = 'Marketing Strategy and Analytics'
       THEN 'Marketing Analytics'  
     WHEN department = 'Security'

@@ -53,16 +53,24 @@ renamed AS (
     d.value['BUSINESS_TITLE_PROPOSED']::VARCHAR                         AS business_title_current,
     d.value['BUSINESS_TITLE_PROPOSED_IS_JOB_PROFILE_PROPOSED']::BOOLEAN AS does_business_title_current_match_profile,
     d.value['DATE_TIME_INITIATED']::TIMESTAMP                           AS date_time_initiated,
-    d.value['EFFECTIVE_DATE']::DATE                                     AS effective_date
+    d.value['EFFECTIVE_DATE']::DATE                                     AS effective_date,
+    IFF(business_process_type IN (
+		  'Change Organization Assignments for Worker',
+      'Move Worker (By Organization)'
+		),0,1)                                                              AS process_rank
   FROM source
   INNER JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(staffing_history_approved)) AS d
+
+), 
+
+final AS (
+
+SELECT * EXCLUDE(process_rank)
+FROM renamed
+WHERE effective_date <= CURRENT_DATE()
+QUALIFY ROW_NUMBER() OVER(PARTITION BY employee_id, effective_date, date_time_initiated ORDER BY process_rank DESC) = 1
 
 )
 
 SELECT *
-FROM renamed
-WHERE effective_date <= CURRENT_DATE()
-  AND NOT business_process_type IN (
-    'Change Organization Assignments for Worker',
-    'Move Worker (By Organization)'
-  )
+FROM final

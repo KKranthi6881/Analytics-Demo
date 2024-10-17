@@ -11,9 +11,12 @@
     ('fct_charge', 'fct_charge'),
     ('dim_crm_account', 'dim_crm_account'),
     ('dim_subscription', 'dim_subscription'),
-    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('dim_crm_opportunity', 'dim_crm_opportunity'),
     ('dim_crm_user', 'dim_crm_user'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_order_type', 'dim_order_type'),
+    ('dim_deal_path', 'dim_deal_path')
 ]) }},
 
 sheetload_partner_discount AS (
@@ -42,15 +45,15 @@ discount_prep_step_1 AS (
       WHEN '2032-02-29' BETWEEN dim_charge.effective_start_date AND dim_charge.effective_end_date
         THEN DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date) - 1
       ELSE DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date)
-    END                                                                                                 AS effective_days,
+    END                                                                                                AS effective_days,
     CASE
       WHEN fct_charge.list_price IS NOT NULL
         THEN fct_charge.list_price / NULLIFZERO(fct_invoice_item.quantity)
       WHEN dim_charge.billing_period = 'Month' AND fct_charge.list_price IS NULL
         THEN (fct_charge.extended_list_price / NULLIFZERO(fct_invoice_item.quantity)) / dim_subscription.current_term
       ELSE (fct_charge.extended_list_price * 365 / NULLIFZERO(effective_days)) / NULLIFZERO(fct_invoice_item.quantity)
-    END                                                                                                 AS list_price_per_unit,
-    fct_invoice_item.arr / NULLIFZERO(fct_invoice_item.quantity)                                        AS arpu,
+    END                                                                                                AS list_price_per_unit,
+    fct_invoice_item.arr / NULLIFZERO(fct_invoice_item.quantity)                                       AS arpu,
     fct_invoice_item.invoice_number,
     fct_invoice_item.invoice_item_id,
     fct_invoice_item.is_last_segment_version,
@@ -62,7 +65,7 @@ discount_prep_step_1 AS (
           PARTITION BY fct_invoice_item.invoice_number, dim_charge.rate_plan_charge_number
           ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
         )
-    ))                                                                                                  AS delta_quantity, --delta quantity on add-on orders
+    ))                                                                                                 AS delta_quantity, --delta quantity on add-on orders
     fct_invoice_item.invoice_item_unit_price,
     fct_invoice_item.invoice_date,
     fct_invoice_item.dim_subscription_id,
@@ -78,7 +81,7 @@ discount_prep_step_1 AS (
     dim_crm_account.parent_crm_account_geo,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_upa_country,
-    fct_charge.delta_mrc                                                                                AS delta_mrr,
+    fct_charge.delta_mrc                                                                               AS delta_mrr,
     dim_charge.specific_billing_period,
     dim_charge.billing_period,
     dim_charge.effective_start_date,
@@ -91,18 +94,18 @@ discount_prep_step_1 AS (
     dim_product_detail.product_delivery_type,
     dim_product_detail.product_rate_plan_charge_name,
     dim_product_detail.is_arpu,
-    mart_crm_opportunity.dim_crm_opportunity_id,
-    mart_crm_opportunity.sales_type,
-    mart_crm_opportunity.resale_partner_name,
-    mart_crm_opportunity.opportunity_category,
-    mart_crm_opportunity.partner_margin_percentage,
+    dim_crm_opportunity.dim_crm_opportunity_id,
+    dim_crm_opportunity.sales_type,
+    dim_crm_opportunity.resale_partner_name,
+    dim_crm_opportunity.opportunity_category,
+    fct_crm_opportunity.partner_margin_percentage,
     CASE
-      WHEN mart_crm_opportunity.order_type = '1. New - First Order'
+      WHEN dim_order_type.order_type_name = '1. New - First Order'
         THEN 'First Order'
       ELSE 'Growth'
-    END                                                                                                 AS order_type,
-    COALESCE (mart_crm_opportunity.deal_path_name, 'Other')                                             AS deal_path_name,
-    COALESCE(sheetload_partner_discount.partner_margin, mart_crm_opportunity.partner_margin_percentage) AS partner_margin
+    END                                                                                                AS order_type,
+    COALESCE(dim_deal_path.deal_path_name, 'Other')                                                    AS deal_path_name,
+    COALESCE(sheetload_partner_discount.partner_margin, fct_crm_opportunity.partner_margin_percentage) AS partner_margin
   FROM fct_invoice_item
   LEFT JOIN dim_charge
     ON fct_invoice_item.charge_id = dim_charge.dim_charge_id
@@ -114,10 +117,16 @@ discount_prep_step_1 AS (
     ON fct_invoice_item.dim_crm_account_id_subscription = dim_crm_account.dim_crm_account_id
   LEFT JOIN dim_subscription
     ON fct_invoice_item.dim_subscription_id = dim_subscription.dim_subscription_id
-  LEFT JOIN mart_crm_opportunity
-    ON dim_subscription.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_opportunity
+    ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN fct_crm_opportunity
+    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN dim_order_type
+    ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+  LEFT JOIN dim_deal_path
+    ON fct_crm_opportunity.dim_deal_path_id = dim_deal_path.dim_deal_path_id
   LEFT JOIN sheetload_partner_discount
-    ON mart_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
+    ON dim_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
   WHERE fct_invoice_item.invoice_date > '2022-01-31'
   ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
 ),
@@ -179,7 +188,7 @@ discount_prep_step_2 AS (
         THEN list_price_per_unit / 4
       WHEN billing_period = 'Five Years'
         THEN list_price_per_unit / 5
-      WHEN billing_period = 'Specific Months' 
+      WHEN billing_period = 'Specific Months'
         THEN list_price_per_unit * 12 / specific_billing_period
       ELSE list_price_per_unit
     END), 2)                                                     AS list_price_per_unit_calc,
@@ -268,7 +277,7 @@ discount_prep_step_4 AS (
     dim_subscription_id,
     subscription_name,
     resale_partner_name,
-    COALESCE (parent_crm_account_segment, 'SMB')                          AS parent_crm_account_segment,
+    COALESCE(parent_crm_account_segment, 'SMB')                           AS parent_crm_account_segment,
     parent_crm_account_geo,
     parent_crm_account_region,
     parent_crm_account_country,
@@ -295,7 +304,7 @@ discount_prep_step_4 AS (
         THEN 'Direct'
       ELSE deal_path_name
     END                                                                   AS deal_path_name,
-    COALESCE (sales_type, 'New Business')                                 AS sales_type,
+    COALESCE(sales_type, 'New Business')                                  AS sales_type,
     order_type,
     CASE
       WHEN quantity_with_addon_update <= 100 THEN 'a) 1-100'
@@ -369,36 +378,38 @@ final AS (
 
   SELECT
     discount_prep_step_4.*,
-    mart_crm_opportunity.opportunity_name,
+    dim_crm_opportunity.opportunity_name,
     CASE
-      WHEN mart_crm_opportunity.report_geo = 'APAC'
+      WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'
         THEN 'APJ'
-      ELSE mart_crm_opportunity.report_geo
-    END                                  AS report_geo_updated, --need to check this field
-    mart_crm_opportunity.report_area,
-    mart_crm_opportunity.report_region,
-    mart_crm_opportunity.report_segment,
-    mart_crm_opportunity.dim_crm_user_id AS opportunity_owner_id,
-    mart_crm_opportunity.dim_crm_account_id,
-    dim_crm_user.user_name               AS opportunity_owner,
-    dim_crm_user.user_email              AS opportunity_owner_email,
-    manager_data.user_name               AS opportunity_owner_manager_name,
-    manager_data.user_email              AS opportunity_owner_manager_email,
-    manager_data_3rd_line.user_email     AS opportunity_owner_3rd_line_manager_email,
-    manager_data_4th_line.user_email     AS opportunity_owner_4th_line_manager_email
+      ELSE dim_crm_user_hierarchy.crm_user_geo
+    END                                           AS report_geo_updated, --need to check this field
+    dim_crm_user_hierarchy.crm_user_area          AS report_area,
+    dim_crm_user_hierarchy.crm_user_region        AS report_region,
+    dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,
+    fct_crm_opportunity.dim_crm_user_id           AS opportunity_owner_id,
+    fct_crm_opportunity.dim_crm_account_id,
+    dim_crm_user.user_name                        AS opportunity_owner,
+    dim_crm_user.user_email                       AS opportunity_owner_email,
+    manager_data.user_name                        AS opportunity_owner_manager_name,
+    manager_data.user_email                       AS opportunity_owner_manager_email,
+    manager_data_3rd_line.user_email              AS opportunity_owner_3rd_line_manager_email,
+    manager_data_4th_line.user_email              AS opportunity_owner_4th_line_manager_email
   FROM discount_prep_step_4
-  LEFT JOIN mart_crm_opportunity
-    ON discount_prep_step_4.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
-  LEFT JOIN dim_crm_account
-    ON mart_crm_opportunity.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+  LEFT JOIN prod.restricted_safe_common.dim_crm_opportunity
+    ON discount_prep_step_4.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN prod.restricted_safe_common.fct_crm_opportunity -- updated
+    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id -- updated
+  LEFT JOIN prod.common.dim_crm_user_hierarchy -- updated
+    ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk -- updated
   LEFT JOIN prod.common.dim_crm_user
-    ON mart_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+    ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN manager_data
     ON dim_crm_user.manager_id = manager_data.dim_crm_user_id
   LEFT JOIN manager_data AS manager_data_3rd_line
-    ON manager_data_3rd_line.dim_crm_user_id = manager_data.manager_id
+    ON manager_data.manager_id = manager_data_3rd_line.dim_crm_user_id
   LEFT JOIN manager_data AS manager_data_4th_line
-    ON manager_data_4th_line.dim_crm_user_id = manager_data_3rd_line.manager_id
+    ON manager_data_3rd_line.manager_id = manager_data_4th_line.dim_crm_user_id
 
 )
 
@@ -407,5 +418,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2024-09-29"
+updated_date="2024-10-17"
 ) }}

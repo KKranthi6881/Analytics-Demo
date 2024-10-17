@@ -193,7 +193,6 @@ List of queries is saved in the json file in the format:
     }
 ```
 
-Below is diagram of flow how the metrics is calculated.
 ```mermaid
 graph TD
 
@@ -216,22 +215,22 @@ subgraph Calculate metrics
     CAL --Insert--> INS[Insert data into table]
 end
 
-7D -.Calculate.-> CAL  
-28D -.Calculate.-> CAL  
-ALL -.Calculate.-> CAL  
-INS -.Upload to the table.-> INT   
+7D -.Calculate.-> CAL
+28D -.Calculate.-> CAL
+ALL -.Calculate.-> CAL
+INS -.Upload to the table.-> INT
 
 subgraph Snowflake
-    subgraph RAW        
+    subgraph RAW
         INT[[INTERNAL_EVENTS_NAMESPACE_METRICS]]
-    end    
-    subgraph PROD        
+    end
+    subgraph PROD
         7D[[mart_behavior_structured_event_service_ping_metrics_7d]]
         28D[[mart_behavior_structured_event_service_ping_metrics_28d]]
         ALL[[mart_behavior_structured_event_service_ping_metrics]]
-    end    
+    end
 end
-    
+
 ```
 
 Other details are located in the handbook page [Internal events namespace metrics](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#internal-events-namespace-metrics).

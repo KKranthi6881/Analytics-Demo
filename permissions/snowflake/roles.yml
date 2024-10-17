@@ -3143,6 +3143,7 @@ roles:
         - dev_xs
   - apanchal:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -3885,6 +3886,7 @@ roles:
         - dev_xs
   - jlarsen:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -4735,6 +4737,7 @@ roles:
   - mwielich:
       member_of:
         - analyst_growth
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - mxiao:
@@ -6284,6 +6287,7 @@ roles:
         - reporting
   - nisong:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6311,6 +6315,7 @@ roles:
         - dev_xs
   - jlouw:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs

@@ -71,11 +71,6 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
-  - name: employee_location_factor
-    owner: '@ken_aguilar'
-    tabs:
-      - employee_location_factor
-      - location_factor_temporary_2020_december
   - name: fy23_quota
     owner: '@hselim'
     tabs:

@@ -164,52 +164,6 @@ Filters:
     AND is_licensed_user = TRUE
   GROUP BY 1,2
 
-), sm_dedicated_duo_trials AS (
-
-  SELECT 
-    customers_db_trials.subscription_name,
-    customers_db_trials.start_date          AS trial_start_date,
-    customers_db_trials.end_date            AS trial_end_date,
-    customers_db_trials.product_rate_plan_id,
-    zuora_product_rate_plan_source.product_rate_plan_name,
-    dim_subscription.dim_subscription_id_original,
-    customers_db_trials.subscription_name   AS enabled_by_sm_dedicated_duo_trial_subscription_name
-  FROM customers_db_trials
-  LEFT JOIN zuora_product_rate_plan_source
-    ON customers_db_trials.product_rate_plan_id = zuora_product_rate_plan_source.product_rate_plan_id
-  LEFT JOIN dim_subscription
-    ON customers_db_trials.subscription_name = dim_subscription.subscription_name
-     AND dim_subscription.subscription_version = 1
-  WHERE zuora_product_rate_plan_source.product_rate_plan_name ILIKE '%duo%'
-
-), dotcom_duo_trials AS (
-
-  SELECT DISTINCT
-    prep_namespace_order_trial.dim_namespace_id,
-    fct_trial.subscription_name                                                           AS enabled_by_dotcom_duo_trial_subscription_name,
-    fct_trial.product_rate_plan_id,
-    zuora_product_rate_plan_source.product_rate_plan_name,
-    prep_namespace_order_trial.trial_type,
-    prep_namespace_order_trial.order_start_date                                           AS trial_start_date,
-    MAX(fct_trial.trial_end_date)                                                         AS latest_trial_end_date -- Starting 2024-05-02, Duo Pro Trial duration were extended from 30 to 60 days. Hence there are two rows for some orders (example: Order Id - 718168). So we want the latest trial end date
-  FROM prep_namespace_order_trial
-  LEFT JOIN fct_trial
-    ON prep_namespace_order_trial.dim_namespace_id = fct_trial.dim_namespace_id
-    AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
-    AND fct_trial.product_rate_plan_id ILIKE '%duo%'
-  INNER JOIN dim_namespace
-    ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
-  LEFT JOIN zuora_product_rate_plan_source
-    ON prep_namespace_order_trial.product_rate_plan_id = zuora_product_rate_plan_source.product_rate_plan_id
-  WHERE dim_namespace.namespace_is_internal = FALSE
-    AND dim_namespace.namespace_creator_is_blocked = FALSE
-    AND prep_namespace_order_trial.trial_type IN (2, 3, 5, 6) -- trial type - see https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
-    AND (
-        dim_namespace.is_deleted = FALSE 
-          OR dim_namespace.is_deleted IS NULL
-        )
-  GROUP BY ALL
-
 ), joined AS (
 
   SELECT
@@ -347,12 +301,60 @@ Filters:
   FROM joined,
   LATERAL FLATTEN(input => TRY_PARSE_JSON(joined.enabled_by_dim_subscription_ids_at_event_time::VARIANT), outer => TRUE) AS flattened_subscription
 
+), sm_dedicated_duo_trials AS (
+
+  SELECT 
+    customers_db_trials.subscription_name,
+    customers_db_trials.start_date          AS trial_start_date,
+    customers_db_trials.end_date            AS trial_end_date,
+    customers_db_trials.product_rate_plan_id,
+    zuora_product_rate_plan_source.product_rate_plan_name,
+    dim_subscription.dim_subscription_id_original,
+    customers_db_trials.subscription_name   AS enabled_by_sm_dedicated_duo_trial_subscription_name
+  FROM customers_db_trials
+  LEFT JOIN zuora_product_rate_plan_source
+    ON customers_db_trials.product_rate_plan_id = zuora_product_rate_plan_source.product_rate_plan_id
+  LEFT JOIN dim_subscription
+    ON customers_db_trials.subscription_name = dim_subscription.subscription_name
+     AND dim_subscription.subscription_version = 1
+  WHERE zuora_product_rate_plan_source.product_rate_plan_name ILIKE '%duo%'
+
+), dotcom_duo_trials AS (
+
+  SELECT DISTINCT
+    prep_namespace_order_trial.dim_namespace_id,
+    fct_trial.subscription_name                                                           AS enabled_by_dotcom_duo_trial_subscription_name,
+    fct_trial.product_rate_plan_id,
+    zuora_product_rate_plan_source.product_rate_plan_name,
+    prep_namespace_order_trial.trial_type,
+    prep_namespace_order_trial.order_start_date                                           AS trial_start_date,
+    MAX(fct_trial.trial_end_date)                                                         AS latest_trial_end_date -- Starting 2024-05-02, Duo Pro Trial duration were extended from 30 to 60 days. Hence there are two rows for some orders (example: Order Id - 718168). So we want the latest trial end date
+  FROM prep_namespace_order_trial
+  LEFT JOIN fct_trial
+    ON prep_namespace_order_trial.dim_namespace_id = fct_trial.dim_namespace_id
+    AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
+    AND fct_trial.product_rate_plan_id ILIKE '%duo%'
+  INNER JOIN dim_namespace
+    ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
+  LEFT JOIN zuora_product_rate_plan_source
+    ON prep_namespace_order_trial.product_rate_plan_id = zuora_product_rate_plan_source.product_rate_plan_id
+  WHERE dim_namespace.namespace_is_internal = FALSE
+    AND dim_namespace.namespace_creator_is_blocked = FALSE
+    AND prep_namespace_order_trial.trial_type IN (2, 3, 5, 6) -- trial type - see https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
+    AND (
+        dim_namespace.is_deleted = FALSE 
+          OR dim_namespace.is_deleted IS NULL
+        )
+  GROUP BY ALL
+
 ), add_trials AS (
 
   SELECT 
     flattened_enabled_by_subscriptions.*,
-    dotcom_duo_trials.*,
-    sm_dedicated_duo_trials.*
+    COALESCE(
+        dotcom_duo_trials.product_rate_plan_id,
+        sm_dedicated_duo_trials.product_rate_plan_name
+        )                                                   AS enabled_by_trial_product_rate_plan_name
   FROM flattened_enabled_by_subscriptions
   LEFT JOIN dim_subscription
     ON flattened_enabled_by_subscriptions.enabled_by_dim_subscription_id_at_event_time = dim_subscription.dim_subscription_id
@@ -366,7 +368,7 @@ Filters:
 )
 
 {{ dbt_audit(
-    cte_ref="flattened_enabled_by_subscriptions",
+    cte_ref="add_trials",
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",

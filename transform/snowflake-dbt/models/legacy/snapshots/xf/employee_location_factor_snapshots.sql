@@ -21,7 +21,7 @@ source AS (
     employee_number,
     bamboo_locality,
     location_factor,
-    updated_at,
+    updated_at                                                               AS valid_from,
     LEAD(updated_at) OVER (PARTITION BY employee_number ORDER BY updated_at) AS valid_to
   FROM employee_locality
 

@@ -123,6 +123,57 @@ models:
   - name: rpt_potential_bad_debt 
     description:  ' {{ doc("rpt_potential_bad_debt") }} '
     columns:
-      - name: period
-        description: Calendar month and year for which the metric is calculated
+      - name: invoice_number
+        description: number of the outstanding invoice, for invoices in preview the number will be populated with 'pending invoice'
+        data_tests:
+          - not_null
+      - name: invoice_date
+        data_tests:
+          - not_null
+      - name: due_date
+        description: date when the invoice is due for payment
+      - name: days_overdue
+        description: number of days the invoice has been outstanding (only showing > 75)
+      - name: amount_without_tax
+        description: net invoice amount
+      - name: tax_amount
+        description: invoice tax amount
+      - name: payment_amount
+        description: possible payment received for the invoice
+      - name: balance
+        description: total unpaid invoice amount
+      - name: dim_crm_opportunity_id
+        description: opportunity id of the opportunity related to the overdue invoices
+      - name: opportunity_name
+        description: name of the related opportunity
+      - name: opportunity_owner
+        description: owner of the opportunity related to the overdue invoices
+      - name: renewal_manager
+        description: renewal manager of the opportunity related to the overdue invoices where available
+      - name: crm_account_name
+        description: crm account name of the end user/subscription owner of the overdue invoice
+      - name: crm_account_owner
+        description: crm account owner of the end user/subscription owner of the overdue invoice
+      - name: close_date
+        description: opportunity close date
+      - name: sales_type
+        description: new business, renewal, add-on
+      - name: deal_path_name
+        description: partner, direct, web direct
+      - name: reasle_partner_name
+        description: reseller name
+      - name: is_marketplace
+        description: flag for marketplace - true/false
+      - name: is_professional_services
+        description: flag for professional services - true/false
+      - name: net_arr
+        description: net arr of the related opportunity
+      - name: opportunity_amount
+        description: opportunity amount of the related opportunity
+      - name: report_segment
+        description: large, mid-market etc.
+      - name: report_geo
+        description: geo of the related opportunity
+      - name: possible_opportunity_id
+        description: since one invoice may be linked to several opportunities along with the opportunity id this column shows suggestion of other possible opportunities related to the particular invoice   
       

@@ -18,26 +18,7 @@
     ('customers_db_leads_source','customers_db_leads_source'),
     ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan'),
     ('customers','prep_user_trial'),
-    ('trials','fct_trial_first')
 ]) }},
-
-customers_with_trial AS (
-
-  SELECT
-    customers.user_provider_user_id                             AS user_id,
-    MIN(customers.dim_user_id)                                  AS first_customer_id,
-    MIN(customers.user_created_at)                              AS first_customer_created_at,
-    ARRAY_AGG(customers.dim_user_id)
-    WITHIN GROUP (ORDER BY customers.dim_user_id)               AS customer_id_list,
-    MAX(IFF(trials.internal_order_id IS NOT NULL, TRUE, FALSE)) AS has_started_trial,
-    MIN(trials.trial_start_date)                                AS has_started_trial_at
-  FROM customers
-  LEFT JOIN trials
-    ON customers.dim_user_id = trials.internal_customer_id
-  WHERE customers.user_provider = 'gitlab'
-  GROUP BY 1
-
-),
 
 email_classification_dedup AS (
 
@@ -192,15 +173,7 @@ renamed AS (
     highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
     highest_paid_subscription_plan.highest_paid_subscription_ultimate_parent_id,
     highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_type,
-    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_id,
-    IFF(customers_with_trial.first_customer_id IS NOT NULL, TRUE, FALSE)                        AS has_customer_account,
-    customers_with_trial.first_customer_created_at,
-    customers_with_trial.first_customer_id,
-    customers_with_trial.customer_id_list,
-    customers_with_trial.has_started_trial,
-    customers_with_trial.has_started_trial_at
-
-
+    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_id
   FROM source
   LEFT JOIN dim_date
     ON TO_DATE(source.created_at) = dim_date.date_day

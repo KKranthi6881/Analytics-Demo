@@ -26,7 +26,7 @@ WITH employee_locality AS (
 ), intermediate AS (
 
     SELECT 
-      bamboo_employee_number                                        AS bamboo_employee_number,
+      employee_number                                               AS bamboo_employee_number,
       locality,
       location_factor                                               AS location_factor,
       LEAD(location_factor) OVER 

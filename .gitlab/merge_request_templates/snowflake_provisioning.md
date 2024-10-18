@@ -4,7 +4,7 @@
 1. [ ] Update [permissions/snowflake/snowflake_users.yml](https://gitlab.com/gitlab-data/analytics/-/blob/master/permissions/snowflake/snowflake_users.yml?ref_type=heads) by adding/removing user(s). Push your changes.
     - The username should not include `@gitlab.com`
     - To minimize merge conflicts, please add users in roughly **alphabetical order**. If you need to add multiple users, add the first user alphabetically, and place the remaining users directly below.
-1. [ ] Run CI job: Stage :snake: Python: `snowflake_provisioning_roles_yaml`
+1. [ ] Run CI job: Stage :snake: Python: `📚 snowflake_provisioning_roles_yaml`
 1. [ ] Assign to CODEOWNER for review
 
 ##### Reviewer Steps

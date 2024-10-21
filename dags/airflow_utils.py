@@ -530,7 +530,7 @@ def get_backfill_command(metrics_type: str):
     """
     cmd = f"""
             {clone_repo_cmd} &&
-            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL
+            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL --metrics_type={metrics_type}
         """
     return cmd
 

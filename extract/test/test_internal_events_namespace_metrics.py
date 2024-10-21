@@ -12,6 +12,7 @@ from extract.saas_usage_ping.internal_events_namespace_metrics import (
 
 table_name_prefix = "mart_behavior_structured_event_service_ping_metrics"
 
+
 @pytest.fixture(name="internal_events_namespace_metrics")
 def get_internal_events_namespace_metrics():
     """
@@ -149,7 +150,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(1) AS counter_value "
-                F"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -167,7 +168,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                F"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -185,7 +186,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                F"FROM database_placeholder.schema_placeholder.{table_name_prefix}_28d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_28d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
@@ -438,7 +439,6 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
     Else if tiemframe=[7d,28d], the sql statement should be different,
     depending on if it's a backfill or not
     """
-
 
     no_backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=False)
     backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=True)

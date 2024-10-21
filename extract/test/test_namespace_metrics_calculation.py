@@ -5,11 +5,13 @@ The main test routine for instance_namespace_metrics
 import os
 from datetime import datetime, timedelta
 from unittest import mock
+
 import pytest
 
 from extract.saas_usage_ping.namespace_metrics_calculation import (
     NamespaceMetricsCalculation,
 )
+
 
 @pytest.fixture(autouse=True, name="set_env_variables")
 def mock_settings_env_vars():
@@ -22,7 +24,10 @@ def mock_settings_env_vars():
     ):
         yield
 
-@pytest.fixture(name="metrics_calculation",)
+
+@pytest.fixture(
+    name="metrics_calculation",
+)
 def get_metrics_calculation(set_env_variables):
     """
     Return NamespacePing object
@@ -315,27 +320,45 @@ def test_multiple_select_statement(queries, metrics_calculation):
         assert actual.count(metrics.get("counter_name")) == 1
 
 
-def test_get_metrics_no(metrics_calculation):
+@pytest.mark.parametrize(
+    "queries, filter_func, expected_count",
+    [
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            None,
+            3,
+        ),
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            lambda x: x["time_window_query"]
+            and x["counter_name"] in ["metric1", "metric3"],
+            2,
+        ),
+        ([], None, 0),
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            lambda x: x["counter_name"] == "non_existent_metric",
+            0,
+        ),
+    ],
+)
+def test_get_metrics_no(metrics_calculation, queries, filter_func, expected_count):
     """
-    Test the get_metrics_no function
+    Test the get_metrics_no function with various scenarios
     """
-    # Create a sample list of queries
-    sample_queries = [
-        {"time_window_query": True, "counter_name": "metric1"},
-        {"time_window_query": False, "counter_name": "metric2"},
-        {"time_window_query": True, "counter_name": "metric3"},
-    ]
-
-    # Test without filter
-    assert metrics_calculation.get_metrics_no(sample_queries) == 3
-
-    # Test with filter
-    filter_func = lambda x: x["time_window_query"] and x["counter_name"] in ["metric1", "metric3"]
-    assert metrics_calculation.get_metrics_no(sample_queries, metrics_filter=filter_func) == 2
-
-    # Test with empty query list
-    assert metrics_calculation.get_metrics_no([]) == 0
-
-    # Test with filter that matches no queries
-    no_match_filter = lambda x: x["counter_name"] == "non_existent_metric"
-    assert metrics_calculation.get_metrics_no(sample_queries, metrics_filter=no_match_filter) == 0
+    assert (
+        metrics_calculation.get_metrics_no(queries, metrics_filter=filter_func)
+        == expected_count
+    )

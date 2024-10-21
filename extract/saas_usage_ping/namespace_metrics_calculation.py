@@ -274,7 +274,6 @@ class NamespaceMetricsCalculation:
             info(f"Will process: {res} queries")
         return res
 
-
     def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
         """
         Get the list of queries in json file format

@@ -153,10 +153,9 @@ class SQLGenerate:
         # Generate time frame, if any
         res += self.get_time_frame(time_frame=metrics.get("time_frame"))
         # generate filters to improve speed of the execution:
-        if backfill or metrics.get("time_frame") == "all":
-            # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
-            # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
-            res += self.get_additional_filters(metrics=metrics, backfill=backfill)
+        # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
+        # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
+        res += self.get_additional_filters(metrics=metrics, backfill=backfill)
         # Generate GROUP BY clause
         res += "GROUP BY ALL;"
 

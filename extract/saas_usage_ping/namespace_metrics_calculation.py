@@ -31,7 +31,7 @@ class NamespaceMetricsCalculation:
         chunk_no=0,
         number_of_tasks=0,
         namespace_metrics_filter=None,
-        metrics_type="saas_usage_ping",
+        metrics_type:str,
     ):
         if ping_date is not None:
             self.end_date = datetime.datetime.strptime(ping_date, "%Y-%m-%d").date()
@@ -282,10 +282,12 @@ class NamespaceMetricsCalculation:
         metrics
         """
         connection = self.engine_factory.connect()
+        info(f"DEBUG.... total queries: {len(queries)}")
         metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
         i: int = 0
 
         for instance_namespace_query in queries:
+            info(f"DEBUG.... instance_namespace_query: {instance_namespace_query}")
             if metrics_filter(instance_namespace_query):
                 i += 1
                 info(f"...Metrics counter: {i}/{metrics_no}")

@@ -77,14 +77,6 @@ class Utils:
                 "source_file": "internal_events_namespace_queries.json",
                 "table_name": "internal_events_namespace_metrics",
             },
-            "saas_usage_ping_backfill": {
-                "source_file": "usage_ping_namespace_queries.json",
-                "table_name": "gitlab_dotcom_namespace",
-            },
-            "internal_events_namespace_metrics_backfill": {
-                "source_file": "internal_events_namespace_queries.json",
-                "table_name": "internal_events_namespace_metrics",
-            },
         }
 
     @staticmethod

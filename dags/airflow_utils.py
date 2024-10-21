@@ -440,7 +440,7 @@ service_ping_dag_config = {
             "the variable NAMESPACE_BACKFILL_VAR should be filled"
         ),
         "task_name": "namespace",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill run",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },
@@ -453,7 +453,7 @@ service_ping_dag_config = {
             "the variable NAMESPACE_BACKFILL_VAR should be filled"
         ),
         "task_name": "internal_events_backfill",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill run",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },

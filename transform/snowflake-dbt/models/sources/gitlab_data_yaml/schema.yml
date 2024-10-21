@@ -187,7 +187,7 @@ models:
       - name: is_current
         description: The earliest date the localities and factors were is in a source file.
 
-  - name: cloud_connector_configuration_source
+  - name: cloud_connector_configuration
     description: Emphemeral layer for extracting and cleaning data from [cloud_connector.yml file](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/config/cloud_connector.yml).
     columns:
       - name: environment_name

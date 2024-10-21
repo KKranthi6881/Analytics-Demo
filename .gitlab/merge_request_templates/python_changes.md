@@ -1,6 +1,6 @@
 Closes
 
-#### List and Describe Code Changes <!-- focus on why the changes are being made-->
+#### List and Describe Code Changes on the system/services <!-- focus on why the changes are being made-->
 
 * `change & why it was made`
 
@@ -22,14 +22,6 @@ Closes
 
 #### Security Merge Request Review
 
-**Testing**:
-
-- Summary of testing performed
-
-**Potential Impact**:
-
-- Describe the impact of the changes on the system/service
-
 **Security Considerations**:
 
 - Highlight any security-related changes/[Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
@@ -39,34 +31,12 @@ Closes
 
 - [List of areas you want the reviewers and security engineer to focus on]
 
-**Data Engineer Checklists:**
+**Security Review Checklists:**
 
-- [ ] Dependencies and third-party libraries are up-to-date and secure
-- [ ] Code follows Secure Coding Standards
-
-**Reviewer Checklist**:
-
-- [ ] Code quality
-- [ ] Functionality
-- [ ] Feedback
-- [ ] Approval
-
-**Security Engineer Checklist**:
-
-- [ ] Thorough security review
-- [ ] Feedback/Guidance to fix identified vulnerability
-- [ ] Approval
-
-**Notes**:
-
-- Additional notes for reviewers and security engineer
+ - [ ] Dependencies and third-party libraries are up-to-date and secure
+ - [ ] Thorough security review that ensures code follows the [Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
+ - [ ] Feedback/Guidance to fix identified vulnerability
 
 **ETA**:
 
 - Estimated time for review completion
-
-**Notes**:
-
-- Please pay special attention to any changes involving user data or system access
-- Consider potential security implications of new features or modifications
-- Highlight any security improvements or potential risks introduced by the changes

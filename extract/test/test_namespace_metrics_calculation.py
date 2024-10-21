@@ -301,3 +301,4 @@ def test_multiple_select_statement(queries, metrics_calculation):
         assert actual.count("DATE_PART(epoch_second, CURRENT_TIMESTAMP())") == 1
         assert actual.count("Success") == 1
         assert actual.count(metrics.get("counter_name")) == 1
+

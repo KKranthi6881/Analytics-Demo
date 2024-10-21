@@ -262,6 +262,18 @@ class NamespaceMetricsCalculation:
 
         info(f"...End loading metrics: {metric_name}")
 
+    def get_metrics_no(self, queries: dict, metrics_filter=lambda _: True) -> int:
+        """
+        Get number of metrics
+        """
+        if metrics_filter:
+            res = len([x for x in queries if metrics_filter(x)])
+            info(f"BACKFILL: Will process: {res} queries")
+        else:
+            res = len(queries)
+            info(f"Will process: {res} queries")
+        return res
+
     def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
         """
         Get the list of queries in json file format
@@ -270,9 +282,14 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
 
-        for i, instance_namespace_query in enumerate(queries, start=1):
+        metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
+        
+        i: int = 1
+
+        for instance_namespace_query in queries:
             if metrics_filter(instance_namespace_query):
-                info(f"...Metrics counter: {i}/{len(queries)}")
+                i += 1
+                info(f"...Metrics counter: {i}/{metrics_no}")
                 self.process(query_dict=instance_namespace_query, connection=connection)
 
         connection.close()
@@ -306,11 +323,6 @@ class NamespaceMetricsCalculation:
 
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
-
-        if metrics_filter:
-            info(f"BACKFILL: Will process: {len([x for x in namespace_queries if metrics_filter(x)])} queries")
-        else:
-            info(f"Will process: {len(namespace_queries)} queries")
 
         self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 

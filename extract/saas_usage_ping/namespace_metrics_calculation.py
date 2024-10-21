@@ -12,8 +12,9 @@ import os
 import sys
 from logging import basicConfig, info
 
-from engine_factory import EngineFactory
 from fire import Fire
+
+from engine_factory import EngineFactory
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
 
@@ -45,7 +46,7 @@ class NamespaceMetricsCalculation:
         else:
             self.metrics_backfill_filter = []
 
-        self.metrics_type = metrics_type.replace("_backfill","")
+        self.metrics_type = metrics_type.replace("_backfill", "")
 
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks
@@ -208,7 +209,7 @@ class NamespaceMetricsCalculation:
         )
 
         try:
-            info(F"SQL: {sql_ready}")
+            info(f"SQL: {sql_ready}")
             conn.execute(f"{sql_ready}")
         except Exception as programming_error:
             error_message = self.error_message(input_error=str(programming_error))

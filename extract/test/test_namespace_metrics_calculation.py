@@ -7,7 +7,6 @@ from datetime import datetime, timedelta
 from unittest import mock
 
 import pytest
-
 from extract.saas_usage_ping.namespace_metrics_calculation import (
     NamespaceMetricsCalculation,
 )

@@ -282,12 +282,12 @@ class NamespaceMetricsCalculation:
         metrics
         """
         connection = self.engine_factory.connect()
-        info(f"DEBUG.... total queries: {len(queries)}")
+
         metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
         i: int = 0
 
         for instance_namespace_query in queries:
-            info(f"DEBUG.... instance_namespace_query: {instance_namespace_query}")
+
             if metrics_filter(instance_namespace_query):
                 i += 1
                 info(f"...Metrics counter: {i}/{metrics_no}")
@@ -313,7 +313,8 @@ class NamespaceMetricsCalculation:
         """
 
         info("<<<START PROCESSING>>>")
-        info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
+        if not metrics_filter:
+            info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
         info(f"metrics_type: {self.metrics_type}")
 
         if "internal_events_namespace_metrics" in self.metrics_type:

@@ -11,6 +11,6 @@
 
     SELECT *, TO_TIMESTAMP_NTZ(CAST(_uploaded_at AS INT)) as uploaded_at
     FROM {{ source('gitlab_dotcom', 'subscription_add_on_purchases') }}
-    QUALIFY (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY uploaded_at DESC) = 1)
+    QUALIFY (ROW_NUMBER() OVER (PARTITION BY id ORDER BY uploaded_at DESC) = 1)
 
 {% endsnapshot %}

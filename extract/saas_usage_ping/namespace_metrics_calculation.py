@@ -307,7 +307,10 @@ class NamespaceMetricsCalculation:
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
 
-        info(f"Will process: {len(namespace_queries)} queries")
+        if metrics_filter:
+            info(f"BACKFILL: Will process: {len(x for x in namespace_queries if metrics_filter(x))} queries")
+        else:
+            info(f"Will process: {len(namespace_queries)} queries")
 
         self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 

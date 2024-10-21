@@ -58,7 +58,7 @@ class NamespaceMetricsCalculation:
 
         self.SQL_INSERT_PART = (
             "INSERT INTO "
-            f"{self.engine_factory.schema_name}.{self.utils.config[metrics_type]['table_name']}"
+            f"{self.engine_factory.schema_name}.{self.utils.config[self.metrics_type]['table_name']}"
             "(id, "
             "namespace_ultimate_parent_id, "
             "counter_value, "
@@ -317,7 +317,7 @@ class NamespaceMetricsCalculation:
             info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
         info(f"metrics_type: {self.metrics_type}")
 
-        if "internal_events_namespace_metrics" in self.metrics_type:
+        if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
             internal_events.generate(backfill=True if metrics_filter else False)
 

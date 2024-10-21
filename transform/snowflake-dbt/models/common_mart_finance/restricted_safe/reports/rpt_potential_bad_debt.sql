@@ -200,7 +200,7 @@ pending_invoices_final AS (
     END                                           AS is_marketplace,
     'FALSE'                                       AS is_professional_services,
     mart_crm_opportunity.net_arr,
-    mart_crm_opportunity.basis,
+    mart_crm_opportunity.arr_basis,
     mart_crm_opportunity.amount                   AS opportunity_amount,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.report_geo,

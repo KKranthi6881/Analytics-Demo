@@ -308,7 +308,7 @@ class NamespaceMetricsCalculation:
         namespace_queries = namespace_queries[start_slice:end_slice]
 
         if metrics_filter:
-            info(f"BACKFILL: Will process: {len(x for x in namespace_queries if metrics_filter(x))} queries")
+            info(f"BACKFILL: Will process: {len([x for x in namespace_queries if metrics_filter(x)])} queries")
         else:
             info(f"Will process: {len(namespace_queries)} queries")
 

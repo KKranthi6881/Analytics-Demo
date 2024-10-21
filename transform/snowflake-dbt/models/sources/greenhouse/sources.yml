@@ -72,3 +72,8 @@ sources:
       - name: user_actions
       - name: user_candidate_links
       - name: users
+      - name: survey_builder_questions
+      - name: survey_builder_answers
+      - name: survey_builder_surveys
+      - name: survey_builder_surveys_departments
+      - name: survey_builder_surveys_offices

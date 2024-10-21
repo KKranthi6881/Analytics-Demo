@@ -1,4 +1,4 @@
-{% snapshot gitlab_dotcom_user_details_snapshots %}
+{% snapshot gitlab_dotcom_subscription_add_on_purchases_snapshots %}
 
     {{
         config(

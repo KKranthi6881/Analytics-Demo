@@ -180,7 +180,7 @@ class InternalEventsNamespaceMetrics:
         self.util.headers = {}
 
     @staticmethod
-    def get_sql_metrics_definition(metric: dict) -> dict:
+    def get_sql_metrics_definition(metric: dict, backfill:bool=False) -> dict:
         """
         Generate SQL template for internal events namespace metrics
         """
@@ -188,20 +188,20 @@ class InternalEventsNamespaceMetrics:
         sql = SQLGenerate()
 
         template["counter_name"] = metric.get("key_path")
-        template["counter_query"] = sql.transform(metrics=metric)
+        template["counter_query"] = sql.transform(metrics=metric, backfill=backfill)
         template["time_window_query"] = metric.get("time_frame") in ("7d", "28d")
         template["level"] = "namespace"
         template["time_frame"] = metric.get("time_frame")
 
         return template
 
-    def generate_sql_metrics(self, metrics_data: dict) -> list:
+    def generate_sql_metrics(self, metrics_data: dict, backfill:bool=False) -> list:
         """
         Generate SQL metrics for internal events namespace metrics.
         """
         res = []
         for metric in metrics_data:
-            res.append(self.get_sql_metrics_definition(metric=metric))
+            res.append(self.get_sql_metrics_definition(metric=metric, backfill=backfill))
 
         return res
 
@@ -216,12 +216,13 @@ class InternalEventsNamespaceMetrics:
             and metric.get("status") in self.metrics_status
         ]
 
-    def generate(self):
+    def generate(self, backfill:bool = False):
         """
         1. Get metrics definition from API
         2. Transform YML to JSON
         3. Transform JSON to SQL
         4. Save SQL to file
+
         """
         info("Start generating internal events namespace metrics")
 
@@ -229,7 +230,7 @@ class InternalEventsNamespaceMetrics:
         metrics_prepared = yaml.safe_load(metrics_raw.text)
 
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
-        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
+        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared, backfill=backfill)
 
         self.util.save_to_json_file(
             file_name=self.util.config["internal_events_namespace_metrics"][

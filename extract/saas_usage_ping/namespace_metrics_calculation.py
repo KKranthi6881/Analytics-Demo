@@ -208,6 +208,7 @@ class NamespaceMetricsCalculation:
         )
 
         try:
+            info(F"SQL: {sql_ready}")
             conn.execute(f"{sql_ready}")
         except Exception as programming_error:
             error_message = self.error_message(input_error=str(programming_error))
@@ -314,7 +315,7 @@ class NamespaceMetricsCalculation:
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
-            internal_events.generate()
+            internal_events.generate(backfill=True if metrics_filter else False)
 
         namespace_queries = self.get_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]

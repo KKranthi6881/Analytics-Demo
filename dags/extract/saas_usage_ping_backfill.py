@@ -31,7 +31,7 @@ if BACKFILL_PARAMETERS:
     start_date = get_date(parameters=BACKFILL_PARAMETERS, date_param="start_date")
     start_date = get_monday(day=start_date)
 
-    end_date = get_date(date_param="end_date")
+    end_date = get_date(parameters=BACKFILL_PARAMETERS, date_param="end_date")
 
     dag = DAG(
         config["DAG_NAME"],

@@ -45,7 +45,7 @@ class NamespaceMetricsCalculation:
         else:
             self.metrics_backfill_filter = []
 
-        self.metrics_type = metrics_type.replace("_backfill","")
+        self.metrics_type = metrics_type
 
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks

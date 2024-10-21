@@ -209,7 +209,6 @@ class NamespaceMetricsCalculation:
         )
 
         try:
-            info(f"SQL: {sql_ready}")
             conn.execute(f"{sql_ready}")
         except Exception as programming_error:
             error_message = self.error_message(input_error=str(programming_error))

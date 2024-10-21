@@ -43,6 +43,7 @@ issued_invoices_basis AS (
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.resale_partner_name,
     mart_crm_opportunity.net_arr,
+    mart_crm_opportunity.arr_basis,
     mart_crm_opportunity.amount                                                                           AS opportunity_amount,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.report_geo,
@@ -153,6 +154,7 @@ issued_invoices_final AS (
       ELSE 'FALSE'
     END AS is_professional_services,
     issued_invoices_basis.net_arr,
+    issued_invoices_basis.arr_basis,
     issued_invoices_basis.opportunity_amount,
     issued_invoices_basis.report_segment,
     issued_invoices_basis.report_geo,
@@ -198,6 +200,7 @@ pending_invoices_final AS (
     END                                           AS is_marketplace,
     'FALSE'                                       AS is_professional_services,
     mart_crm_opportunity.net_arr,
+    mart_crm_opportunity.basis,
     mart_crm_opportunity.amount                   AS opportunity_amount,
     mart_crm_opportunity.report_segment,
     mart_crm_opportunity.report_geo,

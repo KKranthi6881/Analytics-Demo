@@ -160,7 +160,7 @@ models:
         description: new business, renewal, add-on
       - name: deal_path_name
         description: partner, direct, web direct
-      - name: reasle_partner_name
+      - name: resale_partner_name
         description: reseller name
       - name: is_marketplace
         description: flag for marketplace - true/false

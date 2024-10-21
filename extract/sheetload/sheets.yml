@@ -186,7 +186,7 @@ sheets:
   - name: marketo_lead_scores
     owner: '@rkohnke'
     tabs:
-      - scores
+      - marketo_lead_scores
   - name: maxmind_countries
     owner: '@snalamaru'
     tabs:

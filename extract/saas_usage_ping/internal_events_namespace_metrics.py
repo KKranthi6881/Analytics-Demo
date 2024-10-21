@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 
 import yaml
 from fire import Fire
+
 from utils import Utils
 
 
@@ -180,7 +181,7 @@ class InternalEventsNamespaceMetrics:
         self.util.headers = {}
 
     @staticmethod
-    def get_sql_metrics_definition(metric: dict, backfill:bool=False) -> dict:
+    def get_sql_metrics_definition(metric: dict, backfill: bool = False) -> dict:
         """
         Generate SQL template for internal events namespace metrics
         """
@@ -195,13 +196,15 @@ class InternalEventsNamespaceMetrics:
 
         return template
 
-    def generate_sql_metrics(self, metrics_data: dict, backfill:bool=False) -> list:
+    def generate_sql_metrics(self, metrics_data: dict, backfill: bool = False) -> list:
         """
         Generate SQL metrics for internal events namespace metrics.
         """
         res = []
         for metric in metrics_data:
-            res.append(self.get_sql_metrics_definition(metric=metric, backfill=backfill))
+            res.append(
+                self.get_sql_metrics_definition(metric=metric, backfill=backfill)
+            )
 
         return res
 
@@ -216,7 +219,7 @@ class InternalEventsNamespaceMetrics:
             and metric.get("status") in self.metrics_status
         ]
 
-    def generate(self, backfill:bool = False):
+    def generate(self, backfill: bool = False):
         """
         1. Get metrics definition from API
         2. Transform YML to JSON
@@ -230,7 +233,9 @@ class InternalEventsNamespaceMetrics:
         metrics_prepared = yaml.safe_load(metrics_raw.text)
 
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
-        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared, backfill=backfill)
+        metrics_prepared = self.generate_sql_metrics(
+            metrics_data=metrics_prepared, backfill=backfill
+        )
 
         self.util.save_to_json_file(
             file_name=self.util.config["internal_events_namespace_metrics"][

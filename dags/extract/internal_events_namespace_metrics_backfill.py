@@ -1,7 +1,7 @@
 """
 Unit to generate backfill data for namespace
 Need a parameter in json ie:
-Name: NAMESPACE_BACKFILL_VAR
+Name: INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR
 Content:
 {"start_date": "2022-10-01",
  "end_date": "2022-10-25",
@@ -12,6 +12,7 @@ Content:
 from airflow import DAG
 from airflow.models import Variable
 from airflow_utils import (
+    generate_backfill_task,
     get_date,
     get_date_range,
     get_monday,
@@ -19,13 +20,11 @@ from airflow_utils import (
     service_ping_default_args,
 )
 
-from dags.airflow_utils import generate_backfill_task
-
 metrics_type = "internal_events_namespace_metrics_backfill"
 config = service_ping_dag_config[metrics_type]
 
 BACKFILL_PARAMETERS = Variable.get(
-    "NAMESPACE_BACKFILL_VAR", deserialize_json=True, default_var=None
+    "INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR", deserialize_json=True, default_var=None
 )
 
 if BACKFILL_PARAMETERS:

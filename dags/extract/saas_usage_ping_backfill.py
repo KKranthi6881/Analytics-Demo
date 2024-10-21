@@ -12,14 +12,13 @@ Content:
 from airflow import DAG
 from airflow.models import Variable
 from airflow_utils import (
+    generate_backfill_task,
     get_date,
     get_date_range,
     get_monday,
     service_ping_dag_config,
     service_ping_default_args,
 )
-
-from dags.airflow_utils import generate_backfill_task
 
 metrics_type = "saas_usage_ping_backfill"
 config = service_ping_dag_config[metrics_type]

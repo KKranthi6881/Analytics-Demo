@@ -29,6 +29,7 @@ issued_invoices_basis AS (
     fct_invoice.tax_amount,
     fct_invoice.payment_amount,
     fct_invoice.balance,
+    dim_subscription.subscription_name,
     dim_subscription.dim_crm_opportunity_id,
     dim_subscription.dim_billing_account_id, -- SUBSCRIPTION OWNER
     dim_subscription.dim_crm_account_id, -- SUBSCRIPTION OWNER
@@ -130,6 +131,7 @@ issued_invoices_final AS (
     issued_invoices_basis.tax_amount,
     issued_invoices_basis.payment_amount,
     issued_invoices_basis.balance,
+    issued_invoices_basis.subscription_name,
     issued_invoices_basis.dim_crm_opportunity_id,
     issued_invoices_basis.opportunity_name,
     issued_invoices_basis.opportunity_owner,
@@ -178,6 +180,7 @@ pending_invoices_final AS (
     NULL                                          AS tax_amount,
     NULL                                          AS payment_amount,
     pending_invoices_basis.pending_invoice_amount AS balance,
+    pending_invoices_basis.subscription_name,
     pending_invoices_basis.opportunity_id         AS dim_crm_opportunity_id,
     mart_crm_opportunity.opportunity_name,
     mart_crm_opportunity.opportunity_owner,
@@ -227,6 +230,6 @@ final AS (
 cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
-created_date="2024-10-11",
-updated_date="2024-10-11"
+created_date="2024-10-21",
+updated_date="2024-10-21"
 ) }}

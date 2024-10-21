@@ -282,7 +282,7 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
         metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
-        i: int = 1
+        i: int = 0
 
         for instance_namespace_query in queries:
             if metrics_filter(instance_namespace_query):

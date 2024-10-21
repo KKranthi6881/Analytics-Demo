@@ -312,6 +312,7 @@ class NamespaceMetricsCalculation:
 
         info("<<<START PROCESSING>>>")
         info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
+        info(f"metrics_type: {self.metrics_type}")
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()

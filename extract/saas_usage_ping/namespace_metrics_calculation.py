@@ -31,7 +31,7 @@ class NamespaceMetricsCalculation:
         chunk_no=0,
         number_of_tasks=0,
         namespace_metrics_filter=None,
-        metrics_type:str,
+        metrics_type="saas_usage_ping",
     ):
         if ping_date is not None:
             self.end_date = datetime.datetime.strptime(ping_date, "%Y-%m-%d").date()

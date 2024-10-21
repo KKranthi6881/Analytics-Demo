@@ -181,6 +181,12 @@ and then passing in the month it is backfilling for as the timeframe.
 
 Internal Events namespace metrics are calculated as Self-managed metrics on the namespace level.
 
+There are some new internal event namespace metrics that are provided from the gitlab api as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
+
+Once the `json` file has been created and conforms to the existing `usage ping namespace` json format, it's passed to the existing `NamespaceMetricsCalculation` class, which runs the queries in the json file against `Snowflake`, and saves the output in Snowflake as well.
+
+
+
 List of queries is saved in the json file in the format:
 
 ```json

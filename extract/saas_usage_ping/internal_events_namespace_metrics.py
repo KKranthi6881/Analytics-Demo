@@ -102,12 +102,13 @@ class SQLGenerate:
         """
         Get table name for specific time_frame
         """
+        table_name_prefix = "mart_behavior_structured_event_service_ping_metrics"
 
         tables = {
-            "7d": "mart_behavior_structured_event_service_ping_metrics_7d",
-            "28d": "mart_behavior_structured_event_service_ping_metrics_28d",
-            "all": "mart_behavior_structured_event_service_ping_metrics",
-            "backfill": "mart_behavior_structured_event_service_ping_metrics",
+            "7d": f"{table_name_prefix}_7d",
+            "28d": f"{table_name_prefix}_28d",
+            "all": f"{table_name_prefix}",
+            "backfill": f"{table_name_prefix}",
         }
 
         return f"{self.database}.{self.schema}.{tables.get(time_frame, '')}"
@@ -122,7 +123,7 @@ class SQLGenerate:
         data_source = self.util.quoted(metrics.get("data_source", ""))
         time_frame = self.util.quoted(metrics.get("time_frame", " "))
 
-        if backfill or (not backfill and metrics.get("time_frame") == "all"):
+        if backfill or metrics.get("time_frame") == "all":
             res = f"AND data_source={data_source} AND time_frame={time_frame} "
 
         return res
@@ -133,7 +134,7 @@ class SQLGenerate:
         """
 
         # Generate SELECT part with columns
-        table_name_filter = self.get_table_name(
+        table_name = self.get_table_name(
             "backfill" if backfill else metrics.get("time_frame", "")
         )
 
@@ -142,7 +143,7 @@ class SQLGenerate:
             f"ultimate_parent_namespace_id AS id, "
             f"ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
             f"{self.determine_count_type(metrics=metrics)} AS counter_value "
-            f"FROM {table_name_filter} "
+            f"FROM {table_name} "
         )
 
         # Generate WHERE clause for metrics
@@ -152,10 +153,9 @@ class SQLGenerate:
         # Generate time frame, if any
         res += self.get_time_frame(time_frame=metrics.get("time_frame"))
         # generate filters to improve speed of the execution:
-        if backfill or (not backfill and metrics.get("time_frame") == "all"):
-            # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
-            # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
-            res += self.get_additional_filters(metrics=metrics, backfill=backfill)
+        # 1. for "all" metrics data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame='all'
+        # 2. for backfilling data_source = ['redis' | 'redis_hll' | 'internal_events'] AND time_frame=['7d' | '28d' | 'all']
+        res += self.get_additional_filters(metrics=metrics, backfill=backfill)
         # Generate GROUP BY clause
         res += "GROUP BY ALL;"
 

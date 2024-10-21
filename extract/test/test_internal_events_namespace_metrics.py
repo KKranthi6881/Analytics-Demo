@@ -10,13 +10,15 @@ from extract.saas_usage_ping.internal_events_namespace_metrics import (
     SQLGenerate,
 )
 
+table_name_prefix = "mart_behavior_structured_event_service_ping_metrics"
+
 
 @pytest.fixture(name="internal_events_namespace_metrics")
 def get_internal_events_namespace_metrics():
     """
     Fixture to create an instance of InternalNamespaceMetrics
     """
-
+    environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
     return InternalEventsNamespaceMetrics()
 
 
@@ -148,7 +150,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(1) AS counter_value "
-                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_7d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -166,7 +168,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_7d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_7d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -7, between_end_date) AND between_end_date "
@@ -184,7 +186,7 @@ def test_sql_generate_no_events_no_details(sql_generate, metrics, result):
                 "SELECT ultimate_parent_namespace_id AS id, "
                 "ultimate_parent_namespace_id AS namespace_ultimate_parent_id, "
                 "COUNT(DISTINCT gsc_pseudonymized_user_id) AS counter_value "
-                "FROM database_placeholder.schema_placeholder.mart_behavior_structured_event_service_ping_metrics_28d "
+                f"FROM database_placeholder.schema_placeholder.{table_name_prefix}_28d "
                 "WHERE metrics_path = '***********' "
                 "AND redis_event_name = 'event1' "
                 "AND behavior_at BETWEEN DATEADD(DAY, -28, between_end_date) AND between_end_date "
@@ -203,33 +205,40 @@ def test_sql_generate_transform(sql_generate, metrics, result):
     assert sql_generate.transform(metrics=metrics) == result_replaced
 
 
+@pytest.mark.parametrize(
+    "metrics, expected",
+    [
+        (
+            {
+                "key_path": "test.metric",
+                "events": [{"name": "event1"}],
+                "time_frame": "7d",
+            },
+            ["test.metric", "SELECT", True, "namespace", "7d"],
+        ),
+        (
+            {
+                "key_path": "test.metric",
+                "events": [{"name": "event1"}],
+                "time_frame": "all",
+            },
+            ["test.metric", "SELECT", False, "namespace", "all"],
+        ),
+    ],
+)
 def test_internal_events_namespace_metrics_get_sql_metrics_definition(
-    internal_events_namespace_metrics,
+    internal_events_namespace_metrics, metrics, expected
 ):
-    """Test the get_sql_metrics_definition method of InternalNamespaceMetrics class"""
-    metric = {
-        "key_path": "test.metric",
-        "events": [{"name": "event1"}],
-        "time_frame": "7d",
-    }
-    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
-    assert result["counter_name"] == "test.metric"
-    assert "SELECT" in result["counter_query"]
-    assert result["time_window_query"] is True
-    assert result["level"] == "namespace"
-    assert result["time_frame"] == "7d"
+    """
+    Test the get_sql_metrics_definition method of InternalNamespaceMetrics class
+    """
 
-    metric = {
-        "key_path": "test.metric",
-        "events": [{"name": "event1"}],
-        "time_frame": "all",
-    }
-    result = internal_events_namespace_metrics.get_sql_metrics_definition(metric)
-    assert result["counter_name"] == "test.metric"
-    assert "SELECT" in result["counter_query"]
-    assert result["time_window_query"] is False
-    assert result["level"] == "namespace"
-    assert result["time_frame"] == "all"
+    result = internal_events_namespace_metrics.get_sql_metrics_definition(metrics)
+    assert result["counter_name"] == expected[0]
+    assert expected[1] in result["counter_query"]
+    assert result["time_window_query"] is expected[2]
+    assert result["level"] == expected[3]
+    assert result["time_frame"] == expected[4]
 
 
 def test_internal_events_namespace_metrics_generate_sql_metrics(
@@ -370,19 +379,19 @@ def test_filter_metrics(internal_events_namespace_metrics):
     [
         (
             "7d",
-            "mart_behavior_structured_event_service_ping_metrics_7d",
+            f"{table_name_prefix}_7d",
         ),
         (
             "28d",
-            "mart_behavior_structured_event_service_ping_metrics_28d",
+            f"{table_name_prefix}_28d",
         ),
         (
             "all",
-            "mart_behavior_structured_event_service_ping_metrics",
+            f"{table_name_prefix}",
         ),
         (
             "backfill",
-            "mart_behavior_structured_event_service_ping_metrics",
+            f"{table_name_prefix}",
         ),
         ("invalid", ""),
     ],
@@ -423,30 +432,36 @@ def test_sql_generate_get_table_name(sql_generate, time_frame, expected_table):
 def test_sql_generate_transform_backfill(sql_generate, metrics):
     """
     Test the transform method of SQLGenerate class
+
+    When time_frame = all, it should return the same sql statement
+    regardless if its backfill or not.
+
+    Else if tiemframe=[7d,28d], the sql statement should be different,
+    depending on if it's a backfill or not
     """
 
-    no_backfill = sql_generate.transform(metrics=metrics, backfill=False)
-    backfill = sql_generate.transform(metrics=metrics, backfill=True)
+    no_backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=False)
+    backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=True)
 
     if metrics.get("time_frame") == "all":
-        assert no_backfill == backfill
+        assert no_backfill_sql_statement == backfill_sql_statement
         assert (
-            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics "
-            in backfill
+            f"FROM {sql_generate.database}.{sql_generate.schema}.{table_name_prefix} "
+            in backfill_sql_statement
         )
         assert (
-            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics_"
-            not in backfill
+            f"FROM {sql_generate.database}.{sql_generate.schema}.{table_name_prefix}_"
+            not in backfill_sql_statement
         )
     else:
-        assert no_backfill != backfill
+        assert no_backfill_sql_statement != backfill_sql_statement
         assert (
-            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics_"
-            in no_backfill
+            f"FROM {sql_generate.database}.{sql_generate.schema}.{table_name_prefix}_"
+            in no_backfill_sql_statement
         )
         assert (
-            f"FROM {sql_generate.database}.{sql_generate.schema}.mart_behavior_structured_event_service_ping_metrics "
-            not in no_backfill
+            f"FROM {sql_generate.database}.{sql_generate.schema}.{table_name_prefix} "
+            not in no_backfill_sql_statement
         )
 
 

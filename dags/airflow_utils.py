@@ -460,7 +460,9 @@ service_ping_dag_config = {
 }
 
 
-def get_task_name(metrics_type: str, current_chunk: int, number_of_tasks: int) -> str:
+def get_service_ping_task_name(
+    metrics_type: str, current_chunk: int, number_of_tasks: int
+) -> str:
     """
     Generate task name
     """
@@ -468,13 +470,15 @@ def get_task_name(metrics_type: str, current_chunk: int, number_of_tasks: int) -
     return f"{service_ping_dag_config[metrics_type]['task_name']}-{current_chunk:02}-{number_of_tasks:02}"
 
 
-def generate_command(metrics_type: str, chunk_no: int, number_of_tasks: int):
+def generate_service_ping_command(
+    metrics_type: str, chunk_no: int, number_of_tasks: int
+):
     """
     Generate command to run instance_namespace_metrics (per chunk)
     """
     # Namespace, Group, Project, User Level Usage Ping
     return f"""
-        {clone_repo_cmd} && 
+        {clone_repo_cmd} &&
         {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}
     """
 
@@ -485,13 +489,13 @@ def generate_namespace_task(
     """
     Generate tasks for namespace
     """
-    task_id = task_name = get_task_name(
+    task_id = task_name = get_service_ping_task_name(
         metrics_type=metrics_type,
         current_chunk=current_chunk,
         number_of_tasks=number_of_tasks,
     )
 
-    command = generate_command(
+    command = generate_service_ping_command(
         metrics_type=metrics_type,
         chunk_no=current_chunk,
         number_of_tasks=number_of_tasks,

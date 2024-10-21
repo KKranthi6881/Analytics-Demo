@@ -63,6 +63,7 @@
     dim_crm_task.gs_meeting_type,
     dim_crm_task.is_gs_exec_sponsor_present,
     dim_crm_task.is_meeting_cancelled,
+    dim_crm_task.products_positioned,
 
     -- Call information
     dim_crm_task.call_type,

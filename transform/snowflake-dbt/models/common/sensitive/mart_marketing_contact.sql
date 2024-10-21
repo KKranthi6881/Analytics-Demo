@@ -773,6 +773,7 @@
           THEN TRUE 
         ELSE FALSE 
       END                                                                                        AS responsible_for_free_tier_only,
+      marketing_contact.is_in_embargoed_country,
       marketing_contact.email_address,
       marketing_contact.first_name,
       IFNULL(marketing_contact.last_name, 'Unknown')                                             AS last_name,
@@ -969,6 +970,7 @@
       'is_self_managed_starter_tier',
       'is_self_managed_premium_tier',
       'is_self_managed_ultimate_tier',
+      'is_in_embargoed_country',
       'email_address',
       'first_name',
       'last_name',
@@ -1034,7 +1036,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@trevor31",
-    updated_by="@degan",
+    updated_by="@rkohnke",
     created_date="2021-02-09",
-    updated_date="2024-06-01"
+    updated_date="2024-10-07"
 ) }}

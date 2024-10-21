@@ -7,6 +7,14 @@ models:
   - name: categories_yaml_acquisitions_source
     description: Source layer for extracting and cleaning specifically acquisition data from [categories.yml file](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/categories.yml).
   
+  - name: cloud_connector_configuration_source
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+          - cloud_connector_configuration_snapshot_id
+          - snapshot_date
+              
+  
   - name: feature_flags_source
     description: Source layer for a list of all feature flags
     columns:

@@ -29,6 +29,8 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: mart_crm_event
     description: Record of all Salesforce Events related to leads, contact, accounts, and opportunities. 

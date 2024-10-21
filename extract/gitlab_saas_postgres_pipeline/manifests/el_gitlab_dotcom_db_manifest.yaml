@@ -1947,6 +1947,7 @@ tables:
       , code_suggestions
       , early_access_program_participant
       , early_access_program_joined_by_id
+      , seat_control
       FROM namespace_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

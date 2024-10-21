@@ -274,6 +274,7 @@ class NamespaceMetricsCalculation:
             info(f"Will process: {res} queries")
         return res
 
+
     def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
         """
         Get the list of queries in json file format
@@ -281,15 +282,14 @@ class NamespaceMetricsCalculation:
         metrics
         """
         connection = self.engine_factory.connect()
-
         metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
-        
         i: int = 1
 
         for instance_namespace_query in queries:
             if metrics_filter(instance_namespace_query):
                 i += 1
                 info(f"...Metrics counter: {i}/{metrics_no}")
+
                 self.process(query_dict=instance_namespace_query, connection=connection)
 
         connection.close()

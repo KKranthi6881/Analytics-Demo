@@ -259,7 +259,7 @@ models:
   - name: goal_date
     data_tests:
     - not_null
-- name: sheetload_marketo_lead_scores
+- name: sheetload_marketo_lead_scores_source
   description: The current, previous, and test lead score values for various Marketo activities
   columns:
   - name: activity_type

@@ -261,6 +261,36 @@ final_with_delta AS (
       AND final_arr.delta_arr_month = py_arr_with_cy_parent.delta_arr_month
 )
 
-SELECT *
+SELECT
+  dim_parent_crm_account_id,
+  is_arr_month_finalized,
+  delta_arr_month,
+  fiscal_quarter_name_fy,
+  fiscal_year,
+  parent_crm_account_name_live,
+  parent_crm_account_sales_segment_live,
+  parent_crm_account_sales_segment_grouped_live,
+  parent_crm_account_geo_live,
+  current_year_product_category,
+  prior_year_product_category,
+  current_year_product_ranking,
+  prior_year_product_ranking,
+  is_arpu_combined,
+  prior_year_arr_band,
+  prior_year_mrr,
+  current_year_mrr,
+  prior_year_arr,
+  current_year_arr,
+  new_arr,
+  churn_arr,
+  gross_retention_arr,
+  prior_year_quantity,
+  net_retention_quantity as current_year_quantity,
+  type_of_arr_change,
+  CASE WHEN type_of_arr_change IN ('expansion','contraction') THEN seat_change_arr ELSE 0 END AS seat_change_arr,
+  CASE WHEN type_of_arr_change IN ('expansion','contraction') THEN price_change_arr ELSE 0 END AS price_change_arr,
+  CASE WHEN type_of_arr_change IN ('expansion','contraction') THEN tier_change_arr ELSE 0 END AS tier_change_arr,
+  CASE WHEN type_of_arr_change IN ('expansion','contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
+  CASE WHEN type_of_arr_change IN ('expansion','contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
 FROM final_with_delta
 WHERE fiscal_quarter_name_fy >= 'FY21-Q1'

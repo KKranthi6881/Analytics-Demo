@@ -36,6 +36,7 @@ target_user_roles AS (
     ('Field Marketing Manager - Global', TRUE),
     ('Global CSE Director', TRUE),
     ('VP Sales Development', TRUE),
+    ('VP PARTNERS', TRUE),
     ('VPSA', TRUE),
     ('RM_ALL', TRUE),
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),

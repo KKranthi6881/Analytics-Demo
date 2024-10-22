@@ -2333,6 +2333,8 @@ models:
       - name: task_subject
         meta:
            masking_policy: data_science_sensitive
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: prep_performance_indicators_yaml
     description: '{{ doc("prep_performance_indicators_yaml") }}'
@@ -3422,9 +3424,9 @@ models:
         description: Workday Employee Identification 
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
-      - name: hired_date
+      - name: hire_date
         description: Date of hire
-      - name: termination_date
+      - name: term_date
         description: Date of termination of employment  
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date

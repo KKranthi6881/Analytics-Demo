@@ -12,9 +12,8 @@ import os
 import sys
 from logging import basicConfig, info
 
-from fire import Fire
-
 from engine_factory import EngineFactory
+from fire import Fire
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
 
@@ -320,7 +319,7 @@ class NamespaceMetricsCalculation:
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
-            internal_events.generate(backfill=True if metrics_filter else False)
+            internal_events.generate(backfill=bool(metrics_filter))
 
         namespace_queries = self.get_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]

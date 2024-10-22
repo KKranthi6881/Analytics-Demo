@@ -449,7 +449,7 @@ def generate_service_ping_command(
     """
     Generate command to run instance_namespace_metrics (per chunk)
     """
-      full_run_command = f"{service_ping_dag_config["base_run_command"]} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}"
+    full_run_command = f"{service_ping_dag_config['base_run_command']} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}"
     return f"""{clone_repo_cmd} && {full_run_command}"""
 
 

@@ -168,14 +168,7 @@ The [saas_usage_ping_backfill](https://airflow.gitlabdata.com/tree?dag_id=saas_u
 * The `time_window_query` variable determines do we have time-specific filter (`time_window_query=true`) and need to replace placeholders or not (`time_window_query=false`). If `time_window_query=false`, we are talking about **all-time** metrics.
 * The desired metric(s) to be backfilled need to be included within the `NAMESPACE_BACKFILL_VAR` variable, specifically as one of the list values in the `metrics_backfill` key.
 
-### Backfilling SaaS Service Ping
 
-There is also a process in place to recreate SaaS service pings from the past.
-
-There is a separate backfill `DAG` that allows back filling service pings for the last `12` months.
-
-The process backfills by filtering the queries to only those that query over a specific timeframe defined in the `NAMESPACE_BACKFILL_VAR` variable in the `Airflow`,
-and then passing in the month it is backfilling for as the timeframe.
 
 ## Internal Events Namespace Metrics
 
@@ -184,7 +177,6 @@ Internal Events namespace metrics are calculated as Self-managed metrics on the 
 There are some new internal event namespace metrics that are provided from the gitlab api as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
 
 Once the `json` file has been created and conforms to the existing `usage ping namespace` json format, it's passed to the existing `NamespaceMetricsCalculation` class, which runs the queries in the json file against `Snowflake`, and saves the output in Snowflake as well.
-
 
 
 List of queries is saved in the json file in the format:
@@ -241,3 +233,37 @@ end
 
 Other details are located in the handbook page [Internal events namespace metrics](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#internal-events-namespace-metrics).
 
+##### Internal Events namespace backfill
+
+To backfill particular metric (or set of them), need to add `INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR` in the `Airflow`.
+
+The example how variable `INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR` should look like:
+```json
+{
+ "start_date": "2022-10-01",
+ "end_date": "2022-11-25",
+ "metrics_backfill": "['usage_activity_by_stage_monthly.manage.project_imports.git','usage_activity_by_stage_monthly.manage.groups_with_event_streaming_destinations','usage_activity_by_stage_monthly.manage.audit_event_destinations','counts.boards']"
+}
+```
+
+The [internal_events_namespace_metrics_backfill](https://airflow.gitlabdata.com/tree?dag_id=internal_events_namespace_metrics_backfill)  `DAG` will backfill data for the metrics where the following conditions are applied: 
+* For the defined period: `start_date` and `end_date` value from `internal_events_namespace_metrics_backfill` variable
+* `"time_window_query": true` - `time_window_query` variable. This variable is stored in the `.json` file genereted by the code and predefined along with other metrics details. One example for the internal events namespace metrics definition is:
+    ```json{
+     ...
+     "counter_name": "counts.operations_dashboard_users_with_projects_added",
+     "counter_query": "SELECT COUNT(1)",
+     "time_window_query": false,
+     "level": "namespace"
+    },
+    {
+     "counter_name": "counts_monthly.deployments",
+     "counter_query": "SELECT COUNT(DISTINCT 1) FROM table WHERE created_at BETWEEN between_start_date AND between_end_date",
+     "time_window_query": true,
+     "level": "namespace"
+    }
+    ...
+    ```
+
+* The `time_window_query` variable determines do we have time-specific filter (`time_window_query=true`) and need to replace placeholders or not (`time_window_query=false`). If `time_window_query=false`, we are talking about **all-time** metrics.
+* The desired metric(s) to be backfilled need to be included within the `INTERNAL_EVENTS_NAMESPACE_BACKFILL_VAR` variable, specifically as one of the list values in the `metrics_backfill` key.

@@ -6,11 +6,11 @@ WITH source AS (
 ), renamed AS (
 
     SELECT
-        "activity_type"::VARCHAR AS activity_type,
-        "scored_action"::VARCHAR AS scored_action,
-        "current_score"::FLOAT AS current_score,
-        "previous_score"::FLOAT AS previous_score,
-        "test_score"::FLOAT AS test_score
+        activity_type::VARCHAR AS activity_type,
+        scored_action::VARCHAR AS scored_action,
+        current_score::FLOAT   AS current_score,
+        previous_score::FLOAT  AS previous_score,
+        test_score::FLOAT      AS test_score
     FROM source
 
 )

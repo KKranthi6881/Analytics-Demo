@@ -22,21 +22,16 @@ Closes
 
 #### Security Merge Request Review
 
-**Security Considerations**:
+**Security Considerations/Areas of Focus**:
 
-- Highlight any security-related changes/[Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
-- Data handling/processing changes
-
-**Areas of Focus:**
-
-- [List of areas you want the reviewers and security engineer to focus on]
+- Highlight any security-related or Data handling/processing changes from [this section](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-code-review-process/#when-to-request-a-security-review)
 
 **Security Review Checklists:**
 
- - [ ] Dependencies and third-party libraries are up-to-date and secure
- - [ ] Thorough security review that ensures code follows the [Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/)
- - [ ] Feedback/Guidance to fix identified vulnerability
+ - [ ] Dependencies and third-party libraries are up-to-date and secure [Data Engineer or Reviewer]
+ - [ ] Thorough security review that ensures code follows the [Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/) [Security Engineer]
+ - [ ] Provided Feedback/Guidance to fix identified vulnerability [Security Engineer]
 
 **ETA**:
 
-- Estimated time for review completion
+- [Estimated time for review completion]

@@ -832,6 +832,7 @@ models:
             - not_null
         - name: all_day_start_date
         - name: all_day_end_date
+        - name: location
         - name: scheduled_interview_stage_name
           data_tests:
             - not_null

@@ -3143,6 +3143,7 @@ roles:
         - dev_xs
   - apanchal:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -3885,6 +3886,7 @@ roles:
         - dev_xs
   - jlarsen:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -3963,11 +3965,6 @@ roles:
           write:
             - jonglee_prep.*.*
             - jonglee_prod.*.*
-  - joshua:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jpeguero:
       member_of:
         - analyst_finance
@@ -4740,6 +4737,7 @@ roles:
   - mwielich:
       member_of:
         - analyst_growth
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - mxiao:
@@ -6289,6 +6287,7 @@ roles:
         - reporting
   - nisong:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6312,6 +6311,12 @@ roles:
       member_of:
         - analyst_sales
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - jlouw:
+      member_of:
+        - analyst_growth
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - ttavares:
@@ -6655,10 +6660,6 @@ users:
       can_login: true
       member_of:
         - jonglee
-  - joshua:
-      can_login: true
-      member_of:
-        - joshua
   - jpeguero:
       can_login: true
       member_of:
@@ -7327,6 +7328,10 @@ users:
       can_login: true
       member_of:
         - eludaway
+  - jlouw:
+      can_login: true
+      member_of:
+        - jlouw
   - jbaumgardner:
       can_login: true
       member_of:

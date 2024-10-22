@@ -30,15 +30,15 @@ Data in `Snowflake` schema `RAW.TAP_POSTGRES` are nothing but a mimic from `Post
 The results of the queries are then uploaded into the `RAW.SAAS_USAGE_PING` schema in Snowflake database _(data is stored in `.json` file format)_.  
 
 `SQL data` is originally saved in `Postgres Sql` syntax format, downloaded using `RESTful API` technology: The queries are version controlled in the very large `.json` files present within this extract. The queries are split out into two categories: 
-- `instance queries` and 
-- `namespace queries`. 
+* `instance queries` and 
+* `namespace queries`. 
     
 The `instance queries` generate data about GitLab.com as a whole, while the `namespace queries` generate data about each namespace on GitLab.com.
 Data is stored in the table: 
-- `RAW.SAAS_USAGE_PING.INSTANCE_COMBINED_METRICS` - this data is generated results of `SQL` queries. 
-    - Note: this is table is deprecated as of `2022-11-01`,  as only the `combined` metrics are persisted into Snowflake in the table `INSTANCE_COMBINED_METRICS`.
-- `RAW.SAAS_USAGE_PING.INSTANCE_SQL_ERROR` - this table contains `SQL` commands where error pops-up with the error description. If there is any record in this table, means some `SQL` query failed with an execution and the `Data team` will be alerted - via logs in `Airflow` and in [Trusted data framework (`TDF`)](https://about.gitlab.com/handbook/business-technology/data-team/platform/#tdf). 
-- `RAW.SAAS_USAGE_PING.GITLAB_DOTCOM_NAMESPACE` - namespace data is stored in this table 
+* `RAW.SAAS_USAGE_PING.INSTANCE_COMBINED_METRICS` - this data is generated results of `SQL` queries. 
+    * Note: this is table is deprecated as of `2022-11-01`,  as only the `combined` metrics are persisted into Snowflake in the table `INSTANCE_COMBINED_METRICS`.
+* `RAW.SAAS_USAGE_PING.INSTANCE_SQL_ERROR` - this table contains `SQL` commands where error pops-up with the error description. If there is any record in this table, means some `SQL` query failed with an execution and the `Data team` will be alerted - via logs in `Airflow` and in [Trusted data framework (`TDF`)](https://about.gitlab.com/handbook/business-technology/data-team/platform/#tdf). 
+* `RAW.SAAS_USAGE_PING.GITLAB_DOTCOM_NAMESPACE` - namespace data is stored in this table 
 
 ##### Graphical representation of the pipeline for `INSTANCE_SQL_METRICS`:
 ```mermaid
@@ -61,8 +61,8 @@ One more kind of data is uploaded for the `service_ping` - data from `Redis` ins
 The main purpose of loading data from Redis is to ensure fine granulation of metrics.
 
 Data is stored in the table:
-- `RAW.SAAS_USAGE_PING.INSTANCE_COMBINED_METRICS` - this data is generated results of `RESTful API` call
-    - Note: this is table is deprecated as of Nov 2022,  as only the `combined` metrics are persisted into Snowflake in the table `INSTANCE_COMBINED_METRICS`.
+* `RAW.SAAS_USAGE_PING.INSTANCE_COMBINED_METRICS` - this data is generated results of `RESTful API` call
+    * Note: this is table is deprecated as of Nov 2022,  as only the `combined` metrics are persisted into Snowflake in the table `INSTANCE_COMBINED_METRICS`.
     
 ##### Graphical representation of the pipeline for `INSTANCE_REDIS_METRICS`:
 ```mermaid
@@ -79,7 +79,7 @@ In order to allow for easier downstream processing of the `redis` and `sql` data
 To prevent duplicates metrics when combining the two payloads, every metric from both payloads is compared against a `metrics_definitions.yml` file, which serves as the source of truth of the 'correct' metric data-source.
 
 Data is stored in the table:
-- `RAW.SAAS_USAGE_PING.COMBINED_METRICS`
+* `RAW.SAAS_USAGE_PING.COMBINED_METRICS`
 
 ##### Graphical representation of the pipeline for `INSTANCE_COMBINED_METRICS`:
 ```mermaid
@@ -108,7 +108,7 @@ C --> D[3: Store metrics results in Snowflake RAW GITLAB_DOTCOM_NAMESPACE]
 end
 ```
 
-Data for the `instance_namespace_metrics` are calculated and stored in the table;
+Data for the `instance_namespace_metrics` are calculated and stored in the table:
 * `RAW.SAAS_USAGE_PING.GITLAB_DOTCOM_NAMESPACE`
 
 Logic is handled in the python file [instance_namespace_metrics.py](https://gitlab.com/gitlab-data/analytics/-/blob/master/extract/saas_usage_ping/usage_ping.py?ref_type=heads) to manage the logic for metrics calculation. 
@@ -230,6 +230,9 @@ subgraph Snowflake
 end
 
 ```
+
+Data for the `internal_events_namespace_metrics` are calculated and stored in the table:
+* `RAW.SAAS_USAGE_PING.INTERNAL_EVENTS_NAMESPACE_METRICS`
 
 Other details are located in the handbook page [Internal events namespace metrics](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#internal-events-namespace-metrics).
 

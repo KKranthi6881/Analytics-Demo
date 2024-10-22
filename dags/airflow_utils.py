@@ -408,6 +408,7 @@ service_ping_default_pod_env_vars = {
 }
 
 service_ping_dag_config = {
+    "base_run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
     "saas_usage_ping": {
         "NUMBER_OF_TASKS": 30,
         "DAG_NAME": "saas_usage_ping",
@@ -418,7 +419,6 @@ service_ping_dag_config = {
         ),
         "task_name": "saas-namespace-usage-ping-chunk",
         "task_name_usage_ping": "saas-instance-usage-ping-combined-metrics",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
         "affinity": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
         "toleration": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
     },
@@ -427,7 +427,6 @@ service_ping_dag_config = {
         "DAG_NAME": "internal_events_namespace_metrics",
         "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
         "task_name": "internal-event-namespace-usage-ping-chunk",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },

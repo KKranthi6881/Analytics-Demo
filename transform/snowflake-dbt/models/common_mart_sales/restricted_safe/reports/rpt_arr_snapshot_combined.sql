@@ -3,7 +3,7 @@
     ('rpt_arr_snapshot_combined_5th_calendar_day','rpt_arr_snapshot_combined_5th_calendar_day')
 ]) }},
 
-/unioned AS (
+unioned AS (
 
   SELECT
     arr_month,

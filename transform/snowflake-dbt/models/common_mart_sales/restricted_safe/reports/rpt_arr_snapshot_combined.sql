@@ -124,19 +124,18 @@ segment_maxed AS (
   GROUP BY 1
 ),
 
-final AS (
+segment AS (
   SELECT
     unioned.*,
     segment_maxed.segment AS segment_modified
   FROM unioned
   LEFT JOIN segment_maxed
     ON unioned.dim_parent_crm_account_id = segment_maxed.dim_parent_crm_account_id
-
 )
 
+, final as (
 SELECT
   *,
-  MAX(arr_month) OVER ()                                                                                              AS max_arr_month,
   CASE WHEN product_name ILIKE '%Premium%' THEN 'Premium'
     WHEN product_rate_plan_name ILIKE '%duo%' THEN 'Duo Pro'
     WHEN product_rate_plan_name ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
@@ -155,4 +154,10 @@ SELECT
         END)
     ELSE product_delivery_type END
     AS product_delivery_type_modified
+FROM segment
+)
+
+SELECT *,
+  MAX(arr_month) OVER () AS max_arr_month
 FROM final
+

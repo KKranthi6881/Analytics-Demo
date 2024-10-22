@@ -263,7 +263,8 @@ class NamespaceMetricsCalculation:
 
         info(f"...End loading metrics: {metric_name}")
 
-    def get_metrics_no(self, queries: dict, metrics_filter=lambda _: True) -> int:
+    @staticmethod
+    def get_metrics_no(queries: dict, metrics_filter=lambda _: True) -> int:
         """
         Get number of metrics
         """

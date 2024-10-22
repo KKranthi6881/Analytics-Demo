@@ -361,3 +361,26 @@ def test_get_metrics_no(metrics_calculation, queries, filter_func, expected_coun
         metrics_calculation.get_metrics_no(queries, metrics_filter=filter_func)
         == expected_count
     )
+
+
+@pytest.mark.parametrize(
+    "namespace, expected_result",
+    [
+        ({"time_window_query": True, "counter_name": "metric1"}, True),
+        ({"time_window_query": False, "counter_name": "metric1"}, False),
+        ({"time_window_query": True, "counter_name": "metric2"}, False),
+        ({"time_window_query": True, "counter_name": "metric3"}, True),
+        ({"time_window_query": False, "counter_name": "metric3"}, False),
+        ({"time_window_query": True, "counter_name": "metric4"}, False),
+    ],
+)
+def test_filter_metrics(metrics_calculation, namespace, expected_result):
+    """
+    Test the filter_metrics function
+    """
+    filter_list = ["metric1", "metric3"]
+    filter_func = metrics_calculation.filter_metrics(filter_list)
+
+    assert (
+        filter_func(namespace) == expected_result
+    ), f"Failed for namespace: {namespace}"

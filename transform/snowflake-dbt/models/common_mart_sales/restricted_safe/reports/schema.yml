@@ -37,3 +37,7 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: rpt_delta_arr_snapshot_combined
+    description: A report table which contains ARR and Quantity at the level of the parent account, and includes the delta for the ARR and Quantity change at the parent account level from the prior month, quarter, and year for delta reporting.
+    

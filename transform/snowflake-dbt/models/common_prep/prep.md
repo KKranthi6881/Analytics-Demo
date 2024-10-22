@@ -431,13 +431,7 @@ The main motivation for introducing this column is for a few reasons:
 
 {% docs prep_saas_usage_ping_namespace %}
 
-fct table from the usage_ping_namespace. Granularity of one row per namespace per metric per run.
-
-{% enddocs %}
-
-{% docs prep_internal_events_ping_namespace %}
-
-fct table from the internal_events_namespace_metrics. Granularity of one row per namespace per metric per run.
+fct table from the usage_ping_namespace. Granularity of one row per namespace per metric per run
 
 {% enddocs %}
 

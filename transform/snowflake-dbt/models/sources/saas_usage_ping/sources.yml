@@ -25,5 +25,3 @@ sources:
         identifier: instance_redis_metrics
       - name: instance_combined_metrics
         identifier: instance_combined_metrics
-      - name: internal_events_namespace_metrics
-        identifier: internal_events_namespace_metrics

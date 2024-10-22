@@ -44,7 +44,8 @@
   SELECT DISTINCT
    orders_snapshots.order_id                                                                                     AS order_id,
    orders_snapshots.subscription_name_slugify                                                                    AS subscription_name_slugify,
-   orders_snapshots.subscription_name                                                                            AS subscription_name
+   orders_snapshots.subscription_name                                                                            AS subscription_name,
+   orders_snapshots.subscription_id                                                                              AS dim_subscription_id
   FROM orders_snapshots
   LEFT JOIN ci_minutes_charges
     ON orders_snapshots.subscription_id = ci_minutes_charges.subscription_id
@@ -55,6 +56,7 @@
 
   SELECT DISTINCT
     trials.order_id                                                                                              AS order_id,
+    orders_shapshots_excluding_ci_minutes.dim_subscription_id                                                    AS dim_subscription_id,
     orders_shapshots_excluding_ci_minutes.subscription_name_slugify                                              AS subscription_name_slugify,
     orders_shapshots_excluding_ci_minutes.subscription_name                                                      AS subscription_name,
     subscription.subscription_start_date                                                                         AS subscription_start_date
@@ -83,6 +85,7 @@
     namespaces.created_at                                                                                       AS namespace_created_at,
     namespaces.namespace_type                                                                                   AS namespace_type,
     IFF(converted_trials.order_id IS NOT NULL, TRUE, FALSE)                                                     AS is_trial_converted,
+    converted_trials.dim_subscription_id                                                                        AS dim_subscription_id,
     converted_trials.subscription_name_slugify                                                                  AS subscription_name_slugify,
     converted_trials.subscription_name                                                                          AS subscription_name,
     converted_trials.subscription_start_date                                                                    AS subscription_start_date,   
@@ -110,7 +113,7 @@
 
   SELECT 
    --Primary Key-- 
-     {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.subscription_name', 'joined.order_updated_at']) }} AS trial_pk,
+     {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.dim_subscription_id', 'joined.order_updated_at']) }} AS trial_pk,
 
    --Natural Key--
     joined.internal_order_id, 
@@ -120,6 +123,7 @@
     joined.product_rate_plan_id,
     joined.internal_customer_id,
     joined.user_id,
+    joined.dim_subscription_id,
        
     --Other Attributes                                                                                           
     joined.is_gitlab_user,
@@ -147,7 +151,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@snalamaru",
+    updated_by="@michellecooper",
     created_date="2023-06-30",
-    updated_date="2023-06-30"
+    updated_date="2024-10-18"
 ) }}

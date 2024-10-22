@@ -1,5 +1,5 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["product"]
 ) }}
 
 {{ config({
@@ -17,7 +17,6 @@
     ('gitlab_dotcom_user_details','gitlab_dotcom_user_details_source'),
     ('customers_db_leads_source','customers_db_leads_source'),
     ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan'),
-    ('customers','prep_user_trial'),
 ]) }},
 
 email_classification_dedup AS (
@@ -140,7 +139,6 @@ renamed AS (
     source.locked_at,
     source.preferred_language,
     source.public_email,
-    source.updated_at,
     source.user_locked,
     source.user_name,
     source.users_name,
@@ -157,8 +155,6 @@ renamed AS (
     COALESCE(customer_leads.country, 'Not Found')                                               AS country,
     COALESCE(customer_leads.state, 'Not Found')                                                 AS state,
     highest_paid_subscription_plan.highest_paid_subscription_plan_id,
-    TIMESTAMPDIFF(DAYS, user_created_at, last_activity_on)                                      AS days_active,
-    TIMESTAMPDIFF(DAYS, user_created_at, CURRENT_TIMESTAMP(2))                                  AS account_age,
     CASE
       WHEN account_age <= 1 THEN '1 - 1 day or less'
       WHEN account_age <= 7 THEN '2 - 2 to 7 days'
@@ -167,8 +163,6 @@ renamed AS (
       WHEN account_age <= 60 THEN '5 - 31 to 60 days'
       WHEN account_age > 60 THEN '6 - Over 60 days'
     END                                                                                         AS account_age_cohort,
-
-    highest_paid_subscription_plan.highest_paid_subscription_plan_id,
     highest_paid_subscription_plan.highest_paid_subscription_plan_is_paid                       AS is_paid_user,
     highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
     highest_paid_subscription_plan.highest_paid_subscription_ultimate_parent_id,
@@ -195,15 +189,13 @@ renamed AS (
     ON source.user_id = customer_leads.user_id
   LEFT JOIN highest_paid_subscription_plan
     ON source.user_id = highest_paid_subscription_plan.user_id
-  LEFT JOIN customers_with_trial
-    ON sources.user_id::VARCHAR = customers_with_trial.user_id::VARCHAR
 
 )
 
 {{ dbt_audit(
     cte_ref="renamed",
     created_by="@mpeychet",
-    updated_by="@mdrussell",
+    updated_by="@lisvinueza",
     created_date="2021-05-31",
-    updated_date="2024-08-29"
+    updated_date="2024-10-22"
 ) }}

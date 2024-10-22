@@ -47,7 +47,7 @@ WITH source AS (
       otp_grace_period_started_at,
       is_external_user,
       organization,
-      auditor,
+      is_auditor,
       does_require_two_factor_authentication_from_group,
       two_factor_grace_period,
       last_activity_on,

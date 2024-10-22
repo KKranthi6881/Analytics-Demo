@@ -382,3 +382,7 @@ sheets:
     owner: '@bbutterfield'
     tabs: 
       - zero_dollar_subscription_to_paid_subscription
+  - name: license_md5_to_subscription_mapping
+    owner: '@mdrussell'
+    tabs:
+      - license_md5_to_subscription_mapping

@@ -9,7 +9,7 @@
         )
     }}
 
-    SELECT *, TO_TIMESTAMP_NTZ(CAST(_uploaded_at AS INT)) as uploaded_at
+    SELECT *
     FROM {{ source('gitlab_dotcom', 'subscription_add_on_purchases') }}
     QUALIFY (ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1)
 

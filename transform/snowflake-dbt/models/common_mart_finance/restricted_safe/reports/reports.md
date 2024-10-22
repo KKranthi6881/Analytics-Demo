@@ -119,12 +119,18 @@ Collections - total of payments applied to invoices in the month
 
 Days Sales Outstanding
 
-Averag AR = (Starting Accounts Receivable / Ending Accounts Receivable) / 2
+Average AR = (Starting Accounts Receivable / Ending Accounts Receivable) / 2
 
 DSO = (Average AR / Total Billing) * Number of Days in Period
 
 Collection Effectiveness Index
 
 CEI = (Total Beginning AR + Total Billing - Total AR at End of Period) / (Total Beginning AR + Total Billing - Total Current AR) * 100
+
+{% enddocs %}
+
+{% docs rpt_potential_bad_debt %}
+
+The model is designed to provide a comprehensive view of potential bad debt, including both current and future (pending/preview/not billed) invoices. The invoice information is linked to the corresponding opportunity information. A 1:1 relation between invoice and opportunity is not always possible hence the column 'possible_opportunity_id' was created to flag possible other opportunities.
 
 {% enddocs %}

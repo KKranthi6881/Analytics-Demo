@@ -9,4 +9,4 @@ sources:
    description: HackerOne data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/19639)
  
    tables:
-     - name: hackerone
+     - name: reports

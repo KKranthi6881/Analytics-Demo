@@ -12,35 +12,35 @@
 
   SELECT DISTINCT
    --Primary Key-- 
-     {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.subscription_name', 'joined.order_updated_at']) }} AS trial_pk,
+     {{ dbt_utils.generate_surrogate_key(['prep_trial.internal_order_id', 'prep_trial.dim_namespace_id', 'prep_trial.subscription_name', 'prep_trial.order_updated_at']) }} AS trial_pk,
 
    --Natural Key--
-    joined.internal_order_id, 
+    prep_trial.internal_order_id, 
 
     --Foreign Keys--
-    joined.dim_namespace_id,
-    joined.product_rate_plan_id,
-    joined.internal_customer_id,
-    joined.user_id,
+    prep_trial.dim_namespace_id,
+    prep_trial.product_rate_plan_id,
+    prep_trial.internal_customer_id,
+    prep_trial.user_id,
        
     --Other Attributes
-    joined.is_gitlab_user,
-    joined.user_created_at,
+    prep_trial.is_gitlab_user,
+    prep_trial.user_created_at,
     
-    joined.namespace_created_at,
-    joined.namespace_type,
+    prep_trial.namespace_created_at,
+    prep_trial.namespace_type,
   
-    joined.is_trial_converted,
-    joined.subscription_name,
-    joined.subscription_name_slugify, 
-    joined.subscription_start_date,
-    joined.country,
-    joined.company_size, 
+    prep_trial.is_trial_converted,
+    prep_trial.subscription_name,
+    prep_trial.subscription_name_slugify, 
+    prep_trial.subscription_start_date,
+    prep_trial.country,
+    prep_trial.company_size, 
 
-    joined.order_created_at,
-    joined.order_updated_at,
-    joined.trial_start_date, 
-    joined.trial_end_date
+    prep_trial.order_created_at,
+    prep_trial.order_updated_at,
+    prep_trial.trial_start_date, 
+    prep_trial.trial_end_date
     
   FROM prep_trial
 

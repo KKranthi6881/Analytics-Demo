@@ -317,3 +317,23 @@ Each row represents A single user
 Things to note:
 This table can be joined to any other table that has a user ID to get the name of a user
 {% enddocs %}
+
+{% docs greenhouse_survey_builder_questions_source %}
+This table holds the list of candidate survey questions.
+Each row represents A single question of the survey.
+{% enddocs %}
+
+{% docs greenhouse_survey_builder_answers_source %}
+This table is Candidate survey answers table.
+Each row represents a single response to the candidate survey
+Things to note:
+For privacy, candidate survey responses are not associated to the candidate or to the job.
+{% enddocs %}
+
+{% docs greenhouse_survey_builder_surveys_source %}
+The table lists all surveys campaigns.
+{% enddocs %}
+
+{% docs greenhouse_delivered_candidate_surveys_source %}
+This table lists the department and office details of every submission of a candidate survey. 
+{% enddocs %}

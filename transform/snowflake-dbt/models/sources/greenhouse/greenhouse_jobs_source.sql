@@ -20,6 +20,7 @@ WITH source as (
     		closed_at::timestamp				AS job_closed_at,
     		level::varchar 					    AS job_level,
     		confidential::boolean				AS is_confidential,
+        is_template::boolean				AS is_template,
     		created_at::timestamp				AS job_created_at,
     		notes::varchar						  AS job_notes,
     		updated_at::timestamp				AS job_updated_at

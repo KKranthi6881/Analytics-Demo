@@ -16,7 +16,7 @@
     ('gitlab_dotcom_user_preferences','gitlab_dotcom_user_preferences_source'),
     ('gitlab_dotcom_user_details','gitlab_dotcom_user_details_source'),
     ('customers_db_leads_source','customers_db_leads_source'),
-    ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan'),
+    ('highest_paid_subscription_plan','gitlab_dotcom_highest_paid_subscription_plan')
 ]) }},
 
 email_classification_dedup AS (

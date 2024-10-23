@@ -87,6 +87,7 @@ WITH source AS (
       partner_fulfillment__c::VARCHAR                        AS partner_fulfillment,
       po_required__c::BOOLEAN                                AS po_required,
       professional_services_description__c::VARCHAR          AS professional_services_description,
+      proserv_exception_approval_notes__c::VARCHAR           AS professional_services_exception_approval_notes,
       pub_sec_owner__c::VARCHAR                              AS pub_sec_owner,
       quote_amendment_count__c::FLOAT                        AS quote_amendment_count,
       quote_entity_contact_information__c::VARCHAR           AS quote_entity_contact_information,

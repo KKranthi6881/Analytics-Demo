@@ -16,7 +16,7 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_crm_account', 'dim_crm_account'),
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
-    ('fct_trial', 'fct_trial'),
+    ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
     ('customers_db_trials', 'customers_db_trials'),
     ('zuora_product_rate_plan_source', 'zuora_product_rate_plan_source')
@@ -70,18 +70,18 @@ Filters:
 
   SELECT DISTINCT
     prep_namespace_order_trial.dim_namespace_id,
-    fct_trial.dim_subscription_id,
-    fct_trial.subscription_name                                                           AS enabled_by_dotcom_duo_trial_subscription_name,
-    fct_trial.product_rate_plan_id,
+    prep_trial.dim_subscription_id,
+    prep_trial.subscription_name                                                           AS enabled_by_dotcom_duo_trial_subscription_name,
+    prep_trial.product_rate_plan_id,
     zuora_product_rate_plan_source.product_rate_plan_name,
     prep_namespace_order_trial.trial_type,
     prep_namespace_order_trial.order_start_date                                           AS trial_start_date,
-    MAX(fct_trial.trial_end_date)                                                         AS latest_trial_end_date -- Starting 2024-05-02, Duo Pro Trial duration were extended from 30 to 60 days. Hence there are two rows for some orders (example: Order Id - 718168). So we want the latest trial end date
+    MAX(prep_trial.trial_end_date)                                                         AS latest_trial_end_date -- Starting 2024-05-02, Duo Pro Trial duration were extended from 30 to 60 days. Hence there are two rows for some orders (example: Order Id - 718168). So we want the latest trial end date
   FROM prep_namespace_order_trial
-  LEFT JOIN fct_trial
-    ON prep_namespace_order_trial.dim_namespace_id = fct_trial.dim_namespace_id
-    AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
-    AND fct_trial.product_rate_plan_id ILIKE '%duo%'
+  LEFT JOIN prep_trial
+    ON prep_namespace_order_trial.dim_namespace_id = prep_trial.dim_namespace_id
+    AND prep_namespace_order_trial.order_start_date = prep_trial.trial_start_date
+    AND prep_trial.product_rate_plan_id ILIKE '%duo%'
   INNER JOIN dim_namespace
     ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
   LEFT JOIN zuora_product_rate_plan_source
@@ -377,6 +377,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2024-10-18"
+    updated_date="2024-10-23"
 ) }}
 

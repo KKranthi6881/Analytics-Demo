@@ -4161,6 +4161,14 @@ models:
         description: '{{ doc("host_name") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_trial

@@ -130,6 +130,10 @@ joined AS (
     dim_ping_instance.license_md5                                                               AS license_md5,
     dim_ping_instance.is_trial                                                                  AS is_trial,
     fct_ping_instance_metric.umau_value                                                         AS umau_value,
+    fct_ping_instance_metric.duo_pro_purchased_seats                                            AS duo_pro_purchased_seats,
+    fct_ping_instance_metric.duo_pro_assigned_seats                                             AS duo_pro_assigned_seats,
+    fct_ping_instance_metric.duo_enterprise_purchased_seats                                     AS duo_enterprise_purchased_seats,
+    fct_ping_instance_metric.duo_enterprise_assigned_seats                                      AS duo_enterprise_assigned_seats,
     COALESCE(sha256.license_id, md5.license_id)                                                 AS license_id,
     COALESCE(sha256.license_company_name, md5.license_company_name)                             AS license_company_name,
     COALESCE(sha256.latest_subscription_id, md5.latest_subscription_id)                         AS latest_subscription_id,
@@ -256,6 +260,10 @@ sorted AS (
     is_staging,
     is_trial,
     umau_value,
+    duo_pro_purchased_seats,
+    duo_pro_assigned_seats,
+    duo_enterprise_purchased_seats,
+    duo_enterprise_assigned_seats,
 
     --installation metadata
     instance_user_count,
@@ -294,7 +302,7 @@ sorted AS (
 {{ dbt_audit(
     cte_ref="sorted",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2022-03-11",
-    updated_date="2024-07-17"
+    updated_date="2024-10-23"
 ) }}

@@ -183,6 +183,10 @@ sheets:
     owner: '@jeanpeguero'
     tabs:
       - marketing_kpi_benchmarks
+  - name: marketo_lead_scores
+    owner: '@rkohnke'
+    tabs:
+      - marketo_lead_scores
   - name: maxmind_countries
     owner: '@snalamaru'
     tabs:

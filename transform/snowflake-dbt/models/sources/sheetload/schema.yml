@@ -259,6 +259,14 @@ models:
   - name: goal_date
     data_tests:
     - not_null
+- name: sheetload_marketo_lead_scores_source
+  description: The current, previous, and test lead score values for various Marketo activities
+  columns:
+  - name: activity_type
+  - name: scored_action
+  - name: current_score
+  - name: previous_score
+  - name: test_score
 - name: sheetload_maxmind_countries_source
   description: "Countries source layer for maxmind ip-to-geo service"
   columns:

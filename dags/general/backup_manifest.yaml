@@ -158,14 +158,6 @@ sfdc_zqu_quote_snapshots:
   INCLUDED: true
   TABLE_LIST_BACKUP:
   - SFDC_ZQU_QUOTE_SNAPSHOTS
-sheetload_comp_band_snapshots:
-  INCLUDED: true
-  TABLE_LIST_BACKUP:
-  - SHEETLOAD_COMP_BAND_SNAPSHOTS
-sheetload_employee_location_factor_snapshots:
-  INCLUDED: true
-  TABLE_LIST_BACKUP:
-  - SHEETLOAD_EMPLOYEE_LOCATION_FACTOR_SNAPSHOTS
 sheetload_gitlab_roulette_capacity_history_snapshot:
   INCLUDED: true
   TABLE_LIST_BACKUP:

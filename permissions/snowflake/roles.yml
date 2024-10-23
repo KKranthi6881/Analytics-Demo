@@ -2256,12 +2256,15 @@ roles:
         databases:
           read:
             - raw
+            - prep
         schemas:
           read:
             - raw.linkedin_ads
+            - prep.linkedin_ads
         tables:
           read:
             - raw.linkedin_ads.*
+            - prep.linkedin_ads.*
   - maxmind:
       privileges:
         databases:

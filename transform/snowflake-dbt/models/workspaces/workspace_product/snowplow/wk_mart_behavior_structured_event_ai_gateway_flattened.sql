@@ -319,12 +319,6 @@ Filters:
         ),
       ' ,'
       )                                                                         AS enabled_by_crm_account_name_at_event_time,
-    ARRAY_TO_STRING(
-      COALESCE(add_on_namespace_sub_product.enabled_by_add_on_dim_crm_account_ids,
-        add_on_installation_sub_product.add_on_dim_crm_account_ids
-                ),
-      ' ,'
-      ) AS enabled_by_add_on_dim_crm_account_id_at_event_time,
     COALESCE(
       namespace_subscription.enabled_by_product_tier_names,
       installation_subscription.product_tier_names

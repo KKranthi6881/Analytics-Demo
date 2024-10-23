@@ -138,10 +138,12 @@ renamed AS (
     source.is_private_profile,
     source.locked_at,
     source.preferred_language,
-    source.public_email,
     source.user_locked,
+
+    -- Both user_name and users_name are visible even in private profiles
     source.user_name,
     source.users_name,
+    source.public_email,
 
     -- Expanded Attributes  (Not Found = Joined Row Not found for the Attribute)
     COALESCE(source.role, 'Unknown')                                                            AS role,

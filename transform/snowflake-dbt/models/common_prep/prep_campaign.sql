@@ -76,20 +76,8 @@ WITH sfdc_campaign_info AS (
 
     FROM sfdc_campaign_info
 
-), RECURSIVE campaign_series 
-    (dim_campaign_id, campaign_name, dim_parent_campaign_id, parent_campaign_name)
-    AS
-(
-    SELECT
-        intermediate.dim_campaign_id,
-        intermediate.campaign_name,
-        parent_campaign.dim_campaign_id AS dim_parent_campaign_id,
-        parent_campaign.campaign_name AS parent_campaign_name
-    FROM intermediate
-    LEFT JOIN intermediate AS parent_campaign
-        ON intermediate.dim_parent_campaign_id=parent_campaign.dim_campaign_id
-    WHERE LOWER(parent_campaign.campaign_name) LIKE '%series%'
-    UNION ALL
+), campaign_parent AS (
+
     SELECT
         intermediate.dim_campaign_id,
         intermediate.campaign_name,
@@ -102,10 +90,10 @@ WITH sfdc_campaign_info AS (
 ), series_final AS (
 
     SELECT DISTINCT
-        campaign_series.dim_campaign_id,
-        campaign_series.campaign_name,
-        campaign_series.dim_parent_campaign_id,
-        campaign_series.parent_campaign_name,
+        campaign_parent.dim_campaign_id,
+        campaign_parent.campaign_name,
+        campaign_parent.dim_parent_campaign_id,
+        campaign_parent.parent_campaign_name,
         CASE
             WHEN series.dim_parent_campaign_id IS NULL
                 THEN series.dim_campaign_id
@@ -116,9 +104,9 @@ WITH sfdc_campaign_info AS (
                 THEN series.campaign_name
                 ELSE series.parent_campaign_name        
         END AS series_campaign_name
-    FROM campaign_series
-    LEFT JOIN campaign_series AS series
-        ON campaign_series.dim_parent_campaign_id = series.dim_campaign_id
+    FROM campaign_parent
+    LEFT JOIN campaign_parent AS series
+        ON campaign_parent.dim_parent_campaign_id = series.dim_campaign_id
 
 ), final AS (
 

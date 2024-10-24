@@ -3433,7 +3433,7 @@ models:
       - name: last_date
         description:  Date of termination or current date, whichever comes first
 
-  - name: pre_trial
+  - name: prep_trial
     description: '{{ doc("prep_trial") }}'
     columns:
       - name: trial_pk

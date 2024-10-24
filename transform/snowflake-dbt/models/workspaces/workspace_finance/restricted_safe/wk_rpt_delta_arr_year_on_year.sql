@@ -35,7 +35,18 @@ child_account_arrs AS (
     dim_parent_crm_account_id AS parent_account_id,
     arr_month,
     product_tier_name         AS product_category,
-    product_ranking,
+    COALESCE(
+      product_ranking,
+      CASE
+        WHEN product_tier_name LIKE '%Ultimate%' THEN 3
+        WHEN product_tier_name IN (
+            'SaaS - Silver',
+            'Self-Managed - Premium',
+            'SaaS - Premium'
+        ) THEN 2
+        WHEN product_tier_name IN ('SaaS - Bronze', 'Self-Managed - Starter') THEN 1
+        ELSE 0
+      END)                    AS product_ranking,
     is_arpu,
     SUM(ZEROIFNULL(mrr))      AS mrr,
     SUM(ZEROIFNULL(arr))      AS arr,

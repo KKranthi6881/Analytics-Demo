@@ -294,12 +294,12 @@ Filters:
 
     -- customer ids/product information
     COALESCE(
-      namespace_subscription.enabled_by_dim_subscription_ids,
-      installation_subscription.dim_subscription_ids
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids),
+      IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids) = 0, NULL, installation_subscription.dim_subscription_ids)
       )                                                                          AS enabled_by_dim_subscription_ids_at_event_time,
     COALESCE(
-      namespace_subscription.enabled_by_dim_subscription_ids_original,
-      installation_subscription.dim_subscription_ids_original
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids_original) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids_original),
+      IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids_original) = 0, NULL, installation_subscription.dim_subscription_ids_original)
       )                                                                          AS enabled_by_dim_subscription_ids_original_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
@@ -320,17 +320,17 @@ Filters:
       ' ,'
       )                                                                           AS enabled_by_crm_account_name_at_event_time,
     COALESCE(
-      namespace_subscription.enabled_by_product_tier_names,
-      installation_subscription.product_tier_names
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
+      IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)
       )                                                                           AS enabled_by_product_tier_names_at_event_time,
     COALESCE(
-      namespace_subscription.enabled_by_product_categories,
-      installation_subscription.product_categories
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_categories) = 0, NULL, namespace_subscription.enabled_by_product_categories),
+      IFF(ARRAY_SIZE(installation_subscription.product_categories) = 0, NULL, installation_subscription.product_categories)
       )                                                                           AS enabled_by_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
-        add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids,
-        add_on_installation_sub_product.add_on_dim_subscription_ids
+        IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_subscription_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_subscription_ids)
         ),
       ' ,'
       )                                                                           AS enabled_by_add_on_dim_subscription_id_at_event_time,

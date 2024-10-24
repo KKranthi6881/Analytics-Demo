@@ -1495,6 +1495,7 @@ roles:
   - prod_reporting:
       member_of:
         - boneyard
+        - date
       privileges:
         databases:
           read:

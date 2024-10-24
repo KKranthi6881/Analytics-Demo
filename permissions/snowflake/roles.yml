@@ -1,5 +1,11 @@
 version: '1.0'
 databases:
+  - atlan_pov_prep:
+      shared: true
+  - atlan_pov_prod:
+      shared: true
+  - atlan_pov_raw:
+      shared: true
   - covid19:
       shared: true
   - prep:
@@ -235,6 +241,25 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
+  - atlan_user:
+      warehouses:
+        - admin
+      privileges:
+        databases:
+          read:
+            - atlan_pov_prep
+            - atlan_pov_prod
+            - atlan_pov_raw
+        schemas:
+          read:
+            - atlan_pov_prep.*
+            - atlan_pov_prod.*
+            - atlan_pov_raw.*
+        tables:
+          read:
+            - atlan_pov_prep.*.*
+            - atlan_pov_prod.*.*
+            - atlan_pov_raw.*.*
   - orgadmin:
       warehouses:
         - admin
@@ -6263,6 +6288,7 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - tableau_backend
+        - atlan_user
       warehouses:
         - dev_xs
   - jaltherr:
@@ -6386,6 +6412,10 @@ users:
       can_login: true
       member_of:
         - aadesanya
+  - atlan_user:
+      can_login: true
+      member_of:
+        - atlan_user
   - airflow:
       can_login: true
       member_of:

@@ -388,7 +388,7 @@
     opp_to_lead.products_purchased,
     opp_to_lead.sales_dev_bdr_or_sdr,
     opp_to_lead.opportunity_sales_development_representative,
-    opp_to_lead.opportunity_sales_development_representative,
+    opp_to_lead.opportunity_business_development_representative,
     /* 
     opp_to_lead.crm_opp_owner_sales_segment_stamped,
     opp_to_lead.crm_opp_owner_business_unit_stamped,
@@ -651,5 +651,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-09-06",
-    updated_date="2024-10-23",
+    updated_date="2024-10-24",
   ) }}

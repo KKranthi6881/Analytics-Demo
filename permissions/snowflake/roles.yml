@@ -235,6 +235,25 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
+  - atlan_user:
+      warehouses:
+        - admin
+      privileges:
+        databases:
+          read:
+            - prep
+            - prod
+            - raw
+        schemas:
+          read:
+            - prep.*
+            - prod.*
+            - raw.*
+        tables:
+          read:
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
   - orgadmin:
       warehouses:
         - admin
@@ -6386,6 +6405,10 @@ users:
       can_login: true
       member_of:
         - aadesanya
+  - atlan_user:
+      can_login: true
+      member_of:
+        - atlan_user
   - airflow:
       can_login: true
       member_of:

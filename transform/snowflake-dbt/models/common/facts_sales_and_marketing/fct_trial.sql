@@ -5,43 +5,43 @@
 {{ simple_cte([
     ('prep_trial', 'prep_trial')
 
-]) }}
+]) }},
 
-  
-, trials AS (
+
+trials AS (
 
   SELECT DISTINCT
-   --Primary Key-- 
-     {{ dbt_utils.generate_surrogate_key(['prep_trial.internal_order_id', 'prep_trial.dim_namespace_id', 'prep_trial.subscription_name', 'prep_trial.order_updated_at']) }} AS trial_pk,
+    --Primary Key-- 
+    {{ dbt_utils.generate_surrogate_key(['prep_trial.internal_order_id', 'prep_trial.dim_namespace_id', 'prep_trial.subscription_name', 'prep_trial.order_updated_at']) }} AS trial_pk,
 
-   --Natural Key--
-    prep_trial.internal_order_id, 
+    --Natural Key--
+    prep_trial.internal_order_id,
 
     --Foreign Keys--
     prep_trial.dim_namespace_id,
     prep_trial.product_rate_plan_id,
     prep_trial.internal_customer_id,
     prep_trial.user_id,
-       
+
     --Other Attributes
     prep_trial.is_gitlab_user,
     prep_trial.user_created_at,
-    
+
     prep_trial.namespace_created_at,
     prep_trial.namespace_type,
-  
+
     prep_trial.is_trial_converted,
     prep_trial.subscription_name,
-    prep_trial.subscription_name_slugify, 
+    prep_trial.subscription_name_slugify,
     prep_trial.subscription_start_date,
     prep_trial.country,
-    prep_trial.company_size, 
+    prep_trial.company_size,
 
     prep_trial.order_created_at,
     prep_trial.order_updated_at,
-    prep_trial.trial_start_date, 
+    prep_trial.trial_start_date,
     prep_trial.trial_end_date
-    
+
   FROM prep_trial
 
 )

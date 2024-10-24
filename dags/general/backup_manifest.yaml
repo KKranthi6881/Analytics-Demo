@@ -66,7 +66,7 @@ gitlab_dotcom_projects_snapshots:
   INCLUDED: true
   TABLE_LIST_BACKUP:
   - GITLAB_DOTCOM_PROJECTS_SNAPSHOTS
- gitlab_dotcom_subscription_add_on_purchases_snapshots:
+gitlab_dotcom_subscription_add_on_purchases_snapshots:
   INCLUDED: true
   TABLE_LIST_BACKUP:
   - GITLAB_DOTCOM_SUBSCRIPTION_ADD_ON_PURCHASES_SNAPSHOTS

@@ -1295,7 +1295,6 @@ roles:
         - reporting
       member_of:
         - prod_reporting
-        - date
   - snowflake_analyst_safe:
       warehouses:
         - dev_xs
@@ -1496,6 +1495,7 @@ roles:
   - prod_reporting:
       member_of:
         - boneyard
+        - date
       privileges:
         databases:
           read:

@@ -6288,6 +6288,7 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - tableau_backend
+        - atlan_user
       warehouses:
         - dev_xs
   - jaltherr:

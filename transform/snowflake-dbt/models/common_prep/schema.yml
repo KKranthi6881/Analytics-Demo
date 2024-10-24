@@ -2275,6 +2275,14 @@ models:
         description: '{{ doc("license_subscription_id") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value

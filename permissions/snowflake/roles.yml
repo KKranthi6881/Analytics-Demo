@@ -1,10 +1,10 @@
 version: '1.0'
 databases:
-  - add-atlan-permissions_prep:
+  - atlan_pov_prep:
       shared: true
-  - add-atlan-permissions_prod:
+  - atlan_pov_prod:
       shared: true
-  - add-atlan-permissions_raw:
+  - atlan_pov_raw:
       shared: true
   - covid19:
       shared: true

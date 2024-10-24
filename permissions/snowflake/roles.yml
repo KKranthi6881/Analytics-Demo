@@ -1,5 +1,11 @@
 version: '1.0'
 databases:
+  - add-atlan-permissions_prep:
+      shared: true
+  - add-atlan-permissions_prod:
+      shared: true
+  - add-atlan-permissions_raw:
+      shared: true
   - covid19:
       shared: true
   - prep:
@@ -241,19 +247,19 @@ roles:
       privileges:
         databases:
           read:
-            - prep
-            - prod
-            - raw
+            - add-atlan-permissions_prep
+            - add-atlan-permissions_prod
+            - add-atlan-permissions_raw
         schemas:
           read:
-            - prep.*
-            - prod.*
-            - raw.*
+            - add-atlan-permissions_prep.*
+            - add-atlan-permissions_prod.*
+            - add-atlan-permissions_raw.*
         tables:
           read:
-            - prep.*.*
-            - prod.*.*
-            - raw.*.*
+            - add-atlan-permissions_prep.*.*
+            - add-atlan-permissions_prod.*.*
+            - add-atlan-permissions_raw.*.*
   - orgadmin:
       warehouses:
         - admin

@@ -156,7 +156,7 @@ final_arr AS (
       ELSE 0
     END                                                                                                                                                                                        AS gross_retention_arr,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_quantity))                                                                                                                                         AS prior_year_quantity,
-    SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_quantity))                                                                                                                                   AS net_retention_quantity
+    SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_quantity))                                                                                                                                   AS current_year_quantity
 
   FROM py_arr_with_cy_parent
   FULL OUTER JOIN cy_arr_with_cy_parent
@@ -190,12 +190,12 @@ final_with_delta AS (
       WHEN
         is_arpu_combined = 'Y'
         AND type_of_arr_change IN ('Expansion', 'Contraction')
-        AND prior_year_quantity != net_retention_quantity
+        AND prior_year_quantity != current_year_quantity
         AND prior_year_quantity > 0
         THEN ZEROIFNULL(
-            prior_year_arr / NULLIF(prior_year_quantity, 0) * (net_retention_quantity - prior_year_quantity)
+            prior_year_arr / NULLIF(prior_year_quantity, 0) * (current_year_quantity - prior_year_quantity)
           )
-      WHEN prior_year_quantity != net_retention_quantity
+      WHEN prior_year_quantity != current_year_quantity
         AND prior_year_quantity = 0 THEN current_year_arr
       ELSE 0
     END AS seat_change_arr,
@@ -206,15 +206,15 @@ final_with_delta AS (
       WHEN
         is_arpu_combined = 'Y'
         AND prior_year_product_category = current_year_product_category
-        THEN net_retention_quantity * (
-            current_year_arr / NULLIF(net_retention_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
+        THEN current_year_quantity * (
+            current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
           )
       WHEN
         is_arpu_combined = 'Y'
         AND prior_year_product_category != current_year_product_category
         AND prior_year_product_ranking = current_year_product_ranking
-        THEN net_retention_quantity * (
-            current_year_arr / NULLIF(net_retention_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
+        THEN current_year_quantity * (
+            current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
           )
       ELSE 0
     END AS price_change_arr,
@@ -223,8 +223,8 @@ final_with_delta AS (
         is_arpu_combined = 'Y'
         AND prior_year_product_ranking != current_year_product_ranking
         THEN ZEROIFNULL(
-            net_retention_quantity * (
-              current_year_arr / NULLIF(net_retention_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
+            current_year_quantity * (
+              current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
             )
           )
       ELSE 0
@@ -235,8 +235,8 @@ final_with_delta AS (
           is_arpu_combined = 'Y'
           AND prior_year_product_ranking < current_year_product_ranking
           THEN ZEROIFNULL(
-              net_retention_quantity * (
-                current_year_arr / NULLIF(net_retention_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
+              current_year_quantity * (
+                current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
               )
             )
         ELSE 0
@@ -248,8 +248,8 @@ final_with_delta AS (
           is_arpu_combined = 'Y'
           AND prior_year_product_ranking > current_year_product_ranking
           THEN ZEROIFNULL(
-              net_retention_quantity * (
-                current_year_arr / NULLIF(net_retention_quantity, 0) - prior_year_quantity / NULLIF(prior_year_quantity, 0)
+              current_year_quantity * (
+                current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_quantity / NULLIF(prior_year_quantity, 0)
               )
             )
         ELSE 0
@@ -261,6 +261,36 @@ final_with_delta AS (
       AND final_arr.delta_arr_month = py_arr_with_cy_parent.delta_arr_month
 )
 
-SELECT *
+SELECT
+  dim_parent_crm_account_id,
+  is_arr_month_finalized,
+  delta_arr_month,
+  fiscal_quarter_name_fy,
+  fiscal_year,
+  parent_crm_account_name_live,
+  parent_crm_account_sales_segment_live,
+  parent_crm_account_sales_segment_grouped_live,
+  parent_crm_account_geo_live,
+  current_year_product_category,
+  prior_year_product_category,
+  current_year_product_ranking,
+  prior_year_product_ranking,
+  is_arpu_combined,
+  prior_year_arr_band,
+  prior_year_mrr,
+  current_year_mrr,
+  prior_year_arr,
+  current_year_arr,
+  new_arr,
+  churn_arr,
+  gross_retention_arr,
+  prior_year_quantity,
+  current_year_quantity,
+  type_of_arr_change,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN seat_change_arr ELSE 0 END AS seat_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN price_change_arr ELSE 0 END AS price_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN tier_change_arr ELSE 0 END AS tier_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
 FROM final_with_delta
 WHERE fiscal_quarter_name_fy >= 'FY21-Q1'

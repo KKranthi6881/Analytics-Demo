@@ -52,6 +52,8 @@ gitlab-org/gitlab-metrics-exporter,34770409, @pjphillips
 gitlab-org/gitlab-omnibus-builder,145205
 gitlab-org/gitlab-pages,734943
 gitlab-org/gitlab-pages-proto,5981322
+gitlab-org/gitlab-query-language/gitlab-query-language,48964085
+gitlab-org/gitlab-query-language/glql-rust,62674588, @himkp
 gitlab-org/gitlab-recipes,13764
 gitlab-org/gitlab-runner,250833
 gitlab-org/gitlab-shell,14022, @sean_carroll

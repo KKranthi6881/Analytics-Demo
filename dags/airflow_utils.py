@@ -482,7 +482,7 @@ def generate_namespace_task(
         env_vars=pod_env_vars,
         arguments=[command],
         dag=dag,
-        retries=2,
+        retries=3,
         affinity=get_affinity(
             service_ping_dag_config[metrics_type]["affinity"]["namespace"]
         ),

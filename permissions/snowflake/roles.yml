@@ -247,19 +247,19 @@ roles:
       privileges:
         databases:
           read:
-            - add-atlan-permissions_prep
-            - add-atlan-permissions_prod
-            - add-atlan-permissions_raw
+            - atlan_pov_prep
+            - atlan_pov_prod
+            - atlan_pov_raw
         schemas:
           read:
-            - add-atlan-permissions_prep.*
-            - add-atlan-permissions_prod.*
-            - add-atlan-permissions_raw.*
+            - atlan_pov_prep.*
+            - atlan_pov_prod.*
+            - atlan_pov_raw.*
         tables:
           read:
-            - add-atlan-permissions_prep.*.*
-            - add-atlan-permissions_prod.*.*
-            - add-atlan-permissions_raw.*.*
+            - atlan_pov_prep.*.*
+            - atlan_pov_prod.*.*
+            - atlan_pov_raw.*.*
   - orgadmin:
       warehouses:
         - admin

@@ -263,12 +263,12 @@ account_base AS (
       WHEN (acct.snapshot_date >= '2024-02-01' AND amer_accounts.dim_crm_account_id IS NOT NULL)
         OR (
           acct.snapshot_date < '2024-02-01'
-          AND (acct.parent_crm_account_geo IN ('AMER', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('AMER', 'APJ', 'APAC'))
+          AND (acct.parent_crm_account_geo IN ('AMER') OR acct.parent_crm_account_region IN ('AMER'))
         )
-        THEN 'AMER/APJ'
+        THEN 'AMER'
       WHEN
         (acct.snapshot_date >= '2024-02-01' AND emea_accounts.dim_crm_account_id IS NOT NULL)
-        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA') OR acct.parent_crm_account_region IN ('EMEA')))
+        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('EMEA', 'APJ', 'APAC')))
         THEN 'EMEA'
       ELSE 'Other'
     END                                                             AS team,

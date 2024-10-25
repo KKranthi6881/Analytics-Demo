@@ -207,8 +207,7 @@ models:
   - name: location_factor_target
     data_tests:
     - not_null
-- name: sheetload_location_factor_temporary_2020_december_source
-  description: Location factors for 2020.12 only.
+
 - name: sheetload_manual_downgrade_dotcom_tracking_source
   description: This contains a list of namespaces identified for manual downgrading and the date of the downgrade.
   columns:
@@ -259,6 +258,14 @@ models:
   - name: goal_date
     data_tests:
     - not_null
+- name: sheetload_marketo_lead_scores_source
+  description: The current, previous, and test lead score values for various Marketo activities
+  columns:
+  - name: activity_type
+  - name: scored_action
+  - name: current_score
+  - name: previous_score
+  - name: test_score
 - name: sheetload_maxmind_countries_source
   description: "Countries source layer for maxmind ip-to-geo service"
   columns:
@@ -651,3 +658,5 @@ models:
     - name: dim_original_subscription_id_paid_plan
       data_tests:
         - not_null
+- name: sheetload_license_md5_to_subscription_mapping_source
+  description: Manual mapping for licenses that did not have a subscription mapping

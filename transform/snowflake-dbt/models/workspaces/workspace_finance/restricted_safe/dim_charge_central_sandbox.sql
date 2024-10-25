@@ -36,7 +36,7 @@ WITH prep_charge AS (
       prep_charge.is_last_segment,
       prep_charge.discount_level,
       prep_charge.charge_type,
-      prep_charge.rate_plan_charge_amendement_type,
+      prep_charge.rate_plan_charge_amendment_type,
       prep_charge.unit_of_measure,
       prep_charge.is_paid_in_full,
       prep_charge.is_included_in_arr_calc,
@@ -49,7 +49,7 @@ WITH prep_charge AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@nmcavinue",
+    updated_by="@michellecooper",
     created_date="2022-04-13",
-    updated_date="2023-05-30"
+    updated_date="2024-10-09"
 ) }}

@@ -1,6 +1,6 @@
 Closes
 
-#### List and Describe Code Changes <!-- focus on why the changes are being made-->
+#### List and Describe Code Changes on the system/services <!-- focus on why the changes are being made-->
 
 * `change & why it was made`
 
@@ -20,3 +20,18 @@ Closes
 * [ ] Are [exceptions and errors](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#exception-handling) handled correctly?
 * [ ] Is there any data manipulation that [should be done in SQL instead](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#when-not-to-use-python)?
 
+#### Security Merge Request Review
+
+**Security Considerations/Areas of Focus**:
+
+- Highlight any security-related or Data handling/processing changes from [this section](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-code-review-process/#when-to-request-a-security-review)
+
+**Security Review Checklists:**
+
+ - [ ] Dependencies and third-party libraries are up-to-date and secure [Data Engineer or Reviewer]
+ - [ ] Thorough security review that ensures code follows the [Secure Coding Practices/Guidelines](https://internal.gitlab.com/handbook/enterprise-data/data-platform-security/secure-coding-guidelines/) [Security Engineer]
+ - [ ] Provided Feedback/Guidance to fix identified vulnerability [Security Engineer]
+
+**ETA**:
+
+- [Estimated time for review completion]

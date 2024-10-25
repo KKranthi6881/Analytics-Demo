@@ -102,6 +102,7 @@ renamed AS (
     bdr_account_strategy__c AS bdr_account_strategy,
     account_bdr_assigned_user_role__c AS account_bdr_assigned_user_role,
     domains__c AS account_domains,
+    fy22_new_logo_target_list__c AS compensation_target_account,
 
     -- account demographics fields
 
@@ -254,6 +255,7 @@ renamed AS (
     gs_health_ci__c AS gs_health_ci,
     gs_health_scm__c AS gs_health_scm,
     health__c AS gs_health_csm_sentiment,
+    csm_compensation_pool__c AS gs_csm_compensation_pool,
 
     -- Risk Fields
     risk_impact__c AS risk_impact,
@@ -261,6 +263,10 @@ renamed AS (
     last_timeline_at_risk_update__c AS last_timeline_at_risk_update,
     last_at_risk_update_comments__c AS last_at_risk_update_comments,
 
+    --Groove Fields
+    dascoopcomposer__engagement_status__c AS groove_engagement_status,
+    dascoopcomposer__groove_notes__c AS groove_notes,
+    dascoopcomposer__inferred_status__c AS groove_inferred_status,
 
     -- metadata
     createdbyid AS created_by_id,

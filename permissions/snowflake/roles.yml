@@ -6223,11 +6223,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - amcdonald:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trea:
       member_of:
         - snowflake_analyst
@@ -6337,6 +6332,11 @@ roles:
       warehouses:
         - dev_xs
   - mvanremmerden:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - vmaheshwari:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -7278,10 +7278,6 @@ users:
       can_login: true
       member_of:
         - scosentino
-  - amcdonald:
-      can_login: true
-      member_of:
-        - amcdonald
   - nisong:
       can_login: true
       member_of:
@@ -7298,6 +7294,10 @@ users:
       can_login: true
       member_of:
         - clohr
+  - vmaheshwari:
+      can_login: true
+      member_of:
+        - vmaheshwari
   - jaltherr:
       can_login: true
       member_of:

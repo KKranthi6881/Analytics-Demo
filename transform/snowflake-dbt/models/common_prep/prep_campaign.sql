@@ -81,7 +81,7 @@ WITH sfdc_campaign_info AS (
     SELECT
         intermediate.dim_campaign_id,
         intermediate.campaign_name,
-        parent_campaign.dim_campaign_id AS parent_campaign_id,
+        parent_campaign.dim_campaign_id AS dim_parent_campaign_id,
         parent_campaign.campaign_name AS parent_campaign_name        
     FROM intermediate
     LEFT JOIN intermediate AS parent_campaign
@@ -126,5 +126,5 @@ WITH sfdc_campaign_info AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-03-01",
-    updated_date="2024-10-24"
+    updated_date="2024-10-25"
 ) }}

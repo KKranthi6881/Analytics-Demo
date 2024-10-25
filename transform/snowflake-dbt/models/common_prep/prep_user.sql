@@ -110,7 +110,6 @@ renamed AS (
     source.created_at,
     dim_date.date_id                                                                            AS created_date_id,
     source.updated_at,
-    source.is_admin,
     source.state                                                                                AS user_state,
     TIMESTAMPDIFF(DAYS, source.created_at, CURRENT_TIMESTAMP(2))                                AS account_age,
     COALESCE(source.state IN ('blocked', 'banned'), FALSE)                                      AS is_blocked_user,
@@ -125,6 +124,19 @@ renamed AS (
     closest_provider.identity_provider,
     source.user_type_id,
     source.user_type,
+    source.locked_at,
+    source.preferred_language,
+    source.user_locked,
+    user_details.job_title,
+    user_details.registration_objective,
+    -- Both user_name and users_name fields are visible even in private profiles, so it is appropriate to include them in the dim_user table.
+    source.user_name,
+    source.users_name,
+    source.public_email,
+    user_details.initial_email_opt_in_value,
+
+    --flags
+    source.is_admin,
     source.is_bot,
     source.is_auditor,
     source.has_create_group_permissions,
@@ -136,40 +148,22 @@ renamed AS (
     source.is_external_user,
     source.is_notified_of_own_activity,
     source.is_private_profile,
-    source.locked_at,
-    source.preferred_language,
-    source.user_locked,
-
-    -- Both user_name and users_name are visible even in private profiles
-    source.user_name,
-    source.users_name,
-    source.public_email,
-
+    
     -- Expanded Attributes  (Not Found = Joined Row Not found for the Attribute)
     COALESCE(source.role, 'Unknown')                                                            AS role,
     COALESCE(TO_DATE(source.last_activity_on)::VARCHAR, 'Unknown')                              AS last_activity_date,
     COALESCE(TO_DATE(source.last_sign_in_at)::VARCHAR, 'Unknown')                               AS last_sign_in_date,
     COALESCE(user_preferences.setup_for_company, 'Not Found')                                   AS setup_for_company,
     COALESCE(user_preferences.early_access_program_participant, 'Not Found')                    AS early_access_program_participant,
+    COALESCE(user_preferences.timezone, 'Not Found')                                            AS timezone,
     COALESCE(user_details.jobs_to_be_done, 'Not Found')                                         AS jobs_to_be_done,
     COALESCE(customer_leads.for_business_use, 'Not Found')                                      AS for_business_use,
     COALESCE(customer_leads.employee_count, 'Not Found')                                        AS employee_count,
     COALESCE(customer_leads.country, 'Not Found')                                               AS country,
     COALESCE(customer_leads.state, 'Not Found')                                                 AS state,
-    highest_paid_subscription_plan.highest_paid_subscription_plan_id,
-    CASE
-      WHEN account_age <= 1 THEN '1 - 1 day or less'
-      WHEN account_age <= 7 THEN '2 - 2 to 7 days'
-      WHEN account_age <= 14 THEN '3 - 8 to 14 days'
-      WHEN account_age <= 30 THEN '4 - 15 to 30 days'
-      WHEN account_age <= 60 THEN '5 - 31 to 60 days'
-      WHEN account_age > 60 THEN '6 - Over 60 days'
-    END                                                                                         AS account_age_cohort,
-    highest_paid_subscription_plan.highest_paid_subscription_plan_is_paid                       AS is_paid_user,
-    highest_paid_subscription_plan.highest_paid_subscription_namespace_id,
-    highest_paid_subscription_plan.highest_paid_subscription_ultimate_parent_id,
-    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_type,
-    highest_paid_subscription_plan.highest_paid_subscription_inheritance_source_id
+
+    -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
+    highest_paid_subscription_plan.highest_paid_subscription_plan_id
   FROM source
   LEFT JOIN dim_date
     ON TO_DATE(source.created_at) = dim_date.date_day
@@ -181,13 +175,13 @@ renamed AS (
     ON source.public_email_domain = public_email_domain.domain
   LEFT JOIN email_classification_dedup AS commit_email_domain
     ON source.commit_email_domain = commit_email_domain.domain
-  LEFT JOIN closest_provider AS closest_provider
+  LEFT JOIN closest_provider 
     ON source.user_id = closest_provider.user_id
-  LEFT JOIN user_preferences AS user_preferences
+  LEFT JOIN user_preferences 
     ON source.user_id = user_preferences.user_id
-  LEFT JOIN user_details AS user_details
+  LEFT JOIN user_details 
     ON source.user_id = user_details.user_id
-  LEFT JOIN customer_leads AS customer_leads
+  LEFT JOIN customer_leads 
     ON source.user_id = customer_leads.user_id
   LEFT JOIN highest_paid_subscription_plan
     ON source.user_id = highest_paid_subscription_plan.user_id
@@ -199,5 +193,5 @@ renamed AS (
     created_by="@mpeychet",
     updated_by="@lisvinueza",
     created_date="2021-05-31",
-    updated_date="2024-10-22"
+    updated_date="2024-10-25"
 ) }}

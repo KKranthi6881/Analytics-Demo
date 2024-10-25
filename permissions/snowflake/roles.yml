@@ -6252,11 +6252,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - amcdonald:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trea:
       member_of:
         - snowflake_analyst
@@ -7312,10 +7307,6 @@ users:
       can_login: true
       member_of:
         - scosentino
-  - amcdonald:
-      can_login: true
-      member_of:
-        - amcdonald
   - nisong:
       can_login: true
       member_of:

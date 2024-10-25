@@ -56,6 +56,7 @@ default_args = {
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "retries": 0,
+    "retry_delay": timedelta(minutes=10),
     "start_date": datetime(2020, 6, 7),
     "dagrun_timeout": timedelta(hours=8),
 }
@@ -146,7 +147,7 @@ def generate_namespace_task(
         env_vars=pod_env_vars,
         arguments=[namespace_command],
         dag=dag,
-        retries=2,
+        retries=3,
         affinity=get_affinity("extraction_highmem"),
         tolerations=get_toleration("extraction_highmem"),
     )

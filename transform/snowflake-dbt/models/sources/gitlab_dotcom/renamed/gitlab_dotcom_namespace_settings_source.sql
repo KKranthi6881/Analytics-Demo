@@ -22,7 +22,8 @@ WITH source AS (
       early_access_program_participant::BOOLEAN           AS early_access_program_participant,
       early_access_program_joined_by_id::NUMBER           AS early_access_program_joined_by_id,
       experiment_features_enabled::BOOLEAN                AS experiment_features_enabled,
-      code_suggestions::BOOLEAN                           AS code_suggestions
+      code_suggestions::BOOLEAN                           AS code_suggestions,
+      seat_control::NUMBER                                AS seat_control
     FROM source
 
 )

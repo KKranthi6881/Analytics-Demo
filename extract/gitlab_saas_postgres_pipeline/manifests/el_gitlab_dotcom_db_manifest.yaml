@@ -3196,7 +3196,6 @@ tables:
       SELECT id
       , created_at
       , updated_at
-      , severity
       , project_id
       , fingerprint
       , external_type

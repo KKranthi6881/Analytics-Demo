@@ -16,16 +16,45 @@ WITH sfdc_zqu_quote_source AS (
       zqu__start_date                               AS quote_start_date,
       created_date,
       zqu__subscriptiontype                         AS subscription_action_type,
-      professional_services_exception_approval_notes,
-      required_approvals_from_asm,
-      required_approvals_from_ceo,
-      required_approvals_from_vp_of_sales_rd,
-      required_approvals_from_cfo,
-      required_approvals_from_cs,
-      required_approvals_from_legal,
-      required_approvals_from_vp_of_channel,
-      required_approvals_from_cro,
-      required_approvals_from_rd
+      CASE
+        WHEN LOWER(submitter_comments) LIKE '%training%'
+            OR LOWER(submitter_comments) LIKE '%certification%'
+            OR LOWER(submitter_comments) LIKE '%education%'
+        THEN TRUE
+        ELSE FALSE
+      END AS is_education_exemption_comment,
+      CASE
+        WHEN LOWER(required_approvals_from_asm) LIKE '%training%'
+            OR LOWER(required_approvals_from_asm) LIKE '%certification%'
+            OR LOWER(required_approvals_from_asm) LIKE '%education%'
+            OR LOWER(required_approvals_from_vp_of_sales_rd) LIKE '%training%'
+            OR LOWER(required_approvals_from_vp_of_sales_rd) LIKE '%certification%'
+            OR LOWER(required_approvals_from_vp_of_sales_rd) LIKE '%education%'
+            OR LOWER(required_approvals_from_cro) LIKE '%training%'
+            OR LOWER(required_approvals_from_cro) LIKE '%certification%'
+            OR LOWER(required_approvals_from_cro) LIKE '%education%'
+            OR LOWER(required_approvals_from_cs) LIKE '%training%'
+            OR LOWER(required_approvals_from_cs) LIKE '%certification%'
+            OR LOWER(required_approvals_from_cs) LIKE '%education%'
+            OR LOWER(required_approvals_from_rd) LIKE '%training%'
+            OR LOWER(required_approvals_from_rd) LIKE '%certification%'
+            OR LOWER(required_approvals_from_rd) LIKE '%education%'
+            OR LOWER(required_approvals_from_vp_of_channel) LIKE '%training%'
+            OR LOWER(required_approvals_from_vp_of_channel) LIKE '%certification%'
+            OR LOWER(required_approvals_from_vp_of_channel) LIKE '%education%'
+            OR LOWER(required_approvals_from_ceo) LIKE '%training%'
+            OR LOWER(required_approvals_from_ceo) LIKE '%certification%'
+            OR LOWER(required_approvals_from_ceo) LIKE '%education%'
+            OR LOWER(required_approvals_from_cfo) LIKE '%training%'
+            OR LOWER(required_approvals_from_cfo) LIKE '%certification%'
+            OR LOWER(required_approvals_from_cfo) LIKE '%education%'
+            OR LOWER(required_approvals_from_legal) LIKE '%training%'
+            OR LOWER(required_approvals_from_legal) LIKE '%certification%'
+            OR LOWER(required_approvals_from_legal) LIKE '%education%'
+            OR LOWER(required_approvals_from_enterprise_vp) LIKE '%training%'
+            OR LOWER(required_approvals_from_enterprise_vp) LIKE '%certification%'
+            OR LOWER(required_approvals_from_enterprise_vp) LIKE '%education%'
+      END AS is_education_approval_required
     FROM sfdc_zqu_quote_source
 
 )
@@ -35,5 +64,5 @@ WITH sfdc_zqu_quote_source AS (
     created_by="@snalamaru",
     updated_by="@rkohnke",
     created_date="2021-01-07",
-    updated_date="2024-10-23"
+    updated_date="2024-10-28"
 ) }}

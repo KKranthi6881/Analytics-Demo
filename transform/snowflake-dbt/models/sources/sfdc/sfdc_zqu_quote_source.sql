@@ -107,6 +107,7 @@ WITH source AS (
       required_approvals_from_cs__c::VARCHAR                 AS required_approvals_from_cs,
       required_approvals_from_legal__c::VARCHAR              AS required_approvals_from_legal,
       required_approvals_from_vp_of_channel__c::VARCHAR      AS required_approvals_from_vp_of_channel,
+      required_approvals_from_enterprise_vp__c::VARCHAR      AS required_approvals_from_enterprise_vp,
       requires_deal_desk_review__c::BOOLEAN                  AS requires_deal_desk_review,
       resellerbilltocountry__c::VARCHAR                      AS reseller_bill_to_country,
       resellerbilltopostalcode__c::VARCHAR                   AS reseller_bill_to_postal_code,

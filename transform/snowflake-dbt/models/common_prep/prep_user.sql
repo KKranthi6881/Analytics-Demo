@@ -112,6 +112,15 @@ renamed AS (
     source.updated_at,
     source.state                                                                                AS user_state,
     TIMESTAMPDIFF(DAYS, source.created_at, CURRENT_TIMESTAMP(2))                                AS account_age,
+    TIMESTAMPDIFF(DAYS, source.created_at, source.last_activity_on)                             AS days_active,
+    CASE
+        WHEN account_age <= 1 THEN '1 - 1 day or less'
+        WHEN account_age <= 7 THEN '2 - 2 to 7 days'
+        WHEN account_age <= 14 THEN '3 - 8 to 14 days'
+        WHEN account_age <= 30 THEN '4 - 15 to 30 days'
+        WHEN account_age <= 60 THEN '5 - 31 to 60 days'
+        WHEN account_age > 60 THEN '6 - Over 60 days'
+      END                                                                                       AS account_age_cohort,
     COALESCE(source.state IN ('blocked', 'banned'), FALSE)                                      AS is_blocked_user,
     source.notification_email_domain,
     notification_email_domain.classification                                                    AS notification_email_domain_classification,
@@ -134,6 +143,7 @@ renamed AS (
     source.users_name,
     source.public_email,
     user_details.initial_email_opt_in_value,
+    source.created_by_id,
 
     --flags
     source.is_admin,

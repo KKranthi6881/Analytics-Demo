@@ -177,7 +177,7 @@ models:
       - name: possible_opportunity_id
         description: since one invoice may be linked to several opportunities along with the opportunity id this column shows suggestion of other possible opportunities related to the particular invoice
 
-  - name: rpt_delta_arr_year_on_year
+  - name: rpt_delta_arr_parent_year_on_year
     description: The rpt_delta_arr_year_on_year model is designed to provide a comprehensive view of the Annual Recurring Revenue (ARR) changes on a year-on-year basis. It includes various dimensions such as account details, product categories, product rankings, ARR bands, and ARR changes. The model also provides insights into the type of ARR change (New, Churn, Contraction, Expansion, No Impact), and further breaks down the ARR change into seat change, price change, tier change, uptier change, and downtier change. The model is filtered for fiscal quarters starting from 'FY21-Q1'.
     columns:
       - name: dim_parent_crm_account_id
@@ -271,7 +271,7 @@ models:
         description: The change in ARR (Annual Recurring Revenue) due to a downgrade in the product tier. It is calculated when there is a downgrade in the product tier and the ARPU (Average Revenue Per User) is combined.
         data_type: float
 
-  - name: rpt_delta_arr_quarter_on_quarter
+  - name: rpt_delta_arr_parent_quarter_on_quarter
     description: The rpt_delta_arr_quarter_on_quarter model is designed to provide a comprehensive view of the changes in Annual Recurring Revenue (ARR) on a quarter-on-quarter basis. It includes details such as the parent CRM account details, product categories, product rankings, ARR bands, MRR (Monthly Recurring Revenue), ARR, new ARR, churn ARR, gross retention ARR, and quantity for both the current and prior quarters. It also provides insights into the type of ARR change (expansion, contraction, etc.) and the ARR changes due to seat changes, price changes, and tier changes. The model is filtered for fiscal quarters starting from 'FY21-Q1'.
     columns:
       - name: dim_parent_crm_account_id

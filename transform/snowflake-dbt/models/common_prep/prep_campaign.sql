@@ -95,14 +95,18 @@ WITH sfdc_campaign_info AS (
         campaign_parent.dim_parent_campaign_id,
         campaign_parent.parent_campaign_name,
         CASE
-            WHEN series.dim_parent_campaign_id IS NULL
+            WHEN series.dim_parent_campaign_id IS NULL AND LOWER(series.campaign_name) LIKE '%series%'
                 THEN series.dim_campaign_id
-                ELSE series.dim_parent_campaign_id        
+            WHEN  LOWER(series.parent_campaign_name) LIKE '%series%'
+                THEN series.dim_parent_campaign_id   
+            ELSE NULL     
         END AS series_campaign_id,
         CASE
-            WHEN series.parent_campaign_name IS NULL
+            WHEN series.parent_campaign_name IS NULL AND LOWER(series.campaign_name) LIKE '%series%'
                 THEN series.campaign_name
-                ELSE series.parent_campaign_name        
+            WHEN LOWER(series.parent_campaign_name) LIKE '%series%'
+                THEN series.parent_campaign_name  
+            ELSE NULL       
         END AS series_campaign_name
     FROM campaign_parent
     LEFT JOIN campaign_parent AS series
@@ -126,5 +130,5 @@ WITH sfdc_campaign_info AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-03-01",
-    updated_date="2024-10-25"
+    updated_date="2024-10-28"
 ) }}

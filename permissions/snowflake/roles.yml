@@ -210,6 +210,10 @@ databases:
       shared: false
   - vhempel_prep:
       shared: false
+  - vmaheshwari_prod:
+      shared: false
+  - vmaheshwari_prep:
+      shared: false
   - vprakash_prod:
       shared: false
   - vprakash_prep:
@@ -6338,7 +6342,17 @@ roles:
         - dev_xs
   - vmaheshwari:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - data_science_readonly
+        - data_team_analyst
+        - data_manager
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - xactly
       warehouses:
         - dev_xs
   - ogonzalez:

@@ -132,7 +132,7 @@ any_case_last_90 AS (
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
     OR (DATEDIFF('day', closed_date, CURRENT_DATE) <= 90 AND status = 'Closed: Resolved')
-    OR status IN ('Open', 'In Progress')
+    OR status like any ('Open', 'In Progress%')
   )
   AND record_type_id IN ('0128X000001pPRkQAM')
 ),

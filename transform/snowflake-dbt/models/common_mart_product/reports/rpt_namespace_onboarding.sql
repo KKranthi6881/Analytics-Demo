@@ -395,10 +395,11 @@ base AS (
     IFF(namespaces.handraise_pql_date IS NOT NULL, TRUE, FALSE)                                    AS is_hand_raise_pql,
     IFF(namespaces.is_namespace_created_within_2min_of_creator_invite_acceptance = 1, TRUE, FALSE)
       AS is_namespace_created_within_2min_of_creator_invite_acceptance, --consistent TRUE/FALSE formatting to match the rest of the resulting boolean values
-    CASE WHEN namespaces.creator_invite_accepted_at IS NULL AND trials.first_trial_start_at IS NULL AND charges.first_paid_subscription_start_date IS NULL THEN 'free'
-    WHEN TIMEDIFF('MINUTE',namespaces.creator_invite_accepted_at, namespaces.creator_created_at) BETWEEN 0 AND 2 THEN 'invite'
-    WHEN TIMEDIFF('MINUTE',namespaces.creator_created_at,trials.first_trial_start_at) BETWEEN 0 AND 3 THEN 'trial'
-    WHEN namespaces.creator_created_date = charges.first_paid_subscription_start_date THEN 'subscription'
+    CASE 
+      WHEN namespaces.creator_invite_accepted_at IS NULL AND trials.first_trial_start_at IS NULL AND charges.first_paid_subscription_start_date IS NULL THEN 'free'
+      WHEN TIMEDIFF('MINUTE',namespaces.creator_invite_accepted_at, namespaces.creator_created_at) BETWEEN 0 AND 2 THEN 'invite'
+      WHEN TIMEDIFF('MINUTE',namespaces.creator_created_at,trials.first_trial_start_at) BETWEEN 0 AND 3 THEN 'trial'
+      WHEN namespaces.creator_created_date = charges.first_paid_subscription_start_date THEN 'subscription'
     ELSE COALESCE(user_registration.registration_type,'free') END as registration_type, --https://gitlab.com/gitlab-data/product-analytics/-/issues/2180#note_2152839715
     trials.all_trials, -- array that includes all trials linked to the namespace
     trials.trial_start_date, -- trial 1
@@ -488,5 +489,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2024-10-09"
+    updated_date="2024-10-28"
 ) }}

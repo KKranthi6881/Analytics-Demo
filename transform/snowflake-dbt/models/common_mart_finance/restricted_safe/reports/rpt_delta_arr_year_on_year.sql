@@ -1,5 +1,3 @@
-{{ config(materialized='table') }}
-
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),

@@ -24,3 +24,4 @@ parsed AS (
 
 SELECT * 
 FROM parsed
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY uploaded_at DESC) = 1

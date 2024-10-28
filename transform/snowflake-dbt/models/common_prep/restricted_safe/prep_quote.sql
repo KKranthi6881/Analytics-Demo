@@ -54,6 +54,8 @@ WITH sfdc_zqu_quote_source AS (
             OR LOWER(required_approvals_from_enterprise_vp) LIKE '%training%'
             OR LOWER(required_approvals_from_enterprise_vp) LIKE '%certification%'
             OR LOWER(required_approvals_from_enterprise_vp) LIKE '%education%'
+            THEN TRUE
+          ELSE FALSE
       END AS is_education_approval_required
     FROM sfdc_zqu_quote_source
 

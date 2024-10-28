@@ -29,3 +29,15 @@ models:
 
   - name: rpt_gtm_scaffold
     description: A scaffold table which contains all of the needed combinations of dimensions for joining (via a Tableau relationship) the GTM actuals and targets report tables.
+
+  - name: rpt_stage_progression
+    description: '{{ doc("rpt_stage_progression") }}' 
+    columns: 
+      - name: dim_crm_opportunity_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: rpt_parent_delta_arr_snapshot_combined
+    description: A report table which contains ARR and Quantity at the level of the parent account, and includes the delta for the ARR and Quantity change at the parent account level from the prior month, quarter, and year for delta reporting.
+    

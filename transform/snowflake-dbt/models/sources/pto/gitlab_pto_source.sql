@@ -22,8 +22,6 @@ each_pto_day AS (
     jsontext['start_date']::DATE                        AS start_date,
     jsontext['status']::VARCHAR                         AS pto_status,
     jsontext['team_member']['day_length_hours']::NUMBER AS employee_day_length,
-    jsontext['team_member']['department']::VARCHAR      AS employee_department,
-    jsontext['team_member']['division']::VARCHAR        AS employee_division,
     jsontext['team_member']['hris_id']::NUMBER          AS hr_employee_id,
     jsontext['team_member']['uuid']::VARCHAR            AS employee_uuid,
     jsontext['uuid']::VARCHAR                           AS pto_uuid,

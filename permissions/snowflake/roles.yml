@@ -1,5 +1,11 @@
 version: '1.0'
 databases:
+  - atlan_pov_prep:
+      shared: true
+  - atlan_pov_prod:
+      shared: true
+  - atlan_pov_raw:
+      shared: true
   - covid19:
       shared: true
   - prep:
@@ -235,6 +241,25 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
+  - atlan_user:
+      warehouses:
+        - admin
+      privileges:
+        databases:
+          read:
+            - atlan_pov_prep
+            - atlan_pov_prod
+            - atlan_pov_raw
+        schemas:
+          read:
+            - atlan_pov_prep.*
+            - atlan_pov_prod.*
+            - atlan_pov_raw.*
+        tables:
+          read:
+            - atlan_pov_prep.*.*
+            - atlan_pov_prod.*.*
+            - atlan_pov_raw.*.*
   - orgadmin:
       warehouses:
         - admin
@@ -1129,6 +1154,7 @@ roles:
         - lab_transforming_s
         - lab_transforming_m
         - lab_transforming_l
+        - lab_transforming_l_2
         - lab_transforming_xl
         - lab_transforming_2xl
         - lab_transforming_3xl
@@ -1469,6 +1495,7 @@ roles:
   - prod_reporting:
       member_of:
         - boneyard
+        - date
       privileges:
         databases:
           read:
@@ -1535,6 +1562,7 @@ roles:
             - prod.restricted_safe_workspace_finance
             - prod.restricted_safe_workspace_marketing
             - prod.restricted_safe_workspace_sales
+            - prod.restricted_safe_workspace_product
         tables:
           read:
             - prod.restricted_safe_common.*
@@ -1550,6 +1578,7 @@ roles:
             - prod.restricted_safe_workspace_finance.*
             - prod.restricted_safe_workspace_marketing.*
             - prod.restricted_safe_workspace_sales.*
+            - prod.restricted_safe_workspace_product.*
   - container_registry:
       privileges:
         databases:
@@ -2146,6 +2175,19 @@ roles:
           read:
             - prep.google_ads.*
             - raw.google_ads.*
+  - hackerone:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.hackerone
+        tables:
+          read:
+            - raw.hackerone.*
   - handbook:
       warehouses:
         - dev_xs
@@ -2240,12 +2282,15 @@ roles:
         databases:
           read:
             - raw
+            - prep
         schemas:
           read:
             - raw.linkedin_ads
+            - prep.linkedin_ads
         tables:
           read:
             - raw.linkedin_ads.*
+            - prep.linkedin_ads.*
   - maxmind:
       privileges:
         databases:
@@ -2433,6 +2478,7 @@ roles:
             - prod.restricted_safe_workspace_engineering
             - prod.workspace_data_science
             - prod.workspace_sales
+            - prod.restricted_safe_workspace_product
         tables:
           read:
             - prod.restricted_safe_common.*
@@ -2449,6 +2495,7 @@ roles:
             - prod.restricted_safe_common_mart_product.*
             - prod.workspace_data_science.*
             - prod.workspace_sales.*
+            - prod.restricted_safe_workspace_product.*
   - commonroom_sensitive:
       warehouses:
         - dev_xs
@@ -3126,6 +3173,7 @@ roles:
         - dev_xs
   - apanchal:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -3400,6 +3448,7 @@ roles:
         - analyst_engineering
         - prometheus
         - snowflake_analyst_safe
+        - hackerone
       warehouses:
         - dev_xs
       owns:
@@ -3867,6 +3916,7 @@ roles:
         - dev_xs
   - jlarsen:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -3945,11 +3995,6 @@ roles:
           write:
             - jonglee_prep.*.*
             - jonglee_prod.*.*
-  - joshua:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jpeguero:
       member_of:
         - analyst_finance
@@ -4117,6 +4162,7 @@ roles:
         - lab_transforming_s
         - lab_transforming_m
         - lab_transforming_l
+        - lab_transforming_l_2
         - lab_transforming_xl
         - lab_transforming_2xl
         - lab_transforming_3xl
@@ -4559,11 +4605,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - mnuzzo:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - mpetersen:
       member_of:
         - analyst_growth
@@ -4727,6 +4768,7 @@ roles:
   - mwielich:
       member_of:
         - analyst_growth
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - mxiao:
@@ -6210,11 +6252,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - amcdonald:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trea:
       member_of:
         - snowflake_analyst
@@ -6247,9 +6284,15 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - tableau_backend
+        - atlan_user
       warehouses:
         - dev_xs
   - jaltherr:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - ahaider:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6271,6 +6314,7 @@ roles:
         - reporting
   - nisong:
       member_of:
+        - analyst_growth
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6294,6 +6338,12 @@ roles:
       member_of:
         - analyst_sales
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - jlouw:
+      member_of:
+        - analyst_growth
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - ttavares:
@@ -6358,6 +6408,10 @@ users:
       can_login: true
       member_of:
         - aadesanya
+  - atlan_user:
+      can_login: true
+      member_of:
+        - atlan_user
   - airflow:
       can_login: true
       member_of:
@@ -6637,10 +6691,6 @@ users:
       can_login: true
       member_of:
         - jonglee
-  - joshua:
-      can_login: true
-      member_of:
-        - joshua
   - jpeguero:
       can_login: true
       member_of:
@@ -6753,10 +6803,6 @@ users:
       can_login: true
       member_of:
         - mnohr
-  - mnuzzo:
-      can_login: true
-      member_of:
-        - mnuzzo
   - mpetersen:
       can_login: true
       member_of:
@@ -7261,10 +7307,6 @@ users:
       can_login: true
       member_of:
         - scosentino
-  - amcdonald:
-      can_login: true
-      member_of:
-        - amcdonald
   - nisong:
       can_login: true
       member_of:
@@ -7313,6 +7355,10 @@ users:
       can_login: true
       member_of:
         - eludaway
+  - jlouw:
+      can_login: true
+      member_of:
+        - jlouw
   - jbaumgardner:
       can_login: true
       member_of:
@@ -7393,6 +7439,10 @@ users:
       can_login: true
       member_of:
         - lionel
+  - ahaider:
+      can_login: true
+      member_of:
+        - ahaider
   - ohoralkoretska:
       can_login: true
       member_of:
@@ -7433,6 +7483,8 @@ warehouses:
   - lab_transforming_m:
       size: medium
   - lab_transforming_l:
+      size: large
+  - lab_transforming_l_2:
       size: large
   - lab_transforming_xl:
       size: x-large

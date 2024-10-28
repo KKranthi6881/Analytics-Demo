@@ -15,44 +15,10 @@ eda_stage AS (
 
 ),
 
-start_date AS (
-  
-
-  SELECT   
-    employee_id                                                             AS hire_id,
-    date_actual                                                             AS hire_date,
-    ROW_NUMBER() OVER ( PARTITION BY employee_id ORDER BY date_actual ASC ) AS hire_rank
-  FROM eda_stage
-  WHERE is_hire_date
-  AND date_actual <= CURRENT_DATE() 
-
-),
-
-end_date AS (
-  
-  SELECT   
-    employee_id                                                             AS term_id,
-    date_actual                                                             AS term_date,
-    ROW_NUMBER() OVER ( PARTITION BY employee_id ORDER BY date_actual ASC ) AS term_rank
-  FROM eda_stage
-  WHERE is_termination_date 
-  AND date_actual <= CURRENT_DATE() 
-  
-),
-
 start_to_end AS (
 
-  SELECT    
-    hire_id,
-    hire_rank,
-    hire_date,
-    term_date,
-    term_rank,
-    COALESCE(term_date, CURRENT_DATE()) AS last_date
-  FROM start_date
-  LEFT JOIN end_date
-  ON hire_id = term_id
-  AND hire_rank = term_rank 
+  SELECT *
+  FROM {{ ref('prep_team_member_history') }}
 
 ),
 
@@ -252,14 +218,14 @@ eda AS (
     ''  AS termination_reason,
     ''  AS exit_impact,
     start_to_end.hire_date,
-    start_to_end.hire_rank,
+    start_to_end.hire_rank_asc                                                                                      AS hire_rank,
     start_to_end.term_date,
-    start_to_end.term_rank,
+    start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses
   FROM eda_stage
   LEFT JOIN start_to_end
-    ON employee_id = hire_id
+    ON eda_stage.employee_id = start_to_end.employee_id
       AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
   LEFT JOIN sup
     ON eda_stage.employee_id = dr_id
@@ -343,17 +309,17 @@ eda AS (
     ELSE term_reason.exit_impact
     END AS exit_impact,
     start_to_end.hire_date,
-    start_to_end.hire_rank,
+    start_to_end.hire_rank_asc                                                                                      AS hire_rank,
     start_to_end.term_date,
-    start_to_end.term_rank,
+    start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses
   FROM eda_stage
   LEFT JOIN start_to_end
-    ON employee_id = hire_id
-  AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
+    ON eda_stage.employee_id = start_to_end.employee_id
+      AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
   LEFT JOIN term_type
-    ON employee_id = type_id
+    ON eda_stage.employee_id = type_id
       AND date_actual = type_date
       AND 1 = type_rank
   LEFT JOIN term_reason

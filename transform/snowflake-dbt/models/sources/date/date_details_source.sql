@@ -141,6 +141,7 @@ current_date_information AS (
     date_actual                       AS current_date_actual,
     day_name                          AS current_day_name,
     first_day_of_week                 AS current_first_day_of_week,
+    day_of_fiscal_quarter_normalised  AS current_day_of_fiscal_quarter_normalised,
     week_of_fiscal_quarter_normalised AS current_week_of_fiscal_quarter_normalised,
     week_of_fiscal_quarter            AS current_week_of_fiscal_quarter,
     day_of_month                      AS current_day_of_month,
@@ -212,6 +213,7 @@ final AS (
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,
+    current_date_information.current_day_of_fiscal_quarter_normalised,
     current_date_information.current_week_of_fiscal_quarter_normalised,
     current_date_information.current_week_of_fiscal_quarter,
     current_date_information.current_fiscal_year,
@@ -229,7 +231,8 @@ final AS (
     DATEDIFF('week', calculated.date_actual, CURRENT_DATE)                                                                                 AS fiscal_weeks_ago,
     DATEDIFF('months', calculated.first_day_of_month, current_date_information.current_first_day_of_month)                                 AS fiscal_months_ago,
     ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_quarter, current_date_information.current_first_day_of_fiscal_quarter) / 3, 0) AS fiscal_quarters_ago,
-    ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago
+    ROUND(DATEDIFF('months', calculated.first_day_of_fiscal_year, current_date_information.current_first_day_of_fiscal_year) / 12, 0)      AS fiscal_years_ago,
+    IFF(calculated.date_actual = CURRENT_DATE, 1,0)                                                                                        AS is_current_date
 
   FROM calculated
   CROSS JOIN current_date_information

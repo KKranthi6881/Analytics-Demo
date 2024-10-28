@@ -87,7 +87,7 @@ dummy_start = DummyOperator(task_id="dummy_start", dag=dag)
 for kantata_report in KANTATA_REPORTS:
     kantata_extract_command = (
         f"{clone_and_setup_extraction_cmd} && "
-        f"python kantata/src/kantata.py --reports '{kantata_report}'"
+        f"python kantata/src/kantata_extract.py --reports '{kantata_report}'"
     )
     kantata_task_name = f"kantata_{clean_string(kantata_report)}"
 

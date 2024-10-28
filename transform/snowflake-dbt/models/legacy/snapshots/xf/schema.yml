@@ -22,7 +22,7 @@ models:
         description: Marks the end date for a location factor used for an employee
         data_tests:
           - not_null
-
+          
   - name: sfdc_opportunity_snapshots_source
     description: This captures changes in SFDC Opportunities. 
     columns:

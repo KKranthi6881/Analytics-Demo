@@ -29,6 +29,7 @@ sources:
       - name: gitlab_dotcom_namespace_root_storage_statistics_snapshots
       - name: gitlab_dotcom_projects_snapshots
       - name: gitlab_dotcom_project_statistics_snapshots
+      - name: gitlab_dotcom_subscription_add_on_purchases_snapshots
       - name: mart_arr_snapshot
       - name: mart_retention_parent_account_snapshot
       - name: customers_db_licenses_snapshots
@@ -40,9 +41,6 @@ sources:
       - name: sfdc_opportunity_snapshots
       - name: sfdc_user_snapshots
       - name: sfdc_sandbox_user_snapshots
-      - name: sheetload_comp_band_snapshots
-      - name: sheetload_employee_location_factor_snapshots
-        loaded_at_field: DATEADD(sec, dbt_updated_at, '1970-01-01')
       - name: workday_employee_directory_snapshots
       - name: workday_employee_mapping_snapshots
       - name: workday_supervisory_org_snapshots

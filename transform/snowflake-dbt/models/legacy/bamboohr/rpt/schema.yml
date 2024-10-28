@@ -139,27 +139,3 @@ models:
   
   - name: rpt_osat
     description: Breakdown of onboarding buddy score aggregated at the company level
-
-  - name: rpt_team_members_out_of_comp_band
-    description: This calculates the weighted number of team members outside of the compensation band. From the Comp Model (SheetLoad) we get how far from the top of the comp band team members are. Then we use the weighting model utilized by the Comp Team (the case when statement in the `joined` CTE) based on how far over the top of the band we are. The sum of the weights are divided by the total number of active team members to create this KPI. We only care about the state of this number on the last day of a calendar month. This model is used for reporting purposes and is broken out by division, department, and company by filtering on breakout_type to get to the grain needed. THIS MODEL SHOULD NOT BE CONSUMED FOR ANY ANALYSIS PRIOR TO SEPTERMBER 2019 and between May - September 2020.
-    columns:
-    - name: unique_key
-      data_tests:
-      - not_null
-      - unique
-    - name: breakout_type
-      description: Identifies if the columns are aggregated at the division, department or company level.
-    - name: date_actual
-      data_tests:
-      - not_null
-    - name: division
-      # data_tests:
-      # - not_null
-    - name: department
-      # data_tests:
-      # - not_null
-    - name: sum_weighted_deviated_from_comp_calc
-    - name: current_employees
-      data_tests:
-      - not_null
-    - name: percent_of_employees_outside_of_band

@@ -31,7 +31,7 @@ models:
         description: '{{ ("app_release_id") }}'
 
   - name: prep_cluster_agent
-    description: Prep table to select the kubernetes with agents and add aditional information such as the ultimate_namespace_id.
+    description: Prep table to select the kubernetes with agents and add additional information such as the ultimate_namespace_id.
     columns:
       - name: cluster_agent_id
         data_tests:
@@ -1538,6 +1538,16 @@ models:
       - name: ping_date
       - name: counter_value
 
+  - name: prep_internal_events_ping_namespace
+    description: '{{ doc("prep_internal_events_ping_namespace") }}'
+    columns:
+      - name: saas_usage_ping_gitlab_dotcom_namespace_id
+      - name: dim_namespace_id
+      - name: ping_name
+      - name: ping_date
+      - name: counter_value
+
+
   - name: prep_event_all
     description: '{{ doc("prep_event_all") }}'
     columns:
@@ -2333,6 +2343,8 @@ models:
       - name: task_subject
         meta:
            masking_policy: data_science_sensitive
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: prep_performance_indicators_yaml
     description: '{{ doc("prep_performance_indicators_yaml") }}'
@@ -2400,138 +2412,96 @@ models:
     columns:
         - name: date_day
           description: '{{ doc("date_date_day") }}'
-
         - name: date_actual
           description: '{{ doc("date_date_actual") }}'
-
         - name: day_name
           description: '{{ doc("date_day_name") }}'
-
         - name: month_actual
           description: '{{ doc("date_month_actual") }}'
-
         - name: year_actual
           description: '{{ doc("date_year_actual") }}'
-
         - name: quarter_actual
           description: '{{ doc("date_quarter_actual") }}'
-
         - name: day_of_week
           description: '{{ doc("date_day_of_week") }}'
-
         - name: first_day_of_week
           description: '{{ doc("date_first_day_of_week") }}'
-
         - name: week_of_year
           description: '{{ doc("date_week_of_year") }}'
-
         - name: day_of_month
           description: '{{ doc("date_day_of_month") }}'
-
         - name: day_of_quarter
           description: '{{ doc("date_day_of_quarter") }}'
-
         - name: day_of_year
           description: '{{ doc("date_day_of_year") }}'
-
         - name: fiscal_year
           description: '{{ doc("date_fiscal_year") }}'
-
         - name: fiscal_quarter
           description: '{{ doc("date_fiscal_quarter") }}'
-
         - name: day_of_fiscal_quarter
           description: '{{ doc("date_day_of_fiscal_quarter") }}'
-
         - name: day_of_fiscal_year
           description: '{{ doc("date_day_of_fiscal_year") }}'
-
         - name: month_name
           description: '{{ doc("date_month_name") }}'
-
         - name: first_day_of_month
           description: '{{ doc("date_first_day_of_month") }}'
-
         - name: last_day_of_month
           description: '{{ doc("date_last_day_of_month") }}'
-
         - name: first_day_of_year
           description: '{{ doc("date_first_day_of_year") }}'
-
         - name: last_day_of_year
           description: '{{ doc("date_last_day_of_year") }}'
-
         - name: first_day_of_quarter
           description: '{{ doc("date_first_day_of_quarter") }}'
-
         - name: last_day_of_quarter
           description: '{{ doc("date_last_day_of_quarter") }}'
-
         - name: first_day_of_fiscal_quarter
           description: '{{ doc("date_first_day_of_fiscal_quarter") }}'
-
         - name: last_day_of_fiscal_quarter
           description: '{{ doc("date_last_day_of_fiscal_quarter") }}'
-
         - name: first_day_of_fiscal_year
           description: '{{ doc("date_first_day_of_fiscal_year") }}'
-
         - name: last_day_of_fiscal_year
           description: '{{ doc("date_last_day_of_fiscal_year") }}'
-
         - name: week_of_fiscal_year
           description: '{{ doc("date_week_of_fiscal_year") }}'
-
         - name: month_of_fiscal_year
           description: '{{ doc("date_month_of_fiscal_year") }}'
-
         - name: last_day_of_week
           description: '{{ doc("date_last_day_of_week") }}'
-
         - name: quarter_name
           description: '{{ doc("date_quarter_name") }}'
-
         - name: fiscal_quarter_name
           description: '{{ doc("date_fiscal_quarter_name") }}'
-
         - name: fiscal_quarter_name_fy
           description: '{{ doc("date_fiscal_quarter_name_fy") }}'
-
         - name: fiscal_quarter_number_absolute
           description: '{{ doc("date_fiscal_quarter_number_absolute") }}'
-
         - name: fiscal_month_name
           description: '{{ doc("date_fiscal_month_name") }}'
-
         - name: fiscal_month_name_fy
           description: '{{ doc("date_fiscal_month_name_fy") }}'
-
         - name: holiday_desc
           description: '{{ doc("date_holiday_desc") }}'
-
         - name: is_holiday
           description: '{{ doc("date_is_holiday") }}'
-
         - name: last_month_of_fiscal_quarter
           description: '{{ doc("date_last_month_of_fiscal_quarter") }}'
-
         - name: is_first_day_of_last_month_of_fiscal_quarter
           description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_quarter") }}'
-
         - name: last_month_of_fiscal_year
           description: '{{ doc("date_last_month_of_fiscal_year") }}'
-
         - name: is_first_day_of_last_month_of_fiscal_year
-          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}'
-          
+          description: '{{ doc("date_is_first_day_of_last_month_of_fiscal_year") }}' 
         - name: snapshot_date_fpa
           description: '{{ doc("date_snapshot_date_fpa") }}'
-
         - name: snapshot_date_billings
           description: '{{ doc("date_snapshot_date_billings") }}'
-
         - name: days_in_month_count
           description: '{{ doc("date_days_in_month_count") }}'
+        - name: is_current_date
+          description: '{{ doc("is_current_date") }}'
 
   - name: prep_project
     description: Prep table for project-level data. Used to build `dim_project`, in addition to other facts and dimensions
@@ -3464,9 +3434,9 @@ models:
         description: Workday Employee Identification 
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
-      - name: hired_date
+      - name: hire_date
         description: Date of hire
-      - name: termination_date
+      - name: term_date
         description: Date of termination of employment  
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date

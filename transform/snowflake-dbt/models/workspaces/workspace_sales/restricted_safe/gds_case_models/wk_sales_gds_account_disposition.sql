@@ -27,6 +27,13 @@ wk_sales_gds_opportunities AS (
 SELECT * FROM PROD.RESTRICTED_SAFE_WORKSPACE_SALES.WK_SALES_GDS_OPPORTUNITIES
 ),
 
+smb_only_opportunities as (
+  select * from restricted_safe_workspace_sales.wk_sales_gds_opportunities
+where
+fiscal_year >= 2024
+and report_segment = 'SMB'
+),
+
 --wk_sales_gds_account_snapshots AS (
 --SELECT * FROM --PROD.RESTRICTED_SAFE_WORKSPACE_SALES.WK_SALES_GDS_ACCOUNT_SNAPSHOTS
 --WHERE snapshot_date = DATEADD('day',-1,current_date)
@@ -201,10 +208,10 @@ QUALIFY (
 dim_crm_opportunity_id_current_open_renewal IS NOT NULL  AND subscription_version = latest_version_with_open_renewal)
 or
 subscription_version = latest_version
-)
+),
 
 --SELECT * FROM opportunity_renewal_output ORDER BY 2
-
+final_disposition as (
 SELECT 
 account_case_flags.*, 
 opportunity_renewal_output.dim_crm_opportunity_id AS dim_crm_opportunity_id_next_renewal,
@@ -237,11 +244,15 @@ on account_case_flags.dim_crm_account_id = opportunity_growth_output.dim_crm_acc
 LEFT JOIN subscription_prep
     ON opportunity_renewal_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id_current_open_renewal
 or (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL )
+)
 
--- WHERE 
--- account_case_flags.carr_this_account > 0
--- AND sub_subscription_id IS NULL 
--- AND churn_close_date IS NULL 
--- ORDER BY carr_this_account desc
-
---SELECT * FROM dim_subscription WHERE dim_crm_account_id = '0014M00001ldaZ7QAI'
+SELECT
+final_disposition.*,
+smb_only_opportunities.* EXCLUDE(dim_crm_account_id),
+wk_sales_gds_cases.* EXCLUDE(dim_crm_account_id)
+FROM
+final_disposition
+LEFT JOIN smb_only_opportunities
+on final_disposition.dim_crm_account_id = smb_only_opportunities.dim_crm_account_id
+LEFT JOIN wk_sales_gds_cases
+ON wk_sales_gds_cases.dim_crm_account_id = final_disposition.dim_crm_account_id

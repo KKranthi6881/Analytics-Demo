@@ -1046,7 +1046,7 @@ tables:
       , project_id
       , scanner_id
       , uuid
-      , namespace_id
+      , NULL AS namespace_id
       , report_type
       , resolved_on_default_branch
       , state

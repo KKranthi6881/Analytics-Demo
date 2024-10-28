@@ -108,7 +108,7 @@ AND status NOT LIKE '%Duplicate%'
 AND dim_crm_account_id IS NOT NULL 
 ),
 
-DISTINCT _trigger_summary AS (
+case_trigger_summary AS (
 SELECT
 DISTINCT 
 dim_crm_account_id,
@@ -122,12 +122,12 @@ account_case_summary AS (
 SELECT
 wk_sales_gds_account_snapshots.*,
 case_summary_prep.* EXCLUDE (dim_crm_account_id),
-DISTINCT _trigger_summary.* EXCLUDE (dim_crm_account_id)
+case_trigger_summary.* EXCLUDE (dim_crm_account_id)
 FROM wk_sales_gds_account_snapshots
 left join case_summary_prep
 on wk_sales_gds_account_snapshots.dim_crm_account_id = case_summary_prep.dim_crm_account_id
-left join DISTINCT _trigger_summary
-on wk_sales_gds_account_snapshots.dim_crm_account_id = DISTINCT _trigger_summary.dim_crm_account_id
+left join case_trigger_summary
+on wk_sales_gds_account_snapshots.dim_crm_account_id = case_trigger_summary.dim_crm_account_id
 ),
 
 account_case_flags AS (

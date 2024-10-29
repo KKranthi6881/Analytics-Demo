@@ -10,6 +10,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
+
 from kube_secrets import (
     GITLAB_ANALYTICS_PRIVATE_TOKEN,
     SNOWFLAKE_ACCOUNT,
@@ -20,6 +21,7 @@ from kube_secrets import (
     SNOWFLAKE_USER,
 )
 from kubernetes_helpers import get_affinity, get_toleration
+from kubernetes.client import models as k8s
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -275,6 +277,10 @@ def number_of_dbt_threads_argument(number_of_threads):
     return f"--threads {number_of_threads}"
 
 
+container_resources = k8s.V1ResourceRequirements(
+    requests={"memory": "1Gi", "cpu": "500m"}
+)
+
 # GitLab default settings for all DAGs
 gitlab_defaults = dict(
     get_logs=True,
@@ -282,6 +288,7 @@ gitlab_defaults = dict(
     in_cluster=not os.environ["IN_CLUSTER"] == "False",
     is_delete_operator_pod=True,
     namespace=os.environ["NAMESPACE"],
+    container_resources=container_resources,
     cmds=["/bin/bash", "-c"],
 )
 

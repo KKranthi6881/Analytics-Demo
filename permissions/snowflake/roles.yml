@@ -1300,8 +1300,8 @@ roles:
         - dev_xs
         - reporting
       member_of:
-        - prod_reporting
         - prod_reporting_safe
+        - snowflake_analyst
   - data_science_readonly:
       warehouses:
         - dev_xs
@@ -3314,7 +3314,7 @@ roles:
         tables:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
-  - cleroux: 
+  - cleroux:
       member_of: []
       warehouses: []
   - cmeddaugh:

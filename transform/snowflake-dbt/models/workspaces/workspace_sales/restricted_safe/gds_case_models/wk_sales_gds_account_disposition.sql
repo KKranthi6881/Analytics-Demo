@@ -392,20 +392,10 @@ LEFT JOIN existing_duo_trial
       AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
 )
 
-SELECT
-final_disposition.* --,
--- smb_only_opportunities.*,
--- wk_sales_gds_cases.*,
--- mart_arr.*,
--- mart_product_usage_paid_user_metrics_monthly.*
-
-FROM
-final_disposition
--- LEFT JOIN smb_only_opportunities
--- on final_disposition.dim_crm_account_id = smb_only_opportunities.dim_crm_account_id
--- LEFT JOIN wk_sales_gds_cases
--- ON wk_sales_gds_cases.dim_crm_account_id = final_disposition.dim_crm_account_id
--- LEFT JOIN mart_arr
--- ON final_disposition.dim_crm_account_id = mart_arr.dim_crm_account_id
--- LEFT JOIN mart_product_usage_paid_user_metrics_monthly
--- ON mart_arr.dim_subscription_id_original = mart_product_usage_paid_user_metrics_monthly.dim_subscription_id_original
+{{ dbt_audit(
+    cte_ref="final_disposition",
+    created_by="@mfleisher",
+    updated_by="@mfleisher",
+    created_date="2024-10-29",
+    updated_date="2024-10-29"
+) }}

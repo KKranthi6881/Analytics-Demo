@@ -1,5 +1,11 @@
 version: '1.0'
 databases:
+  - atlan_pov_prep:
+      shared: true
+  - atlan_pov_prod:
+      shared: true
+  - atlan_pov_raw:
+      shared: true
   - covid19:
       shared: true
   - prep:
@@ -235,6 +241,25 @@ roles:
       member_of:
         - securityadmin
         - sysadmin
+  - atlan_user:
+      warehouses:
+        - admin
+      privileges:
+        databases:
+          read:
+            - atlan_pov_prep
+            - atlan_pov_prod
+            - atlan_pov_raw
+        schemas:
+          read:
+            - atlan_pov_prep.*
+            - atlan_pov_prod.*
+            - atlan_pov_raw.*
+        tables:
+          read:
+            - atlan_pov_prep.*.*
+            - atlan_pov_prod.*.*
+            - atlan_pov_raw.*.*
   - orgadmin:
       warehouses:
         - admin
@@ -1470,6 +1495,7 @@ roles:
   - prod_reporting:
       member_of:
         - boneyard
+        - date
       privileges:
         databases:
           read:
@@ -2256,12 +2282,15 @@ roles:
         databases:
           read:
             - raw
+            - prep
         schemas:
           read:
             - raw.linkedin_ads
+            - prep.linkedin_ads
         tables:
           read:
             - raw.linkedin_ads.*
+            - prep.linkedin_ads.*
   - maxmind:
       privileges:
         databases:
@@ -6223,11 +6252,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - amcdonald:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trea:
       member_of:
         - snowflake_analyst
@@ -6260,6 +6284,7 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - tableau_backend
+        - atlan_user
       warehouses:
         - dev_xs
   - jaltherr:
@@ -6383,6 +6408,10 @@ users:
       can_login: true
       member_of:
         - aadesanya
+  - atlan_user:
+      can_login: true
+      member_of:
+        - atlan_user
   - airflow:
       can_login: true
       member_of:
@@ -7278,10 +7307,6 @@ users:
       can_login: true
       member_of:
         - scosentino
-  - amcdonald:
-      can_login: true
-      member_of:
-        - amcdonald
   - nisong:
       can_login: true
       member_of:

@@ -382,6 +382,8 @@ sources:
         identifier: gitlab_db_users_security_dashboard_projects
       - name: vulnerabilities
         identifier: gitlab_db_vulnerabilities
+      - name: vulnerability_identifiers
+        identifier: gitlab_db_vulnerability_identifiers
       - name: vulnerability_occurrences
         identifier: gitlab_db_vulnerability_occurrences
       - name: vulnerability_reads

@@ -278,6 +278,7 @@ AND arr_basis_for_clari > 0
 opportunity_renewal_output AS
 (
 SELECT
+DISTINCT
 *
 FROM opportunity_renewal_prep
 WHERE close_date_rank_order = 1
@@ -299,6 +300,7 @@ AND net_arr > 0
 opportunity_growth_output AS
 (
 SELECT
+DISTINCT
 *
 FROM opportunity_growth_prep
 WHERE close_date_rank_order = 1 

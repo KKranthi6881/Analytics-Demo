@@ -118,6 +118,7 @@ license_subscriptions AS (
 joined AS (
 
   SELECT
+    fct_ping_instance_metric.ping_instance_id                                                               AS ping_instance_id,
     fct_ping_instance.dim_ping_date_id                                                                      AS dim_ping_date_id,
     fct_ping_instance.dim_license_id                                                                        AS dim_license_id,
     fct_ping_instance.dim_installation_id                                                                   AS dim_installation_id,

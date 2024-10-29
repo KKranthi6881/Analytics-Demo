@@ -21,6 +21,7 @@ renamed AS (
     CASE
       WHEN trial_type::INTEGER = 1 THEN 'Ultimate/Premium'
       WHEN trial_type::INTEGER = 2 THEN 'DuoPro'
+      WHEN trial_type::INTEGER BETWEEN 3 AND 6 THEN 'Duo Enterprise'
     END                                      AS trial_type_name,
     product_rate_plan_id
   FROM source

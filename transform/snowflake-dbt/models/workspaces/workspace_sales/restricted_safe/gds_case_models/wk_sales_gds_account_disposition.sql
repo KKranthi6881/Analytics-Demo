@@ -5,18 +5,6 @@ dim_crm_user AS
 SELECT * FROM common.dim_crm_user
 ),
 
-mart_arr as (
-SELECT *
-FROM "PROD"."RESTRICTED_SAFE_COMMON_MART_SALES"."MART_ARR_ALL" "MART_ARR"
-where arr_month = date_trunc('month',current_date)
-),
-
-mart_product_usage_paid_user_metrics_monthly as (
-  SELECT *
-FROM COMMON_MART_PRODUCT.MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY
-where is_latest_data
-),
-
 fct_team_member_absence AS
 (
 SELECT *
@@ -33,6 +21,22 @@ WHERE
 gds_account_flag
 AND snapshot_date = DATEADD('day',-1,current_date)
 AND is_deleted = False
+),
+
+mart_arr as (
+SELECT mart_arr.*
+FROM "PROD"."RESTRICTED_SAFE_COMMON_MART_SALES"."MART_ARR_ALL" "MART_ARR"
+INNER JOIN wk_sales_gds_account_snapshots 
+on mart_arr.dim_crm_account_id = wk_sales_gds_account_snapshots.dim_crm_account_id
+where mart_arr.arr_month = date_trunc('month',current_date)
+),
+
+mart_product_usage_paid_user_metrics_monthly as (
+  SELECT MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY.*
+FROM COMMON_MART_PRODUCT.MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY
+INNER JOIN wk_sales_gds_account_snapshots 
+on MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY.dim_crm_account_id = wk_sales_gds_account_snapshots.dim_crm_account_id
+where MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY.is_latest_data
 ),
 
 wk_sales_gds_opportunities AS (
@@ -260,8 +264,11 @@ or (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm
 
 SELECT
 final_disposition.*,
-smb_only_opportunities.* EXCLUDE(dim_crm_account_id),
-wk_sales_gds_cases.* EXCLUDE(dim_crm_account_id)
+smb_only_opportunities.*,
+wk_sales_gds_cases.*,
+mart_arr.*,
+mart_product_usage_paid_user_metrics_monthly.*
+
 FROM
 final_disposition
 LEFT JOIN smb_only_opportunities

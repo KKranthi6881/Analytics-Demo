@@ -5,6 +5,18 @@ dim_crm_user AS
 SELECT * FROM common.dim_crm_user
 ),
 
+mart_arr as (
+SELECT *
+FROM "PROD"."RESTRICTED_SAFE_COMMON_MART_SALES"."MART_ARR_ALL" "MART_ARR"
+where arr_month = date_trunc('month',current_date)
+),
+
+mart_product_usage_paid_user_metrics_monthly as (
+  SELECT *
+FROM COMMON_MART_PRODUCT.MART_PRODUCT_USAGE_PAID_USER_METRICS_MONTHLY
+where is_latest_data
+),
+
 fct_team_member_absence AS
 (
 SELECT *
@@ -256,3 +268,7 @@ LEFT JOIN smb_only_opportunities
 on final_disposition.dim_crm_account_id = smb_only_opportunities.dim_crm_account_id
 LEFT JOIN wk_sales_gds_cases
 ON wk_sales_gds_cases.dim_crm_account_id = final_disposition.dim_crm_account_id
+LEFT JOIN mart_arr
+ON final_disposition.dim_crm_account_id = mart_arr.dim_crm_account_id
+LEFT JOIN mart_product_usage_paid_user_metrics_monthly
+ON mart_arr.dim_subscription_id = mart_product_usage_paid_user_metrics_monthly.dim_subscription_id

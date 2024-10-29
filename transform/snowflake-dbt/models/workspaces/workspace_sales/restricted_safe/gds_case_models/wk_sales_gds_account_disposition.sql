@@ -271,4 +271,4 @@ ON wk_sales_gds_cases.dim_crm_account_id = final_disposition.dim_crm_account_id
 LEFT JOIN mart_arr
 ON final_disposition.dim_crm_account_id = mart_arr.dim_crm_account_id
 LEFT JOIN mart_product_usage_paid_user_metrics_monthly
-ON mart_arr.dim_subscription_id = mart_product_usage_paid_user_metrics_monthly.dim_subscription_id
+ON mart_arr.dim_subscription_id_original = mart_product_usage_paid_user_metrics_monthly.dim_subscription_id_original

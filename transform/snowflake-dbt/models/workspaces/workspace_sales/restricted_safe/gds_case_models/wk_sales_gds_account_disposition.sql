@@ -260,6 +260,28 @@ on account_case_flags.dim_crm_account_id = opportunity_growth_output.dim_crm_acc
 LEFT JOIN subscription_prep
     ON opportunity_renewal_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id_current_open_renewal
 or (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL )
+LEFT JOIN free_promo
+    ON account_case_flags.dim_crm_account_id = free_promo.dim_crm_account_id
+LEFT JOIN ultimate
+    ON account_case_flags.dim_crm_account_id = ultimate.dim_crm_account_id
+      AND (ultimate.arr_month = DATE_TRUNC('month', account_case_flags.snapshot_date)
+      OR 
+      (
+      ultimate.last_ultimate_arr_month = dateadd('month', -1, DATE_TRUNC('month', account_case_flags.snapshot_date))
+      and ultimate.last_ultimate_arr_month = dateadd('month', -1, DATE_TRUNC('month', current_date))
+      ))
+LEFT JOIN billing_accounts
+    ON account_case_flags.dim_crm_account_id = billing_accounts.dim_crm_account_id
+LEFT JOIN qsr_failed_last_75
+    ON account_case_flags.dim_crm_account_id = qsr_failed_last_75.dim_crm_account_id
+LEFT JOIN auto_renew_will_fail
+    ON account_case_flags.dim_crm_account_id = auto_renew_will_fail.dim_crm_account_id
+      AND subscription_prep.dim_subscription_id = auto_renew_will_fail.dim_subscription_id
+LEFT JOIN existing_duo_trial
+    ON account_case_flags.dim_crm_account_id = existing_duo_trial.dim_crm_account_id
+  LEFT JOIN duo_on_sub
+    ON account_case_flags.dim_crm_account_id = duo_on_sub.dim_crm_account_id
+      AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
 )
 
 SELECT

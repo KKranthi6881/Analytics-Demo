@@ -5,7 +5,7 @@ sources:
    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
    schema: hackerone
    loaded_at_field: uploaded_at
-   loader: Snowflake tasks
+   loader: Airflow
    description: HackerOne data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/19639)
  
    tables:

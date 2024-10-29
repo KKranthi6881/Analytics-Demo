@@ -114,13 +114,13 @@ renamed AS (
     TIMESTAMPDIFF(DAYS, source.created_at, CURRENT_TIMESTAMP(2))                                AS account_age,
     TIMESTAMPDIFF(DAYS, source.created_at, source.last_activity_on)                             AS days_active,
     CASE
-        WHEN account_age <= 1 THEN '1 - 1 day or less'
-        WHEN account_age <= 7 THEN '2 - 2 to 7 days'
-        WHEN account_age <= 14 THEN '3 - 8 to 14 days'
-        WHEN account_age <= 30 THEN '4 - 15 to 30 days'
-        WHEN account_age <= 60 THEN '5 - 31 to 60 days'
-        WHEN account_age > 60 THEN '6 - Over 60 days'
-      END                                                                                       AS account_age_cohort,
+      WHEN account_age <= 1 THEN '1 - 1 day or less'
+      WHEN account_age <= 7 THEN '2 - 2 to 7 days'
+      WHEN account_age <= 14 THEN '3 - 8 to 14 days'
+      WHEN account_age <= 30 THEN '4 - 15 to 30 days'
+      WHEN account_age <= 60 THEN '5 - 31 to 60 days'
+      WHEN account_age > 60 THEN '6 - Over 60 days'
+    END                                                                                         AS account_age_cohort,
     COALESCE(source.state IN ('blocked', 'banned'), FALSE)                                      AS is_blocked_user,
     source.notification_email_domain,
     notification_email_domain.classification                                                    AS notification_email_domain_classification,
@@ -158,7 +158,7 @@ renamed AS (
     source.is_external_user,
     source.is_notified_of_own_activity,
     source.is_private_profile,
-    
+
     -- Expanded Attributes  (Not Found = Joined Row Not found for the Attribute)
     COALESCE(source.role, 'Unknown')                                                            AS role,
     COALESCE(TO_DATE(source.last_activity_on)::VARCHAR, 'Unknown')                              AS last_activity_date,
@@ -185,13 +185,13 @@ renamed AS (
     ON source.public_email_domain = public_email_domain.domain
   LEFT JOIN email_classification_dedup AS commit_email_domain
     ON source.commit_email_domain = commit_email_domain.domain
-  LEFT JOIN closest_provider 
+  LEFT JOIN closest_provider
     ON source.user_id = closest_provider.user_id
-  LEFT JOIN user_preferences 
+  LEFT JOIN user_preferences
     ON source.user_id = user_preferences.user_id
-  LEFT JOIN user_details 
+  LEFT JOIN user_details
     ON source.user_id = user_details.user_id
-  LEFT JOIN customer_leads 
+  LEFT JOIN customer_leads
     ON source.user_id = customer_leads.user_id
   LEFT JOIN highest_paid_subscription_plan
     ON source.user_id = highest_paid_subscription_plan.user_id

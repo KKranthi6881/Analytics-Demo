@@ -2649,16 +2649,19 @@ roles:
           read:
             - prep
             - raw
+            - snowplow_stg_test_ved_raw
         schemas:
           read:
             - prep.snowplow
             - prep.snowplow_*
             - raw.snowplow
+            - snowplow_stg_test_ved_raw.snowplow
         tables:
           read:
             - prep.snowplow.*
             - prep.snowplow_*.*
             - raw.snowplow.*
+            - snowplow_stg_test_ved_raw.snowplow.*
   - static:
       privileges:
         databases:
@@ -3175,6 +3178,7 @@ roles:
       member_of:
         - analyst_growth
         - snowflake_analyst
+        - snowplow
       warehouses:
         - dev_xs
   - aperez:
@@ -3314,7 +3318,7 @@ roles:
         tables:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
-  - cleroux: 
+  - cleroux:
       member_of: []
       warehouses: []
   - cmeddaugh:

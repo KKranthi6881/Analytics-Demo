@@ -55,7 +55,7 @@ Filters:
     customers_db_trials.start_date          AS trial_start_date,
     customers_db_trials.end_date            AS trial_end_date,
     customers_db_trials.product_rate_plan_id,
-    SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2) AS product_category_short,
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_category_short,
     CASE
       WHEN product_category_short = 'GitLab Duo Pro'
         THEN 'Duo Pro Trial'
@@ -129,7 +129,7 @@ Filters:
     map_installation_subscription_product.dim_crm_account_id,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
-    SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)             AS product_rate_plan_category_general
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))             AS product_rate_plan_category_general
   FROM map_installation_subscription_product
   LEFT JOIN dim_product_detail
     ON map_installation_subscription_product.dim_product_detail_id = dim_product_detail.dim_product_detail_id
@@ -191,7 +191,7 @@ Filters:
     map_namespace_subscription_product.dim_crm_account_id,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
-    SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)              AS product_rate_plan_category_general
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))              AS product_rate_plan_category_general
   FROM map_namespace_subscription_product
   LEFT JOIN dim_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = dim_product_detail.dim_product_detail_id

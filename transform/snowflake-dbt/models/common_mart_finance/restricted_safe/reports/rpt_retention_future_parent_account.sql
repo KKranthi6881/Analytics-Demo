@@ -134,9 +134,10 @@ final AS (
     cy_arr_with_cy_parent.retained_product_ranking                                                                                                                                             AS net_retention_product_ranking,
     py_arr_with_cy_parent.py_product_ranking                                                                                                                                                   AS prior_year_product_ranking,
     CASE
-      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 THEN '1. ARR > $100K'
-      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
-      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 5000 THEN '3. ARR <= $5K'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 1000000 THEN '1. ARR > $1M'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 1000000 THEN '2. ARR $100K-$1M'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '3. ARR $5K-100K'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 5000 THEN '4. ARR <= $5K'
     END                                                                                                                                                                                        AS retention_arr_band,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_mrr))                                                                                                                                              AS prior_year_mrr,
     SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_mrr))                                                                                                                                        AS net_retention_mrr,

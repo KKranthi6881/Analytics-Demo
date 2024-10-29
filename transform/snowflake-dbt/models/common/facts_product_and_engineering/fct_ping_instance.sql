@@ -32,15 +32,7 @@
 ), source AS (
 
     SELECT
-      prep_ping_instance.*,
-      license_billable_users                            AS license_billable_users, 
-      license_trial_ends_on                             AS license_trial_ends_on,
-      license_subscription_id                           AS license_subscription_id,
-      umau_value                                        AS umau_value,
-      duo_pro_purchased_seats                           AS duo_pro_purchased_seats, 
-      duo_pro_assigned_seats                            AS duo_pro_assigned_seats, 
-      duo_enterprise_purchased_seats                    AS duo_enterprise_purchased_seats, 
-      duo_enterprise_assigned_seats                     AS duo_enterprise_assigned_seats
+      prep_ping_instance.*
     FROM prep_ping_instance
       {% if is_incremental() %}
                   WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}})

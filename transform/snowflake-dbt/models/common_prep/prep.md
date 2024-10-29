@@ -903,6 +903,8 @@ Directory of team_members' employment dates.
 
 {% docs prep_trial %}
 
+Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`
+
 This model collects all trials that start from the subscription portal. For this we use the `customers_db_orders_snapshots_base` model in order to isolate them. This model does the following:
 
 * It isolates the orders that are flagged with the column `is_trial = TRUE`

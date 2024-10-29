@@ -33,14 +33,14 @@
 
     SELECT
       prep_ping_instance.*,
-      prep_ping_instance.raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users, 
-      TO_DATE(prep_ping_instance.raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
-      (prep_ping_instance.raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
-      prep_ping_instance.raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER     AS umau_value,
-      prep_ping_instance.raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                           AS duo_pro_purchased_seats, 
-      prep_ping_instance.raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats, 
-      prep_ping_instance.raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats, 
-      prep_ping_instance.raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats
+      license_billable_users                            AS license_billable_users, 
+      license_trial_ends_on                             AS license_trial_ends_on,
+      license_subscription_id                           AS license_subscription_id,
+      umau_value                                        AS umau_value,
+      duo_pro_purchased_seats                           AS duo_pro_purchased_seats, 
+      duo_pro_assigned_seats                            AS duo_pro_assigned_seats, 
+      duo_enterprise_purchased_seats                    AS duo_enterprise_purchased_seats, 
+      duo_enterprise_assigned_seats                     AS duo_enterprise_assigned_seats
     FROM prep_ping_instance
       {% if is_incremental() %}
                   WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}})
@@ -200,5 +200,5 @@
     created_by="@icooper-acp",
     updated_by="@utkarsh060",
     created_date="2022-03-08",
-    updated_date="2024-10-23"
+    updated_date="2024-10-29"
 ) }}

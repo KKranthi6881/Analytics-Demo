@@ -42,9 +42,9 @@ databases:
       shared: false
   - cbraza_prep:
       shared: false
-  - cleroux_prod:
+  - cleroux_prod: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
       shared: false
-  - cleroux_prep:
+  - cleroux_prep:  # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
       shared: false
   - csharp_prod:
       shared: false
@@ -3314,47 +3314,9 @@ roles:
         tables:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
-  - cleroux:
-      member_of:
-        - analyst_engineering
-        - aws_billing
-        - elasticsearch_billing
-        - prometheus
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-      owns:
-        databases:
-          - cleroux_prep
-          - cleroux_prod
-        schemas:
-          - cleroux_prep.*
-          - cleroux_prod.*
-        tables:
-          - cleroux_prep.*.*
-          - cleroux_prod.*.*
-      privileges:
-        databases:
-          read:
-            - cleroux_prep
-            - cleroux_prod
-          write:
-            - cleroux_prep
-            - cleroux_prod
-        schemas:
-          read:
-            - cleroux_prep.*
-            - cleroux_prod.*
-          write:
-            - cleroux_prep.*
-            - cleroux_prod.*
-        tables:
-          read:
-            - cleroux_prep.*.*
-            - cleroux_prod.*.*
-          write:
-            - cleroux_prep.*.*
-            - cleroux_prod.*.*
+  - cleroux: 
+      member_of: []
+      warehouses: []
   - cmeddaugh:
       member_of:
         - snowflake_analyst_safe
@@ -6504,10 +6466,9 @@ users:
       can_login: true
       member_of:
         - cbraza
-  - cleroux:
-      can_login: true
-      member_of:
-        - cleroux
+  - cleroux: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+      can_login: false
+      member_of: []
   - cmeddaugh:
       can_login: true
       member_of:

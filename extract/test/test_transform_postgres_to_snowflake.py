@@ -3,6 +3,7 @@ Test unit to ensure quality of transformation algorithm
 from Postgres to Snowflake
 """
 
+
 import pytest
 import sqlparse
 from extract.saas_usage_ping.transform_postgres_to_snowflake import (
@@ -70,9 +71,6 @@ def metric_list() -> set:
     static list of metrics for testing complex subqueries
     """
     return {
-        "approval_project_rules_with_more_approvers_than_required",
-        "approval_project_rules_with_less_approvers_than_required",
-        "approval_project_rules_with_exact_required_approvers",
         "approval_project_rules_with_more_approvers_than_required",
         "approval_project_rules_with_less_approvers_than_required",
         "approval_project_rules_with_exact_required_approvers",
@@ -524,36 +522,6 @@ def test_get_renamed_table_name():
     assert actual == expected
 
 
-def test_is_for_renaming_false():
-    """
-    Check is_for_renaming
-
-    """
-
-    current_token = "FROM"
-    next_token = "prod"
-
-    actual = is_for_renaming(current_token=current_token, next_token=next_token)
-    expected = False
-
-    assert actual == expected
-
-
-def test_is_for_renaming_true():
-    """
-    Check is_for_renaming
-
-    """
-
-    current_token = "SELECT"
-    next_token = "1"
-
-    actual = is_for_renaming(current_token=current_token, next_token=next_token)
-    expected = True
-
-    assert actual == expected
-
-
 @pytest.mark.parametrize(
     "input_query, expected_result",
     [
@@ -621,3 +589,52 @@ def test_short_sql(expected):
     actual = transform(json_data=input_metrics)
 
     assert expected in actual["test_short"]
+
+
+def test_subquery_in_join():
+    """
+    Test case when we have SUBQUERY as a part of join
+    """
+    metrics = {
+        "count_total_projects_using_multiple_compliance_frameworks": 'SELECT COUNT(DISTINCT "project_compliance_framework_settings"."project_id") FROM "project_compliance_framework_settings" INNER JOIN (                SELECT project_id                FROM project_compliance_framework_settings                GROUP BY project_id                HAVING COUNT(*) > 1              ) settings ON project_compliance_framework_settings.project_id = settings.project_id'
+    }
+
+    expected = "SELECT 'count_total_projects_using_multiple_compliance_frameworks' AS counter_name,  COUNT(DISTINCT project_compliance_framework_settings.project_id) AS counter_value, TO_DATE(CURRENT_DATE) AS run_day   FROM prep.gitlab_dotcom.gitlab_dotcom_project_compliance_framework_settings_dedupe_source AS project_compliance_framework_settings INNER JOIN ( SELECT project_id FROM prep.gitlab_dotcom.gitlab_dotcom_project_compliance_framework_settings_dedupe_source AS project_compliance_framework_settings GROUP BY project_id HAVING COUNT(*) > 1 ) settings ON project_compliance_framework_settings.project_id = settings.project_id"
+    actual = transform(json_data=metrics)
+    assert (
+        actual["count_total_projects_using_multiple_compliance_frameworks"] == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "current_token, next_token, expected",
+    [
+        # Basic cases
+        ("SELECT", "users", True),
+        ("FROM", "my_table", True),
+        ("INNER JOIN", "some_table", True),
+        # Cases with schema prefixes
+        ("FROM", "prep.gitlab_dotcom.table", False),
+        ("JOIN", "prod.some_table", False),
+        # Cases with subqueries
+        ("FROM", "(SELECT * FROM table)", False),
+        ("INNER JOIN", "(SELECT * FROM table)", False),
+        # Additional edge cases
+        ("FROM", "", True),
+        ("SELECT", "1", True),
+        ("JOIN", "table AS t", True),
+        ("FROM", "prod", False),
+    ],
+)
+def test_is_for_renaming(current_token, next_token, expected):
+    """
+    Test cases for is_for_renaming function to determine if a table name needs renaming
+
+    Args:
+        current_token (str): The SQL keyword being processed (SELECT, FROM, JOIN etc)
+        next_token (str): The following token to check for renaming
+        expected (bool): Expected result of the is_for_renaming function
+    """
+    assert (
+        is_for_renaming(current_token=current_token, next_token=next_token) == expected
+    )

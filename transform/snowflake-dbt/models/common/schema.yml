@@ -342,6 +342,10 @@ models:
         description: The goal set for total registrations.
       - name: attendance_goal
         description: The goal set for attendance of registrations.
+      - name: series_campaign_id
+        description: dim_campaign_id from SFDC for the Parent campaign, when that Parent campaign is a "Series"
+      - name: series_campaign_name
+        description: Campaign name from SFDC for the Parent campaign, when that Parent campaign is a "Series"
 
   - name: dim_crm_person
     description: '{{ doc("dim_crm_person") }}'

@@ -93,10 +93,6 @@ Filters:
   INNER JOIN dim_namespace
     ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
   WHERE prep_namespace_order_trial.trial_type IN (2,3,5,6)
-    AND (
-      dim_namespace.is_deleted = FALSE 
-        OR dim_namespace.is_deleted IS NULL
-        )
   GROUP BY ALL
 
 ), flattened AS (

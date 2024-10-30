@@ -5932,10 +5932,9 @@ roles:
   - tganga:
       member_of:
         - snowflake_analyst
+        - analyst_engineering
       warehouses:
         - dev_xs
-        - dev_l
-        - dev_xl
   - alejandro:
       member_of:
         - snowflake_analyst

@@ -13,7 +13,8 @@
     FROM mart_marketo_activity
     LEFT JOIN sheetload_marketo_lead_scores_source
         ON mart_marketo_activity.activity_type=sheetload_marketo_lead_scores_source.activity_type
-            AND mart_marketo_activity.scored_action=sheetload_marketo_lead_scores_source.scored_action
+            AND (mart_marketo_activity.scored_action=sheetload_marketo_lead_scores_source.scored_action
+            OR sheetload_marketo_lead_scores_source.scored_action IS NULL)
 
 )
 

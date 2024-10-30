@@ -1,4 +1,4 @@
-{% macro generate_warehouse_name(custom_warehouse_size, node) -%}
+{% macro generate_warehouse_name(incremental_warehouse_size, node) -%}
 
     {%- set production_targets = production_targets() -%}
 
@@ -21,6 +21,17 @@
         
 
     #}
+
+    {%- set full_refresh_warehouse_size = kwargs.get('full_refresh_warehouse_size') or kwargs.get('f') -%}
+
+    {%- if is_incremental()  -%}
+      {%- set custom_warehouse_size = incremental_warehouse_size -%}
+    {%- elif full_refresh_warehouse_size  -%}
+      {%- set custom_warehouse_size = full_refresh_warehouse_size -%}
+    {%- else -%}
+      {%- set custom_warehouse_size = incremental_warehouse_size -%}
+    {%- endif -%}
+
     {%- if target.name in ('prod','docs') -%}
         
         {%- if custom_warehouse_size is none -%}

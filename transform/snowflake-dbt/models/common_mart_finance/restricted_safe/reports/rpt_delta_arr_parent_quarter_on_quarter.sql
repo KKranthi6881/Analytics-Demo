@@ -173,7 +173,7 @@ final_arr AS (
   LEFT JOIN dim_crm_account_live
     ON dim_crm_account_live.dim_crm_account_id_live = COALESCE(py_arr_with_cy_parent.parent_account_id_in_delta_arr_month, cy_arr_with_cy_parent.parent_account_id)
 
-  {{ dbt_utils.group_by(n=15) }}
+  GROUP BY ALL
 
 ),
 

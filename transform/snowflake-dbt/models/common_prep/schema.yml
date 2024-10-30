@@ -489,6 +489,10 @@ models:
         description: The ID MDF Request that funded the campaign for MDF Campaigns.
       - name: resale_partner_name
         description: The name of the resale partner on the opp. Often this will have a value for partner opps when the partner does not.
+      - name: series_campaign_id
+        description: dim_campaign_id from SFDC for the Parent campaign, when that Parent campaign is a "Series"
+      - name: series_campaign_name
+        description: Campaign name from SFDC for the Parent campaign, when that Parent campaign is a "Series"
 
   - name: prep_crm_person
     description: '{{ doc("prep_crm_person") }}'

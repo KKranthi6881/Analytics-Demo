@@ -78,9 +78,9 @@ Filters:
   SELECT DISTINCT
     dim_namespace.dim_namespace_id,
     CASE
-      WHEN prep_trial.product_rate_plan_id ILIKE '%duo%pro%'
+      WHEN prep_namespace_order_trial.trial_type = 2
         THEN 'Duo Pro Trial'
-      WHEN prep_trial.product_rate_plan_id ILIKE '%duo%enterprise%'
+      WHEN prep_namespace_order_trial.trial_type IN (3,5,6)
         THEN 'Duo Enterprise Trial'
     END                                                               AS product_rate_plan_category_general,
     prep_namespace_order_trial.order_start_date                       AS trial_start_date,

@@ -130,26 +130,6 @@ smb_only_opportunities AS (
     AND report_segment = 'SMB'
 ),
 
-ultimate AS (
-  SELECT DISTINCT
-    dim_crm_account_id,
-    arr_month,
-    MAX(arr_month) OVER (PARTITION BY dim_crm_account_id ORDER BY arr_month DESC) AS last_ultimate_arr_month
-  FROM mart_arr_all
-  WHERE product_tier_name LIKE '%Ultimate%'
-    AND arr > 0
-  QUALIFY
-    (arr_month = last_ultimate_arr_month AND arr_month <= DATE_TRUNC('month', CURRENT_DATE))
-    OR (last_ultimate_arr_month > DATE_TRUNC('month', CURRENT_DATE) AND arr_month = DATE_TRUNC('month', CURRENT_DATE))
-),
-
-free_promo AS (
-  SELECT DISTINCT dim_crm_account_id
-  FROM {{ ref('mart_charge') }}
-  WHERE subscription_start_date >= '2023-02-01'
-    AND rate_plan_charge_description = 'fo-discount-70-percent'
-),
-
 dim_subscription AS (
   SELECT * 
   FROM {{ ref('dim_subscription') }}
@@ -341,8 +321,6 @@ final_disposition AS (
     team_totals.amer_count,
     team_totals.emea_count,
     RANDOM()                                                         AS random_seed,
-    COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE)       AS free_promo_flag,
-    COALESCE(ultimate.dim_crm_account_id IS NOT NULL, FALSE)         AS ultimate_customer_flag,
     billing_accounts.po_required,
     COALESCE(
       auto_renew_will_fail.dim_crm_account_id IS NOT NULL,
@@ -365,8 +343,6 @@ final_disposition AS (
   LEFT JOIN subscription_prep
     ON opportunity_renewal_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id_current_open_renewal
       OR (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL)
-  LEFT JOIN free_promo
-    ON account_case_flags.dim_crm_account_id = free_promo.dim_crm_account_id
   LEFT JOIN ultimate
     ON account_case_flags.dim_crm_account_id = ultimate.dim_crm_account_id
       AND (

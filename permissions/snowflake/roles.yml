@@ -5934,6 +5934,8 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+        - dev_l
+        - dev_xl
   - alejandro:
       member_of:
         - snowflake_analyst

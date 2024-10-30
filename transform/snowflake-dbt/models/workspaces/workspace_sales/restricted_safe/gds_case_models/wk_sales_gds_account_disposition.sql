@@ -7,7 +7,7 @@ dim_crm_user AS (
 
 mart_arr_all AS (
   SELECT * 
-  FROM {{ ref('mart_arr_all') }}
+  FROM {{ ref('mart_arr_with_zero_dollar_charges') }}
 ),
 
 billing_accounts AS (

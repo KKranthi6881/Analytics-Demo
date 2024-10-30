@@ -89,7 +89,7 @@ WITH sfdc_campaign_info AS (
 
 ), series_final AS (
 
-    SELECT DISTINCT
+    SELECT
         campaign_parent.dim_campaign_id,
         campaign_parent.campaign_name,
         campaign_parent.dim_parent_campaign_id,

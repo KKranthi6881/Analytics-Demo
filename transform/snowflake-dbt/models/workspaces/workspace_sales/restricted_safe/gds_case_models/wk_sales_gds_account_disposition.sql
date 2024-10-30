@@ -2,19 +2,19 @@ WITH
 
 dim_crm_user AS (
   SELECT * 
-  FROM common.dim_crm_user
+  FROM {{ ref('dim_crm_user') }}
 ),
 
 mart_arr_all AS (
   SELECT * 
-  FROM prod.restricted_safe_common_mart_sales.mart_arr_all
+  FROM {{ ref('mart_arr_all') }}
 ),
 
 billing_accounts AS (
   SELECT DISTINCT
     dim_crm_account_id,
     po_required
-  FROM common.dim_billing_account WHERE po_required = 'YES'
+  FROM {{ ref('dim_billing_account') }} WHERE po_required = 'YES'
 ),
 
 qsr_failed_one AS (
@@ -22,7 +22,7 @@ qsr_failed_one AS (
     dim_crm_account_id,
     dim_crm_opportunity_id,
     COALESCE(CONTAINS(LOWER(subject), 'failed qsr'), FALSE) AS qsr_failed_last_75
-  FROM prod.common_prep.prep_crm_case
+  FROM {{ ref('prep_crm_case') }}
   WHERE record_type_id IN ('0128X000001pPRkQAM')
     AND CONTAINS(LOWER(subject), 'failed qsr')
 ),
@@ -44,7 +44,7 @@ auto_renew_will_fail_one AS (
     subscription_end_month                                                    AS auto_renewal_sub_end_month,
     turn_on_auto_renewal,
     COUNT(DISTINCT product_tier_name) OVER (PARTITION BY dim_subscription_id) AS sub_prod_count
-  FROM prod.restricted_safe_common_mart_sales.mart_arr
+  FROM {{ ref('mart_arr') }}
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
     --and parent_crm_account_sales_segment = 'SMB'
     AND LOWER(product_tier_name) NOT LIKE '%storage%'
@@ -62,7 +62,7 @@ auto_renew_will_fail AS (
 --Pulls existing Duo Trial lead cases
 existing_duo_trial AS (
   SELECT dim_crm_account_id
-  FROM prod.common_prep.prep_crm_case
+  FROM {{ ref('prep_crm_case') }}
   WHERE record_type_id IN ('0128X000001pPRkQAM')
     AND subject = 'Duo Trial Started'
 ),
@@ -85,15 +85,15 @@ duo_on_sub AS (
 
 fct_team_member_absence AS (
   SELECT *
-  FROM prod.common.fct_team_member_absence
+  FROM {{ ref('fct_team_member_absence') }}
 ),
 
 wk_sales_gds_cases AS (
-  SELECT * FROM prod.restricted_safe_workspace_sales.wk_sales_gds_cases
+  SELECT * FROM {{ ref('wk_sales_gds_cases') }}
 ),
 
 wk_sales_gds_account_snapshots AS (
-  SELECT * FROM prod.restricted_safe_workspace_sales.wk_sales_gds_account_snapshots
+  SELECT * FROM {{ ref('wk_sales_gds_account_snapshots') }}
   WHERE
     gds_account_flag
     AND snapshot_date = DATEADD('day', -1, CURRENT_DATE)
@@ -118,12 +118,12 @@ wk_sales_gds_account_snapshots AS (
 
 wk_sales_gds_opportunities AS (
   SELECT * 
-  FROM prod.restricted_safe_workspace_sales.wk_sales_gds_opportunities
+  FROM {{ ref('wk_sales_gds_opportunities') }}
 ),
 
 smb_only_opportunities AS (
   SELECT * 
-  FROM restricted_safe_workspace_sales.wk_sales_gds_opportunities
+  FROM wk_sales_gds_opportunities
   WHERE
     fiscal_year >= 2024
     AND report_segment = 'SMB'
@@ -144,14 +144,14 @@ ultimate AS (
 
 free_promo AS (
   SELECT DISTINCT dim_crm_account_id
-  FROM prod.restricted_safe_common_mart_sales.mart_charge
+  FROM {{ ref('mart_charge') }}
   WHERE subscription_start_date >= '2023-02-01'
     AND rate_plan_charge_description = 'fo-discount-70-percent'
 ),
 
 dim_subscription AS (
   SELECT * 
-  FROM prod.common.dim_subscription
+  FROM {{ ref('dim_subscription') }}
 ),
 
 smb_advocates AS (

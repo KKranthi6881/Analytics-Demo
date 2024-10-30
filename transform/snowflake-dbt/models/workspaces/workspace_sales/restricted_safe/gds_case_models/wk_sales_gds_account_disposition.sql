@@ -297,7 +297,7 @@ subscription_prep AS (
 --SELECT * FROM opportunity_renewal_output ORDER BY 2
 final_disposition AS (
   SELECT
-    account_case_flags.* EXCLUDE(created_by, updated_by,created_date,updated_date),
+    account_case_flags.* EXCLUDE(created_by, updated_by,dbt_created_at,dbt_updated_at),
     opportunity_renewal_output.dim_crm_opportunity_id                AS dim_crm_opportunity_id_next_renewal,
     opportunity_renewal_output.close_date                            AS close_date_next_renewal,
     opportunity_renewal_output.arr_basis_for_clari                   AS arr_basis_next_renewal,

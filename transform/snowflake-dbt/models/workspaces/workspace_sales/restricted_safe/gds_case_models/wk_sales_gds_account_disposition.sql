@@ -343,16 +343,6 @@ final_disposition AS (
   LEFT JOIN subscription_prep
     ON opportunity_renewal_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id_current_open_renewal
       OR (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL)
-  LEFT JOIN ultimate
-    ON account_case_flags.dim_crm_account_id = ultimate.dim_crm_account_id
-      AND (
-        ultimate.arr_month = DATE_TRUNC('month', account_case_flags.snapshot_date)
-        OR
-        (
-          ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', account_case_flags.snapshot_date))
-          AND ultimate.last_ultimate_arr_month = DATEADD('month', -1, DATE_TRUNC('month', CURRENT_DATE))
-        )
-      )
   LEFT JOIN billing_accounts
     ON account_case_flags.dim_crm_account_id = billing_accounts.dim_crm_account_id
   LEFT JOIN qsr_failed_last_75

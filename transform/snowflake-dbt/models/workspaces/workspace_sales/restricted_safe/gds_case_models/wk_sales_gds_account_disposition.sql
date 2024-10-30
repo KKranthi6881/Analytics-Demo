@@ -14,7 +14,8 @@ billing_accounts AS (
   SELECT DISTINCT
     dim_crm_account_id,
     po_required
-  FROM {{ ref('dim_billing_account') }} WHERE po_required = 'YES'
+  FROM {{ ref('dim_billing_account') }} 
+  WHERE po_required = 'YES'
 ),
 
 qsr_failed_one AS (

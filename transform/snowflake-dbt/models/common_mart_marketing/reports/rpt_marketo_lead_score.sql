@@ -18,4 +18,4 @@
 )
 
 SELECT *
-FROm final
+FROM final

@@ -324,12 +324,18 @@ Filters:
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_product_categories) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_product_categories),
-        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories)
+        ),
+      ' ,'
+      )                                                                           AS enabled_by_add_on_product_at_event_time,
+
+    ARRAY_TO_STRING(
+      COALESCE(
         IFF(ARRAY_SIZE(add_on_sm_trial.add_on_trial_product_categories) = 0, NULL, add_on_sm_trial.add_on_trial_product_categories),
         IFF(ARRAY_SIZE(TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general)) = 0, NULL, TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general))
         ),
       ' ,'
-      )                                                                           AS enabled_by_add_on_product_at_event_time,
+      )                                                                           AS enabled_by_trial_product_at_event_time,
     COALESCE(
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans

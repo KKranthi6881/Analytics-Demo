@@ -261,7 +261,7 @@ SELECT
       ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name 
     WHERE is_live = 1
       AND (prep_crm_user_roles.user_role_level_1 IS NOT NULL
-            OR LOWER(prep_crm_opportunity.opportunity_owner_role) IN ('executive', 'channel manager-programs', 'executive - no view all')
+            OR LOWER(prep_crm_opportunity.opportunity_owner_role) IN ('executive', 'channel manager-programs')
           ) -- temp workaround for roles that should have a level 1 mapping
       AND prep_crm_opportunity.close_fiscal_year >= 2025
   

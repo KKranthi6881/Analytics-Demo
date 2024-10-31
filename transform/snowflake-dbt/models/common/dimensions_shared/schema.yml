@@ -23,3 +23,127 @@ models:
         description: '{{ doc("plan_title") }}'
       - name: is_plan_paid
         description: '{{ doc("is_plan_paid") }}'
+
+  - name: dim_user
+    columns:
+      - name: dim_user_sk
+        description: Surrogate key for the dimension user.
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: Natural key representing the unique identifier for the user.
+      - name: dim_user_id
+        description: Legacy natural key to be deprecated during the change management plan.
+      - name: user_name
+        description: Publicly available username, accessible even in private profiles.
+      - name: users_name
+        description: Publicly available name field, accessible even in private profiles.
+      - name: public_email
+        description: Represents the email address a user has chosen to display publicly on their profile.
+      - name: remember_created_at
+        description: Timestamp indicating when the 'remember me' login option was enabled.
+      - name: sign_in_count
+        description: Count of the total number of sign-ins by the user.
+      - name: current_sign_in_at
+        description: Timestamp of the user's current sign-in session.
+      - name: last_sign_in_at
+        description: Timestamp of the user's previous sign-in session.
+      - name: created_at
+        description: Timestamp of when the user account was created.
+      - name: updated_at
+        description: Timestamp of the last update made to the user account.
+      - name: notification_email_domain
+        description: Domain part of the email designated for receiving GitLab notifications.
+      - name: notification_email_domain_classification
+        description: Classification of the notification email domain, if applicable.
+      - name: email_domain
+        description: Domain part of the user's primary email.
+      - name: email_domain_classification
+        description: Classification of the user's primary email domain, if applicable.
+      - name: is_valuable_signup
+        description: Boolean indicating whether a signup is classified as valuable based on the email domain.
+      - name: public_email_domain
+        description: Domain part of the user's public email, if provided.
+      - name: public_email_domain_classification
+        description: Classification of the public email domain, if applicable.
+      - name: commit_email_domain
+        description: Domain part of the email designated for commits.
+      - name: commit_email_domain_classification
+        description: Classification of the commit email domain, if applicable.
+      - name: identity_provider
+        description: The identity provider associated with the user, if available.
+      - name: role
+        description: The designated role of the user within GitLab.
+      - name: last_activity_date
+        description: Date of the user's last recorded activity on the platform.
+      - name: last_sign_in_date
+        description: Date of the user's most recent sign-in.
+      - name: setup_for_company
+        description: Indicator if the user account is set up for a company.
+      - name: jobs_to_be_done
+        description: The jobs-to-be-done classification for the user, if applicable.
+      - name: for_business_use
+        description: Boolean indicating if the user account is used for business purposes.
+      - name: employee_count
+        description: The count of employees associated with the user's organization.
+      - name: country
+        description: The country associated with the user.
+      - name: state
+        description: Geographical state associated with the user.
+      - name: timezone
+        description: The user's selected timezone.
+      - name: early_access_program_participant
+        description: Boolean indicating if the user is participating in the Early Access Program.
+      - name: preferred_language
+        description: The language preference set by the user.
+      - name: user_locked
+        description: Boolean field that indicates whether a user is locked.
+      - name: job_title
+        description: The job title associated with the user.
+      - name: registration_objective
+        description: Objective specified by the user during registration.
+      - name: user_type_id
+        description: Integer dentifying the type of user.
+      - name: user_type
+        description: Classification type of the user.
+      - name: locked_at
+        description: Timestamp when the user account was locked.
+      - name: created_by_id
+        description: Identifier of the user who created this account.
+      - name: account_age
+        description: The age of the user account in days.
+      - name: account_age_cohort
+        description: Categorical age cohort of the account based on account age.
+      - name: days_active
+        description: The number of days the user has been active on the platform.
+      - name: user_state
+        description: Status state of the user account, such as active or blocked.
+      - name: highest_paid_subscription_plan_id
+        description: Identifier for the highest paid subscription plan associated with the user.
+      - name: is_admin
+        description: Boolean indicating if the user has admin privileges.
+      - name: is_blocked_user
+        description: Boolean indicating if the user is currently blocked.
+      - name: is_bot
+        description: Boolean indicating if the account is a bot user.
+      - name: is_auditor
+        description: Boolean indicating if the user has auditor privileges.
+      - name: is_external_user
+        description: Boolean indicating if the user is considered external to the organization.
+      - name: is_notified_of_own_activity
+        description: Boolean indicating if the user receives notifications about their own activity.
+      - name: is_private_profile
+        description: Boolean determining the visibility of a user's profile information.
+      - name: has_create_group_permissions
+        description: Boolean indicating if the user can create new groups.
+      - name: has_create_team_permissions
+        description: Boolean indicating if the user can create new teams.
+      - name: has_hide_no_password_enabled
+        description: Boolean indicating if the option to hide users without passwords is enabled.
+      - name: has_hide_no_ssh_key_enabled
+        description: Boolean indicating if the option to hide users without SSH keys is enabled.
+      - name: has_hide_project_limit_enabled
+        description: Boolean indicating if the option to hide project limits is enabled.
+      - name: include_private_contributions
+        description: Boolean indicating if the user includes private project contributions in their public stats.

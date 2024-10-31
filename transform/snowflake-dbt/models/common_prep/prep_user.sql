@@ -112,7 +112,7 @@ renamed AS (
     source.updated_at,
     source.state                                                                                AS user_state,
     TIMESTAMPDIFF(DAYS, source.created_at, CURRENT_TIMESTAMP(2))                                AS account_age,
-    TIMESTAMPDIFF(DAYS, source.created_at, source.last_activity_on)                             AS days_active,
+    TIMESTAMPDIFF(DAYS, source.created_at, source.last_activity_on)                             AS days_from_account_creation_to_last_activity,
     CASE
       WHEN account_age <= 1 THEN '1 - 1 day or less'
       WHEN account_age <= 7 THEN '2 - 2 to 7 days'

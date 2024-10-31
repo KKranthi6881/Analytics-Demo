@@ -56,7 +56,7 @@ WITH prep_user AS (
     created_by_id,
     account_age,
     account_age_cohort,
-    days_active,
+    days_from_account_creation_to_last_activity,
     user_state,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333

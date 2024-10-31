@@ -115,7 +115,7 @@ models:
         description: The age of the user account in days.
       - name: account_age_cohort
         description: Categorical age cohort of the account based on account age.
-      - name: days_active
+      - name: days_from_account_creation_to_last_activity
         description: The number of days between user creation and the most recent activity
       - name: user_state
         description: Status state of the user account, such as active or blocked.

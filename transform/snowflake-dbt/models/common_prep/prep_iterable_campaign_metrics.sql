@@ -5,6 +5,7 @@
 , final AS (
 
     SELECT
+        {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date'])}} AS iterable_campaign_metric_sk,
         iterable_campaign_id,
         iterable_campaign_date,
         is_iterable_campaign_deleted,

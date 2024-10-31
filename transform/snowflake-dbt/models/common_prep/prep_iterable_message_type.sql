@@ -6,6 +6,7 @@
 , final AS (
 
     SELECT
+        {{ dbt_utils.generate_surrogate_key(['iterable_message_type_source.iterable_message_type_id','iterable_user_unsubscribed_message_type_source.iterable_user_fivetran_id']) }} AS iterable_unique_message_type_sk,
         iterable_message_type_source.iterable_message_type_id,
         iterable_user_unsubscribed_message_type_source.iterable_user_fivetran_id,
         iterable_message_type_source.iterable_message_name,
@@ -18,7 +19,7 @@
     FROM iterable_message_type_source
     LEFT JOIN iterable_user_unsubscribed_message_type_source
         ON iterable_message_type_source.iterable_message_type_id=iterable_user_unsubscribed_message_type_source.iterable_unsubscribed_message_type_id
-    {{dbt_utils.group_by(n=8)}}
+    {{dbt_utils.group_by(n=9)}}
 
 )
 

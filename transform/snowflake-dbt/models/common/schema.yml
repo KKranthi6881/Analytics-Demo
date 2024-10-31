@@ -888,6 +888,377 @@ models:
           - unique
         tags: ["tdf", "common", "invoice"]
 
+  - name: dim_iterable_campaign
+    description: Dimensional information on the Iterable Campaign object
+    columns:
+      - name: iterable_campaign_unique_id
+        description: The unique ID of the iterable campaign
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_campaign_id
+        description: The Iterable Campaign's ID from iterable
+        data_tests:
+          - not_null
+      - name: iterable_campaign_template_id
+        description: The ID of the template associated with the campaign
+      - name: iterable_recurring_campaign_id
+        description: The ID of the campaign, if it is a recurring campaign
+      - name: iterable_campaign_created_by_user_id
+        description: The ID of the user that created the campaign
+      - name: iterable_campaign_workflow_id
+        description: The ID of the workflow the campaign is used in
+      - name: iterable_campaign_updated_at
+        description: The date/time of the last update to the campaign
+      - name: iterable_campaign_updated_date
+        description: The date of the last update to the campaign
+      - name: iterable_campaign_created_at
+        description: The date/time that the campaign was created
+      - name: iterable_campaign_created_date
+        description: The date that the campaign was created
+      - name: iterable_campaign_ended_at
+        description: The date/time that the campaign ended on
+      - name: iterable_campaign_ended_date
+        description: The date that the campaign ended on
+      - name: iterable_campaign_state
+        description: The current state of the campaign
+      - name: iterable_campaign_name
+        description: The name of the campaign
+      - name: iterable_campaign_type
+        description: The type of the campaign
+      - name: iterable_campaign_message_medium
+        description: The message medium used in the campaign
+      - name: iterable_campaign_list_id_array
+        description: An array of all list IDs used in the campaign
+      - name: iterable_campaign_suppression_list_id_array
+        description: An array of all suppression list IDs used in the campaign
+      
+  - name: dim_iterable_email_template
+    description: Dimensional information on the Iterable Email Template object
+    columns:
+      - name: iterable_unique_email_template_id
+        description: The unique email template ID from Iterable
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_email_template_id
+        description: The Email Template's ID from Iterable
+        data_tests:
+          - not_null
+      - name: iterable_email_template_campaign_id
+        description: The Campaign ID associated with the email template
+      - name: iterable_email_template_data_feed_id
+        description: The Data feed ID associated with the email template
+      - name: iterable_email_template_data_feed_ids
+        description: An array of Data feed IDs associated with the email template
+      - name: iterable_template_message_type_id
+        description: The Message Type ID associated with the email template
+      - name: iterable_template_client_id
+        description: The Client ID associated with the email template
+      - name: iterable_template_creator_user_id
+        description: The Id of the user that created the template
+      - name: iterable_email_template_updated_at
+        description: The date/time of the last update to the template
+      - name: iterable_email_template_updated_date
+        description: The date of the last update to the template
+      - name: iterable_template_created_at
+        description: The date/time the template was created
+      - name: iterable_template_created_date
+        description: The date the template was created
+      - name: iterable_email_link_param_updated_at
+        description: The date/time that the email link parameters were last updated
+      - name: iterable_email_link_param_updated_date
+        description: The date that the email link parameters were last updated
+      - name: iterable_email_template_from_email
+        description: The From Email used in the email template
+      - name: iterable_email_template_from_name
+        description: The From Name used in the email template
+      - name: iterable_email_template_google_analytics_campaign_name
+        description: The GA Campaign name used in the email template
+      - name: iterable_email_template_html
+        description: The full HTML of the email template
+      - name: iterable_email_template_plain_text
+        description: The full plain text of the email template
+      - name: iterable_email_template_preheader_text
+        description: The preheader of the email template
+      - name: iterable_email_template_reply_to_email
+        description: The repy to email used in the template
+      - name: iterable_email_template_subject
+        description: The subject line of the email template
+      - name: iterable_email_template_locale
+        description: The locale of the email template
+      - name: iterable_email_template_cache_data_feed
+        description: The data feed used in the email template
+      - name: is_iterable_email_template_default_locale
+        description: Boolean field showing whether the email template uses the default locale of the org
+      - name: iterable_email_template_merge_data_feed_context
+        description: The context of the data merge for the template
+      - name: iterable_template_name
+        description: The template's name
+      - name: iterable_template_type
+        description: The template's type
+      - name: iterable_email_link_param_key
+        description: The template's parameter key
+
+  - name: dim_iterable_event
+    description: Dimensional information on the Iterable Event object
+    columns:
+      - name: iterable_event_unique_id
+        description: The iterable event's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_event_fivetran_id
+        description: The iterable event's fivetran ID
+      - name: iterable_user_fivetran_id
+        description: The iterable event's creator user ID
+      - name: iterable_event_campaign_id
+        description: The iterable event's campaign ID
+      - name: iterable_event_message_id
+        description: The iterable event's message ID
+      - name: iterable_event_content_id
+        description: The iterable event's content ID
+      - name: iterable_event_message_bus_id
+        description: The iterable event's message bus ID
+      - name: iterable_event_message_type_id
+        description: The iterable event's message type ID
+      - name: iterable_event_created_at
+        description: The date/time the event was created at
+      - name: iterable_event_name
+        description: The iterable event's name
+      - name: iterable_event_ip
+        description: The iterable event's IP address
+      - name: is_iterable_custom_event
+        description: Boolean field showing whether this is a custom event
+      - name: iterable_event_recipient_state
+        description: The iterable event's recipient state
+      - name: iterable_event_status
+        description: The iterable event's status
+      - name: iterable_event_unsubscribe_source
+        description: The iterable event's unsubscribe source
+      - name: iterable_event_user_agent
+        description: The iterable event's user agent
+      - name: iterable_event_transactional_data
+        description: The iterable event's transactional data shared
+      - name: iterable_event_additional_properties
+        description: The iterable event's additional properties (array)
+
+  - name: dim_iterable_list
+    description: Dimensional information on the Iterable List object
+    columns:
+      - name: iterable_list_unique_id
+        description: The Iterable List's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_list_id
+        description: The Iterable List's ID
+        data_tests:
+          - not_null
+      - name: iterable_list_user_fivetran_id
+        description: The Iterable List's User's fivetran ID
+      - name: iterable_list_created_at
+        description: The date/time the list was created
+      - name: iterable_list_created_date
+        description: The date the list was created
+      - name: iterable_list_user_history_updated_at
+        description: The date/time the list user history was updated
+      - name: iterable_list_user_history_updated_date
+        description: The date the list user history was updated
+      - name: iterable_list_description
+        description: The Iterable List's description
+      - name: iterable_list_type
+        description: The Iterable List's type
+
+  - name: dim_iterable_message_type
+    description: Dimensional information on the Iterable Message Type object
+    columns:
+      - name: iterable_unique_message_type_sk
+        description: The Iterable Message Type's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_message_type_id
+        description: The Iterable Message Type's ID
+        data_tests:
+          - not_null
+      - name: iterable_user_fivetran_id
+        description: The ID of the user associated with the message type
+      - name: iterable_message_channel_id
+        description: The Iterable Message Type's channel ID
+      - name: iterable_message_created_at
+        description: The date/time the message was created at
+      - name: iterable_message_created_date
+        description: The date the message was created
+      - name: iterable_message_updated_at_last
+        description: The date/time the message was last updated at
+      - name: iterable_message_name
+        description: The Iterable Message's name
+      - name: iterable_message_rate_limit_per_minute
+        description: The Iterable Message's rate limit
+      - name: iterable_message_subscription_policy
+        description: The Iterable Message's subscription policy
+
+  - name: dim_iterable_user
+    description: Dimensional information on the Iterable User object
+    columns:
+      - name: iterable_user_unique_id
+        description: The unique ID of the iterable user
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_user_fivetran_id
+        description: The User's fivetran ID
+        data_tests:
+          - not_null
+      - name: iterable_user_id
+        description: The Iterable User's ID
+        data_tests:
+          - not_null
+      - name: iterable_user_unsubscribed_channel_id
+        description: The Iterable User's unsubscribe channel ID
+      - name: iterable_user_email_hash
+        description: The Iterable User's hashed email
+      - name: iterable_user_first_name_hash
+        description: The Iterable User's hashed first name
+      - name: iterable_user_last_name_hash
+        description: The Iterable User's hashed last name
+      - name: iterable_user_phone_number_hash
+        description: The Iterable User's hashed phone number
+      - name: iterable_user_updated_at
+        description: The date/time the user was last updated
+      - name: iterable_user_updated_date
+        description: The date the user was last updated
+      - name: iterable_user_signup_at
+        description: The date/time of the user's signup
+      - name: iterable_user_signup_date
+        description: The date of the user's signup
+      - name: iterable_user_signup_source
+        description: The Iterable User's signup source
+      - name: iterable_user_email_list_ids
+        description: An array of the list IDs the user is in
+      - name: iterable_user_phone_number_carrier
+        description: The Iterable User's phone carrier
+      - name: iterable_user_phone_number_country_code_iso
+        description: The Iterable User's phone country ISO code
+      - name: iterable_user_phone_number_line_type
+        description: The Iterable User's phone line type
+      - name: iterable_user_additional_properties
+        description: An array of the user's additional properties
+      - name: iterable_user_unsubscribed_channel_type
+        description: The Iterable User's unsubscribe channel type
+      - name: iterable_user_unsubscribed_channel_name
+        description: The Iterable User's unsubscribe channel name
+      - name: iterable_user_unsubscribed_channel_message_medium
+        description: The Iterable User's unsubscribe channel message medium
+
+  - name: fct_iterable_campaign_metrics
+    description: Iterable's Campaign Metrics
+    columns:
+      - name: iterable_campaign_metric_sk
+        description: The Iterable Campaign's unique key
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_campaign_id
+        description: The Iterable Campaign's ID
+        data_tests:
+          - not_null
+      - name: iterable_campaign_date
+        description: The date the Iterable campaign was last invoked/run
+        data_tests:
+          - not_null
+      - name: iterable_campaign_app_uninstalls_total
+        description: The total app uninstalls in the campaign
+      - name: iterable_campaign_complaints_total
+        description: The total complaints in the campaign
+      - name: iterable_campaign_email_bounced_total
+        description: The total bounced emails in the campaign
+      - name: iterable_campaign_email_clicked_total
+        description: The total clicked emails in the campaign
+      - name: iterable_campaign_email_opened_total
+        description: The total opened emails in the campaign
+      - name: iterable_campaign_email_delivered_total
+        description: The total delivered emails in the campaign
+      - name: iterable_campaign_email_sends_total
+        description: The total sent emails in the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_total
+        description: The total unsubscribe clicks in the campaign
+      - name: iterable_campaign_purchases_total
+        description: The total purchases in the campaign
+      - name: iterable_campaign_pushes_bounced_total
+        description: The total bounced pushes in the campaign
+      - name: iterable_campaign_pushes_opened_total
+        description: The total opened pushes in the campaign
+      - name: iterable_campaign_pushes_sent_total
+        description: The total sent pushes in the campaign
+      - name: iterable_campaign_unsubscribes_total
+        description: The total unsubscribes in the campaign
+      - name: iterable_campaign_email_opens_filtered_total
+        description: The total filtered email opens in the campaign
+      - name: iterable_campaign_custom_conversions_total
+        description: The total custom conversions in the campaign
+      - name: iterable_campaign_email_holdouts_total
+        description: The total email holdouts in the campaign
+      - name: iterable_campaign_email_send_skips_total
+        description: The total skipped email sends in the campaign
+      - name: iterable_campaign_email_bounced_unique
+        description: The unique email bounces in the campaign
+      - name: iterable_campaign_email_clicks_unique
+        description: The unique email clicks in the campaign
+      - name: iterable_campaign_email_opens_unique
+        description: The unique email opens in the campaign
+      - name: iterable_campaign_hosted_unsubscribe_clicks_unique
+        description: The unique unsubscribe clicks in the campaign
+      - name: iterable_campaign_purchases_unique
+        description: The unique purchases in the campaign
+      - name: iterable_campaign_pushes_bounced_unique
+        description: The unique push bounces in the campaign
+      - name: iterable_campaign_pushes_opened_unique
+        description: The unique push opens in the campaign
+      - name: iterable_campaign_pushes_sent_unique
+        description: The unique push sends in the campaign
+      - name: iterable_campaign_unsubscribes_unique
+        description: The unique unsubscribes in the campaign
+      - name: iterable_campaign_email_opens_filtered_unique
+        description: The unique filtered email opensin the campaign
+      - name: iterable_campaign_emails_delivered_unique
+        description: The unique delivered emails in the campaign
+      - name: iterable_campaign_custom_conversions_unique
+        description: The unique custom conversions in the campaign
+      - name: iterable_campaign_email_sends_unique
+        description: The unique sent emails in the campaign
+      - name: iterable_campaign_custom_conversion_value_average
+        description: The average conversion value in the campaign
+      - name: iterable_campaign_purchases_email_m
+        description: The total purchases in the campaign
+      - name: iterable_campaign_custom_conversions_sum
+        description: The sum of custom conversion in the campaign
+      - name: iterable_campaign_revenue_m_email
+        description: The revenue from email in the campaign
+      - name: iterable_campaign_delivery_rate
+        description: The delivery rate of the campaign
+      - name: iterable_campaign_average_order_value
+        description: The average order value of the campaign
+      - name: iterable_campaign_purchases
+        description: The campaign purchases of the campaign
+      - name: iterable_campaign_revenue
+        description: The revenue of the campaign
+      - name: iterable_campaign_revenue_m
+        description: The revnue_m of the campaign
+      - name: iterable_campaign_click_rate
+        description: The click rate of the campaign
+      - name: iterable_campaign_unique_click_rate
+        description: The unique click rate of the campaign
+      - name: iterable_campaign_click_to_open_rate
+        description: The CTOR of the campaign
+      - name: iterable_campaign_unique_click_to_open_rate
+        description: The unique CTOR of the campaign
+      - name: iterable_campaign_unsubscribe_rate
+        description: The unsubscribe rate of the campaign
+      - name: iterable_campaign_unique_unsubscribe_rate
+        description: The unique unsubscribe rate of the campaign
+
   - name: dim_sales_qualified_source
     description: '{{ doc("dim_sales_qualified_source") }}'
     columns:

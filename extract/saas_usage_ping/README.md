@@ -1,5 +1,14 @@
 # Automated Service Ping
 
+Previously called Usage Ping, [Service Ping](https://docs.gitlab.com/ee/development/internal_analytics/service_ping/) is a background process that runs [weekly](https://docs.gitlab.com/ee/development/internal_analytics/service_ping/#how-service-ping-works) in a GitLab Instance and is responsible for collecting, aggregating, and packaging a [set of metrics](https://docs.gitlab.com/ee/development/internal_analytics/metrics/metrics_dictionary.html#metrics-definition-and-validation) useful for analytics purposes.
+
+Types of Service Ping Processes:
+
+1. [Self-Managed Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#1-self-managed-service-ping)
+1. [Automated SaaS Instance Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#2-automated-saas-instance-service-ping)
+1. [Automated SaaS Namespace Service Ping](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#2-automated-saas-instance-service-ping)
+1. [Internal Events Namespace Metrics](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#2-automated-saas-instance-service-ping)
+
 ## SaaS Service Ping
 
 SaaS `Service Ping` _(formerly known as `usage ping`)_ is the Service ping process for `GitLab.com`, which is essentially a GitLab-hosted version of `GitLab`. This feature allows GitLab to understand usage data for the SAAS instance broken down on an instance and namespace level.
@@ -172,7 +181,7 @@ The [saas_usage_ping_backfill](https://airflow.gitlabdata.com/tree?dag_id=saas_u
 
 Internal Events namespace metrics are calculated as GitLab.com on the [namespace level](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#4-internal-events-namespace-metrics).
 
-There are some new internal event namespace metrics that are provided from the [gitlab api](some-link-to-docs) as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
+There are some new internal event namespace metrics that are provided from the [gitlab api](https://docs.gitlab.com/ee/development/internal_analytics/) as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
 
 Once the `json` file has been created and conforms to the existing `usage ping namespace` json format, it's passed to the existing `NamespaceMetricsCalculation` class, which runs the queries in the json file against `Snowflake`, and saves the output in Snowflake as well.
 

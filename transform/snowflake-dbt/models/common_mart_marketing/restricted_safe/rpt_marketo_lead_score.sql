@@ -5,7 +5,7 @@
     
 , final AS (
 
-    SELECT
+    SELECT DISTINCT
         mart_marketo_activity.*,
         sheetload_marketo_lead_scores_source.current_score,
         sheetload_marketo_lead_scores_source.previous_score,

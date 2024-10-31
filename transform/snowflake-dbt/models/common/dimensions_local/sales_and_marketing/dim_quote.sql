@@ -17,6 +17,7 @@ WITH quote AS (
       quote_start_date,
       created_date
     FROM {{ ref('prep_quote') }}
+    WHERE dim_quote_id IS NOT NULL
 
 )
 
@@ -25,5 +26,5 @@ WITH quote AS (
     created_by="@snalamaru",
     updated_by="@rkohnke",
     created_date="2021-01-07",
-    updated_date="2024-10-28"
+    updated_date="2024-10-31"
 ) }}

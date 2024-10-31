@@ -9,6 +9,7 @@ from typing import Dict, List
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
+from kubernetes.client import models as k8s
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -22,7 +23,6 @@ DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
 DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
 ANALYST_IMAGE = "registry.gitlab.com/gitlab-data/analyst-image:v0.0.2"
-TABLEAU_CONFIG_IMAGE = "registry.gitlab.com/gitlab-data/tableauconman:v0.1.18"
 
 SALES_ANALYTICS_NOTEBOOKS_PATH = "analytics/sales_analytics_notebooks"
 # Needed to find the correct drives as the path when running in cloud in the latest Airflow is different
@@ -265,6 +265,10 @@ def number_of_dbt_threads_argument(number_of_threads):
     return f"--threads {number_of_threads}"
 
 
+container_resources = k8s.V1ResourceRequirements(
+    requests={"memory": "1Gi", "cpu": "500m"}
+)
+
 # GitLab default settings for all DAGs
 gitlab_defaults = dict(
     get_logs=True,
@@ -272,6 +276,7 @@ gitlab_defaults = dict(
     in_cluster=not os.environ["IN_CLUSTER"] == "False",
     is_delete_operator_pod=True,
     namespace=os.environ["NAMESPACE"],
+    container_resources=container_resources,
     cmds=["/bin/bash", "-c"],
 )
 

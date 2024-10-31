@@ -760,7 +760,7 @@ Industry dimension, based off of salesforce account data, using the `generate_si
 
 {% docs dim_installation %}
 
-Installation dimension, based off of version ping data and version host table. The primary key comes from `prep_ping_instance` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping will not appear in this table. We want to add installations that have never sent a ping to this model, that work will be coordinated [here](https://gitlab.com/gitlab-data/analytics/-/issues/21661).
+Installation dimension, based off of version ping data, version host table, and Seat Link data. The primary key comes from `prep_ping_instance` and `Seat Link` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping or Seat Link record will not appear in this table.
 
 An installtion can change from one delivery/deployment type to another. For example, an installation can start as a Self-Managed installation, but later transition to GitLab Dedicated. In this case, the installation would have multiple valid `product_delivery_type` and `product_deployment_type` values. To account for this, in this model, these fields are [Type 1 Slowly Changing Dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/), meaning that we always populate the field with the most recent value.
 
@@ -937,32 +937,6 @@ The following Columns have a Varchar Data Type and are set up to handle Missing 
 * employee_count
 * country
 * state
-
-{% enddocs %}
-
-{% docs dim_user_snapshot_bottom_up %}
-
-Snapshot table with Spined Dates that contains all Gitlab.com Users.
-
-Missing Column Values:
-* Unknown - Value is Null in source data
-* Not Found - Row Not found in source data
-
-The following Columns have a Varchar Data Type and are set up to handle Missing Column Values:
-* role
-* last_activity_date             
-* last_sign_in_date               
-* setup_for_company    
-* jobs_to_be_done
-* for_business_use                 
-* employee_count
-* country
-* state
-
-**Business Logic in this Model:**
-- `spined_date` - every date between dbt_valid_from and dbt_valid_to timeframes.  
-  - spined_date has a time of '00:00:00' which is less than a dbt_valid_from date with a time greater than 00:00:00, ie 2022-11-14 09:01:37.494.  In this case the spined_date for this snapshot record will be 2022-11-15.  
-
 
 {% enddocs %}
 

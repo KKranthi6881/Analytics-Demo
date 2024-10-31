@@ -31,6 +31,8 @@
       mql_date_first_pt.date_day               AS mql_date_first_pt,
       mql_date_first.first_day_of_month        AS mql_month_first,
       mql_date_first_pt.first_day_of_month     AS mql_month_first_pt,
+      mql_date_latest_pt.fiscal_quarter_name_fy
+                                               AS mql_fiscal_quarter_name_fy,
       mql_date_latest.date_day                 AS mql_date_latest,
       initial_mql_date_first_pt.date_day       AS initial_mql_date_first_pt,
       initial_mql_date_first.first_day_of_month
@@ -71,7 +73,12 @@
       contact_created_date.first_day_of_month  AS contact_created_month,
       contact_created_date_pt.first_day_of_month
                                                AS contact_created_month_pt,
-      fct_crm_person.true_inquiry_date         AS true_inquiry_date,
+      true_inquiry_date.date_day               AS true_inquiry_date,
+      true_inquiry_date_pt.date_day            AS true_inquiry_date_pt,
+      true_inquiry_date.first_day_of_month     AS true_inquiry_month,
+      true_inquiry_date_pt.first_day_of_month  AS true_inquiry_month_pt,
+      true_inquiry_date_pt.fiscal_quarter_name_fy
+                                               AS true_inquiry_fiscal_quarter_name_fy,
       inquiry_date.date_day                    AS inquiry_date,
       inquiry_date_pt.date_day                 AS inquiry_date_pt,
       inquiry_date.first_day_of_month          AS inquiry_month,
@@ -242,7 +249,45 @@
         ELSE FALSE
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
-      
+      dim_crm_person.is_exclude_from_reporting,
+
+    -- Worked By
+      dim_crm_person.mql_worked_by_user_id,
+      dim_crm_person.mql_worked_by_user_manager_id,
+      fct_crm_person.last_worked_by_date,
+      fct_crm_person.last_worked_by_datetime,
+      dim_crm_person.last_worked_by_user_manager_id,
+      dim_crm_person.last_worked_by_user_id,
+
+      --Groove
+      dim_crm_person.groove_email,
+      dim_crm_person.is_created_by_groove,
+      fct_crm_person.groove_last_engagement_datetime,
+      dim_crm_person.groove_last_engagement_type,
+      dim_crm_person.groove_last_flow_name,
+      dim_crm_person.groove_last_flow_status,
+      dim_crm_person.groove_last_flow_step_number,
+      dim_crm_person.groove_last_flow_step_type,
+      dim_crm_person.groove_last_step_completed_datetime,
+      dim_crm_person.groove_last_step_skipped,
+      dim_crm_person.groove_last_touch_datetime,
+      dim_crm_person.groove_last_touch_type,
+      dim_crm_person.groove_log_a_call_url,
+      dim_crm_person.groove_mobile_number,
+      dim_crm_person.groove_phone_number,
+      dim_crm_person.groove_removed_from_flow_reason,
+      dim_crm_person.groove_create_opportunity_url,
+      dim_crm_person.groove_email_domain,
+      dim_crm_person.is_groove_converted,
+      fct_crm_person.groove_active_flows_count,
+      fct_crm_person.groove_added_to_flow_date,
+      fct_crm_person.groove_flow_completed_date,
+      fct_crm_person.groove_next_step_due_date,
+      fct_crm_person.groove_overdue_days,
+      fct_crm_person.groove_removed_from_flow_date,
+      fct_crm_person.groove_engagement_score,
+      fct_crm_person.groove_outbound_email_counter,
+
       --MQL and Most Recent Touchpoint info
       dim_crm_person.bizible_mql_touchpoint_id,
       dim_crm_person.bizible_mql_touchpoint_date,
@@ -277,6 +322,10 @@
       ON fct_crm_person.contact_created_date_id = contact_created_date.date_id
     LEFT JOIN dim_date AS contact_created_date_pt
       ON fct_crm_person.contact_created_date_pt_id = contact_created_date_pt.date_id
+    LEFT JOIN dim_date AS true_inquiry_date
+      ON fct_crm_person.true_inquiry_date_id = true_inquiry_date.date_id
+    LEFT JOIN dim_date AS true_inquiry_date_pt
+      ON fct_crm_person.true_inquiry_date_pt_id = true_inquiry_date_pt.date_id
     LEFT JOIN dim_date AS inquiry_date
       ON fct_crm_person.inquiry_date_id = inquiry_date.date_id
     LEFT JOIN dim_date AS inquiry_date_pt
@@ -353,5 +402,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-07-31",
+    updated_date="2024-10-10",
   ) }}  

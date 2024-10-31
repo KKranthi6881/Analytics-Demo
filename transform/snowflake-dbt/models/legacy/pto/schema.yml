@@ -13,10 +13,6 @@ models:
           description: The decoded `pto_status`
         - name: employee_day_length
           description: '{{ doc("gitlab_pto_employee_day_length") }}'
-        - name: employee_department
-          description: '{{ doc("gitlab_pto_employee_department") }}'
-        - name: employee_division
-          description: '{{ doc("gitlab_pto_employee_division") }}'
         - name: hr_employee_id
           description: The employee id of Workday
           data_tests:

@@ -240,7 +240,6 @@ final AS (
     prep_crm_opportunity.true_up_amount,
     prep_crm_opportunity.proserv_amount,
     prep_crm_opportunity.other_non_recurring_amount,
-    prep_crm_opportunity.upside_iacv,
     prep_crm_opportunity.upside_swing_deal_iacv,
     prep_crm_opportunity.is_web_portal_purchase,
     prep_crm_opportunity.partner_initiated_opportunity,

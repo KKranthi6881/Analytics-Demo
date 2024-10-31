@@ -110,6 +110,7 @@ final AS (
     fct_crm_opportunity.opportunity_owner,
     fct_crm_opportunity.dim_crm_user_id AS owner_id,
     fct_crm_opportunity.resale_partner_name,
+    fct_crm_opportunity.renewal_risk_category,
 
     -- flags
     fct_crm_opportunity.is_won,

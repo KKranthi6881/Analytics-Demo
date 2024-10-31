@@ -3,7 +3,7 @@
  ('rpt_retention_future_parent_account', 'rpt_retention_future_parent_account')
 ]) }},
 
-final AS (
+unioned AS (
 
   SELECT
     primary_key,
@@ -64,6 +64,25 @@ final AS (
     prior_year_product_ranking
   FROM rpt_retention_future_parent_account
   WHERE retention_month >= '2023-08-01'
+
+)
+
+, max_retention_month AS (
+-- find the max month that actually has any retention data, because there are future months with no data in them yet.
+  SELECT
+    MAX(retention_month) AS max_retention_month
+  FROM unioned
+  WHERE net_retention_arr != 0
+
+)
+
+, final AS (
+
+SELECT
+  unioned.*,
+  max_retention_month.max_retention_month
+FROM unioned
+  CROSS JOIN max_retention_month
 
 )
 

@@ -11,8 +11,9 @@ import os
 import sys
 from logging import basicConfig, info
 
+from engine_factory import EngineFactory
 from fire import Fire
-from utils import EngineFactory, Utils
+from utils import Utils
 
 
 class InstanceNamespaceMetrics:

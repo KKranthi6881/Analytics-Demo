@@ -113,7 +113,6 @@ WITH source AS (
         true_up_amount__c                                                                   AS true_up_amount,
         proserv_amount__c                                                                   AS proserv_amount,
         other_non_recurring_amount__c                                                       AS other_non_recurring_amount,
-        upside_iacv__c                                                                      AS upside_iacv,
         upside_swing_deal_iacv__c                                                           AS upside_swing_deal_iacv,
         web_portal_purchase__c                                                              AS is_web_portal_purchase,
         opportunity_term_new__c                                                             AS opportunity_term,
@@ -209,6 +208,7 @@ WITH source AS (
         renewal_swing_arr__c                                                                AS renewal_swing_arr,
         isr__c                                                                              AS renewal_manager, 
         renewal_forecast_category__c                                                        AS renewal_forecast_health,
+        startup_type__c                                                                     AS startup_type,
 
       -- ************************************
       -- sales segmentation deprecated fields - 2020-09-03

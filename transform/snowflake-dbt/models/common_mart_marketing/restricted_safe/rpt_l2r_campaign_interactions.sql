@@ -1,6 +1,6 @@
 {{ simple_cte([
-    ('person_base','mart_crm_person'),
-    ('mart_crm_opportunity_stamped_hierarchy_hist', 'mart_crm_opportunity_stamped_hierarchy_hist'), 
+    ('mart_crm_person','mart_crm_person'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'), 
     ('mart_crm_touchpoint', 'mart_crm_touchpoint'),
     ('map_alternative_lead_demographics','map_alternative_lead_demographics'),
     ('mart_crm_attribution_touchpoint','mart_crm_attribution_touchpoint'),
@@ -13,53 +13,53 @@
     ('sfdc_contact_history', 'sfdc_contact_history_source')
 ]) }}
 
-, person_base_with_tp AS (
+, mart_crm_person_with_tp AS (
 
     SELECT
   --IDs
       mart_crm_touchpoint.dim_crm_person_id,
       mart_crm_touchpoint.dim_crm_account_id,
       dim_crm_account.dim_parent_crm_account_id,
-      person_base.dim_crm_user_id,
-      person_base.crm_partner_id,
-      person_base.partner_prospect_id,
-      person_base.sfdc_record_id,
+      mart_crm_person.dim_crm_user_id,
+      mart_crm_person.crm_partner_id,
+      mart_crm_person.partner_prospect_id,
+      mart_crm_person.sfdc_record_id,
       mart_crm_touchpoint.dim_crm_touchpoint_id,
       mart_crm_touchpoint.dim_campaign_id,
 
   
   --Person Data
-      person_base.email_hash,
-      person_base.email_domain,
-      person_base.was_converted_lead,
-      person_base.email_domain_type,
-      person_base.is_valuable_signup,
-      person_base.status AS crm_person_status,
-      person_base.lead_source,
-      person_base.source_buckets,
-      person_base.is_mql,
-      person_base.is_inquiry,
-      person_base.is_lead_source_trial,
-      person_base.account_demographics_sales_segment_grouped,
-      person_base.account_demographics_sales_segment,
-      person_base.account_demographics_segment_region_grouped,
-      person_base.zoominfo_company_employee_count,
-      person_base.account_demographics_region,
-      person_base.account_demographics_geo,
-      person_base.account_demographics_area,
-      person_base.account_demographics_upa_country,
-      person_base.account_demographics_territory,
-      person_base.person_first_country,
-      person_base.partner_prospect_status,
-      person_base.prospect_share_status,
+      mart_crm_person.email_hash,
+      mart_crm_person.email_domain,
+      mart_crm_person.was_converted_lead,
+      mart_crm_person.email_domain_type,
+      mart_crm_person.is_valuable_signup,
+      mart_crm_person.status AS crm_person_status,
+      mart_crm_person.lead_source,
+      mart_crm_person.source_buckets,
+      mart_crm_person.is_mql,
+      mart_crm_person.is_inquiry,
+      mart_crm_person.is_lead_source_trial,
+      mart_crm_person.account_demographics_sales_segment_grouped,
+      mart_crm_person.account_demographics_sales_segment,
+      mart_crm_person.account_demographics_segment_region_grouped,
+      mart_crm_person.zoominfo_company_employee_count,
+      mart_crm_person.account_demographics_region,
+      mart_crm_person.account_demographics_geo,
+      mart_crm_person.account_demographics_area,
+      mart_crm_person.account_demographics_upa_country,
+      mart_crm_person.account_demographics_territory,
+      mart_crm_person.person_first_country,
+      mart_crm_person.partner_prospect_status,
+      mart_crm_person.prospect_share_status,
       dim_crm_account.is_first_order_available,
-      person_base.sales_segment_name AS person_sales_segment_name,
-      person_base.sales_segment_grouped AS person_sales_segment_grouped,
-      person_base.person_score,
-      person_base.behavior_score,
-      person_base.employee_bucket,
-      person_base.leandata_matched_account_sales_Segment,
-      person_base.sfdc_record_type,
+      mart_crm_person.sales_segment_name AS person_sales_segment_name,
+      mart_crm_person.sales_segment_grouped AS person_sales_segment_grouped,
+      mart_crm_person.person_score,
+      mart_crm_person.behavior_score,
+      mart_crm_person.employee_bucket,
+      mart_crm_person.leandata_matched_account_sales_Segment,
+      mart_crm_person.sfdc_record_type,
       map_alternative_lead_demographics.employee_count_segment_custom,
       map_alternative_lead_demographics.employee_bucket_segment_custom,
       COALESCE(map_alternative_lead_demographics.employee_count_segment_custom, 
@@ -67,7 +67,7 @@
       map_alternative_lead_demographics.geo_custom,
       UPPER(map_alternative_lead_demographics.geo_custom) AS inferred_geo,
       CASE
-          WHEN person_base.is_first_order_person = TRUE 
+          WHEN mart_crm_person.is_first_order_person = TRUE 
             THEN '1. New - First Order'
           ELSE '3. Growth'
       END AS person_order_type,
@@ -75,17 +75,18 @@
       last_utm_content,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
 
   --Person Dates
-      person_base.true_inquiry_date,
-      person_base.mql_date_latest_pt,
-      person_base.legacy_mql_date_first_pt,
-      person_base.mql_sfdc_date_pt,
-      person_base.mql_date_first_pt,
-      person_base.accepted_date,
-      person_base.accepted_date_pt,
-      person_base.qualifying_date,
-      person_base.qualifying_date_pt,
+      mart_crm_person.true_inquiry_date_pt,
+      mart_crm_person.mql_date_latest_pt,
+      mart_crm_person.legacy_mql_date_first_pt,
+      mart_crm_person.mql_sfdc_date_pt,
+      mart_crm_person.mql_date_first_pt,
+      mart_crm_person.accepted_date,
+      mart_crm_person.accepted_date_pt,
+      mart_crm_person.qualifying_date,
+      mart_crm_person.qualifying_date_pt,
 
   --Touchpoint Data
       'Person Touchpoint' AS touchpoint_type,
@@ -150,66 +151,66 @@
       mart_crm_touchpoint.count_net_new_mql AS new_mql_sum,
       mart_crm_touchpoint.count_net_new_accepted AS new_accepted_sum    
     FROM mart_crm_touchpoint
-    LEFT JOIN person_base 
-      ON mart_crm_touchpoint.dim_crm_person_id = person_base.dim_crm_person_id
-       AND mart_crm_touchpoint.email_hash = person_base.email_hash
+    LEFT JOIN mart_crm_person 
+      ON mart_crm_touchpoint.dim_crm_person_id = mart_crm_person.dim_crm_person_id
+       AND mart_crm_touchpoint.email_hash = mart_crm_person.email_hash
     LEFT JOIN map_alternative_lead_demographics
       ON mart_crm_touchpoint.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
     LEFT JOIN dim_crm_account
-      ON person_base.dim_crm_account_id=dim_crm_account.dim_crm_account_id
+      ON mart_crm_person.dim_crm_account_id=dim_crm_account.dim_crm_account_id
 
   ), opp_base_with_batp AS (
     
     SELECT
     --IDs
-      opp.dim_crm_opportunity_id,
-      opp.dim_crm_account_id,
+      mart_crm_opportunity.dim_crm_opportunity_id,
+      mart_crm_opportunity.dim_crm_account_id,
       dim_crm_account.dim_parent_crm_account_id,
       mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
-      opp.dim_crm_user_id AS opp_dim_crm_user_id,
-      opp.duplicate_opportunity_id,
-      opp.merged_crm_opportunity_id,
-      opp.ssp_id,
-      opp.primary_campaign_source_id AS opp_primary_campaign_source_id,
-      opp.owner_id AS opp_owner_id,
+      mart_crm_opportunity.dim_crm_user_id AS opp_dim_crm_user_id,
+      mart_crm_opportunity.duplicate_opportunity_id,
+      mart_crm_opportunity.merged_crm_opportunity_id,
+      mart_crm_opportunity.ssp_id,
+      mart_crm_opportunity.primary_campaign_source_id AS opp_primary_campaign_source_id,
+      mart_crm_opportunity.owner_id AS opp_owner_id,
       mart_crm_attribution_touchpoint.dim_campaign_id,
       partner_account.crm_account_name AS partner_account_name,
       partner_account.dim_crm_account_id AS opp_partner_dim_crm_account_id,
 
 	--Opp Dates
-      opp.created_date AS opp_created_date,
-      opp.sales_accepted_date,
-      opp.close_date,
-      opp.subscription_start_date,
-      opp.subscription_end_date,
-      opp.pipeline_created_date,
+      mart_crm_opportunity.created_date AS opp_created_date,
+      mart_crm_opportunity.sales_accepted_date,
+      mart_crm_opportunity.close_date,
+      mart_crm_opportunity.subscription_start_date,
+      mart_crm_opportunity.subscription_end_date,
+      mart_crm_opportunity.pipeline_created_date,
 
 	--Opp Flags
-      opp.is_sao,
-      opp.is_won,
-      opp.is_net_arr_closed_deal,
-      opp.is_jihu_account,
-      opp.is_closed,
-      opp.is_edu_oss,
-      opp.is_ps_opp,
-      opp.is_win_rate_calc,
-      opp.is_net_arr_pipeline_created,
-      opp.is_new_logo_first_order,
-      opp.is_closed_won,
-      opp.is_web_portal_purchase,
-      opp.is_lost,
-      opp.is_open,
-      opp.is_renewal,
-      opp.is_duplicate,
-      opp.is_refund,
-      opp.is_deleted,
-      opp.is_excluded_from_pipeline_created,
-      opp.is_contract_reset,
-      opp.is_booked_net_arr,
-      opp.is_downgrade,
-      opp.critical_deal_flag,
-      opp.is_public_sector_opp,
-      opp.is_registration_from_portal,
+      mart_crm_opportunity.is_sao,
+      mart_crm_opportunity.is_won,
+      mart_crm_opportunity.is_net_arr_closed_deal,
+      mart_crm_opportunity.is_jihu_account,
+      mart_crm_opportunity.is_closed,
+      mart_crm_opportunity.is_edu_oss,
+      mart_crm_opportunity.is_ps_opp,
+      mart_crm_opportunity.is_win_rate_calc,
+      mart_crm_opportunity.is_net_arr_pipeline_created,
+      mart_crm_opportunity.is_new_logo_first_order,
+      mart_crm_opportunity.is_closed_won,
+      mart_crm_opportunity.is_web_portal_purchase,
+      mart_crm_opportunity.is_lost,
+      mart_crm_opportunity.is_open,
+      mart_crm_opportunity.is_renewal,
+      mart_crm_opportunity.is_duplicate,
+      mart_crm_opportunity.is_refund,
+      mart_crm_opportunity.is_deleted,
+      mart_crm_opportunity.is_excluded_from_pipeline_created,
+      mart_crm_opportunity.is_contract_reset,
+      mart_crm_opportunity.is_booked_net_arr,
+      mart_crm_opportunity.is_downgrade,
+      mart_crm_opportunity.critical_deal_flag,
+      mart_crm_opportunity.is_public_sector_opp,
+      mart_crm_opportunity.is_registration_from_portal,
 
     --Opp Data
       opp.new_logo_count,
@@ -260,46 +261,46 @@
       opp.days_in_stage,
       opp.record_type_name,
       CASE
-        WHEN opp.dr_deal_id IS NOT null
+        WHEN mart_crm_opportunity.dr_deal_id IS NOT null
           THEN TRUE
         ELSE FALSE
       END AS is_created_through_deal_registration,
-      opp.resale_partner_name,
+      mart_crm_opportunity.resale_partner_name,
 
     --Person Data
-      person_base.dim_crm_person_id,
-      person_base.dim_crm_user_id,
-      person_base.crm_partner_id,
-      person_base.sfdc_record_id,
-      person_base.email_hash,
-      person_base.email_domain,
-      person_base.was_converted_lead,
-      person_base.email_domain_type,
-      person_base.is_valuable_signup,
-      person_base.status AS crm_person_status,
-      person_base.lead_source,
-      person_base.source_buckets,
-      person_base.is_mql,
-      person_base.is_inquiry,
-      person_base.is_lead_source_trial,
-      person_base.account_demographics_sales_segment_grouped,
-      person_base.account_demographics_sales_segment,
-      person_base.account_demographics_segment_region_grouped,
-      person_base.zoominfo_company_employee_count,
-      person_base.account_demographics_region,
-      person_base.account_demographics_geo,
-      person_base.account_demographics_area,
-      person_base.account_demographics_upa_country,
-      person_base.account_demographics_territory,
-      person_base.person_first_country,
+      mart_crm_person.dim_crm_person_id,
+      mart_crm_person.dim_crm_user_id,
+      mart_crm_person.crm_partner_id,
+      mart_crm_person.sfdc_record_id,
+      mart_crm_person.email_hash,
+      mart_crm_person.email_domain,
+      mart_crm_person.was_converted_lead,
+      mart_crm_person.email_domain_type,
+      mart_crm_person.is_valuable_signup,
+      mart_crm_person.status AS crm_person_status,
+      mart_crm_person.lead_source,
+      mart_crm_person.source_buckets,
+      mart_crm_person.is_mql,
+      mart_crm_person.is_inquiry,
+      mart_crm_person.is_lead_source_trial,
+      mart_crm_person.account_demographics_sales_segment_grouped,
+      mart_crm_person.account_demographics_sales_segment,
+      mart_crm_person.account_demographics_segment_region_grouped,
+      mart_crm_person.zoominfo_company_employee_count,
+      mart_crm_person.account_demographics_region,
+      mart_crm_person.account_demographics_geo,
+      mart_crm_person.account_demographics_area,
+      mart_crm_person.account_demographics_upa_country,
+      mart_crm_person.account_demographics_territory,
+      mart_crm_person.person_first_country,
       dim_crm_account.is_first_order_available,
-      person_base.sales_segment_name AS person_sales_segment_name,
-      person_base.sales_segment_grouped AS person_sales_segment_grouped,
-      person_base.person_score,
-      person_base.behavior_score,
-      person_base.employee_bucket,
-      person_base.leandata_matched_account_sales_Segment,
-      person_base.sfdc_record_type,
+      mart_crm_person.sales_segment_name AS person_sales_segment_name,
+      mart_crm_person.sales_segment_grouped AS person_sales_segment_grouped,
+      mart_crm_person.person_score,
+      mart_crm_person.behavior_score,
+      mart_crm_person.employee_bucket,
+      mart_crm_person.leandata_matched_account_sales_segment,
+      mart_crm_person.sfdc_record_type,
       map_alternative_lead_demographics.employee_count_segment_custom,
       map_alternative_lead_demographics.employee_bucket_segment_custom,
       COALESCE(map_alternative_lead_demographics.employee_count_segment_custom, 
@@ -307,27 +308,28 @@
       map_alternative_lead_demographics.geo_custom,
       UPPER(map_alternative_lead_demographics.geo_custom) AS inferred_geo,
       CASE
-          WHEN person_base.is_first_order_person = TRUE 
+          WHEN mart_crm_person.is_first_order_person = TRUE 
             THEN '1. New - First Order'
           ELSE '3. Growth'
       END AS person_order_type,
       last_utm_campaign,
       last_utm_content,
-      person_base.prospect_share_status,
-      person_base.partner_prospect_status,
-      person_base.lead_score_classification,
-      person_base.is_defaulted_trial,
+      mart_crm_person.prospect_share_status,
+      mart_crm_person.partner_prospect_status,
+      mart_crm_person.lead_score_classification,
+      mart_crm_person.is_defaulted_trial,
+      mart_crm_person.is_exclude_from_reporting,
 
   --Person Dates
-      person_base.true_inquiry_date,
-      person_base.mql_date_latest_pt,
-      person_base.legacy_mql_date_first_pt,
-      person_base.mql_sfdc_date_pt,
-      person_base.mql_date_first_pt,
-      person_base.accepted_date,
-      person_base.accepted_date_pt,
-      person_base.qualifying_date,
-      person_base.qualifying_date_pt,
+      mart_crm_person.true_inquiry_date_pt,
+      mart_crm_person.mql_date_latest_pt,
+      mart_crm_person.legacy_mql_date_first_pt,
+      mart_crm_person.mql_sfdc_date_pt,
+      mart_crm_person.mql_date_first_pt,
+      mart_crm_person.accepted_date,
+      mart_crm_person.accepted_date_pt,
+      mart_crm_person.qualifying_date,
+      mart_crm_person.qualifying_date_pt,
     
     -- Touchpoint Data
       'Attribution Touchpoint' AS touchpoint_type,
@@ -389,43 +391,43 @@
       mart_crm_attribution_touchpoint.devrel_campaign_description,
       mart_crm_attribution_touchpoint.devrel_campaign_influence_type,
       CASE
-          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN opp.dim_crm_opportunity_id
+          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
           ELSE null
       END AS influenced_opportunity_id,
       SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
       CASE 
-        WHEN opp.is_sao = TRUE
+        WHEN mart_crm_opportunity.is_sao = TRUE
           THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
         ELSE 0 
       END AS custom_sao,
       CASE 
-        WHEN opp.is_sao = TRUE
+        WHEN mart_crm_opportunity.is_sao = TRUE
           THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
         ELSE 0 
       END AS pipeline_custom_net_arr,
       CASE 
-        WHEN opp.is_won = TRUE
+        WHEN mart_crm_opportunity.is_won = TRUE
           THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
         ELSE 0 
       END AS won_custom,
       CASE 
-        WHEN opp.is_won = TRUE
+        WHEN mart_crm_opportunity.is_won = TRUE
           THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
         ELSE 0 
       END AS won_custom_net_arr
 
     FROM mart_crm_attribution_touchpoint
-    LEFT JOIN person_base
-      ON mart_crm_attribution_touchpoint.dim_crm_person_id = person_base.dim_crm_person_id
-    LEFT JOIN mart_crm_opportunity_stamped_hierarchy_hist opp
-      ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=opp.dim_crm_opportunity_id
+    LEFT JOIN mart_crm_person
+      ON mart_crm_attribution_touchpoint.dim_crm_person_id = mart_crm_person.dim_crm_person_id
+    LEFT JOIN mart_crm_opportunity
+      ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN map_alternative_lead_demographics
-      ON person_base.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
+      ON mart_crm_person.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
     LEFT JOIN dim_crm_account
-      ON opp.dim_crm_account_id=dim_crm_account.dim_crm_account_id
+      ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
-      ON opp.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=204)}}
+      ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
+  {{dbt_utils.group_by(n=202)}}
     
 ), cohort_base_combined AS (
   
@@ -491,9 +493,10 @@
       partner_prospect_status,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
 
   --Person Dates
-      true_inquiry_date,
+      true_inquiry_date_pt,
       mql_date_latest_pt,
       legacy_mql_date_first_pt,
       mql_sfdc_date_pt,
@@ -580,8 +583,6 @@
       NULL AS sales_qualified_source_grouped,
       NULL AS crm_account_gtm_strategy,
       NULL AS crm_account_focus_account,
-      NULL AS crm_opp_owner_sales_segment_stamped_grouped,
-      NULL AS crm_opp_owner_sales_segment_region_stamped_grouped,
       NULL AS opp_lead_source,
       NULL AS calculated_deal_count,
       NULL AS days_in_stage,
@@ -659,7 +660,7 @@
       0 AS pipeline_custom_net_arr,
       0 AS won_custom,
       0 AS won_custom_net_arr
-  FROM person_base_with_tp
+  FROM mart_crm_person_with_tp
   
   UNION ALL
   
@@ -725,9 +726,10 @@
       partner_prospect_status,
       lead_score_classification,
       is_defaulted_trial,
+      is_exclude_from_reporting,
     
     --Person Dates
-      true_inquiry_date,
+      true_inquiry_date_pt,
       mql_date_latest_pt,
       legacy_mql_date_first_pt,
       mql_sfdc_date_pt,
@@ -814,8 +816,6 @@
       sales_qualified_source_grouped,
       crm_account_gtm_strategy,
       crm_account_focus_account,
-      crm_opp_owner_sales_segment_stamped_grouped,
-      crm_opp_owner_sales_segment_region_stamped_grouped,
       opp_lead_source,
       calculated_deal_count,
       days_in_stage,
@@ -1097,7 +1097,7 @@
     ON cohort_base_combined.dim_crm_touchpoint_id = person_history_final.dim_crm_touchpoint_id 
     AND cohort_base_combined.sfdc_record_id = person_history_final.sfdc_record_id
   LEFT JOIN dim_date inquiry_date
-    ON cohort_base_combined.true_inquiry_date = inquiry_date.date_day
+    ON cohort_base_combined.true_inquiry_date_pt = inquiry_date.date_day
   LEFT JOIN dim_date mql_date
     ON cohort_base_combined.mql_date_latest_pt = mql_date.date_day
   LEFT JOIN dim_date opp_create_date
@@ -1113,7 +1113,7 @@
 
 ), final AS (
 
-    SELECT  *
+    SELECT *
     FROM intermediate
 
 )
@@ -1124,5 +1124,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-09-20",
+    updated_date="2024-10-07",
   ) }}

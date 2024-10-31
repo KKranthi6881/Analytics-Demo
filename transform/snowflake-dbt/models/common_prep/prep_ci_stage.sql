@@ -2,12 +2,6 @@
     tags=["product"]
 ) }}
 
-{{ config({
-    "materialized": "incremental",
-    "unique_key": "dim_ci_stage_id"
-    })
-}}
-
 {{ simple_cte([
     ('prep_project', 'prep_project'),
     ('prep_ci_pipeline', 'prep_ci_pipeline'),

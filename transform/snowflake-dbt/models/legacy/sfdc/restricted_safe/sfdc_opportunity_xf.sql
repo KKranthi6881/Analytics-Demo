@@ -123,7 +123,6 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.sales_qualified_source,
       sfdc_opportunity.solutions_to_be_replaced,
       sfdc_opportunity.total_contract_value,
-      sfdc_opportunity.upside_iacv,
       sfdc_opportunity.upside_swing_deal_iacv,
       sfdc_opportunity.incremental_acv * (probability /100)                                       AS weighted_iacv,
       sfdc_opportunity.is_web_portal_purchase,

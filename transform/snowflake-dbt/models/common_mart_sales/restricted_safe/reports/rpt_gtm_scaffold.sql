@@ -1,3 +1,7 @@
+{{ config(
+    tags=["six_hourly"]
+) }}
+
 {{ simple_cte([
     ('rpt_gtm_crm_actuals','rpt_gtm_crm_actuals'),
     ('rpt_gtm_pivoted_targets', 'rpt_gtm_pivoted_targets'),

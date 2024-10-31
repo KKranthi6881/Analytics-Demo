@@ -3,7 +3,7 @@
     ('rpt_arr_snapshot_combined_5th_calendar_day','rpt_arr_snapshot_combined_5th_calendar_day')
 ]) }},
 
-final AS (
+unioned AS (
 
   SELECT
     arr_month,
@@ -32,6 +32,7 @@ final AS (
     product_name,
     product_name_grouped,
     product_rate_plan_name,
+    product_rate_plan_charge_name,
     product_deployment_type,
     product_tier_name,
     product_delivery_type,
@@ -79,6 +80,7 @@ final AS (
     product_name,
     product_name_grouped,
     product_rate_plan_name,
+    product_rate_plan_charge_name,
     product_deployment_type,
     product_tier_name,
     product_delivery_type,
@@ -97,7 +99,67 @@ final AS (
   FROM rpt_arr_snapshot_combined_5th_calendar_day
   WHERE arr_month >= '2024-03-01'
 
+),
+
+segment_ranking AS (
+  SELECT
+    *,
+    (CASE WHEN parent_crm_account_sales_segment = 'Large' THEN 4
+      WHEN parent_crm_account_sales_segment = 'Mid-Market' THEN 3
+      WHEN parent_crm_account_sales_segment = 'SMB' THEN 2
+      WHEN parent_crm_account_sales_segment = 'PubSec' THEN 1
+    END) AS segment_ranking
+
+  FROM unioned
+),
+
+segment_maxed AS (
+  SELECT
+    dim_parent_crm_account_id,
+    MAX(segment_ranking) AS segment_ranked,
+    (CASE WHEN segment_ranked = 4 THEN 'Large'
+      WHEN segment_ranked = 3 THEN 'Mid-Market'
+      WHEN segment_ranked = 2 THEN 'SMB'
+      WHEN segment_ranked = 1 THEN 'PubSec'
+    END)                 AS segment
+  FROM segment_ranking
+  GROUP BY 1
+),
+
+segment AS (
+  SELECT
+    unioned.*,
+    segment_maxed.segment AS segment_modified
+  FROM unioned
+  LEFT JOIN segment_maxed
+    ON unioned.dim_parent_crm_account_id = segment_maxed.dim_parent_crm_account_id
 )
 
-SELECT *
+, final as (
+SELECT
+  *,
+  CASE WHEN product_name ILIKE '%Premium%' THEN 'Premium'
+    WHEN product_rate_plan_name ILIKE '%duo%' THEN 'Duo Pro'
+    WHEN product_rate_plan_name ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
+    WHEN product_rate_plan_name ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
+    WHEN product_name ILIKE '%Ultimate%' THEN 'Ultimate'
+    WHEN product_rate_plan_name ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
+    WHEN product_rate_plan_name ILIKE '%Gitlab%Storage%' THEN 'Storage'
+    WHEN product_rate_plan_name ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+    WHEN product_name ILIKE '%Bronze%' OR product_tier_name ILIKE '%Starter%' THEN 'Bronze/Starter' ELSE 'Others' END
+    AS product_name_modified,
+  CASE WHEN product_delivery_type = 'Not Applicable'
+      THEN
+        (CASE WHEN product_rate_plan_name LIKE 'SaaS%' THEN 'SaaS'
+          WHEN product_rate_plan_name LIKE 'Self-Managed%' THEN 'Self-Managed'
+          WHEN product_rate_plan_name LIKE 'Dedicated%' THEN 'SaaS'
+        END)
+    ELSE product_delivery_type END
+    AS product_delivery_type_modified
+FROM segment
+)
+
+SELECT *,
+  MAX(arr_month) OVER () AS max_arr_month
 FROM final
+

@@ -161,6 +161,11 @@
       prep_crm_account.bdr_account_research,
       prep_crm_account.bdr_account_strategy,
       prep_crm_account.account_bdr_assigned_user_role,
+      prep_crm_account.gs_csm_compensation_pool,
+      prep_crm_account.groove_notes,
+      prep_crm_account.groove_engagement_status,
+      prep_crm_account.groove_inferred_status,
+      prep_crm_account.compensation_target_account,
 
       --measures (maintain for now to not break reporting)
       prep_crm_account.parent_crm_account_lam,
@@ -273,9 +278,9 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@rkohnke",
+    updated_by="@jonglee1218",
     created_date="2020-06-01",
-    updated_date="2024-08-15"
+    updated_date="2024-10-14"
 ) }}
 
 

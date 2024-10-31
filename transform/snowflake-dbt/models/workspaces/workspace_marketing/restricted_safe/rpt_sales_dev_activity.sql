@@ -275,6 +275,12 @@
     mart_crm_person.source_buckets,
     mart_crm_person.email_domain_type,
     mart_crm_person.sfdc_record_type,
+    mart_crm_person.mql_worked_by_user_id,
+    mart_crm_person.mql_worked_by_user_manager_id,
+    mart_crm_person.last_worked_by_date,
+    mart_crm_person.last_worked_by_datetime,
+    mart_crm_person.last_worked_by_user_manager_id,
+    mart_crm_person.last_worked_by_user_id,
     CASE 
       WHEN mart_crm_person.propensity_to_purchase_score_group IS NULL 
         THEN 'No PTP Score' 
@@ -489,6 +495,12 @@
     NULL AS source_buckets,
     NULL AS email_domain_type,
     NULL AS sfdc_record_type,
+    NULL AS mql_worked_by_user_id,
+    NULL AS mql_worked_by_user_manager_id,
+    NULL AS last_worked_by_date,
+    NULL AS last_worked_by_datetime,
+    NULL AS last_worked_by_user_manager_id,
+    NULL AS last_worked_by_user_id,
     NULL AS propensity_to_purchase_score_group,
     NULL AS is_high_ptp_lead,
     NULL AS marketo_last_interesting_moment,

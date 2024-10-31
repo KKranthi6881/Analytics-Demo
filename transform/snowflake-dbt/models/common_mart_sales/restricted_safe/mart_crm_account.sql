@@ -142,6 +142,11 @@
       dim_crm_account.bdr_account_research,
       dim_crm_account.bdr_account_strategy,
       dim_crm_account.account_bdr_assigned_user_role,
+      dim_crm_account.gs_csm_compensation_pool,
+      dim_crm_account.groove_notes,
+      dim_crm_account.groove_engagement_status,
+      dim_crm_account.groove_inferred_status,
+      dim_crm_account.compensation_target_account,
 
       --D&B Fields
       dim_crm_account.dnb_match_confidence_score,

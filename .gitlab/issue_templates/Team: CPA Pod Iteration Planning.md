@@ -28,10 +28,10 @@ How many points do you expect to complete next iteration? Use the above section 
 ```glql
 ---
 display: table
-fields: titles, assignees, weight, labels("workflow"), updatedAt
+fields: titles, assignees, weight, labels("workflow::*"), updatedAt
 limit: 20
 ---
-project = "gitlab-data/analytics" and label = "Team::CPA" and iteration = "x"
+project = "gitlab-data/analytics" and label = "Team::CPA" and milestone = "x"
 ```
 
 # Personal development

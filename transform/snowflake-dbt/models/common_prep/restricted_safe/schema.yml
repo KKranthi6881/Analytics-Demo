@@ -359,7 +359,119 @@ models:
       - name: investment_services_value
         description: >
           Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
+  - name: prep_marketo_activity
+    description: The core prep table of Marketo's activity data. 
+    columns:
+      - name: marketo_activity_sk
+        description: The surrogate key for each marketo person's activity.
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_marketo_person_id
+        description: The Unique person ID from Marketo
+        data_tests:
+          - not_null
+      - name: dim_marketo_activity_id
+        description: The activity's ID from Marketo
+        data_tests:
+          - not_null
+      - name: activity_datetime
+        description: The datetime of the activity
+        data_tests:
+          - not_null
+      - name: activity_date
+        description: The date of the activity
+        data_tests:
+          - not_null
+      - name: campaign_name
+        description: The campaign name, outside of Marketo
+      - name: campaign_id
+        description: The campaign ID, ouside of Marketo
+      - name: marketo_campaign_id
+        description: The Marketo campaign id
+      - name: campaign_type
+        description: The campaign's type
+      - name: campaign_member_status
+        description: The campaign member's status
+      - name: marketo_form_name
+        description: The Marketo Form's name
+      - name: marketo_form_id
+        description: The Marketo Form's ID
+      - name: form_fields
+        description: The Marketo form fields on the form
+      - name: marketo_webpage_id
+        description: The Marketo Webpage's id
+      - name: marketo_query_parameters
+        description: The query parameters
+      - name: marketo_referrer_url
+        description: The referrer URL
+      - name: marketo_form_client_ip_address_hash
+        description: The client's IP as a hash
+      - name: linkedin_form_name
+        description: The LinkedIn Form's name
+      - name: webpage
+        description: The webpage of the activity
+      - name: webpage_url
+        description: The webpage URL of the activity
+      - name: search_engine
+        description: The search engine used by the person
+      - name: search_query
+        description: The query searched by the person
+      - name: activity_type_id
+        description: The ID of the marketo activity type
+      - name: marketo_nurture
+        description: The Marketo Nurture's name
+      - name: marketo_nurture_id
+        description: The Marketo Nurture's ID
+      - name: marketo_nurture_previous_track_id
+        description: The Marketo Nurture's previous track ID
+      - name: marketo_nurture_new_track_id
+        description: The Marketo Nurture's new track ID
+      - name: marketo_email_name
+        description: The name of the Marketo email
+      - name: marketo_email_id
+        description: The ID of the Marketo email
+      - name: marketo_campaign_run_id
+        description: The run ID of the Marketo campaign
+      - name: marketo_email_category
+        description: The category of the Marketo email
+      - name: marketo_email_bounce_reason
+        description: The bounce reason
+      - name: marketo_email_subcategory
+        description: The subcategory of the Marketo email
+      - name: marketo_email_program_step_id
+        description: The Marketo PRogram's step ID
+      - name: marketo_email_test_variant
+        description: The test variant of the Marketo email
+      - name: changed_score_field
+        description: Which score field was changed
+      - name: scoring_rule
+        description: The scoring rule invoked for the change
+      - name: old_score
+        description: The old/pre-change score
+      - name: new_score
+        description: The new/post-change score
+      - name: clicked_url
+        description: The clicked URL
+      - name: push_lead_to_marketo_source
+        description: How the source from which the lead wa spushed to MArketo
+      - name: push_lead_to_marketo_source_id
+        description: The ID of the push_lead_to_marketo_source
+      - name: marketo_score_decay_reason
+        description: The reason for the score decay
+      - name: marketo_score_decay_type
+        description: The type of reason for the score decay
+      - name: trial_type
+        description: The type of trial
+      - name: activity_type
+        description: The type of activity
+      - name: in_current_scoring_model
+        description: Whether the activity is in the current scoring model
+      - name: scored_action
+        description: The action being scored
 
   - name: prep_quote
     description: '{{ doc("prep_quote") }}'

@@ -338,7 +338,7 @@ This macro is for setting a model warehouse size in pre and post hooks. It can b
 
 If a warehouse is set in a pre-hook you are _required_ to reset the warehouse with a post-hook, otherwise subsequent models on the same thread will use the set warehouse.
 
-The pre and post hooks are used inset of setting the `snowflake_warehouse` config due to limitations in the available information about the model when the config is compiled.
+The pre and post hooks are used insead of setting the `snowflake_warehouse` config due to limitations in the available information about the model when the config is compiled.
 
 ```
 {% raw %}

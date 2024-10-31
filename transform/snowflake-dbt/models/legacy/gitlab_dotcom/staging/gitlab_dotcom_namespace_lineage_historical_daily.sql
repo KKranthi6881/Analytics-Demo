@@ -5,7 +5,7 @@
 }}
 
 {% if not is_incremental() %}
-{{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
+  {{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
 {% endif %}
 
 {{ simple_cte([

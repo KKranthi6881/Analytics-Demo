@@ -172,7 +172,7 @@ The [saas_usage_ping_backfill](https://airflow.gitlabdata.com/tree?dag_id=saas_u
 
 Internal Events namespace metrics are calculated as Self-managed metrics on the namespace level.
 
-There are some new internal event namespace metrics that are provided from the gitlab api as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
+There are some new internal event namespace metrics that are provided from the [gitlab api](some-link-to-docs) as a yaml file. From these new metrics in yaml, we have to format them into an updated json structure so that they conform to the existing format of the 'usage ping namespace' json structure. The biggest transformation we have to do is generating the `SQL` code, which is done within `SQLGenerate`.
 
 Once the `json` file has been created and conforms to the existing `usage ping namespace` json format, it's passed to the existing `NamespaceMetricsCalculation` class, which runs the queries in the json file against `Snowflake`, and saves the output in Snowflake as well.
 

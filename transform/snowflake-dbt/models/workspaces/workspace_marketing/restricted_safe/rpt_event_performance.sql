@@ -57,6 +57,8 @@
     fct_campaign.count_opportunities,
     fct_campaign.count_responses,
     fct_campaign.count_won_opportunities,
+    dim_campaign.series_campaign_id,
+    dim_campaign.series_campaign_name,
     CASE 
     WHEN true_event_date > CURRENT_DATE 
     THEN TRUE END AS future_event_flag,
@@ -646,6 +648,8 @@ final AS (
     campaigns.campaign_budgeted_cost,
     campaigns.campaign_actual_cost,
     campaigns.future_event_flag,
+    campaigns.series_campaign_id,
+    campaigns.series_campaign_name,
   --Opportunity dimensions
     opportunity_snapshot_base.snapshot_stage_name,
     opportunity_snapshot_base.live_stage_name,
@@ -730,7 +734,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@dmicovic",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2024-04-23",
-    updated_date="2024-09-11",
+    updated_date="2024-10-31",
   ) }}

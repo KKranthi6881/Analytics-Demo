@@ -973,6 +973,8 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      dim_campaign.series_campaign_id,
+      dim_campaign.series_campaign_name,
       CASE  
         WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
           THEN TRUE
@@ -1122,5 +1124,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-10-07",
+    updated_date="2024-10-31",
   ) }}

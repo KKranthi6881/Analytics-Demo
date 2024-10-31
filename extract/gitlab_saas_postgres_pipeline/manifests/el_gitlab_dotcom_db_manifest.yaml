@@ -3204,25 +3204,6 @@ tables:
       FROM vulnerability_identifiers
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
-  vulnerability_reads:
-    deletes_exempt: True
-    is_incremental: True
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'vulnerability_reads'
-    export_table_primary_key: 'id'
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , vulnerability_id
-      , project_id
-      , scanner_id
-      , uuid
-      , report_type
-      , resolved_on_default_branch
-      , state
-      , dismissal_reason
-      FROM vulnerability_reads
   vulnerability_state_transitions:
     deletes_exempt: True
     is_incremental: True

@@ -815,14 +815,25 @@ models:
       columns: 
         - name: marketo_activity_sk
           description: The primary key for the activity data.
+          data_tests:
+              - not_null
+              - unique
         - name: dim_marketo_person_id
           description: The unique ID for a Marketo person
+          data_tests:
+              - not_null
         - name: dim_marketo_activity_id
           description: The Marketo Activity ID from Marketo
+          data_tests:
+              - not_null
         - name: activity_date
           description: The date the activity occurred
+          data_tests:
+              - not_null
         - name: activity_datetime
           description: The datetime the activity occurred
+          data_tests:
+              - not_null
         - name: campaign_name
           description: The campaign name from Marketo.
         - name: campaign_id
@@ -913,14 +924,25 @@ models:
       columns: 
         - name: marketo_activity_sk
           description: The primary key for the activity data.
+          data_tests:
+              - not_null
+              - unique
         - name: dim_marketo_person_id
           description: The unique ID for a Marketo person
+          data_tests:
+              - not_null
         - name: dim_marketo_activity_id
           description: The Marketo Activity ID from Marketo
+          data_tests:
+              - not_null
         - name: activity_date
           description: The date the activity occurred
+          data_tests:
+              - not_null
         - name: activity_datetime
           description: The datetime the activity occurred
+          data_tests:
+              - not_null
         - name: campaign_name
           description: The campaign name from Marketo.
         - name: campaign_id

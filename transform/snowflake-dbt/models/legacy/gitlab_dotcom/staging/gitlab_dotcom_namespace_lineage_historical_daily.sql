@@ -1,10 +1,12 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "snapshot_day_namespace_id",
-    "pre_hook" :"{{ set_model_warehouse(full_refresh_warehouse_size='4XL') }}",
-    "post_hook" : "{{ set_model_warehouse() }}"
+    "unique_key": "snapshot_day_namespace_id"
     })
 }}
+
+{% if not is_incremental() %}
+{{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
+{% endif %}
 
 {{ simple_cte([
     ('map_namespace_internal', 'map_namespace_internal'),

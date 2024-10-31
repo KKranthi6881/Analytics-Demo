@@ -3,9 +3,12 @@
     materialized='incremental',
     unique_key='ping_instance_metric_id',
     on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}","{{ set_model_warehouse() }}"],
-    pre_hook='{{ set_model_warehouse(full_refresh_warehouse_size="4XL") }}'        
+    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}"],      
 ) }}
+
+{% if not is_incremental() %}
+{{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
+{% endif %}
 
 {{ simple_cte([
     ('dim_ping_metric', 'dim_ping_metric')

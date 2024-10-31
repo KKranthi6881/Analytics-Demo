@@ -1,6 +1,8 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "snapshot_day_namespace_id"
+    "unique_key": "snapshot_day_namespace_id",
+    "pre_hook" :"{{ set_model_warehouse(full_refresh_warehouse_size='4XL') }}",
+    "post_hook" : "{{ set_model_warehouse() }}"
     })
 }}
 

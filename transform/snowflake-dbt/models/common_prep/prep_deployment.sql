@@ -1,5 +1,7 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    pre_hook='{{ set_model_warehouse(full_refresh_warehouse_size="4XL") }}',
+    post_hook='{{ set_model_warehouse() }}'
 ) }}
 
 {{ config({

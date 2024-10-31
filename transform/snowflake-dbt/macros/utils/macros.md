@@ -331,3 +331,38 @@ The `union_tables` macro is derived from the `dbt_utils.union_relations` macro. 
 This macro also casts numeric columns to NUMBER to avoid overflow issues.
 
 {% enddocs %}
+
+
+{% docs set_warehouse_model %}
+This macro is for setting a model warehouse size in pre and post hooks. It can be used in a few ways: passing no size will set the warehouse to what is set in the profile, passing only a size will set the warehouse to that size, passing a size with the key word `full_refresh_warehouse_size` will set the warehouse to that size only on a full-refresh or both a size and the key word can be passed.   Note if `full_refresh_warehouse_size` key word is set on a model that is not `incremental` the `full_refresh_warehouse_size` size passed will always be used.
+
+If a warehouse is set in a pre-hook you are _required_ to reset the warehouse with a post-hook, otherwise subsequent models on the same thread will use the set warehouse.
+
+The pre and post hooks are used inset of setting the `snowflake_warehouse` config due to limitations in the available information about the model when the config is compiled.
+
+```
+{% raw %}
+{{
+  config(
+    materialized = 'incremental', 
+    unique_key = 'unique_key',
+    on_schema_change='append_new_columns',
+    pre_hook='{{ set_model_warehouse(full_refresh_warehouse_size="4XL") }}',
+    post_hook='{{ set_model_warehouse() }}'
+  )
+}}
+
+{{
+  config(
+    materialized = 'incremental', 
+    unique_key = 'unique_key',
+    on_schema_change='append_new_columns',
+    pre_hook='{{ set_model_warehouse(XL, full_refresh_warehouse_size="4XL") }}',
+    post_hook='{{ set_model_warehouse() }}'
+  )
+}}
+
+{% endraw %}
+```
+
+{% enddocs %}

@@ -22,6 +22,7 @@
           TRANSFORMING_{{ custom_warehouse_size | trim }}
         {%- else -%}       
           DEV_{{ custom_warehouse_size | trim }}
+        {%- endif -%}
       {%- endset -%}
 
       {%- set warehouse_query -%}

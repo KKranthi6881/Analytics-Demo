@@ -2,7 +2,9 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     on_schema_change='sync_all_columns',
-    unique_key = "ping_instance_metric_id"
+    unique_key = "ping_instance_metric_id",
+    pre_hook='{{ set_model_warehouse(full_refresh_warehouse_size="4XL") }}',
+    post_hook='{{ set_model_warehouse() }}'
 ) }}
 
 {{ simple_cte([

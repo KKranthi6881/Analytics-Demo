@@ -3,7 +3,8 @@
     materialized='incremental',
     unique_key='ping_instance_metric_id',
     on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}"]        
+    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}","{{ set_model_warehouse() }}"],
+    pre_hook='{{ set_model_warehouse(full_refresh_warehouse_size="4XL") }}'        
 ) }}
 
 {{ simple_cte([

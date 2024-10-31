@@ -1617,6 +1617,8 @@ models:
       description: The Salesforce grade of the lead score for a lead/contact. 
     - name: is_defaulted_trial
       description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+    - name: registration_type
+      description: Type of registration flow that the creator of the namespace goes through, free/trial/invite/subscription.
 
 - name: rpt_product_usage_health_score
   description: '{{ doc("rpt_product_usage_health_score") }}'

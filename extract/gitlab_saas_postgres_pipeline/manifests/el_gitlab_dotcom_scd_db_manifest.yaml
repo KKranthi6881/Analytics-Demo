@@ -1032,22 +1032,3 @@ tables:
       SELECT user_id
       , project_id
       FROM users_security_dashboard_projects
-  vulnerability_reads:
-    dbt_source_model: true
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'vulnerability_reads'
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , vulnerability_id
-      , project_id
-      , scanner_id
-      , uuid
-      , report_type
-      , resolved_on_default_branch
-      , state
-      , dismissal_reason
-      FROM vulnerability_reads

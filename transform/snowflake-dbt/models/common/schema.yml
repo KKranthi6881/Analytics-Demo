@@ -2688,7 +2688,7 @@ models:
           - not_null
           - unique
       - name: dim_user_id
-        description: Legacy natural key to be deprecated during the change management plan.
+        description: Legacy natural key to be deprecated
         data_tests:
           - not_null
           - unique

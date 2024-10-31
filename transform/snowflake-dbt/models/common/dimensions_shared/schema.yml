@@ -104,7 +104,7 @@ models:
       - name: registration_objective
         description: Objective specified by the user during registration.
       - name: user_type_id
-        description: Integer dentifying the type of user.
+        description: Integer identifying the type of user.
       - name: user_type
         description: Classification type of the user.
       - name: locked_at
@@ -116,7 +116,7 @@ models:
       - name: account_age_cohort
         description: Categorical age cohort of the account based on account age.
       - name: days_active
-        description: The number of days the user has been active on the platform.
+        description: The number of days between user creation and the most recent activity
       - name: user_state
         description: Status state of the user account, such as active or blocked.
       - name: highest_paid_subscription_plan_id

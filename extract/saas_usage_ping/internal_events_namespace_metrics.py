@@ -121,7 +121,7 @@ class SQLGenerate:
         """
         res = ""
         data_source = self.util.quoted(metrics.get("data_source", ""))
-        time_frame = self.util.quoted(metrics.get("time_frame"))
+        time_frame = self.util.quoted(metrics.get("time_frame", ""))
 
         if backfill or metrics.get("time_frame") == "all":
             res = f"AND data_source={data_source} AND time_frame={time_frame} "

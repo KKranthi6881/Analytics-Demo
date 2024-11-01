@@ -2,12 +2,11 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     on_schema_change='sync_all_columns',
-    unique_key = "ping_instance_metric_id"
+    unique_key = "ping_instance_metric_id",
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
 ) }}
 
-{% if not is_incremental() %}
-  {{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
-{% endif %}
 
 {{ simple_cte([
     ('prep_subscription', 'prep_subscription'),

@@ -4,9 +4,10 @@
     })
 }}
 
-{% if not is_incremental() %}
-  {{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
-{% endif %}
+{{ config(
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
+) }}
 
 {{ simple_cte([
     ('map_namespace_internal', 'map_namespace_internal'),

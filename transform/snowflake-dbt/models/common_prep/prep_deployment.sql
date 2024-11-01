@@ -1,5 +1,7 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
 ) }}
 
 {{ config({
@@ -7,10 +9,6 @@
     "unique_key": "dim_deployment_id"
     })
 }}
-
-{% if not is_incremental() %}
-  {{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
-{% endif %}
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),

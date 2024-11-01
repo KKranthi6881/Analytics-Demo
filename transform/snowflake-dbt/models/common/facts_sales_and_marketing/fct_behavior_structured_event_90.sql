@@ -4,15 +4,12 @@
     unique_key='behavior_structured_event_pk',
     tags=['product'],
     on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('behavior_at','day',90) }}"],
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook=["{{ rolling_window_delete('behavior_at','day',90) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"],
     cluster_by=['behavior_at::DATE']
   )
 
 }}
-
-{% if not is_incremental() %}
-  {{ config(snowflake_warehouse = generate_warehouse_name('4XL')) }}
-{% endif %}
 
 WITH structured_event_90_days AS (
    

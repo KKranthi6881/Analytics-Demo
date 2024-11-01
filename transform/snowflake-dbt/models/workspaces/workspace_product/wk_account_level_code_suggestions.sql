@@ -6,7 +6,7 @@
 WITH unify AS (
 
   SELECT
-    REPLACE(f.value, '"', '')                                                   AS dim_crm_account_id,
+    f.value::VARCHAR                                                            AS dim_crm_account_id,
     rpt_behavior_code_suggestion_outcome.gitlab_global_user_id,
     rpt_behavior_code_suggestion_outcome.requested_at                           AS _datetime,
     'gitlab_ide_extension'                                                      AS app_id,
@@ -52,7 +52,7 @@ WITH unify AS (
   UNION ALL
 
   SELECT
-    REPLACE(f.value, '"', '')                                                   AS dim_crm_account_id,
+    f.value::VARCHAR                                                            AS dim_crm_account_id,
     rpt_behavior_code_suggestion_gateway_request.gitlab_global_user_id,
     rpt_behavior_code_suggestion_gateway_request.behavior_at,
     rpt_behavior_code_suggestion_gateway_request.app_id,

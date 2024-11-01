@@ -1,4 +1,4 @@
-{% snapshot zuora_rateplancharge_snapshots %}
+{% snapshot zuora_chargemetrics_snapshots %}
 
     {{
         config(

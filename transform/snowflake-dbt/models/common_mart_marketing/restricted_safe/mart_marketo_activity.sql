@@ -115,7 +115,7 @@ trial_saas_business AS (
 
 final AS (
 
-    SELECT
+    SELECT DISTINCT
         prep_marketo_activity.marketo_activity_sk,
         prep_marketo_activity.dim_marketo_person_id,
         prep_marketo_activity.dim_marketo_activity_id,

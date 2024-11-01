@@ -489,6 +489,10 @@ models:
         description: The ID MDF Request that funded the campaign for MDF Campaigns.
       - name: resale_partner_name
         description: The name of the resale partner on the opp. Often this will have a value for partner opps when the partner does not.
+      - name: series_campaign_id
+        description: dim_campaign_id from SFDC for the Parent campaign, when that Parent campaign is a "Series"
+      - name: series_campaign_name
+        description: Campaign name from SFDC for the Parent campaign, when that Parent campaign is a "Series"
 
   - name: prep_crm_person
     description: '{{ doc("prep_crm_person") }}'
@@ -2285,6 +2289,14 @@ models:
         description: '{{ doc("license_subscription_id") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value

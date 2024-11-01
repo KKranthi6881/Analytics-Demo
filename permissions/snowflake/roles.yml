@@ -42,9 +42,9 @@ databases:
       shared: false
   - cbraza_prep:
       shared: false
-  - cleroux_prod:
+  - cleroux_prod: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
       shared: false
-  - cleroux_prep:
+  - cleroux_prep:  # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
       shared: false
   - csharp_prod:
       shared: false
@@ -1300,8 +1300,8 @@ roles:
         - dev_xs
         - reporting
       member_of:
-        - prod_reporting
         - prod_reporting_safe
+        - snowflake_analyst
   - data_science_readonly:
       warehouses:
         - dev_xs
@@ -2649,16 +2649,19 @@ roles:
           read:
             - prep
             - raw
+            - snowplow_stg_test_ved_raw
         schemas:
           read:
             - prep.snowplow
             - prep.snowplow_*
             - raw.snowplow
+            - snowplow_stg_test_ved_raw.snowplow
         tables:
           read:
             - prep.snowplow.*
             - prep.snowplow_*.*
             - raw.snowplow.*
+            - snowplow_stg_test_ved_raw.snowplow.*
   - static:
       privileges:
         databases:
@@ -3175,6 +3178,7 @@ roles:
       member_of:
         - analyst_growth
         - snowflake_analyst
+        - snowplow
       warehouses:
         - dev_xs
   - aperez:
@@ -3315,46 +3319,8 @@ roles:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
   - cleroux:
-      member_of:
-        - analyst_engineering
-        - aws_billing
-        - elasticsearch_billing
-        - prometheus
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-      owns:
-        databases:
-          - cleroux_prep
-          - cleroux_prod
-        schemas:
-          - cleroux_prep.*
-          - cleroux_prod.*
-        tables:
-          - cleroux_prep.*.*
-          - cleroux_prod.*.*
-      privileges:
-        databases:
-          read:
-            - cleroux_prep
-            - cleroux_prod
-          write:
-            - cleroux_prep
-            - cleroux_prod
-        schemas:
-          read:
-            - cleroux_prep.*
-            - cleroux_prod.*
-          write:
-            - cleroux_prep.*
-            - cleroux_prod.*
-        tables:
-          read:
-            - cleroux_prep.*.*
-            - cleroux_prod.*.*
-          write:
-            - cleroux_prep.*.*
-            - cleroux_prod.*.*
+      member_of: []
+      warehouses: []
   - cmeddaugh:
       member_of:
         - snowflake_analyst_safe
@@ -5966,6 +5932,7 @@ roles:
   - tganga:
       member_of:
         - snowflake_analyst
+        - analyst_engineering
       warehouses:
         - dev_xs
   - alejandro:
@@ -6504,10 +6471,9 @@ users:
       can_login: true
       member_of:
         - cbraza
-  - cleroux:
-      can_login: true
-      member_of:
-        - cleroux
+  - cleroux: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+      can_login: false
+      member_of: []
   - cmeddaugh:
       can_login: true
       member_of:

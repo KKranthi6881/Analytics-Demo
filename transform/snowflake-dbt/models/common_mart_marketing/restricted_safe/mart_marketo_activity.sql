@@ -2,7 +2,8 @@
     ('prep_marketo_activity','prep_marketo_activity'),
     ('dim_marketing_contact_no_pii','dim_marketing_contact_no_pii'),
     ('bdg_marketing_contact_order','bdg_marketing_contact_order'),
-    ('prep_crm_person','prep_crm_person')
+    ('prep_crm_person','prep_crm_person'),
+    ('sheetload_marketo_lead_scores_source','sheetload_marketo_lead_scores_source')
 ]) }}
     
 , dim_marketing_contact AS (
@@ -162,7 +163,10 @@ final AS (
         COALESCE(trial_self_managed_default.trial_type,trial_saas_default.trial_type,trial_self_managed_business.trial_type,trial_saas_business.trial_type,prep_marketo_activity.trial_type) AS trial_type,
         COALESCE(trial_self_managed_default.activity_type,trial_saas_default.activity_type,trial_self_managed_business.activity_type,trial_saas_business.activity_type,prep_marketo_activity.activity_type) AS activity_type,
         COALESCE(trial_self_managed_default.in_current_scoring_model,trial_saas_default.in_current_scoring_model,trial_self_managed_business.in_current_scoring_model,trial_saas_business.in_current_scoring_model,prep_marketo_activity.in_current_scoring_model) AS in_current_scoring_model,
-        COALESCE(trial_self_managed_default.scored_action,trial_saas_default.scored_action,trial_self_managed_business.scored_action,trial_saas_business.scored_action,prep_marketo_activity.scored_action) AS scored_action
+        COALESCE(trial_self_managed_default.scored_action,trial_saas_default.scored_action,trial_self_managed_business.scored_action,trial_saas_business.scored_action,prep_marketo_activity.scored_action) AS scored_action,
+        sheetload_marketo_lead_scores_source.current_score,
+        sheetload_marketo_lead_scores_source.previous_score,
+        sheetload_marketo_lead_scores_source.test_score
     FROM prep_marketo_activity
     LEFT JOIN trial_self_managed_default
         ON prep_marketo_activity.dim_marketo_person_id=trial_self_managed_default.dim_marketo_person_id
@@ -176,6 +180,10 @@ final AS (
     LEFT JOIN trial_saas_business
         ON prep_marketo_activity.dim_marketo_person_id = trial_saas_business.dim_marketo_person_id
             AND prep_marketo_activity.marketo_activity_sk = trial_saas_business.marketo_activity_sk
+    LEFT JOIN sheetload_marketo_lead_scores_source
+        ON prep_marketo_activity.activity_type=sheetload_marketo_lead_scores_source.activity_type
+            AND (prep_marketo_activity.scored_action=sheetload_marketo_lead_scores_source.scored_action
+            OR sheetload_marketo_lead_scores_source.scored_action IS NULL)
 
 )
 

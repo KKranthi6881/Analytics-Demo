@@ -28,7 +28,7 @@ WITH source AS (
       TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "CREATEDDATE"))::TIMESTAMP AS created_date,
       TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "UPDATEDDATE"))::TIMESTAMP AS updated_date,
       "DELETED"::BOOLEAN                                              AS deleted,
-      TO_TIMESTAMP_NTZ("_UPLOADED_AT"::INT)::TIMESTAMP                AS uploaded_at
+      TO_TIMESTAMP_NTZ("_UPLOADED_AT"::INT)::TIMESTAMP                AS uploaded_at,
 
       -- snapshot metadata
       dbt_scd_id,

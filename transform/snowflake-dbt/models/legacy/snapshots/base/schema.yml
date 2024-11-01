@@ -296,7 +296,7 @@ models:
   - name: zuora_subscription_snapshots_source
     description: Source layer for Zuora Subscriptions
   - name: zuora_query_api_charge_metrics_snapshot_source
-    description: Source  layer for Zuora Charge Metrics for cleaning and renaming
+    description: Source layer for Zuora Charge Metrics for cleaning and renaming
 
   - name: sfdc_sandbox_user_snapshots_source
 

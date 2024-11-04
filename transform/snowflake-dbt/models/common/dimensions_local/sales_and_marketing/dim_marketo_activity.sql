@@ -149,10 +149,7 @@ final AS (
         COALESCE(trial_self_managed_default.trial_type,trial_saas_default.trial_type,trial_self_managed_business.trial_type,trial_saas_business.trial_type,prep_marketo_activity.trial_type) AS trial_type,
         COALESCE(trial_self_managed_default.activity_type,trial_saas_default.activity_type,trial_self_managed_business.activity_type,trial_saas_business.activity_type,prep_marketo_activity.activity_type) AS activity_type,
         COALESCE(trial_self_managed_default.in_current_scoring_model,trial_saas_default.in_current_scoring_model,trial_self_managed_business.in_current_scoring_model,trial_saas_business.in_current_scoring_model,prep_marketo_activity.in_current_scoring_model) AS in_current_scoring_model,
-        COALESCE(trial_self_managed_default.scored_action,trial_saas_default.scored_action,trial_self_managed_business.scored_action,trial_saas_business.scored_action,prep_marketo_activity.scored_action) AS scored_action,
-        sheetload_marketo_lead_scores_source.current_score,
-        sheetload_marketo_lead_scores_source.previous_score,
-        sheetload_marketo_lead_scores_source.test_score
+        COALESCE(trial_self_managed_default.scored_action,trial_saas_default.scored_action,trial_self_managed_business.scored_action,trial_saas_business.scored_action,prep_marketo_activity.scored_action) AS scored_action
     FROM prep_marketo_activity
     LEFT JOIN trial_self_managed_default
         ON prep_marketo_activity.dim_marketo_person_id=trial_self_managed_default.dim_marketo_person_id

@@ -333,7 +333,11 @@ final_disposition AS (
     COALESCE(
       existing_duo_trial.dim_crm_account_id IS NOT NULL,
       FALSE
-    )                                                                AS existing_duo_trial_flag
+    )                                                                AS existing_duo_trial_flag,
+    COALESCE(
+      qsr_failed_last_75.qsr_failed_last_75 = TRUE,
+      FALSE
+    )                                                         AS qsr_failed_last_75
   FROM account_case_flags
   LEFT JOIN team_totals
   LEFT JOIN opportunity_renewal_output

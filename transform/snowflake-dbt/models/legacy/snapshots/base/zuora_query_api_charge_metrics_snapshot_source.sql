@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('snapshots', 'zuora_product_rate_plan_charge_snapshots') }}
+    FROM {{ source('snapshots', 'zuora_chargemetrics_snapshots') }}
 
 ), renamed AS (
     SELECT

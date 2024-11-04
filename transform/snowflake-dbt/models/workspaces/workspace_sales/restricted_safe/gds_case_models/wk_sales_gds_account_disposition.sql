@@ -81,7 +81,7 @@ duo_on_sub AS (
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
   FROM mart_arr_all
   WHERE (arr_month = DATE_TRUNC('month', CURRENT_DATE()) OR arr_month = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month'))
-    AND duo_flag = TRUE
+    AND is_duo = TRUE
 ),
 
 fct_team_member_absence AS (

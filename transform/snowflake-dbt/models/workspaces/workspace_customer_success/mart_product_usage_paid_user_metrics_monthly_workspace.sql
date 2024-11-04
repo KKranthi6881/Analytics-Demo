@@ -452,7 +452,7 @@
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
       monthly_saas_metrics.dim_subscription_id_original                             AS dim_subscription_id_original_recorded,
-      ubscriptions.dim_oldest_subscription_in_cohort_id,
+      subscriptions.dim_oldest_subscription_in_cohort_id,
       subscriptions.dim_oldest_crm_account_in_cohort_id,
       subscriptions.subscription_name,
       subscriptions.subscription_status,

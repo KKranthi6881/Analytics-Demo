@@ -159,8 +159,8 @@ current_leave AS (
 
 team_totals AS (
   SELECT DISTINCT
-    COUNT(DISTINCT CASE WHEN manager_name = 'Taylor Lund' THEN employee_number END)  AS amer_count,
-    COUNT(DISTINCT CASE WHEN manager_name = 'Miguel Nunes' THEN employee_number END) AS emea_count
+    COUNT(DISTINCT CASE WHEN department = 'Global Digital - AMER' THEN employee_number END)  AS amer_count,
+    COUNT(DISTINCT CASE WHEN department = 'Global Digital - EMEA' THEN employee_number END) AS emea_count
   FROM smb_advocates
   LEFT JOIN current_leave
     ON smb_advocates.employee_number = current_leave.employee_id

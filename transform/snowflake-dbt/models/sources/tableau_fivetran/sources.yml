@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: tableau_fivetran
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}' 
+    schema: tableau_fivetran
+    loader: Fivetran
+    loaded_at_field: _FIVETRAN_SYNCED
+
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: workbook
+        description: "{{ doc('tableau_fivetran_workbook') }}"
+          

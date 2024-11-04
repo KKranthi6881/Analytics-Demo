@@ -1,0 +1,32 @@
+version: 1
+
+models:
+    - name: tableau_fivetran_workbook_source
+      description: "{{ doc('tableau_fivetran_workbook') }}"
+      #data_tests:
+      #  - dbt_utils.unique_combination_of_columns:
+      #      combination_of_columns:
+      #        - site_luid
+      #        - event_id
+      
+      columns:
+        - name: id
+          data_tests:
+              - not_null
+        - name: _fivetran_deleted
+        - name: owner_id
+        - name: project_id
+        - name: _fivetran_synced
+        - name: show_tab
+        - name: encrypt_extract
+        - name: created_at
+        - name: webpage_url
+        - name: description
+        - name: location_id
+        - name: location_type
+        - name: location_name
+        - name: updated_at
+        - name: size
+        - name: default_view_id
+        - name: name
+        - name: content_url

@@ -28,7 +28,6 @@ There are 3 relevant data structures:
   * `Instance Redis metrics`: data from the `Redis` instance, obtained from an API endpoint.
   * `Combined`: The output of the 'SQL' and 'Redis' data-structures are combined. This is the only data persisted into Snowflake.
 * `Instance Namespace metrics` - `namespace.json` _(self controlled [json file](https://gitlab.com/gitlab-data/analytics/-/blob/master/extract/saas_usage_ping/usage_ping_namespace_queries.json )_ with queries on namespace level).
-
  
 The below subsections cover each of the three data-structures in more detail.
 

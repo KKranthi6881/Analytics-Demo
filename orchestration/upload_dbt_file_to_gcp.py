@@ -44,7 +44,7 @@ if __name__ == "__main__":
     storage_client = storage.Client(credentials=scoped_credentials)
 
     if os.path.exists(file_name):
-        upload_blob(storage_client, "atlan_landing", file_name, file_name)
+        upload_blob(storage_client, "atlan-vcluster-gitlab01/dbt", file_name, file_name)
 
     else:
         logging.error(

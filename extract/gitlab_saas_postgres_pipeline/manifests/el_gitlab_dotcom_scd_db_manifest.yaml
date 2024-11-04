@@ -1,5 +1,6 @@
 tables:
   ci_builds_metadata:
+    advanced_metadata: true
     export_schema: 'gitlab_com'    
     is_incremental: False
     database_type: ci

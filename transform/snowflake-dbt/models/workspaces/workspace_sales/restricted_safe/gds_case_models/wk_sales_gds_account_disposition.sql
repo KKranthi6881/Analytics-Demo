@@ -313,9 +313,6 @@ final_disposition AS (
     DATEDIFF('day', subscription_prep.term_start_date, CURRENT_DATE) AS days_into_current_subscription,
     subscription_prep.turn_on_auto_renewal,
     subscription_prep.turn_on_seat_reconciliation,
-    CASE WHEN account_case_flags.crm_account_owner = 'EMEA SMB Sales' OR account_case_flags.crm_account_owner = 'APAC SMB Sales' THEN 'Miguel Nunes'
-      ELSE 'Taylor Lund'
-    END                                                              AS manager_name_for_join,
     CASE WHEN account_case_flags.crm_account_owner = 'EMEA SMB Sales' OR account_case_flags.crm_account_owner = 'APAC SMB Sales' THEN 'EMEA'
       ELSE 'AMER'
     END                                                              AS team_name_for_join,

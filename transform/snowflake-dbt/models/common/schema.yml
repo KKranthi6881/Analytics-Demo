@@ -1005,11 +1005,11 @@ models:
           description: The unique ID for a Marketo person
           data_tests:
               - not_null
-        - name: dim_marketo_activity_id
+      - name: dim_marketo_activity_id
           description: The Marketo Activity ID from Marketo
           data_tests:
               - not_null
-        - name: campaign_id
+      - name: campaign_id
         description: The SFDC campaign ID
       - name: marketo_campaign_id
         description: The Marketo campaign ID

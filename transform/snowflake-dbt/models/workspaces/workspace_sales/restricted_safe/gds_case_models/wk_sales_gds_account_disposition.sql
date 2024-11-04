@@ -137,7 +137,7 @@ dim_subscription AS (
 
 smb_advocates AS (
   SELECT
-    COALESCE (user_name IN ('Katie Wilkinson', 'Matthew Wyman Jr', 'Amanda Shim', 'Erica Wilson', 'Joseph Hudson', 'Rasheed Power', 'Ellie Hickson', 'Luis Hernandez Calixto', 'Barbara Schreuder', 'Tom Elliott', 'Sarah Van Damme', 'Bastien Escudé', 'Hugo Barennes', 'Emma Szász', 'Nga Nguyen', 'Corey Lund', 'Devon Speth', 'Arthur Gabor', 'Deepika Raj'), FALSE) AS advocate_flag
+    true AS advocate_flag
     ,
     *
   FROM dim_crm_user
@@ -146,7 +146,8 @@ smb_advocates AS (
     AND is_active
     AND user_name NOT IN ('Sales Admin [DO NOT CHATTER THIS USER]', 'System', 'Automated Process', 'Platform Integration User')
     --AND user_name LIKE '%SMB%'
-    AND ((title NOT LIKE '%Manager%' AND title NOT LIKE '%VP%') OR title IS NULL)
+    AND department like 'Global Digital%'
+    AND ((title NOT LIKE '%Manager%' AND title NOT LIKE '%VP%' AND title NOT LIKE '%Director%') OR title IS NULL)
 ),
 
 current_leave AS (

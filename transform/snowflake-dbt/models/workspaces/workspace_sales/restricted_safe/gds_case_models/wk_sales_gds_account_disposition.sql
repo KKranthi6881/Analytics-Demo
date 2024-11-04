@@ -76,7 +76,7 @@ duo_on_sub AS (
     product_rate_plan_name,
     subscription_end_month                                          AS auto_renewal_sub_end_month,
     turn_on_auto_renewal,
-    COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS duo_flag
+    COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS is_duo
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
   FROM mart_arr_all

@@ -31,7 +31,7 @@ WITH base AS (
       ping_date::TIMESTAMP                                    AS ping_date,
       dateadd('s', _uploaded_at, '1970-01-01')::TIMESTAMP     AS _uploaded_at
     FROM base
-
+    
 
 )
 

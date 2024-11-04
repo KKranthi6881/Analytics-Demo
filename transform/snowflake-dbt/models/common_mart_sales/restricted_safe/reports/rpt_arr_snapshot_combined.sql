@@ -138,16 +138,19 @@ segment AS (
 , final as (
 SELECT
   *,
-  CASE WHEN product_name ILIKE '%Premium%' THEN 'Premium'
-    WHEN product_rate_plan_name ILIKE '%duo%' THEN 'Duo Pro'
-    WHEN product_rate_plan_name ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
-    WHEN product_rate_plan_name ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
-    WHEN product_name ILIKE '%Ultimate%' THEN 'Ultimate'
-    WHEN product_rate_plan_name ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
-    WHEN product_rate_plan_name ILIKE '%Gitlab%Storage%' THEN 'Storage'
-    WHEN product_rate_plan_name ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
-    WHEN product_name ILIKE '%Bronze%' OR product_tier_name ILIKE '%Starter%' THEN 'Bronze/Starter' ELSE 'Others' END
-    AS product_name_modified,
+     CASE
+        WHEN product_name ILIKE '%Premium%' THEN 'Premium'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%duo%' THEN 'Duo Pro'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Success%Plan%Services%' THEN 'Success Plan Services'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Dedicate%' THEN 'Dedicated-Ultimate'
+        WHEN product_name ILIKE '%Ultimate%' THEN 'Ultimate'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Enterprise%Agile%Planning%' THEN 'Enterprise Agile Planning'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Gitlab%Storage%' THEN 'Storage'
+        WHEN COALESCE(product_rate_plan_charge_name, product_rate_plan_name) ILIKE '%Assigned Support Engineer%' THEN 'Assigned Support Engineer'
+        WHEN product_name ILIKE '%Bronze%'
+        OR product_tier_name ILIKE '%Starter%' THEN 'Bronze/Starter'
+        ELSE 'Others'
+    END AS product_name_modified,
   CASE WHEN product_delivery_type = 'Not Applicable'
       THEN
         (CASE WHEN product_rate_plan_name LIKE 'SaaS%' THEN 'SaaS'

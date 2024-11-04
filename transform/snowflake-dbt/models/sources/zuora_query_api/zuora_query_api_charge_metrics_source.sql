@@ -1,37 +1,37 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('zuora_query_api', ' ') }}
+  FROM {{ source('zuora_query_api', 'chargemetrics') }}
 
 ),
 
 renamed AS (
 
   SELECT
-    id::TEXT                                                      AS charge_metrics_id,
-    subscriptionowneraccountnumber::TEXT                          AS subscription_owner_account_number,
-    invoiceowneraccountnumber::TEXT                               AS invoice_owner_account_number,
-    subscriptionname::TEXT                                        AS subscription_name,
-    chargenumber::TEXT                                            AS charge_number,
-    rateplanchargeid::TEXT                                        AS rate_plan_charge_id,
-    productid::TEXT                                               AS product_id,
-    productrateplanid::TEXT                                       AS product_rate_plan_id,
-    productrateplanchargeid::TEXT                                 AS product_rate_plan_charge_id,
-    amendmentid::TEXT                                             AS amendment_id,
-    amendmenttype::TEXT                                           AS amendment_type,
-    TRY_TO_DATE(startdate::TEXT)                                  AS start_date,
-    TRY_TO_DATE(enddate::TEXT)                                    AS end_date,
-    mrrgrossamount::FLOAT                                         AS mrr_gross_amount,
-    mrrnetamount::FLOAT                                           AS mrr_net_amount,
-    mrrdiscountamount::FLOAT                                      AS mrr_discount_amount,
-    tcvgrossamount::FLOAT                                         AS tcv_gross_amount,
-    tcvnetamount::FLOAT                                           AS tcv_net_amount,
-    tcvdiscountamount::FLOAT                                      AS tcv_discount_amount,
-    currency::TEXT                                                AS currency,
-    TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', createddate))::TIMESTAMP AS created_date,
-    TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', updateddate))::TIMESTAMP AS updated_date,
-    deleted::BOOLEAN                                              AS deleted,
-    TO_TIMESTAMP_NTZ(_uploaded_at::INT)::TIMESTAMP                AS uploaded_at
+    "ID"::TEXT                                                      AS charge_metrics_id,
+    "SUBSCRIPTIONOWNERACCOUNTNUMBER"::TEXT                          AS subscription_owner_account_number,
+    "INVOICEOWNERACCOUNTNUMBER"::TEXT                               AS invoice_owner_account_number,
+    "SUBSCRIPTIONNAME"::TEXT                                        AS subscription_name,
+    "CHARGENUMBER"::TEXT                                            AS charge_number,
+    "RATEPLANCHARGEID"::TEXT                                        AS rate_plan_charge_id,
+    "PRODUCTID"::TEXT                                               AS product_id,
+    "PRODUCTRATEPLANID"::TEXT                                       AS product_rate_plan_id,
+    "PRODUCTRATEPLANCHARGEID"::TEXT                                 AS product_rate_plan_charge_id,
+    "AMENDMENTID"::TEXT                                             AS amendment_id,
+    "AMENDMENTTYPE"::TEXT                                           AS amendment_type,
+    TRY_TO_DATE("STARTDATE"::TEXT)                                  AS start_date,
+    TRY_TO_DATE("ENDDATE"::TEXT)                                    AS end_date,
+    "MRRGROSSAMOUNT"::FLOAT                                        AS mrr_gross_amount,
+    "MRRNETAMOUNT"::FLOAT                                          AS mrr_net_amount,
+    "MRRDISCOUNTAMOUNT"::FLOAT                                     AS mrr_discount_amount,
+    "TCVGROSSAMOUNT"::FLOAT                                        AS tcv_gross_amount,
+    "TCVNETAMOUNT"::FLOAT                                          AS tcv_net_amount,
+    "TCVDISCOUNTAMOUNT"::FLOAT                                     AS tcv_discount_amount,
+    "CURRENCY"::TEXT                                                AS currency,
+    TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "CREATEDDATE"))::TIMESTAMP AS created_date,
+    TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "UPDATEDDATE"))::TIMESTAMP AS updated_date,
+    "DELETED"::BOOLEAN                                              AS deleted,
+    TO_TIMESTAMP_NTZ("_UPLOADED_AT"::INT)::TIMESTAMP                AS uploaded_at
   FROM source
 
 )

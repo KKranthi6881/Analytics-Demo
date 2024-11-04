@@ -2688,7 +2688,7 @@ models:
           - not_null
           - unique
       - name: dim_user_id
-        description: Legacy natural key to be deprecated
+        description: Legacy natural key to be deprecated. Use the user_id column as the new natural key.
         data_tests:
           - not_null
           - unique

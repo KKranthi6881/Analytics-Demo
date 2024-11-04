@@ -20,7 +20,7 @@ WITH base AS (
 
     SELECT
       {{ dbt_utils.generate_surrogate_key( ['namespace_ultimate_parent_id',
-                                    'ping_name',
+                                    'ping_name', 
                                     'ping_date'])}}           AS saas_usage_ping_gitlab_dotcom_namespace_id,
       namespace_ultimate_parent_id::INT                       AS namespace_ultimate_parent_id,
       counter_value::INT                                      AS counter_value,
@@ -31,7 +31,7 @@ WITH base AS (
       ping_date::TIMESTAMP                                    AS ping_date,
       dateadd('s', _uploaded_at, '1970-01-01')::TIMESTAMP     AS _uploaded_at
     FROM base
-    
+
 
 )
 

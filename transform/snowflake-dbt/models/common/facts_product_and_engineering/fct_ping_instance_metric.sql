@@ -10,7 +10,7 @@
     ('dim_date', 'dim_date'),
     ('map_ip_to_country', 'map_ip_to_country'),
     ('locations', 'prep_location_country'),
-    ('prep_ping_instance', 'prep_ping_instance_flattened'),
+    ('prep_ping_instance_flattened', 'prep_ping_instance_flattened'),
     ('dim_product_tier', 'dim_product_tier'),
     ('prep_app_release_major_minor', 'prep_app_release_major_minor')
     ])
@@ -65,12 +65,12 @@
 ), source AS (
 
     SELECT
-      prep_ping_instance.*,
-      REGEXP_REPLACE(NULLIF(prep_ping_instance.version, ''), '[^0-9.]+')    AS cleaned_version,
-      SPLIT_PART(cleaned_version, '.', 1)::NUMBER                           AS major_version,
-      SPLIT_PART(cleaned_version, '.', 2)::NUMBER                           AS minor_version,
-      major_version || '.' || minor_version                                 AS major_minor_version
-    FROM prep_ping_instance
+      prep_ping_instance_flattened.*,
+      REGEXP_REPLACE(NULLIF(prep_ping_instance_flattened.version, ''), '[^0-9.]+')    AS cleaned_version,
+      SPLIT_PART(cleaned_version, '.', 1)::NUMBER                                     AS major_version,
+      SPLIT_PART(cleaned_version, '.', 2)::NUMBER                                     AS minor_version,
+      major_version || '.' || minor_version                                           AS major_minor_version
+    FROM prep_ping_instance_flattened
       {% if is_incremental() %}
                   WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}})
       {% endif %}
@@ -102,6 +102,10 @@
       license_trial_ends_on                                         AS license_trial_ends_on,
       license_subscription_id                                       AS license_subscription_id,
       umau_value                                                    AS umau_value,
+      duo_pro_purchased_seats                                       AS duo_pro_purchased_seats,
+      duo_pro_assigned_seats                                        AS duo_pro_assigned_seats,
+      duo_enterprise_purchased_seats                                AS duo_enterprise_purchased_seats,
+      duo_enterprise_assigned_seats                                 AS duo_enterprise_assigned_seats,
       product_tier                                                  AS product_tier,
       main_edition                                                  AS main_edition,
       metrics_path                                                  AS metrics_path,
@@ -168,6 +172,10 @@
       uploaded_at                                                                                                 AS uploaded_at,
       ping_created_at::DATE                                                                                       AS ping_created_date,
       umau_value                                                                                                  AS umau_value,
+      duo_pro_purchased_seats                                                                                     AS duo_pro_purchased_seats,
+      duo_pro_assigned_seats                                                                                      AS duo_pro_assigned_seats,
+      duo_enterprise_purchased_seats                                                                              AS duo_enterprise_purchased_seats,
+      duo_enterprise_assigned_seats                                                                               AS duo_enterprise_assigned_seats,
       license_subscription_id                                                                                     AS dim_subscription_license_id,
       is_license_mapped_to_subscription                                                                           AS is_license_mapped_to_subscription,
       is_license_subscription_id_valid                                                                            AS is_license_subscription_id_valid,
@@ -182,5 +190,5 @@
     created_by="@icooper-acp",
     updated_by="@utkarsh060",
     created_date="2022-03-08",
-    updated_date="2024-08-01"
+    updated_date="2024-10-29"
 ) }}

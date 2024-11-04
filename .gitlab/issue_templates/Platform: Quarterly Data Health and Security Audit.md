@@ -31,11 +31,13 @@ Below checklist of activities would be run once for quarter to validate security
 
 1. [ ] Tableau: Downgrade Inactive Role Users: [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/tableau.md#downgrade_inactive_role_users)
 
-1. [ ] Tableau: Role Credentials for Snowflake Service Accounts: [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/tableau/update_service_account_password.md?ref_type=heads)
-
 ## Package version inventory
 
 1. [ ] Python and other tools/libraries inventory. [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/package_inventory.md#package-version-inventory)
+
+## Workday
+
+1. [ ] Workday Quarterly report to be provided to People Tech team of all changes made in Fivetran regarding the Workday connector [runbook[(https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/workday.md)
 
 
 <!-- DO NOT EDIT BELOW THIS LINE -->

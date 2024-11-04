@@ -932,3 +932,6 @@ models:
 
   - name: main_test_stats_e2e_metrics
     description: A model containing data for main_test_stats generated from end-to-end test metrics.
+
+  - name: hackerone
+    description: A model containing data from HackerOne bug bounty program

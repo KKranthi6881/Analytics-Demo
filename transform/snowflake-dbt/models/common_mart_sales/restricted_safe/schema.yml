@@ -760,22 +760,6 @@ models:
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
 
-  - name: mart_discount_arr
-    description: Model with Invoiced ARR used to calculate discounts across various dimensions.
-    columns:
-      - name: primary_key
-        description: Unique identifier of a product charge on the invoice amortized by month.
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "arr"]
-      - name: is_myb
-        description: Identifies if a subscription charge is for a multiple year term.
-      - name: current_term_months
-        description: Term of the subscription in months.
-      - name: current_term_years
-        description: Term of the subscription in years. Rounds to the one decimal point. For examples, an 18 month term subscription will be a 1.5 year term.
-
   - name: mart_delta_arr_parent_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer level"
     columns:

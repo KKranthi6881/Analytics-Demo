@@ -2546,6 +2546,10 @@ models:
       - name: created_date
       - name: subscription_action_type
         description: '{{ doc("subscription_action_type") }}'
+      - name: is_education_exemption_comment
+        description: Boolean field indicating whether or not the quote is exempt from the EDU perspective.
+      - name: is_education_approval_required
+        description: Boolean field indicating whether or not the quote needs approvals from the EDU perspective.
 
   - name: dim_license
     description: '{{ doc("dim_license") }}'

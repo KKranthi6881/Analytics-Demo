@@ -39,19 +39,23 @@ WITH dim_billing_account AS (
     dim_product_detail_id,
     dim_billing_account_id,
     dim_crm_account_id,
+    dim_charge_id,
     SUM(mrr)                                                                      AS mrr,
     SUM(arr)                                                                      AS arr,
     SUM(quantity)                                                                 AS quantity,
     ARRAY_AGG(DISTINCT unit_of_measure) WITHIN GROUP (ORDER BY unit_of_measure)   AS unit_of_measure
   FROM {{ ref('fct_mrr') }}
   WHERE subscription_status IN ('Active', 'Cancelled')
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=6) }}
 
 ), joined AS (
 
     SELECT
       --primary_key
-      {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 'dim_subscription.subscription_name', 'fct_mrr.dim_product_detail_id']) }}
+      {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 
+                                           'dim_subscription.subscription_name', 
+                                           'fct_mrr.dim_product_detail_id',
+                                           'fct_mrr.dim_charge_id']) }}
                                                                                       AS primary_key,
 
       --date info
@@ -143,6 +147,9 @@ WITH dim_billing_account AS (
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
+      --charge info
+      fct_mrr.dim_charge_id,
+
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring
       --  fct_mrr.charge_type,
@@ -214,5 +221,5 @@ WITH dim_billing_account AS (
     created_by="@msendal",
     updated_by="@chrissharp",
     created_date="2020-09-04",
-    updated_date="2024-08-26"
+    updated_date="2024-11-04"
 ) }}

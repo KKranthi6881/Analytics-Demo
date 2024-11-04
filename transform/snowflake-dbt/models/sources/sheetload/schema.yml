@@ -660,3 +660,5 @@ models:
         - not_null
 - name: sheetload_license_md5_to_subscription_mapping_source
   description: Manual mapping for licenses that did not have a subscription mapping
+- name: sheetload_multiple_delivery_types_per_month_charge_ids_source
+  description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month

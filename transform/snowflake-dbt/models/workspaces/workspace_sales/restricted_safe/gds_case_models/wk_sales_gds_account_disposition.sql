@@ -270,24 +270,24 @@ opportunity_renewal_output AS (
   and duplicate_renewal_order = 1
 ),
 
-opportunity_growth_prep AS (
-  SELECT
-    *,
-    RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date DESC)          AS close_date_rank_order,
-    RANK() OVER (PARTITION BY dim_crm_account_id, close_date ORDER BY net_arr DESC) AS close_date_multiple_narr_order
-  FROM wk_sales_gds_opportunities
-  WHERE sales_type = 'Add-On Business'
-    AND is_closed
-    AND is_won
-    AND net_arr > 0
-),
+-- opportunity_growth_prep AS (
+--   SELECT
+--     *,
+--     RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date DESC)          AS close_date_rank_order,
+--     RANK() OVER (PARTITION BY dim_crm_account_id, close_date ORDER BY net_arr DESC) AS close_date_multiple_narr_order
+--   FROM wk_sales_gds_opportunities
+--   WHERE sales_type = 'Add-On Business'
+--     AND is_closed
+--     AND is_won
+--     AND net_arr > 0
+-- ),
 
-opportunity_growth_output AS (
-  SELECT DISTINCT *
-  FROM opportunity_growth_prep
-  WHERE close_date_rank_order = 1
-    AND close_date_multiple_narr_order = 1
-),
+-- opportunity_growth_output AS (
+--   SELECT DISTINCT *
+--   FROM opportunity_growth_prep
+--   WHERE close_date_rank_order = 1
+--     AND close_date_multiple_narr_order = 1
+-- ),
 
 subscription_prep AS (
   SELECT
@@ -309,9 +309,9 @@ final_disposition AS (
     opportunity_renewal_output.dim_crm_opportunity_id                AS dim_crm_opportunity_id_next_renewal,
     opportunity_renewal_output.close_date                            AS close_date_next_renewal,
     opportunity_renewal_output.arr_basis_for_clari                   AS arr_basis_next_renewal,
-    opportunity_growth_output.dim_crm_opportunity_id                 AS dim_crm_opportunity_id_most_recent_growth,
-    opportunity_growth_output.close_date                             AS close_date_most_recent_growth,
-    opportunity_growth_output.net_arr                                AS net_arr_most_recent_growth,
+    -- opportunity_growth_output.dim_crm_opportunity_id                 AS dim_crm_opportunity_id_most_recent_growth,
+    -- opportunity_growth_output.close_date                             AS close_date_most_recent_growth,
+    -- opportunity_growth_output.net_arr                                AS net_arr_most_recent_growth,
     subscription_prep.dim_subscription_id                            AS sub_subscription_id,
     subscription_prep.dim_subscription_id_original                   AS sub_subscription_id_original,
     subscription_prep.subscription_status,
@@ -347,11 +347,11 @@ final_disposition AS (
   LEFT JOIN team_totals
   LEFT JOIN opportunity_renewal_output
     ON account_case_flags.dim_crm_account_id = opportunity_renewal_output.dim_crm_account_id
-  LEFT JOIN opportunity_growth_output
-    ON account_case_flags.dim_crm_account_id = opportunity_growth_output.dim_crm_account_id
+  -- LEFT JOIN opportunity_growth_output
+  --   ON account_case_flags.dim_crm_account_id = opportunity_growth_output.dim_crm_account_id
   LEFT JOIN subscription_prep
     ON opportunity_renewal_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id_current_open_renewal
-      OR (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL)
+      -- OR (opportunity_growth_output.dim_crm_opportunity_id = subscription_prep.dim_crm_opportunity_id AND subscription_prep.dim_crm_opportunity_id_current_open_renewal IS NULL)
   LEFT JOIN billing_accounts
     ON account_case_flags.dim_crm_account_id = billing_accounts.dim_crm_account_id
   LEFT JOIN qsr_failed_last_75

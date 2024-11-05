@@ -115,6 +115,8 @@ WITH prep_amendment AS (
     subscription.subscription_end_fiscal_year,
     subscription.subscription_created_date,
     subscription.subscription_updated_date,
+    subscription.subscription_created_datetime,
+    subscription.subscription_updated_datetime,
     subscription.term_start_date,
     subscription.term_end_date,
     subscription.term_start_month,
@@ -240,7 +242,7 @@ WITH prep_amendment AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@snalamaru",
+    updated_by="@mdrussell",
     created_date="2020-12-16",
-    updated_date="2024-08-23"
+    updated_date="2024-11-05"
 ) }}

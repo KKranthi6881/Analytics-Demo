@@ -21,6 +21,8 @@ def upload_blob(storage_client, bucket_name, source_file_name, destination_blob_
     # The ID of your GCP project
     # If you don't specify credentials when constructing the client, the
     # client library will look for credentials in the environment.
+
+    destination_blob_name = source_file_name.replace('target', 'dbt')
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(destination_blob_name)
 

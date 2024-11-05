@@ -1,4 +1,23 @@
 tables:
+  ci_builds_metadata:
+    advanced_metadata: true
+    export_schema: 'gitlab_com'    
+    is_incremental: False
+    database_type: ci
+    export_table: ci_builds_metadata
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT project_id
+      , timeout
+      , timeout_source
+      , interruptible
+      , config_options
+      , config_variables
+      , has_exposed_artifacts
+      , id
+      , exit_code
+      FROM p_ci_builds_metadata
   ci_builds_runner_session:
     export_schema: 'gitlab_com'
     is_incremental: False

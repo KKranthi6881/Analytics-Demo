@@ -3,11 +3,6 @@ version: 1
 models:
     - name: tableau_fivetran_workbook_source
       description: "{{ doc('tableau_fivetran_workbook') }}"
-      #data_tests:
-      #  - dbt_utils.unique_combination_of_columns:
-      #      combination_of_columns:
-      #        - site_luid
-      #        - event_id
       
       columns:
         - name: id

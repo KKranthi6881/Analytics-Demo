@@ -199,6 +199,7 @@
       cohort_diffs.dim_crm_account_id,
       cohort_diffs.dim_subscription_id,
       cohort_diffs.dim_product_detail_id,
+      cohort_diffs.dim_charge_id,
 
       --date info
       cohort_diffs.fiscal_quarter_name_fy,

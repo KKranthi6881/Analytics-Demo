@@ -109,7 +109,10 @@ models:
   - name: wk_sales_gds_account_disposition
     description : >
       Account data with appended summaries of recent cases and opportunities
-    columns:
-      - name: dim_crm_account_id
-        data_tests:
-          - not_null
+    data_tests : >
+      - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - dim_crm_account_id
+              - snapshot_id
+              - sub_subscription_id
+              - dim_crm_opportunity_id_next_renewal

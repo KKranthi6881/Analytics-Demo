@@ -42,9 +42,9 @@ databases:
       shared: false
   - cbraza_prep:
       shared: false
-  - cleroux_prod: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux_prod:
       shared: false
-  - cleroux_prep:  # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux_prep:
       shared: false
   - csharp_prod:
       shared: false
@@ -6373,6 +6373,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - akanwar:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - bparkhomchuk:
       member_of:
         - snowflake_analyst
@@ -6490,7 +6495,7 @@ users:
       can_login: true
       member_of:
         - cbraza
-  - cleroux: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux:
       can_login: false
       member_of: []
   - cmeddaugh:
@@ -7424,6 +7429,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - akanwar:
+      can_login: true
+      member_of:
+        - akanwar
   - lionel:
       can_login: true
       member_of:

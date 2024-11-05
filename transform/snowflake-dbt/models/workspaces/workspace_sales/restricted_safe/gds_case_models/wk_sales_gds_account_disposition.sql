@@ -31,7 +31,7 @@ qsr_failed_one AS (
 qsr_failed_last_75 AS (
   SELECT DISTINCT
     dim_crm_account_id,
-    dim_crm_opportunity_id,
+--    dim_crm_opportunity_id,
     TRUE AS qsr_failed_last_75
   FROM qsr_failed_one
   WHERE qsr_failed_last_75
@@ -62,7 +62,9 @@ auto_renew_will_fail AS (
 
 --Pulls existing Duo Trial lead cases
 existing_duo_trial AS (
-  SELECT dim_crm_account_id
+  SELECT 
+  distinct
+  dim_crm_account_id
   FROM {{ ref('prep_crm_case') }}
   WHERE record_type_id IN ('0128X000001pPRkQAM')
     AND subject = 'Duo Trial Started'
@@ -249,7 +251,10 @@ account_case_flags AS (
 opportunity_renewal_prep AS (
   SELECT
     *,
-    RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date ASC) AS close_date_rank_order
+    RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date ASC) AS close_date_rank_order,
+    RANK() OVER (PARTITION BY dim_crm_account_id, close_date ORDER BY arr_basis_for_clari DESC) AS close_date_multiple_narr_order,
+    RANK() OVER (PARTITION BY dim_crm_account_id, close_date,arr_basis_for_clari ORDER BY created_date DESC) AS
+duplicate_renewal_order
   FROM wk_sales_gds_opportunities
   WHERE sales_type = 'Renewal'
     AND is_closed = FALSE
@@ -261,6 +266,8 @@ opportunity_renewal_output AS (
   SELECT DISTINCT *
   FROM opportunity_renewal_prep
   WHERE close_date_rank_order = 1
+  and close_date_multiple_narr_order = 1
+  and duplicate_renewal_order = 1
 ),
 
 opportunity_growth_prep AS (

@@ -1,8 +1,9 @@
 """
 Namespace module for support instance_namespace_ping pipeline
 
-instance_namespace_metrics.py is responsible for uploading the following into Snowflake:
+namespace_metrics_calculation.py is responsible for uploading the following into Snowflake:
 - usage ping namespace
+- internal events namespace
 """
 
 import datetime
@@ -13,12 +14,15 @@ from logging import basicConfig, info
 
 from engine_factory import EngineFactory
 from fire import Fire
+from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
 
 
-class InstanceNamespaceMetrics:
+class NamespaceMetricsCalculation:
     """
-    Handling instance_namespace_metrics pipeline
+    Handling NamespaceMetricsCalculation pipeline
+    - usage ping namespace
+    - internal events namespace
     """
 
     def __init__(
@@ -27,6 +31,7 @@ class InstanceNamespaceMetrics:
         chunk_no=0,
         number_of_tasks=0,
         namespace_metrics_filter=None,
+        metrics_type="saas_usage_ping",
     ):
         if ping_date is not None:
             self.end_date = datetime.datetime.strptime(ping_date, "%Y-%m-%d").date()
@@ -40,19 +45,19 @@ class InstanceNamespaceMetrics:
         else:
             self.metrics_backfill_filter = []
 
+        self.metrics_type = metrics_type
+
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks
         self.chunk_no = chunk_no
         self.number_of_tasks = number_of_tasks
-
-        self.table_name = "gitlab_dotcom_namespace"
 
         self.engine_factory = EngineFactory()
         self.utils = Utils()
 
         self.SQL_INSERT_PART = (
             "INSERT INTO "
-            f"{self.engine_factory.schema_name}.{self.table_name}"
+            f"{self.engine_factory.schema_name}.{self.utils.config[metrics_type]['table_name']}"
             "(id, "
             "namespace_ultimate_parent_id, "
             "counter_value, "
@@ -64,7 +69,7 @@ class InstanceNamespaceMetrics:
             "_uploaded_at) "
         )
 
-    def get_meta_data_from_file(self, file_name: str) -> dict:
+    def get_queries(self, file_name: str) -> dict:
         """
         Load metadata from .json file from the file system
         param file_name: str
@@ -74,14 +79,14 @@ class InstanceNamespaceMetrics:
 
         return self.utils.load_from_json_file(file_name=full_path)
 
-    def get_metrics_filter(self) -> list:
+    def get_filter(self) -> list:
         """
         getter for metrics filter
         """
         return self.metrics_backfill_filter
 
     @staticmethod
-    def filter_instance_namespace_metrics(filter_list: list):
+    def filter_metrics(filter_list: list):
         """
         Filter instance_namespace_metrics for
         processing a namespace metrics load
@@ -122,13 +127,13 @@ class InstanceNamespaceMetrics:
 
         return name, prepared_sql, level
 
-    def prepare_insert_query(
+    def insert_query(
         self,
         query_dict: str,
         ping_name: str,
         ping_date: str,
         ping_level: str = "namespace",
-    ):
+    ) -> str:
         """
         Prepare query for insert and enrich it with few more values
         """
@@ -144,7 +149,7 @@ class InstanceNamespaceMetrics:
         return prepared_query
 
     @staticmethod
-    def generate_error_message(input_error: str) -> str:
+    def error_message(input_error: str) -> str:
         """
         Generate error message and delete characters
         Snowflake can't digest
@@ -157,7 +162,7 @@ class InstanceNamespaceMetrics:
 
         return res
 
-    def generate_error_insert(
+    def error_query(
         self,
         metrics_name: str,
         metrics_level: str,
@@ -191,30 +196,28 @@ class InstanceNamespaceMetrics:
         info(f"......inserting ERROR record: {error_record}")
         return error_record
 
-    def prepare_and_upload_results(self, query_dict: dict, conn) -> None:
+    def upload(self, query_dict: dict, conn) -> None:
         """
         Execute query and return results.
         This should be done directly in Snowflake
         """
         name, sql_select, level = self.get_prepared_values(query=query_dict)
 
-        sql_ready = self.prepare_insert_query(
+        sql_ready = self.insert_query(
             query_dict=sql_select, ping_name=name, ping_date=self.end_date
         )
 
         try:
             conn.execute(f"{sql_ready}")
         except Exception as programming_error:
-            error_message = self.generate_error_message(
-                input_error=str(programming_error)
-            )
+            error_message = self.error_message(input_error=str(programming_error))
 
             info(
                 f"......ERROR: {type(programming_error).__name__}...."
                 f"{error_message}"
             )
 
-            insert_error_record = self.generate_error_insert(
+            insert_error_record = self.error_query(
                 metrics_name=name,
                 metrics_level=level,
                 metric_sql_select=sql_select,
@@ -222,7 +225,7 @@ class InstanceNamespaceMetrics:
             )
             conn.execute(insert_error_record)
 
-    def chunk_list(self, namespace_size: int) -> tuple:
+    def chunks(self, namespace_size: int) -> tuple:
         """
         Determine minimum and maximum position
         for slicing queries in chunks
@@ -242,7 +245,7 @@ class InstanceNamespaceMetrics:
 
         return min_position, max_position
 
-    def process_namespace_ping(self, query_dict, connection) -> None:
+    def process(self, query_dict, connection) -> None:
         """
         Upload result of namespace ping to Snowflake
         """
@@ -252,16 +255,14 @@ class InstanceNamespaceMetrics:
         info(f"...Start loading metrics: {metric_name}")
 
         if "namespace_ultimate_parent_id" not in metric_query:
-            info(f"Skipping ping {metric_name} due to no namespace information.")
+            info(f"Skipping ping {metric_name} due to lack of namespace information.")
             return
 
-        self.prepare_and_upload_results(query_dict=query_dict, conn=connection)
+        self.upload(query_dict=query_dict, conn=connection)
 
         info(f"...End loading metrics: {metric_name}")
 
-    def calculate_namespace_metrics(
-        self, queries: dict, metrics_filter=lambda _: True
-    ) -> None:
+    def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
         """
         Get the list of queries in json file format
         and execute it on Snowflake to calculate
@@ -269,17 +270,17 @@ class InstanceNamespaceMetrics:
         """
         connection = self.engine_factory.connect()
 
-        for instance_namespace_query in queries:
+        for i, instance_namespace_query in enumerate(queries, start=1):
             if metrics_filter(instance_namespace_query):
-                self.process_namespace_ping(
-                    query_dict=instance_namespace_query, connection=connection
-                )
+                info(f"...Metrics counter: {i}/{len(queries)}")
+                self.process(query_dict=instance_namespace_query, connection=connection)
 
         connection.close()
         self.engine_factory.dispose()
 
-    def saas_instance_namespace_metrics(self, metrics_filter=lambda _: True):
+    def run(self, metrics_filter=lambda _: True):
         """
+        Run metrics calculation.
         Take a dictionary of the following type and run each
         query to then upload to a table in raw.
         {
@@ -295,20 +296,22 @@ class InstanceNamespaceMetrics:
         info("<<<START PROCESSING>>>")
         info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
 
-        namespace_queries = self.get_meta_data_from_file(
-            file_name=self.utils.NAMESPACE_FILE
+        if self.metrics_type == "internal_events_namespace_metrics":
+            internal_events = InternalEventsNamespaceMetrics()
+            internal_events.generate()
+
+        namespace_queries = self.get_queries(
+            file_name=self.utils.config[self.metrics_type]["source_file"]
         )
 
-        start_slice, end_slice = self.chunk_list(namespace_size=len(namespace_queries))
+        start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
 
         info(f"Will process: {len(namespace_queries)} queries")
 
-        self.calculate_namespace_metrics(
-            queries=namespace_queries, metrics_filter=metrics_filter
-        )
+        self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 
-        info("<<<END2 PROCESSING>>>")
+        info("<<<END PROCESSING>>>")
 
     def backfill(self):
         """
@@ -318,16 +321,14 @@ class InstanceNamespaceMetrics:
 
         # pick up metrics from the parameter list
         # and only if time_window_query == False
-        namespace_filter_list = self.get_metrics_filter()
+        namespace_filter_list = self.get_filter()
 
-        namespace_filter = self.filter_instance_namespace_metrics(
-            filter_list=namespace_filter_list
-        )
+        namespace_filter = self.filter_metrics(filter_list=namespace_filter_list)
 
-        self.saas_instance_namespace_metrics(metrics_filter=namespace_filter)
+        self.run(metrics_filter=namespace_filter)
 
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)
-    Fire(InstanceNamespaceMetrics)
+    Fire(NamespaceMetricsCalculation)
     info("Done with namespace pings.")

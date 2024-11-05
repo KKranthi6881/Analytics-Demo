@@ -808,7 +808,13 @@ models:
         - name: stage_1_discovery_date
           description: Date field from the Opportunity in SFDC - indicates the date that the opp reached stage 1.
         - name: crm_account_type
-          description: Text field from the Account in SFDC - indicates the Type of the account.  
+          description: Text field from the Account in SFDC - indicates the Type of the account. 
+        - name: account_groove_notes
+          description: The account Notes from Groove through SFDC. 
+        - name: account_groove_engagement_status
+          description: The account's engagement status from Groove through SFDC. 
+        - name: account_groove_inferred_status
+          description: The account's inferred status from Groove through SFDC. 
 
 
     - name: rpt_l2r_campaign_interactions

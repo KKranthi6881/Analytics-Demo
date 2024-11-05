@@ -495,6 +495,14 @@ models:
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
       description: '{{ doc("umau_value") }}'
+    - name: duo_pro_purchased_seats
+      description: '{{ doc("duo_pro_purchased_seats") }}'
+    - name: duo_pro_assigned_seats
+      description: '{{ doc("duo_pro_assigned_seats") }}'
+    - name: duo_enterprise_purchased_seats
+      description: '{{ doc("duo_enterprise_purchased_seats") }}'
+    - name: duo_enterprise_assigned_seats
+      description: '{{ doc("duo_enterprise_assigned_seats") }}'
     - name: instance_user_count
       description: '{{ doc("instance_user_count") }}'
     - name: collected_data_categories

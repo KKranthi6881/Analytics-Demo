@@ -59,6 +59,8 @@ sources:
         identifier: gitlab_db_catalog_resources
       - name: boards
         identifier: gitlab_db_boards
+      - name: ci_builds_metadata
+        identifier: gitlab_db_ci_builds_metadata
       - name: ci_build_trace_chunks
         identifier: gitlab_db_ci_build_trace_chunks
       - name: ci_build_trace_section_names
@@ -382,6 +384,8 @@ sources:
         identifier: gitlab_db_users_security_dashboard_projects
       - name: vulnerabilities
         identifier: gitlab_db_vulnerabilities
+      - name: vulnerability_identifiers
+        identifier: gitlab_db_vulnerability_identifiers
       - name: vulnerability_occurrences
         identifier: gitlab_db_vulnerability_occurrences
       - name: vulnerability_reads

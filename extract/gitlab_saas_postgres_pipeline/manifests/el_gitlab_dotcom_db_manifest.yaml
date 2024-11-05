@@ -1944,7 +1944,7 @@ tables:
       , setup_for_company
       , jobs_to_be_done
       , experiment_features_enabled
-      , code_suggestions
+      , NULL AS code_suggestions
       , early_access_program_participant
       , early_access_program_joined_by_id
       , seat_control
@@ -3182,6 +3182,26 @@ tables:
       , NULL AS raw_metadata
       , vulnerability_id
       FROM vulnerability_occurrences
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  vulnerability_identifiers:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'vulnerability_identifiers'
+    export_table_primary_key: 'id'
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , project_id
+      , fingerprint
+      , external_type
+      , name
+      , url
+      FROM vulnerability_identifiers
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   vulnerability_state_transitions:

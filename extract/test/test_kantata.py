@@ -7,7 +7,7 @@ from unittest.mock import patch
 # set env prior to importing kantata.config_dict
 os.environ["data_interval_start"] = "2024-01-01T08:00:00"
 os.environ["data_interval_end"] = "2024-01-02T08:00:00"
-from kantata import (
+from kantata_extract import (
     download_report_from_s3,
     has_valid_latest_export,
     retrieve_insight_report_external_identifier,
@@ -127,7 +127,7 @@ def test_retrieve_scheduled_insight_report():
     assert result_d == report_d1
 
 
-@patch("kantata.convert_timezone")
+@patch("kantata_extract.convert_timezone")
 def test_has_valid_latest_export(mock_convert_timezone):
     """
     Test1: latest_result key doesn't exist
@@ -189,7 +189,7 @@ def test_has_valid_latest_export(mock_convert_timezone):
     assert is_valid_latest_export5 is True
 
 
-@patch("kantata.make_request")
+@patch("kantata_extract.make_request")
 def test_download_report_from_s3(mock_make_request):
     """Test request was made correctly"""
     mock_response = mock_make_request.return_value

@@ -4,6 +4,11 @@
     })
 }}
 
+{{ config(
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
+) }}
+
 {{ simple_cte([
     ('map_namespace_internal', 'map_namespace_internal'),
     ('namespace_subscription_snapshots', 'gitlab_dotcom_gitlab_subscriptions_snapshots_namespace_id_base'),

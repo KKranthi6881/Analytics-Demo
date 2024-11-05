@@ -18,8 +18,7 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials'),
-    ('zuora_product_rate_plan_source', 'zuora_product_rate_plan_source')
+    ('customers_db_trials', 'customers_db_trials')
     ])
 }}
 

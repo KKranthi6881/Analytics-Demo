@@ -134,7 +134,7 @@ dbt_non_product_models_command = f"""
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
     dbt --no-use-colors run --profiles-dir profile --target prod --models dim_subscription; ret=$?;
-    python ../../orchestration/upload_dbt_file_to_gcp.py results; $ret
+    python ../../orchestration/upload_dbt_file_to_gcp.py manifest; $ret
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
     

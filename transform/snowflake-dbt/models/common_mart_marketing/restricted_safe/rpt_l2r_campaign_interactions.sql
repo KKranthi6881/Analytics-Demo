@@ -254,8 +254,6 @@
       mart_crm_opportunity.sales_qualified_source_grouped,
       mart_crm_opportunity.crm_account_gtm_strategy,
       mart_crm_opportunity.crm_account_focus_account,
-      mart_crm_opportunity.crm_opp_owner_sales_segment_stamped_grouped,
-      mart_crm_opportunity.crm_opp_owner_sales_segment_region_stamped_grouped,
       mart_crm_opportunity.lead_source AS opp_lead_source,
       mart_crm_opportunity.calculated_deal_count,
       mart_crm_opportunity.days_in_stage,

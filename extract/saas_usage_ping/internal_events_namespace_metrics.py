@@ -8,7 +8,6 @@ from typing import Any, Dict, Optional
 
 import yaml
 from fire import Fire
-from sqlalchemy.ext.baked import bakery
 
 from utils import Utils
 
@@ -21,7 +20,7 @@ class SQLGenerate:
     The get_time_frame method returns a
     """
 
-    def __init__(self, is_backfill:bool = False):
+    def __init__(self, is_backfill: bool = False):
         """
         Initialize the SQLGenerate class with the table name and utility object.
         """
@@ -181,9 +180,9 @@ class InternalEventsNamespaceMetrics:
         self.metrics_status = ["active"]
         self.util = Utils()
         self.util.headers = {}
-        self.is_backfill :bool = False
+        self.is_backfill: bool = False
 
-    def get_sql_metrics_definition(self,metric: dict) -> dict:
+    def get_sql_metrics_definition(self, metric: dict) -> dict:
         """
         Generate SQL template for internal events namespace metrics
         """
@@ -204,9 +203,7 @@ class InternalEventsNamespaceMetrics:
         """
         res = []
         for metric in metrics_data:
-            res.append(
-                self.get_sql_metrics_definition(metric=metric)
-            )
+            res.append(self.get_sql_metrics_definition(metric=metric))
 
         return res
 
@@ -236,9 +233,7 @@ class InternalEventsNamespaceMetrics:
         metrics_prepared = yaml.safe_load(metrics_raw.text)
 
         metrics_prepared = self.filter_metrics(metrics=metrics_prepared)
-        metrics_prepared = self.generate_sql_metrics(
-            metrics_data=metrics_prepared
-        )
+        metrics_prepared = self.generate_sql_metrics(metrics_data=metrics_prepared)
 
         self.util.save_to_json_file(
             file_name=self.util.config["internal_events_namespace_metrics"][

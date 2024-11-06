@@ -213,6 +213,7 @@ WITH prep_amendment AS (
       subscription.subscription_end_fiscal_year,
       subscription.subscription_created_date,
       subscription.subscription_updated_date,
+      subscription.subscription_updated_datetime,
       subscription.term_start_date,
       subscription.term_end_date,
       subscription.term_start_month,

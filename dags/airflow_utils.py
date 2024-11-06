@@ -579,7 +579,8 @@ def get_monday(day: datetime):
 
 def get_date(parameters, date_param: str) -> datetime:
     """
-    Get starting date (Monday in this case)
+    Convert date str to date type,
+    used when user passes in airflow backfill date params as string
     """
     res = parameters.get(date_param)
 

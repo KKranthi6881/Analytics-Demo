@@ -14,7 +14,11 @@
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
     ('map_installation_subscription_product','map_installation_subscription_product'),
     ('dim_product_detail', 'dim_product_detail'),
-    ('dim_crm_account', 'dim_crm_account')
+    ('dim_crm_account', 'dim_crm_account'),
+    ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
+    ('prep_trial', 'prep_trial'),
+    ('dim_subscription', 'dim_subscription'),
+    ('customers_db_trials', 'customers_db_trials')
     ])
 }}
 
@@ -42,6 +46,53 @@ Filters:
   WHERE behavior_at >= '2024-08-03'
     AND event_action LIKE 'request_%'
     AND app_id = 'gitlab_ai_gateway'
+
+), sm_dedicated_duo_trials AS (
+
+  SELECT 
+    customers_db_trials.subscription_name,
+    customers_db_trials.start_date          AS trial_start_date,
+    customers_db_trials.end_date            AS trial_end_date,
+    customers_db_trials.product_rate_plan_id,
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_category_short,
+    CASE
+      WHEN product_category_short = 'GitLab Duo Pro'
+        THEN 'Duo Pro Trial'
+      WHEN product_category_short = 'GitLab Duo Enterprise'
+        THEN 'Duo Enterprise Trial'
+     END                                                                                    AS product_rate_plan_category_general,
+    dim_product_detail.product_rate_plan_name,
+    dim_subscription.dim_subscription_id_original,
+    customers_db_trials.subscription_name                                                   AS enabled_by_sm_dedicated_duo_trial_subscription_name
+  FROM customers_db_trials
+  LEFT JOIN dim_product_detail
+    ON customers_db_trials.product_rate_plan_id = dim_product_detail.product_rate_plan_id
+  LEFT JOIN dim_subscription
+    ON customers_db_trials.subscription_name = dim_subscription.subscription_name
+     AND dim_subscription.subscription_version = 1
+  WHERE dim_product_detail.product_rate_plan_name ILIKE '%duo%'
+
+), dotcom_duo_trials AS (
+
+  SELECT DISTINCT
+    dim_namespace.dim_namespace_id,
+    CASE
+      WHEN prep_namespace_order_trial.trial_type = 2
+        THEN 'Duo Pro Trial'
+      WHEN prep_namespace_order_trial.trial_type IN (3,5,6)
+        THEN 'Duo Enterprise Trial'
+    END                                                               AS product_rate_plan_category_general,
+    prep_namespace_order_trial.order_start_date                       AS trial_start_date,
+    MAX(prep_trial.trial_end_date)                                    AS latest_trial_end_date
+  FROM prep_namespace_order_trial
+  LEFT JOIN prep_trial
+    ON prep_namespace_order_trial.dim_namespace_id = prep_trial.dim_namespace_id
+    AND prep_namespace_order_trial.order_start_date = prep_trial.trial_start_date
+    AND prep_trial.product_rate_plan_id LIKE '%duo%'
+  INNER JOIN dim_namespace
+    ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
+  WHERE prep_namespace_order_trial.trial_type IN (2,3,5,6)
+  GROUP BY ALL
 
 ), flattened AS (
 
@@ -72,7 +123,8 @@ Filters:
     map_installation_subscription_product.dim_installation_id,
     map_installation_subscription_product.dim_crm_account_id,
     dim_crm_account.crm_account_name,
-    dim_product_detail.*
+    dim_product_detail.*,
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))             AS product_rate_plan_category_general
   FROM map_installation_subscription_product
   LEFT JOIN dim_product_detail
     ON map_installation_subscription_product.dim_product_detail_id = dim_product_detail.dim_product_detail_id
@@ -84,30 +136,45 @@ Filters:
   SELECT DISTINCT 
     date_actual,
     dim_installation_id,
-    ARRAY_AGG(DISTINCT installation_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_subscription_id ASC)             AS dim_subscription_ids,
-    ARRAY_AGG(DISTINCT installation_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_crm_account_id ASC)               AS dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT installation_sub_product.crm_account_name) WITHIN GROUP (ORDER BY installation_sub_product.crm_account_name ASC)                   AS crm_account_names,
-    ARRAY_AGG(DISTINCT installation_sub_product.product_tier_name_short) WITHIN GROUP (ORDER BY installation_sub_product.product_tier_name_short ASC)     AS product_tier_names,
-    MAX(installation_sub_product.is_oss_or_edu_rate_plan)                                                                                                 AS oss_or_edu_rate_plans
+    ARRAY_AGG(DISTINCT installation_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_subscription_id ASC)                             AS dim_subscription_ids,
+    ARRAY_AGG(DISTINCT installation_sub_product.dim_subscription_id_original) WITHIN GROUP (ORDER BY installation_sub_product.dim_subscription_id_original)               AS dim_subscription_ids_original,
+    ARRAY_AGG(DISTINCT installation_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_crm_account_id ASC)                               AS dim_crm_account_ids,
+    ARRAY_AGG(DISTINCT installation_sub_product.crm_account_name) WITHIN GROUP (ORDER BY installation_sub_product.crm_account_name ASC)                                   AS crm_account_names,
+    ARRAY_AGG(DISTINCT installation_sub_product.product_rate_plan_category_general) WITHIN GROUP (ORDER BY installation_sub_product.product_rate_plan_category_general)   AS product_categories,
+    ARRAY_AGG(DISTINCT installation_sub_product.product_tier_name_short) WITHIN GROUP (ORDER BY installation_sub_product.product_tier_name_short ASC)                     AS product_tier_names,
+    MAX(installation_sub_product.is_oss_or_edu_rate_plan)                                                                                                                 AS oss_or_edu_rate_plans
   FROM installation_sub_product
   WHERE product_category = 'Base Products'
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE
-  GROUP BY 1,2
+  {{ dbt_utils.group_by(n=2) }}
 
 ), add_on_installation_sub_product AS (
 
   SELECT DISTINCT 
     date_actual,
     dim_installation_id,
-    ARRAY_AGG(DISTINCT installation_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_subscription_id ASC)             AS add_on_dim_subscription_ids,
-    ARRAY_AGG(DISTINCT installation_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_crm_account_id ASC)               AS add_on_dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT installation_sub_product.product_rate_plan_name) WITHIN GROUP (ORDER BY installation_sub_product.product_rate_plan_name ASC)       AS add_on_product_rate_plan_names
+    ARRAY_AGG(DISTINCT installation_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_subscription_id ASC)                                 AS add_on_dim_subscription_ids,
+    ARRAY_AGG(DISTINCT installation_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY installation_sub_product.dim_crm_account_id ASC)                                   AS add_on_dim_crm_account_ids,
+    ARRAY_AGG(DISTINCT installation_sub_product.crm_account_name) WITHIN GROUP (ORDER BY installation_sub_product.crm_account_name ASC)                                       AS add_on_crm_account_names,
+    ARRAY_AGG(DISTINCT installation_sub_product.product_rate_plan_category_general) WITHIN GROUP (ORDER BY installation_sub_product.product_rate_plan_category_general ASC)   AS add_on_product_categories
   FROM installation_sub_product
   WHERE product_category = 'Add On Services'
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE
-  GROUP BY 1,2
+  {{ dbt_utils.group_by(n=2) }}
+
+), add_on_sm_trial AS (
+
+  SELECT
+    date_actual,
+    dim_installation_id,
+    ARRAY_AGG(DISTINCT sm_dedicated_duo_trials.product_rate_plan_category_general) WITHIN GROUP (ORDER BY sm_dedicated_duo_trials.product_rate_plan_category_general ASC)   AS add_on_trial_product_categories
+  FROM installation_sub_product
+  LEFT JOIN sm_dedicated_duo_trials
+    ON installation_sub_product.dim_subscription_id_original = sm_dedicated_duo_trials.dim_subscription_id_original
+      AND installation_sub_product.date_actual BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
+  {{ dbt_utils.group_by(n=2) }}
 
 ), namespace_sub_product AS (
 
@@ -118,7 +185,8 @@ Filters:
     map_namespace_subscription_product.dim_namespace_id,
     map_namespace_subscription_product.dim_crm_account_id,
     dim_crm_account.crm_account_name,
-    dim_product_detail.*
+    dim_product_detail.*,
+    TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))              AS product_rate_plan_category_general
   FROM map_namespace_subscription_product
   LEFT JOIN dim_product_detail
     ON map_namespace_subscription_product.dim_product_detail_id = dim_product_detail.dim_product_detail_id
@@ -130,30 +198,33 @@ Filters:
   SELECT DISTINCT 
     date_actual,
     dim_namespace_id,
-    ARRAY_AGG(DISTINCT namespace_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_subscription_id ASC)                   AS enabled_by_dim_subscription_ids,
-    ARRAY_AGG(DISTINCT namespace_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_crm_account_id ASC)                     AS enabled_by_dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT namespace_sub_product.crm_account_name) WITHIN GROUP (ORDER BY namespace_sub_product.crm_account_name ASC)                         AS enabled_by_crm_account_names,
-    ARRAY_AGG(DISTINCT namespace_sub_product.product_tier_name_short) WITHIN GROUP (ORDER BY namespace_sub_product.product_tier_name_short ASC)           AS enabled_by_product_tier_names,
-    MAX(namespace_sub_product.is_oss_or_edu_rate_plan)                            AS enabled_by_oss_or_edu_rate_plan
+    ARRAY_AGG(DISTINCT namespace_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_subscription_id ASC)                             AS enabled_by_dim_subscription_ids,
+    ARRAY_AGG(DISTINCT namespace_sub_product.dim_subscription_id_original) WITHIN GROUP (ORDER BY namespace_sub_product.dim_subscription_id_original)               AS enabled_by_dim_subscription_ids_original,
+    ARRAY_AGG(DISTINCT namespace_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_crm_account_id ASC)                               AS enabled_by_dim_crm_account_ids,
+    ARRAY_AGG(DISTINCT namespace_sub_product.crm_account_name) WITHIN GROUP (ORDER BY namespace_sub_product.crm_account_name ASC)                                   AS enabled_by_crm_account_names,
+    ARRAY_AGG(DISTINCT namespace_sub_product.product_rate_plan_category_general) WITHIN GROUP (ORDER BY namespace_sub_product.product_rate_plan_category_general)   AS enabled_by_product_categories,
+    ARRAY_AGG(DISTINCT namespace_sub_product.product_tier_name_short) WITHIN GROUP (ORDER BY namespace_sub_product.product_tier_name_short ASC)                     AS enabled_by_product_tier_names,
+    MAX(namespace_sub_product.is_oss_or_edu_rate_plan)                                                                                                              AS enabled_by_oss_or_edu_rate_plan
   FROM namespace_sub_product
   WHERE product_category = 'Base Products'
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE
-  GROUP BY 1,2
+  {{ dbt_utils.group_by(n=2) }}
 
 ), add_on_namespace_sub_product AS (
 
   SELECT DISTINCT 
     date_actual,
     dim_namespace_id,
-    ARRAY_AGG(DISTINCT namespace_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_subscription_id ASC)                   AS enabled_by_add_on_dim_subscription_ids,
-    ARRAY_AGG(DISTINCT namespace_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_crm_account_id ASC)                     AS enabled_by_add_on_dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT namespace_sub_product.product_rate_plan_name) WITHIN GROUP (ORDER BY namespace_sub_product.product_rate_plan_name ASC)             AS enabled_by_add_on_product_rate_plan_names
+    ARRAY_AGG(DISTINCT namespace_sub_product.dim_subscription_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_subscription_id ASC)                                 AS enabled_by_add_on_dim_subscription_ids,
+    ARRAY_AGG(DISTINCT namespace_sub_product.dim_crm_account_id) WITHIN GROUP (ORDER BY namespace_sub_product.dim_crm_account_id ASC)                                   AS enabled_by_add_on_dim_crm_account_ids,
+    ARRAY_AGG(DISTINCT namespace_sub_product.crm_account_name) WITHIN GROUP (ORDER BY namespace_sub_product.crm_account_name ASC)                                       AS enabled_by_add_on_crm_account_names,
+    ARRAY_AGG(DISTINCT namespace_sub_product.product_rate_plan_category_general) WITHIN GROUP (ORDER BY namespace_sub_product.product_rate_plan_category_general ASC)   AS enabled_by_add_on_product_categories
   FROM namespace_sub_product
   WHERE product_category = 'Add On Services'
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE
-  GROUP BY 1,2
+  {{ dbt_utils.group_by(n=2) }}
 
 ), joined AS (
 
@@ -209,52 +280,65 @@ Filters:
 
     -- customer ids/product information
     COALESCE(
-      namespace_subscription.enabled_by_dim_subscription_ids,
-      installation_subscription.dim_subscription_ids
-      )                                                                       AS enabled_by_dim_subscription_ids_at_event_time,
-    ARRAY_TO_STRING(
-      COALESCE(
-        namespace_subscription.enabled_by_dim_crm_account_ids, 
-        installation_subscription.dim_crm_account_ids
-        ),
-      ' ,'
-      )                                                                       AS enabled_by_dim_crm_account_id_at_event_time,
-    ARRAY_TO_STRING(
-      COALESCE(
-        namespace_subscription.enabled_by_crm_account_names,
-        installation_subscription.crm_account_names
-        ),
-      ' ,'
-      )                                                                       AS enabled_by_crm_account_name_at_event_time,
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids),
+      IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids) = 0, NULL, installation_subscription.dim_subscription_ids)
+      )                                                                          AS enabled_by_dim_subscription_ids_at_event_time,
     COALESCE(
-      namespace_subscription.enabled_by_product_tier_names,
-      installation_subscription.product_tier_names
-      )                                                                       AS enabled_by_product_tier_names_at_event_time,
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids_original) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids_original),
+      IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids_original) = 0, NULL, installation_subscription.dim_subscription_ids_original)
+      )                                                                          AS enabled_by_dim_subscription_ids_original_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
-        add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids,
-        add_on_installation_sub_product.add_on_dim_subscription_ids
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_crm_account_ids) = 0, NULL, namespace_subscription.enabled_by_dim_crm_account_ids),
+        IFF(ARRAY_SIZE(installation_subscription.dim_crm_account_ids) = 0, NULL, installation_subscription.dim_crm_account_ids),
+        IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_crm_account_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_crm_account_ids),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_crm_account_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_crm_account_ids)
         ),
       ' ,'
-      )                                                                       AS enabled_by_add_on_dim_subscription_id_at_event_time,
+      )                                                                           AS enabled_by_dim_crm_account_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
-        add_on_namespace_sub_product.enabled_by_add_on_dim_crm_account_ids,
-        add_on_installation_sub_product.add_on_dim_crm_account_ids
+        IFF(ARRAY_SIZE(namespace_subscription.enabled_by_crm_account_names) = 0, NULL, namespace_subscription.enabled_by_crm_account_names),
+        IFF(ARRAY_SIZE(installation_subscription.crm_account_names) = 0, NULL, installation_subscription.crm_account_names),
+        IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_crm_account_names) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_crm_account_names),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_crm_account_names) = 0, NULL, add_on_installation_sub_product.add_on_crm_account_names)
         ),
       ' ,'
-      )                                                                       AS enabled_by_add_on_dim_crm_account_id_at_event_time,
+      )                                                                           AS enabled_by_crm_account_name_at_event_time,
+    COALESCE(
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
+      IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)
+      )                                                                           AS enabled_by_product_tier_names_at_event_time,
+    COALESCE(
+      IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_categories) = 0, NULL, namespace_subscription.enabled_by_product_categories),
+      IFF(ARRAY_SIZE(installation_subscription.product_categories) = 0, NULL, installation_subscription.product_categories)
+      )                                                                           AS enabled_by_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
-        add_on_namespace_sub_product.enabled_by_add_on_product_rate_plan_names,
-        add_on_installation_sub_product.add_on_product_rate_plan_names
+        IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_subscription_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_subscription_ids)
         ),
       ' ,'
-      )                                                                       AS enabled_by_add_on_product_rate_plan_name_at_event_time,
+      )                                                                           AS enabled_by_add_on_dim_subscription_id_at_event_time,
+    ARRAY_TO_STRING(
       COALESCE(
-        namespace_subscription.enabled_by_oss_or_edu_rate_plan,
-        installation_subscription.oss_or_edu_rate_plans
-        )                                                                      AS enabled_by_oss_or_edu_rate_plan_at_event_time
+        IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_product_categories) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_product_categories),
+        IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories)
+        ),
+      ' ,'
+      )                                                                           AS enabled_by_add_on_product_at_event_time,
+
+    ARRAY_TO_STRING(
+      COALESCE(
+        IFF(ARRAY_SIZE(add_on_sm_trial.add_on_trial_product_categories) = 0, NULL, add_on_sm_trial.add_on_trial_product_categories),
+        IFF(ARRAY_SIZE(TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general)) = 0, NULL, TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general))
+        ),
+      ' ,'
+      )                                                                           AS enabled_by_add_on_trial_product_at_event_time,
+    COALESCE(
+      namespace_subscription.enabled_by_oss_or_edu_rate_plan,
+      installation_subscription.oss_or_edu_rate_plans
+      )                                                                           AS enabled_by_oss_or_edu_rate_plan_at_event_time,
 
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
@@ -275,6 +359,13 @@ Filters:
   LEFT JOIN add_on_installation_sub_product
     ON flattened_with_installation_id.dim_installation_id = add_on_installation_sub_product.dim_installation_id
     AND flattened_with_installation_id.behavior_at::DATE = add_on_installation_sub_product.date_actual::DATE
+  LEFT JOIN dotcom_duo_trials
+    ON  flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
+    AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.trial_start_date
+    AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
+  LEFT JOIN add_on_sm_trial
+    ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
+     AND flattened_with_installation_id.behavior_at::DATE = add_on_sm_trial.date_actual::DATE
 
 )
 
@@ -283,6 +374,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2024-09-23"
+    updated_date="2024-10-23"
 ) }}
 

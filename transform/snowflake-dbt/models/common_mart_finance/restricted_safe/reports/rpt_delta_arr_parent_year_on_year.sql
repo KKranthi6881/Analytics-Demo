@@ -1,5 +1,3 @@
-{{ config(materialized='table') }}
-
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
@@ -52,6 +50,7 @@ child_account_arrs AS (
     SUM(ZEROIFNULL(arr))      AS arr,
     SUM(ZEROIFNULL(quantity)) AS quantity
   FROM rpt_arr
+  WHERE mrr != 0
   {{ dbt_utils.group_by(n=6) }}
 
 ),
@@ -63,7 +62,6 @@ py_arr_with_cy_parent AS (
     DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
     DATEADD('year', 1, dim_date.snapshot_date_fpa)           AS delta_arr_period_snapshot_date,
-
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
     MAX(product_ranking)                                     AS py_product_ranking,
@@ -87,7 +85,6 @@ py_arr_with_cy_parent AS (
     DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
     DATEADD('year', 1, dim_date.snapshot_date_fpa_fifth)     AS delta_arr_period_snapshot_date,
-
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
     MAX(product_ranking)                                     AS py_product_ranking,
@@ -111,7 +108,6 @@ cy_arr_with_cy_parent AS (
   SELECT
     parent_account_id,
     arr_month,
-
     MIN(is_arpu)                AS is_arpu,
     SUM(ZEROIFNULL(mrr))        AS retained_mrr,
     SUM(ZEROIFNULL(arr))        AS retained_arr,
@@ -140,9 +136,6 @@ final_arr AS (
     py_arr_with_cy_parent.py_product_category                                                                                                                                                  AS prior_year_product_category,
     cy_arr_with_cy_parent.retained_product_ranking                                                                                                                                             AS current_year_product_ranking,
     py_arr_with_cy_parent.py_product_ranking                                                                                                                                                   AS prior_year_product_ranking,
-    CASE
-      WHEN py_arr_with_cy_parent.is_arpu = 'TRUE' AND cy_arr_with_cy_parent.is_arpu = 'TRUE' THEN 'Y' ELSE 'N'
-    END                                                                                                                                                                                        AS is_arpu_combined,
     CASE
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 THEN '1. ARR > $100K'
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
@@ -199,8 +192,7 @@ final_with_delta AS (
     END AS type_of_arr_change,
     CASE
       WHEN
-        is_arpu_combined = 'Y'
-        AND type_of_arr_change IN ('Expansion', 'Contraction')
+        type_of_arr_change IN ('Expansion', 'Contraction')
         AND prior_year_quantity != current_year_quantity
         AND prior_year_quantity > 0
         THEN ZEROIFNULL(
@@ -212,17 +204,12 @@ final_with_delta AS (
     END AS seat_change_arr,
     CASE
       WHEN
-        is_arpu_combined = 'N'
-        AND type_of_arr_change IN ('Expansion', 'Contraction') THEN COALESCE(current_year_arr, 0) - COALESCE(prior_year_arr, 0)
-      WHEN
-        is_arpu_combined = 'Y'
-        AND prior_year_product_category = current_year_product_category
+        prior_year_product_category = current_year_product_category
         THEN current_year_quantity * (
             current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
           )
       WHEN
-        is_arpu_combined = 'Y'
-        AND prior_year_product_category != current_year_product_category
+        prior_year_product_category != current_year_product_category
         AND prior_year_product_ranking = current_year_product_ranking
         THEN current_year_quantity * (
             current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
@@ -231,8 +218,7 @@ final_with_delta AS (
     END AS price_change_arr,
     CASE
       WHEN
-        is_arpu_combined = 'Y'
-        AND prior_year_product_ranking != current_year_product_ranking
+        prior_year_product_ranking != current_year_product_ranking
         THEN ZEROIFNULL(
             current_year_quantity * (
               current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
@@ -243,8 +229,7 @@ final_with_delta AS (
     (
       CASE
         WHEN
-          is_arpu_combined = 'Y'
-          AND prior_year_product_ranking < current_year_product_ranking
+          prior_year_product_ranking < current_year_product_ranking
           THEN ZEROIFNULL(
               current_year_quantity * (
                 current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_arr / NULLIF(prior_year_quantity, 0)
@@ -256,8 +241,7 @@ final_with_delta AS (
     (
       CASE
         WHEN
-          is_arpu_combined = 'Y'
-          AND prior_year_product_ranking > current_year_product_ranking
+          prior_year_product_ranking > current_year_product_ranking
           THEN ZEROIFNULL(
               current_year_quantity * (
                 current_year_arr / NULLIF(current_year_quantity, 0) - prior_year_quantity / NULLIF(prior_year_quantity, 0)
@@ -286,7 +270,6 @@ SELECT
   prior_year_product_category,
   current_year_product_ranking,
   prior_year_product_ranking,
-  is_arpu_combined,
   prior_year_arr_band,
   prior_year_mrr,
   current_year_mrr,

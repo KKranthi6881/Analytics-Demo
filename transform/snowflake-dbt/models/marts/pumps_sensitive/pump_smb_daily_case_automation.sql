@@ -102,14 +102,14 @@ high_value_case_one AS (
     COALESCE(
       LOWER(subject) = 'high value account check in'
       OR CONTAINS(LOWER(case_type), 'inbound request')
-      OR (LOWER(subject) = 'fy25 high value account' AND status IN ('Open', 'In Progress') AND DATEDIFF('day', created_date, CURRENT_DATE) <= 90),
+      OR (LOWER(subject) = 'fy25 high value account' AND status LIKE ANY ('Open', 'In Progress%') AND DATEDIFF('day', created_date, CURRENT_DATE) <= 90),
       FALSE
     ) AS high_value_last_90
   FROM prep_crm_case
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
     OR (DATEDIFF('day', closed_date, CURRENT_DATE) <= 90 AND status = 'Closed: Resolved')
-    OR status IN ('Open', 'In Progress')
+    OR status LIKE ANY ('Open', 'In Progress%')
   )
   AND record_type_id IN ('0128X000001pPRkQAM')
 ),
@@ -132,7 +132,7 @@ any_case_last_90 AS (
   WHERE (
     (DATEDIFF('day', created_date, CURRENT_DATE) <= 90 AND status = 'Closed: Unresponsive')
     OR (DATEDIFF('day', closed_date, CURRENT_DATE) <= 90 AND status = 'Closed: Resolved')
-    OR status IN ('Open', 'In Progress')
+    OR status LIKE ANY ('Open', 'In Progress%')
   )
   AND record_type_id IN ('0128X000001pPRkQAM')
 ),
@@ -246,7 +246,7 @@ last_case_data_one AS (
   LEFT JOIN dim_crm_user
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND prep_crm_case.status IN ('Open', 'In Progress')
+    AND prep_crm_case.status LIKE ANY ('Open', 'In Progress%')
     AND LOWER(prep_crm_case.subject) != 'fy25 high value account'
 ),
 
@@ -279,7 +279,7 @@ open_cases AS (
     COUNT(DISTINCT case_id) AS count_cases
   FROM prep_crm_case
   WHERE record_type_id IN ('0128X000001pPRkQAM')
-    AND status IN ('Open', 'In Progress')
+    AND status LIKE ANY ('Open', 'In Progress%')
   GROUP BY 1
 ),
 

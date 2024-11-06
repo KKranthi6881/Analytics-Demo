@@ -18,7 +18,8 @@
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
-    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription')
+    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids')
 ]) }}
 
 
@@ -55,7 +56,10 @@
     FROM charges
     LEFT JOIN dim_product_detail
       ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+    LEFT JOIN exclude_charge_ids
+      ON charges.dim_charge_id = exclude_charge_ids.dim_charge_id
     WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
+      AND exclude_charge_ids.dim_charge_id IS NULL
 
 ), zuora_licenses_per_subscription AS (
   
@@ -751,7 +755,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@michellecooper",
+    updated_by="@mdrussell",
     created_date="2022-10-12",
-    updated_date="2024-10-02"
+    updated_date="2024-11-01"
 ) }}

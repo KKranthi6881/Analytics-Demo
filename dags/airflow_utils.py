@@ -3,12 +3,25 @@
 import os
 import pathlib
 import urllib.parse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Dict, List
 
+from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
+
+from kube_secrets import (
+    GITLAB_ANALYTICS_PRIVATE_TOKEN,
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_USER,
+)
+from kubernetes_helpers import get_affinity, get_toleration
+from kubernetes.client import models as k8s
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -264,6 +277,10 @@ def number_of_dbt_threads_argument(number_of_threads):
     return f"--threads {number_of_threads}"
 
 
+container_resources = k8s.V1ResourceRequirements(
+    requests={"memory": "1Gi", "cpu": "500m"}
+)
+
 # GitLab default settings for all DAGs
 gitlab_defaults = dict(
     get_logs=True,
@@ -271,6 +288,7 @@ gitlab_defaults = dict(
     in_cluster=not os.environ["IN_CLUSTER"] == "False",
     is_delete_operator_pod=True,
     namespace=os.environ["NAMESPACE"],
+    container_resources=container_resources,
     cmds=["/bin/bash", "-c"],
 )
 
@@ -369,3 +387,113 @@ dbt_install_deps_and_seed_nosha_cmd = f"""
 
 # command to exclude models (for test models) in dbt test command
 run_command_test_exclude = "--exclude staging.gitlab_com edm_snapshot"
+
+# Add common components for the Service ping DAGs
+service_ping_default_args = {
+    "depends_on_past": False,
+    "on_failure_callback": slack_failed_task,
+    "owner": "airflow",
+    "retries": 0,
+    "start_date": datetime(2020, 6, 7),
+    "dagrun_timeout": timedelta(hours=8),
+}
+
+service_ping_dag_secrets = [
+    SNOWFLAKE_ACCOUNT,
+    SNOWFLAKE_LOAD_ROLE,
+    SNOWFLAKE_LOAD_USER,
+    SNOWFLAKE_LOAD_PASSWORD,
+    SNOWFLAKE_PASSWORD,
+    SNOWFLAKE_USER,
+    GITLAB_ANALYTICS_PRIVATE_TOKEN,
+]
+
+service_ping_default_pod_env_vars = {
+    "RUN_DATE": "{{ next_ds }}",
+    "SNOWFLAKE_SYSADMIN_ROLE": "TRANSFORMER",
+    "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
+}
+
+service_ping_dag_config = {
+    "base_run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
+    "saas_usage_ping": {
+        "NUMBER_OF_TASKS": 30,
+        "DAG_NAME": "saas_usage_ping",
+        "DAG_DESCRIPTION": (
+            "This DAG run to calculate 2 types of metrics: "
+            "1) instance_combined_metrics and "
+            "2) instance_namespace_metrics "
+        ),
+        "task_name": "saas-namespace-usage-ping-chunk",
+        "task_name_usage_ping": "saas-instance-usage-ping-combined-metrics",
+        "affinity": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
+        "toleration": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
+    },
+    "internal_events_namespace_metrics": {
+        "NUMBER_OF_TASKS": 30,
+        "DAG_NAME": "internal_events_namespace_metrics",
+        "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
+        "task_name": "internal-event-namespace-usage-ping-chunk",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
+    },
+}
+
+
+def get_service_ping_task_name(
+    metrics_type: str, current_chunk: int, number_of_tasks: int
+) -> str:
+    """
+    Generate task name
+    """
+
+    return f"{service_ping_dag_config[metrics_type]['task_name']}-{current_chunk:02}-{number_of_tasks:02}"
+
+
+def generate_service_ping_command(
+    metrics_type: str, chunk_no: int, number_of_tasks: int
+):
+    """
+    Generate command to run instance_namespace_metrics (per chunk)
+    """
+    full_run_command = f"{service_ping_dag_config['base_run_command']} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}"
+    return f"""{clone_repo_cmd} && {full_run_command}"""
+
+
+def generate_namespace_task(
+    dag, metrics_type: str, current_chunk: int, number_of_tasks: int
+) -> KubernetesPodOperator:
+    """
+    Generate tasks for namespace
+    """
+    task_id = task_name = get_service_ping_task_name(
+        metrics_type=metrics_type,
+        current_chunk=current_chunk,
+        number_of_tasks=number_of_tasks,
+    )
+
+    command = generate_service_ping_command(
+        metrics_type=metrics_type,
+        chunk_no=current_chunk,
+        number_of_tasks=number_of_tasks,
+    )
+
+    pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
+
+    return KubernetesPodOperator(
+        **gitlab_defaults,
+        image=DATA_IMAGE,
+        task_id=task_id,
+        name=task_name,
+        secrets=service_ping_dag_secrets,
+        env_vars=pod_env_vars,
+        arguments=[command],
+        dag=dag,
+        retries=3,
+        affinity=get_affinity(
+            service_ping_dag_config[metrics_type]["affinity"]["namespace"]
+        ),
+        tolerations=get_toleration(
+            service_ping_dag_config[metrics_type]["toleration"]["namespace"]
+        ),
+    )

@@ -1,7 +1,8 @@
-
 WITH source AS (
+
   SELECT *
   FROM {{ source('linkedin_ads','ad_analytics_by_creative') }}
+
 ),
 
 renamed AS (
@@ -17,6 +18,7 @@ renamed AS (
 	_fivetran_synced::TIMESTAMP AS _fivetran_synced
 
   FROM source
+  
 )
 
 SELECT *

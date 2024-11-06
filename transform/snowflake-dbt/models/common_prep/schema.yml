@@ -1322,10 +1322,10 @@ models:
       - name: max_historical_user_count
         description: '{{ doc("historical_max_users") }}'
 
-  - name: prep_seat_link_installation_daily
-    description: '{{ doc("prep_seat_link_installation_daily") }}'
+  - name: prep_seat_link_installation_product_daily
+    description: '{{ doc("prep_seat_link_installation_product_daily") }}'
     columns:
-      - name: daily_seat_link_installation_sk
+      - name: daily_seat_link_installation_product_sk
         data_tests:
           - not_null
           - unique:
@@ -1354,6 +1354,14 @@ models:
         data_tests:
           - accepted_values:
               values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+      - name: product
+        description: Temporary field used to denote whether the record corresponds to the main GitLab software, Duo Pro, or Duo Enterprise.
+      - name: purchased_seats
+        description: '{{ doc("purchased_seats") }}'
+      - name: assigned_seats
+        description: '{{ doc("assigned_seats") }}'
+      - name: max_historical_user_count
+        description: As of this point in time, the installation's maximum number of assigned seats in history.
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'

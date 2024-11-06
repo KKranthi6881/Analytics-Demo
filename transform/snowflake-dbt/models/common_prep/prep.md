@@ -877,9 +877,9 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
-{% docs prep_seat_link_installation_daily %}
+{% docs prep_seat_link_installation_product_daily %}
 
-Contains the daily Seat Link record for every installation from the source Seat Link model where the `add_on_type` information is populated.
+Contains a Seat Link record for every installation, product, and day from the source Seat Link model. We exclude records that have no host or instance information.
 
 {% enddocs %}
 
@@ -896,6 +896,22 @@ Original add-on type from source data. May contain values like `code_suggestions
 This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
 
 Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+
+{% enddocs %}
+
+{% docs purchased_seats %}
+
+Number of seats purchased for the specified product. Also known as "licensed users".
+
+{% enddocs %}
+
+{% docs assigned_seats %}
+
+Number of seats assigned in the installation for the specified product. 
+Importantly, a license code can be applied to multiple installations, 
+so a single license can have assigned seats greater than purchased seats. 
+For the main GitLab application, we do not prevent customers from 
+assigning more seats than seats purchased. Also known as "billable users".
 
 {% enddocs %}
 

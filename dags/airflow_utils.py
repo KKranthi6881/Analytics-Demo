@@ -588,7 +588,7 @@ def get_date(parameters, date_param: str) -> datetime:
 
 
 def generate_backfill_task(
-    metrics_type: str, metrics, run_date: date, attach_to_dag
+    dag, metrics_type: str, metrics, run_date: date
 ) -> None:
     """
     Generate tasks for back-filling DAG start from Monday,

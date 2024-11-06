@@ -3346,6 +3346,7 @@ models:
       - name: spam_checkbox
       - name: context
       - name: feedback
+      - name: feedback_type
       - name: first_responded_date
       - name: time_to_first_response
       - name: next_steps

@@ -39,6 +39,7 @@ WITH source AS (
       source.spam_checkbox,
       source.context,
       source.feedback,
+      source.feedback_type,
       source.first_responded_date,
       source.time_to_first_response,
       source.next_steps,

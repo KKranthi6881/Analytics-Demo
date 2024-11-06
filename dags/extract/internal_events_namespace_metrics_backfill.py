@@ -42,7 +42,7 @@ if BACKFILL_PARAMETERS:
         catchup=False,
     )
 
-    for run in get_date_range(start=start_date, end=end_date):
+    for run_date in get_run_dates(start=start_date, end=end_date):
         metrics = BACKFILL_PARAMETERS.get("metrics_backfill")
         generate_backfill_task(
             metrics_type=metrics_type, metrics=metrics, run_date=run, attach_to_dag=dag

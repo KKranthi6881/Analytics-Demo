@@ -553,7 +553,7 @@ def get_backfill_task_name(metrics_type: str, start: date) -> str:
     return f"{service_ping_dag_config[metrics_type]['task_name']}-{start_monday}"
 
 
-def get_date_range(start: date, end: date) -> list:
+def get_run_dates(start: date, end: date) -> list:
     """
     Generate date range for loop to create tasks
     """

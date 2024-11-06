@@ -22,7 +22,7 @@ Please review the [SaaS Service Ping Automation](https://internal.gitlab.com/han
 
 ### Technical Implementation 
 
-There are relevant data structures:
+These are the relevant data structures:
 * SaaS SQL service ping: generated from running a series of `SQL` queries on top of to Snowflake replicated Gitlab.com SAAS Postgres data.
   * `Instance SQL metrics` - SQL queries stored in Snowflake which are translated from `Postgres` to `Snowflake` sql language. 
   * `Instance Redis metrics`: data from the `Redis` instance, obtained from an API endpoint.

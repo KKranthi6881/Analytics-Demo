@@ -17,24 +17,24 @@ WITH product_details AS (
 ), seat_link AS (
 
     SELECT
-      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'uuid'])}}      AS dim_installation_id,
-      zuora_subscription_id                                                         AS dim_subscription_id,
-      zuora_subscription_name                                                       AS subscription_name,
-      hostname                                                                      AS host_name,
+      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'source.uuid'])}}      AS dim_installation_id,
+      source.zuora_subscription_id                                                         AS dim_subscription_id,
+      source.zuora_subscription_name                                                       AS subscription_name,
+      source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
-      uuid                                                                          AS dim_instance_id,
-      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                  AS dim_product_tier_id,
-      product_delivery_type,
-      product_deployment_type,
-      report_date,
-      created_at,
-      updated_at,
-      add_on_metrics_user_count
-    FROM {{ ref('customers_db_license_seat_links_source') }}
+      source.uuid                                                                          AS dim_instance_id,
+      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                         AS dim_product_tier_id,
+      source.product_delivery_type,
+      source.product_deployment_type,
+      source.report_date,
+      source.created_at,
+      source.updated_at,
+      source.add_on_metrics_user_count
+    FROM {{ ref('customers_db_license_seat_links_source') }} AS source
     INNER JOIN {{ ref('prep_order') }}
-      ON customers_db_license_seat_links_source.order_id = prep_order.internal_order_id
+      ON source.order_id = prep_order.internal_order_id
     LEFT JOIN {{ ref('prep_host') }}
-      ON customers_db_license_seat_links_source.hostname = prep_host.host_name
+      ON source.hostname = prep_host.host_name
     LEFT OUTER JOIN product_details
       ON prep_order.product_rate_plan_id = product_details.product_rate_plan_id
 
@@ -83,7 +83,6 @@ final AS (
     assigned_seats,
     purchased_seats
   FROM flattened
-  WHERE add_on_type IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_subscription_id, dim_installation_id, add_on_type ORDER BY updated_at, assigned_seats DESC) = 1
 
 )

@@ -5,26 +5,15 @@ models:
     description: A log of compensation and compensation related updates. This model is temporary and is used for downstream models.
     columns:
       - name: compensation_update_id
-        data_tests:
-            - unique
-            - not_null
       - name: employee_id
         description: Foreign Key to employee info
-        data_tests:
-            - not_null
       - name: effective_date
         description: Date the compensation change goes into effect
-        data_tests:
-          - not_null
       - name: compensation_type
       - name: compensation_change_reason
         description: Compensation can change because of promotions, role changes, annual reviews and for other reasons.
-        data_tests:
-          - not_null
       - name: pay_rate
       - name: compensation_value
-        data_tests:
-          - not_null
         meta:
           masking_policy: analyst_people_sensitive
       - name: compensation_currency

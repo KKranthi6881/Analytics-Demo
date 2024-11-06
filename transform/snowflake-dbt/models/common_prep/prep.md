@@ -877,6 +877,28 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
+{% docs prep_seat_link_installation_daily %}
+
+Contains the daily Seat Link record for every installation from the source Seat Link model where the `add_on_type` information is populated.
+
+{% enddocs %}
+
+{% docs add_on_metrics_user_count %}
+
+A JSON array continaing the latest add_on_type, purchased_seats and assigned_seats from the source Seat Link model.
+
+{% enddocs %}
+
+{% docs add_on_type_original %}
+
+Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
+
+This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
+
+Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+
+{% enddocs %}
+
 {% docs prep_pto %}
 
 Prep table to store approved absences that fall on a working day and an additional absence_status column. 

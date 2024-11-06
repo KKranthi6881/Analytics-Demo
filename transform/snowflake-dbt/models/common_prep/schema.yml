@@ -1322,6 +1322,39 @@ models:
       - name: max_historical_user_count
         description: '{{ doc("historical_max_users") }}'
 
+  - name: prep_seat_link_installation_daily
+    description: '{{ doc("prep_seat_link_installation_daily") }}'
+    columns:
+      - name: daily_seat_link_installation_sk
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "report_date >= DATEADD('day', -3, CURRENT_DATE())"
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: host_name
+        description: '{{ doc("host_name") }}'
+      - name: dim_host_id
+        description: '{{ doc("dim_host_id") }}'
+      - name: dim_instance_id
+        description: '{{ doc("dim_instance_id") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: add_on_metrics_user_count
+        description: '{{ doc("add_on_metrics_user_count") }}'
+      - name: add_on_type_original
+        description: '{{ doc("add_on_type_original") }}'
+        data_tests:
+          - accepted_values:
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
     columns:

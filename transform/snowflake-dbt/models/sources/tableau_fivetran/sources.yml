@@ -15,4 +15,13 @@ sources:
     tables:
       - name: workbook
         description: "{{ doc('tableau_fivetran_workbook') }}"
+      
+      - name: data_source
+        description: "{{ doc('tableau_fivetran_data_source') }}"
+      
+      - name: project
+        description: "{{ doc('tableau_fivetran_project') }}"
+     
+      - name: extract_refresh_task
+        description: "{{ doc('tableau_fivetran_extract_refresh_task') }}"
           

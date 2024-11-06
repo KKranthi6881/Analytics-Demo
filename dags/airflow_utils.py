@@ -579,6 +579,8 @@ def get_monday(day: datetime):
 def get_date(parameters, date_param: str) -> datetime:
     """
     Get starting date (Monday in this case)
+    Convert date str to date type,
+    used when user passes in airflow backfill date params as string
     """
     res = parameters.get(date_param)
 
@@ -586,6 +588,7 @@ def get_date(parameters, date_param: str) -> datetime:
 
 
 def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
+
     """
     Generate tasks for back-filling DAG start from Monday,
     as the original pipeline run on Monday

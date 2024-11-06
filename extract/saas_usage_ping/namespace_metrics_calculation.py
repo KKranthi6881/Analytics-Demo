@@ -319,7 +319,7 @@ class NamespaceMetricsCalculation:
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
-            internal_events.generate(backfill=bool(metrics_filter))
+            internal_events.generate(is_backfill=bool(metrics_filter))
 
         namespace_queries = self.get_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]

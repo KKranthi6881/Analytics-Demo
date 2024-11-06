@@ -440,8 +440,10 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
     depending on if it's a backfill or not
     """
 
-    no_backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=False)
-    backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=True)
+    sql_backfill = SQLGenerate(is_backfill=True)
+
+    no_backfill_sql_statement = sql_generate.transform(metrics=metrics)
+    backfill_sql_statement = sql_backfill.transform(metrics=metrics)
 
     if metrics.get("time_frame") == "all":
         assert no_backfill_sql_statement == backfill_sql_statement
@@ -466,7 +468,7 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
 
 
 @pytest.mark.parametrize(
-    "metrics, backfill, expected_result",
+    "metrics, is_backfill, expected_result",
     [
         (
             {"data_source": "redis", "time_frame": "7d"},
@@ -500,11 +502,13 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
         ),
     ],
 )
-def test_get_additional_filters(sql_generate, metrics, backfill, expected_result):
+def test_get_additional_filters(sql_generate, metrics, is_backfill, expected_result):
     """
     Test the get_additional_filters method of SQLGenerate class
     """
-    assert sql_generate.get_additional_filters(metrics, backfill) == expected_result
+    sql_generate.is_backfill = is_backfill
+
+    assert sql_generate.get_additional_filters(metrics) == expected_result
 
 
 @pytest.mark.skipif(
@@ -527,8 +531,10 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
     metrics_prepared = internal_events_namespace_metrics.filter_metrics(
         metrics=metrics_prepared
     )
+
+    internal_events_namespace_metrics.is_backfill = True
     metrics_prepared = internal_events_namespace_metrics.generate_sql_metrics(
-        metrics_data=metrics_prepared, backfill=True
+        metrics_data=metrics_prepared
     )
 
     def validate_metric(metric):

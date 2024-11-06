@@ -96,7 +96,9 @@ wk_sales_gds_cases AS (
 ),
 
 wk_sales_gds_account_snapshots AS (
-  SELECT * FROM {{ ref('wk_sales_gds_account_snapshots') }}
+  SELECT 
+  DISTINCT
+  * FROM {{ ref('wk_sales_gds_account_snapshots') }}
   WHERE
     gds_account_flag
     AND snapshot_date = DATEADD('day', -1, CURRENT_DATE)

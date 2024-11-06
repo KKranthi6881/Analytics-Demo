@@ -10,7 +10,6 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
-
 from kube_secrets import (
     GITLAB_ANALYTICS_PRIVATE_TOKEN,
     SNOWFLAKE_ACCOUNT,
@@ -20,8 +19,8 @@ from kube_secrets import (
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_USER,
 )
-from kubernetes_helpers import get_affinity, get_toleration
 from kubernetes.client import models as k8s
+from kubernetes_helpers import get_affinity, get_toleration
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -545,11 +544,11 @@ def date_to_str(input_date: date) -> str:
     return input_date.strftime("%Y%m%d")
 
 
-def get_backfill_task_name(metrics_type: str, start: date) -> str:
+def get_backfill_task_name(metrics_type: str, run_date: date) -> str:
     """
     Generate task name
     """
-    start_monday = date_to_str(input_date=start)
+    start_monday = date_to_str(input_date=run_date)
     return f"{service_ping_dag_config[metrics_type]['task_name']}-{start_monday}"
 
 
@@ -586,9 +585,7 @@ def get_date(parameters, date_param: str) -> datetime:
     return datetime.strptime(res, "%Y-%m-%d")
 
 
-def generate_backfill_task(
-    metrics_type: str, metrics, run_date: date, attach_to_dag
-) -> None:
+def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
     """
     Generate tasks for back-filling DAG start from Monday,
     as the original pipeline run on Monday
@@ -602,7 +599,7 @@ def generate_backfill_task(
     pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
 
     task_id = task_name = get_backfill_task_name(
-        metrics_type=metrics_type, start=run_date
+        metrics_type=metrics_type, run_date=run_date
     )
 
     command = get_backfill_command(metrics_type=metrics_type)
@@ -617,5 +614,5 @@ def generate_backfill_task(
         arguments=[command],
         affinity=get_affinity("extraction_highmem"),
         tolerations=get_toleration("extraction_highmem"),
-        dag=attach_to_dag,
+        dag=dag,
     )

@@ -14,8 +14,8 @@ from airflow.models import Variable
 from airflow_utils import (
     generate_backfill_task,
     get_date,
-    get_run_dates,
     get_monday,
+    get_run_dates,
     service_ping_dag_config,
     service_ping_default_args,
 )
@@ -45,5 +45,5 @@ if BACKFILL_PARAMETERS:
     for run_date in get_run_dates(start=start_date, end=end_date):
         metrics = BACKFILL_PARAMETERS.get("metrics_backfill")
         generate_backfill_task(
-            metrics_type=metrics_type, metrics=metrics, run_date=run_date, attach_to_dag=dag
+            dag=dag, metrics_type=metrics_type, metrics=metrics, run_date=run_date
         )

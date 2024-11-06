@@ -41,6 +41,7 @@ renamed AS (
     Close_Case_Spam__c AS spam_checkbox, 
     context__c AS context,
     feedback__c AS feedback,
+    feedback_type__c as feedback_type,
     Date_Time_First_Responded__c AS first_responded_date,
     Time_to_First_Response__c AS time_to_first_response, 
     Notes__c AS next_steps,

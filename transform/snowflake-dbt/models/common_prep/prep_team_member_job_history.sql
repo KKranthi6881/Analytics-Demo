@@ -45,14 +45,6 @@ bhr_job_role AS (
 
 ),
 
-bhr_directory AS (
-
-  SELECT *
-  FROM {{ ref('employee_directory') }}
-
-
-),
-
 job_profiles_historical AS (
 
   SELECT *
@@ -61,12 +53,6 @@ job_profiles_historical AS (
 
 ),
 
-cost_centers_historical AS (
-
-  SELECT *
-  FROM {{ ref('blended_cost_centers_source') }}
-
-),
 
 bhr_job_info_historical AS (
   SELECT

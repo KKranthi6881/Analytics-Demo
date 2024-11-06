@@ -545,7 +545,7 @@ def date_to_str(input_date: date) -> str:
     return input_date.strftime("%Y%m%d")
 
 
-def get_backfill_task_name(metrics_type: str, start: date) -> str:
+def get_backfill_task_name(metrics_type: str, run_date: date) -> str:
     """
     Generate task name
     """

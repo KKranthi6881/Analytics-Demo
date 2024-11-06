@@ -34,7 +34,7 @@ delta_changes AS (
     ON main.dim_parent_crm_account_id = quarter.dim_parent_crm_account_id
       AND quarter.arr_month = DATEADD('month', -3, main.arr_month)
   LEFT JOIN parent_arr AS year
-    ON main.dim_parent_crm_account_id = quarter.dim_parent_crm_account_id
+    ON main.dim_parent_crm_account_id = year.dim_parent_crm_account_id
       AND year.arr_month = DATEADD('month', -12, main.arr_month)
 )
 

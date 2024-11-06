@@ -613,6 +613,30 @@ The unique monthly active user (UMAU) value for the installation (i.e., the valu
 
 {% enddocs %}
 
+{% docs duo_pro_purchased_seats %}
+
+The number of Duo Pro seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_pro_assigned_seats %}
+
+The number of Duo Pro seats assigned for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_purchased_seats %}
+
+The number of Duo Enterprise seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_assigned_seats %}
+
+The number of Duo Enterprise seats assigned for the installation
+
+{% enddocs %}
+
 {% docs is_paid_gmau %}
 
 Boolean flag set to True if the metric (Service Ping data) is chosen for the group's paid GMAU metric

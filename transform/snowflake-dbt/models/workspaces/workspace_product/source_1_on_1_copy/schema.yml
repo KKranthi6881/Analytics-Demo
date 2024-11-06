@@ -13,6 +13,8 @@ models:
 
   - name: gitlab_dotcom_fork_network_members
     description: Workspace model of the source data (deduplicated).
+  - name: gitlab_dotcom_ci_builds_metadata
+    description: Workspace model of the source data (deduplicated).
 
   - name: gitlab_dotcom_pages_domains
     description: Workspace model of the source data (deduplicated).

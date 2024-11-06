@@ -318,6 +318,10 @@ models:
       greenhouse:
         +schema: greenhouse
 
+      hackerone:
+        +materialized: table
+        +schema: hackerone
+
       handbook:
         +schema: handbook
 

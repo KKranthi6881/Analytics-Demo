@@ -4,7 +4,7 @@ WITH sfdc_campaign_info AS (
     FROM {{ ref('sfdc_campaign_source') }}
     WHERE NOT is_deleted
 
-), final AS (
+), intermediate AS (
 
     SELECT
       -- campaign ids
@@ -76,12 +76,59 @@ WITH sfdc_campaign_info AS (
 
     FROM sfdc_campaign_info
 
+), campaign_parent AS (
+
+    SELECT
+        intermediate.dim_campaign_id,
+        intermediate.campaign_name,
+        parent_campaign.dim_campaign_id AS dim_parent_campaign_id,
+        parent_campaign.campaign_name AS parent_campaign_name        
+    FROM intermediate
+    LEFT JOIN intermediate AS parent_campaign
+        ON intermediate.dim_parent_campaign_id=parent_campaign.dim_campaign_id
+
+), series_final AS (
+
+    SELECT
+        campaign_parent.dim_campaign_id,
+        campaign_parent.campaign_name,
+        campaign_parent.dim_parent_campaign_id,
+        campaign_parent.parent_campaign_name,
+        CASE
+            WHEN series.dim_parent_campaign_id IS NULL AND LOWER(series.campaign_name) LIKE '%series%'
+                THEN series.dim_campaign_id
+            WHEN  LOWER(series.parent_campaign_name) LIKE '%series%'
+                THEN series.dim_parent_campaign_id   
+            ELSE NULL     
+        END AS series_campaign_id,
+        CASE
+            WHEN series.parent_campaign_name IS NULL AND LOWER(series.campaign_name) LIKE '%series%'
+                THEN series.campaign_name
+            WHEN LOWER(series.parent_campaign_name) LIKE '%series%'
+                THEN series.parent_campaign_name  
+            ELSE NULL       
+        END AS series_campaign_name
+    FROM campaign_parent
+    LEFT JOIN campaign_parent AS series
+        ON campaign_parent.dim_parent_campaign_id = series.dim_campaign_id
+
+), final AS (
+
+    SELECT
+        intermediate.*,
+        series_campaign_id,
+        series_campaign_name
+    FROM intermediate
+    LEFT JOIN series_final
+        ON intermediate.dim_campaign_id=series_final.dim_campaign_id
+
 )
+
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-03-01",
-    updated_date="2024-10-09"
+    updated_date="2024-10-28"
 ) }}

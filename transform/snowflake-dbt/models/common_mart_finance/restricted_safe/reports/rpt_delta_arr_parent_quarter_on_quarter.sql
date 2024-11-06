@@ -50,6 +50,7 @@ child_account_arrs AS (
     SUM(ZEROIFNULL(arr))      AS arr,
     SUM(ZEROIFNULL(quantity)) AS quantity
   FROM rpt_arr
+  WHERE mrr != 0
   {{ dbt_utils.group_by(n=6) }}
 
 ),
@@ -61,7 +62,6 @@ py_arr_with_cy_parent AS (
     DATEADD('month', 3, child_account_arrs.arr_month)        AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
     DATEADD('month', 3, dim_date.snapshot_date_fpa)          AS retention_period_snapshot_date,
-
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
     MAX(product_ranking)                                     AS py_product_ranking,
@@ -85,7 +85,6 @@ py_arr_with_cy_parent AS (
     DATEADD('month', 3, child_account_arrs.arr_month)        AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
     DATEADD('month', 3, dim_date.snapshot_date_fpa_fifth)    AS retention_period_snapshot_date,
-
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
     MAX(product_ranking)                                     AS py_product_ranking,
@@ -109,7 +108,6 @@ cy_arr_with_cy_parent AS (
   SELECT
     parent_account_id,
     arr_month,
-
     MIN(is_arpu)                AS is_arpu,
     SUM(ZEROIFNULL(mrr))        AS retained_mrr,
     SUM(ZEROIFNULL(arr))        AS retained_arr,
@@ -138,9 +136,6 @@ final_arr AS (
     py_arr_with_cy_parent.py_product_category                                                                                                                                                  AS prior_quarter_product_category,
     cy_arr_with_cy_parent.retained_product_ranking                                                                                                                                             AS current_quarter_product_ranking,
     py_arr_with_cy_parent.py_product_ranking                                                                                                                                                   AS prior_quarter_product_ranking,
-    CASE
-      WHEN py_arr_with_cy_parent.is_arpu = 'TRUE' AND cy_arr_with_cy_parent.is_arpu = 'TRUE' THEN 'Y' ELSE 'N'
-    END                                                                                                                                                                                        AS is_arpu_combined,
     CASE
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 THEN '1. ARR > $100K'
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
@@ -178,7 +173,7 @@ final_arr AS (
   LEFT JOIN dim_crm_account_live
     ON dim_crm_account_live.dim_crm_account_id_live = COALESCE(py_arr_with_cy_parent.parent_account_id_in_delta_arr_month, cy_arr_with_cy_parent.parent_account_id)
 
-  {{ dbt_utils.group_by(n=15) }}
+  GROUP BY ALL
 
 ),
 
@@ -197,8 +192,7 @@ final_with_delta AS (
     END AS type_of_arr_change,
     CASE
       WHEN
-        is_arpu_combined = 'Y'
-        AND type_of_arr_change IN ('Expansion', 'Contraction')
+        type_of_arr_change IN ('Expansion', 'Contraction')
         AND prior_quarter_quantity != current_quarter_quantity
         AND prior_quarter_quantity > 0
         THEN ZEROIFNULL(
@@ -210,17 +204,12 @@ final_with_delta AS (
     END AS seat_change_arr,
     CASE
       WHEN
-        is_arpu_combined = 'N'
-        AND type_of_arr_change IN ('Expansion', 'Contraction') THEN COALESCE(current_quarter_arr, 0) - COALESCE(prior_quarter_arr, 0)
-      WHEN
-        is_arpu_combined = 'Y'
-        AND prior_quarter_product_category = current_quarter_product_category
+        prior_quarter_product_category = current_quarter_product_category
         THEN current_quarter_quantity * (
             current_quarter_arr / NULLIF(current_quarter_quantity, 0) - prior_quarter_arr / NULLIF(prior_quarter_quantity, 0)
           )
       WHEN
-        is_arpu_combined = 'Y'
-        AND prior_quarter_product_category != current_quarter_product_category
+        prior_quarter_product_category != current_quarter_product_category
         AND prior_quarter_product_ranking = current_quarter_product_ranking
         THEN current_quarter_quantity * (
             current_quarter_arr / NULLIF(current_quarter_quantity, 0) - prior_quarter_arr / NULLIF(prior_quarter_quantity, 0)
@@ -229,8 +218,7 @@ final_with_delta AS (
     END AS price_change_arr,
     CASE
       WHEN
-        is_arpu_combined = 'Y'
-        AND prior_quarter_product_ranking != current_quarter_product_ranking
+        prior_quarter_product_ranking != current_quarter_product_ranking
         THEN ZEROIFNULL(
             current_quarter_quantity * (
               current_quarter_arr / NULLIF(current_quarter_quantity, 0) - prior_quarter_arr / NULLIF(prior_quarter_quantity, 0)
@@ -241,8 +229,7 @@ final_with_delta AS (
     (
       CASE
         WHEN
-          is_arpu_combined = 'Y'
-          AND prior_quarter_product_ranking < current_quarter_product_ranking
+          prior_quarter_product_ranking < current_quarter_product_ranking
           THEN ZEROIFNULL(
               current_quarter_quantity * (
                 current_quarter_arr / NULLIF(current_quarter_quantity, 0) - prior_quarter_arr / NULLIF(prior_quarter_quantity, 0)
@@ -254,8 +241,7 @@ final_with_delta AS (
     (
       CASE
         WHEN
-          is_arpu_combined = 'Y'
-          AND prior_quarter_product_ranking > current_quarter_product_ranking
+          prior_quarter_product_ranking > current_quarter_product_ranking
           THEN ZEROIFNULL(
               current_quarter_quantity * (
                 current_quarter_arr / NULLIF(current_quarter_quantity, 0) - prior_quarter_quantity / NULLIF(prior_quarter_quantity, 0)
@@ -284,7 +270,6 @@ SELECT
   prior_quarter_product_category,
   current_quarter_product_ranking,
   prior_quarter_product_ranking,
-  is_arpu_combined,
   prior_quarter_arr_band,
   prior_quarter_mrr,
   current_quarter_mrr,
@@ -296,10 +281,10 @@ SELECT
   prior_quarter_quantity,
   current_quarter_quantity,
   type_of_arr_change,
-  CASE WHEN type_of_arr_change in ('Expansion','Contraction') THEN seat_change_arr ELSE 0 END AS seat_change_arr,
-  CASE WHEN type_of_arr_change in ('Expansion','Contraction') THEN price_change_arr ELSE 0 END AS price_change_arr,
-  CASE WHEN type_of_arr_change in ('Expansion','Contraction') THEN tier_change_arr ELSE 0 END AS tier_change_arr,
-  CASE WHEN type_of_arr_change in ('Expansion','Contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
-  CASE WHEN type_of_arr_change in ('Expansion','Contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN seat_change_arr ELSE 0 END AS seat_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN price_change_arr ELSE 0 END AS price_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN tier_change_arr ELSE 0 END AS tier_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
+  CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
 FROM final_with_delta
 WHERE fiscal_quarter_name_fy >= 'FY21-Q1'

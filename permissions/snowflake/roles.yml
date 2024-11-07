@@ -6240,6 +6240,11 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - aruhaak:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - testtableau:
       member_of:
         - reporter
@@ -7329,6 +7334,10 @@ users:
       can_login: true
       member_of:
         - psmith
+  - aruhaak:
+      can_login: true
+      member_of:
+        - aruhaak
   - dchevalier:
       can_login: true
       member_of:

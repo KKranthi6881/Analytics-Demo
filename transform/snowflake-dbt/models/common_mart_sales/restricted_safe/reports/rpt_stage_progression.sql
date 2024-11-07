@@ -16,7 +16,7 @@ reporting_eligibility AS (
   SELECT
     dim_crm_opportunity_id,
     CASE
-      WHEN (is_eligible_open_pipeline = 1 OR LOWER(stage_name) NOT LIKE '%close%')
+      WHEN (is_eligible_open_pipeline = 1 OR LOWER(stage_name) LIKE '%close%')
         AND sales_qualified_source_name != 'Web Direct Generated'
         AND created_date >= '2020-02-01'
         -- AND sales_type != 'Renewal'
@@ -111,15 +111,15 @@ dates_adj AS (
     stage_dates.dim_crm_opportunity_id,
     stage_dates.stage_category,
     stage_dates.created_date,
-    COALESCE(stage0_date, stage1_date, stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date, close_date, created_date) AS stage0_date,
-    COALESCE(stage1_date, stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date, close_date, created_date)              AS stage1_date,
-    COALESCE(stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date, close_date, created_date)                           AS stage2_date,
-    COALESCE(stage3_date, stage4_date, stage5_date, stage6_date, stage7_date, close_date, created_date)                                        AS stage3_date,
-    COALESCE(stage4_date, stage5_date, stage6_date, stage7_date, close_date, created_date)                                                     AS stage4_date,
-    COALESCE(stage5_date, stage6_date, stage7_date, close_date, created_date)                                                                  AS stage5_date,
-    COALESCE(stage6_date, stage7_date, close_date, created_date)                                                                               AS stage6_date,
-    COALESCE(stage7_date, close_date, created_date)                                                                                            AS stage7_date,
-    COALESCE(close_date, created_date)                                                                                                         AS close_date,
+    COALESCE(stage0_date, created_date)                                                                                                         AS stage0_date,
+    COALESCE(stage1_date, stage0_date, created_date)                                                                                            AS stage1_date,
+    COALESCE(stage2_date, stage1_date, stage0_date, created_date)                                                                               AS stage2_date,
+    COALESCE(stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                                                  AS stage3_date,
+    COALESCE(stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                                     AS stage4_date,
+    COALESCE(stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                        AS stage5_date,
+    COALESCE(stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                           AS stage6_date,
+    COALESCE(stage7_date, stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)              AS stage7_date,
+    COALESCE(close_date, stage7_date, stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)  AS close_date,                                                                                                   AS close_date,
     flag_stages.is_stage_regression,
     reporting_eligibility.is_eligible_reporting
   FROM stage_dates

@@ -322,3 +322,7 @@ gitlab-org/editor-extensions/gitlab-visual-studio-extension,46231956
 gitlab-org/editor-extensions/gitlab.vim,47052693
 gitlab-org/editor-extensions/gitlab-lsp,46519181
 gitlab-org/code-creation/repository-x-ray,51416367,@mnohr
+gitlab-org/duo-workflow/duo-workflow-service, 59366820, @bastirehm
+gitlab-org/duo-workflow/duo-workflow-executor, 58711783, @bastirehm
+gitlab-org/duo-workflow/testing/duo-workflow-tests, 60530059, @bastirehm
+gitlab-org/ai-powered/eli5, 58448012

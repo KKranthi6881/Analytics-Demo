@@ -18,7 +18,6 @@ WITH source AS (
       data_by_row['key_path']::TEXT                                                                     AS metrics_path,
       data_by_row['data_source']::TEXT                                                                  AS data_source,
       data_by_row['data_category']::TEXT                                                                AS data_category,
-      data_by_row['distribution']                                                                       AS distribution,
       data_by_row['description']::TEXT                                                                  AS description,
       data_by_row['instrumentation_class']::TEXT                                                        AS instrumentation_class,
       data_by_row['product_group']::TEXT                                                                AS product_group,

@@ -1256,14 +1256,14 @@ models:
       - name: subscription_name
         description: The unique identifier of a subscription.
       - name: active_user_count
-        description: Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+        description: '{{ doc("active_user_count") }}'
       - name: license_user_count
-        description: Count of licensed users purchased with the customer's subcription.
+        description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: max_historical_user_count
-        description: Maximum active user count ever reported over the lifetime of the customer's subcription.
+        description: '{{ doc("max_historical_user_count") }}'
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
@@ -1354,16 +1354,16 @@ models:
         data_tests:
           - accepted_values:
               values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
+      - name: active_user_count
+        description: '{{ doc("active_user_count") }}'
+      - name: max_historical_user_count
+        description: '{{ doc("max_historical_user_count") }}'
       - name: addon_purchased_seats
         description: '{{ doc("purchased_seats") }}'
       - name: addon_assigned_seats
         description: '{{ doc("assigned_seats") }}'
-      - name: max_historical_user_count
-        description: As of this point in time, the installation's maximum number of assigned seats in history.
-      - name: license_user_count
-        description: '{{ doc("license_user_count") }}'
-      - name: max_historical_user_count
-        description: '{{ doc("historical_max_users") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'

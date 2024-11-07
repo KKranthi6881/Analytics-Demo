@@ -298,5 +298,5 @@ dbt_workspaces_test = KubernetesPodOperator(
     dbt_workspaces >> dbt_workspaces_test,
     dbt_workspaces_xl >> dbt_workspaces_test,
     dbt_test >> dbt_results,
-    dbt_workspaces_test >> dbt_results
+    dbt_workspaces_test >> dbt_results,
 )

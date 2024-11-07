@@ -6,8 +6,8 @@
 WITH product_details AS (
 
     SELECT DISTINCT
+      prep_product_detail.dim_product_detail_id,
       prep_product_detail.product_rate_plan_id,
-      prep_product_detail.dim_product_tier_id,
       prep_product_detail.product_delivery_type,
       prep_product_detail.product_deployment_type
     FROM {{ ref('prep_product_detail') }}
@@ -23,7 +23,7 @@ WITH product_details AS (
       source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       source.uuid                                                                          AS dim_instance_id,
-      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                         AS dim_product_tier_id,
+      {{ get_keyed_nulls('product_details.dim_product_detail_id') }}                       AS dim_product_detail_id,
       product_details.product_delivery_type,
       product_details.product_deployment_type,
       source.report_date,
@@ -40,7 +40,7 @@ WITH product_details AS (
       ON source.hostname = prep_host.host_name
     LEFT OUTER JOIN product_details
       ON prep_order.product_rate_plan_id = product_details.product_rate_plan_id
-    WHERE NOT (source.hostname IS NULL AND source.uuid IS NULL)
+    WHERE prep_host.dim_host_id IS NOT NULL AND source.uuid IS NOT NULL
 
 ), flattened AS (
 
@@ -59,78 +59,37 @@ WITH product_details AS (
   FROM seat_link
   LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(seat_link.add_on_metrics_user_count), OUTER => TRUE) AS unnest
 
-), unioned AS (
-
-  SELECT
-    report_date,
-    dim_subscription_id,
-    dim_host_id,
-    dim_instance_id,
-    dim_installation_id,
-    host_name,
-    subscription_name,
-    product_delivery_type,
-    product_deployment_type,
-    'GitLab' AS product,
-    created_at,
-    updated_at,
-    NULL AS add_on_metrics_user_count,
-    NULL AS add_on_type_original,
-    license_user_count AS purchased_seats,
-    active_user_count AS assigned_seats,
-    max_historical_user_count
-  FROM seat_link
-
-  UNION ALL
-
-  SELECT
-    report_date,
-    dim_subscription_id,
-    dim_host_id,
-    dim_instance_id,
-    dim_installation_id,
-    host_name,
-    subscription_name,
-    product_delivery_type,
-    product_deployment_type,
-    add_on_type AS product,
-    created_at,
-    updated_at,
-    add_on_metrics_user_count,
-    add_on_type_original,
-    license_user_count AS purchased_seats,
-    addon_assigned_seats AS assigned_seats,
-    NULL AS max_historical_user_count
-  FROM flattened
-  WHERE add_on_type IS NOT NULL
-
 ), final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'product'])}} AS daily_seat_link_installation_product_sk,
+    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'dim_subscription_id', 'dim_product_detail_id'])}} AS daily_seat_link_installation_product_sk,
     report_date,
 
     dim_subscription_id,
     dim_host_id,
     dim_instance_id,
     dim_installation_id,
+    dim_product_detail_id,
 
     host_name,
     subscription_name,
     product_delivery_type,
     product_deployment_type,
-    product,
-
-    purchased_seats,
-    assigned_seats,
-    max_historical_user_count,
 
     add_on_metrics_user_count,
     add_on_type_original,
+    add_on_type,
+
+    license_user_count,
+    active_user_count,
+    max_historical_user_count,
+    addon_purchased_seats,
+    addon_assigned_seats,
+
     created_at,
     updated_at
-  FROM unioned
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, product ORDER BY updated_at DESC, assigned_seats DESC) = 1
+  FROM flattened
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, dim_product_detail_id ORDER BY updated_at DESC, assigned_seats DESC) = 1
 
 )
 

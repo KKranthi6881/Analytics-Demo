@@ -879,7 +879,7 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% docs prep_seat_link_installation_product_daily %}
 
-Contains a Seat Link record for every installation, product, and day from the source Seat Link model. We exclude records that have no host or instance information.
+Contains a Seat Link record for every installation, product, and day from the source Seat Link model. We exclude records that have no host_id or instance_id information.
 
 {% enddocs %}
 

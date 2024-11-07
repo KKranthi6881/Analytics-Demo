@@ -21,14 +21,6 @@ models:
         data_tests:
           - dbt_utils.expression_is_true:
               expression: ">= valid_from"
-  
-  - name: gitlab_dotcom_ci_builds_metadata_source
-    description: 'Base model for Gitlab.com issue links. {{ doc("scd_type_two_documentation") }}'
-    columns:
-      - name: id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_gitlab_subscriptions_source
     description: '{{ doc("gitlab_dotcom_gitlab_subscriptions_source") }} {{ doc("scd_type_two_documentation") }}'

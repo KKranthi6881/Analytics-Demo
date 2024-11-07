@@ -59,8 +59,6 @@ sources:
         identifier: gitlab_db_catalog_resources
       - name: boards
         identifier: gitlab_db_boards
-      - name: ci_builds_metadata
-        identifier: gitlab_db_ci_builds_metadata
       - name: ci_build_trace_chunks
         identifier: gitlab_db_ci_build_trace_chunks
       - name: ci_build_trace_section_names

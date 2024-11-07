@@ -13,4 +13,6 @@ macros:
     description: '{{ doc("create_masking_policy") }}'
   - name: set_masking_policy
     description: '{{ doc("set_masking_policy") }}'
+  - name: create_latest_version_view
+    description: '{{ doc("create_latest_version_view") }}'
 

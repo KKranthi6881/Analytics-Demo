@@ -1036,7 +1036,7 @@ tables:
     advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_reads'
     export_table_primary_key: id

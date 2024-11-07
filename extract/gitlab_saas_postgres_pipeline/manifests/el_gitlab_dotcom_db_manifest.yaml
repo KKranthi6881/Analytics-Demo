@@ -810,7 +810,7 @@ tables:
   dast_profiles:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: "gitlab_com"
     export_table: dast_profiles
     export_table_primary_key: id
@@ -2704,7 +2704,7 @@ tables:
   security_scans:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: "gitlab_com"
     export_table: security_scans
     export_table_primary_key: id
@@ -3158,7 +3158,7 @@ tables:
   vulnerabilities:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerabilities'
     export_table_primary_key: id
@@ -3180,7 +3180,7 @@ tables:
   vulnerability_occurrences:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_occurrences'
     export_table_primary_key: 'id'
@@ -3206,7 +3206,7 @@ tables:
   vulnerability_identifiers:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_identifiers'
     export_table_primary_key: 'id'
@@ -3226,7 +3226,7 @@ tables:
   vulnerability_state_transitions:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_state_transitions'
     export_table_primary_key: 'id'

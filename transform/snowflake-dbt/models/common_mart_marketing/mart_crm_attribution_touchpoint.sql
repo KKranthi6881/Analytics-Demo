@@ -287,8 +287,8 @@
       dim_crm_opportunity.sales_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.source_buckets                                   AS opportunity_source_buckets,
-      dim_crm_opportunity.opportunity_sales_development_representative,
-      dim_crm_opportunity.opportunity_business_development_representative,
+      dim_crm_opportunity.crm_sales_dev_rep_id,
+      dim_crm_opportunity.crm_business_dev_rep_id,
       dim_crm_opportunity.sdr_or_bdr,
       dim_crm_opportunity.opportunity_development_representative,
       dim_crm_opportunity.is_web_portal_purchase,
@@ -375,5 +375,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2024-09-12"
+    updated_date="2024-09-20"
 ) }}

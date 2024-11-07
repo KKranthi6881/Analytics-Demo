@@ -89,7 +89,7 @@ WITH product_details AS (
     created_at,
     updated_at
   FROM flattened
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, dim_product_detail_id ORDER BY updated_at DESC, assigned_seats DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, dim_product_detail_id ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
 
 )
 

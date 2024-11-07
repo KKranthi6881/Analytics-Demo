@@ -69,8 +69,6 @@ sources:
         identifier: gitlab_db_ci_builds
       - name: ci_builds_internal_only
         identifier: gitlab_db_ci_builds_internal_only
-      - name: ci_builds_metadata
-        identifier: gitlab_db_ci_builds_metadata
       - name: ci_builds_runner_session
         identifier: gitlab_db_ci_builds_runner_session
       - name: ci_group_variables

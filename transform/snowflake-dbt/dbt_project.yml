@@ -123,6 +123,7 @@ models:
   +copy_grants: true # Maintain any existing Permifrost grants
   +post-hook:
     - "{{ mask_model() }}"
+    - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
   # ------------------

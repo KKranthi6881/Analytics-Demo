@@ -133,9 +133,10 @@ dbt_non_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt compile --full-refresh --profiles-dir profile --target prod
+    mkdir target
+    curl https://dbt.gitlabdata.com/manifest.json >> target/manifest.json
     python ../../orchestration/upload_dbt_file_to_gcp.py manifest; $ret
-    dbt docs generate --profiles-dir profile --target prod
+    curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
     python ../../orchestration/upload_dbt_file_to_gcp.py catalog; $ret
         
 """

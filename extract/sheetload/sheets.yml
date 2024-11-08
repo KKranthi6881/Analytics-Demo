@@ -384,3 +384,7 @@ sheets:
     owner: '@mdrussell'
     tabs:
       - license_md5_to_subscription_mapping
+  - name: multiple_delivery_types_per_month_charge_ids
+    owner: '@mdrussell'
+    tabs:
+      - multiple_delivery_types_per_month_charge_ids

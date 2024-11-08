@@ -335,7 +335,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - snapshot_month
-            - dim_subscription_id_original
+            - dim_subscription_id
             - uuid
             - hostname
             - dim_namespace_id

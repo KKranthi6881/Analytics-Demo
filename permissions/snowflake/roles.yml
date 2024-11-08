@@ -42,9 +42,9 @@ databases:
       shared: false
   - cbraza_prep:
       shared: false
-  - cleroux_prod: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux_prod:
       shared: false
-  - cleroux_prep:  # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux_prep:
       shared: false
   - csharp_prod:
       shared: false
@@ -215,6 +215,10 @@ databases:
   - vhempel_prod:
       shared: false
   - vhempel_prep:
+      shared: false
+  - vmaheshwari_prod:
+      shared: false
+  - vmaheshwari_prep:
       shared: false
   - vprakash_prod:
       shared: false
@@ -5932,6 +5936,7 @@ roles:
   - tganga:
       member_of:
         - snowflake_analyst
+        - analyst_engineering
       warehouses:
         - dev_xs
   - alejandro:
@@ -6235,6 +6240,11 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - aruhaak:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - testtableau:
       member_of:
         - reporter
@@ -6332,6 +6342,21 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - vmaheshwari:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - data_science_readonly
+        - data_team_analyst
+        - data_manager
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - xactly
+      warehouses:
+        - dev_xs
   - ogonzalez:
       member_of:
         - snowflake_analyst
@@ -6351,6 +6376,11 @@ roles:
         - analyst_marketing
         - data_team_analyst
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - akanwar:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - bparkhomchuk:
@@ -6470,7 +6500,7 @@ users:
       can_login: true
       member_of:
         - cbraza
-  - cleroux: # user deprovisioned https://gitlab.com/gitlab-data/analytics/-/merge_requests/11082
+  - cleroux:
       can_login: false
       member_of: []
   - cmeddaugh:
@@ -7288,6 +7318,10 @@ users:
       can_login: true
       member_of:
         - clohr
+  - vmaheshwari:
+      can_login: true
+      member_of:
+        - vmaheshwari
   - jaltherr:
       can_login: true
       member_of:
@@ -7300,6 +7334,10 @@ users:
       can_login: true
       member_of:
         - psmith
+  - aruhaak:
+      can_login: true
+      member_of:
+        - aruhaak
   - dchevalier:
       can_login: true
       member_of:
@@ -7400,6 +7438,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - akanwar:
+      can_login: true
+      member_of:
+        - akanwar
   - lionel:
       can_login: true
       member_of:

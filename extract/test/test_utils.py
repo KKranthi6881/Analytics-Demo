@@ -10,6 +10,7 @@ from unittest import mock
 import pytest
 import requests
 import responses
+
 from extract.saas_usage_ping.utils import Utils
 
 
@@ -20,7 +21,7 @@ def mock_settings_env_vars():
     """
     with mock.patch.dict(
         os.environ,
-        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx"},
+        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx", "SNOWFLAKE_PROD_DATABASE": "PROD"},
     ):
         yield
 
@@ -44,25 +45,35 @@ def mocked_responses():
         yield rsps
 
 
-def test_static_variables(utils):
+@pytest.mark.parametrize(
+    "attribute, expected_value",
+    [
+        ("TRANSFORMED_INSTANCE_SQL_QUERIES_FILE", "transformed_instance_queries.json"),
+        ("META_DATA_INSTANCE_SQL_QUERIES_FILE", "meta_data_instance_queries.json"),
+        (
+            "HAVING_CLAUSE_PATTERN",
+            re.compile(
+                "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED",
+                re.IGNORECASE,
+            ),
+        ),
+        ("ENCODING", "utf8"),
+        ("SQL_KEY", "sql"),
+        ("REDIS_KEY", "redis"),
+        (
+            "RENAMED_TABLE_MAPPING",
+            {
+                "p_ci_builds": "ci_builds",
+                "p_ci_job_artifacts": "ci_job_artifacts",
+            },
+        ),
+    ],
+)
+def test_static_variables(utils, attribute, expected_value):
     """
     Test case: check static variables
     """
-
-    assert (
-        utils.TRANSFORMED_INSTANCE_SQL_QUERIES_FILE
-        == "transformed_instance_queries.json"
-    )
-    assert (
-        utils.META_DATA_INSTANCE_SQL_QUERIES_FILE == "meta_data_instance_queries.json"
-    )
-    assert utils.NAMESPACE_FILE == "usage_ping_namespace_queries.json"
-    assert utils.HAVING_CLAUSE_PATTERN == re.compile(
-        "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED", re.IGNORECASE
-    )
-    assert utils.ENCODING == "utf8"
-    assert utils.SQL_KEY == "sql"
-    assert utils.REDIS_KEY == "redis"
+    assert getattr(utils, attribute) == expected_value
 
 
 def test_excluded_sql_metrics(utils):

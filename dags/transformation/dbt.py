@@ -133,11 +133,11 @@ dbt_non_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --models dim_subscription; ret=$?;
+    dbt compile --full-refresh --profiles-dir profile --target prod
     python ../../orchestration/upload_dbt_file_to_gcp.py manifest; $ret
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-    
+    dbt docs generate --profiles-dir profile --target prod
+    python ../../orchestration/upload_dbt_file_to_gcp.py catalog; $ret
+        
 """
 
 dbt_non_product_models_task = KubernetesPodOperator(

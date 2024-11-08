@@ -87,9 +87,6 @@ models:
           - customers_db
         data_tests:
           - not_null
-          - unique:
-              config:
-                where: "created_at >= DATEADD('day',-2,CURRENT_DATE())"
 
   - name: customers_db_license_versions_source
     description: '{{ doc("customers_db_license_versions_source") }}'

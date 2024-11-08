@@ -318,7 +318,7 @@
       WHEN 6qa_lead_flag_base.dim_crm_person_id IS NOT NULL 
         THEN TRUE 
       ELSE FALSE 
-    END AS is_6qa_lead,
+    END AS is_6qa_scored_lead,
     6qa_lead_flag_base.first_6qa_score_date,
     6qa_lead_flag_base.last_6qa_score_date,
     activity_final.dim_crm_user_id,
@@ -540,9 +540,9 @@
     NULL AS is_high_ptp_lead,
     NULL AS marketo_last_interesting_moment,
     NULL AS marketo_last_interesting_moment_date,
-    NULL AS is_6qa_lead,
+    NULL AS is_6qa_scored_lead,
     NULL AS first_6qa_score_date,
-    NULL AS ast_6qa_score_date,
+    NULL AS last_6qa_score_date,
     NULL AS dim_crm_user_id,
     NULL AS activity_date,
     NULL AS activity_type,

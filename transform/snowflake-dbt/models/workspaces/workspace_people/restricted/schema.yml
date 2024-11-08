@@ -295,3 +295,16 @@ models:
       - name: Department
       - name: Team
       - name: Recruiter
+  - name: wk_survey_builder
+    columns: 
+      - name: organization_id
+      - name: survey_id
+      - name: answer_id
+      - name: question_id
+      - name: question
+      - name: question_priority
+      - name: answer_type
+      - name: answer
+      - name: comment
+      - name: department_name
+      - name: office_name

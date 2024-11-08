@@ -1322,8 +1322,8 @@ models:
       - name: max_historical_user_count
         description: '{{ doc("historical_max_users") }}'
 
-  - name: prep_seat_link_installation_product_daily
-    description: '{{ doc("prep_seat_link_installation_product_daily") }}'
+  - name: prep_seat_link_installation_daily
+    description: '{{ doc("prep_seat_link_installation_daily") }}'
     columns:
       - name: daily_seat_link_installation_product_sk
         data_tests:

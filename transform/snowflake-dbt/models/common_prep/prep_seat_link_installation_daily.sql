@@ -6,8 +6,8 @@
 WITH product_details AS (
 
     SELECT DISTINCT
-      prep_product_detail.dim_product_detail_id,
       prep_product_detail.product_rate_plan_id,
+      prep_product_detail.dim_product_tier_id,
       prep_product_detail.product_delivery_type,
       prep_product_detail.product_deployment_type
     FROM {{ ref('prep_product_detail') }}
@@ -23,7 +23,7 @@ WITH product_details AS (
       source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       source.uuid                                                                          AS dim_instance_id,
-      {{ get_keyed_nulls('product_details.dim_product_detail_id') }}                       AS dim_product_detail_id,
+      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                       AS dim_product_tier_id,
       product_details.product_delivery_type,
       product_details.product_deployment_type,
       source.report_date,
@@ -62,14 +62,14 @@ WITH product_details AS (
 ), final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'dim_subscription_id', 'dim_product_detail_id'])}} AS daily_seat_link_installation_product_sk,
+    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'dim_subscription_id'])}} AS daily_seat_link_installation_product_sk,
     report_date,
 
     dim_subscription_id,
     dim_host_id,
     dim_instance_id,
     dim_installation_id,
-    dim_product_detail_id,
+    dim_product_tier_id,
 
     host_name,
     subscription_name,
@@ -89,14 +89,15 @@ WITH product_details AS (
     created_at,
     updated_at
   FROM flattened
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, dim_product_detail_id ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
+  WHERE add_on_type IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
 
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@utkarsh060",
-    updated_by="@mdrussell",
+    updated_by="@utkarsh060",
     created_date="2024-10-30",
-    updated_date="2024-11-06"
+    updated_date="2024-11-08"
 ) }}

@@ -75,7 +75,7 @@
       dim_crm_account.crm_account_employee_count_band,
       dim_crm_account.partner_vat_tax_id,
       dim_crm_account.account_manager,
-      dim_crm_account.business_development_rep,
+      dim_crm_account.crm_business_dev_rep_id,
       dim_crm_account.dedicated_service_engineer,
       dim_crm_account.account_tier,
       dim_crm_account.account_tier_notes,
@@ -122,7 +122,7 @@
       dim_crm_account.crm_account_zoom_info_ultimate_parent_company_zi_id,
       dim_crm_account.crm_account_zoom_info_ultimate_parent_company_name,
       dim_crm_account.forbes_2000_rank,
-      dim_crm_account.sales_development_rep,
+      dim_crm_account.crm_sales_dev_rep_id,
       dim_crm_account.admin_manual_source_number_of_employees,
       dim_crm_account.admin_manual_source_account_address,
       dim_crm_account.eoa_sentiment,
@@ -277,7 +277,7 @@
       LEFT JOIN dim_crm_user crm_account_owner
         ON fct_crm_account.crm_account_owner_id = crm_account_owner.dim_crm_user_id
       LEFT JOIN dim_crm_user sales_development_team
-        ON dim_crm_account.sales_development_rep = sales_development_team.dim_crm_user_id
+        ON dim_crm_account.crm_sales_dev_rep_id = sales_development_team.dim_crm_user_id
 
 )
 
@@ -286,5 +286,5 @@
     created_by="@michellecooper",
     updated_by="@rkohnke",
     created_date="2022-08-10",
-    updated_date="2024-08-15"
+    updated_date="2024-09-24"
 ) }}

@@ -191,9 +191,9 @@ final AS (
     prep_crm_opportunity.opportunity_owner,
     prep_crm_opportunity.opportunity_owner_manager,
     prep_crm_opportunity.opportunity_owner_department,
-    prep_crm_opportunity.opportunity_sales_development_representative,
-    prep_crm_opportunity.opportunity_business_development_representative,
-    prep_crm_opportunity.opportunity_business_development_representative_lookup,
+    prep_crm_opportunity.crm_sales_dev_rep_id,
+    prep_crm_opportunity.crm_business_dev_rep_id,
+    prep_crm_opportunity.crm_business_dev_rep_id_lookup,
     prep_crm_opportunity.opportunity_development_representative,
     prep_crm_opportunity.sales_path,
     prep_crm_opportunity.sales_qualified_date,
@@ -601,7 +601,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@chrissharp",
+    updated_by="@rkohnke",
     created_date="2022-02-23",
-    updated_date="2024-06-07"
+    updated_date="2024-09-20"
 ) }}

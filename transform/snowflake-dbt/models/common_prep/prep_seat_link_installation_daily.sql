@@ -23,7 +23,7 @@ WITH product_details AS (
       source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       source.uuid                                                                          AS dim_instance_id,
-      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                       AS dim_product_tier_id,
+      {{ get_keyed_nulls('product_details.dim_product_tier_id') }}                         AS dim_product_tier_id,
       product_details.product_delivery_type,
       product_details.product_deployment_type,
       source.report_date,
@@ -62,7 +62,7 @@ WITH product_details AS (
 ), final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'dim_subscription_id'])}} AS daily_seat_link_installation_product_sk,
+    {{ dbt_utils.generate_surrogate_key(['report_date', 'dim_installation_id', 'add_on_type'])}} AS daily_seat_link_installation_product_sk,
     report_date,
 
     dim_subscription_id,
@@ -90,7 +90,7 @@ WITH product_details AS (
     updated_at
   FROM flattened
   WHERE add_on_type IS NOT NULL
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, add_on_type ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
 
 )
 

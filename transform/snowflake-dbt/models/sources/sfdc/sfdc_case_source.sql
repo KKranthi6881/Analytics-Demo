@@ -46,11 +46,11 @@ renamed AS (
     Time_to_First_Response__c AS time_to_first_response, 
     Notes__c AS next_steps,
     Next_Steps_Date__c AS next_steps_date,
-    DR_DEAL_ID__C AS dr_deal_id,
-    PRIMARY_REGISTRATION__C AS primary_deal_registration,
-    CASE_CLOSE_REASON__C AS case_close_reason,
-    FIRST_CASE_OWNER__C AS first_case_owner_name,
-    DAYS_SINCE_LAST_ACTIVITY__C AS days_since_last_activity,
+    dr_deal_id__c AS dr_deal_id,
+    primary_registration__c AS primary_deal_registration,
+    case_close_reason__c AS case_close_reason,
+    first_case_owner__c AS first_case_owner_name,
+    days_since_last_activity__c AS days_since_last_activity,
     
     -- metadata
     createdbyid AS created_by_id,

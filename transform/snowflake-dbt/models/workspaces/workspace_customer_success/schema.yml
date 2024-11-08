@@ -359,5 +359,5 @@ models:
         description: '{{ doc("product_deployment_type") }}'
       - name: add_on_name
         description: Duo Pro, Duo Enterprise or EAP.
-      - name: license_user_count
+      - name: license_user_count_zoura
         description: '{{ doc("license_user_count") }}'

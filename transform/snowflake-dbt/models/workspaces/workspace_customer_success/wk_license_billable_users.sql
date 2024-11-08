@@ -8,7 +8,6 @@
 {{ simple_cte([
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
     ('prep_product_detail', 'prep_product_detail'),
-    ('mart_arr', 'mart_arr')
 ])}}
 
 SELECT
@@ -16,7 +15,7 @@ SELECT
 
   prep_charge_mrr_daily.dim_subscription_id,
   prep_charge_mrr_daily.dim_crm_account_id,
- 
+
   prep_product_detail.product_deployment_type,
   SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) AS add_on_name,
 

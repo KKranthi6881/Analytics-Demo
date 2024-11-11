@@ -241,7 +241,7 @@
   FROM opp_to_lead 
   WHERE waterfall_person_id IS NULL OR activity_to_sao_days > 90 --adds back in the opps that are being discarded due to a too long delay from activity on the lead for that lead to be credited with SAO creation
 
-), 6qa_lead_flag_base AS (
+), sixssense_6qa_lead_flag_base AS (
 
   SELECT 
     mart_crm_person.dim_crm_person_id,
@@ -315,12 +315,12 @@
     mart_crm_person.marketo_last_interesting_moment,
     mart_crm_person.marketo_last_interesting_moment_date,
     CASE 
-      WHEN 6qa_lead_flag_base.dim_crm_person_id IS NOT NULL 
+      WHEN sixsense_6qa_lead_flag_base.dim_crm_person_id IS NOT NULL 
         THEN TRUE 
       ELSE FALSE 
     END AS is_6qa_scored_lead,
-    6qa_lead_flag_base.first_6qa_score_date,
-    6qa_lead_flag_base.last_6qa_score_date,
+    sixsense_6qa_lead_flag_base.first_6qa_score_date,
+    sixsense_6qa_lead_flag_base.last_6qa_score_date,
     activity_final.dim_crm_user_id,
     activity_final.activity_date,
     activity_final.activity_type,
@@ -477,8 +477,8 @@
    ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day 
   LEFT JOIN dim_date dim_inquiry_date
    ON mart_crm_person.true_inquiry_date = dim_inquiry_date.date_day 
-  LEFT JOIN 6qa_lead_flag_base 
-   ON mart_crm_person.dim_crm_person_id = 6qa_lead_flag_base.dim_crm_person_id
+  LEFT JOIN sixsense_6qa_lead_flag_base 
+   ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
     ON mart_crm_person.dim_crm_person_id = activity_final.dim_crm_person_id 
   LEFT JOIN opp_to_lead 

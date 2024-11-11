@@ -44,7 +44,7 @@ default_args = {
 # Dictionary containing configuration for deduplication dags for customer DB and gitab.com
 config_dict: Dict[str, Dict[str, Any]] = {
     "gitlab_com": {
-        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml",
+        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_saas_postgres_pipeline/manifests/el_gitlab_dotcom_scd_db_manifest.yaml",
         "task_name": "t_deduplication_gitlab_db",
         "dag_name": "t_deduplication_gitlab_com",
         "dag_description": "This DAG removes duplicate data in gitlab.com tables in RAW layer",
@@ -52,7 +52,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "database_type": "gitlab_com",
     },
     "customer_db": {
-        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml",
+        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_saas_postgres_pipeline/manifests/el_saas_customers_scd_db_manifest.yaml",
         "task_name": "t_deduplication_customer_db",
         "dag_name": "t_deduplication_customer_db",
         "dag_description": "This DAG removes duplicate data in customer database tables in RAW layer",
@@ -76,6 +76,10 @@ def get_yaml_file(path: str):
             raise
 
 
+def extract_table_dict_from_manifest(manifest_contents):
+    """Extract table from the manifest file for which extraction needs to be done"""
+    return manifest_contents["tables"] if manifest_contents.get("tables") else []
+
 def create_deduplication_task(
     dag, config: Dict[str, Any], table: str
 ) -> KubernetesPodOperator:
@@ -86,7 +90,7 @@ def create_deduplication_task(
         python3 gitlab_deduplication/main.py deduplication --table_name {table} --database_type {config['database_type']}
     """
     task_identifier = (
-        f"{config['task_name']}-{table.replace('_', '-').lower()}-transform"
+        f"{config['task_name']}_{table.lower()}"
     )
 
     return KubernetesPodOperator(
@@ -124,7 +128,7 @@ def create_deduplication_dag(config: Dict[str, Any]) -> DAG:
     with dag:
         start = DummyOperator(task_id="Start")
         manifest_dict = get_yaml_file(path=config["full_path"])
-        table_list = manifest_dict["tables_to_de_duped"]
+        table_list = extract_table_dict_from_manifest(manifest_dict)
 
         for table in table_list:
             deduplication_task = create_deduplication_task(dag, config, table)

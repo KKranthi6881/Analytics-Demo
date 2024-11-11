@@ -6178,6 +6178,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jkim:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - julee:
       member_of:
         - snowflake_analyst
@@ -7310,6 +7315,10 @@ users:
       can_login: true
       member_of:
         - testtableau
+  - jkim:
+      can_login: true
+      member_of:
+        - jkim
   - nscoville:
       can_login: true
       member_of:

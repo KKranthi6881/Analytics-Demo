@@ -786,7 +786,7 @@ models:
           - not_null
           - unique
 
-  - name: zqu_quote_history
+  - name: sfdc_zqu_quote_history_source
     description: Contains historical data for quotes in Zuora CPQ.
     columns:
       - name: quote_change_id

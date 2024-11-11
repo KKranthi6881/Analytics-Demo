@@ -166,10 +166,6 @@ databases:
       shared: false
   - pempey_prep:
       shared: false
-  - psmith_prod:
-      shared: false
-  - psmith_prep:
-      shared: false
   - rakreddy_prod:
       shared: false
   - rakreddy_prep:
@@ -5654,18 +5650,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - tliu:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - bamboohr_analytics
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - xactly
-      warehouses:
-        - dev_xs
   - lanzures:
       member_of:
         - snowflake_account_usage
@@ -6019,44 +6003,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - psmith:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-      owns:
-        databases:
-          - psmith_prep
-          - psmith_prod
-        schemas:
-          - psmith_prep.*
-          - psmith_prod.*
-        tables:
-          - psmith_prep.*.*
-          - psmith_prod.*.*
-      privileges:
-        databases:
-          read:
-            - psmith_prep
-            - psmith_prod
-          write:
-            - psmith_prep
-            - psmith_prod
-        schemas:
-          read:
-            - psmith_prep.*
-            - psmith_prod.*
-          write:
-            - psmith_prep.*
-            - psmith_prod.*
-        tables:
-          read:
-            - psmith_prep.*.*
-            - psmith_prod.*.*
-          write:
-            - psmith_prep.*.*
-            - psmith_prod.*.*
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -6302,12 +6248,6 @@ roles:
   - nwestbury:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jclapper:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - judume:
@@ -7014,10 +6954,6 @@ users:
       can_login: true
       member_of:
         - tjayaramaraju
-  - tliu:
-      can_login: true
-      member_of:
-        - tliu
   - trizzi:
       can_login: true
       member_of:
@@ -7218,10 +7154,6 @@ users:
       can_login: true
       member_of:
         - nveenhof
-  - jclapper:
-      can_login: true
-      member_of:
-        - jclapper
   - judume:
       can_login: true
       member_of:
@@ -7330,10 +7262,6 @@ users:
       can_login: true
       member_of:
         - swiskow
-  - psmith:
-      can_login: true
-      member_of:
-        - psmith
   - aruhaak:
       can_login: true
       member_of:

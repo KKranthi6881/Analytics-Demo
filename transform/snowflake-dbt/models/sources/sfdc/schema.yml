@@ -790,7 +790,10 @@ models:
     description: Contains historical data for quotes in Zuora CPQ.
     columns:
       - name: quote_change_id
-        description: The unique identifier for the quote change record.
+        description: The unique identifier for the quote change record
+        data_tests:
+          - not_null
+          - unique
       - name: created_by_id
         description: The ID of the user who created the quote change record.
       - name: created_date
@@ -805,6 +808,6 @@ models:
         description: The previous value of the field before the change. This is coalesced from old_value_bo, old_value_de, old_value_fl, and old_value_st.
       - name: new_value
         description: The new value of the field after the change. This is coalesced from new_value_bo, new_value_de, new_value_fl, and new_value_st.
-      - name: parent_id
+      - name: zqu_quote_id
         description: The ID of the parent object (e.g., the associated quote) for this record.
 

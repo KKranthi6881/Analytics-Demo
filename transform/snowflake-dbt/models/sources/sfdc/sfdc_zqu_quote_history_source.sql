@@ -17,16 +17,16 @@ WITH source AS (
     id::VARCHAR                                             AS quote_change_id,
     parentid::VARCHAR                                       AS zqu_quote_id,
     COALESCE(
-      old_value_bo::BOOLEAN,
-      old_value_de::DECIMAL,
-      old_value_fl::FLOAT,
-      old_value_st::VARCHAR
+      oldvalue__bo::BOOLEAN,
+      oldvalue__de::DECIMAL,
+      oldvalue__fl::FLOAT,
+      oldvalue__st::VARCHAR
     )                                                      AS old_value,
     COALESCE(
-      new_value_bo::BOOLEAN,
-      new_value_de::DECIMAL,
-      new_value_fl::FLOAT,
-      new_value_st::VARCHAR
+      newvalue__bo::BOOLEAN,
+      newvalue__de::DECIMAL,
+      newvalue__fl::FLOAT,
+      newvalue__st::VARCHAR
     )                                                      AS new_value,
     isdeleted::BOOLEAN                                     AS is_deleted,
     _sdc_extracted_at::TIMESTAMP_TZ                        AS sdc_extracted_at,

@@ -241,7 +241,7 @@
   FROM opp_to_lead 
   WHERE waterfall_person_id IS NULL OR activity_to_sao_days > 90 --adds back in the opps that are being discarded due to a too long delay from activity on the lead for that lead to be credited with SAO creation
 
-), sixssense_6qa_lead_flag_base AS (
+), sixsense_6qa_lead_flag_base AS (
 
   SELECT 
     mart_crm_person.dim_crm_person_id,

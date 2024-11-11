@@ -80,6 +80,7 @@ def extract_table_dict_from_manifest(manifest_contents):
     """Extract table from the manifest file for which extraction needs to be done"""
     return manifest_contents["tables"] if manifest_contents.get("tables") else []
 
+
 def create_deduplication_task(
     dag, config: Dict[str, Any], table: str
 ) -> KubernetesPodOperator:
@@ -89,9 +90,7 @@ def create_deduplication_task(
         export SNOWFLAKE_LOAD_WAREHOUSE="{config['snowflake_warehouse']}" &&
         python3 gitlab_deduplication/main.py deduplication --table_name {table} --database_type {config['database_type']}
     """
-    task_identifier = (
-        f"{config['task_name']}_{table.lower()}"
-    )
+    task_identifier = f"{config['task_name']}_{table.lower()}"
 
     return KubernetesPodOperator(
         **gitlab_defaults,

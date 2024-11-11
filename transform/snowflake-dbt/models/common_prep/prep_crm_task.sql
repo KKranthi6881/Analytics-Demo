@@ -60,6 +60,7 @@ WITH source AS (
       source.gs_meeting_type,
       source.is_gs_exec_sponsor_present,
       source.is_meeting_cancelled,
+      source.products_positioned,
 
       -- Call information
       source.call_type,

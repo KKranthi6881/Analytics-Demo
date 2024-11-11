@@ -45,8 +45,8 @@
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.opportunity_category,
       dim_crm_opportunity.source_buckets,
-      dim_crm_opportunity.opportunity_sales_development_representative,
-      dim_crm_opportunity.opportunity_business_development_representative,
+      dim_crm_opportunity.crm_sales_dev_rep_id,
+      dim_crm_opportunity.crm_business_dev_rep_id,
       dim_crm_opportunity.opportunity_development_representative,
       dim_crm_opportunity.sdr_or_bdr,
       dim_crm_opportunity.iqm_submitted_by_role,
@@ -669,5 +669,5 @@
     created_by="@jeanpeguero",
     updated_by="@rkohnke",
     created_date="2022-02-28",
-    updated_date="2024-06-06"
+    updated_date="2024-09-24"
   ) }}

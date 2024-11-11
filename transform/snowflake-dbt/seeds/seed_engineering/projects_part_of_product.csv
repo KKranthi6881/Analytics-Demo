@@ -52,6 +52,8 @@ gitlab-org/gitlab-metrics-exporter,34770409, @pjphillips
 gitlab-org/gitlab-omnibus-builder,145205
 gitlab-org/gitlab-pages,734943
 gitlab-org/gitlab-pages-proto,5981322
+gitlab-org/gitlab-query-language/gitlab-query-language,48964085
+gitlab-org/gitlab-query-language/glql-rust,62674588, @himkp
 gitlab-org/gitlab-recipes,13764
 gitlab-org/gitlab-runner,250833
 gitlab-org/gitlab-shell,14022, @sean_carroll
@@ -299,6 +301,8 @@ gitlab-org/opstrace/opstrace-ui,32189602
 gitlab-org/analytics-section/product-intelligence/snowplow-pseudonymization,28496898
 gitlab-org/analytics-section/product-intelligence/metric-dictionary,27919014, @timzallmann
 gitlab-org/analytics-section/product-analytics/devkit,37877679
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library,46678122,@oregand
+gitlab-org/modelops/applied-ml/code-suggestions/ai-assist,39903947,@oregand
 gitlab-org/modelops/applied-ml/review-recommender/recommendation-engine,31203840
 gitlab-org/modelops/applied-ml/review-recommender/recommender-bot-service,32318686
 gitlab-org/modelops/applied-ml/review-recommender/gcp-postgres,32823351
@@ -318,3 +322,7 @@ gitlab-org/editor-extensions/gitlab-visual-studio-extension,46231956
 gitlab-org/editor-extensions/gitlab.vim,47052693
 gitlab-org/editor-extensions/gitlab-lsp,46519181
 gitlab-org/code-creation/repository-x-ray,51416367,@mnohr
+gitlab-org/duo-workflow/duo-workflow-service, 59366820, @bastirehm
+gitlab-org/duo-workflow/duo-workflow-executor, 58711783, @bastirehm
+gitlab-org/duo-workflow/testing/duo-workflow-tests, 60530059, @bastirehm
+gitlab-org/ai-powered/eli5, 58448012

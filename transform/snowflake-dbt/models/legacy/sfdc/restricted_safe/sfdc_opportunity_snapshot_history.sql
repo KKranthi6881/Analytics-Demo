@@ -37,8 +37,8 @@ WITH sfdc_opportunity_snapshots AS (
       opportunity_owner__c           AS opportunity_owner,
       account_owner__c               AS opportunity_owner_manager,
       sales_market__c                AS opportunity_owner_department,
-      SDR_LU__c                      AS opportunity_sales_development_representative,
-      BDR_LU__c                      AS opportunity_business_development_representative,
+      SDR_LU__c                      AS opportunity_crm_sales_dev_rep_id,
+      BDR_LU__c                      AS crm_business_dev_rep_id,
       BDR_SDR__c                     AS opportunity_development_representative,
       COALESCE({{ sales_segment_cleaning('ultimate_parent_sales_segment_emp_o__c') }}, {{ sales_segment_cleaning('ultimate_parent_sales_segment_o__c') }} )
                                      AS parent_segment,
@@ -91,7 +91,6 @@ WITH sfdc_opportunity_snapshots AS (
                                      AS sqs_bucket_engagement,
       solutions_to_be_replaced__c    AS solutions_to_be_replaced,
       amount                         AS total_contract_value,
-      upside_iacv__c                 AS upside_iacv,
       upside_swing_deal_iacv__c      AS upside_swing_deal_iacv,
       web_portal_purchase__c         AS is_web_portal_purchase,
       opportunity_term__c            AS opportunity_term,

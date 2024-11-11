@@ -8,51 +8,7 @@ import re
 from hashlib import md5
 from os import environ as env
 
-import pandas as pd
 import requests
-from gitlabdata.orchestration_utils import dataframe_uploader, snowflake_engine_factory
-
-
-class EngineFactory:
-    """
-    Class to manage connection to Snowflake
-    """
-
-    def __init__(self):
-        self.connected = False
-        self.config_vars = env.copy()
-        self.loader_engine = None
-        self.processing_role = "LOADER"
-        self.schema_name = "saas_usage_ping"
-
-    def connect(self):
-        """
-        Connect to engine factory, return connection object
-        """
-        self.loader_engine = snowflake_engine_factory(
-            self.config_vars, self.processing_role
-        )
-        self.connected = True
-
-        return self.loader_engine.connect()
-
-    def dispose(self) -> None:
-        """
-        Dispose from engine factory
-        """
-        if self.connected:
-            self.loader_engine.dispose()
-
-    def upload_to_snowflake(self, table_name: str, data: pd.DataFrame) -> None:
-        """
-        Upload dataframe to Snowflake
-        """
-        dataframe_uploader(
-            dataframe=data,
-            engine=self.loader_engine,
-            table_name=table_name,
-            schema=self.schema_name,
-        )
 
 
 class Utils:
@@ -61,7 +17,6 @@ class Utils:
     """
 
     ENCODING = "utf8"
-
     SQL_KEY = "sql"
     REDIS_KEY = "redis"
 
@@ -76,7 +31,6 @@ class Utils:
 
     TRANSFORMED_INSTANCE_SQL_QUERIES_FILE = "transformed_instance_queries.json"
     META_DATA_INSTANCE_SQL_QUERIES_FILE = "meta_data_instance_queries.json"
-    NAMESPACE_FILE = "usage_ping_namespace_queries.json"
 
     HAVING_CLAUSE_PATTERN = re.compile(
         "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED",
@@ -98,7 +52,9 @@ class Utils:
         "usage_activity_by_stage_monthly.configure.clusters_platforms_eks",
     )
 
-    # Map table which are partioned at the source side but still has same name in snowflake
+    # Map table which are partitioned
+    # at the source side but still has
+    # the same name in snowflake
 
     RENAMED_TABLE_MAPPING = {
         "p_ci_builds": "ci_builds",
@@ -107,10 +63,35 @@ class Utils:
 
     def __init__(self):
         config_dict = env.copy()
-
+        self.database = config_dict["SNOWFLAKE_PROD_DATABASE"]
         self.headers = {
             "PRIVATE-TOKEN": config_dict.get("GITLAB_ANALYTICS_PRIVATE_TOKEN", None)
         }
+
+        self.config = {
+            "saas_usage_ping": {
+                "source_file": "usage_ping_namespace_queries.json",
+                "table_name": "gitlab_dotcom_namespace",
+            },
+            "internal_events_namespace_metrics": {
+                "source_file": "internal_events_namespace_queries.json",
+                "table_name": "internal_events_namespace_metrics",
+            },
+        }
+
+    @staticmethod
+    def quoted(input_str: str) -> str:
+        """
+        Returns input string with single quote
+        """
+        return "'" + input_str + "'"
+
+    @staticmethod
+    def double_quoted(input_str: str) -> str:
+        """
+        Returns input string with double quote
+        """
+        return '"' + input_str + '"'
 
     @staticmethod
     def convert_response_to_json(response: requests.Response):
@@ -124,7 +105,7 @@ class Utils:
         get response from the server
         """
         try:
-            response = requests.get(url=url, headers=self.headers)
+            response = requests.get(url=url, headers=self.headers, timeout=120)
             response.raise_for_status()
 
             return response
@@ -161,7 +142,7 @@ class Utils:
         return: None
         """
         with open(file=file_name, mode="w", encoding=self.ENCODING) as wr_file:
-            json.dump(json_data, wr_file)
+            json.dump(json_data, wr_file, indent=4)
 
     def load_from_json_file(self, file_name: str):
         """

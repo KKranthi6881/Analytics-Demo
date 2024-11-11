@@ -342,6 +342,10 @@ models:
         description: The goal set for total registrations.
       - name: attendance_goal
         description: The goal set for attendance of registrations.
+      - name: series_campaign_id
+        description: dim_campaign_id from SFDC for the Parent campaign, when that Parent campaign is a "Series"
+      - name: series_campaign_name
+        description: Campaign name from SFDC for the Parent campaign, when that Parent campaign is a "Series"
 
   - name: dim_crm_person
     description: '{{ doc("dim_crm_person") }}'
@@ -2542,6 +2546,10 @@ models:
       - name: created_date
       - name: subscription_action_type
         description: '{{ doc("subscription_action_type") }}'
+      - name: is_education_exemption_comment
+        description: Boolean field indicating whether or not the quote is exempt from the EDU perspective.
+      - name: is_education_approval_required
+        description: Boolean field indicating whether or not the quote needs approvals from the EDU perspective.
 
   - name: dim_license
     description: '{{ doc("dim_license") }}'
@@ -2682,19 +2690,26 @@ models:
   - name: dim_user
     description: '{{ doc("dim_user") }}'
     columns:
-      - name: dim_user_id
-        description: Unique key of User.
+      - name: dim_user_sk
+        description: Surrogate key for the dimension user.
         data_tests:
           - not_null
           - unique
+      - name: dim_user_id
+        description: Legacy natural key to be deprecated. Use the user_id column as the new natural key.
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: Natural key representing the unique identifier for the user.
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: role
         description: User role in company selected during registration
       - name: last_activity_date
-        description: Date of last User Activity
+        description: Date of the user's last recorded activity on the platform.
       - name: last_sign_in_date
-        description: Last time the User signed in
+        description: Date of the user's most recent sign-in.
       - name: setup_for_company
         description: Is the Product setup for Company use selected during registration
       - name: jobs_to_be_done
@@ -2713,39 +2728,93 @@ models:
         description: '{{ doc("user_type") }}'
       - name: is_bot
         description: '{{ doc("is_bot") }}'
+      - name: user_name
+        description: Publicly available username, accessible even in private profiles.
+      - name: users_name
+        description: Publicly available name field, accessible even in private profiles.
+      - name: public_email
+        description: Represents the email address a user has chosen to display publicly on their profile.
+      - name: remember_created_at
+        description: Timestamp indicating when the 'remember me' login option was enabled.
+      - name: sign_in_count
+        description: Count of the total number of sign-ins by the user.
+      - name: current_sign_in_at
+        description: Timestamp of the user's current sign-in session.
+      - name: last_sign_in_at
+        description: Timestamp of the user's previous sign-in session.
+      - name: created_at
+        description: Timestamp of when the user account was created.
+      - name: updated_at
+        description: Timestamp of the last update made to the user account.
+      - name: notification_email_domain
+        description: Domain part of the email designated for receiving GitLab notifications.
+      - name: notification_email_domain_classification
+        description: Classification of the notification email domain, if applicable.
+      - name: email_domain
+        description: Domain part of the user's primary email.
+      - name: email_domain_classification
+        description: Classification of the user's primary email domain, if applicable.
+      - name: is_valuable_signup
+        description: Boolean indicating whether a signup is classified as valuable based on the email domain.
+      - name: public_email_domain
+        description: Domain part of the user's public email, if provided.
+      - name: public_email_domain_classification
+        description: Classification of the public email domain, if applicable.
+      - name: commit_email_domain
+        description: Domain part of the email designated for commits.
+      - name: commit_email_domain_classification
+        description: Classification of the commit email domain, if applicable.
+      - name: identity_provider
+        description: The identity provider associated with the user, if available.
+      - name: timezone
+        description: The user's selected timezone.
+      - name: early_access_program_participant
+        description: Boolean indicating if the user is participating in the Early Access Program.
+      - name: preferred_language
+        description: The language preference set by the user.
+      - name: user_locked
+        description: Boolean field that indicates whether a user is locked.
+      - name: job_title
+        description: The job title associated with the user.
+      - name: registration_objective
+        description: Objective specified by the user during registration.
+      - name: locked_at
+        description: Timestamp when the user account was locked.
+      - name: created_by_id
+        description: Identifier of the user who created this account.
+      - name: account_age
+        description: The age of the user account in days.
+      - name: account_age_cohort
+        description: Categorical age cohort of the account based on account age.
+      - name: days_from_account_creation_to_last_activity
+        description: The number of days between user creation and the most recent activity
+      - name: user_state
+        description: Status state of the user account, such as active or blocked.
+      - name: highest_paid_subscription_plan_id
+        description: Identifier for the highest paid subscription plan associated with the user.
+      - name: is_admin
+        description: Boolean indicating if the user has admin privileges.
+      - name: is_auditor
+        description: Boolean indicating if the user has auditor privileges.
+      - name: is_external_user
+        description: Boolean indicating if the user is considered external to the organization.
+      - name: is_notified_of_own_activity
+        description: Boolean indicating if the user receives notifications about their own activity.
+      - name: is_private_profile
+        description: Boolean determining the visibility of a user's profile information.
+      - name: has_create_group_permissions
+        description: Boolean indicating if the user can create new groups.
+      - name: has_create_team_permissions
+        description: Boolean indicating if the user can create new teams.
+      - name: has_hide_no_password_enabled
+        description: Boolean indicating if the option to hide users without passwords is enabled.
+      - name: has_hide_no_ssh_key_enabled
+        description: Boolean indicating if the option to hide users without SSH keys is enabled.
+      - name: has_hide_project_limit_enabled
+        description: Boolean indicating if the option to hide project limits is enabled.
+      - name: include_private_contributions
+        description: Boolean indicating if the user includes private project contributions in their public stats.
 
-  - name: dim_user_snapshot_bottom_up
-    description: '{{ doc("dim_user_snapshot_bottom_up") }}'
-    columns:
-      - name: user_snapshot_id
-        description: Unique key of User.
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                where: "spined_date >= DATEADD('day',-7,CURRENT_DATE())"
-      - name: spined_date_id
-        description: Unique Date Id between dbt_valid_from and dbt_valid_to in Snapshots    
-      - name: is_blocked_user
-        description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
-      - name: role
-        description: User role in company selected during registration
-      - name: last_activity_date
-        description: Date of last User Activity
-      - name: last_sign_in_date
-        description: Last time the User signed in
-      - name: setup_for_company
-        description: Is the Product setup for Company use selected during registration
-      - name: jobs_to_be_done
-        description:  What the product is used for
-      - name: for_business_use
-        description: Product is used for Business selected during registration
-      - name: employee_count
-        description: Number of employees selected during registration
-      - name: country
-        description: User Country selected during registration
-      - name: state
-        description: A state that is part of the given country selected during registration
 
   - name: dim_ci_runner
     description: '{{ doc("dim_ci_runner") }}'
@@ -3300,6 +3369,14 @@ models:
         description: '{{ doc("ping_created_date") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_license_mapped_to_subscription
@@ -4161,6 +4238,14 @@ models:
         description: '{{ doc("host_name") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_trial
@@ -4769,7 +4854,7 @@ models:
       - name: record_type_id
       - name: risk_impact
       - name: risk_reason
-      - name: sales_development_rep
+      - name: crm_sales_dev_rep_id
       - name: support_level
       - name: technical_account_manager
       - name: technical_account_manager_date
@@ -5096,7 +5181,7 @@ models:
       - name: record_type_id
       - name: risk_impact
       - name: risk_reason
-      - name: sales_development_rep
+      - name: crm_sales_dev_rep_id
       - name: snapshot_date
       - name: snapshot_id
       - name: support_level
@@ -5114,8 +5199,17 @@ models:
       - name: zoom_info_company_revenue
       - name: zoom_info_company_state_province
       - name: zoominfo_account_phone
+      - name: gs_csm_compensation_pool
+        description: CSM compensation pool for the account
+      - name: groove_notes
+        description: contains notes that are surfaced in Groove's sidebar by default
+      - name: groove_engagement_status
+        description: Indicates the status of CUSTOMER engagement such as email opens, phone conversations or meetings. The threshold between "recent" and "past" can be customized
+      - name: groove_inferred_status
+        description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
+      - name: compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
       
-
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
     columns:
@@ -5291,6 +5385,8 @@ models:
         description: Amount on an opportunity that is from Educational Services only
       - name: investment_services_value
         description: Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: fct_charge
     description: '{{ doc("fct_charge") }}'
@@ -6277,6 +6373,8 @@ models:
            masking_policy: data_science_sensitive
       - name: partner_marketing_task_subject
         description: A non-pii field with the type of subject.
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
 
   - name: dim_sales_dev_user_hierarchy
     description: A snapshotted history of sales dev user hierarchy from SFDC.
@@ -10041,7 +10139,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - dim_team_member_sk
-              - hired_date
+              - hire_date
     columns:
       - name: dim_team_member_sk
         description: A unique ID for each team member.
@@ -10051,9 +10149,9 @@ models:
         description: Workday Employee Identification 
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
-      - name: hired_date
+      - name: hire_date
         description: Date of hire
-      - name: termination_date
+      - name: term_date
         description: Date of termination of employment  
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date

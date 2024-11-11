@@ -51,8 +51,8 @@
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.opportunity_category,
       dim_crm_opportunity.source_buckets,
-      dim_crm_opportunity.opportunity_sales_development_representative,
-      dim_crm_opportunity.opportunity_business_development_representative,
+      dim_crm_opportunity.crm_sales_dev_rep_id,
+      dim_crm_opportunity.crm_business_dev_rep_id,
       dim_crm_opportunity.opportunity_development_representative,
       dim_crm_opportunity.sdr_or_bdr,
       dim_crm_opportunity.iqm_submitted_by_role,
@@ -126,6 +126,7 @@
       dim_crm_opportunity.renewal_forecast_health,
       dim_crm_opportunity.ptc_predicted_arr,
       dim_crm_opportunity.ptc_predicted_renewal_risk_category,    
+      dim_crm_opportunity.startup_type,
 
        -- Account fields
       dim_crm_account.crm_account_name,
@@ -538,7 +539,7 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-07-31"
+    updated_date="2024-09-24"
   ) }}
 
 

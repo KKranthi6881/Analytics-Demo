@@ -10,15 +10,8 @@ from unittest import mock
 import pytest
 import requests
 import responses
-from extract.saas_usage_ping.utils import EngineFactory, Utils
 
-
-@pytest.fixture(autouse=True, name="engine_factory")
-def create_engine_factory():
-    """
-    Create class object
-    """
-    return EngineFactory()
+from extract.saas_usage_ping.utils import Utils
 
 
 @pytest.fixture(autouse=True, name="set_env_variables")
@@ -28,7 +21,7 @@ def mock_settings_env_vars():
     """
     with mock.patch.dict(
         os.environ,
-        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx"},
+        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx", "SNOWFLAKE_PROD_DATABASE": "PROD"},
     ):
         yield
 
@@ -52,25 +45,35 @@ def mocked_responses():
         yield rsps
 
 
-def test_static_variables(utils):
+@pytest.mark.parametrize(
+    "attribute, expected_value",
+    [
+        ("TRANSFORMED_INSTANCE_SQL_QUERIES_FILE", "transformed_instance_queries.json"),
+        ("META_DATA_INSTANCE_SQL_QUERIES_FILE", "meta_data_instance_queries.json"),
+        (
+            "HAVING_CLAUSE_PATTERN",
+            re.compile(
+                "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED",
+                re.IGNORECASE,
+            ),
+        ),
+        ("ENCODING", "utf8"),
+        ("SQL_KEY", "sql"),
+        ("REDIS_KEY", "redis"),
+        (
+            "RENAMED_TABLE_MAPPING",
+            {
+                "p_ci_builds": "ci_builds",
+                "p_ci_job_artifacts": "ci_job_artifacts",
+            },
+        ),
+    ],
+)
+def test_static_variables(utils, attribute, expected_value):
     """
     Test case: check static variables
     """
-
-    assert (
-        utils.TRANSFORMED_INSTANCE_SQL_QUERIES_FILE
-        == "transformed_instance_queries.json"
-    )
-    assert (
-        utils.META_DATA_INSTANCE_SQL_QUERIES_FILE == "meta_data_instance_queries.json"
-    )
-    assert utils.NAMESPACE_FILE == "usage_ping_namespace_queries.json"
-    assert utils.HAVING_CLAUSE_PATTERN == re.compile(
-        "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED", re.IGNORECASE
-    )
-    assert utils.ENCODING == "utf8"
-    assert utils.SQL_KEY == "sql"
-    assert utils.REDIS_KEY == "redis"
+    assert getattr(utils, attribute) == expected_value
 
 
 def test_excluded_sql_metrics(utils):
@@ -82,48 +85,6 @@ def test_excluded_sql_metrics(utils):
         for x in utils.METRICS_EXCEPTION_INSTANCE_SQL
     )
     assert all(actual)
-
-
-def test_engine_factory(engine_factory):
-    """
-    Test Class creation
-    """
-    assert engine_factory is not None
-
-
-def test_engine_factory_processing_warehouse(engine_factory):
-    """
-    Test Class properties - processing_role
-    """
-    assert engine_factory.processing_role == "LOADER"
-
-
-def test_engine_factory_schema_name(engine_factory):
-    """
-    Test Class properties - schema_name
-    """
-    assert engine_factory.schema_name == "saas_usage_ping"
-
-
-def test_engine_factory_loader_engine(engine_factory):
-    """
-    Test Class properties - loader_engine
-    """
-    assert engine_factory.loader_engine is None
-
-
-def test_engine_factory_config_vars(engine_factory):
-    """
-    Test Class properties - config_vars
-    """
-    assert engine_factory.config_vars is not None
-
-
-def test_engine_factory_connected(engine_factory):
-    """
-    Test Class properties - connected
-    """
-    assert engine_factory.connected is False
 
 
 def test_utils(utils):
@@ -160,7 +121,7 @@ def test_convert_response_to_json(utils, fake_response):
         content_type="application/json",
     )
 
-    resp = requests.get("http://some_gitlab_api_url/test")
+    resp = requests.get("http://some_gitlab_api_url/test", timeout=100)
 
     actual = utils.convert_response_to_json(response=resp)
 

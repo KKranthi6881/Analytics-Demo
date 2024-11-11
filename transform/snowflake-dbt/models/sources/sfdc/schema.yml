@@ -27,7 +27,7 @@ models:
       - name: proposed_account_owner
       - name: business_development_rep
       - name: dedicated_service_engineer
-      - name: sales_development_rep
+      - name: crm_sales_dev_rep_id
       - name: technical_account_manager_id
       - name: ultimate_parent_account_id
       - name: ultimate_parent_account_name
@@ -175,7 +175,17 @@ models:
         description: This is what the TAM thinks the health of this account should be - Formerly was just Health Score - Gainsight is the SSOT for this field and its value can only be updated in Gainsight.
       - name: executive_sponsor_id
         description: sfdc_user_id of an executive sponsor for this account
-        
+      - name: gs_csm_compensation_pool
+        description: CSM compensation pool for the account
+      - name: groove_notes
+        description: contains notes that are surfaced in Groove's sidebar by default
+      - name: groove_engagement_status
+        description: Indicates the status of CUSTOMER engagement such as email opens, phone conversations or meetings. The threshold between "recent" and "past" can be customized
+      - name: groove_inferred_status
+        description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
+      - name: compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+
   - name: sfdc_account_history_source
     description: Source model for SFDC Account History
     columns:
@@ -459,6 +469,8 @@ models:
         description: Amount on an opportunity that is from Educational Services only
       - name: investment_services_value
         description: Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: sfdc_opportunity_history_source
     description: Source model for SFDC Opportunity History
@@ -633,6 +645,8 @@ models:
       - name: task_subject
         meta:
            masking_policy: data_science_sensitive
+      - name: products_positioned
+        description: A multi-select field for SA Activity Capture purposes
            
   - name: sfdc_customer_subscription_source
     description: Source model for SFDC custom object customer customer_subscription

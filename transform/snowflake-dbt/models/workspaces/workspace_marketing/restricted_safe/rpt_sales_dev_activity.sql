@@ -97,8 +97,8 @@
     mart_crm_opportunity.is_net_arr_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
-    mart_crm_opportunity.opportunity_business_development_representative,
-    mart_crm_opportunity.opportunity_sales_development_representative,
+    mart_crm_opportunity.crm_business_dev_rep_id AS opportunity_business_development_representative,
+    mart_crm_opportunity.crm_sales_dev_rep_id AS opportunity_sales_development_representative,
     mart_crm_account.bdr_next_steps,
     mart_crm_account.bdr_account_research,
     mart_crm_account.bdr_account_strategy,
@@ -106,12 +106,12 @@
     mart_crm_account.bdr_recycle_date,
     mart_crm_account.actively_working_start_date,
     CASE 
-    WHEN mart_crm_opportunity.opportunity_business_development_representative IS NOT NULL 
+    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL 
     THEN 'BDR' 
-    WHEN mart_crm_opportunity.opportunity_sales_development_representative IS NOT NULL 
+    WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL 
     THEN 'SDR' 
     END AS sales_dev_bdr_or_sdr,
-    COALESCE(opportunity_business_development_representative,opportunity_sales_development_representative) AS sdr_bdr_user_id
+    COALESCE(mart_crm_opportunity.crm_business_dev_rep_id,mart_crm_opportunity.crm_sales_dev_rep_id) AS sdr_bdr_user_id
     FROM mart_crm_opportunity
     LEFT JOIN dim_date 
       ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
@@ -275,6 +275,12 @@
     mart_crm_person.source_buckets,
     mart_crm_person.email_domain_type,
     mart_crm_person.sfdc_record_type,
+    mart_crm_person.mql_worked_by_user_id,
+    mart_crm_person.mql_worked_by_user_manager_id,
+    mart_crm_person.last_worked_by_date,
+    mart_crm_person.last_worked_by_datetime,
+    mart_crm_person.last_worked_by_user_manager_id,
+    mart_crm_person.last_worked_by_user_id,
     CASE 
       WHEN mart_crm_person.propensity_to_purchase_score_group IS NULL 
         THEN 'No PTP Score' 
@@ -489,6 +495,12 @@
     NULL AS source_buckets,
     NULL AS email_domain_type,
     NULL AS sfdc_record_type,
+    NULL AS mql_worked_by_user_id,
+    NULL AS mql_worked_by_user_manager_id,
+    NULL AS last_worked_by_date,
+    NULL AS last_worked_by_datetime,
+    NULL AS last_worked_by_user_manager_id,
+    NULL AS last_worked_by_user_id,
     NULL AS propensity_to_purchase_score_group,
     NULL AS is_high_ptp_lead,
     NULL AS marketo_last_interesting_moment,
@@ -649,7 +661,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rkohnke",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2023-09-06",
-    updated_date="2024-09-09",
+    updated_date="2024-10-24",
   ) }}

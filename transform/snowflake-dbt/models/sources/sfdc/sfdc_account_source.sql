@@ -39,9 +39,9 @@ renamed AS (
     account_owner_team__c AS account_owner_team,
     account_owner_role__c AS account_owner_role,
     proposed_account_owner__c AS proposed_account_owner,
-    business_development_rep__c AS business_development_rep,
+    business_development_rep__c AS crm_business_dev_rep_id,
     dedicated_service_engineer__c AS dedicated_service_engineer,
-    sdr_assigned__c AS sales_development_rep,
+    sdr_assigned__c AS crm_sales_dev_rep_id,
     executive_sponsor__c AS executive_sponsor_id,
 
     -- solutions_architect__c                     AS solutions_architect,
@@ -102,6 +102,7 @@ renamed AS (
     bdr_account_strategy__c AS bdr_account_strategy,
     account_bdr_assigned_user_role__c AS account_bdr_assigned_user_role,
     domains__c AS account_domains,
+    fy22_new_logo_target_list__c AS compensation_target_account,
 
     -- account demographics fields
 
@@ -153,14 +154,14 @@ renamed AS (
     using_ce__c AS count_using_ce,
 
     --account based marketing fields
-    abm_tier__c AS abm_tier,
+    NULL AS abm_tier,
     gtm_strategy__c AS gtm_strategy,
     gtm_acceleration_date__c AS gtm_acceleration_date,
     gtm_account_based_date__c AS gtm_account_based_date,
     gtm_account_centric_date__c AS gtm_account_centric_date,
-    abm_tier_1_date__c AS abm_tier_1_date,
-    abm_tier_2_date__c AS abm_tier_2_date,
-    abm_tier_3_date__c AS abm_tier_3_date,
+    NULL AS abm_tier_1_date,
+    NULL AS abm_tier_2_date,
+    NULL AS abm_tier_3_date,
 
     --demandbase fields
     NULL AS demandbase_account_list,
@@ -254,6 +255,7 @@ renamed AS (
     gs_health_ci__c AS gs_health_ci,
     gs_health_scm__c AS gs_health_scm,
     health__c AS gs_health_csm_sentiment,
+    csm_compensation_pool__c AS gs_csm_compensation_pool,
 
     -- Risk Fields
     risk_impact__c AS risk_impact,
@@ -261,6 +263,10 @@ renamed AS (
     last_timeline_at_risk_update__c AS last_timeline_at_risk_update,
     last_at_risk_update_comments__c AS last_at_risk_update_comments,
 
+    --Groove Fields
+    dascoopcomposer__engagement_status__c AS groove_engagement_status,
+    dascoopcomposer__groove_notes__c AS groove_notes,
+    dascoopcomposer__inferred_status__c AS groove_inferred_status,
 
     -- metadata
     createdbyid AS created_by_id,

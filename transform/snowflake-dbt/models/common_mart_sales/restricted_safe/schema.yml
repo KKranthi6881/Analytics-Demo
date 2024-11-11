@@ -461,6 +461,16 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: gs_csm_compensation_pool
+        description: CSM compensation pool for the account
+      - name: groove_notes
+        description: contains notes that are surfaced in Groove's sidebar by default
+      - name: groove_engagement_status
+        description: Indicates the status of CUSTOMER engagement such as email opens, phone conversations or meetings. The threshold between "recent" and "past" can be customized
+      - name: groove_inferred_status
+        description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
+      - name: compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
 
   - name: mart_crm_opportunity
     description:  >-
@@ -561,6 +571,8 @@ models:
         description: The Sales Dev Rep's Full Name
       - name: aggregate_partner
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -747,22 +759,6 @@ models:
         description: '{{ doc("qtd_allocated_target") }}'
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
-
-  - name: mart_discount_arr
-    description: Model with Invoiced ARR used to calculate discounts across various dimensions.
-    columns:
-      - name: primary_key
-        description: Unique identifier of a product charge on the invoice amortized by month.
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "arr"]
-      - name: is_myb
-        description: Identifies if a subscription charge is for a multiple year term.
-      - name: current_term_months
-        description: Term of the subscription in months.
-      - name: current_term_years
-        description: Term of the subscription in years. Rounds to the one decimal point. For examples, an 18 month term subscription will be a 1.5 year term.
 
   - name: mart_delta_arr_parent_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer level"
@@ -976,4 +972,75 @@ models:
           - relationships:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot_aggregate')
               field: opportunity_weekly_snapshot_aggregate_pk
+
+  - name: mart_arr_discount
+    description: '{{ doc("mart_arr_discount") }}'
+    columns:
+      - name: fiscal_quarter_name_fy
+      - name: invoice_month
+        data_tests:
+          - not_null
+      - name: dim_parent_crm_account_id
+        data_tests:
+          - not_null
+      - name: parent_crm_account_name
+      - name: dim_crm_opportunity_id
+      - name: invoice_number
+      - name: invoice_item_id
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_subscription_id
+        data_tests:
+          - not_null
+      - name: subscription_name
+        data_tests:
+          - not_null
+      - name: resale_partner_name
+      - name: parent_crm_account_segment
+      - name: parent_crm_account_geo
+      - name: parent_crm_account_region
+      - name: parent_crm_account_country
+      - name: product_name
+      - name: product_delivery_type
+      - name: product_tier_name
+      - name: rate_plan_charge_description
+      - name: deal_path_name
+      - name: sales_type
+      - name: order_type
+      - name: seats_bucket
+      - name: list_price_buckets
+      - name: end_user_discount_buckets
+      - name: quantity
+      - name: list_price
+      - name: arr
+      - name: arr_with_channel_margin
+      - name: programmatic_discount
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: -0.00005
+              max_value: 1
+      - name: discount_end_user
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: discount_overall
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: opportunity_name
+      - name: report_geo_updated
+      - name: report_area
+      - name: report_region
+      - name: report_segment
+      - name: opportunity_owner_id
+      - name: dim_crm_account_id
+      - name: opportunity_owner
+      - name: opportunity_owner_email
+      - name: opportunity_owner_manager_name
+      - name: opportunity_owner_manager_email
+      - name: opportunity_owner_3rd_line_manager_email
+      - name: opportunity_owner_4th_line_manager_email
 

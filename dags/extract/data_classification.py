@@ -30,17 +30,16 @@ from kube_secrets import (
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
-    SNOWFLAKE_LOAD_WAREHOUSE,
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_STATIC_DATABASE,
     SNOWFLAKE_TRANSFORM_ROLE,
-    SNOWFLAKE_TRANSFORM_WAREHOUSE,
     SNOWFLAKE_USER,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
 pod_env_vars = {
     "RUN_DATE": "{{ next_ds }}",
+    "SNOWFLAKE_LOAD_WAREHOUSE": "DATA_CLASSIFICATION",
 }
 
 pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
@@ -66,10 +65,7 @@ secrets = [
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
-    SNOWFLAKE_LOAD_WAREHOUSE,
     SNOWFLAKE_TRANSFORM_ROLE,
-    SNOWFLAKE_TRANSFORM_WAREHOUSE,
-    SNOWFLAKE_USER,
     SNOWFLAKE_STATIC_DATABASE,
 ]
 default_args = {

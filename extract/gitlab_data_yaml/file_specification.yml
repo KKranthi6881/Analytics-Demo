@@ -6,7 +6,7 @@ cloud_connector:
     access_data: https://gitlab.com/api/v4/projects/278964/repository/files/ee%2Fconfig%2Fcloud_connector%2F
     cloud_connector: https://gitlab.com/api/v4/projects/2670515/repository/files/config%2F
   streaming: False
-  private_token: gitlab_analytics_private_token
+  private_token: GITLAB_ANALYTICS_PRIVATE_TOKEN
 comp_calc:
   files:
     geo_zones: geo_zones
@@ -14,7 +14,7 @@ comp_calc:
     roles: job_families
   URL: https://gitlab.com/api/v4/projects/21924975/repository/files/data%2F
   streaming: False
-  private_token: gitlab_analytics_private_token
+  private_token: GITLAB_ANALYTICS_PRIVATE_TOKEN
 handbook:
   files:
     categories: categories.yml

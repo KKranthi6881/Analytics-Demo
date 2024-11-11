@@ -17,7 +17,9 @@
     ('aggregated_metrics', 'redis_namespace_snowplow_clicks_aggregated_workspace'),
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
-    ('dim_product_detail', 'dim_product_detail')
+    ('dim_product_detail', 'dim_product_detail'),
+    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids')
 ]) }}
 
 
@@ -54,7 +56,10 @@
     FROM charges
     LEFT JOIN dim_product_detail
       ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+    LEFT JOIN exclude_charge_ids
+      ON charges.dim_charge_id = exclude_charge_ids.dim_charge_id
     WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
+      AND exclude_charge_ids.dim_charge_id IS NULL
 
 ), zuora_licenses_per_subscription AS (
   
@@ -79,13 +84,13 @@
     FROM aggregated_metrics 
     WHERE event_action = 'action_active_users_project_repo'
   
-), p_terraform_state_api_unique_users AS (	
-  	
-    SELECT	
-      *	
-    FROM aggregated_metrics 	
-    WHERE event_action = 'p_terraform_state_api_unique_users'	
-   	
+), p_terraform_state_api_unique_users AS (  
+    
+    SELECT  
+      * 
+    FROM aggregated_metrics   
+    WHERE event_action = 'p_terraform_state_api_unique_users' 
+    
 ), user_packages AS (
 
     SELECT
@@ -181,7 +186,7 @@
 
     SELECT
       monthly_sm_metrics.snapshot_month,
-      monthly_sm_metrics.dim_subscription_id,
+      monthly_sm_metrics.dim_subscription_id                                       AS dim_subscription_id,
       NULL                                                                         AS dim_namespace_id,
       NULL                                                                         AS namespace_name,
       NULL                                                                         AS namespace_creation_date,
@@ -190,7 +195,7 @@
       monthly_sm_metrics.dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}             AS dim_billing_account_id,
       {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                 AS dim_crm_account_id,
-      monthly_sm_metrics.dim_subscription_id_original,
+      monthly_sm_metrics.dim_subscription_id_original                              AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status                         AS subscription_status_most_recent_version,
@@ -432,7 +437,7 @@
 
     SELECT
       monthly_saas_metrics.snapshot_month,
-      monthly_saas_metrics.dim_subscription_id,
+      monthly_saas_metrics.dim_subscription_id                                      AS dim_subscription_id,
       monthly_saas_metrics.dim_namespace_id::VARCHAR                                AS dim_namespace_id,
       namespaces.namespace_name,
       namespaces.created_at                                                         AS namespace_creation_date,
@@ -440,8 +445,8 @@
       NULL                                                                          AS hostname,
       NULL                                                                          AS dim_installation_id,
       {{ get_keyed_nulls('billing_accounts.dim_billing_account_id') }}              AS dim_billing_account_id,
-      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                      AS dim_crm_account_id,
-      monthly_saas_metrics.dim_subscription_id_original,
+      {{ get_keyed_nulls('billing_accounts.dim_crm_account_id') }}                  AS dim_crm_account_id,
+      monthly_saas_metrics.dim_subscription_id_original                             AS dim_subscription_id_original_recorded,
       subscriptions.subscription_name,
       subscriptions.subscription_status,
       most_recent_subscription_version.subscription_status AS subscription_status_most_recent_version,
@@ -665,8 +670,8 @@
     LEFT JOIN action_active_users_project_repo_users
       ON action_active_users_project_repo_users.date_month = monthly_saas_metrics.snapshot_month 
       AND action_active_users_project_repo_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
-    LEFT JOIN p_terraform_state_api_unique_users	
-      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month 	
+    LEFT JOIN p_terraform_state_api_unique_users  
+      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month  
       AND p_terraform_state_api_unique_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN user_packages
       ON user_packages.date_month = monthly_saas_metrics.snapshot_month
@@ -718,20 +723,32 @@
     SELECT *
     FROM saas_paid_user_metrics
 
+), manual_adjustment_for_zero_dollar_trial_subs AS (
+
+    SELECT
+      unioned.*,
+      COALESCE(
+        sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_paid_plan,
+        unioned.dim_subscription_id_original_recorded
+      )                                                                                       AS dim_subscription_id_original
+    FROM unioned
+    LEFT JOIN sheetload_zero_dollar_subscription_to_paid_subscription
+      ON unioned.dim_subscription_id_original_recorded = sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
+
 ), final AS (
   
     SELECT
-      unioned.*,
+       manual_adjustment_for_zero_dollar_trial_subs.*,
       {{ dbt_utils.generate_surrogate_key(
         [
           'snapshot_month',
-          'dim_subscription_id_original',
+          'dim_subscription_id',
           'uuid',
           'hostname',
           'dim_namespace_id'
         ]
       ) }} AS primary_key
-    FROM unioned
+    FROM  manual_adjustment_for_zero_dollar_trial_subs
   
 )
 
@@ -740,5 +757,5 @@
     created_by="@mdrussell",
     updated_by="@mdrussell",
     created_date="2022-10-12",
-    updated_date="2024-09-09"
+    updated_date="2024-11-01"
 ) }}

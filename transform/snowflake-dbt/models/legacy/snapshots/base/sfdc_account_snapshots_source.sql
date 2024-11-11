@@ -43,9 +43,9 @@ renamed AS (
     account_owner_team__c AS account_owner_team,
     account_owner_role__c AS account_owner_role,
     proposed_account_owner__c AS proposed_account_owner,
-    business_development_rep__c AS business_development_rep,
+    business_development_rep__c AS crm_business_dev_rep_id,
     dedicated_service_engineer__c AS dedicated_service_engineer,
-    sdr_assigned__c AS sales_development_rep,
+    sdr_assigned__c AS crm_sales_dev_rep_id, 
     -- solutions_architect__c                     AS solutions_architect,
     technical_account_manager_lu__c AS technical_account_manager_id,
     executive_sponsor__c AS executive_sponsor_id,
@@ -105,6 +105,7 @@ renamed AS (
     bdr_account_strategy__c AS bdr_account_strategy,
     account_bdr_assigned_user_role__c AS account_bdr_assigned_user_role,
     domains__c AS account_domains,
+    fy22_new_logo_target_list__c AS compensation_target_account,
 
     --6 Sense Fields
     x6sense_6qa__c::BOOLEAN AS has_six_sense_6_qa,
@@ -267,12 +268,18 @@ renamed AS (
     gs_health_ci__c AS gs_health_ci,
     gs_health_scm__c AS gs_health_scm,
     health__c AS gs_health_csm_sentiment,
+    csm_compensation_pool__c AS gs_csm_compensation_pool,
 
     -- Risk Fields
     risk_impact__c AS risk_impact,
     risk_reason__c AS risk_reason,
     last_timeline_at_risk_update__c AS last_timeline_at_risk_update,
     last_at_risk_update_comments__c AS last_at_risk_update_comments,
+
+    --Groove Fields
+    dascoopcomposer__engagement_status__c AS groove_engagement_status,
+    dascoopcomposer__groove_notes__c AS groove_notes,
+    dascoopcomposer__inferred_status__c AS groove_inferred_status,
 
     -- metadata
     createdbyid AS created_by_id,

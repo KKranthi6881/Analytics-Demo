@@ -4,7 +4,7 @@
     'leadsource','renewal_acv__c','renewal_amount__c','sales_accepted_date__c',
     'sales_qualified_date__c','sales_segmentation_employees_o__c','sql_source__c','stagename','swing_deal__c',
     'type','ultimate_parent_sales_segment_emp_o__c','ultimate_parent_sales_segment_o__c',
-    'upside_iacv__c', 'recurring_amount__c', 'true_up_amount__c', 'proserv_amount__c',
+    'recurring_amount__c', 'true_up_amount__c', 'proserv_amount__c',
     'other_non_recurring_amount__c', 'arr_net__c', 'arr_basis__c', 'arr__c', 'start_date__c',
     'end_date__c'
 ] %}
@@ -136,7 +136,6 @@ WITH date_spine AS (
       renewal_amount__c::FLOAT           AS renewal_amount,
       amount::FLOAT                      AS total_contract_value,
       amount::FLOAT                      AS amount,
-      upside_iacv__c::FLOAT              AS upside_iacv,
       CASE
         WHEN stagename IN ('8-Closed Lost', 'Closed Lost') AND type = 'Renewal' THEN renewal_acv * -1
         WHEN stagename IN ('Closed Won')                                        THEN forecasted_iacv

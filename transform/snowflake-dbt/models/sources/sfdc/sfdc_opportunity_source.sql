@@ -52,9 +52,9 @@ renamed AS (
     opportunity_owner__c                                                             AS opportunity_owner,
     manager_current__c                                                               AS opportunity_owner_manager,
     sales_market__c                                                                  AS opportunity_owner_department,
-    sdr_lu__c                                                                        AS opportunity_sales_development_representative,
-    business_development_representative__c                                           AS opportunity_business_development_representative,
-    NULL                                                                             AS opportunity_business_development_representative_lookup,
+    sdr_lu__c                                                                        AS crm_sales_dev_rep_id,
+    business_development_representative__c                                           AS crm_business_dev_rep_id,
+    NULL                                                                             AS crm_business_dev_rep_id_lookup,
     NULL                                                                             AS opportunity_development_representative,
     sales_accepted_date__c                                                           AS sales_accepted_date,
     engagement_type__c                                                               AS sales_path,
@@ -108,7 +108,6 @@ renamed AS (
     true_up_amount__c                                                                AS true_up_amount,
     proserv_amount__c                                                                AS proserv_amount,
     other_non_recurring_amount__c                                                    AS other_non_recurring_amount,
-    upside_iacv__c                                                                   AS upside_iacv,
     upside_swing_deal_iacv__c                                                        AS upside_swing_deal_iacv,
     web_portal_purchase__c                                                           AS is_web_portal_purchase,
     opportunity_term_new__c                                                          AS opportunity_term,
@@ -205,6 +204,7 @@ renamed AS (
     renewal_swing_arr__c                                                             AS renewal_swing_arr,
     isr__c                                                                           AS renewal_manager,
     renewal_forecast_category__c                                                     AS renewal_forecast_health,
+    startup_type__c                                                                  AS startup_type,
 
 
 

@@ -34,16 +34,16 @@ class TestCursorEndpoint(unittest.TestCase):
         assert self.user_endpoint.get_endpoint_url() == expected_result
         assert self.user_endpoint.endpoint_url == expected_result
 
-    def test_get_cursor_url(self):
-        """test get_cursor_url()"""
+    def test_get_full_request_url(self):
+        """test get_full_request_url()"""
         cursor = "someCursor"
         formatted_cursor = f"?cursor={cursor}"
         expected_result = f"{self.user_endpoint.endpoint_url}{formatted_cursor}"
-        result = self.user_endpoint.get_cursor_url(cursor)
+        result = self.user_endpoint.get_full_request_url(cursor)
         assert result == expected_result
 
         cursor = ""
-        result = self.user_endpoint.get_cursor_url(cursor)
+        result = self.user_endpoint.get_full_request_url(cursor)
         expected_result = self.user_endpoint.endpoint_url
         assert result == expected_result
 

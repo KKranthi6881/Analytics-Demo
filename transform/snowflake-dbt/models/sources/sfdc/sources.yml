@@ -113,7 +113,7 @@ sources:
       - name: zoom_webinar_registrant
         identifier: zoom_app__zoom_webinar_registrant__c
         description: '{{ doc("sfdc_zoom_source") }}'
-      - name: zqu_quote_history
+      - name: sfdc_zqu_quote_history_source
         identifier: zqu__quote__history
       - name: zqu_quote
         identifier: zqu__quote__c

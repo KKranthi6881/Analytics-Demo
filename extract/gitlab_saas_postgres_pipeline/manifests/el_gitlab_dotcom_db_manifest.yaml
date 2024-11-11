@@ -3218,6 +3218,7 @@ tables:
       , project_id
       , fingerprint
       , external_type
+      , external_id
       , name
       , url
       FROM vulnerability_identifiers

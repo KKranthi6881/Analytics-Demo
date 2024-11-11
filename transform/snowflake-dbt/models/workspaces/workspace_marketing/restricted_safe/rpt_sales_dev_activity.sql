@@ -258,7 +258,7 @@
 
 
 
-,) final AS (
+), final AS (
 
   SELECT 
     mart_crm_person.dim_crm_person_id,
@@ -552,7 +552,6 @@
     NULL AS activity_fiscal_quarter_name,
     NULL AS tasks_completed,
     NULL AS worked_after_mql_flag,
-
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -699,7 +698,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rkohnke",
-    updated_by="@rkohnke",
+    updated_by="@dmicovic",
     created_date="2023-09-06",
     updated_date="2024-11-07",
   ) }}

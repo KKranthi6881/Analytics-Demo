@@ -138,6 +138,8 @@ dbt_non_product_models_command = f"""
     python ../../orchestration/upload_dbt_file_to_gcp.py manifest; $ret
     curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
     python ../../orchestration/upload_dbt_file_to_gcp.py catalog; $ret
+    curl https://dbt.gitlabdata.com/run_results.json >> target/run_results.json
+    python ../../orchestration/upload_dbt_file_to_gcp.py run_results; $ret
         
 """
 

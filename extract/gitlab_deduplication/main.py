@@ -196,9 +196,10 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
     _, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
+    table_catalog_db=raw_database.replace('"', "")
     drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.TABLE_NAME;')
                                 from {raw_database}.INFORMATION_SCHEMA.TABLES 
-                                where TABLE_CATALOG = '{raw_database}'
+                                where TABLE_CATALOG = '{table_catalog_db}'
                                 and TABLE_SCHEMA = '{backup_schema}' 
                                 and TABLE_NAME ilike '{original_table_name}%' 
                                 and TIMESTAMPDIFF(second, created, CURRENT_TIMESTAMP()) > 1

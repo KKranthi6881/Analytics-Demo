@@ -191,6 +191,8 @@ sources:
         identifier: gitlab_db_gitlab_subscriptions
       - name: gpg_signatures
         identifier: gitlab_db_gpg_signatures
+      - name: group_audit_events
+        identifier: gitlab_db_group_audit_events
       - name: group_group_links
         identifier: gitlab_db_group_group_links
       - name: identities

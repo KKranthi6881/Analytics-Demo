@@ -171,7 +171,7 @@
   LEFT JOIN dim_crm_user 
     ON booked_by_employee_number = dim_crm_user.employee_number 
     LEFT JOIN dim_date 
-    ON DATE(mart_crm_event.event_date) = dim_date.date_day
+    ON mart_crm_event.event_date = dim_date.date_day
   INNER JOIN sales_dev_opps 
     ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
       OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id 

@@ -54,7 +54,7 @@
         SUM(iterable_campaign_unsubscribes_total/NULLIF(iterable_campaign_email_sends_total,0)) AS iterable_campaign_unsubscribe_rate,
         SUM(iterable_campaign_unsubscribes_unique/NULLIF(iterable_campaign_email_sends_unique,0)) AS iterable_campaign_unique_unsubscribe_rate
     FROM iterable_campaign_metrics_source
-    {{dbt_utils.group_by(n=41)}}
+    {{dbt_utils.group_by(n=40)}}
 
 )
 

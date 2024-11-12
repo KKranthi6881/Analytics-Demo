@@ -973,6 +973,8 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      dim_campaign.series_campaign_id,
+      dim_campaign.series_campaign_name,
       CASE  
         WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
           THEN TRUE

@@ -147,6 +147,9 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
+          - unique:
+              config:
+                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: created_at
         tags: ["tdf","gitlab_dotcom"]
 

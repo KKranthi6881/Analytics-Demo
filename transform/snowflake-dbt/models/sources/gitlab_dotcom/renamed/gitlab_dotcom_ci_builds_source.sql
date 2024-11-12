@@ -1,3 +1,7 @@
+{{ config(
+    materialized="table"
+) }}
+
 WITH all_rows_source AS (
 
   SELECT *

@@ -59,6 +59,7 @@ class Utils:
     RENAMED_TABLE_MAPPING = {
         "p_ci_builds": "ci_builds",
         "p_ci_job_artifacts": "ci_job_artifacts",
+        "p_ci_pipelines": "ci_pipelines",
     }
 
     def __init__(self):

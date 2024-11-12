@@ -78,6 +78,10 @@ databases:
       shared: false
   - jcaine_prep:
       shared: false
+  - jkim_prod:
+      shared: false
+  - jkim_prep:
+      shared: false
   - jpeguero_prod:
       shared: false
   - jpeguero_prep:
@@ -6124,6 +6128,55 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jkim:
+      member_of:
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
+      warehouses:
+        - dev_xs
+      owns:
+        databases:
+          - jkim_prep
+          - jkim_prod
+        schemas:
+          - jkim_prep.*
+          - jkim_prod.*
+        tables:
+          - jkim_prep.*.*
+          - jkim_prod.*.*
+      privileges:
+        databases:
+          read:
+            - jkim_prep
+            - jkim_prod
+          write:
+            - jkim_prep
+            - jkim_prod
+        schemas:
+          read:
+            - jkim_prep.*
+            - jkim_prod.*
+          write:
+            - jkim_prep.*
+            - jkim_prod.*
+        tables:
+          read:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
+          write:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
   - julee:
       member_of:
         - snowflake_analyst
@@ -7242,6 +7295,10 @@ users:
       can_login: true
       member_of:
         - testtableau
+  - jkim:
+      can_login: true
+      member_of:
+        - jkim
   - nscoville:
       can_login: true
       member_of:

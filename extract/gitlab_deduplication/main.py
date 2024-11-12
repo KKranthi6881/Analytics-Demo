@@ -218,7 +218,7 @@ def drop_old_backup_table(manifest_dict, table_name) -> None:
             drop_query_output = query_executor(snowflake_engine, drop_query[0])
             logging.info(drop_query_output)
     else:
-        logging.info("No backup tables found older than 15 days")
+        logging.info(f"No backup tables found older than {table_backup_retention} days")
 
 
 def main(table_name: str, database_type: str) -> None:

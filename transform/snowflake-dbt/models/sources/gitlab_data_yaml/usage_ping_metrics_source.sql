@@ -24,7 +24,7 @@ WITH source AS (
       data_by_row['milestone']::TEXT                                                                    AS milestone,
       data_by_row['skip_validation']::TEXT                                                              AS skip_validation,
       data_by_row['status']::TEXT                                                                       AS metrics_status,
-      data_by_row['tier']                                                                               AS tier,
+      data_by_row['tiers']                                                                              AS tier,
       data_by_row['time_frame']::TEXT                                                                   AS time_frame,
       data_by_row['value_type']::TEXT                                                                   AS value_type,
       data_by_row['performance_indicator_type']                                                         AS performance_indicator_type,

@@ -202,10 +202,10 @@ def drop_old_backup_table(manifest_dict, table_name) -> None:
     # to replace the `"` from the raw_database as the raw_database is read from the manifest.
     table_catalog_db = raw_database.replace('"', "")
     drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.',TABLE_NAME,';')
-                                from {raw_database}.INFORMATION_SCHEMA.TABLES 
+                                from {raw_database}.INFORMATION_SCHEMA.TABLES
                                 where TABLE_CATALOG = '{table_catalog_db}'
-                                and TABLE_SCHEMA = '{backup_schema}' 
-                                and TABLE_NAME ilike '{original_table_name}%' 
+                                and TABLE_SCHEMA = '{backup_schema}'
+                                and TABLE_NAME ilike '{original_table_name}%'
                                 and DATEDIFF(day,to_date(CREATED) ,to_date(CURRENT_DATE()) ) > {table_backup_retention}
                                 order by created ASC"""
     logging.info(f"Drop table query:{drop_table_statement}")

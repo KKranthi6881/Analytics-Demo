@@ -2305,14 +2305,14 @@ models:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: active_user_count
-        description: Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+        description: '{{ doc("active_user_count") }}'
       - name: license_user_count
-        description: Count of licensed users purchased with the customer's subcription.
+        description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: max_historical_user_count
-        description: Maximum active user count ever reported over the lifetime of the customer's subcription.
+        description: '{{ doc("max_historical_user_count") }}'
         tags: ["tdf", "common", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
         description: Flags if the row contains the most recent Seat Link record received for the subscription.

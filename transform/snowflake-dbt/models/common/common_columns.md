@@ -898,6 +898,18 @@ Count of licensed users purchased with the customer's subscription.
 
 {% enddocs %}
 
+{% docs active_user_count %}
+
+Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+
+{% enddocs %}
+
+{% docs max_historical_user_count %}
+
+Maximum active user count ever reported over the lifetime of the customer's subcription.
+
+{% enddocs %}
+
 {% docs dim_subscription_license_id %}
 
 The unique identifier of a license subscription. This appears as `license_subscription_id` in the ping payload.

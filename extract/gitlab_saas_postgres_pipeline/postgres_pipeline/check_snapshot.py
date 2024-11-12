@@ -108,7 +108,6 @@ def check_snapshot_secure_db_incremental() -> None:
     host = config_dict.get("GITLAB_COM_SECURE_DB_HOST")
     password = config_dict.get("GITLAB_COM_SECURE_DB_PASS")
     port = config_dict.get("GITLAB_COM_SECURE_PG_PORT")
-    logging.info(f"port is {port}")
     user = config_dict.get("GITLAB_COM_SECURE_DB_USER")
     logging.info("Creating database engines...")
     engine = create_engine(

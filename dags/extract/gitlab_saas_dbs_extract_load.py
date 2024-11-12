@@ -513,10 +513,12 @@ def get_check_replica_snapshot_command(dag_name):
             f"{check_ci_cmd} && "
             f"{check_main_cmd}"
         )
-    elif (
-        dag_name == "el_saas_gitlab_com_secure"
-        or dag_name == "el_saas_gitlab_com_secure_scd"
-    ):
+    elif dag_name == "el_saas_gitlab_com_secure":
+        print("Checking gitlab_dotcom_secure DAG...")
+        check_replica_snapshot_command = (
+            f"{clone_and_setup_extraction_cmd} && " f"{check_secure_cmd}"
+        )
+    elif dag_name == "el_saas_gitlaab_com_secure_scd":
         print("Checking gitlab_dotcom_secure DAG...")
         check_replica_snapshot_command = (
             f"{clone_and_setup_extraction_cmd} && " f"{check_secure_cmd}"
@@ -545,6 +547,11 @@ def get_check_replica_snapshot_task(dag_name, dag_obj):
             GITLAB_COM_DB_NAME,
             GITLAB_COM_PG_PORT,
             GITLAB_COM_SCD_PG_PORT,
+            GITLAB_COM_SECURE_DB_NAME,
+            GITLAB_COM_SECURE_DB_HOST,
+            GITLAB_COM_SECURE_DB_PASS,
+            GITLAB_COM_SECURE_PG_PORT,
+            GITLAB_COM_SECURE_DB_USER,
         ],
         env_vars={**gitlab_pod_env_vars, **config["env_vars"]},
         affinity=get_affinity("extraction"),

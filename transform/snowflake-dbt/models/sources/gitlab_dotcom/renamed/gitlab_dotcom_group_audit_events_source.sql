@@ -6,7 +6,7 @@ WITH source AS (
 ), parsed_columns AS (
 
     SELECT
-      id::NUMBER                  AS gpg_signatures_id,
+      id::NUMBER                  AS id,
       created_at::TIMESTAMP       AS created_at,
       group_id::NUMBER            AS group_id,
       target_id::NUMBER           AS target_id,

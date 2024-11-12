@@ -693,7 +693,7 @@ models:
   - name: gitlab_group_audit_events_source
     description: Base model for Gitlab.com ssh_signatures
     columns:
-      - name: _id
+      - name: id
         data_tests:
           - not_null
           - unique

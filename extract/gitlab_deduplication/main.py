@@ -196,6 +196,7 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
     _, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
+    # to replace the `"` from the raw_database as the raw_database is read from the manifest.
     table_catalog_db=raw_database.replace('"', "")
     drop_table_statement = f"""select CONCAT('DROP TABLE IF EXISTS {raw_database}.{backup_schema}.TABLE_NAME;')
                                 from {raw_database}.INFORMATION_SCHEMA.TABLES 
@@ -209,9 +210,13 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
     drop_query_result = query_executor(snowflake_engine, drop_table_statement)
     logging.info(f"Tables to be droped: {drop_query_result}")
     if drop_query_result:
-        logging.info(drop_query_result[0][0])
-
-        # query_executor(snowflake_engine, drop_query_result[0][0])
+        for drop_query in drop_query_result:
+            logging.info(f"Dropping table: {drop_query[0]}")
+            drop_query_output=query_executor(snowflake_engine, drop_query[0])
+            logging.info(drop_query_output)
+    else:
+        logging.info("No backup tables found older than 15 days")
+            
 
 
 def main(table_name: str, database_type: str) -> None:

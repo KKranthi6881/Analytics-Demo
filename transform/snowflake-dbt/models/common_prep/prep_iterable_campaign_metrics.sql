@@ -36,7 +36,6 @@
         iterable_campaign_pushes_sent_unique,
         iterable_campaign_unsubscribes_unique,
         iterable_campaign_email_opens_filtered_unique,
-        iterable_campaign_purchases_email_m,
         iterable_campaign_custom_conversions_sum,
         iterable_campaign_emails_delivered_unique,
         iterable_campaign_custom_conversions_unique,

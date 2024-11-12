@@ -1240,8 +1240,6 @@ models:
         description: The campaign purchases of the campaign
       - name: iterable_campaign_revenue
         description: The revenue of the campaign
-      - name: iterable_campaign_revenue_m
-        description: The revnue_m of the campaign
       - name: iterable_campaign_click_rate
         description: The click rate of the campaign
       - name: iterable_campaign_unique_click_rate

@@ -33,7 +33,7 @@ target_user_roles AS (
     ('Executive', TRUE),
     ('Field CTO', TRUE),
     ('Field Marketing Director', TRUE),
-    ('Field Marketing Manager - Global', TRUE),
+    ('Field Marketing Manager_Global', TRUE),
     ('Global CSE Director', TRUE),
     ('VP Sales Development', TRUE),
     ('VP PARTNERS', TRUE),

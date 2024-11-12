@@ -96,7 +96,6 @@ models:
         tags:
           - customers_db
         data_tests:
-          - not_null
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"

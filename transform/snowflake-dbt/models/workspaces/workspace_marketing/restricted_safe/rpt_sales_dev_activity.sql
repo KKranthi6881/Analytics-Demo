@@ -162,7 +162,7 @@
     mart_crm_event.sfdc_record_id,
     mart_crm_event.dim_crm_person_id,
     dim_crm_user.dim_crm_user_id AS booked_by_user_id,
-    DATE(mart_crm_event.event_date) AS activity_date,
+    mart_crm_event.event_date AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     'Event' AS activity_type,

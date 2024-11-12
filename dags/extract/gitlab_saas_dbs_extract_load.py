@@ -513,12 +513,10 @@ def get_check_replica_snapshot_command(dag_name):
             f"{check_ci_cmd} && "
             f"{check_main_cmd}"
         )
-    elif dag_name == "el_saas_gitlab_com_secure":
-        print("Checking gitlab_dotcom_secure DAG...")
-        check_replica_snapshot_command = (
-            f"{clone_and_setup_extraction_cmd} && " f"{check_secure_cmd}"
-        )
-    elif dag_name == "el_saas_gitlaab_com_secure_scd":
+    elif (
+        dag_name == "el_saas_gitlab_com_secure"
+        or dag_name == "el_saas_gitlab_com_secure_scd"
+    ):
         print("Checking gitlab_dotcom_secure DAG...")
         check_replica_snapshot_command = (
             f"{clone_and_setup_extraction_cmd} && " f"{check_secure_cmd}"

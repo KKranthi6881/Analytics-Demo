@@ -31,6 +31,7 @@ child_account_arrs AS (
   SELECT
     dim_crm_account_id        AS child_account_id,
     dim_parent_crm_account_id AS parent_account_id,
+    parent_account_cohort_month,
     arr_month,
     product_tier_name         AS product_category,
     COALESCE(
@@ -51,7 +52,7 @@ child_account_arrs AS (
     SUM(ZEROIFNULL(quantity)) AS quantity
   FROM rpt_arr
   WHERE mrr != 0
-  {{ dbt_utils.group_by(n=6) }}
+  {{ dbt_utils.group_by(n=7) }}
 
 ),
 
@@ -61,6 +62,7 @@ py_arr_with_cy_parent AS (
     child_account_arrs.arr_month                             AS py_arr_month,
     DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
+    parent_account_cohort_month,
     DATEADD('year', 1, dim_date.snapshot_date_fpa)           AS delta_arr_period_snapshot_date,
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
@@ -76,7 +78,7 @@ py_arr_with_cy_parent AS (
       AND dim_crm_account_daily_snapshot.snapshot_date = DATEADD('year', 1, dim_date.snapshot_date_fpa)
   WHERE delta_arr_month BETWEEN '2020-03-01' AND '2024-02-01'
   -- this is from when we started doing daily snapshots for dim_crm_account_daily_snapshot and used the 8th day snapshot
-  {{ dbt_utils.group_by(n=4) }}
+  {{ dbt_utils.group_by(n=5) }}
 
   UNION
 
@@ -84,6 +86,7 @@ py_arr_with_cy_parent AS (
     child_account_arrs.arr_month                             AS py_arr_month,
     DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
+    parent_account_cohort_month,
     DATEADD('year', 1, dim_date.snapshot_date_fpa_fifth)     AS delta_arr_period_snapshot_date,
     MIN(is_arpu)                                             AS is_arpu,
     ARRAY_AGG(product_category)                              AS py_product_category,
@@ -99,7 +102,7 @@ py_arr_with_cy_parent AS (
       AND dim_crm_account_daily_snapshot.snapshot_date = DATEADD('year', 1, dim_date.snapshot_date_fpa_fifth)
   WHERE delta_arr_month >= '2024-03-01'
   -- this is when we started using the 5th day snapshot
-  {{ dbt_utils.group_by(n=4) }}
+  {{ dbt_utils.group_by(n=5) }}
 
 ),
 
@@ -124,6 +127,7 @@ final_arr AS (
   SELECT
     py_arr_with_cy_parent.parent_account_id_in_delta_arr_month                                                                                                                                 AS dim_parent_crm_account_id_2,
     COALESCE(py_arr_with_cy_parent.parent_account_id_in_delta_arr_month, cy_arr_with_cy_parent.parent_account_id)                                                                              AS dim_parent_crm_account_id,
+    py_arr_with_cy_parent.parent_account_cohort_month,
     finalized_arr_months.is_arr_month_finalized,
     COALESCE(py_arr_with_cy_parent.delta_arr_month, cy_arr_with_cy_parent.arr_month)                                                                                                           AS delta_arr_month,
     IFF(dim_date.is_first_day_of_last_month_of_fiscal_quarter, dim_date.fiscal_quarter_name_fy, NULL)                                                                                          AS fiscal_quarter_name_fy,
@@ -266,6 +270,7 @@ SELECT
   parent_crm_account_sales_segment_live,
   parent_crm_account_sales_segment_grouped_live,
   parent_crm_account_geo_live,
+  parent_account_cohort_month,
   current_year_product_category,
   prior_year_product_category,
   current_year_product_ranking,
@@ -287,4 +292,3 @@ SELECT
   CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN uptier_change_arr ELSE 0 END AS uptier_change_arr,
   CASE WHEN type_of_arr_change IN ('Expansion','Contraction') THEN downtier_change_arr ELSE 0 END AS downtier_change_arr
 FROM final_with_delta
-WHERE fiscal_quarter_name_fy >= 'FY21-Q1'

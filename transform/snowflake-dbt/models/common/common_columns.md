@@ -1352,12 +1352,6 @@ The category of the metric. May be set to a value like `operational`, `optional`
 
 {% enddocs %}
 
-{% docs distribution_ping_metric %}
-
-The distribution where the tracked feature is available, formatted as an array containing one or a combination of `ce, ee` or `ee` (ex. `["ce", "ee"]`)
-
-{% enddocs %}
-
 {% docs performance_indicator_type_ping_metric %}
 
 The performance indicator type of the metric. May be set to a value like `gmau`, `smau`, `paid_gmau`, `umau` or `customer_health_score`.

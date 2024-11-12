@@ -3207,8 +3207,6 @@ models:
         description: '{{ doc("data_source_ping_metric") }}'
       - name: data_category
         description: '{{ doc("data_category_ping_metric") }}'
-      - name: distribution
-        description: '{{ doc("distribution_ping_metric") }}'
       - name: description
         description: '{{ doc("description_ping_metric") }}'
       - name: instrumentation_class
@@ -3274,8 +3272,6 @@ models:
         description: '{{ doc("data_source_ping_metric") }}'
       - name: data_category
         description: '{{ doc("data_category_ping_metric") }}'
-      - name: distribution
-        description: '{{ doc("distribution_ping_metric") }}'
       - name: description
         description: '{{ doc("description_ping_metric") }}'
       - name: instrumentation_class

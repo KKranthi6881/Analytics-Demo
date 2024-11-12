@@ -38,9 +38,15 @@ CASE
         AND (REGEXP_LIKE(utm_campaign, '.*(20[0-9]{6}).*') OR LEFT(utm_campaign, 3) = 'eg_')
         AND LEFT(SPLIT_PART(utm_campaign , '_', 8), 2) = 'a-'
         THEN SUBSTRING(
-                RIGHT({{utm_column_name}}, LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}}, '_', 1, 6)),
-                1,
-                CHARINDEX('_a-', RIGHT({{utm_column_name}}, LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}}, '_', 1, 6))) - 1
-             )
+            RIGHT({{utm_column_name}}, 
+                LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}}, '_', 1, 6)
+            ),
+            1,
+            CHARINDEX('_a-', 
+                    RIGHT({{utm_column_name}}, 
+                        LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}}, '_', 1, 6)
+                    )
+            ) - 1
+)
 END AS utm_campaign_name,
 {%- endmacro -%}

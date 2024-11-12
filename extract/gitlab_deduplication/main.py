@@ -186,13 +186,16 @@ def get_yaml_file(path: str):
             raise
 
 
-def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
+def drop_old_backup_table(manifest_dict, table_name) -> None:
     """
-    This function is responsible for dropping the backup tables older than 15 days.
+    This function is responsible for dropping the backup tables older than defined  days in manifest file
     """
     raw_database = manifest_dict["raw_database"]
     backup_schema = manifest_dict["generic_info"]["backup_schema"]
     table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    table_backup_retention = manifest_dict["generic_info"][
+        "backup_retention_policy_in_days"
+    ]
     _, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
@@ -203,7 +206,7 @@ def drop_table_older_than_15_days(manifest_dict, table_name) -> None:
                                 where TABLE_CATALOG = '{table_catalog_db}'
                                 and TABLE_SCHEMA = '{backup_schema}' 
                                 and TABLE_NAME ilike '{original_table_name}%' 
-                                and TIMESTAMPDIFF(second, created, CURRENT_TIMESTAMP()) > 1
+                                and DATEDIFF(day,to_date(CREATED) ,to_date(CURRENT_DATE()) ) > {table_backup_retention}
                                 order by created ASC"""
     logging.info(f"Drop table query:{drop_table_statement}")
     # Execute the query
@@ -224,7 +227,7 @@ def main(table_name: str, database_type: str) -> None:
     Read table name FROM manifest file and decide if the table exist in the database. Check if the advance metadata column `_task_instance`
     is present in the table.
     Check for backup schema is present in snowflake.
-    Check for old backup table in snowflake and if present check if the creation date is older than 15 days. If yes drop backup table if not create a new backup table.
+    Check for old backup table in snowflake and if present check if the creation date is older than 7 days. If yes drop backup table if not create a new backup table.
     Once the backup is complete, create  table with deduplicate records.
     Swap the table with original table.
     Drop the swapped temp table.
@@ -253,7 +256,7 @@ def main(table_name: str, database_type: str) -> None:
     if create_clone_table:
         create_temp_table(manifest_dict, table_name)
         swap_and_drop_temp_table(manifest_dict, table_name)
-        drop_table_older_than_15_days(manifest_dict, table_name)
+        drop_old_backup_table(manifest_dict, table_name)
     else:
         logging.error(
             f"Backup table creation failed for table: {table_name} and yaml file: {file_name}"

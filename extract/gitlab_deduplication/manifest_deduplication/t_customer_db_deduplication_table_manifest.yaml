@@ -1,5 +1,5 @@
 generic_info:
   backup_schema: TAP_POSTGRES_BKP
-  backup_retention_policy: 7 days
+  backup_retention_policy_in_days: 7
   table_prefix: customers_db_
   raw_schema: TAP_POSTGRES

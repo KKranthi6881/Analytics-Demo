@@ -12,7 +12,7 @@
         iterable_campaign_average_order_value,
         iterable_campaign_purchases,
         iterable_campaign_revenue,
-        iterable_campaign_revenue_m,
+
         iterable_campaign_app_uninstalls_total,
         iterable_campaign_complaints_total,
         iterable_campaign_email_bounced_total,
@@ -47,7 +47,6 @@
         iterable_campaign_custom_conversion_value_average,
         iterable_campaign_email_send_skips_total,
         iterable_campaign_email_sends_unique,
-        iterable_campaign_revenue_m_email,
         SUM(iterable_campaign_email_delivered_total/NULLIF(iterable_campaign_email_sends_total,0)) AS iterable_campaign_delivery_rate,
         SUM(iterable_campaign_email_clicked_total/NULLIF(iterable_campaign_email_sends_total,0)) AS iterable_campaign_click_rate,
         SUM(iterable_campaign_email_clicks_unique/NULLIF(iterable_campaign_email_sends_unique,0)) AS iterable_campaign_unique_click_rate,
@@ -56,7 +55,7 @@
         SUM(iterable_campaign_unsubscribes_total/NULLIF(iterable_campaign_email_sends_total,0)) AS iterable_campaign_unsubscribe_rate,
         SUM(iterable_campaign_unsubscribes_unique/NULLIF(iterable_campaign_email_sends_unique,0)) AS iterable_campaign_unique_unsubscribe_rate
     FROM iterable_campaign_metrics_source
-    {{dbt_utils.group_by(n=43)}}
+    {{dbt_utils.group_by(n=41)}}
 
 )
 

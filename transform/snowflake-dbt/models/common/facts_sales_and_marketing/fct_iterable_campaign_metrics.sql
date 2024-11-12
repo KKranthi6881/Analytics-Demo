@@ -43,14 +43,12 @@ SELECT
     
 -- Other Values
     iterable_campaign_custom_conversion_value_average,
-    iterable_campaign_purchases_email_m,
     iterable_campaign_custom_conversions_sum,
     iterable_campaign_revenue_m_email,
     iterable_campaign_delivery_rate,
     iterable_campaign_average_order_value,
     iterable_campaign_purchases,
     iterable_campaign_revenue,
-    iterable_campaign_revenue_m,
 
 -- Calculated Rates
     iterable_campaign_click_rate,

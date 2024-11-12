@@ -101,4 +101,3 @@ feature_flags_extract = KubernetesPodOperator(
     arguments=[feature_flags_extract_cmd],
     dag=dag,
 )
-

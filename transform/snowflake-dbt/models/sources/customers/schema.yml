@@ -10,6 +10,7 @@ models:
           - customers_db
         data_tests:
           - not_null
+          - unique
       - name: customer_first_name
         meta:
           sensitive: true

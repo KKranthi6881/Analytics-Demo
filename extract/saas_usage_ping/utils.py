@@ -80,7 +80,7 @@ class Utils:
         }
 
     @staticmethod
-    def quoted(input_str: str) -> str:
+    def quoted(input_str) -> str:
         """
         Returns input string with single quote
         """

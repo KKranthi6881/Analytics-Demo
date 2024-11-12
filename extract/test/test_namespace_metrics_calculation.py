@@ -2,20 +2,36 @@
 The main test routine for instance_namespace_metrics
 """
 
+import os
 from datetime import datetime, timedelta
+from unittest import mock
 
 import pytest
-
 from extract.saas_usage_ping.namespace_metrics_calculation import (
     NamespaceMetricsCalculation,
 )
 
 
-@pytest.fixture(name="metrics_calculation")
-def get_metrics_calculation():
+@pytest.fixture(autouse=True, name="set_env_variables")
+def mock_settings_env_vars():
+    """
+    Simulate OS env. variables
+    """
+    with mock.patch.dict(
+        os.environ,
+        {"GITLAB_ANALYTICS_PRIVATE_TOKEN": "xxx", "SNOWFLAKE_PROD_DATABASE": "PROD"},
+    ):
+        yield
+
+
+@pytest.fixture(
+    name="metrics_calculation",
+)
+def get_metrics_calculation(set_env_variables):
     """
     Return NamespacePing object
     """
+    _ = set_env_variables
     metrics_calculation = NamespaceMetricsCalculation()
     metrics_calculation.end_date = datetime.now()
     metrics_calculation.start_date_28 = metrics_calculation.end_date - timedelta(
@@ -301,3 +317,70 @@ def test_multiple_select_statement(queries, metrics_calculation):
         assert actual.count("DATE_PART(epoch_second, CURRENT_TIMESTAMP())") == 1
         assert actual.count("Success") == 1
         assert actual.count(metrics.get("counter_name")) == 1
+
+
+@pytest.mark.parametrize(
+    "queries, filter_func, expected_count",
+    [
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            None,
+            3,
+        ),
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            lambda x: x["time_window_query"]
+            and x["counter_name"] in ["metric1", "metric3"],
+            2,
+        ),
+        ([], None, 0),
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": False, "counter_name": "metric2"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            lambda x: x["counter_name"] == "non_existent_metric",
+            0,
+        ),
+    ],
+)
+def test_get_metrics_no(metrics_calculation, queries, filter_func, expected_count):
+    """
+    Test the get_metrics_no function with various scenarios
+    """
+    assert (
+        metrics_calculation.get_metrics_no(queries, metrics_filter=filter_func)
+        == expected_count
+    )
+
+
+@pytest.mark.parametrize(
+    "namespace, expected_result",
+    [
+        ({"time_window_query": True, "counter_name": "metric1"}, True),
+        ({"time_window_query": False, "counter_name": "metric1"}, False),
+        ({"time_window_query": True, "counter_name": "metric2"}, False),
+        ({"time_window_query": True, "counter_name": "metric3"}, True),
+        ({"time_window_query": False, "counter_name": "metric3"}, False),
+        ({"time_window_query": True, "counter_name": "metric4"}, False),
+    ],
+)
+def test_filter_metrics(metrics_calculation, namespace, expected_result):
+    """
+    Test the filter_metrics function
+    """
+    filter_list = ["metric1", "metric3"]
+    filter_func = metrics_calculation.filter_metrics(filter_list)
+
+    assert (
+        filter_func(namespace) == expected_result
+    ), f"Failed for namespace: {namespace}"

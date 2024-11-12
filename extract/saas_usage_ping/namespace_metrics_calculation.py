@@ -45,7 +45,7 @@ class NamespaceMetricsCalculation:
         else:
             self.metrics_backfill_filter = []
 
-        self.metrics_type = metrics_type
+        self.metrics_type = metrics_type.replace("_backfill", "")
 
         # chunk_no = 0 - instance_namespace_metrics back filling (no chunks)
         # chunk_no > 0 - load instance_namespace_metrics in chunks
@@ -57,7 +57,7 @@ class NamespaceMetricsCalculation:
 
         self.SQL_INSERT_PART = (
             "INSERT INTO "
-            f"{self.engine_factory.schema_name}.{self.utils.config[metrics_type]['table_name']}"
+            f"{self.engine_factory.schema_name}.{self.utils.config[self.metrics_type]['table_name']}"
             "(id, "
             "namespace_ultimate_parent_id, "
             "counter_value, "
@@ -262,6 +262,19 @@ class NamespaceMetricsCalculation:
 
         info(f"...End loading metrics: {metric_name}")
 
+    @staticmethod
+    def get_metrics_no(queries: dict, metrics_filter=lambda _: True) -> int:
+        """
+        Get number of metrics
+        """
+        if metrics_filter:
+            res = len([x for x in queries if metrics_filter(x)])
+            info(f"BACKFILL: Will process: {res} queries")
+        else:
+            res = len(queries)
+            info(f"Will process: {res} queries")
+        return res
+
     def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
         """
         Get the list of queries in json file format
@@ -270,9 +283,15 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
 
-        for i, instance_namespace_query in enumerate(queries, start=1):
+        metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter)
+        i: int = 0
+
+        for instance_namespace_query in queries:
+
             if metrics_filter(instance_namespace_query):
-                info(f"...Metrics counter: {i}/{len(queries)}")
+                i += 1
+                info(f"...Metrics counter: {i}/{metrics_no}")
+
                 self.process(query_dict=instance_namespace_query, connection=connection)
 
         connection.close()
@@ -294,11 +313,13 @@ class NamespaceMetricsCalculation:
         """
 
         info("<<<START PROCESSING>>>")
-        info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
+        if not metrics_filter:
+            info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
+        info(f"metrics_type: {self.metrics_type}")
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
-            internal_events.generate()
+            internal_events.generate(is_backfill=bool(metrics_filter))
 
         namespace_queries = self.get_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]
@@ -306,8 +327,6 @@ class NamespaceMetricsCalculation:
 
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
-
-        info(f"Will process: {len(namespace_queries)} queries")
 
         self.calculate(queries=namespace_queries, metrics_filter=metrics_filter)
 

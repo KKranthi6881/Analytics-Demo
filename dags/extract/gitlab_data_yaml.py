@@ -102,28 +102,3 @@ feature_flags_extract = KubernetesPodOperator(
     dag=dag,
 )
 
-# Flaky tests Extract
-flaky_tests_extract_cmd = f"""
-    {clone_and_setup_extraction_cmd} &&
-    python gitlab_flaky_tests/upload.py
-"""
-flaky_tests_extract = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DATA_IMAGE,
-    task_id="flaky-tests-extract",
-    name="flaky-tests-extract",
-    secrets=[
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_PASSWORD,
-        GITLAB_ANALYTICS_PRIVATE_TOKEN,
-        GITLAB_COM_API_TOKEN,
-    ],
-    affinity=get_affinity("extraction"),
-    tolerations=get_toleration("extraction"),
-    env_vars=pod_env_vars,
-    arguments=[flaky_tests_extract_cmd],
-    dag=dag,
-)

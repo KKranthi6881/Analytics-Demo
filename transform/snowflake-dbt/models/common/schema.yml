@@ -1135,7 +1135,7 @@ models:
         description: The date of the user's signup
       - name: iterable_user_signup_source
         description: The Iterable User's signup source
-      - name: iterable_user_email_list_ids
+      - name: iterable_user_email_list_id_array
         description: An array of the list IDs the user is in
       - name: iterable_user_phone_number_carrier
         description: The Iterable User's phone carrier
@@ -1230,12 +1230,8 @@ models:
         description: The unique sent emails in the campaign
       - name: iterable_campaign_custom_conversion_value_average
         description: The average conversion value in the campaign
-      - name: iterable_campaign_purchases_email_m
-        description: The total purchases in the campaign
       - name: iterable_campaign_custom_conversions_sum
         description: The sum of custom conversion in the campaign
-      - name: iterable_campaign_revenue_m_email
-        description: The revenue from email in the campaign
       - name: iterable_campaign_delivery_rate
         description: The delivery rate of the campaign
       - name: iterable_campaign_average_order_value

@@ -27,7 +27,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_signup_date,
         iterable_user_history_source_hash.iterable_user_signup_at,
         iterable_user_history_source_hash.iterable_user_signup_source,
-        iterable_user_history_source_hash.iterable_user_email_list_ids,
+        iterable_user_history_source_hash.iterable_user_email_list_id_array,
         iterable_user_history_source_hash.iterable_user_phone_number_carrier,
         iterable_user_history_source_hash.iterable_user_phone_number_country_code_iso,
         iterable_user_history_source_hash.iterable_user_phone_number_line_type,

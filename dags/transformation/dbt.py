@@ -133,13 +133,8 @@ dbt_non_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    mkdir target
-    curl https://dbt.gitlabdata.com/manifest.json >> target/manifest.json
-    python ../../orchestration/upload_dbt_file_to_gcp.py manifest; $ret
-    curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
-    python ../../orchestration/upload_dbt_file_to_gcp.py catalog; $ret
-    curl https://dbt.gitlabdata.com/run_results.json >> target/run_results.json
-    python ../../orchestration/upload_dbt_file_to_gcp.py run_results; $ret
+    dbt --no-use-colors test --profiles-dir profile --target prod --models dim_subscription; ret=$?;
+    python ../../orchestration/upload_dbt_file_to_gcp.py results; $ret
         
 """
 

@@ -19,7 +19,7 @@ WITH source AS (
     oldvalue__bo::BOOLEAN                                  AS oldvalue_bo,
     oldvalue__de::DECIMAL                                  AS oldvalue_de,
     oldvalue__fl::FLOAT                                    AS oldvalue_fl,
-    oldvalue__st::VARCHAR                                  AS oldvalue_st
+    oldvalue__st::VARCHAR                                  AS oldvalue_st,
     newvalue__bo::BOOLEAN                                  AS newvalue_bo,
     newvalue__de::DECIMAL                                  AS newvalue_de,
     newvalue__fl::FLOAT                                    AS newvalue_fl,

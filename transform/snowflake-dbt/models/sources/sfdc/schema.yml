@@ -805,9 +805,9 @@ models:
       - name: is_deleted
         description: Indicates whether the quote change record has been deleted. True if deleted.
       - name: old_value
-        description: The previous value of the field before the change. This field is coalesced from oldvalue__bo (BOOLEAN), oldvalue__de (DECIMAL), oldvalue__fl (FLOAT), and oldvalue__st (VARCHAR), as only one of these type-specific columns is populated per record.
+        description: The previous value of the field before the change.
       - name: new_value
-        description: The new value of the field after the change. This field is coalesced from newvalue__bo (BOOLEAN), newvalue__de (DECIMAL), newvalue__fl (FLOAT), and newvalue__st (VARCHAR), as only one of these type-specific columns is populated per record.
+        description: The new value of the field after the change. 
       - name: zqu_quote_id
         description: The ID of the parent object (e.g., the associated quote) for this record.
 

@@ -38,7 +38,7 @@ default_args = {
 
 # Set the command for the container
 container_cmd = f"""
-    {clone_permissions_repo_cmd} &&
+    {clone_permissions_repo_command} &&
     permifrost run snowflake-permissions/roles.yml
 """
 

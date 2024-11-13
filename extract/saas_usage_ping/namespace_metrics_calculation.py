@@ -254,7 +254,7 @@ class NamespaceMetricsCalculation:
         metric_name, metric_query, _ = self.get_prepared_values(query=query_dict)
 
         info(f"...Start loading metrics: {metric_name}")
-        info(f"METRIC_QUERY: {metric_query}")
+
         if "namespace_ultimate_parent_id" not in metric_query:
             info(f"Skipping ping {metric_name} due to lack of namespace information.")
             return

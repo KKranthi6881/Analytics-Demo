@@ -38,7 +38,6 @@ target_user_roles AS (
     ('VP Sales Development', TRUE),
     ('VP PARTNERS', TRUE),
     ('VPSA', TRUE),
-    ('VP_AMER_PUBSEC', TRUE),
     ('RM_ALL', TRUE),
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
     ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),
@@ -95,11 +94,11 @@ geo_list AS (
   SELECT DISTINCT crm_user_geo
   FROM sfdc_filtered
   WHERE crm_user_geo IS NOT NULL
-    AND has_user_geo = TRUE
+    AND has_user_geo = TRUE 
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo
+  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo. Exception includes one user bstevens@gitlab.com where we override his entitlement basis
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
@@ -107,6 +106,8 @@ geo_users AS (
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
   WHERE has_user_geo
+    AND user_email <> 'bstevens@gitlab.com'
+
 ),
 
 all_accounts AS (
@@ -172,6 +173,7 @@ non_sfdc_safe AS (
 ),
 
 user_override AS (
+  -- This CTE is overriding the Geo based permissions for bstevens@gitlab.com
   SELECT
     sfdc_user_source.user_email,
     target_geos.target_geos AS crm_geo,

@@ -220,6 +220,14 @@ combined AS (
     entitlement_basis
   FROM non_sfdc_safe
 
+  UNION ALL
+
+  SELECT DISTINCT
+    user_override.crm_geo,
+    user_override.user_email,
+    entitlement_basis
+  FROM user_override
+
 )
 
 SELECT *

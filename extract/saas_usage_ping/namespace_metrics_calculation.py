@@ -265,12 +265,12 @@ class NamespaceMetricsCalculation:
 
     @staticmethod
     def get_metrics_no(
-        queries: dict, metrics_filter=lambda _: True, run_backup: bool = False
+        queries: dict, metrics_filter=lambda _: True, run_backfill: bool = False
     ) -> int:
         """
         Get number of metrics
         """
-        if run_backup:
+        if run_backfill:
             res = len([x for x in queries if metrics_filter(x)])
             info(f"BACKFILL: Will process: {res} queries")
         else:
@@ -279,7 +279,7 @@ class NamespaceMetricsCalculation:
         return res
 
     def calculate(
-        self, queries: dict, metrics_filter=lambda _: True, run_backup: bool = False
+        self, queries: dict, metrics_filter=lambda _: True, run_backfill: bool = False
     ) -> None:
         """
         Get the list of queries in json file format
@@ -289,7 +289,7 @@ class NamespaceMetricsCalculation:
         connection = self.engine_factory.connect()
 
         metrics_no = self.get_metrics_no(
-            queries=queries, metrics_filter=metrics_filter, run_backup=run_backup
+            queries=queries, metrics_filter=metrics_filter, run_backfill=run_backfill
         )
         i: int = 0
 
@@ -304,7 +304,7 @@ class NamespaceMetricsCalculation:
         connection.close()
         self.engine_factory.dispose()
 
-    def run(self, metrics_filter=lambda _: True, run_backup: bool = False):
+    def run(self, metrics_filter=lambda _: True, run_backfill: bool = False):
         """
         Run metrics calculation.
         Take a dictionary of the following type and run each
@@ -321,13 +321,13 @@ class NamespaceMetricsCalculation:
 
         info("<<<START PROCESSING>>>")
 
-        if not run_backup:
+        if not run_backfill:
             info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
         info(f"metrics_type: {self.metrics_type}")
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
-            internal_events.generate(is_backfill=run_backup)
+            internal_events.generate(is_backfill=run_backfill)
 
         namespace_queries = self.get_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]
@@ -339,7 +339,7 @@ class NamespaceMetricsCalculation:
         self.calculate(
             queries=namespace_queries,
             metrics_filter=metrics_filter,
-            run_backup=run_backup,
+            run_backfill=run_backfill,
         )
 
         info("<<<END PROCESSING>>>")
@@ -356,7 +356,7 @@ class NamespaceMetricsCalculation:
 
         namespace_filter = self.filter_metrics(filter_list=namespace_filter_list)
 
-        self.run(metrics_filter=namespace_filter, run_backup=True)
+        self.run(metrics_filter=namespace_filter, run_backfill=True)
 
 
 if __name__ == "__main__":

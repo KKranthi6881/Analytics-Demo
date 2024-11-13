@@ -315,7 +315,7 @@ class NamespaceMetricsCalculation:
         info("<<<START PROCESSING>>>")
         info(f"metrics_filter: {metrics_filter}")
 
-        if not bool(metrics_filter):
+        if bool(metrics_filter):
             info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
         info(f"metrics_type: {self.metrics_type}")
 

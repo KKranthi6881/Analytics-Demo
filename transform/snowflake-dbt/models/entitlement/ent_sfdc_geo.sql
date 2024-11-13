@@ -98,7 +98,7 @@ geo_list AS (
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo. Exception includes one user bstevens@gitlab.com where we override his entitlement basis
+  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo. Exception includes one user 0054M000004PAFYQA4 where we override his entitlement basis
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
@@ -106,7 +106,7 @@ geo_users AS (
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
   WHERE has_user_geo
-    AND user_email <> 'bstevens@gitlab.com'
+    AND dim_crm_user_id <> '0054M000004PAFYQA4'
 
 ),
 
@@ -156,7 +156,7 @@ channel_sfdc_users AS (
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
   WHERE sfdc_user_source.is_active = TRUE 
-    AND user_email <> 'bstevens@gitlab.com'
+    AND dim_crm_user_id <> '0054M000004PAFYQA4'
 ),
 
 non_sfdc_safe AS (
@@ -174,14 +174,14 @@ non_sfdc_safe AS (
 ),
 
 user_override AS (
-  -- This CTE is overriding the Geo based permissions for bstevens@gitlab.com
+  -- This CTE is overriding the Geo based permissions for 0054M000004PAFYQA4
   SELECT
     sfdc_user_source.user_email,
     target_geos.target_geos AS crm_geo,
     'user_override' AS entitlement_basis
   FROM sfdc_user_source
   CROSS JOIN target_geos
-  WHERE sfdc_user_source.user_email in ('bstevens@gitlab.com')
+  WHERE sfdc_user_source.dim_crm_user_id in ('0054M000004PAFYQA4')
 ),
 
 combined AS (

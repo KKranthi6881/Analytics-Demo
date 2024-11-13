@@ -231,7 +231,7 @@ class InternalEventsNamespaceMetrics:
 
         self.is_backfill = is_backfill
         info(F"Backfill: {self.is_backfill}")
-        
+
         metrics_raw = self.util.get_response(url=self.url)
         metrics_prepared = yaml.safe_load(metrics_raw.text)
 

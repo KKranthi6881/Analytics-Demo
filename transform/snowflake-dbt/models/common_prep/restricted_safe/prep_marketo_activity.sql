@@ -219,7 +219,7 @@ self_managed_trial AS (
     END                                           AS trial_type
   FROM marketo_form_fill
   LEFT JOIN prep_crm_person
-    ON marketo_form_fill.dim_marketo_person_id = prep_crm_person.marketo_lead_id
+    ON marketo_form_fill.lead_id = prep_crm_person.marketo_lead_id
   LEFT JOIN dim_marketing_contact
     ON prep_crm_person.sfdc_record_id = dim_marketing_contact.sfdc_record_id
   WHERE form_ids_type = 'Trial'

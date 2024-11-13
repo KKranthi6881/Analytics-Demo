@@ -276,6 +276,7 @@ SELECT
   cost_center_name,
   job_name,
   job_status,
+  is_template,
   job_created_at,
   job_opened_at,
   job_closed_at,

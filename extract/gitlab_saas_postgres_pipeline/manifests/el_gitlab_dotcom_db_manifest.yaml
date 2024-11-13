@@ -81,6 +81,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   ci_builds_metadata:
+    additional_filtering: AND WHERE id > 5226936926
     export_schema: 'gitlab_com'    
     is_incremental: True
     database_type: ci
@@ -1056,6 +1057,24 @@ tables:
       , enabled
       FROM grafana_integrations
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  group_audit_events:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: group_audit_events
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , group_id
+      , created_at
+      , author_id
+      , target_id
+      , event_name
+      FROM group_audit_events
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   gpg_signatures:
     deletes_exempt: True
@@ -3218,6 +3237,7 @@ tables:
       , project_id
       , fingerprint
       , external_type
+      , external_id
       , name
       , url
       FROM vulnerability_identifiers

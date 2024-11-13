@@ -1086,6 +1086,8 @@ models:
         description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
       - name: subscription_created_datetime
         description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_updated_datetime
+        description: '{{ doc("subscription_updated_datetime") }}'
       - name: subscription_created_datetime_adjusted
         description: '{{ doc("subscription_created_datetime_adjusted") }}'
       - name: next_subscription_created_datetime

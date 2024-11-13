@@ -1378,6 +1378,10 @@ models:
         description: The unique identifier of each ramp deal.  
       - name: is_ramp
         description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
+      - name: subscription_created_datetime
+        description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_updated_datetime
+        description: '{{ doc("subscription_updated_datetime") }}'
 
   - name: dim_app_release_major_minor
     description: '{{ doc("dim_app_release_major_minor") }}'

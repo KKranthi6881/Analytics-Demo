@@ -2,7 +2,8 @@ WITH source AS (
   
     SELECT *
     FROM {{ ref ('blended_employee_mapping_source') }}
-    WHERE uploaded_row_number_desc = 1 and sort_order=1
+    WHERE uploaded_row_number_desc = 1
+    QUALIFY ROW_NUMBER() OVER(PARTITION BY employee_number ORDER BY DATE_TRUNC('day',uploaded_at) DESC, sort_order DESC) = 1
 
 ), intermediate AS (
 

@@ -6212,6 +6212,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ajammers:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - tvik:
       member_of:
         - snowflake_analyst
@@ -7439,6 +7444,10 @@ users:
       can_login: true
       member_of:
         - ohoralkoretska
+  - ajammers:
+      can_login: true
+      member_of:
+        - ajammers
   - tread:
       can_login: true
       member_of:

@@ -171,6 +171,16 @@ non_sfdc_safe AS (
   WHERE sfdc_filtered.user_email IS NULL
 ),
 
+user_override AS (
+  SELECT
+    sfdc_user_source.user_email,
+    target_geos.target_geos AS crm_geo,
+    'user_override' AS entitlement_basis
+  FROM sfdc_user_source
+  CROSS JOIN target_geos
+  WHERE sfdc_user_source.user_email in ('bstevens@gitlab.com')
+),
+
 combined AS (
   SELECT 
     crm_geo,

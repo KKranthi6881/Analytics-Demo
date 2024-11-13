@@ -81,6 +81,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   ci_builds_metadata:
+    additional_filtering: AND WHERE ID > 5226936926
     export_schema: 'gitlab_com'    
     is_incremental: True
     database_type: ci

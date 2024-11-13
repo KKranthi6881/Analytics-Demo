@@ -156,6 +156,7 @@ channel_sfdc_users AS (
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
   WHERE sfdc_user_source.is_active = TRUE 
+    AND user_email <> 'bstevens@gitlab.com'
 ),
 
 non_sfdc_safe AS (

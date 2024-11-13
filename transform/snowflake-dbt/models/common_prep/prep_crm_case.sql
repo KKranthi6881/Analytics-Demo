@@ -21,6 +21,7 @@ WITH source AS (
       source.source_id,
       source.opportunity_id AS dim_crm_opportunity_id,
       source.created_by_id,
+      source.dr_deal_id,
 
       --Case Information
       source.closed_date,
@@ -39,11 +40,15 @@ WITH source AS (
       source.spam_checkbox,
       source.context,
       source.feedback,
+      source.feedback_type,
       source.first_responded_date,
       source.time_to_first_response,
       source.next_steps,
       source.next_steps_date,
       source.is_deleted,
+      source.primary_deal_registration,
+      source.case_close_reason,
+      source.first_case_owner_name,
 
       --Contact Information
       source.contact_email,
@@ -58,6 +63,7 @@ WITH source AS (
       --Case age information
       DATEDIFF('DAY',source.created_date,source.closed_date) AS days_create_to_close,
       DATEDIFF('DAY',source.created_date,CURRENT_DATE)       AS days_create_to_today,
+      source.days_since_last_activity,
 
 
       --metadata

@@ -1,7 +1,6 @@
 {{ simple_cte([
     ('dim_marketo_activity','dim_marketo_activity'),
-    ('fct_marketo_activity','fct_marketo_activity'),
-    ('sheetload_marketo_lead_scores_source','sheetload_marketo_lead_scores_source')
+    ('fct_marketo_activity','fct_marketo_activity')
 ]) }}
     
 , final AS (
@@ -64,16 +63,12 @@
         dim_marketo_activity.scored_action,
 
   -- Lead Scores
-        sheetload_marketo_lead_scores_source.current_score,
-        sheetload_marketo_lead_scores_source.previous_score,
-        sheetload_marketo_lead_scores_source.test_score
+        fct_marketo_activity.current_score,
+        fct_marketo_activity.previous_score,
+        fct_marketo_activity.test_score
     FROM dim_marketo_activity
     LEFT JOIN fct_marketo_activity
         ON dim_marketo_activity.marketo_activity_sk = fct_marketo_activity.marketo_activity_sk
-    LEFT JOIN sheetload_marketo_lead_scores_source
-        ON dim_marketo_activity.activity_type=sheetload_marketo_lead_scores_source.activity_type
-            AND (dim_marketo_activity.scored_action=sheetload_marketo_lead_scores_source.scored_action
-            OR sheetload_marketo_lead_scores_source.scored_action IS NULL)
 
 )
 

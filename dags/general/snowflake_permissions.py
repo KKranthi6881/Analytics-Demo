@@ -5,7 +5,7 @@ from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
     PERMIFROST_IMAGE,
-    clone_repo_cmd,
+    clone_permissions_repo_cmd,
     gitlab_defaults,
     gitlab_pod_env_vars,
     slack_failed_task,
@@ -38,8 +38,8 @@ default_args = {
 
 # Set the command for the container
 container_cmd = f"""
-    {clone_repo_cmd} &&
-    permifrost run analytics/permissions/snowflake/roles.yml
+    {clone_permissions_repo_cmd} &&
+    permifrost run snowflake-permissions/roles.yml
 """
 
 # Create the DAG

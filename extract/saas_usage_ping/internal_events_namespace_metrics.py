@@ -228,7 +228,7 @@ class InternalEventsNamespaceMetrics:
         """
         info("Start generating internal events namespace metrics")
         info(F"Backfill: {self.is_backfill}")
-        
+
         self.is_backfill = is_backfill
 
         metrics_raw = self.util.get_response(url=self.url)

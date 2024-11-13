@@ -267,12 +267,12 @@ class NamespaceMetricsCalculation:
         """
         Get number of metrics
         """
-        if metrics_filter:
+        if bool(metrics_filter):
             res = len([x for x in queries if metrics_filter(x)])
             info(f"BACKFILL: Will process: {res} queries")
         else:
             res = len(queries)
-            info(f"Will process: {res} queries")
+            info(f"REGULAR: Will process: {res} queries")
         return res
 
     def calculate(self, queries: dict, metrics_filter=lambda _: True) -> None:
@@ -314,7 +314,8 @@ class NamespaceMetricsCalculation:
 
         info("<<<START PROCESSING>>>")
         info(f"metrics_filter: {metrics_filter}")
-        if not metrics_filter:
+
+        if not bool(metrics_filter):
             info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")
         info(f"metrics_type: {self.metrics_type}")
 

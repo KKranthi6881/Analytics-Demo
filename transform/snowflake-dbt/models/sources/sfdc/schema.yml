@@ -786,3 +786,28 @@ models:
           - not_null
           - unique
 
+  - name: sfdc_zqu_quote_history_source
+    description: Contains historical data for quotes in Zuora CPQ.
+    columns:
+      - name: quote_change_id
+        description: The unique identifier for the quote change record
+        data_tests:
+          - not_null
+          - unique
+      - name: created_by_id
+        description: The ID of the user who created the quote change record.
+      - name: created_date
+        description: The timestamp when the quote change record was created.
+      - name: data_type
+        description: The data type of the field being tracked.
+      - name: changed_field
+        description: The name of the field that has changed.
+      - name: is_deleted
+        description: Indicates whether the quote change record has been deleted. True if deleted.
+      - name: old_value
+        description: The previous value of the field before the change. This field is coalesced from oldvalue__bo (BOOLEAN), oldvalue__de (DECIMAL), oldvalue__fl (FLOAT), and oldvalue__st (VARCHAR), as only one of these type-specific columns is populated per record.
+      - name: new_value
+        description: The new value of the field after the change. This field is coalesced from newvalue__bo (BOOLEAN), newvalue__de (DECIMAL), newvalue__fl (FLOAT), and newvalue__st (VARCHAR), as only one of these type-specific columns is populated per record.
+      - name: zqu_quote_id
+        description: The ID of the parent object (e.g., the associated quote) for this record.
+

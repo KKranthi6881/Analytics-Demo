@@ -12,8 +12,9 @@ import os
 import sys
 from logging import basicConfig, info
 
-from engine_factory import EngineFactory
 from fire import Fire
+
+from engine_factory import EngineFactory
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
 
@@ -263,7 +264,9 @@ class NamespaceMetricsCalculation:
         info(f"...End loading metrics: {metric_name}")
 
     @staticmethod
-    def get_metrics_no(queries: dict, metrics_filter=lambda _: True, run_backup:bool = False) -> int:
+    def get_metrics_no(
+        queries: dict, metrics_filter=lambda _: True, run_backup: bool = False
+    ) -> int:
         """
         Get number of metrics
         """
@@ -275,7 +278,9 @@ class NamespaceMetricsCalculation:
             info(f"REGULAR: Will process: {res} queries")
         return res
 
-    def calculate(self, queries: dict, metrics_filter=lambda _: True, run_backup:bool=False) -> None:
+    def calculate(
+        self, queries: dict, metrics_filter=lambda _: True, run_backup: bool = False
+    ) -> None:
         """
         Get the list of queries in json file format
         and execute it on Snowflake to calculate
@@ -283,7 +288,9 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
 
-        metrics_no = self.get_metrics_no(queries=queries, metrics_filter=metrics_filter, run_backup=run_backup)
+        metrics_no = self.get_metrics_no(
+            queries=queries, metrics_filter=metrics_filter, run_backup=run_backup
+        )
         i: int = 0
 
         for instance_namespace_query in queries:
@@ -297,7 +304,7 @@ class NamespaceMetricsCalculation:
         connection.close()
         self.engine_factory.dispose()
 
-    def run(self, metrics_filter=lambda _: True, run_backup:bool = False):
+    def run(self, metrics_filter=lambda _: True, run_backup: bool = False):
         """
         Run metrics calculation.
         Take a dictionary of the following type and run each
@@ -330,7 +337,11 @@ class NamespaceMetricsCalculation:
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
 
-        self.calculate(queries=namespace_queries, metrics_filter=metrics_filter, run_backup=run_backup)
+        self.calculate(
+            queries=namespace_queries,
+            metrics_filter=metrics_filter,
+            run_backup=run_backup,
+        )
 
         info("<<<END PROCESSING>>>")
 

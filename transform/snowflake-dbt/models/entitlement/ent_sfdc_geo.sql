@@ -94,11 +94,11 @@ geo_list AS (
   SELECT DISTINCT crm_user_geo
   FROM sfdc_filtered
   WHERE crm_user_geo IS NOT NULL
-    AND has_user_geo = TRUE
+    AND has_user_geo = TRUE 
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo
+  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo. Exception includes one user 0054M000004PAFYQA4 where we override his entitlement basis
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
@@ -106,6 +106,8 @@ geo_users AS (
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
   WHERE has_user_geo
+    AND dim_crm_user_id <> '0054M000004PAFYQA4'
+
 ),
 
 all_accounts AS (
@@ -154,6 +156,7 @@ channel_sfdc_users AS (
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
   WHERE sfdc_user_source.is_active = TRUE 
+    AND dim_crm_user_id <> '0054M000004PAFYQA4'
 ),
 
 non_sfdc_safe AS (
@@ -168,6 +171,17 @@ non_sfdc_safe AS (
     ON sfdc_filtered.user_email = tableau_safe_users.user_email
   CROSS JOIN target_geos
   WHERE sfdc_filtered.user_email IS NULL
+),
+
+user_override AS (
+  -- This CTE is overriding the Geo based permissions for 0054M000004PAFYQA4
+  SELECT
+    sfdc_user_source.user_email,
+    target_geos.target_geos AS crm_geo,
+    'user_override' AS entitlement_basis
+  FROM sfdc_user_source
+  CROSS JOIN target_geos
+  WHERE sfdc_user_source.dim_crm_user_id in ('0054M000004PAFYQA4')
 ),
 
 combined AS (
@@ -208,6 +222,14 @@ combined AS (
     non_sfdc_safe.user_email,
     entitlement_basis
   FROM non_sfdc_safe
+
+  UNION ALL
+
+  SELECT DISTINCT
+    user_override.crm_geo,
+    user_override.user_email,
+    entitlement_basis
+  FROM user_override
 
 )
 

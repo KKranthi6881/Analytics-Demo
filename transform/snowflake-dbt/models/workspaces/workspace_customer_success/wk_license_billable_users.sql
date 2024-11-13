@@ -9,8 +9,14 @@
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
     ('map_installation_subscription_product','map_installation_subscription_product'),
-    ('prep_product_detail', 'prep_product_detail')
+    ('prep_product_detail', 'prep_product_detail'),
+    ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
+    ('fct_ping_instance', 'fct_ping_instance')
 ])}}
+
+, zuora_base AS (
+
+-- Only licence users are avaiable from zuora
 
 SELECT
   prep_charge_mrr_daily.date_actual                                    AS reporting_date,
@@ -24,7 +30,9 @@ SELECT
   prep_product_detail.product_deployment_type,
   SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) AS add_on_name,
 
-  SUM(prep_charge_mrr_daily.quantity)                                  AS license_user_count_zuora
+  IFF(add_on_name = 'GitLab Duo Pro', SUM(prep_charge_mrr_daily.quantity), NULL) AS duo_pro_license_users_zuora,
+  IFF(add_on_name = 'GitLab Duo Enterprise', SUM(prep_charge_mrr_daily.quantity), NULL) AS duo_enterprise_license_users_zuora,
+
 FROM prep_charge_mrr_daily
 LEFT JOIN map_namespace_subscription_product
   ON prep_charge_mrr_daily.date_actual = map_namespace_subscription_product.date_actual
@@ -42,3 +50,87 @@ WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
   AND add_on_name IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
   AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
 GROUP BY ALL
+
+),
+
+seat_link_base AS (
+
+  SELECT
+    report_date,
+    dim_installation_id,
+    IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL) AS duo_pro_license_users_seat_link,
+    IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL) AS duo_pro_billable_users_seat_link,
+    IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL) AS duo_enterprise_license_users_seat_link,
+    IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL) AS duo_enterprise_billable_users_seat_link
+    
+  FROM prep_seat_link_installation_daily
+  WHERE dim_installation_id IS NOT NULL
+  QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY 
+        report_date,
+        dim_installation_id
+      ORDER BY report_date DESC
+    ) = 1
+
+),
+
+service_ping_base AS (
+
+  SELECT
+    DATE_TRUNC('DAY', ping_created_at) AS reporting_date,
+    dim_installation_id,
+    duo_pro_purchased_seats AS duo_pro_license_users_service_ping,
+    duo_pro_assigned_seats AS duo_pro_billable_users_service_ping,
+    duo_enterprise_purchased_seats AS duo_enterprise_license_users_service_ping,
+    duo_enterprise_assigned_seats AS duo_enterprise_billable_users_service_ping
+  FROM fct_ping_instance
+  WHERE dim_installation_id IS NOT NULL
+    AND (duo_pro_purchased_seats IS NOT NULL
+     OR duo_pro_assigned_seats IS NOT NULL
+     OR duo_enterprise_purchased_seats IS NOT NULL
+     OR duo_enterprise_assigned_seats IS NOT NULL)
+  QUALIFY ROW_NUMBER() OVER (
+      PARTITION BY 
+        DATE_TRUNC('DAY', ping_created_at),
+        dim_installation_id
+      ORDER BY ping_created_at DESC
+    ) = 1
+
+)
+
+SELECT
+  COALESCE(zuora_base.reporting_date,
+           seat_link_base.report_date,
+           service_ping_base.reporting_date) AS reporting_date,
+
+  COALESCE(zuora_base.dim_installation_id,
+           seat_link_base.dim_installation_id,
+           service_ping_base.dim_installation_id) AS dim_installation_id,
+           
+  zuora_base.dim_namespace_id,
+
+  -- Duo Pro License Users
+  zuora_base.duo_pro_license_users_zuora,
+  seat_link_base.duo_pro_license_users_seat_link,
+  service_ping_base.duo_pro_license_users_service_ping,
+
+  -- Duo Enterprise License Users
+  zuora_base.duo_enterprise_license_users_zuora,
+  seat_link_base.duo_enterprise_license_users_seat_link,
+  service_ping_base.duo_enterprise_license_users_service_ping,
+
+  -- Duo Pro Billable Users
+  seat_link_base.duo_pro_billable_users_seat_link,
+  service_ping_base.duo_pro_billable_users_service_ping,
+
+  -- Duo Enterprise Billable Users
+  seat_link_base.duo_enterprise_billable_users_seat_link,
+  service_ping_base.duo_enterprise_billable_users_service_ping
+
+FROM zuora_base
+FULL OUTER JOIN seat_link_base
+  ON zuora_base.reporting_date = seat_link_base.report_date
+    AND zuora_base.dim_installation_id = seat_link_base.dim_installation_id
+FULL OUTER JOIN service_ping_base
+  ON zuora_base.reporting_date = service_ping_base.reporting_date
+    AND zuora_base.dim_installation_id = service_ping_base.dim_installation_id

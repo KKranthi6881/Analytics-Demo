@@ -28,7 +28,7 @@ databases:
       shared: false
   - abright_prep:
       shared: false
-  - aajammers_prod:
+  - ajammers_prod:
       shared: false
   - ajammers_prep:
       shared: false

@@ -227,8 +227,6 @@ class InternalEventsNamespaceMetrics:
 
         """
         info("Start generating internal events namespace metrics")
-
-
         self.is_backfill = is_backfill
         info(F"Backfill: {self.is_backfill}")
 

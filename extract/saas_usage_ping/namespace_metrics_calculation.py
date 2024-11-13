@@ -320,7 +320,6 @@ class NamespaceMetricsCalculation:
         """
 
         info("<<<START PROCESSING>>>")
-        info(f"metrics_filter: {metrics_filter}")
 
         if not run_backup:
             info(f"number_of_tasks: {self.number_of_tasks}, chunk_no: {self.chunk_no}")

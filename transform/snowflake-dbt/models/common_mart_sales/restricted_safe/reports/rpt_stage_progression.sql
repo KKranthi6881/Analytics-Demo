@@ -88,12 +88,12 @@ stage_pivot AS (
 
 stage_dates AS (
   SELECT
-    dim_crm_opportunity_id,
+    piv.dim_crm_opportunity_id,
     CASE WHEN "'closed_lost'" IS NOT NULL THEN 'Lost'
       WHEN "'closed_won'" IS NOT NULL THEN 'Won'
       ELSE 'Open'
     END                                       AS stage_category,
-    created_date,
+    piv.created_date,
     "'stage0'"                                AS stage0_date,
     "'stage1'"                                AS stage1_date,
     "'stage2'"                                AS stage2_date,
@@ -102,8 +102,10 @@ stage_dates AS (
     "'stage5'"                                AS stage5_date,
     "'stage6'"                                AS stage6_date,
     "'stage7'"                                AS stage7_date,
-    COALESCE("'closed_lost'", "'closed_won'") AS close_date
-  FROM stage_pivot
+    COALESCE("'closed_lost'", "'closed_won'", live.close_date) AS close_date
+  FROM stage_pivot piv
+  LEFT JOIN {{ ref('mart_crm_opportunity') }}
+      ON piv.dim_crm_opportunity_id = live.dim_crm_opportunity_id
 ),
 
 dates_adj AS (
@@ -111,15 +113,43 @@ dates_adj AS (
     stage_dates.dim_crm_opportunity_id,
     stage_dates.stage_category,
     stage_dates.created_date,
-    COALESCE(stage0_date, created_date)                                                                                                         AS stage0_date,
-    COALESCE(stage1_date, stage0_date, created_date)                                                                                            AS stage1_date,
-    COALESCE(stage2_date, stage1_date, stage0_date, created_date)                                                                               AS stage2_date,
-    COALESCE(stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                                                  AS stage3_date,
-    COALESCE(stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                                     AS stage4_date,
-    COALESCE(stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                                        AS stage5_date,
-    COALESCE(stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)                           AS stage6_date,
-    COALESCE(stage7_date, stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)              AS stage7_date,
-    COALESCE(close_date, stage7_date, stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)  AS close_date,                                                                                                   AS close_date,
+    COALESCE(stage0_date, created_date)                                                                                                                     AS stage0_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage1_date, stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage1_date, stage0_date, created_date)
+      WHEN stage_category <> 'Open' AND COALESCE(stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date) IS NULL
+        THEN COALESCE(stage1_date, close_date)
+    END                                                                                                                                                     AS stage1_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage2_date, stage3_date, stage4_date, stage5_date, stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage2_date, stage1_date, stage0_date, created_date)  
+      WHEN stage_category <> 'Open' AND COALESCE(stage3_date, stage4_date, stage5_date, stage6_date, stage7_date) IS NULL
+        THEN COALESCE(stage2_date, close_date)
+    END                                                                                                                                                     AS stage2_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage3_date, stage4_date, stage5_date, stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage3_date, stage2_date, stage1_date, stage0_date, created_date)  
+      WHEN stage_category <> 'Open' AND COALESCE(stage4_date, stage5_date, stage6_date, stage7_date) IS NULL
+        THEN COALESCE(stage3_date, close_date)
+    END                                                                                                                                                     AS stage3_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage4_date, stage5_date, stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)  
+      WHEN stage_category <> 'Open' AND COALESCE(stage5_date, stage6_date, stage7_date) IS NULL
+        THEN COALESCE(stage4_date, close_date)
+    END                                                                                                                                                     AS stage4_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage5_date, stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)  
+      WHEN stage_category <> 'Open' AND COALESCE(stage6_date, stage7_date) IS NULL
+        THEN COALESCE(stage5_date, close_date)
+    END                                                                                                                                                     AS stage5_date,
+    CASE WHEN close_date = created_date OR COALESCE(stage6_date, stage7_date) IS NOT NULL 
+        THEN COALESCE(stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)       
+      WHEN stage_category <> 'Open' AND stage7_date IS NULL
+        THEN COALESCE(stage6_date, close_date)
+    END                                                                                                                                                     AS stage6_date,
+    CASE WHEN close_date = created_date OR stage7_date IS NOT NULL
+        THEN COALESCE(stage7_date, stage6_date, stage5_date, stage4_date, stage3_date, stage2_date, stage1_date, stage0_date, created_date)      
+      WHEN stage_category <> 'Open'
+        THEN COALESCE(stage7_date, close_date)
+    END                                                                                                                                                     AS stage7_date,
+    stage_dates.close_date,
     flag_stages.is_stage_regression,
     reporting_eligibility.is_eligible_reporting
   FROM stage_dates

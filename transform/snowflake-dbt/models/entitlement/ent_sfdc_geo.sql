@@ -38,6 +38,7 @@ target_user_roles AS (
     ('VP Sales Development', TRUE),
     ('VP PARTNERS', TRUE),
     ('VPSA', TRUE),
+    ('VP_AMER_PUBSEC', TRUE),
     ('RM_ALL', TRUE),
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
     ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),

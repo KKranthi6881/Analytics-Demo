@@ -17,8 +17,8 @@ from kube_secrets import (
     PERMISSION_BOT_ROLE,
     PERMISSION_BOT_USER,
     PERMISSION_BOT_WAREHOUSE,
-    GIT_DATA_TESTS_PRIVATE_KEY,
-    GIT_DATA_TESTS_CONFIG,
+    PERMISSIONS_DEPLOY_TOKEN,
+    PERMISSIONS_USER_NAME,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -65,8 +65,8 @@ snowflake_load = KubernetesPodOperator(
         PERMISSION_BOT_ROLE,
         PERMISSION_BOT_DATABASE,
         PERMISSION_BOT_WAREHOUSE,
-        GIT_DATA_TESTS_CONFIG,
-        GIT_DATA_TESTS_PRIVATE_KEY
+        PERMISSIONS_USER_NAME,
+        PERMISSIONS_DEPLOY_TOKEN
     ],
     env_vars=pod_env_vars,
     arguments=[container_cmd],

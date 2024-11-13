@@ -39,7 +39,7 @@ SALES_ANALYTICS_NOTEBOOKS_PATH = "analytics/sales_analytics_notebooks"
 # Needed to find the correct drives as the path when running in cloud in the latest Airflow is different
 AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH = f"{REPO_BASE_PATH}/sales_analytics_notebooks"
 
-PERMISSIONS_REPO = "git@gitlab.com:gitlab-data/snowflake-permissions.git"
+PERMISSIONS_REPO = "@gitlab.com:gitlab-data/snowflake-permissions.git"
 
 def get_sales_analytics_notebooks(frequency: str) -> Dict:
     notebooks = []
@@ -386,8 +386,7 @@ dbt_install_deps_and_seed_nosha_cmd = f"""
     dbt seed --profiles-dir profile --target prod --full-refresh"""
 
 clone_permissions_repo_command = f"""
-    {data_test_ssh_key_cmd} &&
-    git clone {PERMISSIONS_REPO}
+    git clone  https://$PERMISSIONS_USER_NAME:$PERMISSIONS_DEPLOY_TOKEN{PERMISSIONS_REPO}
     """
 
 

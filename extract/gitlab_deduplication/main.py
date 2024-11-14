@@ -11,12 +11,15 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
+# At the top of your file, outside of any function
+global manifest_dict
 manifest_dict = {
     "backup_schema": "TAP_POSTGRES_BKP",
     "backup_retention_policy_in_days": 7,
     "raw_schema": "TAP_POSTGRES",
 }
 
+# Now you can access manifest_dict from any function in this module
 
 def build_table_name(
     table_prefix: str = None, table_name: str = None, table_suffix: str = None

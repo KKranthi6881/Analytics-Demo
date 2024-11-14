@@ -15,8 +15,6 @@ WITH base AS (
         tracrtc__object_id__c                         AS traction_history_log_object_id,
         tracrtc__flow_id__c                           AS traction_history_log_flow_id,
         tracrtc__execution_id__c                      AS traction_history_log_execution_id,
-        tracrtc__field_id__c                          AS traction_history_log_field_id,
-        tracrtc__record_type_id__c                    AS traction_history_log_record_type_id,
         tracrtc__lead__c                              AS traction_history_log_lead_id,
         tracrtc__contact__c                           AS traction_history_log_contact_id,
         tracrtc__case__c                              AS traction_history_log_case_id,

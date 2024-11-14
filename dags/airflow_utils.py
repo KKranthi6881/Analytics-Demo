@@ -386,6 +386,8 @@ dbt_install_deps_and_seed_nosha_cmd = f"""
     dbt seed --profiles-dir profile --target prod --full-refresh"""
 
 clone_permissions_repo_command = f"""
+    echo "Cloning into "
+    echo https://$PERMISSIONS_USER_NAME:$PERMISSIONS_DEPLOY_TOKEN@gitlab.com/gitlab-data/snowflake-permissions.git
     git clone https://$PERMISSIONS_USER_NAME:$PERMISSIONS_DEPLOY_TOKEN@gitlab.com/gitlab-data/snowflake-permissions.git
     """
 

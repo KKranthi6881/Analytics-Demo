@@ -9,7 +9,7 @@ WITH base AS (
         id                                            AS traction_history_log_id,
 
     -- keys
-        createdbyid                                   AS traction_history_log_created_by_id
+        createdbyid                                   AS traction_history_log_created_by_id,
         lastmodifiedbyid                              AS traction_history_log_last_modified_by_id,
         ownerid                                       AS traction_history_log_owner_id,
         tracrtc__object_id__c                         AS traction_history_log_object_id,

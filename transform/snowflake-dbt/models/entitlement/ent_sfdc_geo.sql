@@ -49,6 +49,15 @@ target_user_roles AS (
   ) AS roles (target_roles, has_pubsec)
 ),
 
+override_crm_users AS (
+  -- This table is the list of crm users where it is nessisarty to override the geo assignbement and grant access to everything
+  SELECT *
+  FROM (
+    VALUES
+      ('0054M000004PAFYQA4')
+    ) AS geos (crm_user_id)
+),
+
 sfdc_user_source AS (
   SELECT *
   FROM {{ ref('dim_crm_user') }}
@@ -71,12 +80,15 @@ sfdc_filtered AS (
     IFF(
       target_user_roles.target_roles IS NOT NULL
       AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
-    )                                                            AS has_pubsec
+    )                                                            AS has_pubsec,
+    IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
   LEFT JOIN target_user_roles
     ON LOWER(sfdc_user_source.user_role_name) = LOWER(target_user_roles.target_roles)
+  LEFT JOIN override_crm_users
+        ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -98,15 +110,15 @@ geo_list AS (
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo. Exception includes one user 0054M000004PAFYQA4 where we override his entitlement basis
+  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo.
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
     user_email,
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
-  WHERE has_user_geo
-    AND dim_crm_user_id <> '0054M000004PAFYQA4'
+  WHERE has_user_geo = TRUE
+    AND has_crm_user_override = FALSE
 
 ),
 
@@ -126,6 +138,7 @@ all_accounts AS (
   WHERE geo_users.user_email IS NULL
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
+    AND sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 non_pubsec AS (
@@ -145,18 +158,18 @@ non_pubsec AS (
     AND sfdc_filtered.has_pubsec = FALSE
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
+    AND sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 channel_sfdc_users AS (
   SELECT
-    sfdc_user_source.user_email,
+    sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
     'all_sfdc_users' AS entitlement_basis
-  FROM sfdc_user_source
+  FROM sfdc_filtered
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
-  WHERE sfdc_user_source.is_active = TRUE 
-    AND dim_crm_user_id <> '0054M000004PAFYQA4'
+  WHERE sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 non_sfdc_safe AS (
@@ -176,12 +189,12 @@ non_sfdc_safe AS (
 user_override AS (
   -- This CTE is overriding the Geo based permissions for 0054M000004PAFYQA4
   SELECT
-    sfdc_user_source.user_email,
+    sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
-    'user_override' AS entitlement_basis
-  FROM sfdc_user_source
+    'crm_user_override'     AS entitlement_basis
+  FROM sfdc_filtered
   CROSS JOIN target_geos
-  WHERE sfdc_user_source.dim_crm_user_id in ('0054M000004PAFYQA4')
+  WHERE sfdc_filtered.has_crm_user_override = TRUE
 ),
 
 combined AS (
@@ -225,6 +238,14 @@ combined AS (
 
   UNION ALL
 
+  SELECT DISTINCT
+    user_override.crm_geo,
+    user_override.user_email,
+    entitlement_basis
+  FROM user_override
+
+  UNION ALL
+      
   SELECT DISTINCT
     user_override.crm_geo,
     user_override.user_email,

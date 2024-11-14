@@ -30,7 +30,6 @@ renamed AS (
     valid_deal_count__c                                                              AS valid_deal_count,
     closedate                                                                        AS close_date,
     createddate                                                                      AS created_date,
-    days_in_stage                                                                    AS days_in_stage,
     deployment_preference__c                                                         AS deployment_preference,
     sql_source__c                                                                    AS generated_source,
     leadsource                                                                       AS lead_source,

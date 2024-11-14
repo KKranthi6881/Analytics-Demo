@@ -1214,8 +1214,9 @@ duo_trials_one_prep AS (
     account_id,
     marketo_last_interesting_moment_date
   FROM sfdc_contact_snapshots_source
-  WHERE marketo_last_interesting_moment LIKE '%Duo Pro SaaS Trial%'
-    AND marketo_last_interesting_moment_date >= '2024-02-01'
+  WHERE marketo_last_interesting_moment LIKE '%Duo%'
+  AND marketo_last_interesting_moment LIKE '%Trial%'
+  AND marketo_last_interesting_moment_date >= '2024-02-01'
 ),
 
 --Identifies accounts/contacts with Duo Trials
@@ -1602,13 +1603,20 @@ distinct_cases AS (
             CHAR(10),
             most_recent_case_context
           )
+      WHEN case_data.case_trigger_id IN (28) 
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            most_recent_case_context
+          )
       ELSE 'FIX CONTEXT'
     END                                       AS context
   FROM final
   LEFT JOIN case_data
     ON final.case_trigger = case_data.case_trigger
   WHERE
-    case_data.case_trigger_id NOT IN (5, 8, 9, 11, 12, 13, 14, 15, 16, 28)
+    case_data.case_trigger_id NOT IN (5, 8, 9, 11, 12, 13, 14, 15, 16)
 ),
 
 case_output AS (

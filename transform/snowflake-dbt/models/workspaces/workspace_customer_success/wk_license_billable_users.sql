@@ -21,17 +21,11 @@
 SELECT
   prep_charge_mrr_daily.date_actual                                    AS reporting_date,
 
-  prep_charge_mrr_daily.dim_subscription_id,
-  prep_charge_mrr_daily.dim_product_detail_id,
-  prep_charge_mrr_daily.dim_crm_account_id,
   map_namespace_subscription_product.dim_namespace_id,
   map_installation_subscription_product.dim_installation_id,
 
-  prep_product_detail.product_deployment_type,
-  SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) AS add_on_name,
-
-  IFF(add_on_name = 'GitLab Duo Pro', SUM(prep_charge_mrr_daily.quantity), NULL) AS duo_pro_license_users_zuora,
-  IFF(add_on_name = 'GitLab Duo Enterprise', SUM(prep_charge_mrr_daily.quantity), NULL) AS duo_enterprise_license_users_zuora,
+  SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL)) AS duo_pro_license_users_zuora,
+  SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Enterprise', prep_charge_mrr_daily.quantity, NULL)) AS duo_enterprise_license_users_zuora
 
 FROM prep_charge_mrr_daily
 LEFT JOIN map_namespace_subscription_product
@@ -47,7 +41,7 @@ INNER JOIN prep_product_detail
 WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
   AND prep_product_detail.is_licensed_user = TRUE
   AND prep_product_detail.product_category = 'Add On Services'
-  AND add_on_name IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
+  AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
   AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
 GROUP BY ALL
 
@@ -91,6 +85,11 @@ service_ping_base AS (
     ) = 1
 
 )
+
+-- Is the data correct?
+-- What about the other dimensions present in the zoura base data
+-- Do we need the zoura base data to be at the day-installtion grain as well?
+-- Can we excule NULL instalaltions/namespaces from zoura_base data? That would depened on the count of users from the dashbaord.
 
 SELECT
   COALESCE(zuora_base.reporting_date,

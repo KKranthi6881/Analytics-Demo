@@ -62,9 +62,7 @@ renamed AS (
     iqm_submitted_by_role__c                                                         AS iqm_submitted_by_role,
 
     type                                                                             AS sales_type,
-    {{ sfdc_source_buckets('leadsource') }}
     stagename                                                                        AS stage_name,
-    {{ deal_path_cleaning('deal_path__c') }}                                                                                  AS deal_path,
 
     -- opportunity information
     acv_2__c                                                                         AS acv,

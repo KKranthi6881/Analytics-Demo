@@ -3666,6 +3666,12 @@ Datetime the subscription was created.
 
 {% enddocs %}
 
+{% docs subscription_updated_datetime %}
+
+Datetime the subscription was updated.
+
+{% enddocs %}
+
 {% docs subscription_created_datetime_adjusted %}
 
 Some subscriptions are created after the effective date of the subscription. In order to properly attribute subscriptions across the entire effective date, we adjust the created date to reflect the minimum between the first created date (version 1 of the subscription) and the subscription_start_date for that subscription version.

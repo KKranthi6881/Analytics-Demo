@@ -1086,6 +1086,8 @@ models:
         description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
       - name: subscription_created_datetime
         description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_updated_datetime
+        description: '{{ doc("subscription_updated_datetime") }}'
       - name: subscription_created_datetime_adjusted
         description: '{{ doc("subscription_created_datetime_adjusted") }}'
       - name: next_subscription_created_datetime
@@ -3389,6 +3391,7 @@ models:
       - name: spam_checkbox
       - name: context
       - name: feedback
+      - name: feedback_type
       - name: first_responded_date
       - name: time_to_first_response
       - name: next_steps
@@ -3409,6 +3412,11 @@ models:
       - name: last_modified_by_id
       - name: last_modified_date
       - name: systemmodstamp
+      - name: dr_deal_id
+      - name: primary_deal_registration
+      - name: case_close_reason
+      - name: first_case_owner_name
+      - name: days_since_last_activity
 
   - name: prep_pto
     description: '{{ doc("prep_pto") }}'

@@ -58,19 +58,13 @@ seat_link_base AS (
   SELECT
     report_date,
     dim_installation_id,
-    IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL) AS duo_pro_license_users_seat_link,
-    IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL) AS duo_pro_billable_users_seat_link,
-    IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL) AS duo_enterprise_license_users_seat_link,
-    IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL) AS duo_enterprise_billable_users_seat_link
-    
+    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL)) AS duo_pro_license_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL)) AS duo_pro_billable_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL)) AS duo_enterprise_license_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL)) AS duo_enterprise_billable_users_seat_link
   FROM prep_seat_link_installation_daily
   WHERE dim_installation_id IS NOT NULL
-  QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
-        report_date,
-        dim_installation_id
-      ORDER BY report_date DESC
-    ) = 1
+  GROUP BY report_date, dim_installation_id
 
 ),
 

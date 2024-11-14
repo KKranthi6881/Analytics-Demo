@@ -552,7 +552,6 @@ models:
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
-
   - name: sfdc_opportunity_history_source
     description: Source model for SFDC Opportunity History
     columns:

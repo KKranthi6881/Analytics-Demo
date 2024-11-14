@@ -28,6 +28,10 @@ databases:
       shared: false
   - abright_prep:
       shared: false
+  - ajammers_prod:
+      shared: false
+  - ajammers_prep:
+      shared: false
   - anelson_prod:
       shared: false
   - anelson_prep:
@@ -6206,6 +6210,43 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ajammers:
+      member_of:
+        - analytics_engineer_core
+      owns:
+        databases:
+          - ajammers_prep
+          - ajammers_prod
+        schemas:
+          - ajammers_prep.*
+          - ajammers_prod.*
+        tables:
+          - ajammers_prep.*.*
+          - ajammers_prod.*.*
+      privileges:
+        databases:
+          read:
+            - ajammers_prep
+            - ajammers_prod
+          write:
+            - ajammers_prep
+            - ajammers_prod
+        schemas:
+          read:
+            - ajammers_prep.*
+            - ajammers_prod.*
+          write:
+            - ajammers_prep.*
+            - ajammers_prod.*
+        tables:
+          read:
+            - ajammers_prep.*.*
+            - ajammers_prod.*.*
+          write:
+            - ajammers_prep.*.*
+            - ajammers_prod.*.*
+      warehouses:
+        - dev_xs
   - tvik:
       member_of:
         - snowflake_analyst
@@ -7433,6 +7474,10 @@ users:
       can_login: true
       member_of:
         - ohoralkoretska
+  - ajammers:
+      can_login: true
+      member_of:
+        - ajammers
   - tread:
       can_login: true
       member_of:

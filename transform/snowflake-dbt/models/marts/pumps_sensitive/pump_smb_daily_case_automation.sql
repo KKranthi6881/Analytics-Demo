@@ -1645,6 +1645,9 @@ case_output AS (
     ON advocate_number_assignment = advocate_assignment.advocate_number
       AND distinct_cases.team = advocate_assignment.smb_team
   WHERE prep_crm_case.dim_crm_account_id IS NULL
+  AND distinct_cases.case_subject NOT LIKE '%2023%'
+  AND distinct_cases.case_subject IS NOT NULL
+  AND (distinct_cases.current_open_cases = 0 OR distinct_cases.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 27, 29, 30, 31))
 )
 
 {{ dbt_audit(
@@ -1652,5 +1655,5 @@ case_output AS (
     created_by="@sglad",
     updated_by="@mfleisher",
     created_date="2024-07-02",
-    updated_date="2024-09-25"
+    updated_date="2024-11-14"
 ) }}

@@ -11,6 +11,12 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
+config_dict = {
+    "backup_schema": "TAP_POSTGRES_BKP",
+    "backup_retention_policy_in_days": 7,
+    "raw_schema": "TAP_POSTGRES",
+}
+
 
 def build_table_name(
     table_prefix: str = None, table_name: str = None, table_suffix: str = None
@@ -53,7 +59,7 @@ def create_table_name(table_prefix: str, table_name: str) -> tuple:
 
 
 def create_backup_table(
-    manifest_dict: dict,
+    config_dict: dict,
     table_name: str,
 ) -> bool:
     """
@@ -61,10 +67,10 @@ def create_backup_table(
     if the backup has been taken today itself it will abort here.
     """
 
-    raw_database = manifest_dict["raw_database"]
-    backup_schema_name = manifest_dict["generic_info"]["backup_schema"]
-    raw_schema = manifest_dict["generic_info"]["raw_schema"]
-    table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    raw_database = config_dict["raw_database"]
+    backup_schema_name = config_dict["backup_schema"]
+    raw_schema = config_dict["raw_schema"]
+    table_prefix = config_dict["table_prefix"]
     bkp_table_name, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
@@ -76,15 +82,15 @@ def create_backup_table(
     return True
 
 
-def create_temp_table_ddl(manifest_dict: Dict, table_name: str):
+def create_temp_table_ddl(config_dict: Dict, table_name: str):
     """This function is responsible to generate the temp table DDL for the passed table parameters"""
-    raw_database = manifest_dict["raw_database"]
-    raw_schema = manifest_dict["generic_info"]["raw_schema"]
-    table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    raw_database = config_dict["raw_database"]
+    raw_schema = config_dict["raw_schema"]
+    table_prefix = config_dict["table_prefix"]
     bkp_table_name, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
-    backup_schema = manifest_dict["generic_info"]["backup_schema"]
+    backup_schema = config_dict["backup_schema"]
     build_ddl_statement = f"""SELECT CONCAT('CREATE TABLE {raw_database}.{raw_schema}.{original_table_name}_temp\n AS (' ,'SELECT  \n',
                                     LISTAGG(
                                             CASE
@@ -105,13 +111,13 @@ def create_temp_table_ddl(manifest_dict: Dict, table_name: str):
     return table_definition_to_create_table[0][0]
 
 
-def create_temp_table(manifest_dict: Dict, table_name: str) -> None:
+def create_temp_table(config_dict: Dict, table_name: str) -> None:
     """
     This function create the temporary table in the original schema.
     This temp table contains most recent unique rows.
     """
 
-    table_definition = create_temp_table_ddl(manifest_dict, table_name)
+    table_definition = create_temp_table_ddl(config_dict, table_name)
     execute_create_temp_table = query_executor(snowflake_engine, table_definition)
     logging.info(execute_create_temp_table)
 
@@ -134,13 +140,13 @@ def create_drop_table_ddl(
     return f"DROP TABLE {raw_database}.{raw_schema}.{temp_table_name};"
 
 
-def swap_and_drop_temp_table(manifest_dict: Dict, table_name: str):
+def swap_and_drop_temp_table(config_dict: Dict, table_name: str):
     """
     The function swaps the table and drop the temp table created
     """
-    raw_database = manifest_dict["raw_database"]
-    raw_schema = manifest_dict["generic_info"]["raw_schema"]
-    table_prefix = manifest_dict["generic_info"]["table_prefix"]
+    raw_database = config_dict["raw_database"]
+    raw_schema = config_dict["raw_schema"]
+    table_prefix = config_dict["table_prefix"]
     _, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
@@ -186,16 +192,14 @@ def get_yaml_file(path: str):
             raise
 
 
-def drop_old_backup_table(manifest_dict, table_name) -> None:
+def drop_old_backup_table(config_dict, table_name) -> None:
     """
     This function is responsible for dropping the backup tables older than defined  days in manifest file
     """
-    raw_database = manifest_dict["raw_database"]
-    backup_schema = manifest_dict["generic_info"]["backup_schema"]
-    table_prefix = manifest_dict["generic_info"]["table_prefix"]
-    table_backup_retention = manifest_dict["generic_info"][
-        "backup_retention_policy_in_days"
-    ]
+    raw_database = config_dict["raw_database"]
+    backup_schema = config_dict["backup_schema"]
+    table_prefix = config_dict["table_prefix"]
+    table_backup_retention = config_dict["backup_retention_policy_in_days"]
     _, original_table_name = create_table_name(
         table_prefix=table_prefix, table_name=table_name
     )
@@ -206,12 +210,12 @@ def drop_old_backup_table(manifest_dict, table_name) -> None:
                                 where TABLE_CATALOG = '{table_catalog_db}'
                                 and TABLE_SCHEMA = '{backup_schema}'
                                 and TABLE_NAME ilike '{original_table_name}%'
-                                and DATEDIFF(day,to_date(CREATED) ,to_date(CURRENT_DATE()) ) > {table_backup_retention}
+                                and DATEDIFF(day,CREATED ,CURRENT_DATE() ) > {table_backup_retention}
                                 order by created ASC"""
     logging.info(f"Drop table query:{drop_table_statement}")
     # Execute the query
     drop_query_result = query_executor(snowflake_engine, drop_table_statement)
-    logging.info(f"Tables to be droped: {drop_query_result}")
+    logging.info(f"Tables to be dropped: {drop_query_result}")
     if drop_query_result:
         for drop_query in drop_query_result:
             logging.info(f"Dropping table: {drop_query[0]}")
@@ -236,31 +240,29 @@ def main(table_name: str, database_type: str) -> None:
     logging.info(f"Database type : {database_type}")
 
     if database_type == "gitlab_com":
-        file_name = "gitlab_deduplication/manifest_deduplication/t_gitlab_com_deduplication_table_manifest.yaml"
+        config_dict.update({"table_prefix": "gitlab_db_"})
     else:
-        file_name = "gitlab_deduplication/manifest_deduplication/t_customer_db_deduplication_table_manifest.yaml"
+        config_dict.update({"table_prefix": "customers_db_"})
+
     # Process the manifest
     logging.info(
-        f"Proceeding with table {table_name} and {file_name} for deduplication"
+        f"Proceeding with table {table_name} and {config_dict} for deduplication"
     )
-    manifest_dict = get_yaml_file(path=file_name)
 
     # Update database name to the manifest for in case of MR branch.
     raw_database = f'"{env.copy()["SNOWFLAKE_LOAD_DATABASE"]}"'
-    manifest_dict.update({"raw_database": raw_database})
+    config_dict.update({"raw_database": raw_database})
 
     # Create backup table
-    create_clone_table = create_backup_table(manifest_dict, table_name)
+    create_clone_table = create_backup_table(config_dict, table_name)
 
     # validate if backup created successfully then create the temp table.
     if create_clone_table:
-        create_temp_table(manifest_dict, table_name)
-        swap_and_drop_temp_table(manifest_dict, table_name)
-        drop_old_backup_table(manifest_dict, table_name)
+        create_temp_table(config_dict, table_name)
+        swap_and_drop_temp_table(config_dict, table_name)
+        drop_old_backup_table(config_dict, table_name)
     else:
-        logging.error(
-            f"Backup table creation failed for table: {table_name} and yaml file: {file_name}"
-        )
+        logging.error(f"Backup table creation failed for table: {table_name}")
 
 
 if __name__ == "__main__":

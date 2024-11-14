@@ -1385,7 +1385,7 @@ case_flags AS (
       FALSE
     ) AS duo_renewal_flag,
     COALESCE(
-      calculated_tier IN ('Tier 2') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
+      calculated_tier IN ('Tier 2','Tier 1') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
       FALSE
     ) AS renewal_payment_failure,
     COALESCE(

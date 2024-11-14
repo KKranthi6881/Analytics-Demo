@@ -580,6 +580,14 @@ models:
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
+  - name: sfdc_traction_history_log_source
+    description: Source model for SFDC Traction History Log
+    columns:
+      - name: traction_history_log_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
+          - unique
   - name: sfdc_user_roles_source
     description: Source model for SFDC User Roles
     columns:

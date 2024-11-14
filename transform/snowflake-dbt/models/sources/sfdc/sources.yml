@@ -96,6 +96,9 @@ sources:
         description: '{{ doc("sfdc_professional_services_engagement_source") }}'
       - name: task
         description: '{{ doc("sfdc_task_source") }}'
+      - name: traction_history_log
+        identifier: tracrtc__history_log__c
+        description: '{{ doc("sfdc_traction_history_log_source") }}'
       - name: user_role
         identifier: userrole
         description: '{{ doc("sfdc_userrole_source") }}'

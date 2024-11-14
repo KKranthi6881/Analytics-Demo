@@ -98,7 +98,7 @@ sources:
         description: '{{ doc("sfdc_task_source") }}'
       - name: traction_history_log
         identifier: tracrtc__history_log__c
-        description: '{{ doc("sfdc_traction_history_log_source") }}'
+        description: SFDC's Traction history log source table.
       - name: user_role
         identifier: userrole
         description: '{{ doc("sfdc_userrole_source") }}'

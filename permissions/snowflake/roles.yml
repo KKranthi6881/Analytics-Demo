@@ -4390,21 +4390,15 @@ roles:
   - lvinueza:
       member_of:
         - analyst_finance
-        - analyst_people
         - analytics_engineer_core
-        - analyst_people
         - analyst_engineering
-        - bamboohr
-        - bamboohr_analytics
         - customers_db
         - data_science_readonly
         - data_team_analyst
         - marketo
         - prometheus
-        - pto
         - snowflake_analyst_safe
         - salesforce_sandbox
-        - workday
         - zengrc
       warehouses:
         - dev_xs

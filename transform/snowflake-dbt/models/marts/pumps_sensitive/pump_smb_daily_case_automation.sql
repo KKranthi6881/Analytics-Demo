@@ -1647,7 +1647,7 @@ case_output AS (
   WHERE prep_crm_case.dim_crm_account_id IS NULL
   AND distinct_cases.case_subject NOT LIKE '%2023%'
   AND distinct_cases.case_subject IS NOT NULL
-  AND (distinct_cases.current_open_cases = 0 OR distinct_cases.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 27, 29, 30, 31))
+  AND (distinct_cases.current_open_cases = 0 OR distinct_cases.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 29, 30, 31))
 )
 
 {{ dbt_audit(

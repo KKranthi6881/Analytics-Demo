@@ -4020,3 +4020,9 @@ The month when the segmented charge ends or ended.
 Flag to filter a given model to today's data.
 
 {% enddocs %}
+
+{% docs first_commit_at %}
+
+Time of first commit on a merge request.
+
+{% enddocs %}

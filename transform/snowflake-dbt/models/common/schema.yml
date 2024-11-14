@@ -2944,6 +2944,8 @@ models:
           - not_null
       - name: is_internal_epic
         description: '{{ doc("is_internal_epic") }}'
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: dim_note
     description: '{{ doc("dim_note") }}'

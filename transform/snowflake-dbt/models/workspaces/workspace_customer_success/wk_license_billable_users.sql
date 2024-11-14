@@ -86,11 +86,6 @@ service_ping_base AS (
 
 )
 
--- Is the data correct?
--- What about the other dimensions present in the zoura base data
--- Do we need the zoura base data to be at the day-installtion grain as well?
--- Can we excule NULL instalaltions/namespaces from zoura_base data? That would depened on the count of users from the dashbaord.
-
 SELECT
   COALESCE(zuora_base.reporting_date,
            seat_link_base.report_date,

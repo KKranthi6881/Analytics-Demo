@@ -11,6 +11,7 @@ from fire import Fire
 from gitlabdata.orchestration_utils import query_executor, snowflake_engine_factory
 from yaml import YAMLError, safe_load
 
+
 def build_table_name(
     table_prefix: str = None, table_name: str = None, table_suffix: str = None
 ) -> str:
@@ -220,18 +221,16 @@ def drop_old_backup_table(manifest_dict, table_name) -> None:
 
 def main(table_name: str, database_type: str) -> None:
     """
-    Check based on database type and the table name passed in the args to identify which yaml file to read.
-    Read table name FROM manifest file and decide if the table exist in the database. Check if the advance metadata column `_task_instance`
-    is present in the table.
-    Check for backup schema is present in snowflake.
-    Check for old backup table in snowflake and if present check if the creation date is older than 7 days. If yes drop backup table if not create a new backup table.
-    Once the backup is complete, create  table with deduplicate records.
-    Swap the table with original table.
-    Drop the swapped temp table.
+    Step 1: Based on database type passed sets up the table prefix.
+    Step 2: Create the backup table by making clone if it exist in the database.
+    Step 3: If the backup table is created successfully , crates the temp table by deduplicating the backup table.
+    Step 4: Swap the temp table with original table.
+    Step 5: Drop the temp table.
+    Step 6: Drop the backup table which are older than 7 days.
     """
     logging.info(f"Table name : {table_name}")
     logging.info(f"Database type : {database_type}")
-    
+
     manifest_dict = {
         "backup_schema": "TAP_POSTGRES_BKP",
         "backup_retention_policy_in_days": 7,

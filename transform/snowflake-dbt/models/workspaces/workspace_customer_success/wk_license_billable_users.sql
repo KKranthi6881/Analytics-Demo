@@ -125,5 +125,5 @@ FULL OUTER JOIN seat_link_base
   ON zuora_base.reporting_date = seat_link_base.report_date
     AND zuora_base.dim_installation_id = seat_link_base.dim_installation_id
 FULL OUTER JOIN service_ping_base
-  ON zuora_base.reporting_date = service_ping_base.reporting_date
-    AND zuora_base.dim_installation_id = service_ping_base.dim_installation_id
+  ON COALESCE(zuora_base.reporting_date, seat_link_base.report_date) = service_ping_base.reporting_date
+    AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id

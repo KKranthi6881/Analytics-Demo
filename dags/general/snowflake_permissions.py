@@ -66,7 +66,7 @@ snowflake_load = KubernetesPodOperator(
         PERMISSION_BOT_DATABASE,
         PERMISSION_BOT_WAREHOUSE,
         PERMISSIONS_USER_NAME,
-        PERMISSIONS_DEPLOY_TOKEN
+        PERMISSIONS_DEPLOY_TOKEN,
     ],
     env_vars=pod_env_vars,
     arguments=[container_cmd],

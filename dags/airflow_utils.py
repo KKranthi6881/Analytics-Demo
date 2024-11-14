@@ -41,6 +41,7 @@ AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH = f"{REPO_BASE_PATH}/sales_analytics_note
 
 PERMISSIONS_REPO = ""
 
+
 def get_sales_analytics_notebooks(frequency: str) -> Dict:
     notebooks = []
     fileNames = []
@@ -592,7 +593,6 @@ def get_date(parameters, date_param: str) -> datetime:
 
 
 def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
-
     """
     Generate tasks for back-filling DAG start from Monday,
     as the original pipeline run on Monday

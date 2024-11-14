@@ -396,6 +396,7 @@ models:
           - not_null
           - unique
   - name: sfdc_opportunity_source
+    description: Source model for SFDC Opportunities
     latest_version: 1
     versions:
       - v: 2
@@ -472,10 +473,8 @@ models:
           - name: investment_services_value
             description: Amount on an opportunity that is from Investment Services only
           - name: startup_type
-	    description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-
+	          description: Indicates what type of startup opportunity (Seed vs. Early Stage)
       - v: 1
-        description: Source model for SFDC Opportunities
         config:
           materialized: table
         columns:

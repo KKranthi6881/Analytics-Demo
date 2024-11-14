@@ -478,8 +478,8 @@ models:
         config:
           materialized: table
         columns:
-		      - name: account_id
-		        tags: ["tdf", "sfdc"]
+          - name: account_id
+	    tags: ["tdf", "sfdc"]
 		        data_tests:
 		          - not_null
 		      - name: opportunity_id

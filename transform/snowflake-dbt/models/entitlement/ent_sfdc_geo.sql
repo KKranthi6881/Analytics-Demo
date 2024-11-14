@@ -50,7 +50,7 @@ target_user_roles AS (
 ),
 
 override_crm_users AS (
-  -- This table is the list of crm users where it is nessisarty to override the geo assignbement and grant access to everything
+  -- This table is the list of crm users where it is needed to override the geo assignment and grant access to everything
   SELECT *
   FROM (
     VALUES
@@ -88,7 +88,7 @@ sfdc_filtered AS (
   LEFT JOIN target_user_roles
     ON LOWER(sfdc_user_source.user_role_name) = LOWER(target_user_roles.target_roles)
   LEFT JOIN override_crm_users
-        ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
+    ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -186,8 +186,7 @@ non_sfdc_safe AS (
   WHERE sfdc_filtered.user_email IS NULL
 ),
 
-user_override AS (
-  -- This CTE is overriding the Geo based permissions for 0054M000004PAFYQA4
+crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
@@ -239,18 +238,10 @@ combined AS (
   UNION ALL
 
   SELECT DISTINCT
-    user_override.crm_geo,
-    user_override.user_email,
+    crm_user_override.crm_geo,
+    crm_user_override.user_email,
     entitlement_basis
-  FROM user_override
-
-  UNION ALL
-      
-  SELECT DISTINCT
-    user_override.crm_geo,
-    user_override.user_email,
-    entitlement_basis
-  FROM user_override
+  FROM crm_user_override
 
 )
 

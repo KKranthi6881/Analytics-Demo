@@ -115,10 +115,10 @@ stage_dates AS (
     piv."'stage5'"                                                     AS stage5_date,
     piv."'stage6'"                                                     AS stage6_date,
     piv."'stage7'"                                                     AS stage7_date,
-    COALESCE(piv."'closed_lost'", piv."'closed_won'", live.close_date) AS close_date
+    COALESCE(piv."'closed_lost'", piv."'closed_won'", live_data.close_date) AS close_date
   FROM stage_pivot AS piv
   LEFT JOIN live_data
-    ON piv.dim_crm_opportunity_id = live.dim_crm_opportunity_id
+    ON piv.dim_crm_opportunity_id = live_data.dim_crm_opportunity_id
 ),
 
 dates_adj AS (

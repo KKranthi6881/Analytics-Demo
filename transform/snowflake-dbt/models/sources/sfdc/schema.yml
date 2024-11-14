@@ -421,8 +421,8 @@ models:
             data_tests:
               - not_null
               - relationships:
-                to: ref('sfdc_opportunity_stage')
-                field: primary_label
+                  to: ref('sfdc_opportunity_stage')
+                  field: primary_label
           - name: dr_partner_deal_type
             description: Map field from Lead object during conversion. Lead Field Name = [Partners] Deal Registration Type
           - name: dr_partner_engagement
@@ -479,15 +479,15 @@ models:
           materialized: table
         columns:
           - name: account_id
-	    tags: ["tdf", "sfdc"]
+            tags: ["tdf", "sfdc"]
             data_tests:
-	      - not_null
-	  - name: opportunity_id
-	    tags: ["tdf", "sfdc"]
-	    data_tests:
-	      - not_null
-	      - unique
-	  - name: opportunity_name
+              - not_null
+          - name: opportunity_id
+            tags: ["tdf", "sfdc"]
+            data_tests:
+              - not_null
+              - unique
+          - name: opportunity_name
             tags: ["tdf", "sfdc"]
             data_tests:
               - not_null
@@ -496,8 +496,8 @@ models:
             data_tests:
               - not_null
               - relationships:
-                to: ref('sfdc_opportunity_stage')
-                field: primary_label
+                  to: ref('sfdc_opportunity_stage')
+                  field: primary_label
           - name: division_sales_segment_stamped
             description: Stamped version of the account division sales segment.
           - name: dr_partner_deal_type
@@ -522,7 +522,7 @@ models:
             descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
           - name: qsr_notes
             description: '{{ doc("qsr_notes") }}'
-          - name: qsr_status
+          - name: qsr_status  
             description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
           - name: manager_confidence
           - name: renewal_risk_category
@@ -551,6 +551,7 @@ models:
             description: Amount on an opportunity that is from Investment Services only
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+
 
   - name: sfdc_opportunity_history_source
     description: Source model for SFDC Opportunity History

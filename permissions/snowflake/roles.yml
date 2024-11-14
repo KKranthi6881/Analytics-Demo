@@ -228,11 +228,11 @@ databases:
       shared: false
   - vprakash_prep:
       shared: false
-  - snowplow_stg_test_ved_prep:
+  - snowplow_stg_prep:
       shared: true
-  - snowplow_stg_test_ved_prod:
+  - snowplow_stg_prod:
       shared: true
-  - snowplow_stg_test_ved_raw:
+  - snowplow_stg_raw:
       shared: true
   - kvasireddy_prod:
       shared: false
@@ -2657,19 +2657,19 @@ roles:
           read:
             - prep
             - raw
-            - snowplow_stg_test_ved_raw
+            - snowplow_stg_raw
         schemas:
           read:
             - prep.snowplow
             - prep.snowplow_*
             - raw.snowplow
-            - snowplow_stg_test_ved_raw.snowplow
+            - snowplow_stg_raw.snowplow
         tables:
           read:
             - prep.snowplow.*
             - prep.snowplow_*.*
             - raw.snowplow.*
-            - snowplow_stg_test_ved_raw.snowplow.*
+            - snowplow_stg_raw.snowplow.*
   - static:
       privileges:
         databases:

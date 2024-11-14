@@ -6246,7 +6246,7 @@ roles:
             - ajammers_prod.*
         tables:
           read:
-            - ajammersprep.*.*
+            - ajammers_prep.*.*
             - ajammers_prod.*.*
           write:
             - ajammers_prep.*.*

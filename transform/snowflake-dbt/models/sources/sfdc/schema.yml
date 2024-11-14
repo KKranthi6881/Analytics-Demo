@@ -479,7 +479,7 @@ models:
           materialized: table
         columns:
           - name: account_id
-	    tags: ["tdf", "sfdc"]
+	          tags: ["tdf", "sfdc"]
 		        data_tests:
 		          - not_null
 		      - name: opportunity_id

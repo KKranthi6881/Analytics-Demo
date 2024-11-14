@@ -1452,7 +1452,7 @@ cases AS (
       -- )
       -- THEN 'Overage and QSR Off'
       WHEN overage_with_qsr_off AND ha_last_90 = FALSE THEN 'Overage and QSR Off'
-      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -2, CURRENT_DATE) THEN 'Duo Trial Started'
+      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -90, CURRENT_DATE) THEN 'Duo Trial Started'
     END
       AS high_adoption_case_trigger_name
   FROM case_flags

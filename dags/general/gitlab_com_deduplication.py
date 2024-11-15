@@ -58,6 +58,14 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "snowflake_warehouse": "LOADING_XL",
         "database_type": "customer_db",
     },
+    "gitlab_com_incremental": {
+        "full_path": f"{REPO_BASE_PATH}/extract/gitlab_saas_postgres_pipeline/manifests/el_gitlab_dotcom_db_manifest.yaml",
+        "task_name": "t_deduplication_gitlab_db_incremental",
+        "dag_name": "t_deduplication_gitlab_com_incremental",
+        "dag_description": "This DAG removes duplicate data in incremental table in gitlab.com tables in RAW layer",
+        "snowflake_warehouse": "LOADING_XL",
+        "database_type": "gitlab_com",
+    },
 }
 
 

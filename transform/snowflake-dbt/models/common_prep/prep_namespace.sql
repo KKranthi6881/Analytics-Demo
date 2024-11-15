@@ -85,7 +85,7 @@ joined AS (
       namespaces.parent_id,
       namespaces.namespace_id),
       TRUE, FALSE)                                                          AS namespace_is_ultimate_parent,
-    namespaces.namespace_is_internal                                        AS namespace_is_internal,
+    IFF(internal_namespaces.namespace_is_internal = TRUE, TRUE, FALSE)      AS namespace_is_internal,
     CASE
       WHEN namespaces.visibility_level = 'public'
         OR namespaces.namespace_is_internal THEN namespaces.namespace_name
@@ -95,7 +95,7 @@ joined AS (
     namespaces.namespace_name                                               AS namespace_name_unmasked,
     CASE
       WHEN namespaces.visibility_level = 'public'
-        OR namespaces.namespace_is_internal THEN namespace_path
+        OR namespaces.namespace_is_internal THEN namespaces.namespace_path
       WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
       WHEN namespaces.visibility_level = 'private' THEN 'private - masked'
     END                                                                     AS namespace_path,
@@ -149,6 +149,8 @@ joined AS (
     ON namespaces.namespace_id = creators.group_id
   LEFT JOIN users
     ON creators.creator_id = users.dim_user_id
+  LEFT JOIN namespaces internal_namespaces
+    ON namespace_lineage.ultimate_parent_id = internal_namespaces.namespace_id
   LEFT JOIN product_tiers saas_product_tiers
     ON saas_product_tiers.product_deployment_type = 'GitLab.com'
       AND namespace_lineage.ultimate_parent_plan_name = LOWER(IFF(saas_product_tiers.product_tier_name_short != 'Trial: Ultimate',

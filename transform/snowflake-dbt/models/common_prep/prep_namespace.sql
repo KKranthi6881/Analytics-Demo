@@ -7,7 +7,6 @@
     ('namespace_snapshots', 'prep_namespace_hist'),
     ('namespace_settings', 'gitlab_dotcom_namespace_settings_source'),
     ('namespace_lineage', 'gitlab_dotcom_namespace_lineage'),
-    ('map_namespace_internal', 'map_namespace_internal'),
     ('plans', 'gitlab_dotcom_plans_source'),
     ('product_tiers', 'prep_product_tier'),
     ('members_source', 'gitlab_dotcom_members_source'),
@@ -86,18 +85,17 @@ joined AS (
       namespaces.parent_id,
       namespaces.namespace_id),
       TRUE, FALSE)                                                          AS namespace_is_ultimate_parent,
-    IFF(map_namespace_internal.ultimate_parent_namespace_id IS NOT NULL,
-      TRUE, FALSE)                                                          AS namespace_is_internal,
+    namespaces.namespace_is_internal                                        AS namespace_is_internal,
     CASE
       WHEN namespaces.visibility_level = 'public'
-        OR namespace_is_internal THEN namespaces.namespace_name
+        OR namespaces.namespace_is_internal THEN namespaces.namespace_name
       WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
       WHEN namespaces.visibility_level = 'private' THEN 'private - masked'
     END                                                                     AS namespace_name,
     namespaces.namespace_name                                               AS namespace_name_unmasked,
     CASE
       WHEN namespaces.visibility_level = 'public'
-        OR namespace_is_internal THEN namespace_path
+        OR namespaces.namespace_is_internal THEN namespace_path
       WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
       WHEN namespaces.visibility_level = 'private' THEN 'private - masked'
     END                                                                     AS namespace_path,
@@ -151,8 +149,6 @@ joined AS (
     ON namespaces.namespace_id = creators.group_id
   LEFT JOIN users
     ON creators.creator_id = users.dim_user_id
-  LEFT JOIN map_namespace_internal
-    ON namespace_lineage.ultimate_parent_id = map_namespace_internal.ultimate_parent_namespace_id
   LEFT JOIN product_tiers saas_product_tiers
     ON saas_product_tiers.product_deployment_type = 'GitLab.com'
       AND namespace_lineage.ultimate_parent_plan_name = LOWER(IFF(saas_product_tiers.product_tier_name_short != 'Trial: Ultimate',
@@ -164,7 +160,7 @@ joined AS (
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@ischweickartDD",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2021-01-14",
-    updated_date="2024-07-09"
+    updated_date="2024-11-15"
 ) }}

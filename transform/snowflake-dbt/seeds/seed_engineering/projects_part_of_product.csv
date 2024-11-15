@@ -30,6 +30,7 @@ gitlab-org/distribution/gitlab-configurator,13682597
 gitlab-org/distribution/gitlab-provisioner,6047528
 gitlab-org/docker-distribution-pruner,2651596
 gitlab-org/Dockerfile,3101096
+gitlab-org/duo-ui,62039593
 gitlab-org/gitaly,2009901, @andrashorvath
 gitlab-org/gitaly-bench,4157550
 gitlab-org/gitaly-proto,2694799
@@ -58,7 +59,7 @@ gitlab-org/gitlab-recipes,13764
 gitlab-org/gitlab-runner,250833
 gitlab-org/gitlab-shell,14022, @sean_carroll
 gitlab-org/gitlab-terminal,7792567
-gitlab-org/gitlab-vscode-extension,5261717
+gitlab-org/gitlab-vscode-extension,5261717,@kisha.mavryck
 gitlab-org/gitlab-workhorse,554859
 gitlab-org/gitlabktl,11080193
 gitlab-org/grafana-dashboards,928825
@@ -317,10 +318,11 @@ gitlab-org/remote-development/gitlab-workspaces-proxy,43788427,@oregand
 gitlab-org/cluster-integration/gitlab-agent-ci-image,29138380
 gitlab-org/charts/gitlab-agent,34907799
 gitlab-org/terraform-provider-gitlab,40916776
-gitlab-org/editor-extensions/gitlab-jetbrains-plugin,32950782
-gitlab-org/editor-extensions/gitlab-visual-studio-extension,46231956
-gitlab-org/editor-extensions/gitlab.vim,47052693
-gitlab-org/editor-extensions/gitlab-lsp,46519181
+gitlab-org/editor-extensions/gitlab-eclipse-plugin,62043363,@kisha.mavryck
+gitlab-org/editor-extensions/gitlab-jetbrains-plugin,32950782,@kisha.mavryck
+gitlab-org/editor-extensions/gitlab-visual-studio-extension,46231956,@kisha.mavryck
+gitlab-org/editor-extensions/gitlab.vim,47052693,@kisha.mavryck
+gitlab-org/editor-extensions/gitlab-lsp,46519181,@kisha.mavryck
 gitlab-org/code-creation/repository-x-ray,51416367,@mnohr
 gitlab-org/duo-workflow/duo-workflow-service, 59366820, @bastirehm
 gitlab-org/duo-workflow/duo-workflow-executor, 58711783, @bastirehm

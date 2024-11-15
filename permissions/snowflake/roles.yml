@@ -6101,6 +6101,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jjanes:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - arivera:
       member_of:
         - snowflake_analyst
@@ -7458,6 +7463,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - jjanes:
+      can_login: true
+      member_of:
+        - jjanes
   - akanwar:
       can_login: true
       member_of:

@@ -5962,7 +5962,7 @@ roles:
   - ichernikov:
     member_of:
         - snowflake_analyst
-      warehouses:
+    warehouses:
         - dev_xs
   - trea:
       member_of:

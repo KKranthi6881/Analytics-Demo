@@ -100,74 +100,23 @@ dag = DAG(
 dag.doc_md = __doc__
 
 
-def dbt_evaluate_run_date(timestamp: datetime, exclude_schedule: str) -> bool:
-    """
-    Simple function written to exclude a given schedule, currently only checking against dates.
-    Designed to exclude the first Sundays of a given month from the schedule as this is the only date
-    the full refresh now runs on.
-    :param timestamp: Current run date
-    :param exclude_schedule: Cron schedule to exclude
-    :return: Bool, false if it is the first Sunday of the month.
-    """
-    next_run = croniter(exclude_schedule).get_next(datetime)
-    # Excludes the first sunday of every month, this is captured by the regular full refresh.
-    if next_run.date() == timestamp.date():
-        return False
-
-    return True
-
-
-# NB - Only the date is needed from this schedule, this is configured to exclude the first Sunday of the month
-exclusion_schedule = "* * * * SUN#1"
-
-dbt_evaluate_run_date_task = ShortCircuitOperator(
-    task_id="evaluate_dbt_run_date",
-    python_callable=lambda: dbt_evaluate_run_date(datetime.now(), exclusion_schedule),
-    dag=dag,
-)
-
-# run non-product models on small warehouse
-dbt_non_product_models_command = f"""
+dbt_combined_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
-    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --exclude tag:product tag:six_hourly legacy.sheetload legacy.snapshots sources.gitlab_dotcom sources.sheetload sources.sfdc sources.zuora sources.dbt workspaces.* ; ret=$?;
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="lab_transforming_xl" &&
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 
-dbt_non_product_models_task = KubernetesPodOperator(
+dbt_combined_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DBT_IMAGE,
-    task_id="dbt-non-product-models-run",
-    name="dbt-non-product-models-run",
+    task_id="dbt-combined-models-run",
+    name="dbt-combined-models-run",
     secrets=secrets_list,
     env_vars=pod_env_vars,
-    arguments=[dbt_non_product_models_command],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
-)
-
-
-# run product models on large warehouse
-dbt_product_models_command = f"""
-    {pull_commit_hash} &&
-    {dbt_install_deps_cmd} &&
-    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --models tag:product --exclude workspaces.* ; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-
-dbt_product_models_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-product-models-run",
-    name="dbt-product-models-run",
-    secrets=secrets_list,
-    env_vars=pod_env_vars,
-    arguments=[dbt_product_models_command],
+    arguments=[dbt_combined_command],
     affinity=get_affinity("dbt"),
     tolerations=get_toleration("dbt"),
     dag=dag,

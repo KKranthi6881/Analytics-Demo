@@ -49,7 +49,10 @@ GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 # This value is set based on the commit hash setter task in dbt_snapshot
-pull_commit_hash = 'd8a44fd10d'
+commit_hash = 'd8a44fd10d'
+
+pull_commit_hash = f"""export GIT_COMMIT="{commit_hash}" """
+
 
 
 # Default arguments for the DAG
@@ -104,9 +107,7 @@ dbt_combined_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="lab_transforming_xl" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models
 """
 
 dbt_combined_task = KubernetesPodOperator(

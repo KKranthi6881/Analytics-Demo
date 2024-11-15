@@ -3209,7 +3209,7 @@ tables:
       , created_at
       , updated_at
       , severity
-      , confidence
+      , NULL as confidence
       , report_type
       , project_id
       , scanner_id

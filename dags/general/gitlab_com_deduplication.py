@@ -55,7 +55,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "task_name": "t_deduplication_customer_db",
         "dag_name": "t_deduplication_customer_db",
         "dag_description": "This DAG removes duplicate data in customer database tables in RAW layer",
-        "snowflake_warehouse": "LOADING_M",
+        "snowflake_warehouse": "LOADING_XL",
         "database_type": "customer_db",
     },
 }

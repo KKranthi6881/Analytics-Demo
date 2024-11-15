@@ -5959,11 +5959,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - ichernikov:
-    member_of:
-        - snowflake_analyst
-    warehouses:
-        - dev_xs
   - trea:
       member_of:
         - snowflake_analyst

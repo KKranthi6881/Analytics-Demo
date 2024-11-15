@@ -1073,6 +1073,7 @@ tables:
       , author_id
       , target_id
       , event_name
+      , CASE WHEN event_name ilike '%%seat_control%%' THEN details ELSE '**MASKED**' END AS details
       FROM group_audit_events
       WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

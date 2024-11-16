@@ -108,6 +108,8 @@ dbt_combined_command = f"""
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="lab_transforming_xl" &&
     dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models
+    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 
 dbt_combined_task = KubernetesPodOperator(

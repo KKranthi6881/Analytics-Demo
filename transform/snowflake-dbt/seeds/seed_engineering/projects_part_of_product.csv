@@ -92,6 +92,7 @@ gitlab-org/security-products/analyzers/find-sec-bugs-sbt,6487905
 gitlab-org/security-products/analyzers/gemnasium,9450192, @thiagocsf
 gitlab-org/security-products/analyzers/gemnasium-maven,9450197,@thiagocsf
 gitlab-org/security-products/analyzers/gemnasium-python,9450195,@thiagocsf
+gitlab-org/security-products/analyzers/dependency-scanning,60457116
 gitlab-org/security-products/analyzers/gosec,7660893, @amarpatel
 gitlab-org/security-products/analyzers/kics,30656896, @amarpatel
 gitlab-org/security-products/analyzers/klar,13922331

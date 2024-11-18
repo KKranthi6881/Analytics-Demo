@@ -2294,6 +2294,24 @@ models:
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
 
+  - name: prep_ping_instance_date_flags
+    description: '{{ doc("prep_ping_instance_date_flags") }}'
+    columns:
+      - name: dim_ping_instance_id
+        description: '{{ doc("dim_ping_instance_id") }}'
+      - name: ping_created_week
+        description: '{{ doc("ping_created_date_week") }}'
+      - name: ping_created_month
+        description: '{{ doc("ping_created_date_month") }}'
+      - name: last_ping_of_month_flag
+        description: '{{ doc("is_last_ping_of_month") }}'
+      - name: last_ping_of_week_flag
+        description: '{{ doc("is_last_ping_of_week") }}'
+      - name: next_ping_uploaded_at
+        description: '{{ doc("next_ping_uploaded_at") }}'
+      - name: uploaded_group
+        description: An id to differentiate and sequence the ping uploads
+
 
   - name: prep_ping_instance_flattened
     description: ' {{ doc("prep_ping_instance_flattened") }} '

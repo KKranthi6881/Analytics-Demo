@@ -975,3 +975,9 @@ This order exemplifies perfectly what is happening in the table `customers_db_or
 
 
 {% enddocs %}
+
+{% docs prep_ping_instance_date_flags %}
+
+A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
+
+{% enddocs %}

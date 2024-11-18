@@ -81,6 +81,7 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Chef Repo, role: `data-team`| No | No | No | No  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/26972)  |
 
 - [ ] Manager: Complete access requests for the new team member based on there assigned responsibilities following the provided method.
+    - [ ] Salesforce - Access Request
     - [ ] Zuora - Access Request
     - [ ] Marketo - Access Request
     - [ ] Netsuite - Access Request

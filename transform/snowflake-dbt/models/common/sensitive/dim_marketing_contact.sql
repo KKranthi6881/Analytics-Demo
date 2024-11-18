@@ -73,6 +73,13 @@ zuora_account_source AS (
   SELECT *
   FROM {{ ref('zuora_account_source') }}
 
+), 
+
+gitlab_dotcom_user_details_source AS (
+
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_user_details_source') }}
+
 ),
 
 dnc_list AS (
@@ -198,7 +205,7 @@ gitlab_dotcom AS (
     gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS email_opted_in,
     (ROW_NUMBER() OVER (PARTITION BY email_address ORDER BY created_date DESC)) AS record_number
   FROM gitlab_users
-  LEFT JOIN {{ ref('gitlab_dotcom_user_details_source') }}
+  LEFT JOIN gitlab_dotcom_user_details_source
     ON gitlab_users.user_id=gitlab_dotcom_user_details_source.user_id
   WHERE email_address IS NOT NULL
     AND email_address != ''

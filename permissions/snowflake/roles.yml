@@ -5382,6 +5382,11 @@ roles:
           write:
             - srehm_prep.*.*
             - srehm_prod.*.*
+  - ssuman:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - stitch:
       warehouses:
         - loading
@@ -6615,6 +6620,10 @@ users:
       can_login: true
       member_of:
         - srehm
+  - ssuman:
+      can_login: true
+      member_of:
+        - ssuman
   - stitch:
       can_login: true
       member_of:

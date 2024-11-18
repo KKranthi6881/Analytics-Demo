@@ -6970,6 +6970,14 @@ users:
       can_login: true
       member_of:
         - ajammers
+  - dnel:
+      can_login: true
+      member_of:
+        - dnel
+  - kgeorgeson:
+      can_login: true
+      member_of:
+        - kgeorgeson
 warehouses:
   - admin:
       size: x-small

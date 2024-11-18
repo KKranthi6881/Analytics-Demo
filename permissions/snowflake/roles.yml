@@ -225,11 +225,11 @@ databases:
   - vprakash_prep:
       shared: false
   - snowplow_stg_prep:
-      shared: true
+      shared: false
   - snowplow_stg_prod:
-      shared: true
+      shared: false
   - snowplow_stg_raw:
-      shared: true
+      shared: false
   - kvasireddy_prod:
       shared: false
   - kvasireddy_prep:
@@ -775,6 +775,7 @@ roles:
           - raw.tap_postgres
           - raw.qualtrics_mailing_list
           - raw.version_db
+          - snowplow_stg_raw.snowplow
         tables:
           - raw.bamboohr.*
           - raw.demandbase.*
@@ -789,6 +790,7 @@ roles:
           - raw.snowflake_imports.*
           - raw.qualtrics_mailing_list.*
           - raw.version_db.*
+          - snowplow_stg_raw.snowplow.*
       privileges:
         databases:
           read:
@@ -798,6 +800,7 @@ roles:
           write:
             - prod
             - raw
+            - snowplow_stg_raw
         schemas:
           read:
             - prep.gitlab_dotcom
@@ -815,6 +818,7 @@ roles:
           write:
             - prod.boneyard
             - raw.*
+            - snowplow_stg_raw.snowplow
         tables:
           read:
             - prep.gitlab_dotcom.*
@@ -835,6 +839,7 @@ roles:
           write:
             - prod.boneyard.*
             - raw.*.*
+            - snowplow_stg_raw.snowplow.*
   - data_science:
       warehouses:
         - dev_s

@@ -920,6 +920,130 @@ models:
           - unique
         tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
 
+  - name: dim_marketo_activity
+    description: The Marketo Activity dimensional model, containing attributes of the model
+    columns:
+      - name: marketo_activity_sk
+        description: Unique identifier for Marketo activity
+        data_tests:
+          - not_null
+          - unique
+      - name: activity_date
+        description: The date the activity occurred
+        data_tests:
+            - not_null
+      - name: activity_datetime
+        description: The datetime the activity occurred
+        data_tests:
+            - not_null
+      - name: campaign_name
+        description: The campaign name from Marketo.
+      - name: campaign_type
+        description: The type of Marketo campaign
+      - name: campaign_member_status
+        description: The status of the campaign member in the given campaign
+      - name: marketo_form_name
+        description: The name of the Marketo form
+      - name: form_fields
+        description: An array of all form fields from the Marketo form
+      - name: marketo_query_parameters
+        description: All query parameters from the web visit's URL
+      - name: marketo_referrer_url
+        description: The URL that referred to the activity's page
+      - name: marketo_form_client_ip_address_hash
+        description: Hash of the Client's IP Address
+      - name: linkedin_form_name
+        description: The name of the LinkedIn Form
+      - name: webpage
+        description: The name of the visited webpage
+      - name: webpage_url
+        description: The URL of the visited webpage
+      - name: search_engine
+        description: The search engine used to bring the visitor to the webpage
+      - name: search_query
+        description: The query searched that brought the visitor to the webpage
+      - name: marketo_email_name
+        description: The name of the email engaged with
+      - name: marketo_email_category
+        description: The category of the email engaged with
+      - name: marketo_email_bounce_reason
+        description: The bounce reason of the email engaged with
+      - name: marketo_email_subcategory
+        description: The subcategory of the email engaged with
+      - name: marketo_email_test_variant
+        description: The test variant of the email engaged with
+      - name: changed_score_field
+        description: The score field that was changed
+      - name: scoring_rule
+        description: The scoring rule invoked for he score change
+      - name: old_score
+        description: The lead score before change
+      - name: new_score
+        description: The lead score after change
+      - name: clicked_url
+        description: The URL clicked from the email
+      - name: push_lead_to_marketo_source
+        description: The source of the reason for the push
+      - name: marketo_score_decay_reason
+        description: The reason for the score decay
+      - name: marketo_score_decay_type
+        description: The type of score decay activity
+      - name: trial_type
+        description: The type of trial engaged with
+      - name: activity_type
+        description: A grouping of activities
+      - name: in_current_scoring_model
+        description: Whether the activity is in the current scoring model
+      - name: scored_action
+        description: The type of action being scored
+
+  - name: fct_marketo_activity
+    description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities
+    columns:
+      - name: marketo_activity_sk
+        description: Unique identifier for Marketo activity
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_marketo_person_id
+        description: The unique ID for a Marketo person
+        data_tests:
+            - not_null
+      - name: dim_marketo_activity_id
+        description: The Marketo Activity ID from Marketo
+        data_tests:
+            - not_null
+      - name: campaign_id
+        description: The SFDC campaign ID
+      - name: marketo_campaign_id
+        description: The Marketo campaign ID
+      - name: marketo_form_id
+        description: The ID of the Marketo form
+      - name: marketo_webpage_id
+        description: The ID of the webpage visited
+      - name: activity_type_id
+        description: The ID of the activity's type
+      - name: marketo_nurture
+        description: The name of the Marketo nurture
+      - name: marketo_nurture_id
+        description: The ID of the Marketo nurture
+      - name: marketo_nurture_previous_track_id
+        description: The previous nurture track's ID
+      - name: marketo_email_id
+        description: The ID of the email engaged with
+      - name: marketo_campaign_run_id
+        description: The ID of the campaign involved with the activity
+      - name: marketo_email_program_step_id
+        description: The Program's step ID of the email engaged with
+      - name: push_lead_to_marketo_source_id
+        description: The ID of the reason for the push
+      - name: current_score
+        description: The current score value of the activity
+      - name: previous_score
+        description: The previous score value of the activity
+      - name: test_score
+        description: A test score value of the activity
+    
   - name: dim_order
     description: '{{ doc("dim_order") }}'
     columns:

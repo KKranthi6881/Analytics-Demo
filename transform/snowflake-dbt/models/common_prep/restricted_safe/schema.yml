@@ -363,7 +363,7 @@ models:
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
   - name: prep_marketo_activity
-    description: The core prep table of Marketo's activity data. 
+    description: The core prep table of Marketo's activity data. Note - the `dim_marketing_contact` CTE is built off of dim and bdg tables, intentionally, due to the field logic present in those tables that is needed in this prep model. 
     columns:
       - name: marketo_activity_sk
         description: The surrogate key for each marketo person's activity.

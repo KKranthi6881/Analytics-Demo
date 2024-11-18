@@ -33,9 +33,6 @@ END AS utm_campaign_agency,
 CASE 
     WHEN REGEXP_COUNT({{utm_column_name}}, '_') >= 6 
         AND (REGEXP_LIKE({{utm_column_name}}, '.*(20[0-9]{6}).*') OR LEFT({{utm_column_name}}, 3) = 'eg_')
-        THEN RIGHT({{utm_column_name}} , LEN({{utm_column_name}} ) - regexp_instr({{utm_column_name}} ,'_',1,6))
-    WHEN REGEXP_COUNT({{utm_column_name}}, '_') >= 6 
-        AND (REGEXP_LIKE({{utm_column_name}}, '.*(20[0-9]{6}).*') OR LEFT({{utm_column_name}}, 3) = 'eg_')
         AND LEFT(SPLIT_PART({{utm_column_name}} , '_', 8), 2) = 'a-'
         THEN SUBSTRING(
             RIGHT({{utm_column_name}}, LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}},
@@ -43,5 +40,9 @@ CASE
             1,
             CHARINDEX('_a-', RIGHT({{utm_column_name}}, LEN({{utm_column_name}}) - regexp_instr({{utm_column_name}}, '_', 1, 6))) - 1
             ) 
+    WHEN REGEXP_COUNT({{utm_column_name}}, '_') >= 6 
+        AND (REGEXP_LIKE({{utm_column_name}}, '.*(20[0-9]{6}).*') OR LEFT({{utm_column_name}}, 3) = 'eg_')
+        THEN RIGHT({{utm_column_name}} , LEN({{utm_column_name}} ) - regexp_instr({{utm_column_name}} ,'_',1,6))
 END AS utm_campaign_name,
 {%- endmacro -%}
+    

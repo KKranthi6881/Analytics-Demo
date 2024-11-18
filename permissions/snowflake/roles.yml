@@ -66,6 +66,10 @@ databases:
       shared: false
   - dpeterson_prep:
       shared: false
+  - dnel_prod:
+      shared: false
+  - dnel_prep:
+      shared: false
   - dvanrooijen_prod:
       shared: false
   - dvanrooijen_prep:
@@ -6291,9 +6295,54 @@ roles:
         - dev_xs
   - dnel:
       member_of:
-        - snowflake_analyst
+       - analyst_finance
+       - analytics_engineer_core
+       - data_science_readonly
+       - data_team_analyst
+       - marketo
+       - snowflake_analyst_safe
+       - salesforce_sandbox
+       - hightouch_role
+       - snowflake_analyst_safe
+       - salesforce
+       - zuora_api_sandbox_stitch
+       - zuora_stitch_rest_api
+       - zuora_query_api_sandbox
+       - zuora
       warehouses:
         - dev_xs
+      owns:
+        databases:
+          - dnel_prep
+          - dnel_prod
+        schemas:
+          - dnel_prep.*
+          - dnel_prod.*
+        tables:
+          - dnel_prep.*.*
+          - dnel_prod.*.*
+      privileges:
+        databases:
+          read:
+            - dnel_prep
+            - dnel_prod
+          write:
+            - dnel_prep
+            - dnel_prod
+        schemas:
+          read:
+            - dnel_prep.*
+            - dnel_prod.*
+          write:
+            - dnel_prep.*
+            - dnel_prod.*
+        tables:
+          read:
+            - dnel_prep.*.*
+            - dnel_prod.*.*
+          write:
+            - dnel_prep.*.*
+            - dnel_prod.*.*
   - kgeorgeson:
       member_of:
         - snowflake_analyst

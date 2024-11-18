@@ -1767,6 +1767,8 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'

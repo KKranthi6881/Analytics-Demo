@@ -55,7 +55,7 @@ mart_behavior_structured_event AS (
 
 smb_advocates AS (
   SELECT
-    COALESCE(user_name IN ('Deepika Raj','Katie Wilkinson', 'Matthew Wyman Jr', 'Amanda Shim', 'Erica Wilson', 'Joseph Hudson', 'Rasheed Power', 'Ellie Hickson', 'Luis Hernandez Calixto', 'Barbara Schreuder', 'Tom Elliott', 'Sarah Van Damme', 'Bastien Escudé', 'Hugo Barennes', 'Emma Szász', 'Nga Nguyen', 'Corey Lund', 'Devon Speth', 'Arthur Gabor'), FALSE) AS advocate_flag
+    COALESCE(user_name IN ('Deepika Raj', 'Katie Wilkinson', 'Matthew Wyman Jr', 'Amanda Shim', 'Erica Wilson', 'Joseph Hudson', 'Rasheed Power', 'Ellie Hickson', 'Luis Hernandez Calixto', 'Barbara Schreuder', 'Tom Elliott', 'Sarah Van Damme', 'Bastien Escudé', 'Hugo Barennes', 'Emma Szász', 'Nga Nguyen', 'Corey Lund', 'Devon Speth', 'Arthur Gabor'), FALSE) AS advocate_flag
     ,
     *
   FROM prod.common.dim_crm_user
@@ -810,8 +810,9 @@ account_blended AS (
     mart_crm_opportunity.arr_basis,
     mart_crm_opportunity.ptc_predicted_renewal_risk_category,
     CASE WHEN
-    dim_crm_opportunity.payment_schedule LIKE 'AWS%' THEN 'AWS'
-    WHEN dim_crm_opportunity.payment_schedule LIKE 'GCP%' THEN 'GCP' END AS private_offer_flag,
+        dim_crm_opportunity.payment_schedule LIKE 'AWS%' THEN 'AWS'
+      WHEN dim_crm_opportunity.payment_schedule LIKE 'GCP%' THEN 'GCP'
+    END                                                       AS private_offer_flag,
     COALESCE(
       mart_crm_opportunity.deal_path_name = 'Partner',
       FALSE
@@ -941,8 +942,8 @@ account_blended AS (
   --     AND dim_subscription.subscription_status = 'Active'
   LEFT JOIN billing_accounts
     ON account_base.dim_crm_account_id = billing_accounts.dim_crm_account_id
-  LEFT JOIN dim_crm_opportunity 
-    ON dim_crm_opportunity.dim_crm_opportunity_id = dim_subscription.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_opportunity
+    ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN last_case_data
     ON account_base.dim_crm_account_id = last_case_data.dim_crm_account_id
   LEFT JOIN last_renewal_case_data
@@ -1214,7 +1215,8 @@ duo_trials_one_prep AS (
     account_id,
     marketo_last_interesting_moment_date
   FROM sfdc_contact_snapshots_source
-  WHERE marketo_last_interesting_moment LIKE '%Duo Pro SaaS Trial%'
+  WHERE marketo_last_interesting_moment LIKE '%Duo%'
+    AND marketo_last_interesting_moment LIKE '%Trial%'
     AND marketo_last_interesting_moment_date >= '2024-02-01'
 ),
 
@@ -1385,7 +1387,7 @@ case_flags AS (
       FALSE
     ) AS duo_renewal_flag,
     COALESCE(
-      calculated_tier IN ('Tier 2') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
+      calculated_tier IN ('Tier 2', 'Tier 1') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
       FALSE
     ) AS renewal_payment_failure,
     COALESCE(
@@ -1451,7 +1453,7 @@ cases AS (
       -- )
       -- THEN 'Overage and QSR Off'
       WHEN overage_with_qsr_off AND ha_last_90 = FALSE THEN 'Overage and QSR Off'
-      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -2, CURRENT_DATE) THEN 'Duo Trial Started'
+      WHEN duo_trial_flag = TRUE AND existing_duo_trial_flag = FALSE AND duo_trial_start_date > DATEADD('day', -90, CURRENT_DATE) THEN 'Duo Trial Started'
     END
       AS high_adoption_case_trigger_name
   FROM case_flags
@@ -1530,7 +1532,7 @@ distinct_cases AS (
     END                                       AS case_criteria,
     CONCAT(
       '- AWS/GCP Private Offer: ',
-      COALESCE(final.private_offer_flag::VARCHAR,''),
+      COALESCE(final.private_offer_flag::VARCHAR, ''),
       ' | Renewal Date: ',
       COALESCE(final.close_date::VARCHAR, ''),
       ' | Current Price: ',
@@ -1602,13 +1604,20 @@ distinct_cases AS (
             CHAR(10),
             most_recent_case_context
           )
+      WHEN case_data.case_trigger_id IN (28)
+        THEN
+          CONCAT(
+            case_criteria,
+            CHAR(10),
+            most_recent_case_context
+          )
       ELSE 'FIX CONTEXT'
     END                                       AS context
   FROM final
   LEFT JOIN case_data
     ON final.case_trigger = case_data.case_trigger
   WHERE
-    case_data.case_trigger_id NOT IN (5, 8, 9, 11, 12, 13, 14, 15, 16, 28)
+    case_data.case_trigger_id NOT IN (5, 8, 9, 11, 12, 13, 14, 15, 16)
 ),
 
 case_output AS (
@@ -1637,6 +1646,19 @@ case_output AS (
     ON advocate_number_assignment = advocate_assignment.advocate_number
       AND distinct_cases.team = advocate_assignment.smb_team
   WHERE prep_crm_case.dim_crm_account_id IS NULL
+    AND distinct_cases.case_subject NOT LIKE '%2023%'
+    AND distinct_cases.case_subject IS NOT NULL
+    AND (
+      (
+        distinct_cases.current_open_cases = 0
+        OR
+        (
+          distinct_cases.current_open_cases = 1
+          AND distinct_cases.high_value_case_owner_id IS NOT NULL
+        )
+      )
+      OR distinct_cases.case_trigger_id IN (1, 2, 3, 4, 5, 6, 16, 25, 26, 29, 30, 31)
+    )
 )
 
 {{ dbt_audit(
@@ -1644,5 +1666,5 @@ case_output AS (
     created_by="@sglad",
     updated_by="@mfleisher",
     created_date="2024-07-02",
-    updated_date="2024-09-25"
+    updated_date="2024-11-14"
 ) }}

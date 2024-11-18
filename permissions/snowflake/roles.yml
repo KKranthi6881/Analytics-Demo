@@ -4486,6 +4486,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - mgill:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - mnohr:
       member_of:
         - snowflake_analyst
@@ -6511,6 +6516,10 @@ users:
       can_login: true
       member_of:
         - mgilgalindo
+  - mgill:
+      can_login: true
+      member_of:
+        - mgill
   - mnohr:
       can_login: true
       member_of:

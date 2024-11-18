@@ -6289,6 +6289,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - dnel:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - kgeorgeson:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - nscoville:
       member_of:
         - snowflake_analyst_safe
@@ -7418,6 +7428,14 @@ users:
       can_login: true
       member_of:
         - azubov
+  - dnel:
+      can_login: true
+      member_of:
+        - dnel
+  - kgeorgeson:
+      can_login: true
+      member_of:
+        - kgeorgeson
   - sdevries:
       can_login: true
       member_of:

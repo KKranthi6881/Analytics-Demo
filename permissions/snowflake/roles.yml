@@ -6345,9 +6345,13 @@ roles:
             - dnel_prod.*.*
   - kgeorgeson:
       member_of:
-        - snowflake_analyst
+        - analyst_sales
+        - snowflake_analyst_safe
+        - static_sensitive
       warehouses:
         - dev_xs
+        - dev_l
+        - dev_xl
   - nscoville:
       member_of:
         - snowflake_analyst_safe

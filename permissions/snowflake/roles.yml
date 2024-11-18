@@ -6125,6 +6125,11 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - vtatarintev:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ogonzalez:
       member_of:
         - snowflake_analyst
@@ -6904,6 +6909,10 @@ users:
       can_login: true
       member_of:
         - jkim
+  - vtatarintev:
+      can_login: true
+      member_of:
+        - vtatarintev
   - nscoville:
       can_login: true
       member_of:

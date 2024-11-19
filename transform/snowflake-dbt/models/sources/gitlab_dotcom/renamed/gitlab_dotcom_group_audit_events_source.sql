@@ -11,7 +11,8 @@ WITH source AS (
       group_id::NUMBER            AS group_id,
       target_id::NUMBER           AS target_id,
       author_id::NUMBER           AS author_id,
-      event_name::VARCHAR         AS event_name
+      event_name::VARCHAR         AS event_name,
+      details::VARCHAR            AS details
     FROM source
 
 )

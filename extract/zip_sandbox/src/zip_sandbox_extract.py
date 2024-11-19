@@ -38,10 +38,10 @@ def get_start_and_end_date() -> Tuple[int, int]:
     if is_full_refresh.lower() == "true":
         start_date = datetime(2023, 2, 1)  # This is the date when zip went live
     else:
-        data_interval_start = config_dict.get("data_interval_start")
+        data_interval_start = os.environ["data_interval_start"]
         start_date = datetime.strptime(data_interval_start, "%Y-%m-%dT%H:%M:%S%z")
 
-    data_interval_end = config_dict.get("data_interval_end")
+    data_interval_end = os.environ["data_interval_end"]
     end_date = datetime.strptime(data_interval_end, "%Y-%m-%dT%H:%M:%S%z")
 
     return int(start_date.timestamp()), int(end_date.timestamp())
@@ -53,8 +53,8 @@ def upload_events_to_snowflake(events) -> None:
 
     schema_name = "zip_sandbox"
     stage_name = "zip_load_stage"
-    table_name = "reports"
-    json_dump_filename = "zip_sandbox_reports.json"
+    table_name = "requests"
+    json_dump_filename = "zip_sandbox_requests.json"
     upload_payload_to_snowflake(
         upload_dict, schema_name, stage_name, table_name, json_dump_filename
     )
@@ -84,7 +84,7 @@ def upload_payload_to_snowflake(
     loader_engine.dispose()
 
 
-def get_zip_requests(start_epoch: int, end_epoch: int) -> Union[Dict, None]:
+def get_zip_requests(start_epoch: int, end_epoch: int) -> list:
     """
     Get reports from the Zip API.
     """
@@ -105,12 +105,13 @@ def get_zip_requests(start_epoch: int, end_epoch: int) -> Union[Dict, None]:
         )
         if response.status_code == 200:
             response_json = response.json()
-            info(response_json)
+            reports_list.append(response_json["list"])
+
+            # if the response contains "next_page_token" then paginate
             next_page_token = response_json.get("next_page_token")
-            reports_list.append(response_json)
-            # if the response contains "next page token"
+
             if next_page_token is not None:
-                params: Dict[str, Union[int, str]] = {
+                params = {
                     "last_updated_after": start_epoch,
                     "last_updated_before": end_epoch,
                     "page_size": PAGE_SIZE,

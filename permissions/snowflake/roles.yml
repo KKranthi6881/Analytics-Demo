@@ -5394,6 +5394,7 @@ roles:
   - ssuman:
       member_of:
         - snowflake_analyst
+        - snowplow
       warehouses:
         - dev_xs
   - stitch:

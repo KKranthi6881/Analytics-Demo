@@ -527,7 +527,7 @@ LEFT JOIN cw_base
       IFF(sfdc_opportunity.stage_name IN ('3-Technical Evaluation', '4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing'), 1, 0) AS is_stage_3_plus,
       IFF(sfdc_opportunity.stage_name IN ('4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing'), 1, 0) AS is_stage_4_plus,
       IFF(sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Lost'), 1, 0) AS is_lost,
-      IFF(LOWER(sfdc_opportunity.sales_type) like '%renewal%', 1, 0) AS is_renewal,
+      IFF(LOWER(sfdc_opportunity.subscription_type) like '%renewal%', 1, 0) AS is_renewal,
       IFF(sfdc_opportunity_live.opportunity_category IN ('Decommission'), 1, 0) AS is_decommissed,
 
      -- flags
@@ -549,7 +549,7 @@ LEFT JOIN cw_base
       END                                                                                         AS is_sdr_sao,
       CASE
         WHEN (
-               (sfdc_opportunity.sales_type = 'Renewal' AND sfdc_opportunity.stage_name = '8-Closed Lost')
+               (sfdc_opportunity.subscription_type = 'Renewal' AND sfdc_opportunity.stage_name = '8-Closed Lost')
                  OR sfdc_opportunity.stage_name = 'Closed Won'
               )
             AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)

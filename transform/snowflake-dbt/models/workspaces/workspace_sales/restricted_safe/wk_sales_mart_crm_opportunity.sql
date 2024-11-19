@@ -64,6 +64,7 @@ WITH sfdc_users_xf AS (
        risk_reasons,
        downgrade_reason,
        sales_type,
+       subscription_type,
        closed_buckets,
        opportunity_category,
        source_buckets,

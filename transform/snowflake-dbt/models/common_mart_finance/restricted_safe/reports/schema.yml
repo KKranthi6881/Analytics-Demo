@@ -158,6 +158,8 @@ models:
         description: opportunity close date
       - name: sales_type
         description: new business, renewal, add-on
+      - name: subscription_type
+        description: new business, renewal, add-on
       - name: deal_path_name
         description: partner, direct, web direct
       - name: resale_partner_name

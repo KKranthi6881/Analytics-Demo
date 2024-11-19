@@ -32,7 +32,7 @@ reporting_eligibility AS (
       WHEN (is_eligible_open_pipeline = 1 OR LOWER(stage_name) LIKE '%close%')
         AND sales_qualified_source_name != 'Web Direct Generated'
         AND created_date >= '2020-02-01'
-        -- AND sales_type != 'Renewal'
+        -- AND subscription_type != 'Renewal'
         AND is_web_portal_purchase = FALSE
         -- AND opportunity_category NOT IN ('Decommission', 'Internal Correction')
         -- AND LOWER(opportunity_name) NOT LIKE '%rebook%'

@@ -289,7 +289,7 @@ open_renewal_opps AS (
     dim_crm_account_id,
     COUNT(DISTINCT dim_crm_opportunity_id) AS count_open_opps
   FROM mart_crm_opportunity
-  WHERE sales_type = 'Renewal'
+  WHERE subscription_type = 'Renewal'
     AND is_closed = FALSE
   GROUP BY 1
 ),
@@ -792,7 +792,7 @@ account_blended AS (
     mart_crm_opportunity.owner_id
       AS opportunity_owner_id,
     COALESCE(
-      mart_crm_opportunity.sales_type = 'Renewal'
+      mart_crm_opportunity.subscription_type = 'Renewal'
       AND mart_crm_opportunity.close_date >= '2024-02-01'
       AND mart_crm_opportunity.close_date <= '2025-01-31',
       FALSE
@@ -800,6 +800,7 @@ account_blended AS (
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
     mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.opportunity_term,
     mart_crm_opportunity.opportunity_name,
@@ -890,7 +891,7 @@ account_blended AS (
     )                                                         AS any_case_last_90,
     dim_subscription.dim_subscription_id,
     CASE
-      WHEN mart_crm_opportunity.sales_type = 'Renewal' THEN DATEDIFF('day', CURRENT_DATE, mart_crm_opportunity.close_date)
+      WHEN mart_crm_opportunity.subscription_type = 'Renewal' THEN DATEDIFF('day', CURRENT_DATE, mart_crm_opportunity.close_date)
     END
       AS days_till_close,
     COALESCE(
@@ -898,11 +899,11 @@ account_blended AS (
       FALSE
     )                                                         AS qsr_flag,
     COALESCE(
-      qsr_flag = FALSE AND mart_crm_opportunity.sales_type != 'Renewal',
+      qsr_flag = FALSE AND mart_crm_opportunity.subscription_type != 'Renewal',
       FALSE
     )                                                         AS non_qsr_non_renewal_oppty_flag,
     COALESCE(
-      mart_crm_opportunity.sales_type = 'Renewal',
+      mart_crm_opportunity.subscription_type = 'Renewal',
       FALSE
     )                                                         AS renewal_flag,
     --    account_base.eoa_flag,
@@ -974,14 +975,14 @@ account_blended AS (
     ON account_base.dim_crm_account_id = duo_on_sub.dim_crm_account_id
       AND dim_subscription.dim_subscription_id = duo_on_sub.dim_subscription_id
   WHERE (
-    mart_crm_opportunity.sales_type != 'Renewal'
+    mart_crm_opportunity.subscription_type != 'Renewal'
     OR (
       (
-        mart_crm_opportunity.sales_type = 'Renewal'
+        mart_crm_opportunity.subscription_type = 'Renewal'
         AND LOWER(mart_crm_opportunity.opportunity_name) NOT LIKE '%edu program%'
       )
       OR (
-        mart_crm_opportunity.sales_type = 'Renewal'
+        mart_crm_opportunity.subscription_type = 'Renewal'
         AND LOWER(mart_crm_opportunity.opportunity_name) NOT LIKE '%oss program%'
       )
     )
@@ -1333,7 +1334,7 @@ case_flags AS (
     --   FALSE
     -- ) AS future_tier_1_account_flag,
     COALESCE(
-      sales_type = 'Renewal' AND po_required = 'YES',
+      subscription_type = 'Renewal' AND po_required = 'YES',
       FALSE
     ) AS po_required_flag,
     COALESCE(
@@ -1362,7 +1363,7 @@ case_flags AS (
       FALSE
     ) AS qsr_failed_flag,
     COALESCE(
-      calculated_tier IN ('Tier 2') AND sales_type = 'Renewal' AND ptc_predicted_renewal_risk_category = 'Will Churn (Actionable)',
+      calculated_tier IN ('Tier 2') AND subscription_type = 'Renewal' AND ptc_predicted_renewal_risk_category = 'Will Churn (Actionable)',
       FALSE
     ) AS will_churn_flag,
     COALESCE(
@@ -1383,11 +1384,11 @@ case_flags AS (
       FALSE
     ) AS duo_trial_flag,
     COALESCE(
-      duo_on_sub_flag = TRUE AND sales_type = 'Renewal',
+      duo_on_sub_flag = TRUE AND subscription_type = 'Renewal',
       FALSE
     ) AS duo_renewal_flag,
     COALESCE(
-      calculated_tier IN ('Tier 2', 'Tier 1') AND payment_failure_flag = TRUE AND sales_type = 'Renewal',
+      calculated_tier IN ('Tier 2', 'Tier 1') AND payment_failure_flag = TRUE AND subscription_type = 'Renewal',
       FALSE
     ) AS renewal_payment_failure,
     COALESCE(

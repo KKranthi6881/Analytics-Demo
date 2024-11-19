@@ -157,9 +157,92 @@ renamed AS (
     x5_negotiating_date__c::TIMESTAMP                AS stage_5_negotiating_date,
     x6_awaiting_signature_date__c::TIMESTAMP         AS stage_6_awaiting_signature_date,
     x6_closed_won_date__c::TIMESTAMP                 AS stage_6_closed_won_date,
-    x7_closed_lost_date__c::TIMESTAMP                AS stage_6_closed_lost_date,
+    x7_closed_lost_date__c::TIMESTAMP
+
+    -- channel reporting
+    -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6072
+    dr_partner_deal_type__c::VARCHAR                                          AS dr_partner_deal_type,
+    dr_partner_engagement__c::VARCHAR                                         AS dr_partner_engagement,
+    vartopiadrs__dr_deal_reg_id__c::VARCHAR                                   AS dr_deal_id,
+    vartopiadrs__primary_registration__c::VARCHAR                             AS dr_primary_registration,
+    {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                   AS channel_type,
+    impartnerprm__partneraccount__c::VARCHAR                                  AS partner_account,
+    vartopiadrs__dr_status1__c::VARCHAR                                       AS dr_status,
+    distributor__c::VARCHAR                                                   AS distributor,
+    influence_partner__c::VARCHAR                                             AS influence_partner,
+    focus_partner__c::BOOLEAN                                                           AS is_focus_partner,
+    fulfillment_partner__c::VARCHAR                                           AS fulfillment_partner,
+    platform_partner__c::VARCHAR                                              AS platform_partner,
+    partner_track__c::VARCHAR                                                 AS partner_track,
+    resale_partner_track__c::VARCHAR                                          AS resale_partner_track,
+    public_sector_opp__c::BOOLEAN                                                       AS is_public_sector_opp,
+    registration_from_portal__c::BOOLEAN                                                AS is_registration_from_portal,
+    calculated_discount__c::FLOAT                                                      AS calculated_discount,
+    partner_discount__c::FLOAT                                                          AS partner_discount,
+    partner_discount_calc__c::FLOAT                                                     AS partner_discount_calc,
+    partner_margin__c::FLOAT                                                            AS partner_margin_percentage,
+    NULL::FLOAT                                                                         AS comp_channel_neutral,
+    aggregate_partner__c::VARCHAR                                             AS aggregate_partner,
+
+    -- command plan fields
+    fm_champion__c::VARCHAR                                                   AS cp_champion,
+    fm_close_plan__c::VARCHAR                                                 AS cp_close_plan,
+    fm_decision_criteria__c::VARCHAR                                          AS cp_decision_criteria,
+    fm_decision_process__c::VARCHAR                                           AS cp_decision_process,
+    fm_economic_buyer__c::VARCHAR                                             AS cp_economic_buyer,
+    fm_help__c::VARCHAR                                                       AS cp_help,
+    fm_identify_pain__c::VARCHAR                                              AS cp_identify_pain,
+    fm_metrics__c::VARCHAR                                                    AS cp_metrics,
+    fm_partner__c::VARCHAR                                                    AS cp_partner,
+    fm_paper_process__c::VARCHAR                                              AS cp_paper_process,
+    fm_review_notes__c::VARCHAR                                               AS cp_review_notes,
+    fm_risks__c::VARCHAR                                                      AS cp_risks,
+    fm_use_cases__c::VARCHAR                                                  AS cp_use_cases,
+    fm_value_driver__c::VARCHAR                                               AS cp_value_driver,
+    fm_why_do_anything_at_all__c::VARCHAR                                     AS cp_why_do_anything_at_all,
+    fm_why_gitlab__c::VARCHAR                                                 AS cp_why_gitlab,
+    fm_why_now__c::VARCHAR                                                    AS cp_why_now,
+    fm_score__c::FLOAT                                                                  AS cp_score,
+
+    -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6577
+    sa_validated_tech_evaluation_close_statu__c::VARCHAR                      AS sa_tech_evaluation_close_status,
+    sa_validated_tech_evaluation_end_date__c::TIMESTAMP_NTZ                           AS sa_tech_evaluation_end_date,
+    sa_validated_tech_evaluation_start_date__c::TIMESTAMP_NTZ                         AS sa_tech_evaluation_start_date,
+
+    -- flag to identify eligible booking deals, excluding jihu - issue: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
+    fp_a_master_bookings_flag__c::BOOLEAN                                               AS fpa_master_bookings_flag,
+    downgrade_reason__c::VARCHAR                                              AS downgrade_reason,
+    ssp_id__c::VARCHAR                                                        AS ssp_id,
+    gaclientid__c::VARCHAR                                                    AS ga_client_id,
+
+    -- vsa data - issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2399
+    vsa_readout__c::VARCHAR                                                   AS vsa_readout,
+    vsa_start_date_net_arr__c::FLOAT                                                    AS vsa_start_date_net_arr,
+    vsa_start_date__c::TIMESTAMP_NTZ                                                  AS vsa_start_date,
+    vsa_url__c::VARCHAR                                                       AS vsa_url,
+    vsa_status__c::VARCHAR                                                    AS vsa_status,
+    vsa_end_date__c::TIMESTAMP_NTZ                                                    AS vsa_end_date,
+
+    -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
+    downgrade_details__c::VARCHAR                                             AS downgrade_details,
+    won_arr_basis_for_clari__c::FLOAT                                                   AS won_arr_basis_for_clari,
+    arr_basis_for_clari__c::FLOAT                                                       AS arr_basis_for_clari,
+    forecasted_churn_for_clari__c::FLOAT                                                AS forecasted_churn_for_clari,
+    override_arr_basis_clari__c::FLOAT                                                  AS override_arr_basis_clari,
+
+    -- ps fields - issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2723
+    intended_product_tier__c::VARCHAR                                         AS intended_product_tier,
+    parent_opportunity__c::VARCHAR                                            AS parent_opportunity_id,
+
+    -- ptc fields - issue: https://gitlab.com/gitlab-data/analytics/-/issues/19440
+    ptc_predicted_arr__c::FLOAT                                                         AS ptc_predicted_arr,
+    ptc_predicted_renewal_risk_category__c::VARCHAR                           AS ptc_predicted_renewal_risk_category,
 
     -- metadata
+    CONVERT_TIMEZONE('America/Los_Angeles', CONVERT_TIMEZONE(
+      'UTC',
+      CURRENT_TIMESTAMP()
+    ))                                                                               AS _last_dbt_run,
     isdeleted::BOOLEAN                               AS is_deleted,
     lastactivitydate::TIMESTAMP                      AS last_activity_date,
     sales_last_activity_date__c::TIMESTAMP           AS sales_last_activity_date,

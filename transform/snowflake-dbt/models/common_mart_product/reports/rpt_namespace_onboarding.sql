@@ -69,7 +69,9 @@ trials_prep AS ( -- Current trial data does not specify what type of trial was s
     trials.order_created_at AS trial_start_at, --timestamp is useful for registration_type 
     trials.trial_type,
     trials.trial_type_name,
-    DATEDIFF('days', namespace_created_date, trial_start_date) AS days_since_namespace_creation_at_trial
+    DATEDIFF('days', namespace_created_date, trial_start_date) AS days_since_namespace_creation_at_trial,
+    ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at) = 1 AS is_first_trial,
+    ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY trials.order_created_at DESC) = 1 AS is_latest_trial
   FROM namespaces
   INNER JOIN prep_namespace_order_trial AS trials
     ON namespaces.ultimate_parent_namespace_id = trials.dim_namespace_id
@@ -112,7 +114,15 @@ trials AS (
     MAX(IFF(trials_prep.trial_type = 2, trials_prep.trial_type_name, NULL))                        AS trial_2_type_name,
     MAX(IFF(trials_prep.trial_type = 2, trials_prep.trial_start_date, NULL))                       AS trial_2_start_date,
     MAX(IFF(trials_prep.trial_type = 2, trials_prep.days_since_namespace_creation_at_trial, NULL)) AS days_since_namespace_creation_at_trial_2,
-    MIN(trials_prep.trial_start_at) AS first_trial_start_at
+    MIN(trials_prep.trial_start_at) AS first_trial_start_at, --used for registration_type logic
+    MAX(IFF(trials_prep.is_first_trial = True, trials_prep.trial_type, NULL)) AS first_trial_type,
+    MAX(IFF(trials_prep.is_first_trial = True, trials_prep.trial_type_name, NULL))                        AS first_trial_type_name,
+    MAX(IFF(trials_prep.is_first_trial = True, trials_prep.trial_start_date, NULL))                       AS first_trial_start_date,
+    MAX(IFF(trials_prep.is_first_trial = True, trials_prep.days_since_namespace_creation_at_trial, NULL)) AS days_since_namespace_creation_at_first_trial,
+    MAX(IFF(trials_prep.is_latest_trial = True, trials_prep.trial_type, NULL)) AS latest_trial_type,
+    MAX(IFF(trials_prep.is_latest_trial = True, trials_prep.trial_type_name, NULL))                        AS latest_trial_type_name,
+    MAX(IFF(trials_prep.is_latest_trial = True, trials_prep.trial_start_date, NULL))                       AS latest_trial_start_date,
+    MAX(IFF(trials_prep.is_latest_trial = True, trials_prep.days_since_namespace_creation_at_trial, NULL)) AS days_since_namespace_creation_at_latest_trial
   FROM trials_prep
   LEFT JOIN trials_grouping ON trials_prep.ultimate_parent_namespace_id = trials_grouping.ultimate_parent_namespace_id
   GROUP BY ALL
@@ -409,6 +419,14 @@ base AS (
     trials.trial_2_start_date,
     trials.trial_2_type_name,
     trials.days_since_namespace_creation_at_trial_2,
+trials.first_trial_type,
+trials.first_trial_type_name,
+trials.first_trial_start_date,
+trials.days_since_namespace_creation_at_first_trial,
+trials.latest_trial_type,
+trials.latest_trial_type_name,
+trials.latest_trial_start_date,
+trials.days_since_namespace_creation_at_latest_trial,
     charges.first_paid_subscription_start_date,
     charges.days_since_namespace_creation_at_first_paid_subscription,
     charges.first_paid_plan_name,

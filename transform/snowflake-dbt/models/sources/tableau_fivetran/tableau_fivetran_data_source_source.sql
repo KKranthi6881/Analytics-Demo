@@ -9,18 +9,15 @@ WITH source AS (
         id::VARCHAR                        AS data_source_id,
         owner_id::VARCHAR                  AS owner_id,
         project_id::VARCHAR                AS project_id,
-        show_tab::BOOLEAN                  AS is_show_tab,
+        has_extract::BOOLEAN               AS has_extract,
+        is_certified::BOOLEAN              AS is_certified,
         created_at::TIMESTAMP              AS created_at,
-        webpage_url::VARCHAR               AS webpage_url,
         description::VARCHAR               AS data_source_description,
-        location_id::VARCHAR               AS location_id,
-        location_type::VARCHAR             AS location_type,
-        location_name::VARCHAR             AS project_name,
-        updated_at::TIMESTAMP              AS updated_at,
-        size::NUMBER                       AS data_source_size,
-        default_view_id::VARCHAR           AS default_view_id,
+        use_remote_query_agent::BOOLEAN    AS use_remote_query
+        updated_at::TIMESTAMP              AS data_source_updated_at,
         name::VARCHAR                      AS data_source_name,
         content_url::VARCHAR               AS data_source_content_url
+        webpage_url::VARCHAR               AS webpage_url,
 
     FROM source
     WHERE NOT _fivetran_deleted

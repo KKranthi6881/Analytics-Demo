@@ -52,47 +52,50 @@ models:
           description: id of the data source owner
         - name: project_id
           description: id of the project
-        - name: is_show_tab
-          description: flag indicating if the tab should be shown
+        - name: has_extract
+          description: data source has an extract
+        - name: is_certified
+          description: data source is certified
         - name: created_at
-          description: timestamp of when the data source was created
-        - name: webpage_url
-          description: url of the webpage
+          description: timestamp of when the data source was created        
         - name: data_source_description
           description: description of the data source
-        - name: location_id
-          description: id of the location
-        - name: location_type
-          description: type of the location
-        - name: project_name
-          description: name of the location
-        - name: updated_at
+        - name: use_remote_query
+          description: reports usage of a remote query for the data source
+        - name: data_source_updated_at
           description: timestamp of when the data source was last updated
-        - name: data_source_size
-          description: size of the data source
-        - name: default_view_id
-          description: id of the default view
         - name: data_source_name
           description: name of the data source
         - name: data_source_content_url
           description: url of the content
-    
+        - name: webpage_url
+          description: url of the webpage
+
     - name: project
       description: "{{ doc('tableau_fivetran_project') }}"
       
       columns:
         - name: project_id
+          description: Unique identifier for the project
           tests:
             - unique
             - not_null
         - name: controlling_permissions_project_id
+          description: Identifier of the project that controls permissions for this project
         - name: owner_id
+          description: Identifier of the user or group that owns this project
         - name: parent_project_id
+          description: Identifier of the parent project
         - name: created_at
+          description: Timestamp indicating when the project was created
         - name: project_description
+          description: Text field containing a description of the project
         - name: content_permission
+          description: Indicates the level of content permission for the project
         - name: updated_at
+          description: Timestamp indicating when the project was last updated
         - name: project_name
+          description: The name of the project
     
     - name: extract_schedule
       description: "{{ doc('tableau_fivetran_extract_refresh_task') }}"

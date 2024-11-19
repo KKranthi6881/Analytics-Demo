@@ -8,7 +8,10 @@ WITH prep_user AS (
     user_id AS gitlab_dotcom_user_id,
     highest_paid_subscription_plan_id,
     account_age,
-    is_admin,
+    CASE
+      WHEN is_admin THEN 1
+      ELSE 0
+    END     AS is_admin_numeric,
     initial_email_opt_in_value
   FROM {{ ref('prep_user') }}
 ),
@@ -58,7 +61,7 @@ joined AS (
     dmc.email_address,
     dmc.job_title,
     pu.account_age,
-    pu.is_admin,
+    pu.is_admin_numeric,
     dmc.sales_segment,
     dmc.gitlab_dotcom_last_login_date,
     dmc.is_marketo_opted_in,

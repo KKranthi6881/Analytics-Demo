@@ -341,7 +341,7 @@ models:
             - dim_namespace_id
 
   - name: wk_license_billable_users
-    description: Workspace model for reporting on add-ons user count.
+    description: '{{ doc("wk_license_billable_users") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:

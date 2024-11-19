@@ -27,3 +27,32 @@
 - If additional usage metrics are needed for analysis beyond the metrics in this table the PROD.common_mart_product.mart_product_usage_paid_user_metrics_monthly table can be joined using the primary_key field on both tables for a 1 to 1 match. 
 
 {% enddocs %}
+
+{% docs wk_license_billable_users %}
+
+**Description:**
+This model provides a comprehensive view of license and billable users for GitLab Duo Pro and GitLab Duo Enterprise add-ons across different data sources (Zuora, Seat Link, and Service Ping). It combines data to offer insights for both Self-Managed, Dedicated and GitLab.com deployments.
+
+**Data Grain:**
+- reporting_date
+- dim_installation_id
+- dim_namespace_id
+
+**Filters Applied to Model:**
+- Excludes records where both dim_installation_id and dim_namespace_id are NULL
+- Includes data for GitLab Duo Pro, GitLab Duo Enterprise and GitLab Duo Enterprise add-ons only
+
+**Business Logic in this Model:**
+1. Combines license user data from Zuora, Seat Link, and Service Ping
+2. Includes billable user data from Seat Link and Service Ping
+3. Handles both Self-Managed, Dedicated (using dim_installation_id) and GitLab.com (using dim_namespace_id) deployments
+4. For Self-Managed instances, preserves data points from both Seat Link and Service Ping when available on the same day
+
+**Other Comments:**
+- This model should not be used to calculate the total number of billable or license users across all installations, as it may lead to overcounting.
+- Self-Managed customers can apply their license key to multiple installations, showing the same number of seats across installations. However, the actual number of seats assigned to that customer is only one number. This can lead to potential overcounting if not accounted for in downstream analyses.
+- Some installations or namespaces may have NULL values, which are excluded from the final output.
+- The model is intended for analyzing license and billable user counts at the installation or namespace level for GitLab Duo Pro, GitLab Duo Enterprise and GitLab Duo Enterprise add-ons.
+- It can be used to track adoption, usage, and potential upsell opportunities for these products.
+
+{% enddocs %}

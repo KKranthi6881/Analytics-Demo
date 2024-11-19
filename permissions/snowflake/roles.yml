@@ -5849,6 +5849,7 @@ roles:
         - dev_xs
   - jjanes:
       member_of:
+        - analyst_core
         - snowflake_analyst
       warehouses:
         - dev_xs

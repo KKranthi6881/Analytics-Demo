@@ -22,15 +22,12 @@ WITH base AS (
         tracrtc__opportunity__c                       AS traction_history_log_opportunity_id,
 
     -- date/time
-        createddate                                   AS traction_history_log_created_date,
-        lastmodifieddate                              AS traction_history_log_last_modified_date,
-        systemmodstamp                                AS traction_history_log_system_modified_date,
+        createddate                                   AS traction_history_log_created_datetime,
+        lastmodifieddate                              AS traction_history_log_last_modified_datetime,
+        systemmodstamp                                AS traction_history_log_system_modified_datetime,
         tracrtc__log_date__c                          AS traction_history_log_log_datetime,
-        _sdc_batched_at                               AS traction_history_log_batched_datetime,
-        _sdc_extracted_at                             AS traction_history_log_extracted_datetime,
-        _sdc_received_at                              AS traction_history_log_received_datetime,
-        tracrtc__log_sort__c                          AS traction_history_log_sort_date,
-        tracrtc__history_index__c                     AS traction_history_log_index_date,
+        tracrtc__log_sort__c                          AS traction_history_log_sort_datetime,
+        tracrtc__history_index__c                     AS traction_history_log_index_datetime,
 
     -- log details
         name                                          AS traction_history_log_name,
@@ -50,8 +47,6 @@ WITH base AS (
         tracrtc__previous_field_value__c              AS traction_history_log_previous_field_value,
 
     -- other
-        _sdc_sequence                                 AS traction_history_log_sequence,
-        _sdc_table_version                            AS traction_history_log_table_version,
         isdeleted                                     AS is_deleted
     FROM base
 

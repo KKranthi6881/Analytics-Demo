@@ -445,7 +445,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE mart_crm_opportunity.created_date >= '2021-02-01'
       OR mart_crm_opportunity.created_date IS NULL
-    {{dbt_utils.group_by(n=122)}}
+    {{dbt_utils.group_by(n=123)}}
     
 ), cohort_base_combined AS (
   

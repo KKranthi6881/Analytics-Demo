@@ -685,7 +685,7 @@ models:
         data_tests:
           - not_null
 
-  - name: gitlab_group_audit_events_source
+  - name: gitlab_dotcom_group_audit_events_source
     description: Base model for Gitlab.com ssh_signatures
     columns:
       - name: id

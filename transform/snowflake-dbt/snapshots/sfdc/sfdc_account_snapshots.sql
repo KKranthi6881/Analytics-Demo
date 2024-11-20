@@ -4,7 +4,7 @@
         config(
           unique_key='id',
           strategy='check',
-          check_cols='all'
+          check_cols='all',
           invalidate_hard_deletes=True,
           tags=["six_hourly"],
         )

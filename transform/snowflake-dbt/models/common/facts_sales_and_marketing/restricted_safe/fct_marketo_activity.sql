@@ -8,6 +8,8 @@
     SELECT
         prep_marketo_activity.marketo_activity_sk,
         prep_marketo_activity.dim_marketo_person_id,
+        prep_marketo_activity.dim_crm_person_id,
+        prep_marketo_activity.sfdc_record_id,
         prep_marketo_activity.dim_marketo_activity_id,
         prep_marketo_activity.campaign_id,
         prep_marketo_activity.marketo_campaign_id,

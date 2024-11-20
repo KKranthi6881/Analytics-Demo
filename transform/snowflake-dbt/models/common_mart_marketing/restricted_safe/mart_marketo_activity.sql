@@ -11,6 +11,8 @@
 
   -- IDs
         fct_marketo_activity.dim_marketo_person_id,
+        fct_marketo_activity.dim_crm_person_id,
+        fct_marketo_activity.sfdc_record_id,
         fct_marketo_activity.dim_marketo_activity_id,
         fct_marketo_activity.campaign_id,
         fct_marketo_activity.marketo_campaign_id,

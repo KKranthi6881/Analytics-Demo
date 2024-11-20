@@ -11,6 +11,7 @@ prep_crm_person AS (
 
   SELECT
     marketo_lead_id,
+    dim_crm_person_id,
     sfdc_record_id,
     email_domain_type
   FROM {{ ref('prep_crm_person') }}
@@ -828,6 +829,8 @@ activities_final AS (
 
   SELECT
     activites_date_final.dim_marketo_person_id,
+    prep_crm_person.dim_crm_person_id,
+    prep_crm_person.sfdc_record_id,
     activites_date_final.dim_marketo_activity_id,
     activites_date_final.activity_datetime,
     activites_date_final.activity_date,
@@ -964,6 +967,8 @@ activities_final AS (
     ON activites_date_final.dim_marketo_person_id = push_lead_to_sfdc.dim_marketo_person_id
       AND activites_date_final.activity_datetime = push_lead_to_sfdc.activity_datetime
       AND activites_date_final.dim_marketo_activity_id = push_lead_to_sfdc.dim_marketo_activity_id
+  LEFT JOIN prep_crm_person
+    ON activites_date_final.dim_marketo_person_id = prep_crm_person.marketo_lead_id
 
 ),
 

@@ -58,6 +58,17 @@ override_crm_users AS (
     ) AS geos (crm_user_id)
 ),
 
+override_crm_user_roles AS (
+  -- This table is the list of crm user roles where it is needed to override the geo assignment and grant access to certain GEOs by exception
+  SELECT *
+  FROM (
+    VALUES
+      ('00E8X000001vcEQUAY'),
+      ('00E8X000001vcEfUAI'),
+      ('00E8X000001vcDXUAY')
+    ) AS geos (crm_user_role_id)
+),
+
 sfdc_user_source AS (
   SELECT *
   FROM {{ ref('dim_crm_user') }}
@@ -82,7 +93,9 @@ sfdc_filtered AS (
       target_user_roles.target_roles IS NOT NULL
       AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
     )                                                            AS has_pubsec,
-    IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override
+    IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
+    IFF(override_crm_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_role_override
+
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
@@ -90,6 +103,8 @@ sfdc_filtered AS (
     ON LOWER(sfdc_user_source.user_role_name) = LOWER(target_user_roles.target_roles)
   LEFT JOIN override_crm_users
     ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
+  LEFT JOIN override_crm_user_roles
+    ON sfdc_user_source.user_role_id = override_crm_users.crm_user_role_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -120,6 +135,7 @@ geo_users AS (
   FROM sfdc_filtered
   WHERE has_user_geo = TRUE
     AND has_crm_user_override = FALSE
+    AND has_crm_user_role_override = FALSE
 
 ),
 
@@ -140,6 +156,7 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.has_crm_user_role_override = FALSE
 ),
 
 non_pubsec AS (
@@ -160,6 +177,8 @@ non_pubsec AS (
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.has_crm_user_role_override = FALSE
+
 ),
 
 channel_sfdc_users AS (
@@ -171,6 +190,7 @@ channel_sfdc_users AS (
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
   WHERE sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.has_crm_user_role_override = FALSE
 ),
 
 non_sfdc_safe AS (
@@ -195,8 +215,7 @@ pubsec_bdr_users AS (
   FROM sfdc_filtered
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'PUBSEC'
-  WHERE sfdc_filtered.has_crm_user_override = FALSE
-  AND sfdc_filtered.user_role_id IN ('00E8X000001vcEQUAY','00E8X000001vcEfUAI','00E8X000001vcDXUAY')
+  WHERE  sfdc_filtered.has_crm_user_role_override = TRUE
 ),
 
 crm_user_override AS (

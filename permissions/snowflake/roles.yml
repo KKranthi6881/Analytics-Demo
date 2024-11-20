@@ -1,11 +1,11 @@
 version: '1.0'
 databases:
   - atlan_pov_prep:
-      shared: true
+      shared: false
   - atlan_pov_prod:
-      shared: true
+      shared: false
   - atlan_pov_raw:
-      shared: true
+      shared: false
   - covid19:
       shared: true
   - prep:

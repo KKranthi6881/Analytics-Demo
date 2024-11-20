@@ -273,7 +273,7 @@ combined AS (
     pubsec_bdr_users.crm_geo,
     pubsec_bdr_users.user_email,
     entitlement_basis
-  FROM pubsec_bdr_users
+  FROM pubsec_override
   
   UNION ALL
 

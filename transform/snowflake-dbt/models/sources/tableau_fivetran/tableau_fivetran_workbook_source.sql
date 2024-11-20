@@ -19,8 +19,8 @@ renamed AS (
     size::NUMBER                            AS workbook_size,
     default_view_id::VARCHAR                AS default_view_id,
     name::VARCHAR                           AS workbook_name,
-    content_url::VARCHAR                    AS workbook_content_url
-    site_luid::VARCHAR                      AS site_luid,
+    content_url::VARCHAR                    AS workbook_content_url,
+    site_luid::VARCHAR                      AS site_luid
   FROM source
   WHERE NOT _fivetran_deleted
 )

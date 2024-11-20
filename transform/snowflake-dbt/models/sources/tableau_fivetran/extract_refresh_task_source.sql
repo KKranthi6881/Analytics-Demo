@@ -15,7 +15,7 @@ WITH source AS (
         priority::NUMBER                                      AS priority,
         type::VARCHAR                                         AS schedule_type,
         schedule_frequency_details_start::VARCHAR             AS schedule_frequency_details_start,
-        consecutive_failed_count::NUMBER                      AS consecutive_failed_count,
+        consecutive_failed_count::NUMBER                      AS consecutive_failed_count
 
     FROM source
     WHERE NOT _fivetran_deleted

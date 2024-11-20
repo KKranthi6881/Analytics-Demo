@@ -13,11 +13,11 @@ WITH source AS (
         is_certified::BOOLEAN              AS is_certified,
         created_at::TIMESTAMP              AS created_at,
         description::VARCHAR               AS data_source_description,
-        use_remote_query_agent::BOOLEAN    AS use_remote_query
+        use_remote_query_agent::BOOLEAN    AS use_remote_query,
         updated_at::TIMESTAMP              AS data_source_updated_at,
         name::VARCHAR                      AS data_source_name,
         content_url::VARCHAR               AS data_source_content_url
-        webpage_url::VARCHAR               AS webpage_url,
+        webpage_url::VARCHAR               AS webpage_url
 
     FROM source
     WHERE NOT _fivetran_deleted

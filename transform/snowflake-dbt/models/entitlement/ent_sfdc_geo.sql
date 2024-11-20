@@ -135,8 +135,6 @@ geo_users AS (
   FROM sfdc_filtered
   WHERE has_user_geo = TRUE
     AND has_crm_user_override = FALSE
-    AND has_pubsec_user_role_override = FALSE
-
 ),
 
 all_accounts AS (
@@ -156,7 +154,6 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
-    AND sfdc_filtered.has_pubsec_user_role_override = FALSE
 ),
 
 non_pubsec AS (
@@ -177,8 +174,6 @@ non_pubsec AS (
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
     AND sfdc_filtered.has_crm_user_override = FALSE
-    AND sfdc_filtered.has_pubsec_user_role_override = FALSE
-
 ),
 
 channel_sfdc_users AS (
@@ -190,7 +185,6 @@ channel_sfdc_users AS (
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
   WHERE sfdc_filtered.has_crm_user_override = FALSE
-    AND sfdc_filtered.has_pubsec_user_role_override = FALSE
 ),
 
 non_sfdc_safe AS (

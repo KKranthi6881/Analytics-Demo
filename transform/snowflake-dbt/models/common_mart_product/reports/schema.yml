@@ -2095,6 +2095,12 @@ models:
 - name: rpt_zoekt_code_search_rollout_daily
   description: '{{ doc("rpt_zoekt_code_search_rollout_daily") }}'
   columns:
+    - name: zoekt_rollout_category_report_date_dim_namespace_id
+      data_tests:
+        - not_null
+        - unique:
+            config:
+              where: "report_date >= DATEADD('day',-3,CURRENT_DATE())"
     - name: dim_namespace_id
       description: '{{ ("dim_namespace_id") }}'
     - name: ultimate_parent_namespace_id

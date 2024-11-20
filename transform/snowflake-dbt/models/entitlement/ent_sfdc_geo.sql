@@ -270,8 +270,8 @@ combined AS (
   UNION ALL
 
   SELECT DISTINCT
-    pubsec_bdr_users.crm_geo,
-    pubsec_bdr_users.user_email,
+    pubsec_override.crm_geo,
+    pubsec_override.user_email,
     entitlement_basis
   FROM pubsec_override
   

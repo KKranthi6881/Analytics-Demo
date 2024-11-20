@@ -5848,6 +5848,12 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - jjanes:
+      member_of:
+        - analyst_core
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jgdoyon:
       member_of:
         - snowflake_analyst
@@ -6978,6 +6984,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - jjanes:
+      can_login: true
+      member_of:
+        - jjanes
   - akanwar:
       can_login: true
       member_of:

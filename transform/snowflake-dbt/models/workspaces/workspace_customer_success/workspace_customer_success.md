@@ -31,7 +31,7 @@
 {% docs wk_license_billable_users %}
 
 **Description:**
-This model provides a comprehensive view of license and billable users for GitLab Duo Pro, GitLab Duo Enterprise, and Enterprise Agile Planning add-ons across different data sources (Zuora, Seat Link, and Service Ping). It combines data to offer insights for both Self-Managed, Dedicated and GitLab.com deployments.
+This model provides a comprehensive view of license and billable users for GitLab Duo Pro, GitLab Duo Enterprise, and Enterprise Agile Planning add-ons across different data sources (Zuora, Seat Link, and Service Ping). It combines data to offer insights for Self-Managed, Dedicated and GitLab.com deployments.
 
 **Data Grain:**
 - reporting_date
@@ -53,6 +53,6 @@ This model provides a comprehensive view of license and billable users for GitLa
 - Self-Managed customers can apply their license key to multiple installations, resulting in the same number of purchased seats for every installation with the same license key applied. However, each of those installations may have a different number of assigned seats. Rather than summing purchased or assigned seats across installations (which would produce an incorrect result), the correct method is to pick one record for each customer. Generally, the preferred method is to pick the production installation.
 - Some installations or namespaces may have NULL values, which are excluded from the final output.
 - The model is intended for analyzing license and billable user counts at the installation or namespace level for GitLab Duo Pro, GitLab Duo Enterprise and Enterprise Agile Planning add-ons. It can be used to track license utilization, identify renewal risks, and identify upsell opportunities for these products.
-- Currently, Enterprise Agile Planning does not have any assigned seats metrics instrumented. As those come online, they will be added to this table.
+- Currently, Enterprise Agile Planning does not have any assigned seats metrics instrumented. As the data for those starts flowing, they will be added to this table.
 
 {% enddocs %}

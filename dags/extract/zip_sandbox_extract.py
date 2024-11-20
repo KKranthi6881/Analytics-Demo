@@ -17,8 +17,7 @@ from airflow_utils import (
     slack_failed_task,
 )
 from kube_secrets import (
-    HACKERONE_API_USERNAME,
-    HACKERONE_API_TOKEN,
+    ZIP_SANDBOX_API_KEY,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
@@ -79,8 +78,7 @@ zip_sandbox_task = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_PASSWORD,
-        HACKERONE_API_USERNAME,
-        HACKERONE_API_TOKEN,
+        ZIP_SANDBOX_API_KEY,
     ],
     env_vars={
         **pod_env_vars,

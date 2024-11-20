@@ -75,6 +75,7 @@ sfdc_filtered AS (
     sfdc_user_source.user_email,
     sfdc_user_source.crm_user_geo,
     sfdc_user_source.user_role_name,
+    sfdc_user_source.user_role_id,
     IFF(target_geos.target_geos IS NOT NULL, TRUE, FALSE)        AS has_user_geo,
     IFF(target_user_roles.target_roles IS NOT NULL, TRUE, FALSE) AS has_global,
     IFF(

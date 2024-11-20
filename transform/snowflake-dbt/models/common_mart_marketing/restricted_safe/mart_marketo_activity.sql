@@ -21,7 +21,7 @@
         fct_marketo_activity.marketo_nurture_id,
         fct_marketo_activity.marketo_nurture_previous_track_id,
         fct_marketo_activity.marketo_nurture_new_track_id,
-        fct_marketo_activity.activity_type_id,
+        fct_marketo_activity.web_activity_type_id,
         fct_marketo_activity.marketo_email_id,
         fct_marketo_activity.marketo_campaign_run_id,
         fct_marketo_activity.marketo_email_program_step_id,

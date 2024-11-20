@@ -508,5 +508,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2024-10-28"
+    updated_date="2024-11-20"
 ) }}

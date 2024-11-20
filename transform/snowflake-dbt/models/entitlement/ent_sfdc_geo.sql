@@ -186,6 +186,18 @@ non_sfdc_safe AS (
   WHERE sfdc_filtered.user_email IS NULL
 ),
 
+pubsec_bdr_users AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'pubsec_bdr_users' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'PUBSEC'
+  WHERE sfdc_filtered.has_crm_user_override = FALSE
+  AND sfdc_filtered.user_role_id IN ('00E8X000001vcEQUAY','00E8X000001vcEfUAI','00E8X000001vcDXUAY')
+),
+
 crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
@@ -235,6 +247,14 @@ combined AS (
     entitlement_basis
   FROM non_sfdc_safe
 
+  UNION ALL
+
+  SELECT DISTINCT
+    pubsec_bdr_users.crm_geo,
+    pubsec_bdr_users.user_email,
+    entitlement_basis
+  FROM pubsec_bdr_users
+  
   UNION ALL
 
   SELECT DISTINCT

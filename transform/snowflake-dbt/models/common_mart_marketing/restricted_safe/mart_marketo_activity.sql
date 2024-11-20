@@ -53,8 +53,8 @@
         dim_marketo_activity.marketo_email_test_variant,
         dim_marketo_activity.changed_score_field,
         dim_marketo_activity.scoring_rule,
-        dim_marketo_activity.old_score,
-        dim_marketo_activity.new_score,
+        dim_marketo_activity.score_change_original_value,
+        dim_marketo_activity.score_change_new_value,
         dim_marketo_activity.clicked_url,
         dim_marketo_activity.push_lead_to_marketo_source,
         dim_marketo_activity.marketo_score_decay_reason,
@@ -65,6 +65,7 @@
         dim_marketo_activity.scored_action,
 
   -- Lead Scores
+        fct_marketo_activity.score_change_net_value,
         fct_marketo_activity.current_score,
         fct_marketo_activity.previous_score,
         fct_marketo_activity.test_score

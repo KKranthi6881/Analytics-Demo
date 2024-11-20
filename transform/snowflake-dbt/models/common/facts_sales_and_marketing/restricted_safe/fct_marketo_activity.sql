@@ -25,6 +25,7 @@
         prep_marketo_activity.push_lead_to_marketo_source_id,
 
     -- Lead Scores
+        prep_marketo_activity.score_change_net_value,
         sheetload_marketo_lead_scores_source.current_score,
         sheetload_marketo_lead_scores_source.previous_score,
         sheetload_marketo_lead_scores_source.test_score

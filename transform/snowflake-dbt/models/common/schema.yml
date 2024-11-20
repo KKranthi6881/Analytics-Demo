@@ -976,9 +976,9 @@ models:
         description: The score field that was changed
       - name: scoring_rule
         description: The scoring rule invoked for he score change
-      - name: old_score
+      - name: score_change_original_value
         description: The lead score before change
-      - name: new_score
+      - name: score_change_new_value
         description: The lead score after change
       - name: clicked_url
         description: The URL clicked from the email
@@ -1043,6 +1043,8 @@ models:
         description: The previous score value of the activity
       - name: test_score
         description: A test score value of the activity
+      - name: score_change_net_value
+        description: The delta between old and new scores for score change activities
     
   - name: dim_order
     description: '{{ doc("dim_order") }}'

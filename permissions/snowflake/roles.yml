@@ -6007,20 +6007,20 @@ roles:
         - dev_xs
   - dnel:
       member_of:
-       - analyst_finance
-       - analytics_engineer_core
-       - data_science_readonly
-       - data_team_analyst
-       - marketo
-       - snowflake_analyst_safe
-       - salesforce_sandbox
-       - hightouch_role
-       - snowflake_analyst_safe
-       - salesforce
-       - zuora_api_sandbox_stitch
-       - zuora_stitch_rest_api
-       - zuora_query_api_sandbox
-       - zuora
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - snowflake_analyst_safe
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
       warehouses:
         - dev_xs
       owns:

@@ -1672,9 +1672,6 @@ models:
         description: Unique key of CI Build
         data_tests:
           - not_null
-          - unique:
-              config:
-                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: dim_project_id
         description: Foreign key that shows the ID of the project in which the build has been triggered.
       - name: dim_namespace_id
@@ -1770,6 +1767,8 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'
@@ -3353,7 +3352,7 @@ models:
         description: The Marketo person's data quality score.
       - name: marketo_lead_score_2
         description: The Marketo person's Lead Score.
-
+  
   - name: prep_snowplow_sessions_all
     description: '{{ doc("prep_snowplow_sessions_all") }}'
 

@@ -1073,6 +1073,7 @@ tables:
       , author_id
       , target_id
       , event_name
+      , CASE WHEN event_name ilike '%%seat_control%%' THEN details ELSE '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
       FROM group_audit_events
       WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1292,6 +1293,7 @@ tables:
       , sprint_id
       , health_status
       , work_item_type_id
+      , correct_work_item_type_id
       FROM issues
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3209,7 +3211,7 @@ tables:
       , created_at
       , updated_at
       , severity
-      , confidence
+      , NULL as confidence
       , report_type
       , project_id
       , scanner_id

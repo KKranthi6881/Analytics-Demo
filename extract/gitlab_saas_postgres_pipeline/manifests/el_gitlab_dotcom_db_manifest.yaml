@@ -2124,7 +2124,6 @@ tables:
       , namespace_id
       , created_at
       , updated_at
-      , git_write_at
       , merge_request_created_at
       , pipeline_created_at
       , user_added_at

@@ -85,7 +85,8 @@ SELECT
     'os_timezone'
     ]) }}                                                                                                           AS dim_behavior_operating_system_sk,
   dvce_type                                                                                                         AS device_type,
-  dvce_ismobile::BOOLEAN                                                                                            AS is_device_mobile,
+  -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
+  IFF(dvce_type = 'Tablet' AND dvce_ismobile:BOOLEAN = TRUE, FALSE, dvce_ismobile:BOOLEAN)                          AS is_device_mobile,
   refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,

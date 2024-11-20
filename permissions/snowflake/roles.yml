@@ -976,6 +976,7 @@ roles:
             - prod.restricted_safe_common_mart_sales
             - prod.common_mart_sales
             - prod.common_mart_marketing
+            - prod.restricted_safe_workspace_finance
             - prod.restricted_safe_workspace_sales
             - prod.restricted_safe_common
             - prod.pumps_sensitive

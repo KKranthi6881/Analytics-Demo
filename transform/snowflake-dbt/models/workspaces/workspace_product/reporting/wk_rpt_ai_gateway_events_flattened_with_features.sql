@@ -38,7 +38,7 @@ base AS (
             ELSE NULL
         END AS duo_subscription_clean, -- to be used in enabled_by_duo_add_on
         CASE 
-            WHEN duo_subscription_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_add_on_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
+            WHEN duo_subscription_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscription_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
             WHEN duo_subscription_clean IS NOT NULL THEN duo_subscription_clean
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
             ELSE 'None'

@@ -28,7 +28,10 @@ config_dict = os.environ.copy()
 def run_git_diff_command(file_path: str, base_branch: str = "master") -> str:
     """Run git diff command and capture the output"""
 
-    git_diff_command = f"git diff {base_branch}  -- {file_path}"
+    # in case master diverges, uses the merge base commit as the reference to compute the diff.
+    merge_base_commit = f"$(git merge-base {base_branch} HEAD)"
+    git_diff_command = f"git diff {merge_base_commit} -- {file_path}"
+    logging.info(f"\ngit_diff_command: {git_diff_command}")
 
     # If git diff has output, then grep for modified lines
     # https://stackoverflow.com/a/26622262
@@ -122,7 +125,7 @@ def get_file_changes(yaml_path: str, file_name: str) -> Tuple[List[str], List[st
     file_path = os.path.join(yaml_path, file_name)
 
     # Run the Git diff command
-    base_branch = "origin/master"
+    base_branch = "master"
     diff_output = run_git_diff_command(file_path, base_branch)
 
     users_added = []

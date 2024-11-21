@@ -205,19 +205,9 @@
       dim_crm_user_hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
       dim_crm_user_hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
       CASE
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 = 'APJ' THEN 'APJ'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 = 'SMB' THEN 'SMB'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 = 'PUBSEC' THEN 'PUBSEC'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2 = 'AMER_COMM' THEN 'AMER COMM'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 = 'AMER' THEN 'AMER ENT'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_COMM' THEN 'EMEA COMM'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_NEUR' THEN 'EMEA NEUR'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_DACH' THEN 'EMEA DACH'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_SEUR' THEN 'EMEA SEUR'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_META' THEN 'EMEA META'
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_2  = 'EMEA_TELCO' THEN 'EMEA TELCO'
-      END                                                                                                     AS pipe_council_grouping,
-
+        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 IN ('SMB','PUBSEC','AMER') THEN dim_crm_user_hierarchy.crm_user_role_level_1
+        ELSE dim_crm_user_hierarchy.crm_user_role_level_2 
+      END                                                                                                   AS pipe_council_grouping,
 
       -- Channel fields
       fct_crm_opportunity.lead_source,

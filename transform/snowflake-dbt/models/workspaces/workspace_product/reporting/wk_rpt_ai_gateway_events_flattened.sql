@@ -51,7 +51,7 @@ base AS (
         c.feature_name
             AS feature
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
-    LEFT JOIN PROD.WORKSPACE_PRODUCT.WK_CLOUD_CONNECTOR_CONFIGURATION c
+    LEFT JOIN wk_cloud_connector_configuration c
         ON e.behavior_at::DATE BETWEEN IFF(COALESCE(c.valid_from, '2024-08-03') < '2024-08-09', '2024-08-03', c.valid_from)::DATE AND COALESCE(c.valid_to, CURRENT_DATE)::DATE
         AND c.unit_primitive_name = e.unit_primitive
         AND c.environment_name = 'production'

@@ -23,7 +23,7 @@ Please include links to any related MRs and/or issues.
 * [ ] Assigned to reviewer
 
 ### Which pipeline job do I run?
-See our [handbook page](https://about.gitlab.com/handbook/business-ops/data-team/platform/ci-jobs/) on our CI jobs to better understand which job to run.
+See our [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/) on our CI jobs to better understand which job to run.
 
 ## Reviewer Checklist
 * [ ] Check before setting to merge

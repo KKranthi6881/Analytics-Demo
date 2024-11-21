@@ -146,7 +146,10 @@ structured_event_renamed AS (
       output_tokens,
       context_tokens_sent,
       context_tokens_used,
-      debounce_interval
+      debounce_interval,
+      interface,
+      client,
+      feature_category
 
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
@@ -226,6 +229,9 @@ structured_events_w_dim AS (
       events_with_plan.gsc_instance_version,
       events_with_plan.gsc_correlation_id,
       events_with_plan.gitlab_global_user_id,
+      events_with_plan.interface,
+      events_with_plan.client,
+      events_with_plan.feature_category,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,
@@ -337,5 +343,5 @@ structured_events_w_dim AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2022-09-01",
-    updated_date="2024-08-23"
+    updated_date="2024-11-21"
 ) }}

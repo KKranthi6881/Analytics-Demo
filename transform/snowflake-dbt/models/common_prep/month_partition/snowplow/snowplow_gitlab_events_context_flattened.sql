@@ -81,7 +81,10 @@ WITH filtered_source as (
             {'field':'host_name', 'alias':"gsc_host_name"},
             {'field':'realm', 'alias':"gsc_realm"},
             {'field':'global_user_id'},
-            {'field':'correlation_id'}
+            {'field':'correlation_id'},
+            {'field':'interface'},
+            {'field':'client'},
+            {'field':'feature_category'}
             ]
         )
       }},
@@ -262,6 +265,9 @@ SELECT
   COALESCE(MAX(column_selection.instance_version), MAX(column_selection.gitlab_instance_version))
                                                               AS instance_version,
   MAX(column_selection.correlation_id)                        AS correlation_id,
+  MAX(column_selection.interface)                             AS interface,
+  MAX(column_selection.client)                                AS client,
+  MAX(column_selection.feature_category)                      AS feature_category,
 
   MAX(column_selection.web_page_context)                      AS web_page_context,
   MAX(column_selection.web_page_context_schema)               AS web_page_context_schema,

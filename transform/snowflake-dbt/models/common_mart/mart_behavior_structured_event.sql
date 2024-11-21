@@ -61,7 +61,10 @@ structured_behavior AS (
     gsc_instance_version,
     delivery_type,
     gitlab_global_user_id,
-    gsc_correlation_id
+    gsc_correlation_id,
+    interface,
+    client,
+    feature_category
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
@@ -111,6 +114,9 @@ report AS (
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
+    structured_event.interface,
+    structured_event.client,
+    structured_event.feature_category,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -153,5 +159,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-07-26"
+    updated_date="2024-11-21"
 ) }}

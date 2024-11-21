@@ -36,15 +36,15 @@ base AS (
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
             ELSE NULL
-        END AS duo_subscription_clean, -- to be used in enabled_by_duo_add_on
+        END AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
         CASE 
-            WHEN duo_subscription_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscription_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
-            WHEN duo_subscription_clean IS NOT NULL THEN duo_subscription_clean
+            WHEN duo_subscriptions_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscriptions_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
+            WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
             ELSE 'None'
         END AS enabled_by_duo_add_on_detail,
             CASE 
-            WHEN duo_subscription_clean IS NOT NULL THEN 'Duo Subscription'
+            WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
             ELSE 'None'
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories

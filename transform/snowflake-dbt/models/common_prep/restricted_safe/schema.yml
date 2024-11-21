@@ -40,6 +40,143 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: prep_charge_mrr_daily
+    description: '{{ doc("prep_charge_mrr_daily") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - dim_charge_id
+              - date_actual
+    columns:
+      - name: date_actual
+        description: Date the charge/mrr was effective
+      - name: subscription_name
+        description: ' {{ doc("subscription_name") }} ' 
+      - name: subscription_name_slugify
+        description: ' {{ doc("original_subscription_name_slugify") }} '
+      - name: subscription_version
+        description: ' {{ doc("subscription_version") }} '
+      - name: subscription_created_by_id
+        description: User id for the person who created the subscription
+      - name: rate_plan_charge_number
+        description: ' {{ doc("rate_plan_charge_number") }} '
+      - name: rate_plan_charge_version
+        description: ' {{ doc("rate_plan_charge_version") }} '
+      - name: rate_plan_charge_segment
+        description: ' {{ doc("rate_plan_charge_segment") }} '
+      - name: dim_charge_id
+        description: ' {{ doc("dim_charge_id") }} '
+      - name: dim_product_detail_id
+        description: ' {{ doc("dim_product_detail_id") }} '
+      - name: dim_amendment_id_charge
+        description: ' {{ doc("dim_amendment_id_charge") }} '
+      - name: dim_subscription_id
+        description: ' {{ doc("dim_subscription_id") }} '
+      - name: dim_billing_account_id
+        description: ' {{ doc("dim_billing_account_id") }} '
+      - name: dim_crm_account_id
+        description: ' {{ doc("dim_crm_account_id") }} '
+      - name: dim_parent_crm_account_id
+        description: ' {{ doc("dim_parent_crm_account_id") }} '
+      - name: dim_order_id
+        description: ' {{ doc("dim_order_id") }} '
+      - name: effective_start_date_id
+        description: ' {{ doc("effective_start_date_id") }} '
+      - name: effective_end_date_id
+        description: ' {{ doc("effective_end_date_id") }} '
+      - name: subscription_status
+        description: ' {{ doc("subscription_status") }} '
+      - name: rate_plan_name
+        description: ' {{ doc("rate_plan_name") }} '
+      - name: rate_plan_charge_name
+        description: ' {{ doc("rate_plan_charge_name") }} '
+      - name: rate_plan_charge_description
+        description: ' {{ doc("rate_plan_charge_description") }} '
+      - name: is_last_segment
+        description: ' {{ doc("is_last_segment") }} '
+      - name: discount_level
+        description: ' {{ doc("discount_level") }} '
+      - name: charge_type
+        description: ' {{ doc("charge_type") }} '
+      - name: rate_plan_charge_amendement_type
+        description: ' {{ doc("rate_plan_charge_amendement_type") }} '
+      - name: unit_of_measure
+        description: ' {{ doc("unit_of_measure") }} '
+      - name: is_paid_in_full
+        description: ' {{ doc("is_paid_in_full") }} '
+      - name: months_of_future_billings
+        description: ' {{ doc("months_of_future_billings") }} '
+      - name: is_included_in_arr_calc
+        description: ' {{ doc("is_included_in_arr_calc") }} '
+      - name: subscription_start_date
+        description: ' {{ doc("subscription_start_date") }} '
+      - name: subscription_end_date
+        description: ' {{ doc("subscription_end_date") }} '
+      - name: effective_start_date
+        description: ' {{ doc("effective_start_date") }} '
+      - name: effective_end_date
+        description: ' {{ doc("effective_end_date") }} '
+      - name: effective_start_month
+        description: ' {{ doc("effective_start_month") }} '
+      - name: effective_end_month
+        description: ' {{ doc("effective_end_month") }} '
+      - name: charged_through_date
+        description: ' {{ doc("charged_through_date") }} '
+      - name: charge_created_date
+        description: ' {{ doc("charge_created_date") }} '
+      - name: charge_created_datetime
+        description: ' {{ doc("charge_created_datetime") }} '
+      - name: charge_updated_date
+        description: ' {{ doc("charge_updated_date") }} '
+      - name: charge_term
+        description: ' {{ doc("charge_term") }} '
+      - name: billing_period
+        description: ' {{ doc("billing_period") }} '
+      - name: mrr
+        description: ' {{ doc("mrr") }} '
+      - name: previous_mrr_calc
+        description: ' {{ doc("previous_mrr_calc") }} '
+      - name: previous_mrr
+        description: ' {{ doc("previous_mrr") }} '
+      - name: delta_mrr_calc
+        description: ' {{ doc("delta_mrr_calc") }} '
+      - name: delta_mrr
+        description: ' {{ doc("delta_mrr") }} '
+      - name: delta_mrc
+        description: ' {{ doc("delta_mrc") }} '
+      - name: arr
+        description: ' {{ doc("arr") }} '
+      - name: previous_arr
+        description: ' {{ doc("previous_arr") }} '
+      - name: delta_arc
+        description: ' {{ doc("delta_arc") }} '
+      - name: delta_arr
+        description: ' {{ doc("delta_arr") }} '
+      - name: list_price
+        description: ' {{ doc("list_price") }} '
+      - name: extended_list_price
+        description: ' {{ doc("extended_list_price") }} '
+      - name: quantity
+        description: ' {{ doc("quantity") }} '
+      - name: previous_quantity_calc
+        description: ' {{ doc("previous_quantity_calc") }} '
+      - name: previous_quantity
+        description: ' {{ doc("previous_quantity") }} '
+      - name: delta_quantity_calc
+        description: ' {{ doc("delta_quantity_calc") }} '
+      - name: delta_quantity
+        description: ' {{ doc("delta_quantity") }} '
+      - name: tcv
+        description: ' {{ doc("tcv") }} '
+      - name: delta_tcv
+        description: ' {{ doc("delta_tcv") }} '
+      - name: estimated_total_future_billings
+        description: ' {{ doc("estimated_total_future_billings") }} '
+      - name: is_manual_charge
+        description: ' {{ doc("is_manual_charge") }} '
+      - name: type_of_arr_change
+        description: ' {{ doc("type_of_arr_change") }} '
   
   - name: prep_crm_account
     description: '{{ doc("prep_crm_account") }}'
@@ -108,8 +245,6 @@ models:
         description:  Renewals Manager supporting this Opportunity
       - name: renewal_forecast_health
         description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: renewal_ownership
-        description: This field determines Rules of Engagement (ROE) and ownership for the Renewal between the Renewals Manager and the Account Executive
       - name: cycle_time_in_days
         description: '{{ doc("cycle_time_in_days") }}'
       - name: ptc_predicted_arr
@@ -224,7 +359,119 @@ models:
       - name: investment_services_value
         description: >
           Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
+  - name: prep_marketo_activity
+    description: The core prep table of Marketo's activity data. Note - the `dim_marketing_contact` CTE is built off of dim and bdg tables, intentionally, due to the field logic present in those tables that is needed in this prep model. 
+    columns:
+      - name: marketo_activity_sk
+        description: The surrogate key for each marketo person's activity.
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_marketo_person_id
+        description: The Unique person ID from Marketo
+        data_tests:
+          - not_null
+      - name: dim_marketo_activity_id
+        description: The activity's ID from Marketo
+        data_tests:
+          - not_null
+      - name: activity_datetime
+        description: The datetime of the activity
+        data_tests:
+          - not_null
+      - name: activity_date
+        description: The date of the activity
+        data_tests:
+          - not_null
+      - name: campaign_name
+        description: The campaign name, outside of Marketo
+      - name: campaign_id
+        description: The campaign ID, ouside of Marketo
+      - name: marketo_campaign_id
+        description: The Marketo campaign id
+      - name: campaign_type
+        description: The campaign's type
+      - name: campaign_member_status
+        description: The campaign member's status
+      - name: marketo_form_name
+        description: The Marketo Form's name
+      - name: marketo_form_id
+        description: The Marketo Form's ID
+      - name: form_fields
+        description: The Marketo form fields on the form
+      - name: marketo_webpage_id
+        description: The Marketo Webpage's id
+      - name: marketo_query_parameters
+        description: The query parameters
+      - name: marketo_referrer_url
+        description: The referrer URL
+      - name: marketo_form_client_ip_address_hash
+        description: The client's IP as a hash
+      - name: linkedin_form_name
+        description: The LinkedIn Form's name
+      - name: webpage
+        description: The webpage of the activity
+      - name: webpage_url
+        description: The webpage URL of the activity
+      - name: search_engine
+        description: The search engine used by the person
+      - name: search_query
+        description: The query searched by the person
+      - name: activity_type_id
+        description: The ID of the marketo activity type
+      - name: marketo_nurture
+        description: The Marketo Nurture's name
+      - name: marketo_nurture_id
+        description: The Marketo Nurture's ID
+      - name: marketo_nurture_previous_track_id
+        description: The Marketo Nurture's previous track ID
+      - name: marketo_nurture_new_track_id
+        description: The Marketo Nurture's new track ID
+      - name: marketo_email_name
+        description: The name of the Marketo email
+      - name: marketo_email_id
+        description: The ID of the Marketo email
+      - name: marketo_campaign_run_id
+        description: The run ID of the Marketo campaign
+      - name: marketo_email_category
+        description: The category of the Marketo email
+      - name: marketo_email_bounce_reason
+        description: The bounce reason
+      - name: marketo_email_subcategory
+        description: The subcategory of the Marketo email
+      - name: marketo_email_program_step_id
+        description: The Marketo PRogram's step ID
+      - name: marketo_email_test_variant
+        description: The test variant of the Marketo email
+      - name: changed_score_field
+        description: Which score field was changed
+      - name: scoring_rule
+        description: The scoring rule invoked for the change
+      - name: old_score
+        description: The old/pre-change score
+      - name: new_score
+        description: The new/post-change score
+      - name: clicked_url
+        description: The clicked URL
+      - name: push_lead_to_marketo_source
+        description: How the source from which the lead wa spushed to MArketo
+      - name: push_lead_to_marketo_source_id
+        description: The ID of the push_lead_to_marketo_source
+      - name: marketo_score_decay_reason
+        description: The reason for the score decay
+      - name: marketo_score_decay_type
+        description: The type of reason for the score decay
+      - name: trial_type
+        description: The type of trial
+      - name: activity_type
+        description: The type of activity
+      - name: in_current_scoring_model
+        description: Whether the activity is in the current scoring model
+      - name: scored_action
+        description: The action being scored
 
   - name: prep_quote
     description: '{{ doc("prep_quote") }}'
@@ -241,6 +488,10 @@ models:
       - name: quote_start_date
       - name: subscription_action_type
         description: '{{ doc("subscription_action_type") }}'
+      - name: is_education_exemption_comment
+        description: Boolean field indicating whether or not the quote is exempt from the EDU perspective.
+      - name: is_education_approval_required
+        description: Boolean field indicating whether or not the quote needs approvals from the EDU perspective. 
 
   - name: prep_recurring_charge_subscription_monthly
     description: '{{ doc("prep_recurring_charge_subscription_monthly") }}'

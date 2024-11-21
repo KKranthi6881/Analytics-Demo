@@ -71,12 +71,6 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
-  - name: employee_location_factor
-    owner: '@ken_aguilar'
-    tabs:
-      - employee_location_factor
-      - comp_band
-      - location_factor_temporary_2020_december
   - name: fy23_quota
     owner: '@hselim'
     tabs:
@@ -127,11 +121,6 @@ sheets:
     owner: '@wwright'
     tabs:
       - headcount
-  - name: hire_plan_forecast
-    owner: '@iweeks'
-    tabs:
-      - hire_plan
-      - hire_forecast
   - name: hire_replan
     owner: '@iweeks'
     tabs:
@@ -188,6 +177,10 @@ sheets:
     owner: '@jeanpeguero'
     tabs:
       - marketing_kpi_benchmarks
+  - name: marketo_lead_scores
+    owner: '@rkohnke'
+    tabs:
+      - marketo_lead_scores
   - name: maxmind_countries
     owner: '@snalamaru'
     tabs:
@@ -257,6 +250,10 @@ sheets:
     owner: '@rkohnke'
     tabs: 
       - sdr_bdr_metric_targets
+  - name: sfdc_source_buckets
+    owner: '@rkohnke'
+    tabs:
+      - sfdc_source_buckets
   - name: territory_mapping
     owner: '@rkohnke'
     tabs:
@@ -379,3 +376,19 @@ sheets:
     owner: '@rakhireddy'
     tabs: 
       - cost_centers_historical
+  - name: case_creation_data
+    owner: '@mfleisher'
+    tabs: 
+      - case_creation_data
+  - name: zero_dollar_subscription_to_paid_subscription
+    owner: '@bbutterfield'
+    tabs: 
+      - zero_dollar_subscription_to_paid_subscription
+  - name: license_md5_to_subscription_mapping
+    owner: '@mdrussell'
+    tabs:
+      - license_md5_to_subscription_mapping
+  - name: multiple_delivery_types_per_month_charge_ids
+    owner: '@mdrussell'
+    tabs:
+      - multiple_delivery_types_per_month_charge_ids

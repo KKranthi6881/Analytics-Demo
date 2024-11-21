@@ -12,6 +12,15 @@ sources:
 models:
     - name: data_type_mock_table
       description: This table with mock data used for development.
+      versions:
+        - v: 1
+          defined_in: data_type_mock_table.sql
+        - v: 2
+          columns: 
+            - include: all
+              exclude:
+                - the_boolean
+      latest_version: 1
       columns:
         - name: the_float
           data_type: number

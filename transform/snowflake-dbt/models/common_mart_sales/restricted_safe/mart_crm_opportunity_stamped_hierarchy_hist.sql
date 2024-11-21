@@ -45,8 +45,8 @@
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.opportunity_category,
       dim_crm_opportunity.source_buckets,
-      dim_crm_opportunity.opportunity_sales_development_representative,
-      dim_crm_opportunity.opportunity_business_development_representative,
+      dim_crm_opportunity.crm_sales_dev_rep_id,
+      dim_crm_opportunity.crm_business_dev_rep_id,
       dim_crm_opportunity.opportunity_development_representative,
       dim_crm_opportunity.sdr_or_bdr,
       dim_crm_opportunity.iqm_submitted_by_role,
@@ -62,8 +62,6 @@
       fct_crm_opportunity.opportunity_deal_size,
       dim_crm_opportunity.primary_campaign_source_id,
       fct_crm_opportunity.ga_client_id,
-      dim_crm_opportunity.military_invasion_comments,
-      dim_crm_opportunity.military_invasion_risk_scale,
       dim_crm_opportunity.vsa_readout,
       dim_crm_opportunity.vsa_start_date,
       dim_crm_opportunity.vsa_end_date,
@@ -366,6 +364,7 @@
       fct_crm_opportunity.partner_discount,
       fct_crm_opportunity.partner_discount_calc,
       fct_crm_opportunity.comp_channel_neutral,
+      fct_crm_opportunity.aggregate_partner,
       fct_crm_opportunity.count_crm_attribution_touchpoints,
       fct_crm_opportunity.weighted_linear_iacv,
       fct_crm_opportunity.count_campaigns,
@@ -572,7 +571,6 @@
       fct_crm_opportunity.renewal_amount,
       fct_crm_opportunity.total_contract_value,
       fct_crm_opportunity.days_in_stage,
-      fct_crm_opportunity.pre_military_invasion_arr,
       fct_crm_opportunity.vsa_start_date_net_arr,
       fct_crm_opportunity.won_arr_basis_for_clari,
       fct_crm_opportunity.arr_basis_for_clari,
@@ -671,5 +669,5 @@
     created_by="@jeanpeguero",
     updated_by="@rkohnke",
     created_date="2022-02-28",
-    updated_date="2024-06-06"
+    updated_date="2024-09-24"
   ) }}

@@ -45,6 +45,8 @@ DELETE_METADATA_TABLE = "delete_metadata"
 
 INCREMENTAL_LOAD_TYPE_BY_ID = "load_by_id"
 
+IS_CELLS_LIVE = False  # when true a cells db is live and the regular legacy upload process is not run, instead a leader <> follower process is run
+
 
 def get_gcs_scoped_credentials():
     """Get scoped credential"""
@@ -93,21 +95,21 @@ def get_internal_identifier_keys(identifiers: list) -> str:
     """
     Get a list of current internal GitLab project or namespace keys from dbt seed files
     """
-    dbt_seed_data_path = "https://gitlab.com/gitlab-data/analytics/-/raw/master/transform/snowflake-dbt/data"
+    dbt_seed_data_path = "https://gitlab.com/gitlab-data/analytics/-/raw/master/transform/snowflake-dbt/seeds"
 
     internal_identifiers = {
         "project_id": [
-            "projects_part_of_product_ops.csv",
-            "projects_part_of_product.csv",
-            "internal_gitlab_projects.csv",
+            "seed_engineering/projects_part_of_product_ops.csv",
+            "seed_engineering/projects_part_of_product.csv",
+            "seed_data/internal_gitlab_projects.csv",
         ],
         "project_path": [
-            "projects_part_of_product_ops.csv",
-            "projects_part_of_product.csv",
-            "internal_gitlab_projects.csv",
+            "seed_engineering/projects_part_of_product_ops.csv",
+            "seed_engineering/projects_part_of_product.csv",
+            "seed_data/internal_gitlab_projects.csv",
         ],
-        "namespace_id": ["internal_gitlab_namespaces.csv"],
-        "namespace_path": ["internal_gitlab_namespaces.csv"],
+        "namespace_id": ["seed_data/internal_gitlab_namespaces.csv"],
+        "namespace_path": ["seed_data/internal_gitlab_namespaces.csv"],
     }
 
     internal_identifier_keys = []
@@ -451,11 +453,11 @@ def get_upload_file_name(
 
 
 def upload_initial_load_prefix_to_snowflake(
-    target_engine,
-    database_kwargs,
-    load_by_id_export_type,
-    initial_load_start_date,
-    database_type,
+    target_engine: Engine,
+    database_kwargs: dict,
+    load_by_id_export_type: str,
+    initial_load_start_date: datetime,
+    database_type: str,
     purge: bool = True,
 ):
     """
@@ -507,32 +509,43 @@ def seed_and_upload_snowflake(
         database_kwargs["source_table"],
         database_kwargs["source_engine"],
     )
-    seed_table(
-        advanced_metadata,
-        schema_types,
-        database_kwargs["target_table"],
-        target_engine,
-    )
+    if database_type != "cells":
+        seed_table(
+            advanced_metadata,
+            schema_types,
+            database_kwargs["target_table"],
+            target_engine,
+        )
 
     upload_initial_load_prefix_to_snowflake(
-        target_engine,
-        database_kwargs,
-        load_by_id_export_type,
-        initial_load_start_date,
-        database_type,
+        target_engine=target_engine,
+        database_kwargs=database_kwargs,
+        load_by_id_export_type=load_by_id_export_type,
+        initial_load_start_date=initial_load_start_date,
+        database_type=database_type,
     )
 
     if load_by_id_export_type == "backfill":
         # We do the swap here because snowflake engine instantiated here
-        swap_temp_table(
-            target_engine,
-            database_kwargs["real_target_table"],
-            database_kwargs["target_table"],
-        )
 
-        logging.info(
-            f"Finished swapping tables to Snowflake table '{database_kwargs['real_target_table']}'"
-        )
+        if not IS_CELLS_LIVE:
+            swap_temp_table(
+                target_engine,
+                database_kwargs["real_target_table"],
+                database_kwargs["target_table"],
+            )
+
+        else:
+            # if database_type is not cells
+            if database_type != "cells":
+                logging.info("Cells db backfill needs to run first")
+
+            else:
+                swap_temp_table(
+                    target_engine,
+                    database_kwargs["real_target_table"],
+                    database_kwargs["target_table"],
+                )
 
 
 def upload_to_snowflake_after_extraction(
@@ -559,11 +572,11 @@ def upload_to_snowflake_after_extraction(
     if load_by_id_export_type == INCREMENTAL_LOAD_TYPE_BY_ID:
         # upload directly to snowflake if incremental
         upload_initial_load_prefix_to_snowflake(
-            target_engine,
-            database_kwargs,
-            load_by_id_export_type,
-            initial_load_start_date,
-            database_type,
+            target_engine=target_engine,
+            database_kwargs=database_kwargs,
+            load_by_id_export_type=load_by_id_export_type,
+            initial_load_start_date=initial_load_start_date,
+            database_type=database_type,
         )
     else:
         # else need to create 'temp' table first
@@ -1052,6 +1065,7 @@ def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
 
     drop_query = f"DROP TABLE IF EXISTS {TARGET_EXTRACT_SCHEMA}.{temp_table}"
     query_executor(engine, drop_query)
+    logging.info(f"Finished swapping tables to Snowflake table {real_table}")
 
 
 def update_import_query_for_delete_export(import_query: str, primary_key: str):

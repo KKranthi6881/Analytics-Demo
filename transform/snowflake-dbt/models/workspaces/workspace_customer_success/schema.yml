@@ -335,7 +335,43 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - snapshot_month
-            - dim_subscription_id_original
+            - dim_subscription_id
             - uuid
             - hostname
             - dim_namespace_id
+
+  - name: wk_license_billable_users
+    description: '{{ doc("wk_license_billable_users") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reporting_date
+            - dim_namespace_id
+            - dim_installation_id
+    columns:
+      - name: reporting_date
+        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
+      - name: dim_installation_id
+        description: Unique identifier for Self-Managed/Dedicated installations.
+      - name: dim_namespace_id
+        description: Unique identifier for GitLab.com namespaces.
+      - name: duo_pro_license_users_zuora
+        description: Number of GitLab Duo Pro license users reported in Zuora.
+      - name: duo_pro_license_users_seat_link
+        description: Number of GitLab Duo Pro license users reported by Seat Link.
+      - name: duo_pro_license_users_service_ping
+        description: Number of GitLab Duo Pro license users reported by Service Ping.
+      - name: duo_enterprise_license_users_zuora
+        description: Number of GitLab Duo Enterprise license users reported in Zuora.
+      - name: duo_enterprise_license_users_seat_link
+        description: Number of GitLab Duo Enterprise license users reported by Seat Link.
+      - name: duo_enterprise_license_users_service_ping
+        description: Number of GitLab Duo Enterprise license users reported by Service Ping.
+      - name: duo_pro_billable_users_seat_link
+        description: Number of GitLab Duo Pro billable users reported by Seat Link.
+      - name: duo_pro_billable_users_service_ping
+        description: Number of GitLab Duo Pro billable users reported by Service Ping.
+      - name: duo_enterprise_billable_users_seat_link
+        description: Number of GitLab Duo Enterprise billable users reported by Seat Link.
+      - name: duo_enterprise_billable_users_service_ping
+        description: Number of GitLab Duo Enterprise billable users reported by Service Ping.

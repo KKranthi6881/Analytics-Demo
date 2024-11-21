@@ -760,7 +760,9 @@ Industry dimension, based off of salesforce account data, using the `generate_si
 
 {% docs dim_installation %}
 
-Installation dimension, based off of version ping data and version host table. The primary key comes from `prep_ping_instance` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`
+Installation dimension, based off of version ping data, version host table, and Seat Link data. The primary key comes from `prep_ping_instance` and `Seat Link` and is built as a surrogate key based off of the `dim_host_id` and the `dim_instance_id`. Importantly, this means that any installation that has never sent a Service Ping or Seat Link record will not appear in this table.
+
+An installtion can change from one delivery/deployment type to another. For example, an installation can start as a Self-Managed installation, but later transition to GitLab Dedicated. In this case, the installation would have multiple valid `product_delivery_type` and `product_deployment_type` values. To account for this, in this model, these fields are [Type 1 Slowly Changing Dimensions](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-1/), meaning that we always populate the field with the most recent value.
 
 {% enddocs %}
 
@@ -935,32 +937,6 @@ The following Columns have a Varchar Data Type and are set up to handle Missing 
 * employee_count
 * country
 * state
-
-{% enddocs %}
-
-{% docs dim_user_snapshot_bottom_up %}
-
-Snapshot table with Spined Dates that contains all Gitlab.com Users.
-
-Missing Column Values:
-* Unknown - Value is Null in source data
-* Not Found - Row Not found in source data
-
-The following Columns have a Varchar Data Type and are set up to handle Missing Column Values:
-* role
-* last_activity_date             
-* last_sign_in_date               
-* setup_for_company    
-* jobs_to_be_done
-* for_business_use                 
-* employee_count
-* country
-* state
-
-**Business Logic in this Model:**
-- `spined_date` - every date between dbt_valid_from and dbt_valid_to timeframes.  
-  - spined_date has a time of '00:00:00' which is less than a dbt_valid_from date with a time greater than 00:00:00, ie 2022-11-14 09:01:37.494.  In this case the spined_date for this snapshot record will be 2022-11-15.  
-
 
 {% enddocs %}
 
@@ -1517,14 +1493,15 @@ Daily [snapshot](https://about.gitlab.com/handbook/business-technology/data-team
 
 {% docs bdg_metrics_redis_events %}
 ## Overview
-This model records the many-to-many relationship between Service Ping Metrics and Redis events. It pulls from the metrics dictionary yml files via `dim_ping_metric`, and contains the
-metric name, and the Redis event name. It will be joined to Snowplow events that contain the Service Ping Context to get SaaS product usage data at the namespace level.
+This model records the many-to-many relationship between Service Ping Metrics, internal events, and internal event filters.
+The grain is one record per metric, event, and filter. It pulls from the metrics dictionary yml files via `dim_ping_metric`, and contains the
+metric name, and the internal event name. It will be joined to Snowplow events that contain the Service Ping Context to get Gitlab.com product usage data at the namespace level.
 
 ## Aggregation Strategies
-[This thread](https://gitlab.com/gitlab-org/gitlab/-/issues/376244#note_1167575425) has a nice summary of the possible aggregation strategies. The important thing to know from an analyst perspective is that Redis-based metrics come in three basic varities:
-1. Have only one associated Redis event; if that event occurs, count the metric
-1. Have multiple associated Redis events; count the metric if _any_ Redis event in that list occurs
-1. Have multiple associated Redis events; count the metric if _all_ Redis events in that list occur
+[This thread](https://gitlab.com/gitlab-org/gitlab/-/issues/376244#note_1167575425) has a nice summary of the possible aggregation strategies. The important thing to know from an analyst perspective is that internal events metrics come in three basic varities:
+1. Have only one associated internal event; if that event occurs, count the metric
+1. Have multiple associated internal events; count the metric if _any_ internal event in that list occurs
+1. Have multiple associated internal events; count the metric if _all_ internal events in that list occur
 
 As a result, this bridge table will be used a bit differently to count intersection metrics compared to how it will be used to count union metrics.
 
@@ -1943,30 +1920,7 @@ This model does the following:
 
 {% docs fct_trial %}
 
-This model collects all trials that start from the subscription portal. For this we use the `customers_db_orders_snapshots_base` model in order to isolate them. This model does the following:
-
-* It isolates the orders that are flagged with the column `is_trial = TRUE`
-* It joins with customers, users and namespaces. 
-
-Finally, this model identifies if a trial has been converted or not. To achieve that, we join the trials to the `order_snapshots` by selecting only the orders that converted to subscription after the trial starting date (an example has been provided below). We exclude ci_minutes/compute_minutes orders from the `order_snapshots`.   
-
-In order to identify which subscriptions are actually valid and not refunded, we join to `zuora_rate_plan` and `zuora_base_mrr` models to filter out subscriptions that have (mrr <= 0 and tcv <=0). In this case, we also filter out those subscriptions that are cancelled instantly or fully refunded after a certain period.
-
-Examples:
-
-| ORDER_ID | ORDER_UPDATED_AT        | ORDER_START_DATE  | ORDER_END_DATE | ORDER_IS_TRIAL | SUBSCRIPTION_NAME_SLUGIFY |
-|----------|-------------------------|-------------------|----------------|----------------|---------------------------|
-| 32177    | 2019-09-06 23:09:21.858 | 2019-08-17        | 2019-09-15     | TRUE           |                           |
-| 32177    | 2019-09-13 22:39:18.916 | 2019-08-17        | 2019-09-27     | TRUE           |                           |
-| 32177    | 2019-09-26 21:26:23.227 | 2019-08-17        | 2019-10-02     | TRUE           |                           |
-| 32177    | 2019-10-02 16:32:45.664 | 2019-10-02        | 2019-10-04     | TRUE           |                           |
-| 32177    | 2019-10-02 00:00:00.075 | 2019-10-02        |                | FALSE          |                           |
-| 32177    | 2019-10-03 20:11:31.497 | 2019-10-02        | 2020-10-02     | FALSE          | order-1-name-gold         |
-
-Note: The column `subscription_name_slugify` has been anonymised.
-
-This order exemplifies perfectly what is happening in the table `customers_db_orders`. When the order starts, 17th Aug, 2019, it is a trial. That means that the flag `order_is_trial` is set to TRUE. But it doesn't have either a subscription_id or a subscription_name (`subscription_name_slugify` is null). When it converts, 2nd Nov, 2019, the `order_is_trial` flag is set to `FALSE`, the order_start_date (and order_end_date) is changed and a `subscription_name` and `subscription_id` are set! (last row of the table)
-
+This model collects all trials that start from the subscription portal, then limits the model to the `internal_order_id`, `dim_namespace_id`, `subscription_name`, `order_updated_at` grain.
 
 {% enddocs %}
 
@@ -2111,5 +2065,11 @@ It combines daily targets, daily actuals along with the total quarterly targets 
 
 This table is a derived fact from fct_team_status and gitlab_pto. Sensitive columns are masked and only visible by team members with the `analyst_people` role assigned in Snowflake.
 The grain of this table is one row per pto_uuid per absence_date per dim_team_member_sk combination. 
+
+{% enddocs %}
+
+{% docs fct_team_member_history %}
+
+Contains the team members' employment history.
 
 {% enddocs %}

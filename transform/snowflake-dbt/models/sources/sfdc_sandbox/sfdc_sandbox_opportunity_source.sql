@@ -44,9 +44,9 @@ WITH source AS (
         opportunity_owner__c                            AS opportunity_owner,
         manager_current__c                              AS opportunity_owner_manager,
         sales_market__c                                 AS opportunity_owner_department,
-        SDR_LU__c                                       AS opportunity_sales_development_representative,
-        business_development_representative__c          AS opportunity_business_development_representative,
-        NULL                                            AS opportunity_business_development_representative_lookup,
+        SDR_LU__c                                       AS opportunity_crm_sales_dev_rep_id,
+        business_development_representative__c          AS crm_business_dev_rep_id,
+        NULL                                            AS crm_business_dev_rep_id_lookup,
         NULL                                            AS opportunity_development_representative,
 
         sales_accepted_date__c                          AS sales_accepted_date,
@@ -100,7 +100,6 @@ WITH source AS (
         true_up_amount__c                               AS true_up_amount,
         proserv_amount__c                               AS proserv_amount,
         other_non_recurring_amount__c                   AS other_non_recurring_amount,
-        upside_iacv__c                                  AS upside_iacv,
         upside_swing_deal_iacv__c                       AS upside_swing_deal_iacv,
         web_portal_purchase__c                          AS is_web_portal_purchase,
         opportunity_term_new__c                         AS opportunity_term,
@@ -180,7 +179,6 @@ WITH source AS (
           ELSE 'Missing opportunity_deal_size'
         END opportunity_deal_size,
         payment_schedule__c                             AS payment_schedule,
-        comp_y2_iacv__c                                 AS comp_y2_iacv,
         comp_new_logo_override__c                       AS comp_new_logo_override,
         is_pipeline_created_eligible_flag__c            AS is_pipeline_created_eligible,
         next_steps__c                                   AS next_steps,
@@ -192,7 +190,6 @@ WITH source AS (
         renewal_swing_arr__c                            AS renewal_swing_arr,
         isr__c                                          AS renewal_manager,
         renewal_forecast_category__c                    AS renewal_forecast_health,
-        isr_priority__c                                 AS renewal_ownership,
 
 
 
@@ -282,9 +279,6 @@ WITH source AS (
         gaclientid__c                                   AS ga_client_id,
 
         -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
-        military_invasion_comments__c                   AS military_invasion_comments,
-        pre_military_invasion_arr__c                    AS pre_military_invasion_arr,
-        military_invasion_risk_scale__c                 AS military_invasion_risk_scale,
         downgrade_details__c                            AS downgrade_details,
         won_arr_basis_for_clari__c                      AS won_arr_basis_for_clari,
         arr_basis_for_clari__c                          AS arr_basis_for_clari,

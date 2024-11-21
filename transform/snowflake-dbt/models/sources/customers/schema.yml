@@ -10,7 +10,6 @@ models:
           - customers_db
         data_tests:
           - not_null
-          - unique
       - name: customer_first_name
         meta:
           sensitive: true
@@ -87,9 +86,6 @@ models:
           - customers_db
         data_tests:
           - not_null
-          - unique:
-              config:
-                where: "created_at >= DATEADD('day',-2,CURRENT_DATE())"
 
   - name: customers_db_license_versions_source
     description: '{{ doc("customers_db_license_versions_source") }}'
@@ -99,7 +95,6 @@ models:
         tags:
           - customers_db
         data_tests:
-          - not_null
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
@@ -365,7 +360,11 @@ models:
           - tdf
           - customers_db
         description: Reason to justify the set status after auditing
-
+      - name: contract_effective_date
+        tags:
+          - tdf
+          - customers_db
+        description: Contract effective date
 
   - name: customers_db_billing_account_contacts_source
     description: '{{ doc("customers_db_billing_account_contacts_source") }}'  

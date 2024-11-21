@@ -73,6 +73,13 @@ zuora_account_source AS (
   SELECT *
   FROM {{ ref('zuora_account_source') }}
 
+), 
+
+gitlab_dotcom_user_details_source AS (
+
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_user_details_source') }}
+
 ),
 
 dnc_list AS (
@@ -184,7 +191,7 @@ gitlab_dotcom AS (
 
   SELECT
     email                                                                       AS email_address,
-    user_id                                                                     AS user_id,
+    gitlab_users.user_id                                                        AS user_id,
     SPLIT_PART(users_name, ' ', 1)                                              AS first_name,
     SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
     user_name                                                                   AS user_name,
@@ -195,9 +202,11 @@ gitlab_dotcom AS (
     confirmed_at                                                                AS confirmed_date,
     state                                                                       AS active_state,
     last_sign_in_at                                                             AS last_login_date,
-    is_email_opted_in                                                           AS email_opted_in,
+    gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS email_opted_in,
     (ROW_NUMBER() OVER (PARTITION BY email_address ORDER BY created_date DESC)) AS record_number
   FROM gitlab_users
+  LEFT JOIN gitlab_dotcom_user_details_source
+    ON gitlab_users.user_id=gitlab_dotcom_user_details_source.user_id
   WHERE email_address IS NOT NULL
     AND email_address != ''
     AND active_state = 'active'
@@ -284,6 +293,7 @@ final AS (
   SELECT
     {{ dbt_utils.generate_surrogate_key(['emails.email_address']) }}                                AS dim_marketing_contact_id,
     emails.email_address,
+    SPLIT_PART(emails.email_address, '@', 2)                                                                                         AS email_domain,
     COALESCE(zuora.first_name, marketo_lead.first_name, sfdc.first_name, customer_db.first_name, gitlab_dotcom.first_name)
       AS first_name,
     COALESCE(zuora.last_name, marketo_lead.last_name, sfdc.last_name, customer_db.last_name, gitlab_dotcom.last_name)                AS last_name,
@@ -348,7 +358,14 @@ final AS (
     CASE
       WHEN NOT wip_is_valid_email_address
         THEN dnc_list.result
-    END                                                                                                                              AS wip_invalid_email_address_reason
+    END                                                                                                                              AS wip_invalid_email_address_reason,
+    CASE
+      WHEN RLIKE(emails.email_address, '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.ru$')
+        THEN TRUE
+      WHEN COALESCE(zuora.country, marketo_lead.country, sfdc.country, customer_db.country) IN ('Iran, Islamic Republic of','Cuba','North Korea','Syrian Arab Republic','Russian Federation','Russia','Belarus','Republic of Belarus','Belarus, Republic of')
+        THEN TRUE
+      ELSE FALSE
+    END AS is_in_embargoed_country
 
   FROM emails
   LEFT JOIN sfdc
@@ -369,7 +386,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rmistry",
-    updated_by="@jpeguero",
+    updated_by="@rkohnke",
     created_date="2021-01-19",
-    updated_date="2023-06-19"
+    updated_date="2024-10-08"
 ) }}

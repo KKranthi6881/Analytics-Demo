@@ -560,6 +560,7 @@ models:
         - name: is_confidential
           data_tests:
             - not_null
+        - name: is_template
         - name: job_created_at
           data_tests:
             - not_null
@@ -719,6 +720,7 @@ models:
         - name: job_id
           data_tests:
             - not_null
+        - name: opening_status
         - name: opening_id
         - name: hired_application_id
           data_tests:
@@ -832,6 +834,7 @@ models:
             - not_null
         - name: all_day_start_date
         - name: all_day_end_date
+        - name: location
         - name: scheduled_interview_stage_name
           data_tests:
             - not_null
@@ -908,6 +911,7 @@ models:
         - name: scorecard_updated_at
           data_tests:
             - not_null
+        - name: key_takeaways
         - name: interview_name
           data_tests:
             - not_null
@@ -1047,3 +1051,7 @@ models:
         - name: opening_custom_field_updated_at
           data_tests: 
             - not_null
+    - name: greenhouse_survey_builder_questions_source
+    - name: greenhouse_survey_builder_answers_source
+    - name: greenhouse_survey_builder_surveys_source
+    - name: greenhouse_delivered_candidate_surveys_source

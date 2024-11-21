@@ -264,31 +264,31 @@ opportunity_basis_entity AS (
     mart_crm_opportunity.close_month,
     fct_quote.quote_exist_subscription_id            AS existing_subscription_id,
     dim_quote.quote_entity,
-    first_version_non_cancelled.subscription_version AS renewal_subscription_version,
-    last_version_non_cancelled.crm_entity            AS existing_zuora_entity,
-    last_version_non_cancelled.subscription_name,
-    last_version_non_cancelled.zuora_renewal_subscription_name,
-    last_version_non_cancelled.dim_crm_account_id,
-    last_version_non_cancelled.subscription_start_date,
-    last_version_non_cancelled.subscription_end_date,
-    last_version_non_cancelled.subscription_version  AS previous_subscription_version,
+    sub_version.subscription_version                 AS renewal_subscription_version,
+    sub_version.crm_entity                           AS existing_zuora_entity,
+    sub_version.subscription_name,
+    last_sub_version.zuora_renewal_subscription_name,
+    sub_version.dim_crm_account_id,
+    sub_version.subscription_start_date,
+    sub_version.subscription_end_date,
+    sub_version.subscription_version  AS previous_subscription_version,
     mart_crm_opportunity.sales_type
   FROM {{ ref('mart_crm_opportunity') }}
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
     ON fct_quote.dim_quote_id = dim_quote.dim_quote_id
-  LEFT JOIN last_version_non_cancelled 
-    ON fct_quote.quote_exist_subscription_id = last_version_non_cancelled.dim_subscription_id
-  LEFT JOIN first_version_non_cancelled 
-    ON mart_crm_opportunity.dim_crm_opportunity_id = first_version_non_cancelled.dim_crm_opportunity_id
+  LEFT JOIN sub_version 
+    ON fct_quote.quote_exist_subscription_id = sub_version.dim_subscription_id
+  LEFT JOIN last_sub_version 
+    ON last_sub_version.subscription_name = sub_version.subscription_name
   WHERE mart_crm_opportunity.is_won = TRUE
     AND mart_crm_opportunity.sales_type = 'Renewal'
     AND mart_crm_opportunity.close_month >= DATEADD(MONTH, -1, DATE_TRUNC(MONTH, CURRENT_DATE()))
     AND mart_crm_opportunity.record_type_name = 'Standard'
     AND dim_quote.quote_status = 'Sent to Z-Billing'
     AND fct_quote.quote_exist_subscription_id IS NOT NULL
-    AND last_version_non_cancelled.crm_entity != dim_quote.quote_entity
+    AND sub_version.crm_entity != dim_quote.quote_entity
 
 ),
 
@@ -299,26 +299,26 @@ entity AS (
   SELECT
     opportunity_basis_entity.close_month                AS renewal_close_month,
     opportunity_basis_entity.dim_crm_opportunity_id     AS renewal_dim_crm_opportunity_id,
-    first_version_non_cancelled.subscription_name       AS renewal_subscription_name,
-    first_version_non_cancelled.subscription_start_date AS renewal_subscription_start_date,
-    first_version_non_cancelled.dim_crm_account_id      AS previous_term_dim_crm_account_id,
+    last_sub_version_2.subscription_name                AS renewal_subscription_name,
+    last_sub_version_2.subscription_start_date          AS renewal_subscription_start_date,
+    last_sub_version_2.dim_crm_account_id               AS previous_term_dim_crm_account_id,
     opportunity_basis_entity.subscription_name          AS previous_term_subscription_name,
-    last_version_non_cancelled.dim_subscription_id      AS previous_term_subscription_id,
+    last_sub_version_1.dim_subscription_id              AS previous_term_subscription_id,
     opportunity_basis_entity.subscription_end_date      AS previous_term_subscription_end_date,
-    opportunity_basis_entity.zuora_renewal_subscription_name,
+    last_sub_version_1.zuora_renewal_subscription_name,
     CASE
       WHEN renewal_close_month IS NOT NULL
         THEN 'entity use case'
       ELSE 'n/a'
     END                                                 AS use_case
   FROM opportunity_basis_entity
-  LEFT JOIN first_version_non_cancelled 
-    ON opportunity_basis_entity.dim_crm_account_id = first_version_non_cancelled.dim_crm_account_id
-  LEFT JOIN last_version_non_cancelled 
-    ON opportunity_basis_entity.subscription_name = last_version_non_cancelled.subscription_name
-  WHERE opportunity_basis_entity.subscription_end_date = first_version_non_cancelled.subscription_start_date
-    AND opportunity_basis_entity.existing_zuora_entity != first_version_non_cancelled.crm_entity
-    AND first_version_non_cancelled.subscription_name != TRIM(opportunity_basis_entity.zuora_renewal_subscription_name)
+  LEFT JOIN last_sub_version AS last_sub_version_1
+    ON opportunity_basis_entity.subscription_name = last_sub_version_1.subscription_name 
+  LEFT JOIN last_sub_version AS last_sub_version_2 
+    ON opportunity_basis_entity.dim_crm_account_id = last_sub_version_2.dim_crm_account_id
+  WHERE opportunity_basis_entity.subscription_end_date = last_sub_version_2.subscription_start_date
+    AND opportunity_basis_entity.existing_zuora_entity != last_sub_version_2.crm_entity
+    AND last_sub_version_2.subscription_name != TRIM(opportunity_basis_entity.zuora_renewal_subscription_name)
 
 ),
 
@@ -344,5 +344,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-07-05",
-updated_date="2024-07-05"
+updated_date="2024-11-08"
 ) }}

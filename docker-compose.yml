@@ -1,4 +1,3 @@
-version: '3.7'
 services:
     airflow_webserver:
         image: registry.gitlab.com/gitlab-data/airflow-image:v0.0.2

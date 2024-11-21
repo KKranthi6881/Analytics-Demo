@@ -39,7 +39,7 @@ renamed AS (
     proposed_account_owner__c AS proposed_account_owner,
     business_development_rep__c AS business_development_rep,
     dedicated_service_engineer__c AS dedicated_service_engineer,
-    sdr_assigned__c AS sales_development_rep,
+    sdr_assigned__c AS crm_sales_dev_rep_id,
     technical_account_manager_lu__c AS technical_account_manager_id,
 
     -- info
@@ -129,14 +129,14 @@ renamed AS (
     using_ce__c AS count_using_ce,
 
     --account based marketing fields
-    abm_tier__c AS abm_tier,
+    NULL AS abm_tier,
     gtm_strategy__c AS gtm_strategy,
     gtm_acceleration_date__c AS gtm_acceleration_date,
     gtm_account_based_date__c AS gtm_account_based_date,
     gtm_account_centric_date__c AS gtm_account_centric_date,
-    abm_tier_1_date__c AS abm_tier_1_date,
-    abm_tier_2_date__c AS abm_tier_2_date,
-    abm_tier_3_date__c AS abm_tier_3_date,
+    NULL AS abm_tier_1_date,
+    NULL AS abm_tier_2_date,
+    NULL AS abm_tier_3_date,
 
     --demandbase fields
     NULL AS demandbase_account_list,

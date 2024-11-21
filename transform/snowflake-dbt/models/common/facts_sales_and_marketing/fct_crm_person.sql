@@ -40,6 +40,20 @@ WITH account_dims_mapping AS (
       high_priority_datetime,
       propensity_to_purchase_days_since_trial_start,
       propensity_to_purchase_score_date,
+      last_worked_by_date,
+      last_worked_by_datetime,
+      
+    --Groove
+      groove_last_engagement_datetime,
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      groove_flow_completed_date,
+      groove_next_step_due_date,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_engagement_score,
+      groove_outbound_email_counter,
+
       email_hash,
       CASE
         WHEN LOWER(lead_source) LIKE '%trial - gitlab.com%' THEN TRUE
@@ -243,6 +257,8 @@ WITH account_dims_mapping AS (
         WHEN prep_true_inquiry_date != '9999-01-01'
         THEN prep_true_inquiry_date
       END                                                                                                       AS true_inquiry_date,
+      {{ get_date_id('true_inquiry_date') }}                                                                    AS true_inquiry_date_id,
+      {{ get_date_pt_id('true_inquiry_date') }}                                                                 AS true_inquiry_date_pt_id,
       mqls.first_mql_date::DATE                                                                                 AS mql_date_first,
       mqls.first_mql_date                                                                                       AS mql_datetime_first,
       CONVERT_TIMEZONE('America/Los_Angeles', mqls.first_mql_date)                                              AS mql_datetime_first_pt,
@@ -302,6 +318,13 @@ WITH account_dims_mapping AS (
       COALESCE(sfdc_contacts.qualified_datetime, sfdc_leads.qualified_datetime)::DATE                           AS qualified_date,
       {{ get_date_id('qualified_date') }}                                                                       AS qualified_date_id,
       {{ get_date_pt_id('qualified_date') }}                                                                    AS qualified_date_pt_id,
+      COALESCE(sfdc_contacts.initial_recycle_datetime, sfdc_leads.initial_recycle_datetime)::DATE               AS initial_recycle_date,
+      COALESCE(sfdc_contacts.initial_recycle_datetime, sfdc_leads.initial_recycle_datetime)                     AS initial_recycle_datetime,
+      {{ get_date_id('initial_recycle_date') }}                                                                 AS initial_recycle_date_id,
+      {{ get_date_pt_id('initial_recycle_date') }}                                                              AS initial_recycle_date_pt_id,
+      COALESCE(sfdc_contacts.most_recent_recycle_datetime, sfdc_leads.most_recent_recycle_datetime)::DATE       AS most_recent_recycle_date,
+      {{ get_date_id('most_recent_recycle_date') }}                                                             AS most_recent_recycle_date_id,
+      {{ get_date_pt_id('most_recent_recycle_date') }}                                                          AS most_recent_recycle_date_pt_id,
       sfdc_lead_converted.converted_date::DATE                                                                  AS converted_date,
       {{ get_date_id('sfdc_lead_converted.converted_date') }}                                                   AS converted_date_id,
       {{ get_date_pt_id('sfdc_lead_converted.converted_date') }}                                                AS converted_date_pt_id,
@@ -322,6 +345,19 @@ WITH account_dims_mapping AS (
       crm_person.is_partner_recalled,
       crm_person.is_lead_source_trial,
       crm_person.is_high_priority,
+      crm_person.last_worked_by_date,
+      crm_person.last_worked_by_datetime,
+
+    --Groove
+      crm_person.groove_last_engagement_datetime,
+      crm_person.groove_active_flows_count,
+      crm_person.groove_added_to_flow_date,
+      crm_person.groove_flow_completed_date,
+      crm_person.groove_next_step_due_date,
+      crm_person.groove_overdue_days,
+      crm_person.groove_removed_from_flow_date,
+      crm_person.groove_engagement_score,
+      crm_person.groove_outbound_email_counter,
 
      -- information fields
       crm_person.name_of_active_sequence,
@@ -470,5 +506,5 @@ WITH account_dims_mapping AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-01",
-    updated_date="2024-07-23"
+    updated_date="2024-10-07"
 ) }}

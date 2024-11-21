@@ -96,6 +96,9 @@ sources:
         description: '{{ doc("sfdc_professional_services_engagement_source") }}'
       - name: task
         description: '{{ doc("sfdc_task_source") }}'
+      - name: traction_history_log
+        identifier: tracrtc__history_log__c
+        description: SFDC's Traction history log source table.
       - name: user_role
         identifier: userrole
         description: '{{ doc("sfdc_userrole_source") }}'
@@ -113,6 +116,8 @@ sources:
       - name: zoom_webinar_registrant
         identifier: zoom_app__zoom_webinar_registrant__c
         description: '{{ doc("sfdc_zoom_source") }}'
+      - name: zqu_quote_history
+        identifier: zqu__quote__history
       - name: zqu_quote
         identifier: zqu__quote__c
       - name: zqu_quote_amendment

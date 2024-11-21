@@ -171,6 +171,7 @@ models:
       - name: job_id
       - name: opening_id
       - name: hired_application_id
+      - name: opening_status
       - name: job_opened_at
       - name: job_closed_at
       - name: close_reason
@@ -192,6 +193,7 @@ models:
       - name: cost_center_name
       - name: job_name
       - name: job_status
+      - name: is_template
       - name: job_created_at  
       - name: job_opened_at
       - name: job_closed_at

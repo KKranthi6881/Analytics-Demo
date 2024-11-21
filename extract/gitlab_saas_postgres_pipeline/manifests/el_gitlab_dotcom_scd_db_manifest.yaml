@@ -1,6 +1,6 @@
 tables:
   ci_builds_runner_session:
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_builds_runner_session
@@ -11,7 +11,7 @@ tables:
       FROM ci_builds_runner_session
   ci_build_trace_chunks:
     dbt_source_model: true
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_build_trace_chunks
@@ -24,7 +24,7 @@ tables:
       FROM ci_build_trace_chunks
   ci_job_token_project_scope_links:
     dbt_source_model: true
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: 'ci_job_token_project_scope_links'
@@ -39,7 +39,7 @@ tables:
       , direction
       FROM ci_job_token_project_scope_links
   ci_namespace_monthly_usages:
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_namespace_monthly_usages
@@ -57,7 +57,7 @@ tables:
   ci_pipeline_metadata_internal_only:
     additional_filtering: WHERE project_id in {INTERNAL_PROJECT_IDS}
     dbt_source_model: true
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_pipeline_metadata_internal_only
@@ -70,7 +70,7 @@ tables:
       FROM ci_pipeline_metadata
   ci_project_monthly_usages:
     dbt_source_model: true
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_project_monthly_usages
@@ -86,7 +86,7 @@ tables:
       FROM ci_project_monthly_usages
   ci_sources_pipelines:
     dbt_source_model: true
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_sources_pipelines
@@ -101,7 +101,7 @@ tables:
       , source_job_id
       FROM ci_sources_pipelines
   ci_variables:
-    export_schema: 'gitlab_com'    
+    export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
     export_table: ci_variables
@@ -542,6 +542,7 @@ tables:
       , ldap
       , override
       , member_role_id
+      , member_namespace_id
       FROM members
   merge_request_diff_commit_users:
     advanced_metadata: true
@@ -712,6 +713,20 @@ tables:
       SELECT id
       , name
       FROM programming_languages
+  project_authorizations:
+    dbt_source_model: true
+    is_incremental: False
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'project_authorizations'
+    export_table_primary_key: user_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT user_id
+      , project_id
+      , access_level
+      , is_unique
+      FROM project_authorizations
   project_ci_cd_settings:
     is_incremental: False
     database_type: main
@@ -1018,6 +1033,7 @@ tables:
       , project_id
       FROM users_security_dashboard_projects
   vulnerability_reads:
+    advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
     database_type: main
@@ -1031,7 +1047,6 @@ tables:
       , project_id
       , scanner_id
       , uuid
-      , namespace_id
       , report_type
       , resolved_on_default_branch
       , state

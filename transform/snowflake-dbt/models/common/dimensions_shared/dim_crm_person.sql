@@ -4,12 +4,7 @@
     post_hook=["{{ missing_member_column(primary_key = 'dim_crm_person_id') }}"]
   )
 }}
-WITH crm_person AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_person') }}
-
-), final AS (
+WITH final AS (
 
     SELECT
       --id
@@ -124,6 +119,9 @@ WITH crm_person AS (
       is_defaulted_trial,
       lead_score_classification,
       person_first_country,
+      assignment_date,
+      assignment_type,
+      is_exclude_from_reporting,
 
     --6 Sense Fields
       has_account_six_sense_6_qa,
@@ -135,6 +133,32 @@ WITH crm_person AS (
       six_sense_person_profile,
       six_sense_person_update_date,
       six_sense_segments,  
+
+    -- Worked By
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
+
+    --Groove
+      groove_email,
+      is_created_by_groove,
+      groove_last_engagement_type,
+      groove_last_flow_name,
+      groove_last_flow_status,
+      groove_last_flow_step_number,
+      groove_last_flow_step_type,
+      groove_last_step_completed_datetime,
+      groove_last_step_skipped,
+      groove_last_touch_datetime,
+      groove_last_touch_type,
+      groove_log_a_call_url,
+      groove_mobile_number,
+      groove_phone_number,
+      groove_removed_from_flow_reason,
+      groove_create_opportunity_url,
+      groove_email_domain,
+      is_groove_converted,
        
     --MQL and Most Recent Touchpoint info
       bizible_mql_touchpoint_id,
@@ -151,7 +175,7 @@ WITH crm_person AS (
       bizible_most_recent_ad_campaign_name,
       bizible_most_recent_marketing_channel,
       bizible_most_recent_marketing_channel_path
-    FROM crm_person
+    FROM {{ ref('prep_crm_person') }}
 )
 
 {{ dbt_audit(
@@ -159,5 +183,5 @@ WITH crm_person AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-07-22"
+    updated_date="2024-10-07"
 ) }}

@@ -94,7 +94,7 @@
       prep_crm_account.crm_account_employee_count_band,
       prep_crm_account.partner_vat_tax_id,
       prep_crm_account.account_manager,
-      prep_crm_account.business_development_rep,
+      prep_crm_account.crm_business_dev_rep_id,
       prep_crm_account.dedicated_service_engineer,
       prep_crm_account.account_tier,
       prep_crm_account.account_tier_notes,
@@ -141,7 +141,7 @@
       prep_crm_account.crm_account_zoom_info_ultimate_parent_company_zi_id,
       prep_crm_account.crm_account_zoom_info_ultimate_parent_company_name,
       prep_crm_account.forbes_2000_rank,
-      prep_crm_account.sales_development_rep,
+      prep_crm_account.crm_sales_dev_rep_id,
       prep_crm_account.admin_manual_source_number_of_employees,
       prep_crm_account.admin_manual_source_account_address,
       prep_crm_account.eoa_sentiment,
@@ -161,6 +161,11 @@
       prep_crm_account.bdr_account_research,
       prep_crm_account.bdr_account_strategy,
       prep_crm_account.account_bdr_assigned_user_role,
+      prep_crm_account.gs_csm_compensation_pool,
+      prep_crm_account.groove_notes,
+      prep_crm_account.groove_engagement_status,
+      prep_crm_account.groove_inferred_status,
+      prep_crm_account.compensation_target_account,
       prep_crm_account.pubsec_type,
 
       --measures (maintain for now to not break reporting)
@@ -277,9 +282,9 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@msendal",
-    updated_by="@rkohnke",
+    updated_by="@fmcwilliams",
     created_date="2020-06-01",
-    updated_date="2024-08-15"
+    updated_date="2024-11-21"
 ) }}
 
 

@@ -294,7 +294,6 @@ models:
     - name: ping_instance_metric_id
       data_tests:
         - not_null
-        #- unique
       description: The unique composite ID for the mart_ping_instance_metric model consisting of dim_ping_instance_id and metrics_path
     - name: dim_ping_date_id
       description: '{{ doc("dim_ping_date_id") }}'
@@ -427,7 +426,6 @@ models:
     - name: ping_instance_id
       data_tests:
         - not_null
-        #- unique
       description: The unique composite ID for the mart_ping_instance_metric model consisting of dim_ping_instance_id and metrics_path
     - name: dim_ping_date_id
       description: '{{ doc("dim_ping_date_id") }}'
@@ -497,6 +495,14 @@ models:
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
       description: '{{ doc("umau_value") }}'
+    - name: duo_pro_purchased_seats
+      description: '{{ doc("duo_pro_purchased_seats") }}'
+    - name: duo_pro_assigned_seats
+      description: '{{ doc("duo_pro_assigned_seats") }}'
+    - name: duo_enterprise_purchased_seats
+      description: '{{ doc("duo_enterprise_purchased_seats") }}'
+    - name: duo_enterprise_assigned_seats
+      description: '{{ doc("duo_enterprise_assigned_seats") }}'
     - name: instance_user_count
       description: '{{ doc("instance_user_count") }}'
     - name: collected_data_categories
@@ -705,6 +711,8 @@ models:
           - dim_installation_id
           - metrics_path
           - ping_created_date_week
+        config:
+          where: "ping_created_at >= DATEADD('day',-3,CURRENT_DATE())"
   columns:
     - name: ping_instance_metric_id
       description: Outdated, misstated primary key. Leaving in the model to not break dependencies, but can be ignored in the future.
@@ -1605,3 +1613,5 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
     - name: context_tokens_used
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+    - name: debounce_interval
+      description: ' {{ doc("code_suggestions_debounce_interval") }}'

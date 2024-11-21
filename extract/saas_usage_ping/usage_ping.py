@@ -15,9 +15,10 @@ from typing import Any, Dict, List, Tuple
 
 import pandas as pd
 import yaml
+from engine_factory import EngineFactory
 from fire import Fire
 from sqlalchemy.exc import SQLAlchemyError
-from utils import EngineFactory, Utils
+from utils import Utils
 
 
 class UsagePing:

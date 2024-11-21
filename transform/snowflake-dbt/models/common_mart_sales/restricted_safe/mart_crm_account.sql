@@ -34,10 +34,14 @@
       dim_crm_account.executive_sponsor,
 
       --crm account owner attributes
-      crm_account_owner.manager_name as crm_account_owner_manager,
+      crm_account_owner.manager_name AS crm_account_owner_manager,
       crm_account_owner.crm_user_geo AS crm_account_owner_geo,
       crm_account_owner.crm_user_region AS crm_account_owner_region,
       crm_account_owner.crm_user_area AS crm_account_owner_area,
+
+      --sdr bdr attributes
+      sales_development_team.manager_name AS sales_development_rep_manager_name,
+      sales_development_team.user_name AS sales_development_rep_name,
 
       ----ultimate parent crm account info
       dim_crm_account.parent_crm_account_name,
@@ -71,7 +75,7 @@
       dim_crm_account.crm_account_employee_count_band,
       dim_crm_account.partner_vat_tax_id,
       dim_crm_account.account_manager,
-      dim_crm_account.business_development_rep,
+      dim_crm_account.crm_business_dev_rep_id,
       dim_crm_account.dedicated_service_engineer,
       dim_crm_account.account_tier,
       dim_crm_account.account_tier_notes,
@@ -118,7 +122,7 @@
       dim_crm_account.crm_account_zoom_info_ultimate_parent_company_zi_id,
       dim_crm_account.crm_account_zoom_info_ultimate_parent_company_name,
       dim_crm_account.forbes_2000_rank,
-      dim_crm_account.sales_development_rep,
+      dim_crm_account.crm_sales_dev_rep_id,
       dim_crm_account.admin_manual_source_number_of_employees,
       dim_crm_account.admin_manual_source_account_address,
       dim_crm_account.eoa_sentiment,
@@ -139,7 +143,11 @@
       dim_crm_account.bdr_account_strategy,
       dim_crm_account.account_bdr_assigned_user_role,
       dim_crm_account.pubsec_type,
-
+      dim_crm_account.gs_csm_compensation_pool,
+      dim_crm_account.groove_notes,
+      dim_crm_account.groove_engagement_status,
+      dim_crm_account.groove_inferred_status,
+      dim_crm_account.compensation_target_account,
 
       --D&B Fields
       dim_crm_account.dnb_match_confidence_score,
@@ -272,13 +280,15 @@
         ON dim_crm_account.dim_crm_account_id = fct_crm_account.dim_crm_account_id
       LEFT JOIN dim_crm_user crm_account_owner
         ON fct_crm_account.crm_account_owner_id = crm_account_owner.dim_crm_user_id
+      LEFT JOIN dim_crm_user sales_development_team
+        ON dim_crm_account.crm_sales_dev_rep_id = sales_development_team.dim_crm_user_id
 
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rkohnke",
+    updated_by="@fmcwilliams",
     created_date="2022-08-10",
-    updated_date="2024-08-15"
+    updated_date="2024-11-21"
 ) }}

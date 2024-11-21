@@ -36,15 +36,15 @@ base AS (
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
             ELSE NULL
-        END AS duo_add_on_clean, -- to be used in enabled_by_duo_add_on
+        END AS duo_subscription_clean, -- to be used in enabled_by_duo_add_on
         CASE 
-            WHEN duo_add_on_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_add_on_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
-            WHEN duo_add_on_clean IS NOT NULL THEN duo_add_on_clean
+            WHEN duo_subscription_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_add_on_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
+            WHEN duo_subscription_clean IS NOT NULL THEN duo_subscription_clean
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
             ELSE 'None'
         END AS enabled_by_duo_add_on_detail,
             CASE 
-            WHEN duo_add_on_clean IS NOT NULL THEN 'Duo Subscription'
+            WHEN duo_subscription_clean IS NOT NULL THEN 'Duo Subscription'
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
             ELSE 'None'
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
@@ -52,7 +52,7 @@ base AS (
             AS feature
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
     LEFT JOIN wk_cloud_connector_configuration c
-        ON e.behavior_at::DATE BETWEEN IFF(COALESCE(c.valid_from, '2024-08-03') < '2024-08-09', '2024-08-03', c.valid_from)::DATE AND COALESCE(c.valid_to, CURRENT_DATE)::DATE
+        ON e.behavior_at::DATE BETWEEN IFF(COALESCE(c.valid_from, '2024-08-03') < '2024-08-09', '2024-08-03', c.valid_from)::DATE AND COALESCE(c.valid_to, CURRENT_DATE)::DATE -- before 2024-08-08 the historical snapshot was not consistently established. For complete mapping logic this date logic is needed. 
         AND c.unit_primitive_name = e.unit_primitive
         AND c.environment_name = 'production'
 

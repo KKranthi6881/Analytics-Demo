@@ -148,7 +148,9 @@ structured_event_renamed AS (
       context_tokens_used,
       debounce_interval,
       interface,
-      client,
+      client_type,
+      client_name,
+      client_version,
       feature_category
 
 
@@ -230,7 +232,9 @@ structured_events_w_dim AS (
       events_with_plan.gsc_correlation_id,
       events_with_plan.gitlab_global_user_id,
       events_with_plan.interface,
-      events_with_plan.client,
+      events_with_plan.client_type,
+      events_with_plan.client_name,
+      events_with_plan.client_version,
       events_with_plan.feature_category,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)

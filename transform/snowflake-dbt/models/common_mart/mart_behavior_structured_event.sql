@@ -63,7 +63,9 @@ structured_behavior AS (
     gitlab_global_user_id,
     gsc_correlation_id,
     interface,
-    client,
+    client_type,
+    client_name,
+    client_version,
     feature_category
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE

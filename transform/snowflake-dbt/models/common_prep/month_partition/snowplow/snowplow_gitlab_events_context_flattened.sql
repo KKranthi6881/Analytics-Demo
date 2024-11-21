@@ -83,7 +83,9 @@ WITH filtered_source as (
             {'field':'global_user_id'},
             {'field':'correlation_id'},
             {'field':'interface'},
-            {'field':'client'},
+            {'field':'client_type'},
+            {'field':'client_name'},
+            {'field':'client_version'},
             {'field':'feature_category'}
             ]
         )
@@ -266,7 +268,9 @@ SELECT
                                                               AS instance_version,
   MAX(column_selection.correlation_id)                        AS correlation_id,
   MAX(column_selection.interface)                             AS interface,
-  MAX(column_selection.client)                                AS client,
+  MAX(column_selection.client_type)                           AS client_type,
+  MAX(column_selection.client_name)                           AS client_name,
+  MAX(column_selection.client_version)                        AS client_version,
   MAX(column_selection.feature_category)                      AS feature_category,
 
   MAX(column_selection.web_page_context)                      AS web_page_context,

@@ -265,7 +265,9 @@ Filters:
     dim_app_release_major_minor.major_minor_version                           AS enabled_by_major_minor_version_at_event_time,
     dim_app_release_major_minor.major_minor_version_num                       AS enabled_by_major_minor_version_num_at_event_time,
     flattened_with_installation_id.interface,
-    flattened_with_installation_id.client,
+    flattened_with_installation_id.client_type,
+    flattened_with_installation_id.client_name,
+    flattened_with_installation_id.client_version,
     flattened_with_installation_id.feature_category,
 
     -- user attributes

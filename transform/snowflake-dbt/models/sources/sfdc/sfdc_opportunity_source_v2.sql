@@ -6,6 +6,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ source('snapshots', 'sfdc_opportunity_snapshots') }}
+  WHERE NOT isdeleted
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       id

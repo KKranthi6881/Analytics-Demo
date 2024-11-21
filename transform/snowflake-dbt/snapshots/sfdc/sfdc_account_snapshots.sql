@@ -10,7 +10,7 @@
         )
     }}
     
-    SELECT * EXCLUDE (_sdc_batched_at, _sdc_extracted_at, _sdc_received_at, _sdc_sequence, _sdc_table_version)
+    SELECT *
     FROM {{ source('salesforce', 'account') }}
     
 {% endsnapshot %}

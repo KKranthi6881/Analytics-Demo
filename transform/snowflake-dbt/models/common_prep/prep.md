@@ -431,7 +431,13 @@ The main motivation for introducing this column is for a few reasons:
 
 {% docs prep_saas_usage_ping_namespace %}
 
-fct table from the usage_ping_namespace. Granularity of one row per namespace per metric per run
+fct table from the usage_ping_namespace. Granularity of one row per namespace per metric per run.
+
+{% enddocs %}
+
+{% docs prep_internal_events_ping_namespace %}
+
+fct table from the internal_events_namespace_metrics. Granularity of one row per namespace per metric per run.
 
 {% enddocs %}
 
@@ -871,6 +877,44 @@ Contains the latest Seat Link record for every installation in the source Seat L
 
 {% enddocs %}
 
+{% docs prep_seat_link_installation_daily %}
+
+Contains a Seat Link record for every installation and day from the source Seat Link model. We exclude records that have no add_on_type, host_id and instance_id information.
+
+{% enddocs %}
+
+{% docs add_on_metrics_user_count %}
+
+A JSON array continaing the latest add_on_type, purchased_seats and assigned_seats from the source Seat Link model.
+
+{% enddocs %}
+
+{% docs add_on_type_original %}
+
+Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
+
+This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
+
+Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+
+{% enddocs %}
+
+{% docs purchased_seats %}
+
+Number of seats purchased for the specified product. Also known as "licensed users".
+
+{% enddocs %}
+
+{% docs assigned_seats %}
+
+Number of seats assigned in the installation for the specified product. 
+Importantly, a license code can be applied to multiple installations, 
+so a single license can have assigned seats greater than purchased seats. 
+For the main GitLab application, we do not prevent customers from 
+assigning more seats than seats purchased. Also known as "billable users".
+
+{% enddocs %}
+
 {% docs prep_pto %}
 
 Prep table to store approved absences that fall on a working day and an additional absence_status column. 
@@ -898,5 +942,42 @@ Unioned monthly partitions for all Snowplow sessions.
 {% docs prep_team_member_history %}
 
 Directory of team_members' employment dates.
+
+{% enddocs %}
+
+{% docs prep_trial %}
+
+Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`
+
+This model collects all trials that start from the subscription portal. For this we use the `customers_db_orders_snapshots_base` model in order to isolate them. This model does the following:
+
+* It isolates the orders that are flagged with the column `is_trial = TRUE`
+* It joins with customers, users and namespaces. 
+
+Finally, this model identifies if a trial has been converted or not. To achieve that, we join the trials to the `order_snapshots` by selecting only the orders that converted to subscription after the trial starting date (an example has been provided below). We exclude ci_minutes/compute_minutes orders from the `order_snapshots`.   
+
+In order to identify which subscriptions are actually valid and not refunded, we join to `zuora_rate_plan` and `zuora_base_mrr` models to filter out subscriptions that have (mrr <= 0 and tcv <=0). In this case, we also filter out those subscriptions that are cancelled instantly or fully refunded after a certain period.
+
+Examples:
+
+| ORDER_ID | ORDER_UPDATED_AT        | ORDER_START_DATE  | ORDER_END_DATE | ORDER_IS_TRIAL | SUBSCRIPTION_NAME_SLUGIFY |
+|----------|-------------------------|-------------------|----------------|----------------|---------------------------|
+| 32177    | 2019-09-06 23:09:21.858 | 2019-08-17        | 2019-09-15     | TRUE           |                           |
+| 32177    | 2019-09-13 22:39:18.916 | 2019-08-17        | 2019-09-27     | TRUE           |                           |
+| 32177    | 2019-09-26 21:26:23.227 | 2019-08-17        | 2019-10-02     | TRUE           |                           |
+| 32177    | 2019-10-02 16:32:45.664 | 2019-10-02        | 2019-10-04     | TRUE           |                           |
+| 32177    | 2019-10-02 00:00:00.075 | 2019-10-02        |                | FALSE          |                           |
+| 32177    | 2019-10-03 20:11:31.497 | 2019-10-02        | 2020-10-02     | FALSE          | order-1-name-gold         |
+
+Note: The column `subscription_name_slugify` has been anonymised.
+
+This order exemplifies perfectly what is happening in the table `customers_db_orders`. When the order starts, 17th Aug, 2019, it is a trial. That means that the flag `order_is_trial` is set to TRUE. But it doesn't have either a subscription_id or a subscription_name (`subscription_name_slugify` is null). When it converts, 2nd Nov, 2019, the `order_is_trial` flag is set to `FALSE`, the order_start_date (and order_end_date) is changed and a `subscription_name` and `subscription_id` are set! (last row of the table)
+
+
+{% enddocs %}
+
+{% docs prep_ping_instance_date_flags %}
+
+A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
 
 {% enddocs %}

@@ -11,7 +11,8 @@
     ('mart_team_member_directory','mart_team_member_directory'),
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
-    ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy')
+    ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
+    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
   ]) 
 }}
 
@@ -97,8 +98,8 @@
     mart_crm_opportunity.is_net_arr_pipeline_created,
     mart_crm_opportunity.is_eligible_age_analysis,
     mart_crm_opportunity.is_eligible_open_pipeline,
-    mart_crm_opportunity.opportunity_business_development_representative,
-    mart_crm_opportunity.opportunity_sales_development_representative,
+    mart_crm_opportunity.crm_business_dev_rep_id AS opportunity_business_development_representative,
+    mart_crm_opportunity.crm_sales_dev_rep_id AS opportunity_sales_development_representative,
     mart_crm_account.bdr_next_steps,
     mart_crm_account.bdr_account_research,
     mart_crm_account.bdr_account_strategy,
@@ -106,12 +107,12 @@
     mart_crm_account.bdr_recycle_date,
     mart_crm_account.actively_working_start_date,
     CASE 
-    WHEN mart_crm_opportunity.opportunity_business_development_representative IS NOT NULL 
+    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL 
     THEN 'BDR' 
-    WHEN mart_crm_opportunity.opportunity_sales_development_representative IS NOT NULL 
+    WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL 
     THEN 'SDR' 
     END AS sales_dev_bdr_or_sdr,
-    COALESCE(opportunity_business_development_representative,opportunity_sales_development_representative) AS sdr_bdr_user_id
+    COALESCE(mart_crm_opportunity.crm_business_dev_rep_id,mart_crm_opportunity.crm_sales_dev_rep_id) AS sdr_bdr_user_id
     FROM mart_crm_opportunity
     LEFT JOIN dim_date 
       ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
@@ -184,7 +185,7 @@
     mart_crm_task.sfdc_record_id,
     mart_crm_task.dim_crm_person_id,
     NULL AS booked_by_user_id,
-    mart_crm_task.task_completed_date AS activity_date,
+    DATE(mart_crm_task.task_completed_date) AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     mart_crm_task.task_type AS activity_type,
@@ -193,7 +194,7 @@
   INNER JOIN sales_dev_opps 
     ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
   LEFT JOIN dim_date 
-    ON mart_crm_task.task_completed_date = dim_date.date_day
+    ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
   WHERE activity_date >= '2022-01-01'
 
 ), activity_final AS (
@@ -240,6 +241,23 @@
   FROM opp_to_lead 
   WHERE waterfall_person_id IS NULL OR activity_to_sao_days > 90 --adds back in the opps that are being discarded due to a too long delay from activity on the lead for that lead to be credited with SAO creation
 
+), sixsense_6qa_lead_flag_base AS (
+
+  SELECT 
+    mart_crm_person.dim_crm_person_id,
+    mart_crm_person.sfdc_record_id,
+    wk_marketo_activity_change_score.new_value - wk_marketo_activity_change_score.old_value AS score_change,
+    min(activity_date) AS first_6qa_score_date,
+    max(activity_date) AS last_6qa_score_date
+  FROM 
+    wk_marketo_activity_change_score 
+  LEFT JOIN mart_crm_person 
+    ON wk_marketo_activity_change_score.lead_id = mart_crm_person.marketo_lead_id 
+  WHERE reason = 'Changed by Smart Campaign OP-Scoring_2020.6QA Identified action Change Score' AND primary_attribute_value = 'Behavior Score'
+  GROUP BY ALL
+
+
+
 ), final AS (
 
   SELECT 
@@ -250,6 +268,9 @@
     mart_crm_person.mql_date_latest,
     dim_mql_date.day_of_fiscal_quarter AS mql_day_of_fiscal_quarter,
     dim_mql_date.fiscal_quarter_name_fy AS mql_fiscal_quarter_name,
+    mql_date_first.fiscal_quarter_name_fy AS first_mql_fiscal_quarter_name,
+    mql_date_first.day_of_fiscal_quarter AS first_mql_day_of_fiscal_quarter,
+    mql_date_first.date_day AS first_mql_date,
     mart_crm_person.inquiry_date_pt,
     mart_crm_person.true_inquiry_date,
     dim_inquiry_date.day_of_fiscal_quarter AS inquiry_day_of_fiscal_quarter,
@@ -293,6 +314,13 @@
     END AS is_high_ptp_lead,
     mart_crm_person.marketo_last_interesting_moment,
     mart_crm_person.marketo_last_interesting_moment_date,
+    CASE 
+      WHEN sixsense_6qa_lead_flag_base.dim_crm_person_id IS NOT NULL 
+        THEN TRUE 
+      ELSE FALSE 
+    END AS is_6qa_scored_lead,
+    sixsense_6qa_lead_flag_base.first_6qa_score_date,
+    sixsense_6qa_lead_flag_base.last_6qa_score_date,
     activity_final.dim_crm_user_id,
     activity_final.activity_date,
     activity_final.activity_type,
@@ -444,9 +472,13 @@
 
   FROM mart_crm_person
   LEFT JOIN dim_date dim_mql_date
-   ON mart_crm_person.mql_date_latest = dim_mql_date.date_day 
+   ON mart_crm_person.mql_date_latest_pt = dim_mql_date.date_day 
+  LEFT JOIN dim_date mql_date_first
+   ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day 
   LEFT JOIN dim_date dim_inquiry_date
    ON mart_crm_person.true_inquiry_date = dim_inquiry_date.date_day 
+  LEFT JOIN sixsense_6qa_lead_flag_base 
+   ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
     ON mart_crm_person.dim_crm_person_id = activity_final.dim_crm_person_id 
   LEFT JOIN opp_to_lead 
@@ -470,6 +502,9 @@
     NULL AS mql_date_latest,
     NULL AS mql_day_of_fiscal_quarter,
     NULL AS mql_fiscal_quarter_name,
+    NULL AS first_mql_fiscal_quarter_name,
+    NULL AS first_mql_day_of_fiscal_quarter,
+    NULL AS first_mql_date,
     NULL AS inquiry_date_pt,
     NULL AS true_inquiry_date,
     NULL AS inquiry_day_of_fiscal_quarter,
@@ -505,6 +540,9 @@
     NULL AS is_high_ptp_lead,
     NULL AS marketo_last_interesting_moment,
     NULL AS marketo_last_interesting_moment_date,
+    NULL AS is_6qa_scored_lead,
+    NULL AS first_6qa_score_date,
+    NULL AS last_6qa_score_date,
     NULL AS dim_crm_user_id,
     NULL AS activity_date,
     NULL AS activity_type,
@@ -514,7 +552,6 @@
     NULL AS activity_fiscal_quarter_name,
     NULL AS tasks_completed,
     NULL AS worked_after_mql_flag,
-
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -661,7 +698,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rkohnke",
-    updated_by="@rkohnke",
+    updated_by="@dmicovic",
     created_date="2023-09-06",
-    updated_date="2024-10-07",
+    updated_date="2024-11-07",
   ) }}

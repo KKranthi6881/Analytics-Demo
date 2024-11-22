@@ -10,7 +10,6 @@ WITH source AS (
       namespace_id::NUMBER                          AS namespace_id,
       created_at::TIMESTAMP                         AS created_at,
       updated_at::TIMESTAMP                         AS updated_at,
-      git_write_at::TIMESTAMP                       AS git_write_at,
       merge_request_created_at::TIMESTAMP           AS merge_request_created_at,
       pipeline_created_at::TIMESTAMP                AS pipeline_created_at,
       user_added_at::TIMESTAMP                      AS user_added_at,

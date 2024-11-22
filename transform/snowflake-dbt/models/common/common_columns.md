@@ -613,6 +613,30 @@ The unique monthly active user (UMAU) value for the installation (i.e., the valu
 
 {% enddocs %}
 
+{% docs duo_pro_purchased_seats %}
+
+The number of Duo Pro seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_pro_assigned_seats %}
+
+The number of Duo Pro seats assigned for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_purchased_seats %}
+
+The number of Duo Enterprise seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_assigned_seats %}
+
+The number of Duo Enterprise seats assigned for the installation
+
+{% enddocs %}
+
 {% docs is_paid_gmau %}
 
 Boolean flag set to True if the metric (Service Ping data) is chosen for the group's paid GMAU metric
@@ -871,6 +895,18 @@ The peak active (defined as non-blocked) user count ever reported over the lifet
 {% docs license_user_count %}
 
 Count of licensed users purchased with the customer's subscription.
+
+{% enddocs %}
+
+{% docs active_user_count %}
+
+Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+
+{% enddocs %}
+
+{% docs max_historical_user_count %}
+
+Maximum active user count ever reported over the lifetime of the customer's subcription.
 
 {% enddocs %}
 
@@ -1325,12 +1361,6 @@ The source of the metric. May be set to a value like `database`, `redis`, `redis
 {% docs data_category_ping_metric %}
 
 The category of the metric. May be set to a value like `operational`, `optional`, `subscription`, `standard`.
-
-{% enddocs %}
-
-{% docs distribution_ping_metric %}
-
-The distribution where the tracked feature is available, formatted as an array containing one or a combination of `ce, ee` or `ee` (ex. `["ce", "ee"]`)
 
 {% enddocs %}
 
@@ -3636,6 +3666,12 @@ Datetime the subscription was created.
 
 {% enddocs %}
 
+{% docs subscription_updated_datetime %}
+
+Datetime the subscription was updated.
+
+{% enddocs %}
+
 {% docs subscription_created_datetime_adjusted %}
 
 Some subscriptions are created after the effective date of the subscription. In order to properly attribute subscriptions across the entire effective date, we adjust the created date to reflect the minimum between the first created date (version 1 of the subscription) and the subscription_start_date for that subscription version.
@@ -3982,5 +4018,11 @@ The month when the segmented charge ends or ended.
 {% docs is_current_date %}
 
 Flag to filter a given model to today's data.
+
+{% enddocs %}
+
+{% docs first_commit_at %}
+
+Time of first commit on a merge request.
 
 {% enddocs %}

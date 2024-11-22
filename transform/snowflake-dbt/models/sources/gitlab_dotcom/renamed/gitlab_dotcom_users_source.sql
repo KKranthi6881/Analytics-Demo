@@ -60,7 +60,7 @@ renamed AS (
     otp_grace_period_started_at::TIMESTAMP                                             AS otp_grace_period_started_at,
     external::BOOLEAN                                                                  AS is_external_user,
     NULL                                                                               AS organization,
-    auditor::BOOLEAN                                                                   AS auditor,
+    auditor::BOOLEAN                                                                   AS is_auditor,
     require_two_factor_authentication_from_group::BOOLEAN                              AS does_require_two_factor_authentication_from_group, -- noqa:L016
     two_factor_grace_period::NUMBER                                                    AS two_factor_grace_period,
     last_activity_on::TIMESTAMP                                                        AS last_activity_on,
@@ -75,13 +75,13 @@ renamed AS (
     managing_group_id::NUMBER                                                          AS managing_group_id,
     -- bot_type::NUMBER  // removed from prod
     role::NUMBER                                                                       AS role_id,
-    {{ user_role_mapping(user_role='role') }}::VARCHAR                                 AS role, -- noqa:L029
+    {{ user_role_mapping(user_role='role') }}::VARCHAR                                                                       AS role, -- noqa:L029
     username::VARCHAR                                                                  AS user_name,
     first_name::VARCHAR                                                                AS first_name,
     last_name::VARCHAR                                                                 AS last_name,
     name::VARCHAR                                                                      AS users_name,
     user_type::NUMBER                                                                  AS user_type_id,
-    {{ user_type_mapping('user_type') }}                                               AS user_type
+    {{ user_type_mapping('user_type') }}                                                                                AS user_type
 
   FROM source
 
@@ -106,7 +106,7 @@ final AS (
       'Service Account',
       'LLM Bot',
       'Duo Code Review Bot'
-     ), 1, 0)::BOOLEAN                 AS is_bot
+    ), 1, 0)::BOOLEAN AS is_bot
   FROM renamed
 
 )

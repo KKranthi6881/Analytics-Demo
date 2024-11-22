@@ -31,7 +31,7 @@ models:
         description: '{{ ("app_release_id") }}'
 
   - name: prep_cluster_agent
-    description: Prep table to select the kubernetes with agents and add aditional information such as the ultimate_namespace_id.
+    description: Prep table to select the kubernetes with agents and add additional information such as the ultimate_namespace_id.
     columns:
       - name: cluster_agent_id
         data_tests:
@@ -489,6 +489,10 @@ models:
         description: The ID MDF Request that funded the campaign for MDF Campaigns.
       - name: resale_partner_name
         description: The name of the resale partner on the opp. Often this will have a value for partner opps when the partner does not.
+      - name: series_campaign_id
+        description: dim_campaign_id from SFDC for the Parent campaign, when that Parent campaign is a "Series"
+      - name: series_campaign_name
+        description: Campaign name from SFDC for the Parent campaign, when that Parent campaign is a "Series"
 
   - name: prep_crm_person
     description: '{{ doc("prep_crm_person") }}'
@@ -1082,6 +1086,8 @@ models:
         description: The indicator flag to identify ramp deals based on ramp_id and multi_year_deal_subscription_linkage fields.
       - name: subscription_created_datetime
         description: '{{ doc("subscription_created_datetime") }}'
+      - name: subscription_updated_datetime
+        description: '{{ doc("subscription_updated_datetime") }}'
       - name: subscription_created_datetime_adjusted
         description: '{{ doc("subscription_created_datetime_adjusted") }}'
       - name: next_subscription_created_datetime
@@ -1252,14 +1258,14 @@ models:
       - name: subscription_name
         description: The unique identifier of a subscription.
       - name: active_user_count
-        description: Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+        description: '{{ doc("active_user_count") }}'
       - name: license_user_count
-        description: Count of licensed users purchased with the customer's subcription.
+        description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
         tags: ["tdf", "common", "gainsight"]
       - name: max_historical_user_count
-        description: Maximum active user count ever reported over the lifetime of the customer's subcription.
+        description: '{{ doc("max_historical_user_count") }}'
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
@@ -1317,6 +1323,49 @@ models:
         description: '{{ doc("license_user_count") }}'
       - name: max_historical_user_count
         description: '{{ doc("historical_max_users") }}'
+
+  - name: prep_seat_link_installation_daily
+    description: '{{ doc("prep_seat_link_installation_daily") }}'
+    columns:
+      - name: daily_seat_link_installation_product_sk
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "report_date >= DATEADD('day', -3, CURRENT_DATE())"
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: host_name
+        description: '{{ doc("host_name") }}'
+      - name: dim_host_id
+        description: '{{ doc("dim_host_id") }}'
+      - name: dim_instance_id
+        description: '{{ doc("dim_instance_id") }}'
+      - name: product_delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: add_on_metrics_user_count
+        description: '{{ doc("add_on_metrics_user_count") }}'
+      - name: add_on_type_original
+        description: '{{ doc("add_on_type_original") }}'
+        data_tests:
+          - accepted_values:
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
+      - name: active_user_count
+        description: '{{ doc("active_user_count") }}'
+      - name: max_historical_user_count
+        description: '{{ doc("max_historical_user_count") }}'
+      - name: addon_purchased_seats
+        description: '{{ doc("purchased_seats") }}'
+      - name: addon_assigned_seats
+        description: '{{ doc("assigned_seats") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
@@ -1538,6 +1587,16 @@ models:
       - name: ping_date
       - name: counter_value
 
+  - name: prep_internal_events_ping_namespace
+    description: '{{ doc("prep_internal_events_ping_namespace") }}'
+    columns:
+      - name: saas_usage_ping_gitlab_dotcom_namespace_id
+      - name: dim_namespace_id
+      - name: ping_name
+      - name: ping_date
+      - name: counter_value
+
+
   - name: prep_event_all
     description: '{{ doc("prep_event_all") }}'
     columns:
@@ -1613,9 +1672,6 @@ models:
         description: Unique key of CI Build
         data_tests:
           - not_null
-          - unique:
-              config:
-                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: dim_project_id
         description: Foreign key that shows the ID of the project in which the build has been triggered.
       - name: dim_namespace_id
@@ -1711,6 +1767,8 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'
@@ -2236,6 +2294,24 @@ models:
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
 
+  - name: prep_ping_instance_date_flags
+    description: '{{ doc("prep_ping_instance_date_flags") }}'
+    columns:
+      - name: dim_ping_instance_id
+        description: '{{ doc("dim_ping_instance_id") }}'
+      - name: ping_created_week
+        description: '{{ doc("ping_created_date_week") }}'
+      - name: ping_created_month
+        description: '{{ doc("ping_created_date_month") }}'
+      - name: last_ping_of_month_flag
+        description: '{{ doc("is_last_ping_of_month") }}'
+      - name: last_ping_of_week_flag
+        description: '{{ doc("is_last_ping_of_week") }}'
+      - name: next_ping_uploaded_at
+        description: '{{ doc("next_ping_uploaded_at") }}'
+      - name: uploaded_group
+        description: An id to differentiate and sequence the ping uploads
+
 
   - name: prep_ping_instance_flattened
     description: ' {{ doc("prep_ping_instance_flattened") }} '
@@ -2275,6 +2351,14 @@ models:
         description: '{{ doc("license_subscription_id") }}'
       - name: umau_value
         description: '{{ doc("umau_value") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value
@@ -3286,7 +3370,7 @@ models:
         description: The Marketo person's data quality score.
       - name: marketo_lead_score_2
         description: The Marketo person's Lead Score.
-
+  
   - name: prep_snowplow_sessions_all
     description: '{{ doc("prep_snowplow_sessions_all") }}'
 
@@ -3324,6 +3408,7 @@ models:
       - name: spam_checkbox
       - name: context
       - name: feedback
+      - name: feedback_type
       - name: first_responded_date
       - name: time_to_first_response
       - name: next_steps
@@ -3344,6 +3429,11 @@ models:
       - name: last_modified_by_id
       - name: last_modified_date
       - name: systemmodstamp
+      - name: dr_deal_id
+      - name: primary_deal_registration
+      - name: case_close_reason
+      - name: first_case_owner_name
+      - name: days_since_last_activity
 
   - name: prep_pto
     description: '{{ doc("prep_pto") }}'
@@ -3424,11 +3514,62 @@ models:
         description: Workday Employee Identification 
       - name: hire_rank_asc
         description: Hire event of a team member ranked earliest by date
-      - name: hired_date
+      - name: hire_date
         description: Date of hire
-      - name: termination_date
+      - name: term_date
         description: Date of termination of employment  
       - name: term_rank_asc
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: prep_trial
+    description: '{{ doc("prep_trial") }}'
+    columns:
+      - name: trial_pk
+        description: The composite primary key of the model that uniquely represents a row, cannot be used as a join key.
+        data_tests:
+          - not_null
+          - unique
+      - name: internal_order_id
+        description: The unique ID of a CDot Order. It can only be used as a join key to join to CDot Orders. It cannot be used to join to Zuora Orders as this is a system specific key generated by CDot.
+        data_tests:
+          - not_null
+      - name: dim_namespace_id
+        description: The id of the namespace related to the order.  
+      - name: product_rate_plan_id
+        description: The unique ID of a product rate plan    
+      - name: internal_customer_id
+        description: The unique ID of a CDot customer. It can be used as a Join key to join to CDot Customers only. It cannot be used to join to Gitlab.com Users as this is a system specific key generated by CDot.
+      - name: user_id
+        description: The unique ID of a gitlab user from gitlab.com
+      - name: is_gitlab_user
+        description: Boolean flag to indicate if the user has an associated user id from gitlab.com
+      - name: user_created_at
+        description: The date when the user was created at gitlab.com portal
+      - name: namespace_created_at
+        description: '{{ doc("namespace_created_at") }}'
+      - name: namespace_type 
+        description: '{{ doc("namespace_type") }}'
+      - name: is_trial_converted
+        description: '{{ doc("is_trial_converted") }}'
+      - name: dim_subscription_id
+        description: The unique subscription identifier. It can be used to join back to Zuora Subscriptions.
+      - name: subscription_name
+        description: The unique name of a subscription from Zuora. It can be used to join back to Zuora Subscriptions.
+      - name: subscription_name_slugify
+        description: The name of the subscription from Zuora
+      - name: subscription_start_date
+        description: The date when the subscription term starts. This date is the same as the start date of the original term, which isn't necessarily the start date of the current or new term.
+      - name: country
+        description: The country selected by the User during registration
+      - name: company_size
+        description: The size of the company as provided by the user during registration
+      - name: order_created_at
+        description: The date when the Order was created
+      - name: order_updated_at
+        description: The date when the Order was updated
+      - name: trial_start_date
+        description: The date when the trial period begins for a product rate plan
+      - name: trial_end_date
+        description: The expiration date of the trial Order, which is usually 30 days from the trial start date

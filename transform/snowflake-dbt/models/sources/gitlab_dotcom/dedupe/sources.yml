@@ -191,6 +191,8 @@ sources:
         identifier: gitlab_db_gitlab_subscriptions
       - name: gpg_signatures
         identifier: gitlab_db_gpg_signatures
+      - name: group_audit_events
+        identifier: gitlab_db_group_audit_events
       - name: group_group_links
         identifier: gitlab_db_group_group_links
       - name: identities
@@ -316,8 +318,6 @@ sources:
       - name: protected_environments
         identifier: gitlab_db_protected_environments
         freshness: null
-      - name: remote_development_agent_configs
-        identifier: gitlab_db_remote_development_agent_configs
       - name: related_epic_links
         identifier: gitlab_db_related_epic_links
       - name: releases
@@ -382,6 +382,8 @@ sources:
         identifier: gitlab_db_users_security_dashboard_projects
       - name: vulnerabilities
         identifier: gitlab_db_vulnerabilities
+      - name: vulnerability_identifiers
+        identifier: gitlab_db_vulnerability_identifiers
       - name: vulnerability_occurrences
         identifier: gitlab_db_vulnerability_occurrences
       - name: vulnerability_reads

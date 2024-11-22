@@ -33,7 +33,7 @@ target_user_roles AS (
     ('Executive', TRUE),
     ('Field CTO', TRUE),
     ('Field Marketing Director', TRUE),
-    ('Field Marketing Manager - Global', TRUE),
+    ('Field Marketing Manager_Global', TRUE),
     ('Global CSE Director', TRUE),
     ('VP Sales Development', TRUE),
     ('VP PARTNERS', TRUE),
@@ -47,6 +47,26 @@ target_user_roles AS (
     ('Marketing Program Manager', FALSE),
     ('ABM Manager', FALSE)
   ) AS roles (target_roles, has_pubsec)
+),
+
+override_crm_users AS (
+  -- This table is the list of crm users where it is needed to override the geo assignment and grant access to everything
+  SELECT *
+  FROM (
+    VALUES
+      ('0054M000004PAFYQA4')
+    ) AS geos (crm_user_id)
+),
+
+override_pubsec_user_roles AS (
+  -- This table is the list of crm user roles where it is needed to override the geo assignment and grant access to PubSec accounts
+  SELECT *
+  FROM (
+    VALUES
+      ('00E8X000001vcEQUAY'),
+      ('00E8X000001vcEfUAI'),
+      ('00E8X000001vcDXUAY')
+    ) AS geos (crm_user_role_id)
 ),
 
 sfdc_user_source AS (
@@ -66,17 +86,25 @@ sfdc_filtered AS (
     sfdc_user_source.user_email,
     sfdc_user_source.crm_user_geo,
     sfdc_user_source.user_role_name,
+    sfdc_user_source.user_role_id,
     IFF(target_geos.target_geos IS NOT NULL, TRUE, FALSE)        AS has_user_geo,
     IFF(target_user_roles.target_roles IS NOT NULL, TRUE, FALSE) AS has_global,
     IFF(
       target_user_roles.target_roles IS NOT NULL
       AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
-    )                                                            AS has_pubsec
+    )                                                            AS has_pubsec,
+    IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
+    IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override
+
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
   LEFT JOIN target_user_roles
     ON LOWER(sfdc_user_source.user_role_name) = LOWER(target_user_roles.target_roles)
+  LEFT JOIN override_crm_users
+    ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
+  LEFT JOIN override_pubsec_user_roles
+    ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -94,18 +122,19 @@ geo_list AS (
   SELECT DISTINCT crm_user_geo
   FROM sfdc_filtered
   WHERE crm_user_geo IS NOT NULL
-    AND has_user_geo = TRUE
+    AND has_user_geo = TRUE 
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo
+  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo.
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
     user_email,
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
-  WHERE has_user_geo
+  WHERE has_user_geo = TRUE
+    AND has_crm_user_override = FALSE
 ),
 
 all_accounts AS (
@@ -124,6 +153,7 @@ all_accounts AS (
   WHERE geo_users.user_email IS NULL
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
+    AND sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 non_pubsec AS (
@@ -143,17 +173,18 @@ non_pubsec AS (
     AND sfdc_filtered.has_pubsec = FALSE
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
+    AND sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 channel_sfdc_users AS (
   SELECT
-    sfdc_user_source.user_email,
+    sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
     'all_sfdc_users' AS entitlement_basis
-  FROM sfdc_user_source
+  FROM sfdc_filtered
   LEFT JOIN target_geos
     ON target_geos.target_geos = 'CHANNEL'
-  WHERE sfdc_user_source.is_active = TRUE 
+  WHERE sfdc_filtered.has_crm_user_override = FALSE
 ),
 
 non_sfdc_safe AS (
@@ -168,6 +199,27 @@ non_sfdc_safe AS (
     ON sfdc_filtered.user_email = tableau_safe_users.user_email
   CROSS JOIN target_geos
   WHERE sfdc_filtered.user_email IS NULL
+),
+
+pubsec_override AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'pubsec_override' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'PUBSEC'
+  WHERE  sfdc_filtered.has_pubsec_user_role_override = TRUE
+),
+
+crm_user_override AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'crm_user_override'     AS entitlement_basis
+  FROM sfdc_filtered
+  CROSS JOIN target_geos
+  WHERE sfdc_filtered.has_crm_user_override = TRUE
 ),
 
 combined AS (
@@ -208,6 +260,22 @@ combined AS (
     non_sfdc_safe.user_email,
     entitlement_basis
   FROM non_sfdc_safe
+
+  UNION ALL
+
+  SELECT DISTINCT
+    pubsec_override.crm_geo,
+    pubsec_override.user_email,
+    entitlement_basis
+  FROM pubsec_override
+  
+  UNION ALL
+
+  SELECT DISTINCT
+    crm_user_override.crm_geo,
+    crm_user_override.user_email,
+    entitlement_basis
+  FROM crm_user_override
 
 )
 

@@ -17,7 +17,6 @@ class Utils:
     """
 
     ENCODING = "utf8"
-
     SQL_KEY = "sql"
     REDIS_KEY = "redis"
 
@@ -32,7 +31,6 @@ class Utils:
 
     TRANSFORMED_INSTANCE_SQL_QUERIES_FILE = "transformed_instance_queries.json"
     META_DATA_INSTANCE_SQL_QUERIES_FILE = "meta_data_instance_queries.json"
-    NAMESPACE_FILE = "usage_ping_namespace_queries.json"
 
     HAVING_CLAUSE_PATTERN = re.compile(
         "HAVING.*COUNT.*APPROVAL_PROJECT_RULES_USERS.*APPROVALS_REQUIRED",
@@ -61,17 +59,29 @@ class Utils:
     RENAMED_TABLE_MAPPING = {
         "p_ci_builds": "ci_builds",
         "p_ci_job_artifacts": "ci_job_artifacts",
+        "p_ci_pipelines": "ci_pipelines",
     }
 
     def __init__(self):
         config_dict = env.copy()
-
+        self.database = config_dict["SNOWFLAKE_PROD_DATABASE"]
         self.headers = {
             "PRIVATE-TOKEN": config_dict.get("GITLAB_ANALYTICS_PRIVATE_TOKEN", None)
         }
 
+        self.config = {
+            "saas_usage_ping": {
+                "source_file": "usage_ping_namespace_queries.json",
+                "table_name": "gitlab_dotcom_namespace",
+            },
+            "internal_events_namespace_metrics": {
+                "source_file": "internal_events_namespace_queries.json",
+                "table_name": "internal_events_namespace_metrics",
+            },
+        }
+
     @staticmethod
-    def quoted(input_str: str) -> str:
+    def quoted(input_str) -> str:
         """
         Returns input string with single quote
         """

@@ -150,13 +150,8 @@ models:
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
-
       - name: created_at
         tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null:
-              config:
-                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
 
   - name: gitlab_dotcom_ci_group_variables_source
     description: Base model for Gitlab.com ci_group_variables
@@ -687,6 +682,17 @@ models:
         data_tests:
           - not_null
       - name: updated_at
+        data_tests:
+          - not_null
+
+  - name: gitlab_dotcom_group_audit_events_source
+    description: Base model for Gitlab.com ssh_signatures
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
         data_tests:
           - not_null
 
@@ -1705,6 +1711,21 @@ models:
       Base model for Gitlab.com vulnerabilities.
     columns:
       - name: vulnerability_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null
+
+  - name: gitlab_dotcom_vulnerability_identifiers_source
+    description: >-
+      Base model for Gitlab.com vulnerability_identifiers.
+    columns:
+      - name: id
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null

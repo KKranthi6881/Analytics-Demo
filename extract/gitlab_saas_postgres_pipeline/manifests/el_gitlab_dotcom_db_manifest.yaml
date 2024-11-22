@@ -80,6 +80,26 @@ tables:
       FROM p_ci_builds
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  ci_builds_metadata:
+    additional_filtering: AND id > 5226936926
+    export_schema: 'gitlab_com'
+    is_incremental: True
+    database_type: ci
+    export_table: ci_builds_metadata
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT project_id
+      , timeout
+      , timeout_source
+      , interruptible
+      , config_options
+      , config_variables
+      , has_exposed_artifacts
+      , id
+      , exit_code
+      FROM p_ci_builds_metadata
+    incremental_type: 'load_by_id'
   ci_secure_files:
     dbt_source_model: true
     deletes_exempt: True
@@ -1038,6 +1058,25 @@ tables:
       FROM grafana_integrations
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  group_audit_events:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: group_audit_events
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , group_id
+      , created_at
+      , author_id
+      , target_id
+      , event_name
+      , CASE WHEN event_name ilike '%%seat_control%%' THEN details ELSE '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
+      FROM group_audit_events
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   gpg_signatures:
     deletes_exempt: True
     is_incremental: True
@@ -1254,6 +1293,7 @@ tables:
       , sprint_id
       , health_status
       , work_item_type_id
+      , correct_work_item_type_id
       FROM issues
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1944,7 +1984,7 @@ tables:
       , setup_for_company
       , jobs_to_be_done
       , experiment_features_enabled
-      , code_suggestions
+      , NULL AS code_suggestions
       , early_access_program_participant
       , early_access_program_joined_by_id
       , seat_control
@@ -2084,7 +2124,6 @@ tables:
       , namespace_id
       , created_at
       , updated_at
-      , git_write_at
       , merge_request_created_at
       , pipeline_created_at
       , user_added_at
@@ -2479,22 +2518,6 @@ tables:
       , author_id
       , NULL AS sha
       FROM releases
-      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
-        AND '{END_TIMESTAMP}'::timestamp
-  remote_development_agent_configs:
-    deletes_exempt: True
-    is_incremental: True
-    database_type: main
-    export_schema: "gitlab_com"
-    export_table: remote_development_agent_configs
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , cluster_agent_id
-      , created_at
-      , updated_at
-      FROM remote_development_agent_configs
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   remote_mirrors:
@@ -3171,7 +3194,7 @@ tables:
       , created_at
       , updated_at
       , severity
-      , confidence
+      , NULL as confidence
       , report_type
       , project_id
       , scanner_id
@@ -3182,6 +3205,27 @@ tables:
       , NULL AS raw_metadata
       , vulnerability_id
       FROM vulnerability_occurrences
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  vulnerability_identifiers:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'vulnerability_identifiers'
+    export_table_primary_key: 'id'
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , project_id
+      , fingerprint
+      , external_type
+      , external_id
+      , name
+      , url
+      FROM vulnerability_identifiers
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   vulnerability_state_transitions:

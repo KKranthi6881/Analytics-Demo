@@ -1,6 +1,6 @@
 # Welcome to the GitLab Data Program :tada:
 
-Welcome to the GitLab Data Program -- we're excited to have you! The goal of this issue is to help bring you, our new data team member, up to speed in the GitLab Data Team's analytics stack as efficiently as possible, without sacrificing quality for speed. You should complete and close the Data Team on-boarding issue within 1 week after you have completed the GitLab company on-boarding issue. 
+Welcome to the GitLab Data Program -- we're excited to have you! The goal of this issue is to help bring you, our new data team member, up to speed in the GitLab Data Team's analytics stack as efficiently as possible, without sacrificing quality for speed. You should complete and close the Data Team on-boarding issue within 1 week after you have completed the GitLab company on-boarding issue.
 
 ## Table of Contents
 - [Getting Started](#getting-started-)
@@ -38,7 +38,7 @@ Please watch one minute of [this clip](https://www.youtube.com/watch?v=LqzDY76Q8
 
 ## Access Requests <!-- The purpose of this section is to identify and drive access to all of the groups, applications, and data sources the team member will need.  -->
 
-You will need access to several groups, applications, tools, and data sources for your every day work.  Your manager will take care of these, but review the list and ask your manager if you have any questions. 
+You will need access to several groups, applications, tools, and data sources for your every day work.  Your manager will take care of these, but review the list and ask your manager if you have any questions.
 
 <details>
 
@@ -49,9 +49,10 @@ You will need access to several groups, applications, tools, and data sources fo
 **Note:** Manager, many if not all of these [Access Request](https://about.gitlab.com/handbook/business-technology/team-member-enablement/onboarding-access-requests/access-requests/) can be done with a single issue.  Please review this section for all relevant requests and combine as many of them as possible.
 
 | Access To | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | Data Governance & Quality Analyst|Method |
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ | 
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ |
 |  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Yes |Access Request |
 |  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Creator |Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
+|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md) |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
 |  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
@@ -76,16 +77,15 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Google Drive folder: SheetLoad | No |Yes | Yes | Yes | Yes | Yes |? |
 |  Google Drive folder: Boneyard | No |Yes | Yes | Yes | Yes | Yes |? |
 |  Service Account Credentials: Google Cloud | No | No | ? | No | Yes |No |? |
-|  Monte Carlo Data | No | No | Editor | Editor | Editor | Editor | Access Request | 
+|  Monte Carlo Data | No | No | Editor | Editor | Editor | Editor | Access Request |
+|  Chef Repo, role: `data-team`| No | No | No | No  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/26972)  |
 
 - [ ] Manager: Complete access requests for the new team member based on there assigned responsibilities following the provided method.
-    - [ ] Snowflake - Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10857)
-    - [ ] Salesforce - Access Request 
-    - [ ] Zuora - Access Request   
-    - [ ] Marketo - Access Request   
-    - [ ] Netsuite - Access Request    
-    - [ ] Zendesk - [Licence Request](https://about.gitlab.com/handbook/support/internal-support/#regarding-licensing-and-subscriptions) 
-    - [ ] Lucid Chart - Access Request   
+    - [ ] Salesforce - Access Request
+    - [ ] Zuora - Access Request
+    - [ ] Marketo - Access Request
+    - [ ] Netsuite - Access Request
+    - [ ] Zendesk - [Licence Request](https://about.gitlab.com/handbook/support/internal-support/
 
 </details>
 
@@ -98,7 +98,7 @@ Getting to know the team will require purposeful steps on your part in our all-r
 <summary>Team Member Steps</summary>
 
 - [ ] Review the [org chart](https://www.myworkday.com/gitlab/d/inst/247$55/rel-task/2998$10935.htmld) to find your immediate team and the greater Data Team. Using your browser search to find your self on the page can be a quick way to find your team.
-- [ ] Schedule coffee chats with members of the Data Team starting with those in your immediate team. These should be in addition to the ones you do with other GitLab team members. Once you have fully onboarded, consider creating recurring meetings for every 3-4 weeks with everyone you will work closely with. 
+- [ ] Schedule coffee chats with members of the Data Team starting with those in your immediate team. These should be in addition to the ones you do with other GitLab team members. Once you have fully onboarded, consider creating recurring meetings for every 3-4 weeks with everyone you will work closely with.
 
 </details>
 
@@ -113,7 +113,7 @@ There are many slack channels for communication of data team needs and informati
 - [ ] Join the Slack channels appropriate for your role:
 
 | Channel | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer | Data Governance & Quality Analyst|
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: |  :-----------: | 
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: |  :-----------: |
 | `data` | Yes | Yes | Yes | Yes | Yes | Yes|
 | `data-lounge` | Yes | Yes | Yes | Yes | Yes | Yes|
 | `data-daily` | No | Yes | Yes | Yes | Yes | Yes|
@@ -138,8 +138,8 @@ Your computer set up is critical to working efficiently.  This section will help
 
 - [ ] Set up your machine for everyday use based on your role and the steps outlined in the table below
 
-| Step | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer |  Data Governance & Quality Analyst | 
-| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | :-----------: | 
+| Step | Distributed Data Analyst | Data Analyst | Analytics Engineer | Data Scientist | Data Engineer |  Data Governance & Quality Analyst |
+| ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | :-----------: |
 | [Core Steps](#core-steps) | Yes | Yes | Yes | Yes | Yes | Yes|
 | [Command Line Interface](#command-line-interface) | No | No | No | No | Yes | No|
 | [Google Cloud](#google-cloud) | No | No | No | Yes | Yes | No|
@@ -153,7 +153,7 @@ Your computer set up is critical to working efficiently.  This section will help
 - [ ] Check that you have create your SSH keys by typing `ssh -T git@gitlab.com` into your terminal which should return "Welcome to GitLab, " + your_username.  :red_circle: This set up is required for subsequent steps
   - [ ] If your SSH keys have not been created follow [these steps](https://docs.gitlab.com/ee/user/ssh.html).  Make the SSH key with no password.
 
-**Note:** The following script is intended to set up the basic tools and environments that are standard for working with the data at GitLab.  There are optional tools and set up in the following sections.  If you are comfortable using the terminal to install these tools then you can use the script as a guide, otherwise run the script with the provided commands. 
+**Note:** The following script is intended to set up the basic tools and environments that are standard for working with the data at GitLab.  There are optional tools and set up in the following sections.  If you are comfortable using the terminal to install these tools then you can use the script as a guide, otherwise run the script with the provided commands.
 
 _**THE SCRIPT SHOULD ONLY BE RUN ON YOUR GITLAB-ISSUED LAPTOP.** If you run this on your personal computer, we take no responsibility for the side effects._
 
@@ -165,18 +165,18 @@ _**THE SCRIPT SHOULD ONLY BE RUN ON YOUR GITLAB-ISSUED LAPTOP.** If you run this
     ```
     - This may take a while, and it might ask you for your password (multiple times) before it's done. Here's what this does:
         - Installs iTerm, a mac-OS terminal replacement
-        - Installs VSCode, an open source text editor. 
+        - Installs VSCode, an open source text editor.
             - VSCode is recommended for multiple reasons including community support, the [GitLab workflow](https://marketplace.visualstudio.com/items?itemName=fatihacet.gitlab-workflow) extension, and the LiveShare features.
-        - Installs oh-my-zsh for easy terminal theming, git autocomplete, and a few other plugins. 
+        - Installs oh-my-zsh for easy terminal theming, git autocomplete, and a few other plugins.
             - If you are curious or would like to change the look and feel of your shell please [go here](https://github.com/ohmyzsh/ohmyzsh).
         - Installs jump, an easy way to move through the file system. [Please find here more details on how to use jump](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/jump)
-        - Installs miniforge, how we recommend folks get their python distribution. 
+        - Installs miniforge, how we recommend folks get their python distribution.
         - Adds alias and environment variables needed for running dbt and other helper commands
 - [ ] Open a new terminal and test the following commands
     - [ ] `jump analytics` this should change the directory to `~/repos/analytics`
     - [ ] `jump handbook` this should change the directory to  `~/repos/www-gitlab-com`
     - [ ] `gl_open` if you are in a repo directory this command will open that repo on GitLab
-    
+
 **Note:** If the `jump` commands do not work they can be set manually by navigating to the desired repo with the terminal and using the `mark` command and the appropriate label.
 
 **Note:** If the `gl_open` command does not work inspect your `~/.zshrc` file to make sure it has the command `source make_life_easier.zsh`.
@@ -191,7 +191,7 @@ _**THE SCRIPT SHOULD ONLY BE RUN ON YOUR GITLAB-ISSUED LAPTOP.** If you run this
 
 - [ ] Install the [gcloud sdk](https://cloud.google.com/sdk/docs/quickstart-macos) and authenticate once you're provisioned.
     - [ ] Confirm service account credentials provided by your manager.
-    - [ ] Point the environment variable `GOOGLE_APPLICATION_CREDENTIALS` in your .zshrc file, which can be accessed by `vi ~/.zshrc`, to the key provided by your manager. 
+    - [ ] Point the environment variable `GOOGLE_APPLICATION_CREDENTIALS` in your .zshrc file, which can be accessed by `vi ~/.zshrc`, to the key provided by your manager.
 - [ ] Install [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/#install-with-homebrew-on-macos)
 - [ ] Install the [awscli](https://aws.amazon.com/cli/)
 
@@ -205,22 +205,22 @@ Data team uses GCP (Google Cloud Platform) as our cloud provider. GCP credential
         ```zsh
         echo 'export GOOGLE_APPLICATION_CREDENTIALS=~/filename.json' >> ~/.zshrc
         ```
-        - If you already have the variable  `GOOGLE_APPLICATION_CREDENTIALS`  modify its value to the file path and file name instead of adding a new one. 
+        - If you already have the variable  `GOOGLE_APPLICATION_CREDENTIALS`  modify its value to the file path and file name instead of adding a new one.
     - [ ] Refresh this file by sourcing it back, by running command in terminal: `source ~/.zshrc`.
 
 ### Airflow
 
-#### Setting up ~/.kube/config 
+#### Setting up ~/.kube/config
 
 **Ensure you have your service credentials configured, and the ${GOOGLE_APPLICATION_CREDENTIALS} variable is set locally as instructed above**
 
 These instructions will assume that your kubectl configuration was saved at the default location `~/.kube/config`:
 - [ ] Run `gcloud container clusters get-credentials data-ops --zone us-west1-a --project gitlab-analysis` to connect to the Airflow kubernetes cluster, and configure your `~/.kube/config` file
 - [ ] Create a duplicate of this file called `config_docker` by running this command (from any directory in your terminal): `cp ~/.kube/config ~/.kube/config_docker`
-- [ ] Open the copied file in a text editor. 
+- [ ] Open the copied file in a text editor.
 - [ ] Find the line with `cmd-path: /Users/{your username}/google-cloud-sdk/bin/gcloud` and *replace* it with `cmd-path: /usr/lib/google-cloud-sdk/bin/gcloud`
 
-There are two config files because the `config` file will be used for running kubectl commands locally. 
+There are two config files because the `config` file will be used for running kubectl commands locally.
 And the `config_docker` file will be used by the docker containers when you are running Airflow locally. The latter file is passed to the containers via the analytics/docker-compose.yml file.
 
 - [ ] Install [Rancher Desktop](https://rancherdesktop.io/) using the UI install specified for your system
@@ -230,26 +230,26 @@ And the `config_docker` file will be used by the docker containers when you are 
   - [ ] Airflow does not require a huge amount of resources, 4GB of RAM and 2 CPUs should be sufficient.
   - [ ] Ensure that you select the `dockerd` container runtime in `Kubernetes Settings`.
       - [ ] If you installed v1.13.1 you can find `dockerd` under Preferences and then Container Engine. It can happen that the Preferences screen does not load. A restart of your machine should help.
-  - [ ] Ensure that you select to create symbologic links to the docker command line path (`/usr/local/bin/docker`) in the `Supporting Utilities` section. 
+  - [ ] Ensure that you select to create symbologic links to the docker command line path (`/usr/local/bin/docker`) in the `Supporting Utilities` section.
   - [ ] Install the docker-compose cli by running through the below:
     - `brew install docker docker-compose`
     - Confirm install
     - `docker-compose --version`
     - Optionally, install [command completion](https://docs.docker.com/compose/completion/) for the bash and zsh shell.
-- [ ] Run `make init-airflow` from the base of the analytics directory, this sets up the Airflow db locally. 
-- [ ] Run `make airflow` from the base of the analytics directory, this will spin up Airflow at localhost:8080. The default local credentials are specified in the Makefile. 
+- [ ] Run `make init-airflow` from the base of the analytics directory, this sets up the Airflow db locally.
+- [ ] Run `make airflow` from the base of the analytics directory, this will spin up Airflow at localhost:8080. The default local credentials are specified in the Makefile.
 - [ ] Read the Airflow section on the [Data Infrastructure page](https://about.gitlab.com/handbook/business-ops/data-team/platform/infrastructure/#airflow)
 
 ### Jupyter
 
 - [ ] Ensure you've setup your dbt for running locally as mentioned above. The ./.dbt/profiles.yml file is a pre-requisite for this process. If you do not want dbt you can manually create the ./.dbt/profiles.yml file based off the [sample profile](https://gitlab.com/gitlab-data/analytics/-/blob/master/admin/sample_profiles.yml)
-- [ ] Clone the data-science repo into your repos directory: 
+- [ ] Clone the data-science repo into your repos directory:
     ``` git clone git@gitlab.com:gitlab-data/data-science.git```
-- [ ] See the readme provided in the [handbook jupyter guide](https://about.gitlab.com/handbook/business-technology/data-team/platform/jupyter-guide/) for further install instructions 
+- [ ] See the readme provided in the [handbook jupyter guide](https://about.gitlab.com/handbook/business-technology/data-team/platform/jupyter-guide/) for further install instructions
 
 ### Optional Steps
 
-- Set up environment to build the handbook locally. [Instructions](https://about.gitlab.com/handbook/git-page-update/) 
+- Set up environment to build the handbook locally. [Instructions](https://about.gitlab.com/handbook/git-page-update/)
 - Consider downloading and installing [Little Snitch](https://www.obdev.at/products/littlesnitch/index.html) - You can submit for reimbursement for the full version
 - Install Data Grip (from JetBrains) for interfacing with databases
     - Follow [this process](https://about.gitlab.com/handbook/tools-and-tips/other-apps/#jetbrains) for requesting a license for Data Grip.  Until you have a license, you can easily use Data Grip on a trial basis for 30 days
@@ -266,12 +266,12 @@ And the `config_docker` file will be used by the docker containers when you are 
     - We recommend not setting your schema so you can select from the many options.
 - Consider installing [tldr](https://tldr.sh/) for easy reference to common CLI commands
 
-#### Terminal Improvements 
+#### Terminal Improvements
 
 - [Improved terminal navigation](https://stackoverflow.com/a/23963086) with arrow keys.
 - Disabling [autocorrect in zsh](https://coderwall.com/p/jaoypq/disabling-autocorrect-in-zsh) if it annoys you.
-- Terminal theming - In the onboarding script the terminal has been configured to use the [bira OhMyZsh theme](https://github.com/ohmyzsh/ohmyzsh/wiki/Themes#bira). However if you would like an improved and configurable theme install [PowerLevel10K](https://github.com/romkatv/powerlevel10k) by running the below command from your terminal: 
-    ``` 
+- Terminal theming - In the onboarding script the terminal has been configured to use the [bira OhMyZsh theme](https://github.com/ohmyzsh/ohmyzsh/wiki/Themes#bira). However if you would like an improved and configurable theme install [PowerLevel10K](https://github.com/romkatv/powerlevel10k) by running the below command from your terminal:
+    ```
     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
     ```
     Then reopen your terminal and you will be asked to configure this theme. If you would like to reconfigure the theme run `p10k configure`
@@ -293,13 +293,13 @@ On [the Data team handbook page](https://about.gitlab.com/handbook/business-ops/
 
 ### The Data Warehouse - Connecting to Snowflake
 
-- [ ] Login to Snowflake using [Okta](https://gitlab.okta.com/app/UserHome) 
-- [ ] Familiarize yourself with the [Snowflake Web UI](https://docs.snowflake.com/en/user-guide/snowflake-manager.html#worksheet-page) for querying the data warehouse. 
+- [ ] Login to Snowflake using [Okta](https://gitlab.okta.com/app/UserHome)
+- [ ] Familiarize yourself with the [Snowflake Web UI](https://docs.snowflake.com/en/user-guide/snowflake-manager.html#worksheet-page) for querying the data warehouse.
 - [ ] Update your role, warehouse, and database to the same info you're instructed to put in your dbt profile (Ask your manager if this is confusing or check out [roles.yml](https://gitlab.com/gitlab-data/analytics/-/blob/master/permissions/snowflake/roles.yml) to see which roles, warehouses, and databases you've been assigned). The schema does not matter because your query will reference the schema.
   - [ ] Run `alter user "your_user" set default_role = "your_role";` to set the UI default Role to your appropriate role instead of `PUBLIC`. (E.g. `alter user "KDIETZ" set default_role = "KDIETZ";`)
-- [ ] Test your Snowflake connection in the UI by first running selecting which warehouse to use (e.g. `use warehouse ANALYST_XS;`), clicking the "play" button, and then querying a database you have access to (e.g. `select * from "PROD"."COMMON"."DIM_CRM_PERSON" limit 10;`) 
+- [ ] Test your Snowflake connection in the UI by first running selecting which warehouse to use (e.g. `use warehouse ANALYST_XS;`), clicking the "play" button, and then querying a database you have access to (e.g. `select * from "PROD"."COMMON"."DIM_CRM_PERSON" limit 10;`)
 
-We STRONGLY recommend using the UI, but if you must download a SQL development tool, you will need one that is compatible with Snowflake, such as [SQLWorkbench/J](http://sql-workbench.net) or [DataGrip](https://www.jetbrains.com/datagrip/). If you're interested in DataGrip, follow the instructions [optional steps](#optional-steps) section of the [Computer Set Up](#computer-set-up) sections of this issue.   
+We STRONGLY recommend using the UI, but if you must download a SQL development tool, you will need one that is compatible with Snowflake, such as [SQLWorkbench/J](http://sql-workbench.net) or [DataGrip](https://www.jetbrains.com/datagrip/). If you're interested in DataGrip, follow the instructions [optional steps](#optional-steps) section of the [Computer Set Up](#computer-set-up) sections of this issue.
 
 #### Snowflake SQL
 
@@ -330,14 +330,14 @@ _Ensure you've set up your SSH configuration in the previous step as this is req
 
 **Note:** If the `make` commands are not recognizing the python commands you may needs to manually install python 3.8.6 as described in the [optional steps](#optional-steps) section on the computer set up.
 
-#### **Learning** 
+#### **Learning**
 
 - [ ] Familiarize yourself with [dbt](https://www.getdbt.com/) and how we use it by reading our [dbt Guide](https://about.gitlab.com/handbook/business-ops/data-team/platform/dbt-guide/).
 - [ ] Watch [This podcast](https://www.dataengineeringpodcast.com/dbt-data-analytics-episode-81/). It is a general walkthrough of dbt/interview with its creator, Drew Banin.
-- [ ] Read about and and watch [Drew demo dbt docs to Emilie & Taylor](https://blog.getdbt.com/using-dbt-docs/). 
+- [ ] Read about and and watch [Drew demo dbt docs to Emilie & Taylor](https://blog.getdbt.com/using-dbt-docs/).
 - [ ] Read about [Scaling Knowledge](https://blog.getdbt.com/scaling-knowledge/) and the problem we're trying to solve with our documentation.
 
-#### **References** 
+#### **References**
 - [ ] Peruse the [Official Docs](https://docs.getdbt.com).
 - [ ] Read our [SQL Style Guide](https://about.gitlab.com/handbook/business-ops/data-team/platform/sql-style-guide/).
 - [ ] Refer to http://jinja.pocoo.org/docs/2.10/templates/ as a resource for understanding Jinja which is used extensively in dbt.
@@ -351,7 +351,7 @@ _Ensure you've set up your SSH configuration in the previous step as this is req
    - [dbt Labs Blog](https://blog.getdbt.com/)
    - [dbt Discourse](http://discourse.getdbt.com)
 
-### Tableau 
+### Tableau
 
 Tableau is our enterprise standard data visualization application.
 
@@ -394,7 +394,7 @@ Data triagers are the first responders to requests and problems for the Data tea
 
 ## Important Data Sets <!-- This section is for providing the new team member general information and details on data sets specific to there role and tasks.  -->
 
-There are many data sets brought into the Enterprise Data Warehouse, the following sections highlight some of them.  You should review the sections that are relevant for your area of focus, each data set is tagged with areas they support.  The other data sets can be skimmed for your general knowledge and information. 
+There are many data sets brought into the Enterprise Data Warehouse, the following sections highlight some of them.  You should review the sections that are relevant for your area of focus, each data set is tagged with areas they support.  The other data sets can be skimmed for your general knowledge and information.
 
 <details>
 
@@ -440,7 +440,7 @@ Also referred as SFDC, Salesforce.com (Sales Force Dot Com).
   - [ ] [Intro to the Salesforce Platform](https://trailhead.salesforce.com/trails/force_com_admin_beginner/modules/starting_force_com).
   - [ ] [Data Modeling](https://trailhead.salesforce.com/trails/force_com_admin_beginner/modules/data_modeling).
   - [ ] [Intro to SFDC APIs](https://trailhead.salesforce.com/trails/force_com_dev_intermediate/modules/api_basics).
-- [ ] Review the [general](https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/data_model.htm) data model. 
+- [ ] Review the [general](https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/data_model.htm) data model.
 - [ ] Review the [Sales Objects](https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_erd_majors.htm) data model.
 - [ ] Watch the [SalesForce brain dump session](https://youtu.be/KwG3ylzWWWo).
 
@@ -463,7 +463,7 @@ Also referred as SFDC, Salesforce.com (Sales Force Dot Com).
     - [ ] Review the [Data Model from Zuora for Salesforce](https://knowledgecenter.zuora.com/CA_Commerce/A_Zuora_CPQ/A2_Zuora4Salesforce_Object_Model).
     - [ ] Review the [Data Model inside Zuora](https://knowledgecenter.zuora.com/BB_Introducing_Z_Business/D_Zuora_Business_Objects_Relationship).
     - [ ] Review the [Definitions of Objects](https://knowledgecenter.zuora.com/CD_Reporting/D_Data_Sources_and_Exports/AB_Data_Source_Availability).
-    
+
 
 </details>
 
@@ -534,7 +534,7 @@ SheetLoad is the process by which a Google Sheets and CSVs from GCS or S3 can be
 
 </details>
 
-</details>  
+</details>
 
 
 ## Supporting Information <!-- This section is other information that may be useful for a new team member for getting stated with there work. -->
@@ -555,7 +555,7 @@ SheetLoad is the process by which a Google Sheets and CSVs from GCS or S3 can be
 - Setting up visual studio and git terminals to use for testing locally. [Visual Studio Setup - Data Team](https://youtu.be/t5eoNLUl3x0)
 
 
-### References 
+### References
 
 Suggested bookmarks: none of these are required, but bookmarking these links will make life at GitLab much easier. Some of these are not hyperlinked for security concerns.
 
@@ -566,6 +566,6 @@ Suggested bookmarks: none of these are required, but bookmarking these links wil
 - [dbt Discourse](http://discourse.getdbt.com)
 - [GitLab's dbt Documentation](https://dbt.gitlabdata.com)
 - [Data Team GitLab Activity](https://gitlab.com/groups/gitlab-data/-/activity)
-- [Data Kitchen Data Ops Cookbook](https://drive.google.com/file/d/14KyYdFB-DOeD0y2rNyb2SqjXKygo10lg/view?usp=sharing) 
-- [Data Engineering Cookbook](https://drive.google.com/file/d/1Tm3GiV3P6c5S3mhfF9bm7VaKCtio-9hm/view?usp=sharing) 
+- [Data Kitchen Data Ops Cookbook](https://drive.google.com/file/d/14KyYdFB-DOeD0y2rNyb2SqjXKygo10lg/view?usp=sharing)
+- [Data Engineering Cookbook](https://drive.google.com/file/d/1Tm3GiV3P6c5S3mhfF9bm7VaKCtio-9hm/view?usp=sharing)
 - [Ways of working (WoW) template](https://docs.google.com/document/d/1r_bn6tZjIbZ84o0QqMfSueBHQjR0MRWCGPnQoH6w45c/edit) - it allows you to establish expectations regarding your work, more details can be found [here](https://gitlab.com/gitlab-data/analytics/-/issues/9741). Recommended to use on 1:1 calls with your manager and team members you may work with.

@@ -240,8 +240,8 @@
       mart_crm_opportunity.closed_buckets,
       mart_crm_opportunity.opportunity_category,
       mart_crm_opportunity.source_buckets AS opp_source_buckets,
-      mart_crm_opportunity.opportunity_sales_development_representative,
-      mart_crm_opportunity.opportunity_business_development_representative,
+      mart_crm_opportunity.crm_sales_dev_rep_id,
+      mart_crm_opportunity.crm_business_dev_rep_id,
       mart_crm_opportunity.opportunity_development_representative,
       mart_crm_opportunity.sdr_or_bdr,
       mart_crm_opportunity.sdr_pipeline_contribution,
@@ -568,8 +568,8 @@
       NULL AS closed_buckets,
       NULL AS opportunity_category,
       NULL AS opp_source_buckets,
-      NULL AS opportunity_sales_development_representative,
-      NULL AS opportunity_business_development_representative,
+      NULL AS crm_sales_dev_rep_id,
+      NULL AS crm_business_dev_rep_id,
       NULL AS opportunity_development_representative,
       NULL AS sdr_or_bdr,
       NULL AS sdr_pipeline_contribution,
@@ -801,8 +801,8 @@
       closed_buckets,
       opportunity_category,
       opp_source_buckets,
-      opportunity_sales_development_representative,
-      opportunity_business_development_representative,
+      crm_sales_dev_rep_id,
+      crm_business_dev_rep_id,
       opportunity_development_representative,
       sdr_or_bdr,
       sdr_pipeline_contribution,
@@ -973,6 +973,8 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      dim_campaign.series_campaign_id,
+      dim_campaign.series_campaign_name,
       CASE  
         WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
           THEN TRUE
@@ -1122,5 +1124,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-10-07",
+    updated_date="2024-11-05",
   ) }}

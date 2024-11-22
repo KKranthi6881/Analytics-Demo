@@ -57,9 +57,6 @@ seeds:
 
   gitlab_snowflake:
 
-    seed_customer_success:
-      +schema: seed_customer_success
-
     seed_data:
       +schema: seed_data
 
@@ -126,6 +123,7 @@ models:
   +copy_grants: true # Maintain any existing Permifrost grants
   +post-hook:
     - "{{ mask_model() }}"
+    - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
   # ------------------
@@ -320,6 +318,10 @@ models:
 
       greenhouse:
         +schema: greenhouse
+
+      hackerone:
+        +materialized: table
+        +schema: hackerone
 
       handbook:
         +schema: handbook

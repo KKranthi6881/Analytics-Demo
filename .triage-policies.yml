@@ -1,13 +1,15 @@
 resource_rules:
     issues:
       rules:
-        - name: find all open issues - any label (simple - should be lots) -- sanity check
+        - name: 14-day reminder for missing workflow labels
           conditions:
             state: opened
-        - name: Issues needing triage
-          conditions:
-            state: opened
-            forbidden_labels: 
+            date:
+              attribute: created_at
+              condition: older_than
+              interval_type: days
+              interval: 14
+            forbidden_labels:
               - workflow::1 - triage
               - workflow::2 - validation
               - workflow::3 - scheduling
@@ -15,23 +17,42 @@ resource_rules:
               - workflow::5 - development
               - workflow::6 - review
               - workflow::X - blocked
-              - Triage
-              - Needs Triage
-            author_member:
-              source: group
-              condition: not_member_of
-              source_id: 4347861
           actions:
+            comment: |
+              This issue has been open for 14 days without a workflow label. Please ensure it is properly triaged by assigning one of the following labels:
+              - `workflow::1 - triage`
+              - `workflow::2 - validation`
+              - `workflow::3 - scheduling`
+              - `workflow::4 - scheduled`
+              - `workflow::5 - development`
+              - `workflow::6 - review`
+              - `workflow::X - blocked`
             labels:
               - Needs Triage
-        
-        - name: Issues that have been triaged
+              - clean-up::warning
+
+      # Auto-close issues after 30 days with no workflow label
+        - name: Auto-close issues after 30 days without workflow labels
           conditions:
             state: opened
-            labels:
-              - Triage
-              - Needs Triage
+            date:
+              attribute: created_at
+              condition: older_than
+              interval_type: days
+              interval: 30
+            forbidden_labels:
+              - workflow::1 - triage
+              - workflow::2 - validation
+              - workflow::3 - scheduling
+              - workflow::4 - scheduled
+              - workflow::5 - development
+              - workflow::6 - review
+              - workflow::X - blocked
           actions:
-            remove_labels:
-              - Needs Triage
+            comment: |
+              This issue has been automatically closed because it has been open for 30 days without a workflow label.  
+              If this issue is still relevant, please reopen it and apply one of the required workflow labels to continue.
+            labels:
+              - clean-up::close
+            close: true
               

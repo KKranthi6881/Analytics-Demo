@@ -100,9 +100,9 @@ models:
       - name: enabled_by_product_entity_type
         description: ultimate_parent_namespace_id (GitLab.com product entities) or dim_installation_id (Self-Managed and Dedicated).
       - name: enabled_by_internal_product_entity
-        description: Usage enabled by a product entity that is flagged as either an internal namespace 
+        description: Usage enabled by a product entity that is flagged as either an internal namespace or internal installation
       - name: enabled_by_product_tier
-        description:  The list of product tiers associated with the namespace that enabled this event. Transormed to a string format from enabled_by_product_tier_names_at_event_time for easier consumption in Tableau.
+        description:  The list of product tiers associated with the namespace that enabled this event. Transformed to a string format from enabled_by_product_tier_names_at_event_time for easier consumption in Tableau.
       - name: duo_subscription_clean
         description: Displaying only Duo products from enabled_by_add_on_product_at_event_time.
       - name: enabled_by_duo_add_on_detail

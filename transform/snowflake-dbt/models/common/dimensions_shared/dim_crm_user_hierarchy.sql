@@ -6,7 +6,7 @@
 WITH source AS (
 
 
-  SELECT 
+  SELECT
     dim_crm_user_hierarchy_id,
     dim_crm_user_hierarchy_sk,
     fiscal_year,

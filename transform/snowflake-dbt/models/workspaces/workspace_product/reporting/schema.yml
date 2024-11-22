@@ -110,5 +110,5 @@ models:
       - name: enabled_by_duo_add_on
         description: Simplified categorization of Duo entitlements as 'Duo Subscription' 'Duo Trial' and 'None'
       - name: feature
-        description: Feature or features associated with the unit primitive request. There can be multiple features associated with one unit primitive. 
+        description: One feature value per row. Multiple features can be related to one unit primitive request. If multiple features are associated, one row will appear for each feature related to the unit primitive request.
         

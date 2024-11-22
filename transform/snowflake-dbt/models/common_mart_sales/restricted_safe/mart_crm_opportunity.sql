@@ -204,10 +204,7 @@
       dim_crm_user_hierarchy.crm_user_role_level_3                                                          AS report_role_level_3,
       dim_crm_user_hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
       dim_crm_user_hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
-      CASE
-        WHEN dim_crm_user_hierarchy.crm_user_role_level_1 IN ('SMB','PUBSEC','AMER') THEN dim_crm_user_hierarchy.crm_user_role_level_1
-        ELSE dim_crm_user_hierarchy.crm_user_role_level_2 
-      END                                                                                                   AS pipe_council_grouping,
+      dim_crm_user_hierarchy.pipe_council_grouping,
 
       -- Channel fields
       fct_crm_opportunity.lead_source,

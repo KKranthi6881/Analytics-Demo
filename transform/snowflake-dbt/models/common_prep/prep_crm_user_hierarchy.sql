@@ -434,6 +434,10 @@ SELECT
           WHEN final_unioned.user_segment IN ('Large', 'PubSec') THEN 'Large'
           ELSE final_unioned.user_segment
       END                                                                                                                       AS crm_user_sales_segment_grouped,
+      CASE
+        WHEN final_unioned.crm_user_role_level_1 IN ('SMB','PUBSEC','AMER') THEN final_unioned.crm_user_role_level_1
+        ELSE final_unioned.crm_user_role_level_2 
+      END                                                                                                                       AS pipe_council_grouping,
       {{ sales_segment_region_grouped('final_unioned.user_segment', 'final_unioned.user_geo', 'final_unioned.user_region') }}   AS crm_user_sales_segment_region_grouped,
       IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                                    AS is_current_crm_user_hierarchy
     FROM final_unioned

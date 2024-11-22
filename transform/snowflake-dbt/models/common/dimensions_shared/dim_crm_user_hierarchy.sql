@@ -34,6 +34,7 @@ WITH source AS (
     dim_crm_user_role_level_4_id,
     crm_user_role_level_5,
     dim_crm_user_role_level_5_id,
+    pipe_council_grouping,
     is_current_crm_user_hierarchy
   FROM {{ ref('prep_crm_user_hierarchy') }}
 

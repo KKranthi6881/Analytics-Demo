@@ -79,6 +79,25 @@ resource_rules:
             - clean-up::close
           close: true
           
+      - name: Restart triage for reopened issues
+        conditions:
+          state: reopened
+          forbidden_labels:
+            - workflow::{*}
+            - team::{*}
+            - priority::{*}
+            - champion::{*}
+        actions:
+          comment: |
+            This issue has been reopened and is missing one or more required scoped labels. Please ensure the following labels are applied:
+            - At least one `workflow::` label (e.g., `workflow::1 - triage`).
+            - At least one `team::` label (e.g., `team::Engineering`).
+            - At least one `priority::` label (e.g., `priority::High`).
+            - At least one `champion::` label (e.g., `champion::JohnDoe`).
+          labels:
+            - Needs Triage
+            - clean-up::warning
+          
       - name: Flag issues with `Duo` label added in the last 10 days # just to test the triage process
         conditions:
           state: opened

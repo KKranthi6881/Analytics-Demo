@@ -1014,6 +1014,7 @@ roles:
             - prod.restricted_safe_common_mart_sales.*
             - prod.common_mart_sales.*
             - prod.restricted_safe_common.*
+            - prod.restricted_safe_workspace_finance.*
             - prod.restricted_safe_workspace_sales.*
             - prod.common_mart_marketing.*
             - prod.pumps_sensitive.*

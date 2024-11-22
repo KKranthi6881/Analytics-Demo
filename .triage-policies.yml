@@ -1,58 +1,94 @@
 resource_rules:
-    issues:
-      rules:
-        - name: 14-day reminder for missing workflow labels
-          conditions:
-            state: opened
-            date:
-              attribute: created_at
-              condition: older_than
-              interval_type: days
-              interval: 14
-            forbidden_labels:
-              - workflow::1 - triage
-              - workflow::2 - validation
-              - workflow::3 - scheduling
-              - workflow::4 - scheduled
-              - workflow::5 - development
-              - workflow::6 - review
-              - workflow::X - blocked
-          actions:
-            comment: |
-              This issue has been open for 14 days without a workflow label. Please ensure it is properly triaged by assigning one of the following labels:
-              - `workflow::1 - triage`
-              - `workflow::2 - validation`
-              - `workflow::3 - scheduling`
-              - `workflow::4 - scheduled`
-              - `workflow::5 - development`
-              - `workflow::6 - review`
-              - `workflow::X - blocked`
-            labels:
-              - Needs Triage
-              - clean-up::warning
+  issues:
+    rules:
+      # 14 day notification
+      - name: Notify issues missing scoped labels (14-day warning)
+        conditions:
+          state: opened
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 14
+          forbidden_labels:
+            - workflow::{*}
+            - team::{*}
+            - priority::{*}
+            - champion::{*}
+            - clean-up::warning
+        actions:
+          comment: |
+            This issue has been open for over 14 days and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+            Please ensure the following labels are applied:
+            - At least one `workflow::` label 
+            - At least one `team::` label
+            - At least one `priority::` label 
+            - At least one `champion::` label 
+          labels:
+            - Needs Triage
+            - clean-up::warning
 
-      # Auto-close issues after 30 days with no workflow label
-        - name: Auto-close issues after 30 days without workflow labels
-          conditions:
-            state: opened
-            date:
-              attribute: created_at
-              condition: older_than
-              interval_type: days
-              interval: 30
-            forbidden_labels:
-              - workflow::1 - triage
-              - workflow::2 - validation
-              - workflow::3 - scheduling
-              - workflow::4 - scheduled
-              - workflow::5 - development
-              - workflow::6 - review
-              - workflow::X - blocked
-          actions:
-            comment: |
-              This issue has been automatically closed because it has been open for 30 days without a workflow label.  
-              If this issue is still relevant, please reopen it and apply one of the required workflow labels to continue.
-            labels:
-              - clean-up::close
-            close: true
-              
+      # Escalate for manual review 7 days after initial notification
+      - name: Escalate issues for manual review (21-day workflow)
+        conditions:
+          state: opened
+          label_events:
+            - name: clean-up::warning
+              action: add
+              date:
+                condition: older_than
+                interval_type: days
+                interval: 7
+          forbidden_labels:
+            - workflow::{*}
+            - team::{*}
+            - priority::{*}
+            - champion::{*}
+            - clean-up::review
+        actions:
+          labels:
+            - clean-up::review
+
+      # Auto close issues after 30 days with clean up label
+      - name: Auto-close issues after 30 days with clean-up label
+        conditions:
+          state: opened
+          label_events:
+            - name: clean-up::warning
+              action: add
+              date:
+                condition: older_than
+                interval_type: days
+                interval: 14
+          forbidden_labels:
+            - workflow::{*}
+            - team::{*}
+            - priority::{*}
+            - champion::{*}
+          required_labels:
+            - clean-up::{*}  # Ensures a clean-up label exists before closure
+        actions:
+          comment: |
+            This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+            To reopen the issue, please add the missing labels:
+            - At least one `workflow::` label 
+            - At least one `team::` label
+            - At least one `priority::` label 
+            - At least one `champion::` label 
+          labels:
+            - clean-up::close
+          close: true
+          
+      - name: Flag issues with `Duo` label added in the last 10 days # just to test the triage process
+        conditions:
+          state: opened
+          label_events:
+            - name: Duo
+              action: add
+              date:
+                condition: newer_than
+                interval_type: days
+                interval: 10
+        actions:
+          comment: |
+            The `Duo` label was added to this issue in the last 10 days. Please review the issue to ensure appropriate next steps are taken.

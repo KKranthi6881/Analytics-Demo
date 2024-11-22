@@ -40,7 +40,7 @@ resource_rules:
               date:
                 condition: older_than
                 interval_type: days
-                interval: 14
+                interval: 30
           forbidden_labels:
             - workflow::{*}
             - team::{*}

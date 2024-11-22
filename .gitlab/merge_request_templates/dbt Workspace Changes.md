@@ -11,12 +11,12 @@ Closes #
 - [ ] Is the code in a `/transform/snowflake-dbt/models/workspace_<yourspace>` directory?
 - [ ] Validate there is no sensitive data being exposed.
 - [ ] Code runs - recommend you use CI jobs to validate tables are exported where you expect
-  * **Which pipeline job do I run?** See our [handbook page](https://about.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs) on our CI jobs to better understand which job to run.
+  * **Which pipeline job do I run?** See our [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/) on our CI jobs to better understand which job to run.
 - [ ] Do you need an update in `dbt_project.yml`?
 - [ ] Do you need any CODEOWNERS for this?
 - [ ] Do you want any tests added? Not necessary for workspace models but could be a good validation.
 - [ ] If the model is being materialized in a new schema, update the `dbt_analytics` role in the roles.yml file to include read access to the schema and all tables in it
-- [ ] If there are any new schema's added, or changes to the `permissions.yml` file ensure the [permifrost_spec_test](https://about.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#-permifrost_spec_test) pipeline has been run.
+- [ ] If there are any new schema's added, or changes to the `permissions.yml` file ensure the [permifrost_spec_test](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#-permifrost_spec_test) pipeline has been run.
 
 ## Submission Checklist
 - [ ] Branch set to delete. (Leave commits unsquashed)

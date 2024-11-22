@@ -340,12 +340,6 @@ SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE = Secret(
     "airflow",
     "SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE",
 )
-SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE = Secret(
-    "env",
-    "SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE",
-    "airflow",
-    "SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE",
-)
 
 CLARI_API_KEY = Secret("env", "CLARI_API_KEY", "airflow", "CLARI_API_KEY")
 # Zendesk GCP bucket details.

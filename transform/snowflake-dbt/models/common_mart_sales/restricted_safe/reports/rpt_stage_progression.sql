@@ -127,40 +127,33 @@ dates_adj AS (
     stage_dates.stage_category,
     stage_dates.created_date,
     COALESCE(stage_dates.stage0_date, stage_dates.created_date) AS stage0_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage1_date, stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage1_date, stage_dates.stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND COALESCE(stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NULL
-        THEN COALESCE(stage_dates.stage1_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage1_date IS NULL 
+        THEN COALESCE(stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date)
+      ELSE COALESCE(stage_dates.stage1_date, stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage1_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage2_date, stage_dates.stage1_date, stage_dates.stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND COALESCE(stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NULL
-        THEN COALESCE(stage2_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage2_date IS NULL 
+        THEN COALESCE(stage_dates.stage3_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date)
+      ELSE COALESCE(stage_dates.stage2_date, stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage2_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage3_date, stage_dates.stage2_date, stage_dates.stage1_date, stage_dates.stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND COALESCE(stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NULL
-        THEN COALESCE(stage_dates.stage3_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage3_date IS NULL 
+        THEN COALESCE(stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date)
+      ELSE COALESCE(stage_dates.stage3_date, stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage3_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage4_date, stage_dates.stage3_date, stage2_date, stage1_date, stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND COALESCE(stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NULL
-        THEN COALESCE(stage_dates.stage4_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage4_date IS NULL 
+        THEN COALESCE(stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date)
+      ELSE COALESCE(stage_dates.stage4_date, stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage4_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage5_date, stage_dates.stage4_date, stage_dates.stage3_date, stage2_date, stage1_date, stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND COALESCE(stage_dates.stage6_date, stage_dates.stage7_date) IS NULL
-        THEN COALESCE(stage_dates.stage5_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage5_date IS NULL 
+        THEN COALESCE(stage_dates.stage6_date, stage_dates.stage7_date)
+      ELSE COALESCE(stage_dates.stage5_date, stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage5_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR COALESCE(stage_dates.stage6_date, stage_dates.stage7_date) IS NOT NULL
-        THEN COALESCE(stage_dates.stage6_date, stage_dates.stage5_date, stage_dates.stage4_date, stage_dates.stage3_date, stage2_date, stage1_date, stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open' AND stage_dates.stage7_date IS NULL
-        THEN COALESCE(stage_dates.stage6_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage6_date IS NULL
+        THEN stage_dates.stage7_date
+      ELSE COALESCE(stage_dates.stage6_date, stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage6_date,
-    CASE WHEN stage_dates.close_date = stage_dates.created_date OR stage_dates.stage7_date IS NOT NULL
-        THEN COALESCE(stage_dates.stage7_date, stage_dates.stage6_date, stage_dates.stage5_date, stage_dates.stage4_date, stage_dates.stage3_date, stage2_date, stage1_date, stage0_date, stage_dates.created_date)
-      WHEN stage_dates.stage_category != 'Open'
-        THEN COALESCE(stage_dates.stage7_date, stage_dates.close_date)
+    CASE WHEN stage_dates.stage_category = 'Open' AND stage_dates.stage7_date IS NULL
+        THEN stage_dates.stage7_date
+      ELSE COALESCE(stage_dates.stage7_date, stage_dates.close_date)
     END                                                         AS stage7_date,
     stage_dates.close_date,
     flag_stages.is_stage_regression,

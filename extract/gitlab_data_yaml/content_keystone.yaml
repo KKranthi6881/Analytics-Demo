@@ -43,7 +43,27 @@
   sfdc_campaigns:
     - 701PL00000JncfXYAR
 
-- name: Gartner Peer Insights Voice of the Customer: DevOps Platforms, 2023
+- name: "[FY25 DevSecOps Survey] Phase 2: Security & Compliance trend report"
+  type: Survey
+  gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/5189
+  url_slug: 
+  gtm: speedsecurity
+  email_names: []
+  form_urls:
+    - about.gitlab.com/developer-survey/2024/security-compliance
+  landing_page_urls:
+    - about.gitlab.com/developer-survey/2024/security-compliance
+  pathfactory_pages:
+  utm_campaign_name:
+    - ds24
+    - amer_devsecopsreport_security_aug2024
+    - emea_devsecopsreport_security_aug2024
+  utm_content_name:
+    - ds24sec
+  sfdc_campaigns:
+    - 701PL00000Hx5oHYAR
+
+- name: 'Gartner Peer Insights Voice of the Customer: DevOps Platforms, 2023'
   type: Analyst Report
   gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/4659
   url_slug: ""
@@ -92,7 +112,7 @@
   sfdc_campaigns:
     - 701PL00000AzvcmYAB
 
-- name: 2024 Global DevSecOps Report: What's next in DevSecOps
+- name: "2024 Global DevSecOps Report: What's next in DevSecOps"
   type: Ebook
   gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/
   url_slug: ""
@@ -114,7 +134,7 @@
     - 701PL00000MKiDd
     - 701PL00000GXyCH
 
-- name: 2024 Global DevSecOps Report: Application security in the digital age
+- name: '2024 Global DevSecOps Report: Application security in the digital age'
   type: ""
   gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/
   url_slug: ""
@@ -136,7 +156,7 @@
     - 701PL00000MKiDe
     - 701PL00000Hx5oH
 
-- name: 2024 Global DevSecOps Report: Navigating AI maturity in DevSecOps
+- name: '2024 Global DevSecOps Report: Navigating AI maturity in DevSecOps'
   type: ""
   gitlab_epic: ""
   url_slug: ""

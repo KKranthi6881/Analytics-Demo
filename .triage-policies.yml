@@ -34,20 +34,18 @@ resource_rules:
       - name: Auto-close issues after 30 days with clean-up label
         conditions:
           state: opened
-          label_events:
-            - name: clean-up::warning
-              action: add
-              date:
-                condition: older_than
-                interval_type: days
-                interval: 30
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 33
+          labels:
+            - clean-up::warning  # Ensures a clean-up label exists before closure
           forbidden_labels:
             - workflow::{*}
             - team::{*}
             - priority::{*}
             - champion::{*}
-          required_labels:
-            - clean-up::{*}  # Ensures a clean-up label exists before closure
         actions:
           comment: |
             This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
@@ -63,6 +61,11 @@ resource_rules:
       - name: Reapply missing clean-up labels
         conditions:
           state: opened
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 14
           forbidden_labels:
             - workflow::{*}
             - team::{*}
@@ -70,25 +73,6 @@ resource_rules:
             - champion::{*}
             - clean-up::warning
             - clean-up::review
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 14
         actions:
           labels:
             - clean-up::warning
-          
-      - name: Flag issues with `Duo` label added in the last 10 days # just to test the triage process
-        conditions:
-          state: opened
-          label_events:
-            - name: Duo
-              action: add
-              date:
-                condition: newer_than
-                interval_type: days
-                interval: 10
-        actions:
-          comment: |
-            The `Duo` label was added to this issue in the last 10 days. Please review the issue to ensure appropriate next steps are taken.

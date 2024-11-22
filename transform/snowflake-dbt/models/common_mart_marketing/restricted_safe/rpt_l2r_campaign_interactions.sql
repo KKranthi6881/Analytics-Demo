@@ -975,7 +975,6 @@
       campaign_owner_manager.user_name  AS campaign_owner_manager,
       fct_campaign.dim_parent_campaign_id,
       parent_campaign.campaign_name     AS parent_campaign_name,
-      fct_campaign.dim_campaign_id
       dim_campaign.series_campaign_id,
       dim_campaign.series_campaign_name,
       CASE  
@@ -1082,7 +1081,7 @@
     ON cohort_base_combined.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
     ON cohort_base_combined.dim_campaign_id = fct_campaign.dim_campaign_id
-  LEFT JOIN dim_campaign AS parent_campaign
+  LEFT JOIN dim_campaign parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   LEFT JOIN dim_crm_user user
     ON cohort_base_combined.dim_crm_user_id = user.dim_crm_user_id

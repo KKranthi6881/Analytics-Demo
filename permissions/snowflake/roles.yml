@@ -5736,6 +5736,11 @@ roles:
         - analyst_engineering
       warehouses:
         - dev_xs
+  - stkerr:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - acunskis:
       member_of:
         - snowflake_analyst
@@ -7019,6 +7024,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - stkerr:
+      can_login: true
+      member_of:
+        - stkerr
   - kgeorgeson:
       can_login: true
       member_of:

@@ -476,7 +476,12 @@ models:
   - name: sfdc_opportunityv2_lineitem_source
     description: '{{ doc("sfdc_opportunityv2_lineitem_source") }}'
     columns:
-      - name: account_id
+      - name: line_item_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
+          - unique
+      - name: opportunity_id
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null

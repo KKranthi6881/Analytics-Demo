@@ -2,12 +2,13 @@ resource_rules:
   issues:
     rules:
       # Rule 1: Comment on issues missing Champion labels
-      - name: Comment on issues missing Champion labels
+      - name: Debug and Comment on issues missing Champion labels
         conditions:
           state: opened
           ruby: |
             champion_labels = ['champion::People Analytics', 'champion::Business Insights', 'champion::Engineering Analytics', 'champion::Product Data Insights', 'champion::SS&A', 'champion::Security', 'champion::Data Team', 'champion::Online Sales', 'champion::Sales Finance', 'champion::MktgAnalytics', 'champion::Customer Success', 'champion::Corporate Finance']
-            resource[:labels].none? { |label| champion_labels.include?(label) }
+            puts "Labels for issue: #{resource[:labels]}" # Debugging output
+            resource[:labels]&.none? { |label| champion_labels.include?(label) }
         actions:
           comment: |
             This issue is missing a `champion::` label. Please add at least one of the following labels:
@@ -25,12 +26,13 @@ resource_rules:
             - champion::Corporate Finance
 
       # Rule 2: Comment on issues missing Team labels
-      - name: Comment on issues missing Team labels
+      - name: Debug and Comment on issues missing Team labels
         conditions:
           state: opened
           ruby: |
             team_labels = ['team::Analytics Engineering', 'team::BI', 'team::PDI', 'team::Data Science', 'team::Data Platform', 'team::Data Governance']
-            resource[:labels].none? { |label| team_labels.include?(label) }
+            puts "Labels for issue: #{resource[:labels]}" # Debugging output
+            resource[:labels]&.none? { |label| team_labels.include?(label) }
         actions:
           comment: |
             This issue is missing a `team::` label. Please add at least one of the following labels:
@@ -42,12 +44,13 @@ resource_rules:
             - team::Data Governance
 
       # Rule 3: Comment on issues missing Priority labels
-      - name: Comment on issues missing Priority labels
+      - name: Debug and Comment on issues missing Priority labels
         conditions:
           state: opened
           ruby: |
             priority_labels = ['priority::1-Ops', 'priority::2-OKRs', 'priority::3-Other']
-            resource[:labels].none? { |label| priority_labels.include?(label) }
+            puts "Labels for issue: #{resource[:labels]}" # Debugging output
+            resource[:labels]&.none? { |label| priority_labels.include?(label) }
         actions:
           comment: |
             This issue is missing a `priority::` label. Please add at least one of the following labels:

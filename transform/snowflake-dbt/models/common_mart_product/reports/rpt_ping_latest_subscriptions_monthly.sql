@@ -4,15 +4,12 @@
 ) }}
 
 {{ simple_cte([
-    ('mart_charge', 'mart_charge'),
     ('dim_charge', 'dim_charge'),
     ('fct_charge', 'fct_charge'),
     ('dim_subscription', 'dim_subscription'),
-    ('dim_billing_account', 'dim_billing_account'),
-    ('dim_crm_account', 'dim_crm_account'),
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_date', 'dim_date'),
-    ('mart_ping_instance_metric', 'mart_ping_instance_metric'),
+    ('mart_ping_instance', 'mart_ping_instance'),
     ('mart_ping_instance_metric_monthly', 'mart_ping_instance_metric_monthly')
     ])
 
@@ -71,7 +68,7 @@ Get the count of pings each month per subscription_name_slugify
     dim_installation_id                         AS dim_installation_id,
     latest_subscription_id                      AS latest_subscription_id,
     COUNT(DISTINCT(dim_ping_instance_id))       AS ping_count
-  FROM mart_ping_instance_metric
+  FROM mart_ping_instance
       {{ dbt_utils.group_by(n=3)}}
 
 /*
@@ -182,7 +179,7 @@ This CTE below grabs the missing installation/subs for each month missing from a
         MAX(major_minor_version_id)             AS major_minor_version_id,
         MAX(instance_user_count)                AS instance_user_count,
         COUNT(DISTINCT(dim_ping_instance_id))   AS ping_count
-    FROM mart_ping_instance_metric
+    FROM mart_ping_instance
         WHERE is_last_ping_of_month = TRUE
           AND CONCAT(latest_subscription_id, to_varchar(ping_created_date_month)) NOT IN
             (SELECT DISTINCT(CONCAT(latest_subscription_id, to_varchar(ping_created_date_month))) FROM arr_counts_joined)
@@ -269,7 +266,7 @@ Join to capture missing metrics, uses the last value found for these in fct_char
  {{ dbt_audit(
      cte_ref="final",
      created_by="@icooper-acp",
-     updated_by="@utkarsh060",
+     updated_by="@pempey",
      created_date="2022-05-05",
-     updated_date="2024-04-19"
+     updated_date="2024-11-22"
  ) }}

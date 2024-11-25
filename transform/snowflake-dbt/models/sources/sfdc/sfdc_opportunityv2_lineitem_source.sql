@@ -5,9 +5,8 @@
 WITH source AS (
 
   SELECT
-    opportunity.*
-    
-  FROM {{ source('salesforce', 'opportunitylineitem') }} AS opportunity
+    opportunity_line_item.*
+  FROM {{ source('salesforce', 'opportunitylineitem') }} AS opportunity_line_item
 
 ),
 
@@ -55,7 +54,7 @@ renamed AS (
     deltamrr__c::FLOAT                     AS delta_mrr,
     charge_type__c::VARCHAR                AS chrage_type,
     product_rate_plan_charge__c::VARCHAR   AS product_rate_plan_charge,
-    list_price__c::FLOAT                   AS list_price,
+    list_price__c::FLOAT                   AS list_price_custom, -- added "_custom" to avoid duplicate column name
     cea_product_type__c::VARCHAR           AS cea_product_type,
     delta_quantity__c::FLOAT               AS delta_quantity,
     discount__c::FLOAT                     AS discount,
@@ -87,4 +86,3 @@ renamed AS (
 
 SELECT *
 FROM renamed
-limit 10

@@ -18,7 +18,7 @@ sources:
     tables:
       - name: entity_data_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/entity_data'
+          location: '@raw.omamori.omamori_load_parquet/entity_data'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -27,7 +27,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: mitigation_plan_entity_data_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/mitigation_plan_entity_data'
+          location: '@raw.omamori.omamori_load_parquet/mitigation_plan_entity_data'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -36,7 +36,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: mitigation_plan_tags_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/mitigation_plan_tags'
+          location: '@raw.omamori.omamori_load_parquet/mitigation_plan_tags'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -45,7 +45,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: mitigation_plan_template_tags_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/mitigation_plan_template_tags'
+          location: '@raw.omamori.omamori_load_parquet/mitigation_plan_template_tags'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -54,7 +54,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: mitigation_plans_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/mitigation_plans'
+          location: '@raw.omamori.omamori_load_parquet/mitigation_plans'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -63,7 +63,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: rule_evaluation_matches_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/rule_evaluation_matches'
+          location: '@raw.omamori.omamori_load_parquet/rule_evaluation_matches'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -72,7 +72,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: rule_evaluations_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/rule_evaluations'
+          location: '@raw.omamori.omamori_load_parquet/rule_evaluations'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -81,7 +81,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: tags_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/tags'
+          location: '@raw.omamori.omamori_load_parquet/tags'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -90,7 +90,7 @@ sources:
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: users_external
         external:
-          location: '@"{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}".omamori.omamori_load_parquet/users'
+          location: '@raw.omamori.omamori_load_parquet/users'
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:

@@ -11,17 +11,36 @@ resource_rules:
             interval_type: days
             interval: 3
           forbidden_labels:
-            - workflow::{*}
-            - team::{*}
-            - priority::{*}
-            - champion::{*}
+            # Team labels
+            - team::Analytics Engineering
+            - team::BI
+            - team::PDI
+            - team::Data Science
+            - team::Data Platform
+            - team::Data Governance
+            # Priority labels
+            - priority::1-Ops
+            - priority::2-OKRs
+            - priority::3-Other
+            # Champion labels
+            - champion::People Analytics
+            - champion::Business Insights
+            - champion::Engineering Analytics
+            - champion::Product Data Insights
+            - champion::SS&A
+            - champion::Security
+            - champion::Data Team
+            - champion::Online Sales
+            - champion::Sales Finance
+            - champion::MktgAnalytics
+            - champion::Customer Success
+            - champion::Corporate Finance
             - clean-up::warning
         actions:
           comment: |
             This issue has been open for over 3 days and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
             Please ensure the following labels are applied:
-            - At least one `workflow::` label 
-            - At least one `team::` label
+            - At least one `team::` label 
             - At least one `priority::` label 
             - At least one `champion::` label  
 
@@ -42,22 +61,42 @@ resource_rules:
           labels:
             - clean-up::warning  # Ensures a clean-up label exists before closure
           forbidden_labels:
-            - workflow::{*}
-            - team::{*}
-            - priority::{*}
-            - champion::{*}
+            # Team labels
+            - team::Analytics Engineering
+            - team::BI
+            - team::PDI
+            - team::Data Science
+            - team::Data Platform
+            - team::Data Governance
+            # Priority labels
+            - priority::1-Ops
+            - priority::2-OKRs
+            - priority::3-Other
+            # Champion labels
+            - champion::People Analytics
+            - champion::Business Insights
+            - champion::Engineering Analytics
+            - champion::Product Data Insights
+            - champion::SS&A
+            - champion::Security
+            - champion::Data Team
+            - champion::Online Sales
+            - champion::Sales Finance
+            - champion::MktgAnalytics
+            - champion::Customer Success
+            - champion::Corporate Finance
         actions:
           comment: |
             This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
             To reopen the issue, please add the missing labels:
-            - At least one `workflow::` label 
-            - At least one `team::` label
+            - At least one `team::` label 
             - At least one `priority::` label 
             - At least one `champion::` label  
           labels:
             - clean-up::close
           close: true
-        
+
+      # Reapply missing clean-up labels
       - name: Reapply missing clean-up labels
         conditions:
           state: opened
@@ -67,10 +106,30 @@ resource_rules:
             interval_type: days
             interval: 14
           forbidden_labels:
-            - workflow::{*}
-            - team::{*}
-            - priority::{*}
-            - champion::{*}
+            # Team labels
+            - team::Analytics Engineering
+            - team::BI
+            - team::PDI
+            - team::Data Science
+            - team::Data Platform
+            - team::Data Governance
+            # Priority labels
+            - priority::1-Ops
+            - priority::2-OKRs
+            - priority::3-Other
+            # Champion labels
+            - champion::People Analytics
+            - champion::Business Insights
+            - champion::Engineering Analytics
+            - champion::Product Data Insights
+            - champion::SS&A
+            - champion::Security
+            - champion::Data Team
+            - champion::Online Sales
+            - champion::Sales Finance
+            - champion::MktgAnalytics
+            - champion::Customer Success
+            - champion::Corporate Finance
             - clean-up::warning
             - clean-up::review
         actions:

@@ -47,7 +47,6 @@ renamed AS (
     engagement_type__c::VARCHAR                               AS sales_path,
     sales_qualified_date__c::TIMESTAMP_TZ                     AS sales_qualified_date,
     iqm_submitted_by_role__c::VARCHAR                         AS iqm_submitted_by_role,
-
     type::VARCHAR                                             AS sales_type,
     stagename::VARCHAR                                        AS stage_name,
 
@@ -149,7 +148,6 @@ renamed AS (
     days_in_3_technical_evaluation__c::FLOAT                  AS days_in_3_technical_evaluation,
     days_in_4_proposal__c::FLOAT                              AS days_in_4_proposal,
     days_in_5_negotiating__c::FLOAT                           AS days_in_5_negotiating,
-
     x0_pending_acceptance_date__c::TIMESTAMP_TZ               AS stage_0_pending_acceptance_date,
     x1_discovery_date__c::TIMESTAMP_TZ                        AS stage_1_discovery_date,
     x2_scoping_date__c::TIMESTAMP_TZ                          AS stage_2_scoping_date,
@@ -242,7 +240,15 @@ renamed AS (
     isdeleted::BOOLEAN                                        AS is_deleted,
     lastactivitydate::TIMESTAMP_TZ                            AS last_activity_date,
     sales_last_activity_date__c::TIMESTAMP_TZ                 AS sales_last_activity_date,
-    recordtypeid::VARCHAR                                     AS record_type_id
+    recordtypeid::VARCHAR                                     AS record_type_id,
+    dbt_updated_at::TIMESTAMP_TZ                              AS dbt_updated_at,
+    dbt_valid_from::TIMESTAMP_TZ                              AS dbt_valid_from,
+    dbt_valid_to::TIMESTAMP_TZ                                AS dbt_valid_to,
+    _sdc_table_version::NUMBER(38,0)                          AS _sdc_table_version,
+    _sdc_sequence::NUMBER(38,0)                               AS _sdc_sequence,
+    _sdc_received_at::TIMESTAMP_TZ                            AS _sdc_received_at,
+    _sdc_extracted_at::TIMESTAMP_TZ                           AS _sdc_extracted_at,
+    _sdc_batched_at::TIMESTAMP_TZ.                            AS _sdc_batched_at
   FROM source
 )
 

@@ -24,10 +24,6 @@ resource_rules:
             missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
             missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
 
-            # Debugging output
-            puts "Issue ID: #{resource[:id]}, Title: #{resource[:title]}, Labels: #{issue_labels}"
-            puts "Missing Team Label: #{missing_team}, Missing Priority Label: #{missing_priority}, Missing Champion Label: #{missing_champion}"
-
             # Flag if any category is missing a label
             missing_team || missing_priority || missing_champion
         actions:
@@ -64,9 +60,6 @@ resource_rules:
             missing_team = issue_labels.none? { |label| team_labels.include?(label) }
             missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
             missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
-
-            puts "Issue ID: #{resource[:id]}, Title: #{resource[:title]}, Labels: #{issue_labels}"
-            puts "Missing Team Label: #{missing_team}, Missing Priority Label: #{missing_priority}, Missing Champion Label: #{missing_champion}"
 
             missing_team || missing_priority || missing_champion
         actions:

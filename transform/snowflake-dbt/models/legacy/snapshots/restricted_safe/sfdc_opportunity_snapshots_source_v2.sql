@@ -248,7 +248,7 @@ renamed AS (
     _sdc_sequence::NUMBER(38,0)                               AS _sdc_sequence,
     _sdc_received_at::TIMESTAMP_TZ                            AS _sdc_received_at,
     _sdc_extracted_at::TIMESTAMP_TZ                           AS _sdc_extracted_at,
-    _sdc_batched_at::TIMESTAMP_TZ.                            AS _sdc_batched_at
+    _sdc_batched_at::TIMESTAMP_TZ                             AS _sdc_batched_at
   FROM source
 )
 

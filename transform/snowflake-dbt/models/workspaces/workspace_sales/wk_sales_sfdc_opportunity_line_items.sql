@@ -3,7 +3,6 @@
     tags=["mnpi"]
 ) }}
 
-) }}
 
 
 WITH source AS (

@@ -105,7 +105,11 @@ def get_zip_requests(start_epoch: int, end_epoch: int) -> list:
         )
         if response.status_code == 200:
             response_json = response.json()
-            reports_list.append(response_json["list"])
+            response_list = response_json["list"]
+
+            reports_list.extend(response_list)
+
+            # reports_list.append(response_json["list"])
 
             # if the response contains "next_page_token" then paginate
             next_page_token = response_json.get("next_page_token")

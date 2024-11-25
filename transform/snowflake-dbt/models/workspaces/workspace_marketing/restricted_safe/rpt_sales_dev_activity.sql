@@ -119,7 +119,7 @@
     LEFT JOIN mart_crm_account 
       ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
     WHERE sdr_bdr_user_id IS NOT NULL 
-      AND stage_1_discovery_date >= '2022-02-01' 
+      AND stage_1_discovery_date >= '2021-02-01' 
 
 ), merged_person_base AS (
 
@@ -175,7 +175,7 @@
   INNER JOIN sales_dev_opps 
     ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
       OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id 
-  WHERE activity_date >= '2022-01-01'
+  WHERE activity_date >= '2021-01-01'
   UNION
   SELECT 
     mart_crm_task.task_id AS activity_id,
@@ -195,7 +195,7 @@
     ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
   LEFT JOIN dim_date 
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
-  WHERE activity_date >= '2022-01-01'
+  WHERE activity_date >= '2021-01-01'
 
 ), activity_final AS (
 
@@ -700,5 +700,5 @@
     created_by="@rkohnke",
     updated_by="@dmicovic",
     created_date="2023-09-06",
-    updated_date="2024-11-07",
+    updated_date="2024-11-25",
   ) }}

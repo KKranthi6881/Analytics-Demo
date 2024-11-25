@@ -110,7 +110,7 @@
     - if [ -z "$STATEMENT" ]; then echo "No models selected." && exit 3; else DBT_CI_STATEMENT=$STATEMENT; fi
     - echo $DBT_CI_STATEMENT
     - echo $SNOWFLAKE_SNAPSHOT_DATABASE
-    - if [ ! -z "$RAW_DB" ]; then SNOWFLAKE_LOAD_DATABASE="\"${CI_COMMIT_REF_NAME^^}_RAW\""; fi
+    - if [ ! -z "$RAW_DB" ]; then SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
     - echo $SNOWFLAKE_LOAD_DATABASE
     - dbt deps $CI_PROFILE_TARGET
     - dbt $DBT_CI_STATEMENT $CI_PROFILE_TARGET || FAILED=true

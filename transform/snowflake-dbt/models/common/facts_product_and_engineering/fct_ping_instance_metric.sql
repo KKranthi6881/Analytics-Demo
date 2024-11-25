@@ -3,8 +3,7 @@
     materialized = "incremental",
     on_schema_change='sync_all_columns',
     unique_key = "ping_instance_metric_id",
-    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
-    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 
@@ -128,7 +127,7 @@
     -- Adding the QUALIFY statement because of the latest_version CTE. There is rare case when the ping_created_at is right between the last day of a release and when the new one comes out.
     -- This causes two records to be matched and then we have two records per one ping.
     -- The rank statements gets rid of this. Using rank instead row_number since rank will preserve other might be duplicates in the data, while rank only addresses
-    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition. 
+    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition.
 
 ), joined_payload AS (
 

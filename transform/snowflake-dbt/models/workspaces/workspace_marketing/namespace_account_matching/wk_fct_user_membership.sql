@@ -1,6 +1,6 @@
 {{ config(
     materialized='table',
-    snowflake_warehouse = generate_warehouse_name('XL')
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 
@@ -38,7 +38,7 @@ access_levels AS (
 
 ),
 
--- Group and Project Share act as direct membership, 
+-- Group and Project Share act as direct membership,
 -- unioning them here includes them in inheritance checks on downstream memberships
 direct_share AS (
   SELECT
@@ -162,13 +162,13 @@ fct AS (
 
   SELECT
     -- Primary Key
-    {{ 
+    {{
       dbt_utils.generate_surrogate_key([
         'combine.user_id',
         'combine.namespace_id',
         'combine.source_member_id',
         'combine.source_share_id'
-      ]) 
+      ])
     }} AS user_membership_pk,
 
     -- Foreign Keys

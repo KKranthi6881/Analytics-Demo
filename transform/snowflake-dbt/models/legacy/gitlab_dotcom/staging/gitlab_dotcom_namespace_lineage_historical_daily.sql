@@ -1,13 +1,10 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "snapshot_day_namespace_id"
+    "unique_key": "snapshot_day_namespace_id",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 
-{{ config(
-    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
-    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
-) }}
 
 {{ simple_cte([
     ('map_namespace_internal', 'map_namespace_internal'),
@@ -31,7 +28,7 @@ SELECT
   namespace_lineage.namespace_id,
   namespace_lineage.parent_id,
   namespace_lineage.upstream_lineage,
-  namespace_lineage.ultimate_parent_id 
+  namespace_lineage.ultimate_parent_id
 FROM namespace_lineage
 INNER JOIN dates
   ON dates.date_actual BETWEEN date_trunc('day',namespace_lineage.lineage_valid_from) AND date_trunc('day',namespace_lineage.lineage_valid_to)
@@ -44,7 +41,7 @@ with_plans AS (
       namespace_lineage_daily.*,
       IFNULL(map_namespace_internal.ultimate_parent_namespace_id IS NOT NULL, FALSE)  AS namespace_is_internal,
       --Please see dbt docs for a description of this column transformation.
-      CASE 
+      CASE
         WHEN namespace_subscription_snapshots.is_trial = TRUE AND LOWER(prep_gitlab_dotcom_plan.plan_name_modified) = 'ultimate' THEN 102
         WHEN namespace_subscription_snapshots.plan_id IS NULL THEN 34
         ELSE prep_gitlab_dotcom_plan.plan_id_modified

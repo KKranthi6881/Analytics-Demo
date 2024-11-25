@@ -1,14 +1,14 @@
 {{ config(
-    snowflake_warehouse = generate_warehouse_name('L')
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH source AS (
   SELECT
-    *    
-  FROM {{ ref('gitlab_dotcom_namespaces_snapshots_base') }} 
+    *
+  FROM {{ ref('gitlab_dotcom_namespaces_snapshots_base') }}
 ),
 /*
-This CTE finds groups of snapshoted chages that changed the parent id. This is a typical 'gaps and islands' problem. 
+This CTE finds groups of snapshoted chages that changed the parent id. This is a typical 'gaps and islands' problem.
 */
   parent_groups AS (
     SELECT
@@ -19,8 +19,8 @@ This CTE finds groups of snapshoted chages that changed the parent id. This is a
           OVER (PARTITION BY namespace_id ORDER BY valid_from)                          AS lag_parent_id,
       CONDITIONAL_TRUE_EVENT(no_null_parent_id != lag_parent_id)
                              OVER ( PARTITION BY namespace_id ORDER BY valid_from)      AS parent_id_group,
-      valid_from, 
-      IFNULL(valid_to, CURRENT_DATE())                                                  AS valid_to     
+      valid_from,
+      IFNULL(valid_to, CURRENT_DATE())                                                  AS valid_to
     FROM source
 ),
   parent_change AS (

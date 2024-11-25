@@ -1,7 +1,6 @@
 {{ config(
     tags=["product"],
-    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
-    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -19,9 +18,9 @@
 ]) }}
 
 , gitlab_dotcom_deployments_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_deployments_dedupe_source') }} 
+    FROM {{ ref('gitlab_dotcom_deployments_dedupe_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -30,7 +29,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_deployments_dedupe_source.id::NUMBER                                      AS dim_deployment_id,
       gitlab_dotcom_deployments_dedupe_source.project_id::NUMBER                              AS dim_project_id,
       prep_project.ultimate_parent_namespace_id::NUMBER                                       AS ultimate_parent_namespace_id,

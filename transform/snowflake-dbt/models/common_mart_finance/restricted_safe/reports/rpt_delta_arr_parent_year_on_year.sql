@@ -62,9 +62,9 @@ py_arr_with_cy_parent AS (
     child_account_arrs.arr_month                             AS py_arr_month,
     DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
     dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
-    parent_account_cohort_month,
     DATEADD('year', 1, dim_date.snapshot_date_fpa)           AS delta_arr_period_snapshot_date,
     MIN(is_arpu)                                             AS is_arpu,
+    MIN(child_account_arrs.parent_account_cohort_month)      AS parent_account_cohort_month,
     ARRAY_AGG(product_category)                              AS py_product_category,
     MAX(product_ranking)                                     AS py_product_ranking,
     SUM(ZEROIFNULL(child_account_arrs.mrr))                  AS py_mrr,
@@ -75,34 +75,12 @@ py_arr_with_cy_parent AS (
     ON child_account_arrs.arr_month::DATE = dim_date.date_day
   LEFT JOIN dim_crm_account_daily_snapshot
     ON child_account_arrs.child_account_id = dim_crm_account_daily_snapshot.dim_crm_account_id
-      AND dim_crm_account_daily_snapshot.snapshot_date = DATEADD('year', 1, dim_date.snapshot_date_fpa)
-  WHERE delta_arr_month BETWEEN '2020-03-01' AND '2024-02-01'
-  -- this is from when we started doing daily snapshots for dim_crm_account_daily_snapshot and used the 8th day snapshot
-  {{ dbt_utils.group_by(n=5) }}
-
-  UNION
-
-  SELECT
-    child_account_arrs.arr_month                             AS py_arr_month,
-    DATEADD('year', 1, child_account_arrs.arr_month)         AS delta_arr_month,
-    dim_crm_account_daily_snapshot.dim_parent_crm_account_id AS parent_account_id_in_delta_arr_month,
-    parent_account_cohort_month,
-    DATEADD('year', 1, dim_date.snapshot_date_fpa_fifth)     AS delta_arr_period_snapshot_date,
-    MIN(is_arpu)                                             AS is_arpu,
-    ARRAY_AGG(product_category)                              AS py_product_category,
-    MAX(product_ranking)                                     AS py_product_ranking,
-    SUM(ZEROIFNULL(child_account_arrs.mrr))                  AS py_mrr,
-    SUM(ZEROIFNULL(child_account_arrs.arr))                  AS py_arr,
-    SUM(ZEROIFNULL(child_account_arrs.quantity))             AS py_quantity
-  FROM child_account_arrs
-  LEFT JOIN dim_date
-    ON child_account_arrs.arr_month::DATE = dim_date.date_day
-  LEFT JOIN dim_crm_account_daily_snapshot
-    ON child_account_arrs.child_account_id = dim_crm_account_daily_snapshot.dim_crm_account_id
-      AND dim_crm_account_daily_snapshot.snapshot_date = DATEADD('year', 1, dim_date.snapshot_date_fpa_fifth)
-  WHERE delta_arr_month >= '2024-03-01'
-  -- this is when we started using the 5th day snapshot
-  {{ dbt_utils.group_by(n=5) }}
+    AND dim_crm_account_daily_snapshot.snapshot_date = CASE WHEN delta_arr_month < '2024-03-01'
+                                                            THEN DATEADD('year', 1, snapshot_date_fpa)
+                                                            ELSE DATEADD('year', 1, snapshot_date_fpa_fifth) 
+                                                            END
+  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01
+  {{ dbt_utils.group_by(n=4) }}
 
 ),
 

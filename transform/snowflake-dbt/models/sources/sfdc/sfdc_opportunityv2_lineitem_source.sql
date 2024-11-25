@@ -46,7 +46,7 @@ renamed AS (
     unitprice::FLOAT                       AS unit_price,
     isramp__c::BOOLEAN                     AS is_ramp,
     delta_arr__c::FLOAT                    AS delta_arr,
-    type__c::VARCHAR                       AS TYPE,
+    type__c::VARCHAR                       AS type,
     quote_rate_plan_charge__c::VARCHAR     AS quote_rate_plan_charge,
     quote_charge_summary__c::VARCHAR       AS quote_charge_summary,
     uniqueidentifier__c::VARCHAR           AS unique_identifier,

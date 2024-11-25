@@ -45,7 +45,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
     "gitlab_com": {
         "full_path": f"{REPO_BASE_PATH}/extract/gitlab_saas_postgres_pipeline/manifests/el_gitlab_dotcom_scd_db_manifest.yaml",
         "task_name": "t_deduplication_gitlab_db",
-        "dag_name": "t_deduplication_gitlab_com",
+        "dag_name": "t_deduplication_gitlab_db_scd",
         "dag_description": "This DAG removes duplicate data in gitlab.com tables in RAW layer",
         "snowflake_warehouse": "LOADING_XL",
         "database_type": "gitlab_com",

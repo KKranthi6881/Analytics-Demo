@@ -34,7 +34,7 @@ resource_rules:
             - At least one `priority::` label 
             - At least one `champion::` label  
 
-            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team.
+            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
           labels:
             - Needs Triage
             - clean-up::warning
@@ -65,7 +65,7 @@ resource_rules:
         actions:
           comment: |
             This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-            To reopen the issue, please add the missing labels:
+            Please ensure all missing labels are added before reopening the issue:
             - At least one `team::` label 
             - At least one `priority::` label 
             - At least one `champion::` label  

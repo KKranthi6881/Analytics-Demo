@@ -51,7 +51,7 @@ renamed AS (
     quote_charge_summary__c::VARCHAR       AS quote_charge_summary,
     uniqueidentifier__c::VARCHAR           AS unique_identifier,
     annual_recurring_revenue__c::FLOAT     AS annual_recurring_revenue,
-    uom__c varchar (16777216)              AS uom,
+    uom__c::VARCHAR                        AS uom,
     deltamrr__c::FLOAT                     AS delta_mrr,
     charge_type__c::VARCHAR                AS chrage_type,
     product_rate_plan_charge__c::VARCHAR   AS product_rate_plan_charge,

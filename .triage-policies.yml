@@ -38,6 +38,25 @@ resource_rules:
           labels:
             - Needs Triage
             - clean-up::warning
+      
+      - name: Notify issues flagged for review after 14 days
+        conditions:
+          state: opened
+          labels:
+            - clean-up::warning  # Only target issues with this label
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 14  # Issue has been open for more than 14 days
+        actions:
+          comment: |
+            This issue has been opened for over 14 days. Please ensure the required labels are added to complete the triage process:
+            - At least one `team::` label 
+            - At least one `priority::` label 
+            - At least one `champion::` label  
+
+            If no action is taken, this issue may be automatically closed after 14 days.
 
       # Auto-Close Issues After 30 Days Without Labels
       - name: Auto-close issues after 30 days with clean-up label

@@ -116,3 +116,5 @@ models:
               - snapshot_id
               - sub_subscription_id
               - dim_crm_opportunity_id_next_renewal
+  - name: wk_sales_sfdc_opportunity_line_items
+    description: Salesforce opportunity line items based on V2 opportunities. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)

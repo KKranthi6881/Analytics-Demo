@@ -49,10 +49,9 @@ GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 # This value is set based on the commit hash setter task in dbt_snapshot
-commit_hash = 'd8a44fd10d'
+commit_hash = "d8a44fd10d"
 
 pull_commit_hash = f"""export GIT_COMMIT="{commit_hash}" """
-
 
 
 # Default arguments for the DAG

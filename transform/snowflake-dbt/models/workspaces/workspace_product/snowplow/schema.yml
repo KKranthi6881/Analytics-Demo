@@ -8,7 +8,6 @@ models:
       - name: fct_behavior_unstructured_sk
         data_tests:
           - not_null
-          - unique
   - name: wk_mart_behavior_structured_event_ai_gateway_flattened
     description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
     columns:

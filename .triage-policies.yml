@@ -1,27 +1,81 @@
 resource_rules:
   issues:
     rules:
-      - name: Debug and Comment on issues missing Champion labels
+      # 3-Day Notification for Missing Scoped Labels
+      - name: Notify issues missing scoped labels (3-day warning)
         conditions:
           state: opened
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 3
           ruby: |
+            # Define required labels for each category
+            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
+            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
             champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
 
-            # Normalize labels for comparison
-            issue_labels = resource[:labels].map { |label| label.downcase.strip }
-            normalized_champion_labels = champion_labels.map(&:strip)
+            # Normalize issue labels for comparison
+            issue_labels = resource[:labels].map(&:downcase)
+
+            # Check for missing labels
+            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
+            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
+            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
 
             # Debugging output
-            puts "Normalized Issue Labels: #{issue_labels}"
-            puts "Normalized Champion Labels: #{normalized_champion_labels}"
+            puts "Issue ID: #{resource[:id]}, Title: #{resource[:title]}, Labels: #{issue_labels}"
+            puts "Missing Team Label: #{missing_team}, Missing Priority Label: #{missing_priority}, Missing Champion Label: #{missing_champion}"
 
-            # Check for missing champion labels
-            issue_labels.none? { |label| normalized_champion_labels.include?(label) }
+            # Flag if any category is missing a label
+            missing_team || missing_priority || missing_champion
         actions:
           comment: |
-            This issue is missing a `champion::` label. Debugging Information:
-            - Issue ID: #{resource[:id]}
-            - IID: #{resource[:iid]}
-            - Title: #{resource[:title]}
-            - Labels: #{resource[:labels].join(", ")}
-            - Expected Champion Labels: #{['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance'].join(", ")}
+            This issue has been open for over 3 days and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+            Please ensure the following labels are applied:
+            - At least one `team::` label 
+            - At least one `priority::` label 
+            - At least one `champion::` label  
+
+            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team.
+          labels:
+            - Needs Triage
+            - clean-up::warning
+
+      # Auto-Close Issues After 30 Days Without Labels
+      - name: Auto-close issues after 30 days with clean-up label
+        conditions:
+          state: opened
+          date:
+            attribute: created_at
+            condition: older_than
+            interval_type: days
+            interval: 30
+          labels:
+            - clean-up::warning  # Ensures a clean-up label exists before closure
+          ruby: |
+            # Same validation logic as the 3-day rule
+            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
+            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
+            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
+
+            issue_labels = resource[:labels].map(&:downcase)
+            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
+            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
+            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
+
+            puts "Issue ID: #{resource[:id]}, Title: #{resource[:title]}, Labels: #{issue_labels}"
+            puts "Missing Team Label: #{missing_team}, Missing Priority Label: #{missing_priority}, Missing Champion Label: #{missing_champion}"
+
+            missing_team || missing_priority || missing_champion
+        actions:
+          comment: |
+            This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+            To reopen the issue, please add the missing labels:
+            - At least one `team::` label 
+            - At least one `priority::` label 
+            - At least one `champion::` label  
+          labels:
+            - clean-up::close
+          close: true

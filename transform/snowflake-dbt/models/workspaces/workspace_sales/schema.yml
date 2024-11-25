@@ -7,5 +7,5 @@ models:
     description: Sheetload file load of FY23 quota from Xactly used temporarily as we work on Xactly Sales Attainment modeling
   - name: rpt_deleted_crm_account_on_billing_account
     description: Zuora billing accounts with the original CRM account id, and the merged CRM account id computed in the data warehouse. This will be used to create a report for the billing team to track Zuora accounts associated with deleted CRM accounts.
-  - name: wk_sfdc_opportunityv2_lineitems
+  - name: wk_sfdc_opportunity_line_items
     description: Salesforce opportunity line items based on V2 opportunities. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)

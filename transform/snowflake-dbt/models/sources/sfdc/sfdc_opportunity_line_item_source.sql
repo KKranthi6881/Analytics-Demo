@@ -5,7 +5,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ source('salesforce', 'opportunitylineitem') }} AS opportunity_line_item
+  FROM {{ source('salesforce', 'opportunity_line_item') }} AS opportunity_line_item
 
 ),
 

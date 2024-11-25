@@ -1,8 +1,8 @@
 resource_rules:
   issues:
     rules:
-      # Rule 1: Flag issues missing Champion labels
-      - name: Flag issues missing Champion labels
+      # Rule 1: Comment on issues missing Champion labels
+      - name: Comment on issues missing Champion labels
         conditions:
           state: opened
           ruby: |
@@ -23,11 +23,9 @@ resource_rules:
             - champion::MktgAnalytics
             - champion::Customer Success
             - champion::Corporate Finance
-          labels:
-            - missing-champion
 
-      # Rule 2: Flag issues missing Team labels
-      - name: Flag issues missing Team labels
+      # Rule 2: Comment on issues missing Team labels
+      - name: Comment on issues missing Team labels
         conditions:
           state: opened
           ruby: |
@@ -42,11 +40,9 @@ resource_rules:
             - team::Data Science
             - team::Data Platform
             - team::Data Governance
-          labels:
-            - missing-team
 
-      # Rule 3: Flag issues missing Priority labels
-      - name: Flag issues missing Priority labels
+      # Rule 3: Comment on issues missing Priority labels
+      - name: Comment on issues missing Priority labels
         conditions:
           state: opened
           ruby: |
@@ -58,5 +54,3 @@ resource_rules:
             - priority::1-Ops
             - priority::2-OKRs
             - priority::3-Other
-          labels:
-            - missing-priority

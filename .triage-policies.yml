@@ -1,24 +1,22 @@
 resource_rules:
   issues:
     rules:
-      # Rule 1: Debug and Comment on issues missing Champion labels
       - name: Debug and Comment on issues missing Champion labels
         conditions:
           state: opened
           ruby: |
-            champion_labels = ['champion::People Analytics', 'champion::Business Insights', 'champion::Engineering Analytics', 'champion::Product Data Insights', 'champion::SS&A', 'champion::Security', 'champion::Data Team', 'champion::Online Sales', 'champion::Sales Finance', 'champion::MktgAnalytics', 'champion::Customer Success', 'champion::Corporate Finance']
-            
-            # Try to debug issue-specific information
-            issue_id = resource[:id]
-            issue_iid = resource[:iid]
-            issue_title = resource[:title]
-            labels = resource[:labels]
+            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
 
-            # Debugging output with more details
-            puts "Issue ID: #{issue_id}, IID: #{issue_iid}, Title: #{issue_title} - Labels: #{labels}"
+            # Normalize labels for comparison
+            issue_labels = resource[:labels].map { |label| label.downcase.strip }
+            normalized_champion_labels = champion_labels.map(&:strip)
 
-            # Check if the issue is missing a Champion label
-            labels.none? { |label| champion_labels.include?(label) }
+            # Debugging output
+            puts "Normalized Issue Labels: #{issue_labels}"
+            puts "Normalized Champion Labels: #{normalized_champion_labels}"
+
+            # Check for missing champion labels
+            issue_labels.none? { |label| normalized_champion_labels.include?(label) }
         actions:
           comment: |
             This issue is missing a `champion::` label. Debugging Information:
@@ -26,3 +24,4 @@ resource_rules:
             - IID: #{resource[:iid]}
             - Title: #{resource[:title]}
             - Labels: #{resource[:labels].join(", ")}
+            - Expected Champion Labels: #{['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance'].join(", ")}

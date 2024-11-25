@@ -1,3 +1,6 @@
+{{ config(alias='sfdc_opportunity_line_items') }}
+
+
 WITH source AS (
 
     SELECT *

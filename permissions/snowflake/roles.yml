@@ -545,6 +545,8 @@ roles:
         - version_db
         - workday_hcm
         - workday_hcm_sandbox
+        - workday_hcm_sandbox_workday
+        - workday_hcm_sandbox_stg_workday
         - zendesk
         - zuora
         - zuora_central_sandbox
@@ -2852,6 +2854,32 @@ roles:
         tables:
           read:
             - raw.workday_hcm_sandbox.*
+  - workday_hcm_sandbox_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_workday.*
+  - workday_hcm_sandbox_stg_workday:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday
+        tables:
+          read:
+            - raw.workday_hcm_sandbox_stg_workday.*
   - xactly:
       warehouses:
         - dev_xs

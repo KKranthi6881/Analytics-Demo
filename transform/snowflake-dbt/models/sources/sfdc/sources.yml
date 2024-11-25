@@ -79,6 +79,9 @@ sources:
       - name: opportunity_contact_role
         identifier: opportunitycontactrole
         description: '{{ doc("sfdc_contact_role_source")}}'
+      - name: opportunitylineitem
+        identifier: opportunitylineitem
+        description: '{{ doc("sfdc_opportunityv2_lineitem_source")}}'
       - name: opportunity_history
         identifier: opportunityhistory
         description: '{{ doc("sfdc_opphistory_source") }}'

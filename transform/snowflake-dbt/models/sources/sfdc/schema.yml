@@ -395,6 +395,7 @@ models:
         data_tests:
           - not_null
           - unique
+
   - name: sfdc_opportunity_source
     description: Source model for SFDC Opportunities
     columns:
@@ -471,6 +472,14 @@ models:
         description: Amount on an opportunity that is from Investment Services only
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+
+  - name: sfdc_opportunityv2_lineitem_source
+    description: '{{ doc("sfdc_opportunityv2_lineitem_source") }}'
+    columns:
+      - name: account_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
 
   - name: sfdc_opportunity_history_source
     description: Source model for SFDC Opportunity History

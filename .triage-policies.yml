@@ -1,137 +1,62 @@
 resource_rules:
   issues:
     rules:
-      # 3-day notification
-      - name: Notify issues missing scoped labels (3-day warning)
+      # Rule 1: Flag issues missing Champion labels
+      - name: Flag issues missing Champion labels
         conditions:
           state: opened
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 3
-          forbidden_labels:
-            # Team labels
-            - team::Analytics Engineering
-            - team::BI
-            - team::PDI
-            - team::Data Science
-            - team::Data Platform
-            - team::Data Governance
-            # Priority labels
-            - priority::1-Ops
-            - priority::2-OKRs
-            - priority::3-Other
-            # Champion labels
-            - champion::People Analytics
-            - champion::Business Insights
-            - champion::Engineering Analytics
-            - champion::Product Data Insights
-            - champion::SS&A
-            - champion::Security
-            - champion::Data Team
-            - champion::Online Sales
-            - champion::Sales Finance
-            - champion::MktgAnalytics
-            - champion::Customer Success
-            - champion::Corporate Finance
-            - clean-up::warning
+          ruby: |
+            champion_labels = ['People Analytics', 'Business Insights', 'Engineering Analytics', 'Product Data Insights', 'SS&A', 'Security', 'Data Team', 'Online Sales', 'Sales Finance', 'MktgAnalytics', 'Customer Success', 'Corporate Finance']
+            resource[:labels_with_details].none? { |label| champion_labels.include?(label[:name].gsub('champion::', '').strip) }
         actions:
           comment: |
-            This issue has been open for over 3 days and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-            Please ensure the following labels are applied:
-            - At least one `team::` label 
-            - At least one `priority::` label 
-            - At least one `champion::` label  
-
-            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team.
+            This issue is missing a `champion::` label. Please add at least one of the following labels:
+            - People Analytics
+            - Business Insights
+            - Engineering Analytics
+            - Product Data Insights
+            - SS&A
+            - Security
+            - Data Team
+            - Online Sales
+            - Sales Finance
+            - MktgAnalytics
+            - Customer Success
+            - Corporate Finance
           labels:
-            - Needs Triage
-            - clean-up::warning
+            - missing-champion
 
-      # Auto-close issues after 30 days with a clean-up label
-      - name: Auto-close issues after 30 days with clean-up label
+      # Rule 2: Flag issues missing Team labels
+      - name: Flag issues missing Team labels
         conditions:
           state: opened
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 33
-          labels:
-            - clean-up::warning  # Ensures a clean-up label exists before closure
-          forbidden_labels:
-            # Team labels
-            - team::Analytics Engineering
-            - team::BI
-            - team::PDI
-            - team::Data Science
-            - team::Data Platform
-            - team::Data Governance
-            # Priority labels
-            - priority::1-Ops
-            - priority::2-OKRs
-            - priority::3-Other
-            # Champion labels
-            - champion::People Analytics
-            - champion::Business Insights
-            - champion::Engineering Analytics
-            - champion::Product Data Insights
-            - champion::SS&A
-            - champion::Security
-            - champion::Data Team
-            - champion::Online Sales
-            - champion::Sales Finance
-            - champion::MktgAnalytics
-            - champion::Customer Success
-            - champion::Corporate Finance
+          ruby: |
+            team_labels = ['Analytics Engineering', 'BI', 'PDI', 'Data Science', 'Data Platform', 'Data Governance']
+            resource[:labels_with_details].none? { |label| team_labels.include?(label[:name].gsub('team::', '').strip) }
         actions:
           comment: |
-            This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-            To reopen the issue, please add the missing labels:
-            - At least one `team::` label 
-            - At least one `priority::` label 
-            - At least one `champion::` label  
+            This issue is missing a `team::` label. Please add at least one of the following labels:
+            - Analytics Engineering
+            - BI
+            - PDI
+            - Data Science
+            - Data Platform
+            - Data Governance
           labels:
-            - clean-up::close
-          close: true
+            - missing-team
 
-      # Reapply missing clean-up labels
-      - name: Reapply missing clean-up labels
+      # Rule 3: Flag issues missing Priority labels
+      - name: Flag issues missing Priority labels
         conditions:
           state: opened
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 14
-          forbidden_labels:
-            # Team labels
-            - team::Analytics Engineering
-            - team::BI
-            - team::PDI
-            - team::Data Science
-            - team::Data Platform
-            - team::Data Governance
-            # Priority labels
-            - priority::1-Ops
-            - priority::2-OKRs
-            - priority::3-Other
-            # Champion labels
-            - champion::People Analytics
-            - champion::Business Insights
-            - champion::Engineering Analytics
-            - champion::Product Data Insights
-            - champion::SS&A
-            - champion::Security
-            - champion::Data Team
-            - champion::Online Sales
-            - champion::Sales Finance
-            - champion::MktgAnalytics
-            - champion::Customer Success
-            - champion::Corporate Finance
-            - clean-up::warning
-            - clean-up::review
+          ruby: |
+            priority_labels = ['1-Ops', '2-OKRs', '3-Other']
+            resource[:labels_with_details].none? { |label| priority_labels.include?(label[:name].gsub('priority::', '').strip) }
         actions:
+          comment: |
+            This issue is missing a `priority::` label. Please add at least one of the following labels:
+            - 1-Ops
+            - 2-OKRs
+            - 3-Other
           labels:
-            - clean-up::warning
+            - missing-priority

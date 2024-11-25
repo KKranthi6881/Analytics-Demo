@@ -5885,6 +5885,8 @@ roles:
             - prod.workspace_customer_success.mart_product_usage_health_score
   - gsodhi:
       member_of:
+        - postgres_pipeline
+        - sensitive_marketing
         - snowflake_analyst_safe
       warehouses:
         - dev_xs

@@ -1,4 +1,5 @@
-{{ config(alias='sfdc_opportunity_line_items'
+{{ config(
+    alias='sfdc_opportunity_line_items',
     tags=["mnpi"]
 ) }}
 

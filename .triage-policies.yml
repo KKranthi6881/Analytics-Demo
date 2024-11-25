@@ -73,7 +73,6 @@ resource_rules:
             - clean-up::close
           close: true
 
-          # Remove `clean-up::warning` if all required labels are present
       - name: Remove warnings from properly labeled issues
         conditions:
           state: opened
@@ -98,3 +97,38 @@ resource_rules:
         actions:
           remove_labels:
             - clean-up::warning
+
+      - name: Reapply warning to reopened issues
+        conditions:
+          state: opened
+          labels:
+            - clean-up::close  # Check for issues that still have the "close" label but are reopened
+        ruby: |
+            # Define required labels for each category
+            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
+            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
+            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
+
+            # Normalize issue labels for comparison
+            issue_labels = resource[:labels].map(&:downcase)
+
+            # Check for missing labels
+            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
+            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
+            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
+
+            # Flag if any category is missing a label
+            missing_team || missing_priority || missing_champion
+        actions:
+          remove_labels:
+            - clean-up::close  
+          labels:
+            - clean-up::warning
+          comment: |
+            This issue has been reopened and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+            Please ensure the following labels are applied:
+            - At least one `team::` label 
+            - At least one `priority::` label 
+            - At least one `champion::` label  
+
+            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.

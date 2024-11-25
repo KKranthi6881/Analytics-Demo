@@ -29,11 +29,10 @@ finalized_arr_months AS (
 child_account_arrs AS (
 
   SELECT
-    dim_crm_account_id        AS child_account_id,
-    dim_parent_crm_account_id AS parent_account_id,
-    parent_account_cohort_month,
+    dim_crm_account_id                  AS child_account_id,
+    dim_parent_crm_account_id           AS parent_account_id,
     arr_month,
-    product_tier_name         AS product_category,
+    product_tier_name                   AS product_category,
     COALESCE(
       product_ranking,
       CASE
@@ -45,14 +44,15 @@ child_account_arrs AS (
         ) THEN 2
         WHEN product_tier_name IN ('SaaS - Bronze', 'Self-Managed - Starter') THEN 1
         ELSE 0
-      END)                    AS product_ranking,
+      END)                              AS product_ranking,
     is_arpu,
-    SUM(ZEROIFNULL(mrr))      AS mrr,
-    SUM(ZEROIFNULL(arr))      AS arr,
-    SUM(ZEROIFNULL(quantity)) AS quantity
+    MIN(parent_account_cohort_month)    AS parent_account_cohort_month,
+    SUM(ZEROIFNULL(mrr))                AS mrr,
+    SUM(ZEROIFNULL(arr))                AS arr,
+    SUM(ZEROIFNULL(quantity))           AS quantity
   FROM rpt_arr
   WHERE mrr != 0
-  {{ dbt_utils.group_by(n=7) }}
+  {{ dbt_utils.group_by(n=6) }}
 
 ),
 

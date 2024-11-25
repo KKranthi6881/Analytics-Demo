@@ -11,6 +11,8 @@
 
   -- IDs
         fct_marketo_activity.dim_marketo_person_id,
+        fct_marketo_activity.dim_crm_person_id,
+        fct_marketo_activity.sfdc_record_id,
         fct_marketo_activity.dim_marketo_activity_id,
         fct_marketo_activity.campaign_id,
         fct_marketo_activity.marketo_campaign_id,
@@ -19,7 +21,7 @@
         fct_marketo_activity.marketo_nurture_id,
         fct_marketo_activity.marketo_nurture_previous_track_id,
         fct_marketo_activity.marketo_nurture_new_track_id,
-        fct_marketo_activity.activity_type_id,
+        fct_marketo_activity.web_activity_type_id,
         fct_marketo_activity.marketo_email_id,
         fct_marketo_activity.marketo_campaign_run_id,
         fct_marketo_activity.marketo_email_program_step_id,
@@ -51,8 +53,8 @@
         dim_marketo_activity.marketo_email_test_variant,
         dim_marketo_activity.changed_score_field,
         dim_marketo_activity.scoring_rule,
-        dim_marketo_activity.old_score,
-        dim_marketo_activity.new_score,
+        dim_marketo_activity.score_change_original_value,
+        dim_marketo_activity.score_change_new_value,
         dim_marketo_activity.clicked_url,
         dim_marketo_activity.push_lead_to_marketo_source,
         dim_marketo_activity.marketo_score_decay_reason,
@@ -63,6 +65,7 @@
         dim_marketo_activity.scored_action,
 
   -- Lead Scores
+        fct_marketo_activity.score_change_net_value,
         fct_marketo_activity.current_score,
         fct_marketo_activity.previous_score,
         fct_marketo_activity.test_score

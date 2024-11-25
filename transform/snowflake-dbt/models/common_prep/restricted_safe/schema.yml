@@ -450,10 +450,12 @@ models:
         description: Which score field was changed
       - name: scoring_rule
         description: The scoring rule invoked for the change
-      - name: old_score
-        description: The old/pre-change score
-      - name: new_score
-        description: The new/post-change score
+      - name: score_change_original_value
+        description: The lead score before change
+      - name: score_change_new_value
+        description: The lead score after change
+      - name: score_change_net_value
+        description: The delta between old and new scores for score change activities
       - name: clicked_url
         description: The clicked URL
       - name: push_lead_to_marketo_source

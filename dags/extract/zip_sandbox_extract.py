@@ -62,7 +62,8 @@ dag = DAG(
 )
 
 zip_sandbox_extract_command = (
-    f"{clone_and_setup_extraction_cmd} && " f"python zip/src/main.py"
+    f"{clone_and_setup_extraction_cmd} && "
+    f"python zip_sandbox/src/zip_sandbox_extract.py"
 )
 
 zip_sandbox_task_name = "zip_sandbox_extract"

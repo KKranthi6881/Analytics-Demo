@@ -21,73 +21,11 @@ models:
         description: Sales segment of the parent of the account hierarchy.
       - name: ultimate_parent_account_segment
         description: Deprecated, please use ultimate_parent_sales_segment instead.
-  - name: sfdc_account_deal_size_segmentation
-    columns:
-      - name: account_id
-        data_tests:
-          - not_null
-          - unique
-      - name: close_date
-        data_tests:
-          - not_null
-      - name: deal_size
-        data_tests:
-          - not_null
-  - name: sfdc_bizible_attribution_touchpoint_xf
-    columns:
-      - name: touchpoint_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sfdc_campaign_xf
-    columns:
-      - name: campaign_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sfdc_contact_xf
-    columns:
-      - name: contact_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sfdc_executive_business_review_xf
-    columns:
-      - name: owner_id
-        data_tests:
-          - not_null
-  - name: sfdc_lead_sources
-    columns:
-      - name: lead_source_id
-        data_tests:
-          - not_null
-          - unique
-      - name: initial_source
-        data_tests:
-          - not_null
-      - name: initial_source_type
-        data_tests:
-          - not_null
+
   - name: sfdc_lead_xf
     description: '{{ doc("sfdc_lead_xf") }}'
     columns:
       - name: lead_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sfdc_opportunity_field_historical
-    description: '{{ doc("sfdc_opportunity_field_historical") }}'
-    columns:
-      - name: opportunity_id
-        data_tests:
-          - not_null
-      - name: valid_from
-        data_tests:
-          - not_null
-  - name: sfdc_pipeline_waterfall
-    description: Model to describe pipeline movement from the first day of the quarter to the first day of the following quarter.
-    columns:
-      - name: primary_key
         data_tests:
           - not_null
           - unique
@@ -148,39 +86,7 @@ models:
         description: Map field from Lead object during conversion. Lead Field Name = [Partners] Deal Registration Type.
       - name: dr_partner_engagement
         description: This field Identified the engagement of the partner who registered the deal.
-  - name: sfdc_professional_services_engagement_xf
-    columns:
-      - name: ps_engagement_id
-        data_tests:
-          - not_null
-          - unique
-  - name: sfdc_proof_of_value_xf
-    columns:
-      - name: pov_id
-        data_tests:
-          - not_null
-          - unique
-      - name: account_id
-        data_tests:
-          - not_null
-          - relationships:
-              to: ref('dim_crm_account')
-              field: dim_crm_account_id
-      - name: opportunity_id
-        data_tests:
-          - relationships:
-              to: ref('sfdc_opportunity_xf')
-              field: opportunity_id
-      - name: pov_status
-        data_tests:
-          - not_null
-  - name: sfdc_sales_role_hierarchy
-    description: This model contains a mapping of the user role hierarchy for all users in the Sales organization reporting to the CRO.
-    columns:
-      - name: user_id
-        data_tests:
-          - not_null
-          - unique
+
   - name: sfdc_users_xf
     columns:
       - name: user_id

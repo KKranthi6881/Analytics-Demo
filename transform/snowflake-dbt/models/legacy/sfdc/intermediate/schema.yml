@@ -13,36 +13,8 @@ models:
       - name: is_sdr_target_account
         data_tests:
           - not_null
-  - name: sfdc_bizible_attribution_touchpoint
-    description: Attribution touchpoints are on opportunities.
-    columns:
-        - name: touchpoint_id
-          data_tests:
-              - not_null
-              - unique
-        - name: campaign_id
-          data_tests:
-              - not_null
-              - relationships:
-                    to: ref('sfdc_campaign')
-                    field: campaign_id
-  - name: sfdc_bizible_touchpoint
-    description: Touch points are on leads and contacts.
-    columns:
-        - name: touchpoint_id
-          data_tests:
-              - unique
-              - not_null
-  - name: sfdc_campaign
-    description: source model for SFDC Campaigns
-    columns:
-        - name: campaign_id
-          data_tests:
-              - not_null
-              - unique
-        - name: campaign_name
-          data_tests:
-              - not_null
+
+
   - name: sfdc_campaign_member
     description: The source model for SFDC Campaign Members
     columns:
@@ -50,35 +22,7 @@ models:
           data_tests:
               - not_null
               - unique
-  - name: sfdc_contact
-    description: source model for SFDC Contacts
-    columns:
-        - name: contact_id
-          data_tests:
-              - not_null
-              - unique
-  - name: sfdc_executive_business_review
-    description: base model for SFDC Executive Business Reviews
-    columns:
-        - name: account_id
-          data_tests:
-              - not_null
-              - relationships:
-                    to: ref('sfdc_account')
-                    field: account_id
-        - name: ebr_id
-          data_tests:
-              - not_null
-              - unique
-        - name: ebr_date
-          data_tests:
-              - not_null
-        - name: owner_id
-          data_tests:
-              - not_null
-        - name: ebr_name
-          data_tests:
-              - not_null
+
   - name: sfdc_lead
     description: base model for SFDC Leads
     columns:
@@ -104,9 +48,7 @@ models:
         - name: stage_name
           data_tests:
               - not_null
-              - relationships:
-                    to: ref('sfdc_opportunity_stage')
-                    field: primary_label
+
   - name: sfdc_opportunity_contact_role
     description: base model for SFDC Opportunity Contact Role
     columns:
@@ -129,46 +71,8 @@ models:
         - name: opportunity_id
           data_tests:
               - not_null
-  - name: sfdc_opportunity_stage
-    description: base model for SFDC Opportunity Stages
-    columns:
-        - name: sfdc_id
-          data_tests:
-              - not_null
-              - unique
-  - name: sfdc_professional_services_engagement
-    description: base model for SFDC Professional Services Engagements
-    columns:
-        - name: ps_engagement_id
-          data_tests:
-              - not_null
-              - unique
-        - name: opportunity_id
-          data_tests:
-              - not_null
-              - relationships:
-                    to: ref('sfdc_opportunity')
-                    field: opportunity_id
-  - name: sfdc_proof_of_value
-    description: base model for SFDC Proof of Value
-    columns:
-        - name: account_id
-          data_tests:
-              - relationships:
-                    to: ref('dim_crm_account')
-                    field: dim_crm_account_id
-        - name: opportunity_id
-          data_tests:
-              - relationships:
-                    to: ref('sfdc_opportunity')
-                    field: opportunity_id
-        - name: pov_id
-          data_tests:
-              - not_null
-              - unique
-        - name: pov_status
-          data_tests:
-              - not_null
+
+
   - name: sfdc_quote
     description: base model for SFDC Zuora Quotes
     columns:
@@ -189,13 +93,6 @@ models:
         - name: record_type_name
           data_tests:
               - not_null
-  - name: sfdc_user_roles
-    description: base model for SFDC User Roles
-    columns:
-        - name: id
-          data_tests:
-              - not_null
-              - unique
 
   - name: sfdc_users
     description: base model for SFDC Users

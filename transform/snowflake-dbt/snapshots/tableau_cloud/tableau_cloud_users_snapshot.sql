@@ -1,4 +1,4 @@
-{% snapshot tableau_cloud_users_weekly_snapshot %}
+{% snapshot tableau_cloud_users_snapshot %}
 
 {{
     config(

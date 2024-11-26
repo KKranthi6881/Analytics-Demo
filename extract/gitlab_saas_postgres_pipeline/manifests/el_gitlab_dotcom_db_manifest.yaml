@@ -3279,6 +3279,7 @@ tables:
       , base_type
       , created_at
       , updated_at
+      , correct_id
       FROM work_item_types
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

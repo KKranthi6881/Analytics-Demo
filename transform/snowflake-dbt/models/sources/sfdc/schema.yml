@@ -401,7 +401,7 @@ models:
     versions:
       - v: 2
         config:
-          materialized: table
+          materialized: view
         columns:
           - name: account_id
             tags: ["tdf", "sfdc"]

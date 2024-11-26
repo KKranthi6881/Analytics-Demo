@@ -461,6 +461,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.groove_engagement_status,
       sfdc_account.groove_inferred_status,
       sfdc_account.compensation_target_account,
+      sfdc_account.pubsec_type,
 
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,
@@ -618,6 +619,9 @@ WITH map_merged_crm_account AS (
       ptc_scores.score                                               AS ptc_score,
       ptc_scores.decile                                              AS ptc_decile,
       ptc_scores.score_group                                         AS ptc_score_group,
+      sfdc_account.ptp_insights                                      AS ptp_insights,
+      sfdc_account.ptp_score_value                                   AS ptp_score_value,
+      sfdc_account.ptp_score                                         AS ptp_score,
 
 
       --metadata

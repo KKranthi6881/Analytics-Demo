@@ -1,5 +1,4 @@
 {{ config(
-    materialized="table",
     tags=["mnpi"]
 ) }}
 
@@ -266,7 +265,7 @@ POINT TO NOTE: A mix of point 3 and 1 are being currently booked with the majori
     FROM subscriptions_for_all    
     LEFT JOIN prep_charge   
       ON subscriptions_for_all.dim_subscription_id = prep_charge.dim_subscription_id        
-      AND subscriptions_for_all.term_end_date = TO_VARCHAR(TO_DATE(TO_CHAR(effective_end_date_id),'yyyymmdd'), 'YYYY-MM-DD')   
+      AND subscriptions_for_all.term_end_date = prep_charge.effective_end_date
       AND prep_charge.effective_start_date_id != prep_charge.effective_end_date_id            
     INNER JOIN prep_billing_account
       ON prep_charge.dim_billing_account_id = prep_billing_account.dim_billing_account_id
@@ -275,14 +274,14 @@ POINT TO NOTE: A mix of point 3 and 1 are being currently booked with the majori
     LEFT JOIN prep_crm_user
       ON prep_crm_account.dim_crm_user_id = prep_crm_user.dim_crm_user_id
     WHERE prep_charge.dim_product_detail_id IS NOT NULL  
-      AND prep_crm_account.is_jihu_account != 'TRUE'
-      AND prep_charge.is_included_in_arr_calc = 'TRUE'
+      AND prep_crm_account.is_jihu_account != TRUE
+      AND prep_charge.is_included_in_arr_calc = TRUE
 
     
 --Final ATR Calculation for all quarters 
 ), final AS ( 
 
-    SELECT DISTINCT
+    SELECT
 
       --Primary Key
       {{ dbt_utils.generate_surrogate_key(['subscription_charges.dim_charge_id' ]) }} AS primary_key,

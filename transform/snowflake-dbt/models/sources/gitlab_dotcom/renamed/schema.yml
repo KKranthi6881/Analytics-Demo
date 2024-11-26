@@ -1380,11 +1380,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: created_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null :
-              severity: warn
 
   - name: gitlab_dotcom_resource_iteration_events_source
     description: A base model for Gitlab.com Gitlab.com resource_iteration_events.

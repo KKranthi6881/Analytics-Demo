@@ -6,7 +6,6 @@ WITH source AS (
 
   SELECT *
   FROM {{ref('sfdc_opportunity_snapshots_source_v2')}}
-  WHERE NOT is_deleted
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       opportunity_id
@@ -250,6 +249,8 @@ renamed AS (
     _sdc_extracted_at,
     _sdc_batched_at
   FROM source
+  WHERE NOT is_deleted
+  
 )
 
 SELECT *

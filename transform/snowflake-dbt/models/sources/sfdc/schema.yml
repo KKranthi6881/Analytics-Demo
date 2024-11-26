@@ -487,6 +487,8 @@ models:
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
+      - name: opportunity_product_id
+        description: ID of the associated opportunity product record (same as id)
       - name: quote_rate_plan_charge
         description: ID field that links to the QuoteRatePlanCharge object in Salesforce
       - name: quote_id

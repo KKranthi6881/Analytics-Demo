@@ -1,7 +1,7 @@
 {{ config({
         "materialized": "table",
         "transient": false,
-        "alias": "mart_arr_all_v1"
+        "alias": "mart_arr_all"
     })
 }}
 

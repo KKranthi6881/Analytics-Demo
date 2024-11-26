@@ -473,8 +473,8 @@ models:
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
-  - name: sfdc_opportunity_line_item_source
-    description: '{{ doc("sfdc_opportunity_line_item_source") }}'
+  - name: sfdc_opportunity_product_source
+    description: '{{ doc("sfdc_opportunity_product_source") }}'
     columns:
       - name: id
         description: Unique identifier for the opportunity product record

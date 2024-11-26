@@ -7,7 +7,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('sfdc_opportunity_line_item_source') }}
+    FROM {{ ref('sfdc_opportunity_product_source') }}
 
 )
 

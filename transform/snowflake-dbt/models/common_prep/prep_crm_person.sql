@@ -130,6 +130,9 @@ WITH biz_person AS (
       sfdc_lead_id,
       sfdc_contact_id
     FROM {{ ref('marketo_lead_source') }}
+    LEFT JOIN {{ ref('marketo_activity_delete_lead_source') }}
+      ON marketo_lead_source.marketo_lead_id=marketo_activity_delete_lead_source.lead_id
+    WHERE marketo_activity_delete_lead_source.activity_date IS NULL
     QUALIFY ROW_NUMBER() OVER(PARTITION BY sfdc_lead_id,sfdc_contact_id  ORDER BY updated_at DESC) = 1
 
 ),  crm_person_final AS (

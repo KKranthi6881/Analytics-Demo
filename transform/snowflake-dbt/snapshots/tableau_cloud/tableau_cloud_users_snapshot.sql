@@ -12,8 +12,6 @@
 
 WITH snapshot_data AS (
   SELECT
-    {{ dbt_utils.surrogate_key(['current_date()', 'user_id', 'user_license_type']) }} AS tableau_cloud_users_snapshot_id,
-    current_date() AS snapshot_date,
     *
   FROM {{ source('tableau_cloud', 'users') }}
 )

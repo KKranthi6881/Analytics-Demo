@@ -5815,12 +5815,16 @@ roles:
         - dev_xs
   - vmishra:
       member_of:
-        - snowflake_analyst
+        - analyst_core
+        - data_team_analyst 
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - apesta:
       member_of:
-        - snowflake_analyst
+        - analyst_core
+        - data_team_analyst 
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - sdevries:

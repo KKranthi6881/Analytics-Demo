@@ -1,6 +1,20 @@
 version: 2
 
 models:
+
+  - name: sfdc_account_deal_size_segmentation
+    columns:
+      - name: account_id
+        data_tests:
+          - not_null
+          - unique
+      - name: close_date
+        data_tests:
+          - not_null
+      - name: deal_size
+        data_tests:
+          - not_null
+
   - name: sfdc_accounts_xf
     description: '{{ doc("sfdc_accounts_xf") }}'
     columns:
@@ -29,6 +43,20 @@ models:
         data_tests:
           - not_null
           - unique
+
+
+  - name: sfdc_lead_sources
+    columns:
+      - name: lead_source_id
+        data_tests:
+          - not_null
+          - unique
+      - name: initial_source
+        data_tests:
+          - not_null
+      - name: initial_source_type
+        data_tests:
+          - not_null
 
   - name: sfdc_opportunity_snapshot_history
     description: This model constrains the scope of sfdc_opportunity_snapshots_base to the columns in sfdc_opportunity_xf and their corresponding aliases.

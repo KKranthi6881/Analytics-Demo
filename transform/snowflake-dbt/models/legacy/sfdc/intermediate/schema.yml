@@ -23,6 +23,14 @@ models:
               - not_null
               - unique
 
+  - name: sfdc_contact
+    description: source model for SFDC Contacts
+    columns:
+        - name: contact_id
+          data_tests:
+              - not_null
+              - unique
+
   - name: sfdc_lead
     description: base model for SFDC Leads
     columns:
@@ -48,6 +56,14 @@ models:
         - name: stage_name
           data_tests:
               - not_null
+
+  - name: sfdc_opportunity_stage
+    description: base model for SFDC Opportunity Stages
+    columns:
+        - name: sfdc_id
+          data_tests:
+              - not_null
+              - unique
 
   - name: sfdc_opportunity_contact_role
     description: base model for SFDC Opportunity Contact Role
@@ -98,6 +114,14 @@ models:
     description: base model for SFDC Users
     columns:
         - name: user_id
+          data_tests:
+              - not_null
+              - unique
+
+  - name: sfdc_user_roles
+    description: base model for SFDC User Roles
+    columns:
+        - name: id
           data_tests:
               - not_null
               - unique

@@ -898,6 +898,18 @@ Count of licensed users purchased with the customer's subscription.
 
 {% enddocs %}
 
+{% docs active_user_count %}
+
+Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+
+{% enddocs %}
+
+{% docs max_historical_user_count %}
+
+Maximum active user count ever reported over the lifetime of the customer's subcription.
+
+{% enddocs %}
+
 {% docs dim_subscription_license_id %}
 
 The unique identifier of a license subscription. This appears as `license_subscription_id` in the ping payload.
@@ -1349,12 +1361,6 @@ The source of the metric. May be set to a value like `database`, `redis`, `redis
 {% docs data_category_ping_metric %}
 
 The category of the metric. May be set to a value like `operational`, `optional`, `subscription`, `standard`.
-
-{% enddocs %}
-
-{% docs distribution_ping_metric %}
-
-The distribution where the tracked feature is available, formatted as an array containing one or a combination of `ce, ee` or `ee` (ex. `["ce", "ee"]`)
 
 {% enddocs %}
 

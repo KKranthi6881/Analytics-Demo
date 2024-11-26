@@ -42,7 +42,9 @@ WITH unify AS (
     rpt_behavior_code_suggestion_outcome.was_requested,
     rpt_behavior_code_suggestion_outcome.was_shown,
     rpt_behavior_code_suggestion_outcome.was_stream_completed,
-    rpt_behavior_code_suggestion_outcome.was_stream_started
+    rpt_behavior_code_suggestion_outcome.was_stream_started,
+    rpt_behavior_code_suggestion_outcome.input_tokens,
+    rpt_behavior_code_suggestion_outcome.output_tokens
   FROM {{ ref('rpt_behavior_code_suggestion_outcome') }},
     LATERAL FLATTEN(input => rpt_behavior_code_suggestion_outcome.dim_crm_account_ids::ARRAY) AS f
   WHERE f.value IS NOT NULL
@@ -88,7 +90,9 @@ WITH unify AS (
     NULL                                                                        AS was_requested,
     NULL                                                                        AS was_shown,
     NULL                                                                        AS was_stream_completed,
-    NULL                                                                        AS was_stream_started
+    NULL                                                                        AS was_stream_started,
+    NULL                                                                        AS input_tokens,
+    NULL                                                                        AS output_tokens
   FROM {{ ref('rpt_behavior_code_suggestion_gateway_request') }},
     LATERAL FLATTEN(input => rpt_behavior_code_suggestion_gateway_request.dim_crm_account_ids::ARRAY) AS f
   WHERE f.value IS NOT NULL

@@ -357,6 +357,19 @@ models:
     - name: target
       data_tests: 
         - not_null
+- name: sheetload_sfdc_source_buckets_source
+  description: The grouping of Lead Source from SFDC into two different buckets. 
+  columns: 
+    - name: lead_source
+      data_tests:
+        - not_null
+        - unique
+    - name: source_buckets
+      data_tests:
+        - not_null
+    - name: net_new_source_categories
+      data_tests:
+        - not_null
 - name: sheetload_sisense_user_roles_source
   description: Source model for sisense users roles.
   columns:

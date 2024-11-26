@@ -78,6 +78,10 @@ databases:
       shared: false
   - jcaine_prep:
       shared: false
+  - jkim_prod:
+      shared: false
+  - jkim_prep:
+      shared: false
   - jpeguero_prod:
       shared: false
   - jpeguero_prep:
@@ -165,10 +169,6 @@ databases:
   - pempey_prod:
       shared: false
   - pempey_prep:
-      shared: false
-  - psmith_prod:
-      shared: false
-  - psmith_prep:
       shared: false
   - rakreddy_prod:
       shared: false
@@ -5654,18 +5654,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - tliu:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - bamboohr_analytics
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - xactly
-      warehouses:
-        - dev_xs
   - lanzures:
       member_of:
         - snowflake_account_usage
@@ -6019,44 +6007,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - psmith:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-      owns:
-        databases:
-          - psmith_prep
-          - psmith_prod
-        schemas:
-          - psmith_prep.*
-          - psmith_prod.*
-        tables:
-          - psmith_prep.*.*
-          - psmith_prod.*.*
-      privileges:
-        databases:
-          read:
-            - psmith_prep
-            - psmith_prod
-          write:
-            - psmith_prep
-            - psmith_prod
-        schemas:
-          read:
-            - psmith_prep.*
-            - psmith_prod.*
-          write:
-            - psmith_prep.*
-            - psmith_prod.*
-        tables:
-          read:
-            - psmith_prep.*.*
-            - psmith_prod.*.*
-          write:
-            - psmith_prep.*.*
-            - psmith_prod.*.*
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -6178,6 +6128,55 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jkim:
+      member_of:
+        - analyst_finance
+        - analytics_engineer_core
+        - data_science_readonly
+        - data_team_analyst
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - hightouch_role
+        - salesforce
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora
+      warehouses:
+        - dev_xs
+      owns:
+        databases:
+          - jkim_prep
+          - jkim_prod
+        schemas:
+          - jkim_prep.*
+          - jkim_prod.*
+        tables:
+          - jkim_prep.*.*
+          - jkim_prod.*.*
+      privileges:
+        databases:
+          read:
+            - jkim_prep
+            - jkim_prod
+          write:
+            - jkim_prep
+            - jkim_prod
+        schemas:
+          read:
+            - jkim_prep.*
+            - jkim_prod.*
+          write:
+            - jkim_prep.*
+            - jkim_prod.*
+        tables:
+          read:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
+          write:
+            - jkim_prep.*.*
+            - jkim_prod.*.*
   - julee:
       member_of:
         - snowflake_analyst
@@ -6302,12 +6301,6 @@ roles:
   - nwestbury:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - jclapper:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - judume:
@@ -7014,10 +7007,6 @@ users:
       can_login: true
       member_of:
         - tjayaramaraju
-  - tliu:
-      can_login: true
-      member_of:
-        - tliu
   - trizzi:
       can_login: true
       member_of:
@@ -7218,10 +7207,6 @@ users:
       can_login: true
       member_of:
         - nveenhof
-  - jclapper:
-      can_login: true
-      member_of:
-        - jclapper
   - judume:
       can_login: true
       member_of:
@@ -7310,6 +7295,10 @@ users:
       can_login: true
       member_of:
         - testtableau
+  - jkim:
+      can_login: true
+      member_of:
+        - jkim
   - nscoville:
       can_login: true
       member_of:
@@ -7330,10 +7319,6 @@ users:
       can_login: true
       member_of:
         - swiskow
-  - psmith:
-      can_login: true
-      member_of:
-        - psmith
   - aruhaak:
       can_login: true
       member_of:

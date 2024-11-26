@@ -4,7 +4,7 @@
     config(
       unique_key='tableau_cloud_users_snapshot_id',
       strategy='timestamp',
-      updated_at='snapshot_date',
+      updated_at='uploaded_at',
       invalidate_hard_deletes=True,
       tags=["tableau_cloud", "weekly"]
     )

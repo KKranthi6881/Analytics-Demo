@@ -5087,6 +5087,14 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'

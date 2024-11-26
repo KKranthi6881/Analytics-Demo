@@ -45,7 +45,7 @@ renamed AS (
     cea_product_type__c::VARCHAR           AS cea_product_type,
     discount__c::FLOAT                     AS discount,
     effective_price__c::FLOAT              AS effective_price,
-    included_units__c::FLOAT               AS included_units,
+    included_units__c::FLOAT               AS included_units, 
 
     -- ramp fields
     isramp__c::BOOLEAN                     AS is_ramp,
@@ -83,6 +83,7 @@ renamed AS (
     _sdc_sequence::NUMBER                  AS sdc_sequence,
     _sdc_table_version::NUMBER             AS sdc_table_version,
     systemmodstamp::TIMESTAMP_TZ           AS system_mod_stamp
+    
   FROM source
 
 )

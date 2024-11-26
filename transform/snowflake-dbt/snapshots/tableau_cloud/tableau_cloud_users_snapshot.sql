@@ -2,7 +2,7 @@
 
 {{
     config(
-      unique_key='tableau_cloud_users_snapshot_id',
+      unique_key='"User ID"',
       strategy='timestamp',
       updated_at='uploaded_at',
       invalidate_hard_deletes=True,

@@ -2,7 +2,6 @@
 
 {{
     config(
-      target_schema='prod.restricted_safe_common',
       unique_key='tableau_cloud_users_snapshot_id',
       strategy='timestamp',
       updated_at='snapshot_date',

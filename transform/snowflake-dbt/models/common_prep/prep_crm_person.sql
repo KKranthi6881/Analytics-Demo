@@ -267,7 +267,7 @@ WITH biz_person AS (
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
       usergem_past_account,
-      usergem_past_account_type,,
+      usergem_past_account_type,
       usergem_past_contact_relationship,
       usergem_past_company,
       last_transfer_date_time,

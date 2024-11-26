@@ -5813,6 +5813,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - vmishra:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - apesta:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - sdevries:
       member_of:
         - snowflake_analyst
@@ -7046,6 +7056,14 @@ users:
       can_login: true
       member_of:
         - ahaider
+  - vmishra:
+      can_login: true
+      member_of:
+        - vmishra
+  - apesta:
+      can_login: true
+      member_of:
+        - apesta
   - ajammers:
       can_login: true
       member_of:

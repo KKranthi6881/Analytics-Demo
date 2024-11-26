@@ -13,7 +13,7 @@ renamed AS (
   
   SELECT 
     -- keys
-    id                                     AS line_item_id,
+    id::VARCHAR                                     AS line_item_id,
     opportunityid::VARCHAR                 AS opportunity_id,
     name::VARCHAR                          AS opportunity_name,
     opportunity_product_id__c::VARCHAR     AS opportunity_product_id,

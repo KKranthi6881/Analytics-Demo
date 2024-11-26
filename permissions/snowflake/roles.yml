@@ -1492,6 +1492,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa_sandbox
+        tables:
+          read:
+            - raw.coupa_sandbox.*
   - customers_db:
       privileges:
         databases:
@@ -4963,6 +4974,7 @@ roles:
         - analyst_people
         - analyst_sales
         - bamboohr
+        - coupa_sandbox
         - fivetran_log
         - prometheus
         - pto
@@ -6982,6 +6994,7 @@ users:
       can_login: true
       member_of:
         - aruhaak
+        - coupa_sandbox
   - ghickman:
       can_login: true
       member_of:

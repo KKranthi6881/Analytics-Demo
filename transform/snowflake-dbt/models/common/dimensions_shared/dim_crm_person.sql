@@ -134,6 +134,12 @@ WITH final AS (
       six_sense_person_update_date,
       six_sense_segments,  
 
+    --UserGems
+      usergem_past_account,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
+
     -- Worked By
       mql_worked_by_user_id,
       mql_worked_by_user_manager_id,
@@ -183,5 +189,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-10-07"
+    updated_date="2024-11-26"
 ) }}

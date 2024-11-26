@@ -189,6 +189,12 @@ renamed AS (
     tracrtc__first_response_time_in_seconds__c AS traction_first_response_time_seconds,
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
 
+    --UserGems
+    usergem__pastaccount__c AS usergem_past_account,
+    usergem__pastaccounttype__c AS usergem_past_account_type,
+    usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
+    usergem__pastcompany__c AS usergem_past_company,
+
     --Groove
     groove_active_flows_count__c AS groove_active_flows_count,
     groove_added_to_flow_date__c::DATE AS groove_added_to_flow_date,

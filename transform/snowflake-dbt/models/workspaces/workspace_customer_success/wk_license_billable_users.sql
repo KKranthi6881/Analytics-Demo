@@ -12,6 +12,7 @@
     ('prep_product_detail', 'prep_product_detail'),
     ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
     ('fct_ping_instance', 'fct_ping_instance'),
+    ('gitlab_dotcom_subscription_add_on_purchases', 'gitlab_dotcom_subscription_add_on_purchases'),
     ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
@@ -102,20 +103,11 @@ dotcom_add_on_purchases AS (
     purchases_snapshot.namespace_id,
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
-    -- This logic should ideally be in the base model for snapshot!
-    -- More details about the existing issues with the base table (https://gitlab.com/gitlab-data/product-analytics/-/issues/2244#note_2183442993)
-    CASE 
-      -- Handle specific cases where upgrades occurred before snapshot creation
-      WHEN purchase_xid IN ('A-S00017713','A-S00031556','A-S00043856','A-S00078868','A-S00096791','A-S00107013') THEN UPDATED_AT
-      -- Detect upgrades/downgrades by comparing current and previous subscription_add_on_id
-      WHEN subscription_add_on_id != LAG(subscription_add_on_id) OVER (PARTITION BY namespace_id ORDER BY valid_from) THEN valid_from
-      -- Default case: use created_at for all other scenarios
-      ELSE created_at
-    END AS corrected_purchase_date
+    purchases_snapshot.corrected_purchase_date,
+    purchases_snapshot.expires_on
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
   -- To get only valid rows. gitlab_dotcom_susbcription_add_on_purchases has some invalid charges. More details here https://gitlab.com/gitlab-data/product-analytics/-/merge_requests/153#note_2033854134
-  INNER JOIN mart_charge
-  -- Can't refer a mart in a fct!
+  INNER JOIN mart_charge -- Can't join in the gitlab_dotcom_subscription_add_on_purchases_snapshots_base table because the grain of the model changes without aggregating or using a QUALIFY statement.
     ON purchases_snapshot.purchase_xid = mart_charge.subscription_name
     AND purchases_snapshot.namespace_id = mart_charge.ultimate_parent_namespace_id
     AND mart_charge.product_rate_plan_name LIKE '%Duo%'
@@ -131,23 +123,42 @@ dotcom_add_on_purchases AS (
 
 ),
 
-dotcom_assignment_base AS (
+dotcom_add_on_assignments AS ( -- CTE to get number of seats assigned per namepsace ID
 
   SELECT
-    memebership.namespace_id::VARCHAR                                                          AS dim_namespace_id, -- There are namespaces which have multiple add_on records!
-    corrected_purchase_date::DATE                                                              AS purchase_date,
-    MAX(IFF(purchases.subscription_add_on_id = 1000002, purchases.quantity, NULL))             AS duo_pro_license_users_assignment_table,
-    MAX(IFF(purchases.subscription_add_on_id = 1000035, purchases.quantity, NULL))             AS duo_enterprise_license_users_assignment_table,
-    COUNT(DISTINCT IFF(purchases.subscription_add_on_id = 1000002, assignments.user_id, NULL)) AS duo_pro_billable_users_assignment_table,
-    COUNT(DISTINCT IFF(purchases.subscription_add_on_id = 1000035, assignments.user_id, NULL)) AS duo_enterprise_billable_users_assignment_table
-  FROM dotcom_add_on_purchases AS purchases
-  LEFT JOIN gitlab_dotcom_subscription_user_add_on_assignments AS assignments
-    ON purchases.id = assignments.add_on_purchase_id
-    AND DATE(assignments.created_at) >=  DATE(purchases.corrected_purchase_date) -- Assignment happens for the right product type 
+    memebership.namespace_id,
+    assignments.created_at,
+    COUNT(DISTINCT assignments.user_id) AS number_of_seats_assigned
+  FROM gitlab_dotcom_subscription_user_add_on_assignments AS assignments
+  INNER JOIN gitlab_dotcom_subscription_add_on_purchases AS purchases
+    ON assignments.add_on_purchase_id = purchases.id
   INNER JOIN gitlab_dotcom_memberships AS memebership
     ON memebership.user_id = assignments.user_id
     AND memebership.namespace_id = purchases.namespace_id
-  WHERE (assignments.pgp_is_deleted = FALSE OR assignments.pgp_is_deleted IS NULL) -- Exclude deleted rows -- https://gitlab.com/gitlab-data/analytics/-/issues/17911#note_1855404601
+  -- Exclude deleted rows -- https://gitlab.com/gitlab-data/analytics/-/issues/17911#note_1855404601
+  WHERE (assignments.pgp_is_deleted = FALSE OR assignments.pgp_is_deleted IS NULL)
+        AND purchase_xid NOT LIKE '%trial%'
+        AND purchase_xid NOT LIKE '%gitlab%'
+        AND purchase_xid NOT LIKE '%team%'
+  GROUP BY ALL
+
+),
+
+dotcom_assignment_base AS (
+
+  SELECT
+    -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
+    purchases_snapshot.namespace_id::VARCHAR                                                                  AS dim_namespace_id,
+    purchases_snapshot.corrected_purchase_date                                                                AS purchase_date,
+    MAX(IFF(purchases_snapshot.subscription_add_on_id = 1000002, purchases_snapshot.quantity, NULL))          AS duo_pro_license_users_assignment_table,
+    MAX(IFF(purchases_snapshot.subscription_add_on_id = 1000035, purchases_snapshot.quantity, NULL))          AS duo_enterprise_license_users_assignment_table,
+    SUM(IFF(purchases_snapshot.subscription_add_on_id = 1000002, assignments.number_of_seats_assigned, NULL)) AS duo_pro_billable_users_assignment_table,
+    SUM(IFF(purchases_snapshot.subscription_add_on_id = 1000035, assignments.number_of_seats_assigned, NULL)) AS duo_enterprise_billable_users_assignment_table
+  FROM dotcom_add_on_purchases AS purchases_snapshot
+  LEFT JOIN dotcom_add_on_assignments AS assignments -- All this to do a LEFT JOIN but this doesn't gives correct results!
+    ON purchases_snapshot.namespace_id = assignments.namespace_id
+    -- Assignment happens for the right product type, ideally subscription_add_on_id should be present in assignments table, it can be joined with purchases but purchases is not type 2 table yet.
+    AND DATE(assignments.created_at) >=  DATE(purchases_snapshot.corrected_purchase_date)    
   GROUP BY ALL
 
 )
@@ -182,7 +193,7 @@ SELECT
   dotcom_assignment_base.duo_enterprise_license_users_assignment_table,
   seat_link_base.duo_enterprise_license_users_seat_link,
   service_ping_base.duo_enterprise_license_users_service_ping,
-
+ 
   -- Enterprise Agile Planning License Users
   zuora_base.enterprise_agile_planning_license_users_zuora,
 

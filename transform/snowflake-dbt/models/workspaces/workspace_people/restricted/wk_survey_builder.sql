@@ -2,7 +2,7 @@ WITH surveys AS (
   SELECT *
   FROM
     {{ ref('greenhouse_survey_builder_surveys_source') }}
-)
+),
 
 answers AS (
   SELECT *
@@ -22,14 +22,14 @@ organizations AS (
     {{ ref('greenhouse_delivered_candidate_surveys_source') }}
 ),
 
-departments_source as (
+departments_source AS (
 
   SELECT *
-  FROM  {{ ref('greenhouse_ddepartments_source') }}
+  FROM {{ ref('greenhouse_departments_source') }}
 
 ),
 
-departments_stage as (
+departments_stage AS (
 
   SELECT
     department_name,
@@ -38,9 +38,9 @@ departments_stage as (
     TO_ARRAY(department_name) AS hierarchy_name
   FROM departments_source
   WHERE parent_id IS NULL
-  
+
   UNION ALL
-    
+
   SELECT
     iteration.department_name,
     iteration.department_id,
@@ -49,11 +49,11 @@ departments_stage as (
   FROM departments_source AS iteration
   INNER JOIN departments_stage AS anchor
     ON iteration.parent_id = anchor.department_id
-  
+
 
 ),
 
-departments as (
+departments AS (
 
   SELECT
     department_id,
@@ -67,37 +67,38 @@ departments as (
 
 ),
 
-final as (
+final AS (
 
-SELECT answers.survey_id,
-surveys.survey_key,
-surveys.is_survey_active,
-answers.question_id,
-questions.candidate_survey_question as question,
-questions.is_question_active,
-questions.question_priority as question_order,
-answers.delivered_candidate_survey_id,
-answers.answer_id,
-questions.answer_type,
-answers.answer,
-answers.comment,
-answers.submitted_at   as answer_submitted_at,
-answers.created_at     as answer_created_at,
-answers.updated_at     as answer_updated_at,
-answers.organization_id,
-organizations.department_id,
-departments.hierarchy_level as department_hierarchy_level,
-departments.sub_department,
-departments.department,
-departments.cost_center,
-organizations.office_id,
-organizations.office_name
-FROM answers
-left join questions on answers.question_id = questions.question_id
-left join surveys on answers.survey_id = surveys.survey_id
-left join organizations on answers.delivered_candidate_survey_id = organizations.id
-left join departments on organizations.department_id = departments.department_id
+  SELECT
+    answers.survey_id,
+    surveys.survey_key,
+    surveys.is_survey_active,
+    answers.question_id,
+    questions.candidate_survey_question AS question,
+    questions.is_question_active,
+    questions.question_priority         AS question_order,
+    answers.delivered_candidate_survey_id,
+    answers.answer_id,
+    questions.answer_type,
+    answers.answer,
+    answers.comment,
+    answers.submitted_at                AS answer_submitted_at,
+    answers.created_at                  AS answer_created_at,
+    answers.updated_at                  AS answer_updated_at,
+    answers.organization_id,
+    organizations.department_id,
+    departments.hierarchy_level         AS department_hierarchy_level,
+    departments.sub_department,
+    departments.department,
+    departments.cost_center,
+    organizations.office_id,
+    organizations.office_name
+  FROM answers
+  LEFT JOIN questions ON answers.question_id = questions.question_id
+  LEFT JOIN surveys ON answers.survey_id = surveys.survey_id
+  LEFT JOIN organizations ON answers.delivered_candidate_survey_id = organizations.id
+  LEFT JOIN departments ON organizations.department_id = departments.department_id
 )
 
-SELECT * 
-FROM final;
+SELECT *
+FROM final

@@ -1,4 +1,4 @@
-WITH source AS (
+WITH survey_builder_surveys AS (
 
   SELECT *
 
@@ -20,7 +20,7 @@ renamed AS (
     created_at::TIMESTAMP   AS created_at,
     updated_at::TIMESTAMP   AS updated_at
 
-  FROM source
+  FROM survey_builder_surveys
 
 )
 

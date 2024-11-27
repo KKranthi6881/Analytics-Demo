@@ -1,5 +1,4 @@
 {% macro ref() %}
-
   -- extract user-provided positional and keyword arguments
   {% set version = kwargs.get('version') or kwargs.get('v') %}
   {% set package_name = none %}
@@ -10,12 +9,21 @@
       {% set model_name = varargs[1] %}
   {% endif %}
 
-  -- call builtins.ref based on provided positional arguments
+  -- call builtins.ref without a version if none is provided
   {% set relation = None %}
-  {% if package_name is not none %}
-      {% set relation = builtins.ref(package_name, model_name, version=version) %}
+
+  {% if version is not none %}
+      {% if package_name is not none %}
+          {% set relation = builtins.ref(package_name, model_name, version=version) %}
+      {% else %}
+          {% set relation = builtins.ref(model_name, version=version) %}
+      {% endif %}
   {% else %}
-      {% set relation = builtins.ref(model_name, version=version) %}
+      {% if package_name is not none %}
+          {% set relation = builtins.ref(package_name, model_name) %}
+      {% else %}
+          {% set relation = builtins.ref(model_name) %}
+      {% endif %}
   {% endif %}
 
   -- enable sampling
@@ -26,5 +34,4 @@
   {% endif %}
   
   {% do return(new_relation) %}
-
 {% endmacro %}

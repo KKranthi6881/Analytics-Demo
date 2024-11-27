@@ -241,14 +241,7 @@ renamed AS (
     lastactivitydate::TIMESTAMP_TZ                            AS last_activity_date,
     sales_last_activity_date__c::TIMESTAMP_TZ                 AS sales_last_activity_date,
     recordtypeid::VARCHAR                                     AS record_type_id,
-    dbt_updated_at::TIMESTAMP_TZ                              AS dbt_updated_at,
-    dbt_valid_from::TIMESTAMP_TZ                              AS dbt_valid_from,
-    dbt_valid_to::TIMESTAMP_TZ                                AS dbt_valid_to,
-    _sdc_table_version::NUMBER(38,0)                          AS _sdc_table_version,
-    _sdc_sequence::NUMBER(38,0)                               AS _sdc_sequence,
-    _sdc_received_at::TIMESTAMP_TZ                            AS _sdc_received_at,
-    _sdc_extracted_at::TIMESTAMP_TZ                           AS _sdc_extracted_at,
-    _sdc_batched_at::TIMESTAMP_TZ                             AS _sdc_batched_at
+    dbt_updated_at::TIMESTAMP_TZ                              AS dbt_updated_at
   FROM source
 )
 

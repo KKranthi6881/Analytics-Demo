@@ -236,14 +236,7 @@ renamed AS (
     last_activity_date,
     sales_last_activity_date,
     record_type_id,
-    dbt_updated_at,
-    dbt_valid_from,
-    dbt_valid_to,
-    _sdc_table_version,
-    _sdc_sequence,
-    _sdc_received_at,
-    _sdc_extracted_at,
-    _sdc_batched_at
+    dbt_updated_at
   FROM source
   
 )

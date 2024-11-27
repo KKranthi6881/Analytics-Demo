@@ -48,6 +48,7 @@ def run_git_diff_command(file_path: str, base_branch: str = "master") -> str:
         result = subprocess.run(
             grep_diff_command, capture_output=True, check=True, text=True, shell=True
         )
+        logging.info(f"\nresult: {result}")
         diff_output = result.stdout
     except subprocess.CalledProcessError as e:
         raise e
@@ -124,8 +125,8 @@ def get_file_changes(yaml_path: str, file_name: str) -> Tuple[List[str], List[st
     """
     file_path = os.path.join(yaml_path, file_name)
 
-    # Run the Git diff command
-    base_branch = "master"
+    # have to use origin for the CI job
+    base_branch = "origin/master"
     diff_output = run_git_diff_command(file_path, base_branch)
 
     users_added = []

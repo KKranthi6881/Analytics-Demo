@@ -58,6 +58,6 @@ usage_ping_metrics:
   streaming: False
 marketing_strategy_performance:
   files:
-    content_keystone: content-keystone.yaml
-  URL: https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/tree/master/projects/content_matching/
+    content_keystone: content_keystone.yaml
+  URL: https://gitlab.com/gitlab-data/analytics/-/raw/master/extract/gitlab_data_yaml/
   streaming: False

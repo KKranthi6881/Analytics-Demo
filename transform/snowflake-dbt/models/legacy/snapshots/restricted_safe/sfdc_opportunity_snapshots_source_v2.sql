@@ -5,7 +5,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('snapshots', 'sfdc_opportunity_snapshots') }}
+    FROM {{ ref('sfdc_opportunity_snapshots') }}
     QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
         dbt_valid_from::DATE,

@@ -1,4 +1,3 @@
-
 WITH base AS (
 
     SELECT *
@@ -8,3 +7,4 @@ WITH base AS (
 
 SELECT *
 FROM base
+

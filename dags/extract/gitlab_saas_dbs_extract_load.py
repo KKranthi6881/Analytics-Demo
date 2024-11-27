@@ -614,7 +614,7 @@ for source_name, config in config_dict.items():
             default_args=incremental_backfill_dag_args,
             catchup=False,
             schedule_interval=config["incremental_backfill_interval"],
-            concurrency=1,
+            concurrency=2,
             description=config["description_incremental"],
         )
 

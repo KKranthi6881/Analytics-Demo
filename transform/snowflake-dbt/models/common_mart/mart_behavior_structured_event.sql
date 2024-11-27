@@ -116,9 +116,11 @@ report AS (
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
-    structured_event.interface,
-    structured_event.client,
-    structured_event.feature_category,
+    structured_behavior.interface,
+    structured_behavior.client_name,
+    structured_behavior.client_type,
+    structured_behavior.client_version,
+    structured_behavior.feature_category,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -161,5 +163,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-11-21"
+    updated_date="2024-11-27"
 ) }}

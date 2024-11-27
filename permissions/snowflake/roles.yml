@@ -6054,6 +6054,7 @@ roles:
   - aruhaak:
       member_of:
         - snowflake_analyst
+        - coupa_sandbox
       warehouses:
         - dev_xs
   - testtableau:
@@ -6994,7 +6995,6 @@ users:
       can_login: true
       member_of:
         - aruhaak
-        - coupa_sandbox
   - ghickman:
       can_login: true
       member_of:

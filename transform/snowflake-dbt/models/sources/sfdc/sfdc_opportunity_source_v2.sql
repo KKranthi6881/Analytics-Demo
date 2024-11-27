@@ -235,8 +235,7 @@ renamed AS (
     is_deleted,
     last_activity_date,
     sales_last_activity_date,
-    record_type_id,
-    dbt_updated_at
+    record_type_id
   FROM source
   
 )

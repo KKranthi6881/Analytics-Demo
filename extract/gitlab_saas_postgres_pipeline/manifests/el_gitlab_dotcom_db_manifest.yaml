@@ -3328,6 +3328,9 @@ tables:
       SELECT id
       , created_at
       , updated_at
+      , project_id
+      , desired_state
+      , actual_state
       FROM workspaces
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

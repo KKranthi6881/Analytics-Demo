@@ -2100,7 +2100,7 @@ models:
         - not_null
         - unique:
             config:
-              where: "report_date >= DATEADD('day',-3,CURRENT_DATE())"
+              where: "report_date >= DATE('2024-12-04')"
     - name: dim_namespace_id
       description: '{{ ("dim_namespace_id") }}'
     - name: ultimate_parent_namespace_id

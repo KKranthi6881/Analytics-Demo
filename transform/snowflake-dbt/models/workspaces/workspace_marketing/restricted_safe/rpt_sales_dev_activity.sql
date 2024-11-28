@@ -6,6 +6,7 @@
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),
     ('mart_crm_account','mart_crm_account'),
+    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot' )
     ('mart_crm_event','mart_crm_event'),
     ('mart_crm_task','mart_crm_task'),
     ('mart_team_member_directory','mart_team_member_directory'),
@@ -87,12 +88,7 @@
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
     mart_crm_opportunity.products_purchased,
-    mart_crm_opportunity.crm_account_focus_account, /* 
-    mart_crm_opportunity.crm_opp_owner_sales_segment_stamped,
-    mart_crm_opportunity.crm_opp_owner_business_unit_stamped,
-    mart_crm_opportunity.crm_opp_owner_geo_stamped,
-    mart_crm_opportunity.crm_opp_owner_region_stamped,
-    mart_crm_opportunity.crm_opp_owner_area_stamped,*/
+    mart_crm_opportunity.crm_account_focus_account, 
     mart_crm_opportunity.is_sao,
     mart_crm_opportunity.is_net_arr_closed_deal,
     mart_crm_opportunity.is_net_arr_pipeline_created,
@@ -209,12 +205,20 @@
     activity_base.activity_day_of_fiscal_quarter,
     activity_base.activity_fiscal_quarter_name,
     activity_base.activity_type,
-    activity_base.activity_subtype
+    activity_base.activity_subtype,
+    CASE 
+      WHEN dim_crm_account_daily_snapshot.bdr_prospecting_status IN ('Actively Working', 'Actively Working - ABM') 
+      THEN TRUE 
+      ELSE FALSE 
+    END AS actively_working_stamped_flag
   FROM activity_base
   LEFT JOIN merged_person_base 
     ON activity_base.sfdc_record_id = merged_person_base.original_lead_id
   LEFT JOIN mart_crm_person 
-    ON COALESCE(merged_person_base.dim_crm_person_id,activity_base.dim_crm_person_id) = mart_crm_person.dim_crm_person_id    
+    ON COALESCE(merged_person_base.dim_crm_person_id,activity_base.dim_crm_person_id) = mart_crm_person.dim_crm_person_id   
+  LEFT JOIN dim_crm_account_daily_snapshot
+    ON  COALESCE(mart_crm_person.dim_crm_account_id, activity_base.dim_crm_account_id) = dim_crm_account_daily_snapshot.dim_crm_account_id
+    AND activity_base.activity_date::DATE = dim_crm_account_daily_snapshot.snapshot_date 
   
 ), opp_to_lead AS (
 
@@ -224,7 +228,7 @@
     contacts_on_opps.dim_crm_person_id AS contact_person_id,
     activity_final.dim_crm_person_id AS activity_person_id,
     COALESCE(merged_person_base.dim_crm_person_id,contacts_on_opps.dim_crm_person_id,activity_final.dim_crm_person_id) AS waterfall_person_id,
-    COALESCE(DATEDIFF(DAY,activity_date,sales_dev_opps.sales_accepted_date),0) AS activity_to_sao_days
+    COALESCE(DATEDIFF(DAY,activity_date,sales_dev_opps.stage_1_discovery_date),0) AS activity_to_sao_days
   FROM sales_dev_opps
   LEFT JOIN merged_person_base 
     ON sales_dev_opps.dim_crm_opportunity_id = merged_person_base.dim_crm_opportunity_id
@@ -232,7 +236,7 @@
     ON sales_dev_opps.dim_crm_opportunity_id = contacts_on_opps.dim_crm_opportunity_id
   LEFT JOIN activity_final
     ON sales_dev_opps.dim_crm_account_id = activity_final.dim_crm_account_id 
-      AND activity_final.activity_date <= sales_dev_opps.sales_accepted_date 
+      AND activity_final.activity_date <= sales_dev_opps.stage_1_discovery_date
       AND sales_dev_opps.sdr_bdr_user_id = activity_final.dim_crm_user_id
 
 ), opps_missing_link AS (
@@ -325,6 +329,7 @@
     activity_final.activity_date,
     activity_final.activity_type,
     activity_final.activity_subtype,
+    activity_final.actively_working_stamped_flag,
     activity_final.activity_id,
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
@@ -547,6 +552,7 @@
     NULL AS activity_date,
     NULL AS activity_type,
     NULL AS activity_subtype,
+    NULL AS actively_working_stamped_flag,
     NULL AS activity_id,
     NULL AS activity_day_of_fiscal_quarter,
     NULL AS activity_fiscal_quarter_name,
@@ -700,5 +706,5 @@
     created_by="@rkohnke",
     updated_by="@dmicovic",
     created_date="2023-09-06",
-    updated_date="2024-11-25",
+    updated_date="2024-11-28",
   ) }}

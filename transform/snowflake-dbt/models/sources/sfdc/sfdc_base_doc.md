@@ -65,7 +65,7 @@ Note: A number of fields prefixed with JB_ and ATAM_ are pulled in as part of [T
 
 {% docs sfdc_opportunity_product_source %}
 
-Source model for SFDC ppportunity products based on version 2 of the opportunities product object. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)
+Source model for SFDC opportunity products. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)
 
 {% enddocs %}
 

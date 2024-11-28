@@ -27,7 +27,7 @@ renamed AS (
     listprice::FLOAT                       AS list_price,
     pricebookentryid::VARCHAR              AS price_book_entry_id,
     product2id::VARCHAR                    AS product2_id,
-    productcode::VARCHAR                   AS prodcut_code,
+    productcode::VARCHAR                   AS product_code,
     product_code_from_products__c::VARCHAR AS product_code_from_products,
     product_name_from_products__c::VARCHAR AS product_name_from_products,
     quantity::FLOAT                        AS quantity,

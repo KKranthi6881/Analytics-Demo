@@ -10,6 +10,13 @@ WITH mart_arr AS (
 
 ),
 
+mart_crm_person AS (
+
+  SELECT *
+  FROM {{ ref('mart_crm_person') }}
+
+),
+
 mart_ping_instance AS (
 
   SELECT
@@ -126,6 +133,6 @@ SELECT DISTINCT
   mart_crm_person.inactive_contact,
   mart_crm_person.person_role
 FROM final
-LEFT JOIN {{ ref('mart_crm_person') }}
+LEFT JOIN mart_crm_person
   ON final.dim_crm_account_id = mart_crm_person.dim_crm_account_id
     AND CONTAINS(LOWER(person_role), '%gitlab admin%')

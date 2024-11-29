@@ -233,7 +233,7 @@ def main(table_name: str, database_type: str) -> None:
 
     manifest_dict = {
         "backup_schema": "TAP_POSTGRES_BKP",
-        "backup_retention_policy_in_days": 7,
+        "backup_retention_policy_in_days": 6,
         "raw_schema": "TAP_POSTGRES",
     }
 

@@ -27,6 +27,14 @@ from kubernetes_helpers import get_affinity, get_toleration
 # Load the env vars into a dict and set Secrets
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
+# List of tables to be excluded from deduplication
+tables_to_exclude = [
+    "ci_builds",
+    "merge_request_diff_commits",
+    "ci_job_artifacts",
+    "ci_pipelines",
+]
+
 # Default arguments for the DAG
 default_args = {
     "depends_on_past": False,
@@ -47,7 +55,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "task_name": "t_deduplication_gitlab_db",
         "dag_name": "t_deduplication_gitlab_db_scd",
         "dag_description": "This DAG removes duplicate data in gitlab.com tables in RAW layer",
-        "snowflake_warehouse": "LOADING_XL",
+        "snowflake_warehouse": "LOADING_M",
         "database_type": "gitlab_com",
     },
     "customer_db": {
@@ -55,7 +63,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "task_name": "t_deduplication_customer_db",
         "dag_name": "t_deduplication_customer_db",
         "dag_description": "This DAG removes duplicate data in customer database tables in RAW layer",
-        "snowflake_warehouse": "LOADING_XL",
+        "snowflake_warehouse": "LOADING",
         "database_type": "customer_db",
     },
     "gitlab_com_incremental": {
@@ -63,7 +71,7 @@ config_dict: Dict[str, Dict[str, Any]] = {
         "task_name": "t_deduplication_gitlab_db_incremental",
         "dag_name": "t_deduplication_gitlab_com_incremental",
         "dag_description": "This DAG removes duplicate data in incremental table in gitlab.com tables in RAW layer",
-        "snowflake_warehouse": "LOADING_XL",
+        "snowflake_warehouse": "LOADING_M",
         "database_type": "gitlab_com",
     },
 }
@@ -137,8 +145,10 @@ def create_deduplication_dag(config: Dict[str, Any]) -> DAG:
         table_list = extract_table_dict_from_manifest(manifest_dict)
 
         for table in table_list:
-            deduplication_task = create_deduplication_task(dag, config, table)
-            start >> deduplication_task
+            # check if the table is not from the list of table to be excluded.
+            if table not in tables_to_exclude:
+                deduplication_task = create_deduplication_task(dag, config, table)
+                start >> deduplication_task
 
     return dag
 

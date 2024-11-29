@@ -8,7 +8,6 @@ WITH mart_arr AS (
   SELECT *
   FROM {{ ref('mart_arr') }}
 
-
 ),
 
 mart_ping_instance AS (

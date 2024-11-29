@@ -1,4 +1,4 @@
-{%- macro mart_crm_opportunity_snapshot_fields(fct_table, model_type) %}
+{%- macro mart_crm_opportunity_snapshot_fields(fct_table) %}
 
 {{ config(
     materialized="incremental",
@@ -566,16 +566,14 @@ final AS (
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
 
-    {%- if model_type == 'weekly' %}
-      'granular' AS source,
-      IFF(dim_date.current_first_day_of_fiscal_quarter = snapshot_first_day_of_fiscal_quarter, TRUE, FALSE) AS is_current_snapshot_quarter,
-      IFF(dim_date.current_first_day_of_week = dim_date.first_day_of_week, TRUE, FALSE) AS is_current_snapshot_week,
-    {% endif %}
-
-
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,
-    fct_crm_opportunity.ptc_predicted_renewal_risk_category
+    fct_crm_opportunity.ptc_predicted_renewal_risk_category,
+
+    -- fields for Pipeline reporting in Tableau
+    'granular' AS source,
+    IFF(dim_date.current_first_day_of_fiscal_quarter = snapshot_first_day_of_fiscal_quarter, TRUE, FALSE) AS is_current_snapshot_quarter,
+    IFF(dim_date.current_first_day_of_week = dim_date.first_day_of_week, TRUE, FALSE) AS is_current_snapshot_week
 
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_account

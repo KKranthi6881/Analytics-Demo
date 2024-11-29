@@ -33,6 +33,7 @@ tables_to_exclude = [
     "merge_request_diff_commits",
     "ci_job_artifacts",
     "ci_pipelines",
+    "ci_builds_metadata",
 ]
 
 # Default arguments for the DAG

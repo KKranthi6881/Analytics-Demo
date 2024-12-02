@@ -599,7 +599,6 @@ tables:
       SELECT additional_purchased_storage_size
       , additional_purchased_storage_ends_on
       , namespace_id
-      , temporary_storage_increase_ends_on
       , pre_enforcement_notification_at
       , first_enforced_at
       , last_enforced_at

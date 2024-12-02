@@ -266,6 +266,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -482,6 +486,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -638,5 +646,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-10-07"
+    updated_date="2024-12-02"
 ) }}

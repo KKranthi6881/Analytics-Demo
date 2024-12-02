@@ -306,6 +306,14 @@ models:
           description: The latest update date and time when 6sense Scores were updated.
         - name: six_sense_segments
           description: The Person's 6QA segment. 
+        - name: usergem_past_account_id
+          description: The ID of the UserGem's Past account.
+        - name: usergem_past_account_type
+          description: The account type of the UserGem's past account.
+        - name: usergem_past_contact_relationship
+          description: The contact's relationship of the UserGem's past account.
+        - name: usergem_past_company
+          description: The name of the UserGem's past account.
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.
@@ -815,6 +823,14 @@ models:
           description: The account's engagement status from Groove through SFDC. 
         - name: account_groove_inferred_status
           description: The account's inferred status from Groove through SFDC. 
+        - name: usergem_past_account_id
+          description: The ID of the UserGem's Past account.
+        - name: usergem_past_account_type
+          description: The account type of the UserGem's past account.
+        - name: usergem_past_contact_relationship
+          description: The contact's relationship of the UserGem's past account.
+        - name: usergem_past_company
+          description: The name of the UserGem's past account.
 
     - name: mart_marketo_activity
       description: The activity data mart from Marketo. 

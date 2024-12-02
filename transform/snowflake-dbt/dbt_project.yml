@@ -851,6 +851,9 @@ snapshots:
     sheetload:
       +tags: ["daily"]
 
+    tableau_cloud:
+      +tags: ["daily"]
+
     workday:
       +tags: ["daily"]
 

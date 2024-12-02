@@ -5,8 +5,7 @@
       unique_key='"User ID"',
       strategy='timestamp',
       updated_at='uploaded_at',
-      invalidate_hard_deletes=True,
-      tags=['daily'],
+      invalidate_hard_deletes=True
       post_hook=["{{ rolling_window_delete('uploaded_at','month',24) }}"]
     )
 }}

@@ -444,6 +444,14 @@ models:
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'

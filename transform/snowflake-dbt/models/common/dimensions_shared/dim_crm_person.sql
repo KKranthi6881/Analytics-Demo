@@ -135,7 +135,7 @@ WITH final AS (
       six_sense_segments,  
 
     --UserGems
-      usergem_past_account,
+      usergem_past_account_id,
       usergem_past_account_type,
       usergem_past_contact_relationship,
       usergem_past_company,
@@ -189,5 +189,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-11-26"
+    updated_date="2024-12-02"
 ) }}

@@ -236,7 +236,7 @@
       fct_crm_person.traction_first_response_time,
       fct_crm_person.traction_first_response_time_seconds,
       fct_crm_person.traction_response_time_in_business_hours,
-      dim_crm_person.usergem_past_account,
+      dim_crm_person.usergem_past_account_id,
       dim_crm_person.usergem_past_account_type,
       dim_crm_person.usergem_past_contact_relationship,
       dim_crm_person.usergem_past_company,
@@ -406,5 +406,5 @@
     created_by="@iweeks",
     updated_by="@rkohnke",
     created_date="2020-12-07",
-    updated_date="2024-11-26",
+    updated_date="2024-12-02",
   ) }}  

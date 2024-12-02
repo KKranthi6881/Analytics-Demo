@@ -190,7 +190,7 @@ renamed AS (
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
 
     --UserGems
-    usergem__pastaccount__c AS usergem_past_account,
+    usergem__pastaccount__c AS usergem_past_account_id,
     usergem__pastaccounttype__c AS usergem_past_account_type,
     usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
     usergem__pastcompany__c AS usergem_past_company,

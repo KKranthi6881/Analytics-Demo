@@ -6,6 +6,7 @@
       strategy='timestamp',
       updated_at='uploaded_at',
       invalidate_hard_deletes=True,
+      tags=['daily'],
       post_hook=["{{ rolling_window_delete('uploaded_at','month',24) }}"]
     )
 }}

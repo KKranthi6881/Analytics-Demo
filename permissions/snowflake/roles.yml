@@ -4229,11 +4229,6 @@ roles:
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
-  - kpaizee:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - kmagda:
       member_of:
         - analyst_marketing
@@ -6517,10 +6512,6 @@ users:
       can_login: true
       member_of:
         - kgliksman
-  - kpaizee:
-      can_login: true
-      member_of:
-        - kpaizee
   - kmagda:
       can_login: true
       member_of:

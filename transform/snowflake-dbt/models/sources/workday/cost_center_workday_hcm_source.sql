@@ -9,28 +9,28 @@ AS (
 	,lvl2
 AS (
 	SELECT *
-	FROM {{ source('workday','organization') }}
+	FROM {{ source('workday_hcm','organization') }}
 	WHERE type = 'Cost_Center_Hierarchy'
 		AND sub_type = 'Cost_Center'
 	)
 	,lvl3
 AS (
 	SELECT *
-	FROM {{ source('workday','organization') }}
+	FROM {{ source('workday_hcm','organization') }}
 	WHERE type = 'Cost_Center_Hierarchy'
 		AND sub_type = 'Division'
 	)
 	,lvl4_base
 AS (
 	SELECT *
-	FROM {{ source('workday','organization') }}
+	FROM {{ source('workday_hcm','organization') }}
 	WHERE type = 'Cost_Center'
 		AND sub_type = 'Department'
 	)
 	,lvl4_link
 AS (
 	SELECT *
-	FROM {{ source('workday','organization_hierarchy_detail') }}
+	FROM {{ source('workday_hcm','organization_hierarchy_detail') }}
 	)
 	,lvl4
 AS (

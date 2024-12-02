@@ -10,7 +10,8 @@ WITH snapshot_dates AS (
     SELECT *
     FROM {{ ref('dim_date') }}
     WHERE date_actual >= '2020-03-01'
-      AND date_actual <= CURRENT_DATE {% if is_incremental() %}
+      AND date_actual <= CURRENT_DATE 
+    {% if is_incremental() %}
 
     -- this filter will only be applied on an incremental run
       AND date_id > (SELECT max(snapshot_id) FROM {{ this }})

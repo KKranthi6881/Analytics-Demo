@@ -20,7 +20,7 @@ WITH snapshot_dates AS (
 ), fct_available_to_renew AS (
 
     SELECT *
-    FROM {{ ref('prep_fct_available_to_renew_snapshot_base') }}
+    FROM {{ ref('fct_available_to_renew_snapshot') }}
 
 ), fct_available_to_renew_spined AS (
 

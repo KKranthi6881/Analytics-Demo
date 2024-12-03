@@ -149,7 +149,7 @@ model_run = KubernetesPodOperator(
 # Test all source models
 model_test_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt test --profiles-dir profile --target prod --models +sources.{data_source} {run_command_test_exclude}; ret=$?;
+    dbt test --profiles-dir profile --target prod --models +sources.{data_source} {run_command_test_exclude} tag:six_hourly; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
 """

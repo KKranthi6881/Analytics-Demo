@@ -75,6 +75,20 @@ def compare_users(users_roles_yaml: list, users_snowflake: list) -> list:
     return missing_users_in_roles
 
 
+def validate_users_and_roles(users_and_roles: list):
+    """
+    Prior to deprovisioning, make sure roles.yml conforms
+    to expectations as a safety check
+    """
+    key_roles = ["sysadmin", "accountadmin", "securityadmin"]
+    assert all(
+        role in users_and_roles for role in key_roles
+    ), "Not all key roles were found in roles.yml"
+
+    # 346 users_and_roles as of 2024-11-18
+    assert len(users_and_roles) > 250, "Length of users_and_roles suspciously small"
+
+
 def get_users_from_roles_yaml() -> list:
     """
     Make request to roles.yml within master branch
@@ -88,6 +102,7 @@ def get_users_from_roles_yaml() -> list:
     users_roles_yaml = roles_struct.get_existing_value_keys(USERS_KEY)
     roles_roles_yaml = roles_struct.get_existing_value_keys(ROLES_KEY)
     users_and_roles = list(set(users_roles_yaml + roles_roles_yaml))
+    validate_users_and_roles(users_and_roles)
     return users_and_roles
 
 

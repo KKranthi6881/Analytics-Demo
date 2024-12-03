@@ -114,7 +114,7 @@ discount_prep_step_1 AS (
     ON fct_invoice_item.dim_product_detail_id = dim_product_detail.dim_product_detail_id
   LEFT JOIN fct_charge
     ON fct_invoice_item.charge_id = fct_charge.dim_charge_id
-  LEFT JOIN dim_crm_account
+  INNER JOIN dim_crm_account
     ON fct_invoice_item.dim_crm_account_id_subscription = dim_crm_account.dim_crm_account_id
   LEFT JOIN dim_subscription
     ON fct_invoice_item.dim_subscription_id = dim_subscription.dim_subscription_id

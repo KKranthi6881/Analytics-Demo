@@ -444,6 +444,14 @@ models:
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'
@@ -920,6 +928,132 @@ models:
           - unique
         tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
 
+  - name: dim_marketo_activity
+    description: The Marketo Activity dimensional model, containing attributes of the model
+    columns:
+      - name: marketo_activity_sk
+        description: Unique identifier for Marketo activity
+        data_tests:
+          - not_null
+          - unique
+      - name: activity_date
+        description: The date the activity occurred
+        data_tests:
+            - not_null
+      - name: activity_datetime
+        description: The datetime the activity occurred
+        data_tests:
+            - not_null
+      - name: campaign_name
+        description: The campaign name from Marketo.
+      - name: campaign_type
+        description: The type of Marketo campaign
+      - name: campaign_member_status
+        description: The status of the campaign member in the given campaign
+      - name: marketo_form_name
+        description: The name of the Marketo form
+      - name: form_fields
+        description: An array of all form fields from the Marketo form
+      - name: marketo_query_parameters
+        description: All query parameters from the web visit's URL
+      - name: marketo_referrer_url
+        description: The URL that referred to the activity's page
+      - name: marketo_form_client_ip_address_hash
+        description: Hash of the Client's IP Address
+      - name: linkedin_form_name
+        description: The name of the LinkedIn Form
+      - name: webpage
+        description: The name of the visited webpage
+      - name: webpage_url
+        description: The URL of the visited webpage
+      - name: search_engine
+        description: The search engine used to bring the visitor to the webpage
+      - name: search_query
+        description: The query searched that brought the visitor to the webpage
+      - name: marketo_email_name
+        description: The name of the email engaged with
+      - name: marketo_email_category
+        description: The category of the email engaged with
+      - name: marketo_email_bounce_reason
+        description: The bounce reason of the email engaged with
+      - name: marketo_email_subcategory
+        description: The subcategory of the email engaged with
+      - name: marketo_email_test_variant
+        description: The test variant of the email engaged with
+      - name: changed_score_field
+        description: The score field that was changed
+      - name: scoring_rule
+        description: The scoring rule invoked for he score change
+      - name: score_change_original_value
+        description: The lead score before change
+      - name: score_change_new_value
+        description: The lead score after change
+      - name: clicked_url
+        description: The URL clicked from the email
+      - name: push_lead_to_marketo_source
+        description: The source of the reason for the push
+      - name: marketo_score_decay_reason
+        description: The reason for the score decay
+      - name: marketo_score_decay_type
+        description: The type of score decay activity
+      - name: trial_type
+        description: The type of trial engaged with
+      - name: activity_type
+        description: A grouping of activities
+      - name: in_current_scoring_model
+        description: Whether the activity is in the current scoring model
+      - name: scored_action
+        description: The type of action being scored
+
+  - name: fct_marketo_activity
+    description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities
+    columns:
+      - name: marketo_activity_sk
+        description: Unique identifier for Marketo activity
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_marketo_person_id
+        description: The unique ID for a Marketo person
+        data_tests:
+            - not_null
+      - name: dim_marketo_activity_id
+        description: The Marketo Activity ID from Marketo
+        data_tests:
+            - not_null
+      - name: campaign_id
+        description: The SFDC campaign ID
+      - name: marketo_campaign_id
+        description: The Marketo campaign ID
+      - name: marketo_form_id
+        description: The ID of the Marketo form
+      - name: marketo_webpage_id
+        description: The ID of the webpage visited
+      - name: activity_type_id
+        description: The ID of the activity's type
+      - name: marketo_nurture
+        description: The name of the Marketo nurture
+      - name: marketo_nurture_id
+        description: The ID of the Marketo nurture
+      - name: marketo_nurture_previous_track_id
+        description: The previous nurture track's ID
+      - name: marketo_email_id
+        description: The ID of the email engaged with
+      - name: marketo_campaign_run_id
+        description: The ID of the campaign involved with the activity
+      - name: marketo_email_program_step_id
+        description: The Program's step ID of the email engaged with
+      - name: push_lead_to_marketo_source_id
+        description: The ID of the reason for the push
+      - name: current_score
+        description: The current score value of the activity
+      - name: previous_score
+        description: The previous score value of the activity
+      - name: test_score
+        description: A test score value of the activity
+      - name: score_change_net_value
+        description: The delta between old and new scores for score change activities
+    
   - name: dim_order
     description: '{{ doc("dim_order") }}'
     columns:
@@ -1433,6 +1567,71 @@ models:
           - unique
         tags: ["tdf", "common"]
 
+  - name: fct_available_to_renew
+    description: '{{ doc("fct_available_to_renew") }}'
+    columns:
+      - name: primary_key
+        description: Composite key for the model combining the unique identifier of the charge
+        data_tests:
+          - not_null
+          - unique
+      - name: fiscal_year
+        description: Fiscal year when the subscription will be available to renew.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: fiscal_quarter_name_fy
+        description: Fiscal quarter when the subscription will be available to renew.
+      - name: dim_charge_id
+        description: Unique identifier of a rate plan charge associated with the subscription.
+      - name: dim_crm_opportunity_id
+        description: Unique identifier of the crm opportunity associated with the subscription.
+      - name: dim_crm_account_id
+        description: Unique identifier of the crm account associated with the subscription.
+      - name: dim_billing_account_id
+        description: Unique identifier of the billing account associated with the subscription.
+      - name: dim_subscription_id
+        description: Unique identifier of a subscription.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: subscription_name
+        description: Name applied to the subscription.
+      - name: renewal_subscription_name
+        description: Name of a renewal subscription associated with the current subscription.
+      - name: parent_crm_account_name
+        description: Name of the ultimate parent crm account associated with the subscription.
+      - name: atr_term_start_date
+        description: The minimum term start date of the Subscription
+      - name: atr_term_end_date
+        description: The maximum term end date of the Subscription
+      - name: dim_crm_user_id
+        description: Unique identifier of the account owner associated with the subscription.
+      - name: user_name
+        description: Name of the account owner associated with the subscription.
+      - name: user_role_id
+        description: Unique identifier of the role of the account owner associated with the subscription.
+      - name: crm_user_sales_segment
+        description: Segment of the account owner associated with the subscription.
+      - name: crm_user_geo
+        description: Geo of the account owner associated with the subscription.
+      - name: crm_user_region
+        description: Region of the account owner associated with the subscription.
+      - name: crm_user_area
+        description: Area of the account owner associated with the subscription.
+      - name: quantity
+        description: Sum of the quantity where the unit of measurement is 'Seats'.
+      - name: arr
+        description: Annual recurring revenue associated with the subscription. 
+
+  - name: fct_available_to_renew_snapshot_model
+    description: Snapshot model for `fct_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `fct_available_to_renew` model.
+    columns:
+      - name: primary_key
+        data_tests:
+          - not_null
+        tags: [ "tdf", "mart", "atr" ]
+      
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
     columns:
@@ -2943,6 +3142,8 @@ models:
           - not_null
       - name: is_internal_epic
         description: '{{ doc("is_internal_epic") }}'
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: dim_note
     description: '{{ doc("dim_note") }}'
@@ -4961,6 +5162,14 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -6962,6 +7171,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7239,6 +7458,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7516,6 +7745,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'

@@ -559,6 +559,14 @@ models:
         description: The Person's 6QA segment. 
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: prep_bizible_touchpoint_information
     description: Touchpoint information from key marketing and sales milestones.
@@ -1767,6 +1775,8 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: first_commit_at
+        description: '{{ doc("first_commit_at") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'
@@ -2292,6 +2302,24 @@ models:
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
 
+  - name: prep_ping_instance_date_flags
+    description: '{{ doc("prep_ping_instance_date_flags") }}'
+    columns:
+      - name: dim_ping_instance_id
+        description: '{{ doc("dim_ping_instance_id") }}'
+      - name: ping_created_week
+        description: '{{ doc("ping_created_date_week") }}'
+      - name: ping_created_month
+        description: '{{ doc("ping_created_date_month") }}'
+      - name: last_ping_of_month_flag
+        description: '{{ doc("is_last_ping_of_month") }}'
+      - name: last_ping_of_week_flag
+        description: '{{ doc("is_last_ping_of_week") }}'
+      - name: next_ping_uploaded_at
+        description: '{{ doc("next_ping_uploaded_at") }}'
+      - name: uploaded_group
+        description: An id to differentiate and sequence the ping uploads
+
 
   - name: prep_ping_instance_flattened
     description: ' {{ doc("prep_ping_instance_flattened") }} '
@@ -2660,6 +2688,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -3350,7 +3388,7 @@ models:
         description: The Marketo person's data quality score.
       - name: marketo_lead_score_2
         description: The Marketo person's Lead Score.
-
+  
   - name: prep_snowplow_sessions_all
     description: '{{ doc("prep_snowplow_sessions_all") }}'
 

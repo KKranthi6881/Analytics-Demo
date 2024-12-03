@@ -49,6 +49,10 @@
       mart_crm_person.traction_first_response_time,
       mart_crm_person.traction_first_response_time_seconds,
       mart_crm_person.traction_response_time_in_business_hours,
+      mart_crm_person.usergem_past_account_id,
+      mart_crm_person.usergem_past_account_type,
+      mart_crm_person.usergem_past_contact_relationship,
+      mart_crm_person.usergem_past_company,
       mart_crm_account.is_first_order_available,
       mart_crm_person.is_bdr_sdr_worked,
       CASE
@@ -491,6 +495,10 @@
       mart_crm_person_with_tp.traction_first_response_time,
       mart_crm_person_with_tp.traction_first_response_time_seconds,
       mart_crm_person_with_tp.traction_response_time_in_business_hours,
+      mart_crm_person_with_tp.usergem_past_account_id,
+      mart_crm_person_with_tp.usergem_past_account_type,
+      mart_crm_person_with_tp.usergem_past_contact_relationship,
+      mart_crm_person_with_tp.usergem_past_company,
       mart_crm_person_with_tp.lead_score_classification,
       mart_crm_person_with_tp.is_defaulted_trial,
 
@@ -776,5 +784,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-10-05",
-    updated_date="2024-10-30",
+    updated_date="2024-12-02",
   ) }}

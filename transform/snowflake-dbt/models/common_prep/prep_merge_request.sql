@@ -123,6 +123,7 @@
       gitlab_dotcom_merge_request_metrics_source.first_comment_at,
       gitlab_dotcom_merge_request_metrics_source.latest_closed_at,
       gitlab_dotcom_merge_request_metrics_source.first_approved_at,
+      gitlab_dotcom_merge_request_metrics_source.first_commit_at,
       gitlab_dotcom_merge_request_metrics_source.latest_build_started_at,
       gitlab_dotcom_merge_request_metrics_source.removed_lines,
       gitlab_dotcom_merge_request_metrics_source.added_lines,
@@ -174,7 +175,7 @@
 {{ dbt_audit(
     cte_ref="renamed",
     created_by="@mpeychet_",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2021-06-17",
-    updated_date="2024-07-09"
+    updated_date="2024-11-14"
 ) }}

@@ -279,6 +279,12 @@ Model to identify the type of business engagement relationship a Partner has wit
 
 {% enddocs %}
 
+{% docs fct_available_to_renew %}
+
+Captures ATR(available to renew) amounts for all the Subscriptions. ATR refers to what/how much is up for renewal in a given month (whether or not it actually ends up renewing). 
+
+{% enddocs %}
+
 {% docs fct_campaign %}
 
 Fact table representing marketing campaign details tracked in SFDC.

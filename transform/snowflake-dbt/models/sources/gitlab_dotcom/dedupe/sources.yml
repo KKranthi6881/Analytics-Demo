@@ -318,8 +318,6 @@ sources:
       - name: protected_environments
         identifier: gitlab_db_protected_environments
         freshness: null
-      - name: remote_development_agent_configs
-        identifier: gitlab_db_remote_development_agent_configs
       - name: related_epic_links
         identifier: gitlab_db_related_epic_links
       - name: releases

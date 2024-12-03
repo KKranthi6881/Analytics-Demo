@@ -24,7 +24,8 @@ calculations AS (
     {{ sfdc_source_buckets('lead_source') }}
     {{ deal_path_cleaning('deal_path') }}                                                                                                                                                    AS deal_path,
     {{ sfdc_deal_size('net_arr', 'deal_size') }},
-    {{ sales_qualified_source_cleaning('generated_source') }}                                                                                                                                AS sales_qualified_source_grouped,
+    {{ sales_qualified_source_cleaning('generated_source') }}                                                                                                                                AS sales_qualified_source,
+    {{ sales_qualified_source_grouped('sales_qualified_source') }}                                                                                                                           AS sales_qualified_source_grouped,
     {{ sqs_bucket_engagement('sales_qualified_source') }}                                                                                                                                    AS sqs_bucket_engagement,
     CASE
       WHEN order_type_stamped = '1. New - First Order'
@@ -54,7 +55,7 @@ calculations AS (
       WHEN sao_crm_opp_owner_sales_segment_stamped IN ('Large', 'PubSec') THEN 'Large'
       ELSE sao_crm_opp_owner_sales_segment_stamped
     END                                                                                                                                                                                      AS sao_crm_opp_owner_sales_segment_stamped_grouped,
-    {{ sales_segment_region_grouped('sao_crm_opp_owner_sales_segment_stamped', 'sao_crm_opp_owner_geo_stamped', 'sao_crm_opp_owner_region_stamped') }}                                                                                                                                                                                          AS sao_crm_opp_owner_segment_region_stamped_grouped,
+    {{ sales_segment_region_grouped('sao_crm_opp_owner_sales_segment_stamped', 'sao_crm_opp_owner_geo_stamped', 'sao_crm_opp_owner_region_stamped') }}                                       AS sao_crm_opp_owner_segment_region_stamped_grouped,
     CASE
       WHEN is_web_portal_purchase THEN 'Web Direct'
       WHEN net_arr < 5000 THEN '<5K'
@@ -64,10 +65,10 @@ calculations AS (
       WHEN net_arr > 250000 THEN '250K+'
       ELSE 'Missing opportunity_deal_size'
     END                                                                                                                                                                                      AS opportunity_deal_size,
-    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')                                                                                                                                                                              AS sales_segment,
-    {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp') }}                                                                                                                                                                                          AS parent_segment,
-    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')                                                                                                                                                                              AS division_sales_segment_stamped,
-    {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                                                                                                                                                                                          AS channel_type,
+    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')                                                                                                        AS sales_segment,
+    {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp') }}                                                                                                                        AS parent_segment,
+    COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')                                                                                                        AS division_sales_segment_stamped,
+    {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                                                                                                                        AS channel_type,
     CONVERT_TIMEZONE('America/Los_Angeles', CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP()))                                                                                                    AS _last_dbt_run,
     DATEDIFF(DAYS, last_activity_date::DATE, CURRENT_DATE)                                                                                                                                   AS days_since_last_activity,
     source.account_id                                                                                                                                                                        AS dim_crm_account_id,
@@ -85,24 +86,24 @@ calculations AS (
     source.sales_accepted_date::DATE                                                                                                                                                         AS sales_accepted_date,
     source.close_date::DATE                                                                                                                                                                  AS close_date,
     source.net_arr                                                                                                                                                                           AS raw_net_arr,
-    {{ get_date_id('source.created_date') }} AS created_date_id,
-    {{ get_date_id('source.sales_accepted_date') }} AS sales_accepted_date_id,
-    {{ get_date_id('source.close_date') }} AS close_date_id,
-    {{ get_date_id('source.stage_0_pending_acceptance_date') }} AS stage_0_pending_acceptance_date_id,
-    {{ get_date_id('source.stage_1_discovery_date') }} AS stage_1_discovery_date_id,
-    {{ get_date_id('source.stage_2_scoping_date') }} AS stage_2_scoping_date_id,
-    {{ get_date_id('source.stage_3_technical_evaluation_date') }} AS stage_3_technical_evaluation_date_id,
-    {{ get_date_id('source.stage_4_proposal_date') }} AS stage_4_proposal_date_id,
-    {{ get_date_id('source.stage_5_negotiating_date') }} AS stage_5_negotiating_date_id,
-    {{ get_date_id('source.stage_6_awaiting_signature_date') }} AS stage_6_awaiting_signature_date_id,
-    {{ get_date_id('source.stage_6_closed_won_date') }} AS stage_6_closed_won_date_id,
-    {{ get_date_id('source.stage_6_closed_lost_date') }} AS stage_6_closed_lost_date_id,
-    {{ get_date_id('source.technical_evaluation_date') }} AS technical_evaluation_date_id,
-    {{ get_date_id('source.last_activity_date') }} AS last_activity_date_id,
-    {{ get_date_id('source.sales_last_activity_date') }} AS sales_last_activity_date_id,
-    {{ get_date_id('source.subscription_start_date') }} AS subscription_start_date_id,
-    {{ get_date_id('source.subscription_end_date') }} AS subscription_end_date_id,
-    {{ get_date_id('source.sales_qualified_date') }} AS sales_qualified_date_id,
+    {{ get_date_id('source.created_date') }}                                                                                                                                                 AS created_date_id,
+    {{ get_date_id('source.sales_accepted_date') }}                                                                                                                                          AS sales_accepted_date_id,
+    {{ get_date_id('source.close_date') }}                                                                                                                                                   AS close_date_id,
+    {{ get_date_id('source.stage_0_pending_acceptance_date') }}                                                                                                                              AS stage_0_pending_acceptance_date_id,
+    {{ get_date_id('source.stage_1_discovery_date') }}                                                                                                                                       AS stage_1_discovery_date_id,
+    {{ get_date_id('source.stage_2_scoping_date') }}                                                                                                                                         AS stage_2_scoping_date_id,
+    {{ get_date_id('source.stage_3_technical_evaluation_date') }}                                                                                                                            AS stage_3_technical_evaluation_date_id,
+    {{ get_date_id('source.stage_4_proposal_date') }}                                                                                                                                        AS stage_4_proposal_date_id,
+    {{ get_date_id('source.stage_5_negotiating_date') }}                                                                                                                                     AS stage_5_negotiating_date_id,
+    {{ get_date_id('source.stage_6_awaiting_signature_date') }}                                                                                                                              AS stage_6_awaiting_signature_date_id,
+    {{ get_date_id('source.stage_6_closed_won_date') }}                                                                                                                                      AS stage_6_closed_won_date_id,
+    {{ get_date_id('source.stage_6_closed_lost_date') }}                                                                                                                                     AS stage_6_closed_lost_date_id,
+    {{ get_date_id('source.technical_evaluation_date') }}                                                                                                                                    AS technical_evaluation_date_id,
+    {{ get_date_id('source.last_activity_date') }}                                                                                                                                           AS last_activity_date_id,
+    {{ get_date_id('source.sales_last_activity_date') }}                                                                                                                                     AS sales_last_activity_date_id,
+    {{ get_date_id('source.subscription_start_date') }}                                                                                                                                      AS subscription_start_date_id,
+    {{ get_date_id('source.subscription_end_date') }}                                                                                                                                        AS subscription_end_date_id,
+    {{ get_date_id('source.sales_qualified_date') }}                                                                                                                                         AS sales_qualified_date_id,
     CASE
       WHEN DATE_PART('month', source.close_date) < 2
         THEN DATE_PART('year', source.close_date)
@@ -110,7 +111,7 @@ calculations AS (
     END                                                                                                                                                                                      AS close_fiscal_year,
     {{ get_date_id('source.iacv_created_date') }} AS arr_created_date_id,
     source.iacv_created_date                                                                                                                                                                 AS arr_created_date,
-    COALESCE ((
+    COALESCE((
       days_in_stage > 30
       OR source.incremental_acv > 100000
       OR source.pushed_count > 0

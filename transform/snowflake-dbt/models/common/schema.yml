@@ -7164,6 +7164,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7441,6 +7451,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7718,6 +7738,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'

@@ -459,7 +459,12 @@ WITH filtered_source as (
       events_with_flattened_context.output_tokens,
       events_with_flattened_context.context_tokens_sent,
       events_with_flattened_context.context_tokens_used,
-      events_with_flattened_context.debounce_interval
+      events_with_flattened_context.debounce_interval,
+      events_with_flattened_context.interface,
+      events_with_flattened_context.client_type,
+      events_with_flattened_context.client_name,
+      events_with_flattened_context.client_version,
+      events_with_flattened_context.feature_category
 
     FROM base
     LEFT JOIN events_with_flattened_context

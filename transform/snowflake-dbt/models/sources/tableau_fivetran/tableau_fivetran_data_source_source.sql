@@ -16,7 +16,7 @@ WITH source AS (
         use_remote_query_agent::BOOLEAN    AS use_remote_query,
         updated_at::TIMESTAMP              AS data_source_updated_at,
         name::VARCHAR                      AS data_source_name,
-        content_url::VARCHAR               AS data_source_content_url
+        content_url::VARCHAR               AS data_source_content_url,
         webpage_url::VARCHAR               AS webpage_url
 
     FROM source

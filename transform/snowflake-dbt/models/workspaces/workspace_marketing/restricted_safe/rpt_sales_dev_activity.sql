@@ -6,7 +6,7 @@
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),
     ('mart_crm_account','mart_crm_account'),
-    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot' )
+    ('dim_crm_account_daily_snapshot','dim_crm_account_daily_snapshot'),
     ('mart_crm_event','mart_crm_event'),
     ('mart_crm_task','mart_crm_task'),
     ('mart_team_member_directory','mart_team_member_directory'),

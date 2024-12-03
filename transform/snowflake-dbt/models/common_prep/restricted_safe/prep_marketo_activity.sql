@@ -878,6 +878,11 @@ activities_final AS (
     COALESCE(inbound_forms_high.scored_action, subscription.scored_action, fill_out_li_form.scored_action, visit_key_page.scored_action, six_qa_boost.scored_action, visit_low_page.scored_action, email_bounced.scored_action, email_unsubscribe.scored_action, lead_score_decay.scored_action, self_managed_trial.scored_action, saas_trial.scored_action, filled_out_form_general.scored_action, change_nurture_track.scored_action, change_score.scored_action, click_link.scored_action, email_delivered.scored_action, email_opened.scored_action, push_lead_to_marketo.scored_action, email_sent.scored_action, push_lead_to_sfdc.scored_action, add_to_nurture.scored_action)                                                                                                                                                                                                                                                    AS scored_action,
     change_score.old_score AS score_change_original_value,
     change_score.new_score AS score_change_new_value,
+    CASE
+      WHEN activity_type IN ('Click Email Link','Cohort: Organic Engaged','Conference','Conference: Visited Booth','Content Syndication','Email: Clicked Link','Email: Opened','Event Follow Up Requested','Event: Registered','Exec Roundtable','Form - General','Form - SaaS Trial','Form - Self-Managed Trial','Form - Subscription','Gated Content: Analyst Report','Gated Content: Other','Inbound Request: DNI','Inbound Request: High','Inbound Request: Medium','Inbound Request: Offline - PQL','Key Page','LI Form','Low Page','Owned Event','Paid Social','PF: Content','PF: Fast Moving Buyer boost','Self Service Virtual Event','Speaking Session','Sponsored Webcast','Survey: High','Survey: Low','Vendor Meeting','Web Chat (Drift)','Web Chat (Qualified)','Webcast','Webcast: Tech Demo','Workshop')
+        THEN TRUE
+        ELSE FALSE
+    END AS is_person_activity,
     SUM(score_change_new_value-score_change_original_value) AS score_change_net_value
   FROM activites_date_final
   LEFT JOIN combined_campaigns_with_activity_type
@@ -970,7 +975,7 @@ activities_final AS (
       AND activites_date_final.dim_marketo_activity_id = push_lead_to_sfdc.dim_marketo_activity_id
   LEFT JOIN prep_crm_person
     ON activites_date_final.dim_marketo_person_id = prep_crm_person.marketo_lead_id
-  {{dbt_utils.group_by(n=49)}}
+  {{dbt_utils.group_by(n=50)}}
 
 ),
 

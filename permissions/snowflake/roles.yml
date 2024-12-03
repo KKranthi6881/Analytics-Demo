@@ -4907,6 +4907,7 @@ roles:
             - parmstrong_prod.*.*
   - pempey:
       member_of:
+        - adaptive
         - analytics_engineer_core
         - analyst_engineering
         - analyst_finance
@@ -6007,7 +6008,10 @@ roles:
         - dev_xs
   - aruhaak:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analytics_engineer_core
+        - snowflake_analyst        
+        - netsuite
         - coupa_sandbox
       warehouses:
         - dev_xs

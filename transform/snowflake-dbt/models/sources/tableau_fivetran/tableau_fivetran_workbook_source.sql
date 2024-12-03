@@ -20,8 +20,10 @@ renamed AS (
     default_view_id::VARCHAR                AS default_view_id,
     name::VARCHAR                           AS workbook_name,
     content_url::VARCHAR                    AS workbook_content_url
+  
   FROM source
   WHERE NOT _fivetran_deleted
+
 )
 
 SELECT *

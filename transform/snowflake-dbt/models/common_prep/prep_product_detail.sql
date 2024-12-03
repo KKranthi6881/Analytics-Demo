@@ -91,38 +91,15 @@ WITH zuora_product AS (
       CASE
         WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
         WHEN zuora_product_rate_plan_charge.product_rate_plan_charge_name IN (
-          'Self-Managed - Assigned Support Engineer - 1 Year',
-          'Self-Managed - GitLab Duo Pro - 2 Year',
-          'SaaS - GitLab Duo Pro - Monthly',
-          'Self-Managed - GitLab Duo Pro - 1 Year',
-          'SaaS - Enterprise Agile Planning - 1 Year',
-          'SaaS - GitLab Duo Enterprise - 3 Year',
-          'SaaS - GitLab Duo Enterprise - Monthly',
-          'Success Essentials - 1 Year',
-          'Self-Managed - Enterprise Agile Planning - Monthly',
-          'SaaS - Enterprise Agile Planning - 2 Year',
-          'Self-Managed - GitLab Duo Enterprise - Monthly',
-          'Dedicated - GitLab Duo Enterprise - 1 Year',
-          'Dedicated - Success Plan Services - 1 Year',
-          'SaaS - Success Plan Services - 1 Year',
-          'SaaS - Success Plan Services - Monthly',
-          'SaaS - GitLab Duo Pro - 1 Year',
-          'Self-Managed - GitLab Duo Enterprise - 1 Year',
-          'Self-Managed - Enterprise Agile Planning - 1 Year',
-          'SaaS - GitLab Duo Enterprise - 1 Year',
-          'Dedicated - GitLab Duo Pro - 1 Year',
-          'Self-Managed - Success Plan Services - 1 Year',
-          'Self-Managed - GitLab Duo Pro - Monthly',
-          '12x5 US Citizen Support - 1 Year',
-          '12x5 US Citizen Support - Monthly',
-          '24x7 US Citizen Support - 1 Year',
           'Max Enrollment',
-          '[OSS Program] Self-Managed - Support - 1 Year',
           'GitLab Dedicated for US Public Sector - Storage 10GB - 1 Year',
           '12x5 US Citizen Support - 3 Year',
-          '24x7 US Citizen Support - Monthly',
+          '12x5 US Citizen Support - Monthly',
           '12x5 US Citizen Support - 2 Year',
-          '[OSS Program] Self-Managed - Support - 1 Year'
+          '12x5 US Citizen Support - 1 Year',
+          '[OSS Program] Self-Managed - Support - 1 Year',
+          '24x7 US Citizen Support - 1 Year',
+          '24x7 US Citizen Support - Monthly'
           )
         THEN FALSE
         ELSE is_licensed_user

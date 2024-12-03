@@ -69,7 +69,7 @@ default_args = {
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "retries": 0,
-    "trigger_rule": "all_success",
+    "trigger_rule": "all_done",
     "start_date": datetime(2019, 1, 1, 0, 0, 0),
 }
 

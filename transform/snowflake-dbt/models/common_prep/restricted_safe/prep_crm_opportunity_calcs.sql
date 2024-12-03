@@ -22,11 +22,10 @@ calculations AS (
     END                                                                                                                                                                                      AS calculation_days_in_stage_date,
     DATEDIFF(DAYS, calculation_days_in_stage_date::DATE, CURRENT_DATE::DATE) + 1                                                                                                             AS days_in_stage,
     {{ sfdc_source_buckets('lead_source') }}
-    {{ deal_path_cleaning('deal_path') }}                                                                                                                                                                                          AS deal_path,
+    {{ deal_path_cleaning('deal_path') }}                                                                                                                                                    AS deal_path,
     {{ sfdc_deal_size('net_arr', 'deal_size') }},
-    {{ sales_qualified_source_cleaning('generated_source') }}                                                                                                                                                                                        AS sales_qualified_source,
-    {{ sales_qualified_source_grouped('sales_qualified_source') }}                                                                                                                                                                                          AS sales_qualified_source_grouped,
-    {{ sqs_bucket_engagement('sales_qualified_source') }}                                                                                                         AS sqs_bucket_engagement,
+    {{ sales_qualified_source_cleaning('generated_source') }}                                                                                                                                AS sales_qualified_source_grouped,
+    {{ sqs_bucket_engagement('sales_qualified_source') }}                                                                                                                                    AS sqs_bucket_engagement,
     CASE
       WHEN order_type_stamped = '1. New - First Order'
         THEN '1) New - First Order'
@@ -36,13 +35,12 @@ calculations AS (
         THEN '3) Consumption / PS / Other'
       ELSE 'Missing order_type_name_grouped'
     END                                                                                                                                                                                      AS order_type_grouped,
-    {{ growth_type('order_type_stamped', 'arr_basis') }}                                                                                                                                                                                        AS growth_type,
-    {{ sales_hierarchy_sales_segment_cleaning('user_segment') }}                                                                                                                                                                                          AS crm_opp_owner_sales_segment_stamped,
+    {{ growth_type('order_type_stamped', 'arr_basis') }}                                                                                                                                     AS growth_type,
+    {{ sales_hierarchy_sales_segment_cleaning('user_segment') }}                                                                                                                             AS crm_opp_owner_sales_segment_stamped,
     CASE
       WHEN crm_opp_owner_sales_segment_stamped IN ('Large', 'PubSec') THEN 'Large'
       ELSE crm_opp_owner_sales_segment_stamped
     END                                                                                                                                                                                      AS user_segment_stamped_grouped,
-    {{ sales_segment_region_grouped('crm_opp_owner_sales_segment_stamped', 'user_geo_stamped', 'user_region_stamped') }}                                                                                                                                                                                          AS user_segment_region_stamped_grouped,
     CONCAT(
       crm_opp_owner_sales_segment_stamped,
       '-',
@@ -137,15 +135,15 @@ calculations AS (
       WHEN source.days_in_sao > 270 THEN '7. Closed in > 270 days'
     END                                                                                                                                                                                      AS closed_buckets,
     CASE
-      WHEN sfdc_opportunity.created_date < '2022-02-01'
+      WHEN source.created_date < '2022-02-01'
         THEN 'Legacy'
-      WHEN sfdc_opportunity.crm_sales_dev_rep_id IS NOT NULL AND sfdc_opportunity.crm_business_dev_rep_id IS NOT NULL
+      WHEN source.crm_sales_dev_rep_id IS NOT NULL AND source.crm_business_dev_rep_id IS NOT NULL
         THEN 'SDR & BDR'
-      WHEN sfdc_opportunity.crm_sales_dev_rep_id IS NOT NULL
+      WHEN source.crm_sales_dev_rep_id IS NOT NULL
         THEN 'SDR'
-      WHEN sfdc_opportunity.crm_business_dev_rep_id IS NOT NULL
+      WHEN source.crm_business_dev_rep_id IS NOT NULL
         THEN 'BDR'
-      WHEN sfdc_opportunity.crm_business_dev_rep_id IS NULL AND sfdc_opportunity.crm_sales_dev_rep_id IS NULL
+      WHEN source.crm_business_dev_rep_id IS NULL AND source.crm_sales_dev_rep_id IS NULL
         THEN 'No XDR Assigned'
     END                                                                                                                                                                                      AS sdr_or_bdr,
     COALESCE(source.reason_for_loss, source.downgrade_reason)                                                                                                                                AS reason_for_loss_staged,

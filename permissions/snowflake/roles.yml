@@ -1235,57 +1235,6 @@ roles:
             - raw.gcp_billing.*
             - raw.google_analytics_4_bigquery.*
             - raw.dbt_artifacts.*
-  - sales_analytics:
-      warehouses:
-        - dev_xs
-        - loading
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-            - prod
-            - prep
-          write:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-            - prod.workspace_sales
-            - prep.tableau_cloud
-            - prep.seed_sales
-          write:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
-            - prod.workspace_sales.*
-            - prep.tableau_cloud.*
-            - prep.seed_sales.*
-          write:
-            - raw.sales_analytics.*
-  - sales_analytics_read:
-      warehouses:
-        - dev_xs
-      member_of:
-        - restricted_safe
-      owns:
-        schemas:
-          - raw.sales_analytics
-      privileges:
-        databases:
-          read:
-            - raw
-        schemas:
-          read:
-            - raw.sales_analytics
-        tables:
-          read:
-            - raw.sales_analytics.*
   - sales_systems_snowflake_api_role:
       warehouses:
         - reporting
@@ -3317,7 +3266,6 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - bbutterfield:
@@ -4873,7 +4821,6 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - xactly
-        - sales_analytics
         - data_science_readonly
         - marketo
         - static_sensitive
@@ -4915,7 +4862,6 @@ roles:
       member_of:
         - analyst_finance
         - snowflake_analyst_safe
-        - sales_analytics_read
       warehouses:
         - dev_xs
   - parmstrong:
@@ -5225,7 +5171,6 @@ roles:
         - snowflake_analyst_safe
         - data_team_analyst
         - xactly
-        - sales_analytics
         - data_science_readonly
         - marketo
         - static_sensitive
@@ -6247,7 +6192,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - airflow_test:
       can_login: true
@@ -6258,7 +6202,6 @@ users:
         - sysadmin
         - transformer
         - data_science_loader
-        - sales_analytics
         - reporter
   - data_science_loader:
       can_login: true

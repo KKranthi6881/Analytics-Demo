@@ -78,10 +78,10 @@ data_source = "sfdc"
 # Create the DAG
 # Run four times per day at minute 55 past every 6th hour from Monday through Saturday.
 dag = DAG(
-    f"source_{data_source}_validation_and_run",
+    f"dbt_{data_source}_validation_and_run",
     default_args=default_args,
     schedule_interval="55 */6 * * 1-6",
-    description=f"This DAG tests the raw data for {data_source}, runs any snapshots, runs the source models, and tests the source models.",
+    description=f"This DAG tests the raw data for {data_source}, runs any snapshots, runs the source models, tests the source models and builds models with the 'six_hourly' tag.",
     catchup=False,
 )
 

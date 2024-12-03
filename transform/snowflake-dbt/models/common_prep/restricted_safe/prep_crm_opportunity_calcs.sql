@@ -170,10 +170,10 @@ calculations AS (
       WHEN source.stage_name IN ('10-Duplicate') THEN 1
       ELSE 0
     END                                                                                   AS is_duplicate,
-    source.is_closedis_closed,
-    source.is_deletedis_deleted,
-    source.is_downgradeis_downgrade,
-    source.is_edu_ossis_edu_oss,
+    source.is_closed,
+    source.is_deleted,
+    source.is_downgrade,
+    source.is_edu_oss,
     source.is_focus_partner,
     source.is_ps_oppis_ps_opp,
     source.is_public_sector_oppis_public_sector_opp,

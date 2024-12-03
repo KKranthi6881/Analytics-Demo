@@ -76,11 +76,11 @@ default_args = {
 data_source = "sfdc"
 
 # Create the DAG
-# Run twice per day, 10 minutes after every 12th hour
+# Run four times per day at minute 55 past every 6th hour from Monday through Saturday.
 dag = DAG(
     f"source_{data_source}_validation_and_run",
     default_args=default_args,
-    schedule_interval="20 */12 * * *",
+    schedule_interval="55 */6 * * 1-6",
     description=f"This DAG tests the raw data for {data_source}, runs any snapshots, runs the source models, and tests the source models.",
     catchup=False,
 )
@@ -129,7 +129,7 @@ snapshot = KubernetesPodOperator(
 # Run source models
 model_run_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt run --profiles-dir profile --target prod --models +sources.{data_source}; ret=$?;
+    dbt run --profiles-dir profile --target prod --models +sources.{data_source} --exclude tag:six_hourly; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
@@ -166,4 +166,25 @@ model_test = KubernetesPodOperator(
     dag=dag,
 )
 
-test >> snapshot >> model_run >> model_test
+# run sfdc_opportunity models on large warehouse
+dbt_six_hourly_models_command = f"""
+    {dbt_install_deps_nosha_cmd} &&
+    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
+    dbt --no-use-colors build --profiles-dir profile --target prod --selector six_hourly_salesforce_opportunity; ret=$?; exit $ret
+
+"""
+
+dbt_six_hourly_models_task = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id="dbt_six_hourly_models_command",
+    name="dbt-six-hourly-models-run",
+    secrets=pod_secrets,
+    env_vars=pod_env_vars,
+    arguments=[dbt_six_hourly_models_command],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
+)
+
+test >> snapshot >> model_run >> model_test >> dbt_six_hourly_models_task

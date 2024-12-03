@@ -6,7 +6,6 @@
           strategy='timestamp',
           updated_at='systemmodstamp',
           invalidate_hard_deletes=True,
-          tags=["six_hourly"],
         )
     }}
     

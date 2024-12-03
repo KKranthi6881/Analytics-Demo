@@ -89,7 +89,8 @@ WITH zuora_product AS (
         ELSE TRUE
       END                                                                               AS is_licensed_user,
       CASE
-        WHEN common_product_tier_mapping.product_category IN (
+        WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
+        WHEN zuora_product_rate_plan_charge.product_rate_plan_charge_name IN (
           'Self-Managed - Assigned Support Engineer - 1 Year',
           'Self-Managed - GitLab Duo Pro - 2 Year',
           'SaaS - GitLab Duo Pro - Monthly',

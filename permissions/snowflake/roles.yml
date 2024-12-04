@@ -690,6 +690,7 @@ roles:
         - transformer
         - snowflake_db
         - static_admin
+        - zuora_revenue_secure_share
         - zoominfo
       warehouses:
         - dev_l
@@ -1177,6 +1178,7 @@ roles:
         - snowflake_db
         - zoominfo
         - static_sensitive_readonly
+        - zuora_revenue_secure_share
       owns:
         schemas:
           - prod.common
@@ -3047,6 +3049,19 @@ roles:
           read:
             - raw.zuora_revenue.*
             - prep.zuora_revenue.*
+  - zuora_revenue_secure_share:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
+        schemas:
+          read:
+            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE.ZUORA_INHEVIE
+        tables:
+          read:
+            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE.ZUORA_INHEVIE.*
   - clari:
       warehouses:
         - dev_xs

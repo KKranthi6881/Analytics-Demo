@@ -2,6 +2,7 @@
         config(
           materialized='incremental',
           unique_key='hg_snapshot_id',
+          tags=["mnpi_exception"]
         )
     }}
     
@@ -23,7 +24,7 @@ WITH snapshot_dates AS (
 ), hg_insights AS (
 
     SELECT *
-    FROM {{ source('salesforce', 'HG_Insights__HGTechnographic__c') }}
+    FROM "RAW".salesforce_v2_stitch.HG_Insights__HGTechnographic__c
 
 ), hg_insights_spined AS (
 

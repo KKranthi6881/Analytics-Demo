@@ -2808,6 +2808,30 @@ tables:
       FROM snippets
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  sprints_internal_only:
+    additional_filtering: AND group_id in {INTERNAL_NAMESPACE_IDS}
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'sprints_internal_only'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , created_at
+      , updated_at
+      , start_date
+      , due_date
+      , group_id
+      , iid
+      , title
+      , description
+      , iterations_cadence_id
+      FROM sprints
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   ssh_signatures:
     deletes_exempt: True
     is_incremental: True

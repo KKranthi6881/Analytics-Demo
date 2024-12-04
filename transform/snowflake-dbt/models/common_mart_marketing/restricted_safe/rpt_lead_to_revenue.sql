@@ -185,6 +185,7 @@
       mart_crm_opportunity.sales_qualified_source_name,
       mart_crm_opportunity.deal_path_name,
       mart_crm_opportunity.sales_type,
+      mart_crm_opportunity.subscription_type,
       mart_crm_opportunity.sales_accepted_date,
       mart_crm_opportunity.created_date AS opp_created_date,
       mart_crm_opportunity.close_date,
@@ -444,7 +445,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE mart_crm_opportunity.created_date >= '2021-02-01'
       OR mart_crm_opportunity.created_date IS NULL
-    {{dbt_utils.group_by(n=122)}}
+    {{dbt_utils.group_by(n=123)}}
     
 ), cohort_base_combined AS (
   
@@ -525,6 +526,7 @@
       opp_base_with_batp.sales_qualified_source_name,
       opp_base_with_batp.deal_path_name,
       opp_base_with_batp.sales_type,
+      opp_base_with_batp.subscription_type,
       opp_base_with_batp.sales_accepted_date,
       opp_base_with_batp.opp_created_date,
       opp_base_with_batp.close_date,

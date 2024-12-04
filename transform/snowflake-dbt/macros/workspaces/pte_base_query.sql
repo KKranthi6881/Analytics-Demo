@@ -133,18 +133,18 @@ WITH mart_arr_snapshot_bottom_up AS (
         , SUM(CASE WHEN  stage_name IN ('8-Closed Lost', 'Closed Lost') and order_type_stamped != '7. PS / Other' THEN 1 ELSE 0 END) AS lost_opportunities
         , COUNT(CASE WHEN order_type_stamped in ('2. New - Connected', '3. Growth') and net_arr > 0 and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS num_expansions
         , COUNT(CASE WHEN order_type_stamped in ('4. Contraction', '5. Churn - Partial') and net_arr <=0 THEN 1 ELSE 0 END) AS num_contractions
-        , SUM(CASE WHEN  sales_type = 'Renewal' THEN 1 ELSE 0 END) AS num_opportunities_by_renewal
+        , SUM(CASE WHEN  subscription_type = 'Renewal' THEN 1 ELSE 0 END) AS num_opportunities_by_renewal
         , SUM(CASE WHEN  order_type_stamped = '1. New - First Order' THEN 1 ELSE 0 END) AS num_opportunities_new_business
-        , SUM(CASE WHEN  sales_type = 'Add-On Business' THEN 1 ELSE 0 END) AS num_opportunities_add_on_business
+        , SUM(CASE WHEN  subscription_type = 'Add-On Business' THEN 1 ELSE 0 END) AS num_opportunities_add_on_business
         , SUM(net_arr) AS sum_net_arr
         , SUM(CASE WHEN  stage_name IN ('Closed Won') THEN net_arr ELSE 0 END) AS sum_net_arr_won_opportunities
         , SUM(CASE WHEN  stage_name IN ('8-Closed Lost') THEN net_arr ELSE 0 END) AS sum_net_arr_lost_opportunities
-        , SUM(CASE WHEN  sales_type = 'Renewal' and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS won_opportunities_by_renewal
+        , SUM(CASE WHEN  subscription_type = 'Renewal' and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS won_opportunities_by_renewal
         , SUM(CASE WHEN  order_type_stamped = '1. New - First Order' and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS won_opportunities_new_business
-        , SUM(CASE WHEN  sales_type = 'Add-On Business' and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS won_opportunities_add_on_business
-        , SUM(CASE WHEN  sales_type = 'Renewal' and stage_name IN ('8-Closed Lost') THEN 1 ELSE 0 END) AS lost_opportunities_by_renewal
+        , SUM(CASE WHEN  subscription_type = 'Add-On Business' and stage_name IN ('Closed Won') THEN 1 ELSE 0 END) AS won_opportunities_add_on_business
+        , SUM(CASE WHEN  subscription_type = 'Renewal' and stage_name IN ('8-Closed Lost') THEN 1 ELSE 0 END) AS lost_opportunities_by_renewal
         , SUM(CASE WHEN  order_type_stamped = '1. New - First Order' and stage_name IN ('8-Closed Lost') THEN 1 ELSE 0 END) AS lost_opportunities_new_business
-        , SUM(CASE WHEN  sales_type = 'Add-On Business' and stage_name IN ('8-Closed Lost') THEN 1 ELSE 0 END) AS lost_opportunities_add_on_business
+        , SUM(CASE WHEN  subscription_type = 'Add-On Business' and stage_name IN ('8-Closed Lost') THEN 1 ELSE 0 END) AS lost_opportunities_add_on_business
         , MAX(competitors_other_flag) AS competitors_other
         , MAX(competitors_gitlab_core_flag) AS competitors_gitlab_core
         , MAX(competitors_none_flag) AS competitors_none

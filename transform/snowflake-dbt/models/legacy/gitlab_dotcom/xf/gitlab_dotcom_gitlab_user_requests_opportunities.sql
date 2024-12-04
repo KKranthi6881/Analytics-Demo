@@ -50,6 +50,7 @@ WITH issues_and_epics AS (
       sfdc_opportunities.opportunity_id AS sfdc_opportunity_id,
       sfdc_opportunities.opportunity_name,
       sfdc_opportunities.sales_type,
+      sfdc_opportunities.subscription_type,
       sfdc_opportunities.stage_name
     FROM issues_epics_notes_unioned
     INNER JOIN user_requests

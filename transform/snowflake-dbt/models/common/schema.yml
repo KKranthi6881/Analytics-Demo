@@ -5445,6 +5445,7 @@ models:
       - name: sales_accepted_date
       - name: sales_path
       - name: sales_type
+      - name: subscription_type
       - name: source_buckets
       - name: stage_name
       - name: technical_evaluation_date

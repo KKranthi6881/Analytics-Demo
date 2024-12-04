@@ -1032,6 +1032,7 @@ models:
       - name: rate_plan_charge_description
       - name: deal_path_name
       - name: sales_type
+      - name: subscription_type
       - name: order_type
       - name: seats_bucket
       - name: list_price_buckets

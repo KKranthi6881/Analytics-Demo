@@ -218,8 +218,6 @@ WITH date_details AS (
       edm_snapshot_opty.cp_why_gitlab,
       edm_snapshot_opty.cp_why_now,
       edm_snapshot_opty.cp_score,
-
-      edm_snapshot_opty.dbt_updated_at                            AS _last_dbt_run,
       edm_snapshot_opty.is_deleted,
 
       -- Channel Org. fields

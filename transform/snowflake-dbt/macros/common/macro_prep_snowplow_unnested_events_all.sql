@@ -211,7 +211,12 @@ SELECT
   output_tokens                                                                                                     AS output_tokens,
   context_tokens_sent                                                                                               AS context_tokens_sent,
   context_tokens_used                                                                                               AS context_tokens_used,
-  debounce_interval                                                                                                 AS debounce_interval
+  debounce_interval                                                                                                 AS debounce_interval,
+  interface                                                                                                         AS interface,
+  client_type                                                                                                       AS client_type,
+  client_name                                                                                                       AS client_name,
+  client_version                                                                                                    AS client_version,
+  feature_category                                                                                                  AS feature_category
 FROM unioned_view
 
 {% endmacro %}

@@ -2811,6 +2811,36 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs interface %}
+
+Interface where the Snowplow request originates from, e.g. Duo Chat
+
+{% enddocs %}
+
+{% docs client_type %}
+
+Client type which sends the request (e.g. 'ide', 'browser') inferred from client_name
+
+{% enddocs %}
+
+{% docs client_name %}
+
+Client name which sends the request (e.g. 'chrome', 'firefox', 'vscode', 'jetbrains') inferred from user agent
+
+{% enddocs %}
+
+{% docs client_version %}
+
+Client version which sends the request (e.g. '1.4.5') inferred from user agent
+
+{% enddocs %}
+
+{% docs feature_category %}
+
+Category where the specific feature belongs to (e.g. duo chat related features) recorded in the Snowplow standard context
+
+{% enddocs %}
+
 {% docs web_page_context %}
 
 Web page fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0)

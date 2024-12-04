@@ -3,6 +3,7 @@ from datetime import datetime
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
+from airflow.utils.trigger_rule import TriggerRule
 from airflow_utils import (
     DBT_IMAGE,
     dbt_install_deps_nosha_cmd,
@@ -69,7 +70,7 @@ default_args = {
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "retries": 0,
-    "trigger_rule": "all_done",
+    "trigger_rule": TriggerRule.ALL_DONE,
     "start_date": datetime(2019, 1, 1, 0, 0, 0),
 }
 

@@ -72,3 +72,9 @@ This represents the actual effective dates of the products, as updated with each
 a history in the charges.
 
 {% enddocs %}
+
+{% docs prep_crm_opportunity_calcs %}
+
+This model applies all calculated fields and internal transformations to the source opportunity data, ensuring standardized data definitions and calculations as a foundation for downstream modeling. Joins with other tables are excluded at this stage to focus on opportunity data transformations.
+
+{% enddocs %}

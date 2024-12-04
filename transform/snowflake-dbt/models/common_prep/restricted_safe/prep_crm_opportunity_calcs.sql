@@ -86,11 +86,6 @@ calculations AS (
     source.crm_opp_owner_stamped_name,
     source.crm_opp_owner_user_role_type_stamped,
     source.opportunity_category,
-    source.opportunity_name,
-    source.opportunity_owner,
-    source.opportunity_owner_department,
-    source.opportunity_owner_manager,
-    source.vsa_status,
 
     -- Deal Metrics and Growth
     {{ sfdc_deal_size('net_arr', 'deal_size') }},
@@ -175,8 +170,8 @@ calculations AS (
     source.is_downgrade,
     source.is_edu_oss,
     source.is_focus_partner,
-    source.is_ps_oppis_ps_opp,
-    source.is_public_sector_oppis_public_sector_opp,
+    source.is_ps_opp,
+    source.is_public_sector_opp,
     source.is_refund,
     source.is_registration_from_portal,
     source.is_swing_deal,
@@ -279,8 +274,8 @@ calculations AS (
     IFF(CONTAINS(source.competitors, 'CircleCI'), 1, 0)                                   AS competitors_circleci_flag,
     IFF(CONTAINS(source.competitors, 'Bamboo'), 1, 0)                                     AS competitors_bamboo_flag,
     IFF(CONTAINS(source.competitors, 'AWS'), 1, 0)                                        AS competitors_aws_flag,
-    source.competitorscompetitors,
-    source.comp_channel_neutralcomp_channel_neutral,
+    source.competitors,
+    source.comp_channel_neutral,
     source.comp_new_logo_override,
 
     -- Financial Metrics
@@ -344,7 +339,7 @@ calculations AS (
     source.stage_5_negotiating_date,
     source.stage_6_awaiting_signature_date,
     source.stage_6_closed_lost_date,
-    source.stage_6_closed_won_date
+    source.stage_6_closed_won_date,
 
 
     -- CPQ Details
@@ -365,7 +360,7 @@ calculations AS (
     source.cp_value_driver,
     source.cp_why_do_anything_at_all,
     source.cp_why_gitlab,
-    source.cp_why_now
+    source.cp_why_now,
 
 
     -- Risks and Forecasts
@@ -397,20 +392,15 @@ calculations AS (
     source.fpa_master_bookings_flag,
     source.qsr_notes,
     source.qsr_status,
-    source.reason_for_loss,
-    source.reason_for_loss_details,
     source.forecast_category_name,
     source.forecasted_churn_for_clari,
     source.vsa_status,
-    source.valid_deal_count,
     source.user_area_stamped,
     source.user_business_unit_stamped,
     source.user_geo_stamped,
     source.user_region_stamped,
     source.user_segment,
     source.next_steps,
-    source.qsr_notes,
-    source.qsr_status,
     source.vsa_end_date,
     source.vsa_readout,
     source.vsa_start_date,

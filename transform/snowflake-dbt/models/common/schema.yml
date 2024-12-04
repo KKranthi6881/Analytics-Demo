@@ -1283,7 +1283,9 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier.
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: product_category

@@ -20,6 +20,8 @@ databases:
       shared: false
   - zoominfo_inbound:
       shared: true
+  - zuora_snow_usw2_prod_001_zuora_inhevie:
+      shared: true
   - monte_carlo:
       shared: true
   - feature_store:

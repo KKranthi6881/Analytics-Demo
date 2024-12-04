@@ -140,6 +140,7 @@ WITH dim_billing_account AS (
       dim_product_detail.product_rate_plan_charge_name                                AS product_rate_plan_charge_name,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
+      dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
       -- MRR values

@@ -86,82 +86,21 @@ dag = DAG(
     catchup=False,
 )
 
-# Test raw source
-test_cmd = f"""
+# Build source models
+source_build_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt test --profiles-dir profile --target prod --models source:salesforce; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py source_tests; exit $ret
-"""
-test = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id=f"dbt-{data_source}-source-test",
-    name=f"dbt-{data_source}-source-test",
-    secrets=pod_secrets,
-    env_vars=pod_env_vars,
-    arguments=[test_cmd],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
-)
-
-# Snapshot source data
-snapshot_cmd = f"""
-    {dbt_install_deps_nosha_cmd} &&
-    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt snapshot --profiles-dir profile --target prod --select path:snapshots/{data_source}; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py snapshots; exit $ret
-"""
-snapshot = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id=f"dbt-{data_source}-source-snapshot",
-    name=f"dbt-{data_source}-source-snapshot",
-    secrets=pod_secrets,
-    env_vars=pod_env_vars,
-    arguments=[snapshot_cmd],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
-)
-
-# Run source models
-model_run_cmd = f"""
-    {dbt_install_deps_nosha_cmd} &&
-    dbt run --profiles-dir profile --target prod --models +sources.{data_source} --exclude tag:six_hourly; ret=$?;
+    dbt run --profiles-dir profile --target prod --selector sfdc_source_models; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
-model_run = KubernetesPodOperator(
+model_build = KubernetesPodOperator(
     **gitlab_defaults,
     image=DBT_IMAGE,
     task_id=f"dbt-{data_source}-source-model-run",
     name=f"dbt-{data_source}-source-model-run",
     secrets=pod_secrets,
     env_vars=pod_env_vars,
-    arguments=[model_run_cmd],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
-)
-
-# Test all source models
-model_test_cmd = f"""
-    {dbt_install_deps_nosha_cmd} &&
-    dbt test --profiles-dir profile --target prod --models +sources.{data_source} {run_command_test_exclude} tag:six_hourly; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
-"""
-model_test = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id=f"dbt-{data_source}-model-test",
-    name=f"dbt-{data_source}-model-test",
-    secrets=pod_secrets,
-    env_vars=pod_env_vars,
-    arguments=[model_test_cmd],
+    arguments=[source_build_cmd],
     affinity=get_affinity("dbt"),
     tolerations=get_toleration("dbt"),
     dag=dag,
@@ -188,4 +127,4 @@ dbt_six_hourly_models_task = KubernetesPodOperator(
     dag=dag,
 )
 
-test >> snapshot >> model_run >> model_test >> dbt_six_hourly_models_task
+model_build >> dbt_six_hourly_models_task

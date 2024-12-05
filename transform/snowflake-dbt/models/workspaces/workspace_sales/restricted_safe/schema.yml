@@ -97,6 +97,11 @@ models:
   - name: wk_sales_gds_forecast_consolidated
     description: >
       Monthly forecast model for the Global Digital SMB team
+
+  - name: wk_sales_sfdc_opportunity_product_snapshots
+    description: >
+      This references the snapshots of the SFDC opportunity products source table
+
   - name: wk_sales_product_price_quantity
     description: >
       Current price and quantity information based on ARR that can be joined to opportunities

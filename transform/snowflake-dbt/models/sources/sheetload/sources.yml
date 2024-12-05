@@ -21,6 +21,7 @@ sources:
       - name: abuse_top_storage_data
       - name: ally_certificate
       - name: ar_aging_details
+      - name: bizible_custom_weight
       - name: bizible_to_pathfactory_mapping
       - name: abm_key_account_list
       - name: books

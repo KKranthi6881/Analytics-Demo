@@ -23,6 +23,10 @@ sheets:
     owner: '@s_mccauley'
     tabs:
       - ar_aging_details
+  - name: bizible_custom_weight
+    owner: '@dmicovic'
+    tabs: 
+      - bizible_custom_weight
   - name: bizible_to_pathfactory_mapping
     owner: '@dmicovic'
     tabs: 

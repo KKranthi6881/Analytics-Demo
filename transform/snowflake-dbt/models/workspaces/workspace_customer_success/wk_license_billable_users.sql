@@ -119,11 +119,11 @@ SELECT
   COALESCE(
     zuora_base.duo_enterprise_license_users_zuora,
     service_ping_base.duo_enterprise_license_users_service_ping,
-    seat_link_base.duo_enterprise_license_users_seat_link,
+    seat_link_base.duo_enterprise_license_users_seat_link
   )                                                                         AS duo_enterprise_licensed_users_combined,
   zuora_base.duo_enterprise_license_users_zuora,
   seat_link_base.duo_enterprise_license_users_seat_link,
-  service_ping_base.duo_enterprise_license_users_service_ping,
+  service_ping_base.duo_enterprise_license_users_service_ping
 
   -- Enterprise Agile Planning License Users
   zuora_base.enterprise_agile_planning_license_users_zuora,

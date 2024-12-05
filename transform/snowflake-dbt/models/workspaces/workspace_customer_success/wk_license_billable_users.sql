@@ -106,11 +106,21 @@ SELECT
   zuora_base.dim_namespace_id,
 
   -- Duo Pro License Users
+  COALESCE(
+    zuora_base.duo_pro_license_users_zuora,
+    service_ping_base.duo_pro_license_users_service_ping,
+    seat_link_base.duo_pro_license_users_seat_link,
+  )                                                                         AS duo_pro_licensed_users_combined,
   zuora_base.duo_pro_license_users_zuora,
   seat_link_base.duo_pro_license_users_seat_link,
   service_ping_base.duo_pro_license_users_service_ping,
 
   -- Duo Enterprise License Users
+  COALESCE(
+    zuora_base.duo_enterprise_license_users_zuora,
+    service_ping_base.duo_enterprise_license_users_service_ping,
+    seat_link_base.duo_enterprise_license_users_seat_link,
+  )                                                                         AS duo_enterprise_licensed_users_combined,
   zuora_base.duo_enterprise_license_users_zuora,
   seat_link_base.duo_enterprise_license_users_seat_link,
   service_ping_base.duo_enterprise_license_users_service_ping,
@@ -119,10 +129,18 @@ SELECT
   zuora_base.enterprise_agile_planning_license_users_zuora,
 
   -- Duo Pro Billable Users
+  COALESCE(
+    service_ping_base.duo_pro_billable_users_service_ping,
+    seat_link_base.duo_pro_billable_users_seat_link
+  )                                                                         AS duo_pro_billable_users_combined,
   seat_link_base.duo_pro_billable_users_seat_link,
   service_ping_base.duo_pro_billable_users_service_ping,
 
   -- Duo Enterprise Billable Users
+  COALESCE(
+    service_ping_base.duo_enterprise_billable_users_service_ping,
+    seat_link_base.duo_enterprise_billable_users_seat_link
+  )                                                                         AS duo_enterprise_billable_users_combined,
   seat_link_base.duo_enterprise_billable_users_seat_link,
   service_ping_base.duo_enterprise_billable_users_service_ping
 

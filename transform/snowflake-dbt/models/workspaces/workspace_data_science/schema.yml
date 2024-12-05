@@ -108,5 +108,5 @@ models:
         description: Forecasted number of days remaining until close-won bucketed
       - name: forecast_insights
         description: Top insights about how the model arrived at its forecast for that opportunity
-  - name: hg_insights_monthly_snapshot
+  - name: hg_insights_technographics_monthly_snapshot
     description: Historical monthly snapshot for the HG Insights vendor data. Since 2024-12-01

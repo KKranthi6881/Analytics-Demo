@@ -44,7 +44,7 @@ analytics_pipelines_dag = [
     "dbt_snowplow_backfill_specific_model",
     "dbt_snowplow_full_refresh",
     "t_prep_dotcom_usage_events_backfill",
-    "dbt_six_hourly",
+    "dbt_sfdc_validation_and_run",
 ]
 
 

@@ -89,7 +89,7 @@ dag = DAG(
 # Build source models
 source_build_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt run --profiles-dir profile --target prod --selector sfdc_source_models; ret=$?;
+    dbt build --profiles-dir profile --target prod --selector sfdc_source_models; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """

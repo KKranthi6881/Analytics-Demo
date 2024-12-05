@@ -2,6 +2,7 @@
         config(
           materialized='incremental',
           unique_key='hg_snapshot_id',
+          tags=["mnpi_exception"]
         )
     }}
     

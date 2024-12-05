@@ -1,5 +1,5 @@
 {% snapshot sfdc_hg_insights_technographic_snapshots %}
-
+            
     {{
         config(
           unique_key='hg_unique_record_id',

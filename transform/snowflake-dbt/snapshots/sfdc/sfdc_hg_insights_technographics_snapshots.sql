@@ -1,8 +1,8 @@
-{% snapshot sfdc_hg_insights_techographic_snapshots %}
+{% snapshot sfdc_hg_insights_technographic_snapshots %}
 
     {{
         config(
-          unique_key='id',
+          unique_key='hg_unique_record_id',
           strategy='timestamp',
           updated_at='systemmodstamp',
         )

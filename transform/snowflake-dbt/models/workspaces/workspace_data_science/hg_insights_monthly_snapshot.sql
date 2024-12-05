@@ -2,12 +2,10 @@
         config(
           materialized='incremental',
           unique_key='hg_snapshot_id',
-          tags=["mnpi_exception"]
         )
     }}
     
-
-/* grain: one row per hg_insights id per month */
+/* grain: one row per hg_unique_record_id per month */
 WITH snapshot_dates AS (
 
     SELECT *
@@ -24,7 +22,7 @@ WITH snapshot_dates AS (
 ), hg_insights AS (
 
     SELECT *
-    FROM "RAW".salesforce_v2_stitch.HG_Insights__HGTechnographic__c
+    FROM {{ source('snapshots','sfdc_hg_insights_technographic_snapshots') }}
 
 ), hg_insights_spined AS (
 
@@ -34,17 +32,17 @@ WITH snapshot_dates AS (
       hg_insights.*
     FROM hg_insights
     INNER JOIN snapshot_dates
-    ON snapshot_dates.date_actual >= '1900-01-01'
+       ON snapshot_dates.date_actual >= hg_insights.dbt_valid_from
+       AND snapshot_dates.date_actual < {{ coalesce_to_infinity('hg_insights.dbt_valid_to') }}
 
 ), final AS (
 
      SELECT
-       {{ dbt_utils.generate_surrogate_key(['snapshot_id', 'id']) }} AS hg_snapshot_id,
+       {{ dbt_utils.generate_surrogate_key(['snapshot_id', 'hg_unique_record_id']) }} AS hg_snapshot_id,
        *
      FROM hg_insights_spined
 
 )
-
 
 SELECT *
 FROM final

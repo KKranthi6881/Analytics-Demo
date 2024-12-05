@@ -31,7 +31,7 @@ WITH source AS (
       source.task_subject,
       source.partner_marketing_task_subject,
       source.task_date,
-      source.task_created_date,
+      source.task_created_at                                        AS task_created_date,
       FIRST_VALUE(source.task_created_date) OVER (PARTITION BY source.related_opportunity_id ORDER BY source.task_created_date ASC) AS first_opportunity_task_created_date,
       source.task_created_by_id,
       source.task_status,
@@ -39,7 +39,7 @@ WITH source AS (
       source.task_type,
       source.task_priority,
       source.close_task,
-      source.task_completed_date,
+      source.task_completed_at                                      AS task_completed_date,
       source.is_closed,
       source.is_deleted,
       source.is_archived,
@@ -73,7 +73,7 @@ WITH source AS (
 
       -- Reminder information
       source.is_reminder_set,
-      source.reminder_date,
+      source.reminder_at                                            AS reminder_date,
 
       -- Recurrence information
       source.is_recurrence,
@@ -106,8 +106,8 @@ WITH source AS (
 
       -- metadata
       source.last_modified_id,
-      source.last_modified_date,
-      source.systemmodstamp,
+      source.last_modified_at                                                                           AS last_modified_date,
+      source.system_modified_at                                                                         AS systemmodstamp,
 
       -- flags
       IFF(

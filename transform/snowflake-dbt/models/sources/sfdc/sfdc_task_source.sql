@@ -28,15 +28,15 @@ WITH source AS (
       subject                                   AS task_subject,
       {{ partner_marketing_task_subject_cleaning('subject') }} 
                                                 AS partner_marketing_task_subject,
-      activitydate                              AS task_date,
-      createddate                               AS task_created_date,
+      activitydate::DATE                        AS task_date,
+      createddate::TIMESTAMP                    AS task_created_at,
       createdbyid                               AS task_created_by_id,
       status                                    AS task_status,
       tasksubtype                               AS task_subtype,
       type                                      AS task_type,
       priority                                  AS task_priority,
       close_task__c                             AS close_task,
-      completeddatetime                         AS task_completed_date,
+      completeddatetime::TIMESTAMP              AS task_completed_at,
       isclosed                                  AS is_closed,
       isdeleted                                 AS is_deleted,
       isarchived                                AS is_archived,
@@ -70,7 +70,7 @@ WITH source AS (
 
       -- Reminder information
       isreminderset                             AS is_reminder_set,
-      reminderdatetime                          AS reminder_date,
+      reminderdatetime::TIMESTAMP               AS reminder_at,
 
       -- Recurrence information
       isrecurrence                              AS is_recurrence,
@@ -78,10 +78,10 @@ WITH source AS (
       recurrenceinstance                        AS task_recurrence_instance,
       recurrencetype                            AS task_recurrence_type,
       recurrenceactivityid                      AS task_recurrence_activity_id,
-      recurrenceenddateonly                     AS task_recurrence_date,
+      recurrenceenddateonly::DATE               AS task_recurrence_date,
       recurrencedayofweekmask                   AS task_recurrence_day_of_week,
       recurrencetimezonesidkey                  AS task_recurrence_timezone,
-      recurrencestartdateonly                   AS task_recurrence_start_date,
+      recurrencestartdateonly::DATE             AS task_recurrence_start_date,
       recurrencedayofmonth                      AS task_recurrence_day_of_month,
       recurrencemonthofyear                     AS task_recurrence_month,
 
@@ -103,8 +103,8 @@ WITH source AS (
 
       -- metadata
       lastmodifiedbyid                          AS last_modified_id,
-      lastmodifieddate                          AS last_modified_date,
-      systemmodstamp
+      lastmodifieddate::TIMESTAMP               AS last_modified_at,
+      systemmodstamp::TIMESTAMP                 AS system_modified_at
 
     FROM source
 )

@@ -9,6 +9,6 @@
     }}
     
     SELECT * 
-    FROM {{ source('salesforce', 'HG_Insights__HGTechnographic__c') }}
+    FROM {{ source('salesforce', 'hg_insights_technographics') }}
     
 {% endsnapshot %}

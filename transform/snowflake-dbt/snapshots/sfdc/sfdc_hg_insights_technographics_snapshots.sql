@@ -9,7 +9,7 @@
     }}
     
     SELECT * 
-    FROM {{ ref('sfdc_hg_insights_technographics_source') }}
+    FROM PREP.sfdc.sfdc_hg_insights_technographics_source
     --FROM {{ source('salesforce', 'sfdc_hg_insights_technographics_source') }}
     
 {% endsnapshot %}

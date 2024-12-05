@@ -12,6 +12,7 @@
 
 WITH snapshot_data AS (
   SELECT
+    {{ dbt_utils.generate_surrogate_key(['"Group LUID"', '"User LUID"']) }}, AS user_group_sk,
     *
   FROM {{ source('tableau_cloud', 'groups') }}
 )

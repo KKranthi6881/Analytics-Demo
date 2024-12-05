@@ -2,7 +2,7 @@
 
 {{
     config(
-      unique_key='"Group LUID", "User Email", "User LUID", "Group Name"',
+      unique_key='user_group_sk',
       strategy='check',
       check_cols=['"Group LUID"', '"Group Name"', '"User Email"', '"User LUID"', 'UPLOADED_AT'],
       invalidate_hard_deletes=True,

@@ -4056,3 +4056,15 @@ Flag to filter a given model to today's data.
 Time of first commit on a merge request.
 
 {% enddocs %}
+
+{% docs is_licensed_user %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users. It works by excluding `Storage` product_tier, administration fees, and storage costs.
+
+{% enddocs %}
+
+{% docs is_licensed_user_base_product %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for the base GitLab application. It works by excluding `Storage` product_tier, administration fees, storage costs, SKUs that are not in the "Base Products" `product_category`, and various rate plan charges that correspond to support SKUs.
+
+{% enddocs %}

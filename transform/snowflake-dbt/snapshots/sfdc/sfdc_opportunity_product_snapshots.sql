@@ -9,6 +9,6 @@
     }}
     
     SELECT * 
-    FROM {{ source('salesforce', 'opportunity_product') }}
+    FROM {{ ref('sfdc_opportunity_product_source') }}
     
 {% endsnapshot %}

@@ -1,4 +1,4 @@
-{% snapshot tableau_cloud_groups_scd_snapshot %}
+{% snapshot tableau_cloud_groups_snapshot %}
 
 {{
     config(

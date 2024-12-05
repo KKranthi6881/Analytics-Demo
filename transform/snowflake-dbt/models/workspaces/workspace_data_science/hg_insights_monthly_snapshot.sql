@@ -23,7 +23,7 @@ WITH snapshot_dates AS (
 ), hg_insights AS (
 
     SELECT *
-    FROM {{ source('snapshots','sfdc_hg_insights_technographic_snapshots') }}
+    FROM {{ source('snapshots','sfdc_hg_insights_technographics_snapshots') }}
 
 ), hg_insights_spined AS (
 

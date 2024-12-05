@@ -1,4 +1,4 @@
-{% snapshot sfdc_hg_insights_technographic_snapshots %}
+{% snapshot sfdc_hg_insights_technographics_snapshots %}
             
     {{
         config(

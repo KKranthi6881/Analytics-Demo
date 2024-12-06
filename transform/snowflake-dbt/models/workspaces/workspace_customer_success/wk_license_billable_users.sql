@@ -120,7 +120,7 @@ SELECT
     zuora_base.duo_enterprise_license_users_zuora,
     service_ping_base.duo_enterprise_license_users_service_ping,
     seat_link_base.duo_enterprise_license_users_seat_link
-  ):INT                                                                     AS duo_enterprise_licensed_users_coalesced,
+  )::INT                                                                    AS duo_enterprise_licensed_users_coalesced,
   zuora_base.duo_enterprise_license_users_zuora,
   seat_link_base.duo_enterprise_license_users_seat_link,
   service_ping_base.duo_enterprise_license_users_service_ping,

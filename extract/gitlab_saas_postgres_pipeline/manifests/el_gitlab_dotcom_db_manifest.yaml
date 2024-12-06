@@ -3324,22 +3324,22 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   work_item_progresses:
-    deletes_exempt: true
-    is_incremental: true
+    deletes_exempt: True
+    is_incremental: True
     database_type: main
     export_schema: 'gitlab_com'
     export_table: work_item_progresses
     export_table_primary_key: issue_id
-    import_db: gitlab_db
+    import_db: GITLAB_DB
     import_query: |-
-      select created_at
+      SELECT created_at
       , updated_at
       , issue_id
-      , null as progress
+      , NULL AS progress
       , reminder_frequency
-      from work_item_progresses
-      where updated_at between '{begin_timestamp}'::timestamp
-        and '{end_timestamp}'::timestamp
+      FROM work_item_progresses
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   work_item_progresses_internal_only:
     additional_filtering: AND issues.project_id in {INTERNAL_PROJECT_IDS}
     dbt_source_model: true

@@ -6010,7 +6010,7 @@ roles:
       member_of:
         - adaptive
         - analytics_engineer_core
-        - snowflake_analyst        
+        - snowflake_analyst
         - netsuite
         - coupa_sandbox
       warehouses:
@@ -6029,6 +6029,11 @@ roles:
         - analyst_sales_sensitive
         - data_team_analyst
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - lsalmas:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - alasch:
@@ -6184,6 +6189,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - entitlement
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -7051,6 +7057,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - lsalmas:
+      can_login: true
+      member_of:
+        - lsalmas
   - stkerr:
       can_login: true
       member_of:

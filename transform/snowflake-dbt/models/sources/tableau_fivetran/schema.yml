@@ -71,7 +71,7 @@ models:
         - name: webpage_url
           description: url of the webpage
 
-    - name: project
+    - name: tableau_fivetran_project
       description: "{{ doc('tableau_fivetran_project') }}"
       
       columns:
@@ -97,7 +97,7 @@ models:
         - name: project_name
           description: The name of the project
     
-    - name: extract_schedule
+    - name: tableau_fivetran_extract_schedule
       description: "{{ doc('tableau_fivetran_extract_refresh_task') }}"
         
       columns:

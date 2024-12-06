@@ -28,7 +28,9 @@ WITH bizible_person_touchpoint_source AS (
   SELECT
     bizible_person_touchpoint_base.*,
     CASE   
-      WHEN bizible_touchpoint_type = 'Web Chat' OR LOWER(bizible_ad_campaign_name) LIKE '%webchat%' 
+      WHEN bizible_touchpoint_type = 'Web Chat' 
+        OR LOWER(bizible_ad_campaign_name) LIKE '%webchat%' 
+        OR bizible_ad_campaign_name = 'FY24_Qualified.com web conversation'
         THEN 'Web Chat'
       WHEN bizible_touchpoint_type in ('Web Form', 'marketotouchpoin')
         AND bizible_form_url_clean IN ('gitlab.com/-/trial_registrations/new',

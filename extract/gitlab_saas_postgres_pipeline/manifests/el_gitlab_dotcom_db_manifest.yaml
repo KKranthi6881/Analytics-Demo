@@ -3324,21 +3324,43 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   work_item_progresses:
-    deletes_exempt: True
-    is_incremental: True
+    deletes_exempt: true
+    is_incremental: true
     database_type: main
     export_schema: 'gitlab_com'
     export_table: work_item_progresses
     export_table_primary_key: issue_id
-    import_db: GITLAB_DB
+    import_db: gitlab_db
     import_query: |-
-      SELECT created_at
+      select created_at
       , updated_at
       , issue_id
-      , NULL AS progress
+      , null as progress
       , reminder_frequency
+      from work_item_progresses
+      where updated_at between '{begin_timestamp}'::timestamp
+        and '{end_timestamp}'::timestamp
+  work_item_progresses_internal_only:
+    additional_filtering: AND issues.project_id in {INTERNAL_PROJECT_IDS}
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: true
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'work_item_progresses_internal_only'
+    export_table_primary_key: issue_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT work_item_progresses.created_at
+      , work_item_progresses.updated_at
+      , work_item_progresses.issue_id
+      , work_item_progresses.progress AS progress
+      , work_item_progresses.reminder_frequency
+      , issues.project_id
       FROM work_item_progresses
-      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+      INNER JOIN issues
+        ON issues.id = work_item_progresses.issue_id
+      WHERE work_item_progresses.updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   workspaces:
     deletes_exempt: True

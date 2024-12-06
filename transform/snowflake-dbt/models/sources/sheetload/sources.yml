@@ -21,7 +21,6 @@ sources:
       - name: abuse_top_storage_data
       - name: ally_certificate
       - name: ar_aging_details
-      - name: bizible_custom_weight
       - name: bizible_to_pathfactory_mapping
       - name: abm_key_account_list
       - name: books
@@ -62,6 +61,7 @@ sources:
       - name: gcp_active_cud
       - name: gitlab_contributing_organizations
       - name: gitlab_certification_tracking_dashboard
+      - name: gitlab_data_driven_attribution_weights
       - name: gitlab_roulette_capacity_history
       - name: gitlab_slack_stats
       - name: google_referrals

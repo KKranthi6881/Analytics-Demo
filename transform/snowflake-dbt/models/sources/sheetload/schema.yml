@@ -29,8 +29,8 @@ models:
     - name: invoice_period
       data_tests:
         - not_null
-- name: sheetload_bizible_custom_weight
-  description: A custom weight model of bizible attribution.
+- name: sheetload_gitlab_data_driven_attribution_weights_source
+  description: Data Driven Attribution Model Weights, developed by the GitLab Marketing Analytics team. Reach out to `#mktg-analytics` if you have any questions.
 - name: sheetload_bizible_to_pathfactory_mapping_source
   description: Mapping file for bizible URLs to PathFactory content types. 
 - name: sheetload_abm_key_account_list_source

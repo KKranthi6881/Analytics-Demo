@@ -71,7 +71,7 @@ models:
         - name: webpage_url
           description: url of the webpage
 
-    - name: tableau_fivetran_project
+    - name: tableau_fivetran_‎project_source
       description: "{{ doc('tableau_fivetran_project') }}"
       
       columns:

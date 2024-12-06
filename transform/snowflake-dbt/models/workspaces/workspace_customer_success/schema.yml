@@ -393,11 +393,11 @@ models:
         description: >
           Coalesced column that brings together data from various sources that track Duo Pro Billable Users.
           For SM, we prioritize Service Ping because it is the source for many other important SM metrics. 
-          If neither Service Ping data is available, we use Seat Link. For GitLabdotcom, this will rely on
+          If Service Ping data is not available, we use Seat Link. For GitLabdotcom, this will rely on
           assignment tables, however we have not added that yet.
       - name: duo_enterprise_billable_users_coalesced
         description: >
           Coalesced column that brings together data from various sources that track Duo Enterprise Billable Users.
           For SM, we prioritize Service Ping because it is the source for many other important SM metrics. 
-          If neither Service Ping data is available, we use Seat Link. For GitLabdotcom, this will rely on
+          If Service Ping data is not available, we use Seat Link. For GitLabdotcom, this will rely on
           assignment tables, however we have not added that yet.

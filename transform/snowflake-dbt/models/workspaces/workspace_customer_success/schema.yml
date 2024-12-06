@@ -375,3 +375,29 @@ models:
         description: Number of GitLab Duo Enterprise billable users reported by Seat Link.
       - name: duo_enterprise_billable_users_service_ping
         description: Number of GitLab Duo Enterprise billable users reported by Service Ping.
+      - name: duo_pro_licensed_users_coalesced
+        description: >
+          Coalesced column that brings together data from various sources that track Duo Pro Licensed Users.
+          Zuora is the SSOT and is prioritized first for both SaaS and SM. However, for SM, Service Ping
+          and Seat Link also send relavent data. In cases where Zuora data is not available for SM, we
+          then prioritize Service Ping because it is the source for many other important SM metrics. If 
+          neither Zuora nor Service Ping data are available, we use Seat Link.
+      - name: duo_enterprise_licensed_users_coalesced
+        description: >
+          Coalesced column that brings together data from various sources that track Duo Enterprise Licensed Users.
+          Zuora is the SSOT and is prioritized first for both SaaS and SM. However, for SM, Service Ping
+          and Seat Link also send relavent data. In cases where Zuora data is not available for SM, we
+          then prioritize Service Ping because it is the source for many other important SM metrics. If 
+          neither Zuora nor Service Ping data are available, we use Seat Link.
+      - name: duo_pro_billable_users_coalesced
+        description: >
+          Coalesced column that brings together data from various sources that track Duo Pro Billable Users.
+          For SM, we prioritize Service Ping because it is the source for many other important SM metrics. 
+          If neither Service Ping data is available, we use Seat Link. For GitLabdotcom, this will rely on
+          assignment tables, however we have not added that yet.
+      - name: duo_enterprise_billable_users_coalesced
+        description: >
+          Coalesced column that brings together data from various sources that track Duo Pro Billable Users.
+          For SM, we prioritize Service Ping because it is the source for many other important SM metrics. 
+          If neither Service Ping data is available, we use Seat Link. For GitLabdotcom, this will rely on
+          assignment tables, however we have not added that yet.

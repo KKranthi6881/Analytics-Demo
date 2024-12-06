@@ -110,7 +110,7 @@ SELECT
     zuora_base.duo_pro_license_users_zuora,
     service_ping_base.duo_pro_license_users_service_ping,
     seat_link_base.duo_pro_license_users_seat_link
-  )                                                                         AS duo_pro_licensed_users_combined,
+  )                                                                         AS duo_pro_licensed_users_coalesced,
   zuora_base.duo_pro_license_users_zuora,
   seat_link_base.duo_pro_license_users_seat_link,
   service_ping_base.duo_pro_license_users_service_ping,
@@ -120,7 +120,7 @@ SELECT
     zuora_base.duo_enterprise_license_users_zuora,
     service_ping_base.duo_enterprise_license_users_service_ping,
     seat_link_base.duo_enterprise_license_users_seat_link
-  )                                                                         AS duo_enterprise_licensed_users_combined,
+  )                                                                         AS duo_enterprise_licensed_users_coalesced,
   zuora_base.duo_enterprise_license_users_zuora,
   seat_link_base.duo_enterprise_license_users_seat_link,
   service_ping_base.duo_enterprise_license_users_service_ping,
@@ -132,7 +132,7 @@ SELECT
   COALESCE(
     service_ping_base.duo_pro_billable_users_service_ping,
     seat_link_base.duo_pro_billable_users_seat_link
-  )                                                                         AS duo_pro_billable_users_combined,
+  )                                                                         AS duo_pro_billable_users_coalesced,
   seat_link_base.duo_pro_billable_users_seat_link,
   service_ping_base.duo_pro_billable_users_service_ping,
 
@@ -140,7 +140,7 @@ SELECT
   COALESCE(
     service_ping_base.duo_enterprise_billable_users_service_ping,
     seat_link_base.duo_enterprise_billable_users_seat_link
-  )                                                                         AS duo_enterprise_billable_users_combined,
+  )                                                                         AS duo_enterprise_billable_users_coalesced,
   seat_link_base.duo_enterprise_billable_users_seat_link,
   service_ping_base.duo_enterprise_billable_users_service_ping
 

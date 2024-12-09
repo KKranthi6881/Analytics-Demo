@@ -100,7 +100,7 @@ models:
 
   - name: wk_sales_sfdc_opportunity_product_snapshots
     description: >
-      This references the snapshots of the SFDC opportunity products source table
+      This references the snapshots of the SFDC opportunity products snapshot source table
 
   - name: wk_sales_product_price_quantity
     description: >

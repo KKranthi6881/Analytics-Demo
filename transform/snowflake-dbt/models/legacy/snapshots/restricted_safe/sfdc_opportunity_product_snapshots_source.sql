@@ -11,7 +11,7 @@ WITH source AS (
         dbt_valid_from::DATE,
         id
     ORDER BY dbt_valid_from DESC
-    ) = 1
+    ) = 1 -- select most recent row in the event of duplicates
 
 ),
 
@@ -88,7 +88,11 @@ renamed AS (
     _sdc_received_at::TIMESTAMP_TZ         AS sdc_received_at_date,
     _sdc_sequence::NUMBER                  AS sdc_sequence,
     _sdc_table_version::NUMBER             AS sdc_table_version,
-    systemmodstamp::TIMESTAMP_TZ           AS system_mod_stamp
+    systemmodstamp::TIMESTAMP_TZ           AS system_mod_stamp,
+    dbt_scd_id::VARCHAR                    AS dbt_scd_id,
+    dbt_updated_at::TIMESTAMP_TZ           AS dbt_updated_at,
+    dbt_valid_from::TIMESTAMP_TZ           AS dbt_valid_from,
+    dbt_valid_to::TIMESTAMP_TZ             AS dbt_valid_to
     
   FROM source
 

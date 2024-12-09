@@ -95,7 +95,3 @@ class TestHackerOneGetReports(unittest.TestCase):
             ]["vulnerability_information"],
             "None",
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

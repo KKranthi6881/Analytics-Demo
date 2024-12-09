@@ -78,7 +78,7 @@ WITH source AS (
       recurrenceinstance                        AS task_recurrence_instance,
       recurrencetype                            AS task_recurrence_type,
       recurrenceactivityid                      AS task_recurrence_activity_id,
-      recurrenceenddateonly::DATE               AS task_recurrence_date,
+      recurrenceenddateonly::DATE               AS task_recurrence_end_date,
       recurrencedayofweekmask                   AS task_recurrence_day_of_week,
       recurrencetimezonesidkey                  AS task_recurrence_timezone,
       recurrencestartdateonly::DATE             AS task_recurrence_start_date,

@@ -12,13 +12,12 @@ WITH source AS (
 live_opp AS (
 
   SELECT 
+    opportunity_id,
     sales_qualified_source                                                AS sales_qualified_source_live,
     sales_qualified_source_grouped                                        AS sales_qualified_source_grouped_live,
     is_edu_oss                                                            AS is_edu_oss_live,
     opportunity_category                                                  AS opportunity_category_live,
-    is_jihu_account                                                       AS is_jihu_account_live,
     deal_path                                                             AS deal_path_live,
-    parent_crm_account_geo                                                AS parent_crm_account_geo_live,
     order_type_grouped                                                    AS order_type_grouped_live,
     order_type                                                            AS order_type_live,
     close_date                                                            AS close_date_live
@@ -30,7 +29,9 @@ live_opp AS (
 live_account AS (
 
   SELECT 
-    account_geo                                            AS parent_crm_account_geo_live
+    account_id,
+    account_geo                                                           AS parent_crm_account_geo_live, 
+    is_jihu_account                                                       AS is_jihu_account_live
   FROM {{ ref('sfdc_account_source') }}
 
   
@@ -39,9 +40,20 @@ live_account AS (
 final AS (
   SELECT
     source.*,
-    live_opp.close_date_live,
+
+    --live opportunity fields
     live_opp.sales_qualified_source_live,
-    live_account.parent_crm_account_geo_live
+    live_opp.sales_qualified_source_grouped_live,
+    live_opp.is_edu_oss_live,
+    live_opp.opportunity_category_live,
+    live_opp.deal_path_live,
+    live_opp.order_type_grouped_live,
+    live_opp.order_type_live,
+    live_opp.close_date_live,
+
+    --live account fields
+    live_account.parent_crm_account_geo_live,
+    live_account.is_jihu_account_live
   FROM source
   LEFT JOIN live_opp
     ON source.opportunity_id = live_opp.opportunity_id

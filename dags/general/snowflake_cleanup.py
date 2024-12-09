@@ -9,6 +9,7 @@ from airflow_utils import (
     clone_repo_cmd,
     gitlab_defaults,
     slack_failed_task,
+    clone_permissions_repo_command,
 )
 from kube_secrets import (
     SNOWFLAKE_ACCOUNT,
@@ -19,6 +20,8 @@ from kube_secrets import (
     PERMISSION_BOT_USER,
     PERMISSION_BOT_PASSWORD,
     PERMISSION_BOT_WAREHOUSE,
+    PERMISSIONS_DEPLOY_TOKEN,
+    PERMISSIONS_USER_NAME,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration, is_local_test
@@ -101,8 +104,8 @@ purge_dev_schemas = KubernetesPodOperator(
 test_run_arg = "--test-run" if is_local_test() else "--no-test-run"
 
 deprovision_users_cmd = f"""
-    {clone_repo_cmd} &&
-    python3 analytics/orchestration/snowflake_provisioning_automation/provision_users/deprovision_users.py {test_run_arg}
+    {clone_permissions_repo_command} &&
+    python3 snowflake_provisioning_automation/provision_users/deprovision_users.py {test_run_arg}
 """
 purge_dev_schemas = KubernetesPodOperator(
     **gitlab_defaults,
@@ -114,6 +117,8 @@ purge_dev_schemas = KubernetesPodOperator(
         PERMISSION_BOT_PASSWORD,
         SNOWFLAKE_ACCOUNT,
         PERMISSION_BOT_WAREHOUSE,
+        PERMISSIONS_DEPLOY_TOKEN,
+        PERMISSIONS_USER_NAME,
     ],
     env_vars=pod_env_vars,
     arguments=[deprovision_users_cmd],

@@ -90,7 +90,4 @@ sources:
     
     tables:
       - name: organization
-       # description: '{{ doc("organization") }}'
-
       - name: organization_hierarchy_detail
-       # description: '{{ doc("organization_hierarchy_detail") }}'

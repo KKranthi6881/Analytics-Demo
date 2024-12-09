@@ -76,8 +76,6 @@ override_pubsec_user_roles AS (
       ON sfdc_group_member_source.group_id = sfdc_group_source.group_id
     LEFT JOIN {{ ref('dim_crm_user') }} AS dim_crm_user 
       ON sfdc_group_member_source.user_or_group_id = dim_crm_user.dim_crm_user_id
-    LEFT JOIN {{ ref('sfdc_group_source') }} AS sfdc_group_source
-      ON sfdc_group_member_source.user_or_group_id = sfdc_group_source.group_id
 WHERE sfdc_group_member_source.group_id in (
 '00G4M000002KxljUAC', -- SAFE 2.0 - Pub Sec Hierarchy Exceptions
 '00G8X000006HAyVUAW' -- SAFE 2.0 - PUBSEC

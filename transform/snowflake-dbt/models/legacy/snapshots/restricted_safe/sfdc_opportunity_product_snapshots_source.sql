@@ -1,5 +1,5 @@
 {{ config(
-    tags=["mnpi"]
+    tags=["mnpi", "six_hourly"]
 ) }}
 
 WITH source AS (
@@ -19,9 +19,8 @@ renamed AS (
   
   SELECT 
     -- keys
-    id::VARCHAR                            AS id,
+    id::VARCHAR                            AS opportunity_product_id,
     opportunityid::VARCHAR                 AS opportunity_id,
-    opportunity_product_id__c::VARCHAR     AS opportunity_product_id,
     createdbyid::VARCHAR                   AS created_by_id,
     quote__c::VARCHAR                      AS quote_id,
 

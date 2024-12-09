@@ -251,7 +251,10 @@ models:
   - name: sfdc_opportunity_product_snapshots_source
     description: This is the source model for snapshots of salesforce opportunity products
     columns:
-      - name: id
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
         data_tests:
           - not_null
 

@@ -13,7 +13,7 @@ selectors:
           - method: tag
             value: six_hourly
           - method: path
-            value: models/legacy/sheetload 
+            value: models/legacy/sheetload
           - method: path
             value: models/legacy/snapshots
           - method: path
@@ -115,7 +115,7 @@ selectors:
           parents: true
         - method: path
           value: snapshots/gitlab_dotcom
-      
+
   - name: gitlab_ops_source_models
     description: Selection of source models that are built from the gitlab_ops raw data.
     definition:
@@ -211,6 +211,6 @@ selectors:
           - config.schema:restricted_safe_workspace_product
 
   - name: contiguous_list
-    description: This selector designed for use with the `make build-changes` command and will select the intersection of the passed list of models. 
+    description: This selector designed for use with the `make build-changes` command and will select the intersection of the passed list of models.
     definition:
       intersection: [{"union": "{{ var('DOWNSTREAM_LIST','[]').split(',') }}"},{"union": "{{ var('UPSTREAM_LIST','[]').split(',') }}"}]

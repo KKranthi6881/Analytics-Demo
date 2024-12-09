@@ -63,6 +63,12 @@ Note: A number of fields prefixed with JB_ and ATAM_ are pulled in as part of [T
 
 {% enddocs %}
 
+{% docs sfdc_opportunity_product_source %}
+
+Source model for SFDC opportunity products. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)
+
+{% enddocs %}
+
 {% docs sfdc_oppstage_source %}
 
 The opportunity stage source table represents the stage of an Opportunity in the sales pipeline, such as New Lead, Negotiating, Pending, Closed, and so on. [Link to Documentation](https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunitystage.htm)

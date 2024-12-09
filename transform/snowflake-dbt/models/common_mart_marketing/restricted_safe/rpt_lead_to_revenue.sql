@@ -49,6 +49,10 @@
       mart_crm_person.traction_first_response_time,
       mart_crm_person.traction_first_response_time_seconds,
       mart_crm_person.traction_response_time_in_business_hours,
+      mart_crm_person.usergem_past_account_id,
+      mart_crm_person.usergem_past_account_type,
+      mart_crm_person.usergem_past_contact_relationship,
+      mart_crm_person.usergem_past_company,
       mart_crm_account.is_first_order_available,
       mart_crm_person.is_bdr_sdr_worked,
       CASE
@@ -181,6 +185,7 @@
       mart_crm_opportunity.sales_qualified_source_name,
       mart_crm_opportunity.deal_path_name,
       mart_crm_opportunity.sales_type,
+      mart_crm_opportunity.subscription_type,
       mart_crm_opportunity.sales_accepted_date,
       mart_crm_opportunity.created_date AS opp_created_date,
       mart_crm_opportunity.close_date,
@@ -440,7 +445,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE mart_crm_opportunity.created_date >= '2021-02-01'
       OR mart_crm_opportunity.created_date IS NULL
-    {{dbt_utils.group_by(n=122)}}
+    {{dbt_utils.group_by(n=123)}}
     
 ), cohort_base_combined AS (
   
@@ -491,6 +496,10 @@
       mart_crm_person_with_tp.traction_first_response_time,
       mart_crm_person_with_tp.traction_first_response_time_seconds,
       mart_crm_person_with_tp.traction_response_time_in_business_hours,
+      mart_crm_person_with_tp.usergem_past_account_id,
+      mart_crm_person_with_tp.usergem_past_account_type,
+      mart_crm_person_with_tp.usergem_past_contact_relationship,
+      mart_crm_person_with_tp.usergem_past_company,
       mart_crm_person_with_tp.lead_score_classification,
       mart_crm_person_with_tp.is_defaulted_trial,
 
@@ -517,6 +526,7 @@
       opp_base_with_batp.sales_qualified_source_name,
       opp_base_with_batp.deal_path_name,
       opp_base_with_batp.sales_type,
+      opp_base_with_batp.subscription_type,
       opp_base_with_batp.sales_accepted_date,
       opp_base_with_batp.opp_created_date,
       opp_base_with_batp.close_date,
@@ -776,5 +786,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-10-05",
-    updated_date="2024-10-30",
+    updated_date="2024-12-02",
   ) }}

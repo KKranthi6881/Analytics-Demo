@@ -97,6 +97,7 @@ discount_prep_step_1 AS (
     dim_product_detail.is_arpu,
     dim_crm_opportunity.dim_crm_opportunity_id,
     dim_crm_opportunity.sales_type,
+    dim_crm_opportunity.subscription_type,
     dim_crm_opportunity.resale_partner_name,
     dim_crm_opportunity.opportunity_category,
     fct_crm_opportunity.partner_margin_percentage,
@@ -114,7 +115,7 @@ discount_prep_step_1 AS (
     ON fct_invoice_item.dim_product_detail_id = dim_product_detail.dim_product_detail_id
   LEFT JOIN fct_charge
     ON fct_invoice_item.charge_id = fct_charge.dim_charge_id
-  LEFT JOIN dim_crm_account
+  INNER JOIN dim_crm_account
     ON fct_invoice_item.dim_crm_account_id_subscription = dim_crm_account.dim_crm_account_id
   LEFT JOIN dim_subscription
     ON fct_invoice_item.dim_subscription_id = dim_subscription.dim_subscription_id
@@ -169,12 +170,13 @@ discount_prep_step_2 AS (
     discount_prep_step_1.parent_crm_account_upa_country          AS parent_crm_account_country,
     discount_prep_step_1.dim_crm_opportunity_id,
     discount_prep_step_1.sales_type,
+    discount_prep_step_1.subscription_type,
     discount_prep_step_1.opportunity_category,
     discount_prep_step_1.is_jihu_account,
     discount_prep_step_1.is_reseller,
     discount_prep_step_1.resale_partner_name,
     CASE
-      WHEN sales_type = 'Add-On Business'
+      WHEN subscription_type = 'Add-On Business'
         THEN delta_quantity
       ELSE quantity
     END                                                          AS quantity_with_addon_update,
@@ -198,10 +200,10 @@ discount_prep_step_2 AS (
     and we incoroprated 18% discount on list price itself until 2023-05-18.*/
 
     CASE
-      WHEN LOWER(product_name) LIKE '%premium%' AND sales_type = 'Add-On Business' AND invoice_date BETWEEN term_start_date AND term_end_date
+      WHEN LOWER(product_name) LIKE '%premium%' AND subscription_type = 'Add-On Business' AND invoice_date BETWEEN term_start_date AND term_end_date
         AND term_start_date < '2023-04-03' AND arpu <= 228
         THEN 228
-      WHEN LOWER(product_name) LIKE '%premium%' AND sales_type = 'Add-On business' AND invoice_date BETWEEN term_start_date AND term_end_date
+      WHEN LOWER(product_name) LIKE '%premium%' AND subscription_type = 'Add-On business' AND invoice_date BETWEEN term_start_date AND term_end_date
         AND (term_start_date >= '2023-04-03' OR arpu > 228)
         THEN 348
       WHEN ROUND(list_price_per_unit_calc) = 285 THEN 348
@@ -211,7 +213,7 @@ discount_prep_step_2 AS (
     (arpu * quantity_with_addon_update)                          AS arr_calc,
     (list_price_calc - arr_calc) / NULLIFZERO(list_price_calc)   AS discount_on_deal,
     CASE
-      WHEN delta_mrr = 0 AND sales_type = 'Add-On Business'
+      WHEN delta_mrr = 0 AND subscription_type = 'Add-On Business'
         THEN 'NE: Add-on_duplicates'
       WHEN is_arpu = FALSE
         THEN 'NE: EDU_Subscriptions'
@@ -306,6 +308,7 @@ discount_prep_step_4 AS (
       ELSE deal_path_name
     END                                                                   AS deal_path_name,
     COALESCE(sales_type, 'New Business')                                  AS sales_type,
+    COALESCE(subscription_type, 'New Business')                           AS subscription_type,
     order_type,
     CASE
       WHEN quantity_with_addon_update <= 100 THEN 'a) 1-100'
@@ -356,7 +359,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=24) }}
+  {{ dbt_utils.group_by(n=25) }}
 
 ),
 

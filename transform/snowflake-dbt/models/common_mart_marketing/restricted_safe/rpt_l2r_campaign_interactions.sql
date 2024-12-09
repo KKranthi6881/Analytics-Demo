@@ -221,6 +221,7 @@
       mart_crm_opportunity.sales_qualified_source_name,
       mart_crm_opportunity.deal_path_name,
       mart_crm_opportunity.sales_type,
+      mart_crm_opportunity.subscription_type,
       mart_crm_opportunity.report_segment,
       mart_crm_opportunity.report_region,
       mart_crm_opportunity.report_area,
@@ -425,7 +426,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=202)}}
+  {{dbt_utils.group_by(n=203)}}
     
 ), cohort_base_combined AS (
   
@@ -549,6 +550,7 @@
       NULL AS sales_qualified_source_name,
       NULL AS deal_path_name,
       NULL AS sales_type,
+      NULL AS subscription_type,
       NULL AS report_segment,
       NULL AS report_region,
       NULL AS report_area,
@@ -782,6 +784,7 @@
       sales_qualified_source_name,
       deal_path_name,
       sales_type,
+      subscription_type,
       report_segment,
       report_region,
       report_area,
@@ -973,6 +976,8 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      fct_campaign.dim_parent_campaign_id,
+      parent_campaign.campaign_name     AS parent_campaign_name,
       dim_campaign.series_campaign_id,
       dim_campaign.series_campaign_name,
       CASE  
@@ -1079,6 +1084,8 @@
     ON cohort_base_combined.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
     ON cohort_base_combined.dim_campaign_id = fct_campaign.dim_campaign_id
+  LEFT JOIN dim_campaign parent_campaign
+    ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   LEFT JOIN dim_crm_user user
     ON cohort_base_combined.dim_crm_user_id = user.dim_crm_user_id
   LEFT JOIN dim_crm_user manager
@@ -1124,5 +1131,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-11-05",
+    updated_date="2024-11-22",
   ) }}

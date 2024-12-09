@@ -320,7 +320,7 @@ def test_multiple_select_statement(queries, metrics_calculation):
 
 
 @pytest.mark.parametrize(
-    "queries, filter_func, expected_count",
+    "queries, filter_func, expected_count, run_backfill",
     [
         (
             [
@@ -330,6 +330,7 @@ def test_multiple_select_statement(queries, metrics_calculation):
             ],
             None,
             3,
+            False,
         ),
         (
             [
@@ -339,9 +340,15 @@ def test_multiple_select_statement(queries, metrics_calculation):
             ],
             lambda x: x["time_window_query"]
             and x["counter_name"] in ["metric1", "metric3"],
-            2,
+            3,
+            False,
         ),
-        ([], None, 0),
+        (
+            [],
+            None,
+            0,
+            False,
+        ),
         (
             [
                 {"time_window_query": True, "counter_name": "metric1"},
@@ -349,16 +356,21 @@ def test_multiple_select_statement(queries, metrics_calculation):
                 {"time_window_query": True, "counter_name": "metric3"},
             ],
             lambda x: x["counter_name"] == "non_existent_metric",
-            0,
+            3,
+            False,
         ),
     ],
 )
-def test_get_metrics_no(metrics_calculation, queries, filter_func, expected_count):
+def test_get_metrics_no(
+    metrics_calculation, queries, filter_func, expected_count, run_backfill
+):
     """
     Test the get_metrics_no function with various scenarios
     """
     assert (
-        metrics_calculation.get_metrics_no(queries, metrics_filter=filter_func)
+        metrics_calculation.get_metrics_no(
+            queries, metrics_filter=filter_func, run_backfill=run_backfill
+        )
         == expected_count
     )
 

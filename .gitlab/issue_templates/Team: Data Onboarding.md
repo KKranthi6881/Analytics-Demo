@@ -52,6 +52,7 @@ You will need access to several groups, applications, tools, and data sources fo
 | ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ |
 |  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Yes |Access Request |
 |  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Creator |Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
+|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md) |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
 |  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
@@ -80,13 +81,11 @@ You will need access to several groups, applications, tools, and data sources fo
 |  Chef Repo, role: `data-team`| No | No | No | No  | Yes  |No| Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/26972)  |
 
 - [ ] Manager: Complete access requests for the new team member based on there assigned responsibilities following the provided method.
-    - [ ] Snowflake - Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10857)
     - [ ] Salesforce - Access Request
     - [ ] Zuora - Access Request
     - [ ] Marketo - Access Request
     - [ ] Netsuite - Access Request
-    - [ ] Zendesk - [Licence Request](https://about.gitlab.com/handbook/support/internal-support/#regarding-licensing-and-subscriptions)
-    - [ ] Lucid Chart - Access Request
+    - [ ] Zendesk - [Licence Request](https://about.gitlab.com/handbook/support/internal-support/
 
 </details>
 

@@ -76,6 +76,7 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.sales_path,
       sfdc_opportunity.sales_qualified_date,
       sfdc_opportunity.sales_type,
+      sfdc_opportunity.subscription_type,
       sfdc_opportunity.sdr_pipeline_contribution,
       sfdc_opportunity.source_buckets,
       sfdc_opportunity.stage_name,
@@ -295,7 +296,7 @@ WITH sfdc_opportunity AS (
       END                                                                                               AS stage_category,
 
       CASE
-        WHEN LOWER(sfdc_opportunity.sales_type) like '%renewal%'
+        WHEN LOWER(sfdc_opportunity.subscription_type) like '%renewal%'
           THEN 1
         ELSE 0
       END                                                                                               AS is_renewal,

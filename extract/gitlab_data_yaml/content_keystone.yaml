@@ -1,0 +1,210 @@
+- name: How to get started using AI in software development
+  type: ebook
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/5074
+  url_slug: ebook-beginners-guide-ai
+  gtm: aisdlc
+  email_names: []
+  form_urls:
+    - page.gitlab.com/ebook-beginner-guide-ai.html
+  landing_page_urls: []
+  pathfactory_pages:
+    - learn.gitlab.com/ai-sdlc-b-aware/ebook-beginners-guide-ai
+  utm_campaign_name:
+    - beginnerguideai
+  sfdc_campaigns:
+    - 701PL00000Jvc6tYAB
+    - 701PL00000LXkGnYAL
+    - 701PL00000LWDXBYA5
+    - 701PL00000MKiDcYAL
+    - 701PL00000MKiDkYAL
+    - 701PL00000MKiDQYA1
+    - 701PL00000OlUpIYAV
+    - 701PL00000MKiDoYAL
+    - 701PL00000MKiDUYA1
+    - 701PL00000MKiDYYA1
+    - 701PL00000MKiDgYAL
+    - 701PL00000OYcJbYAL
+    - 701PL00000MKiDMYA1
+
+- name: Gartner AI Code Assistants MQ 2024
+  type: Analyst Report
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/5193
+  url_slug: gartner-mq-ai-code-assistants-2024
+  gtm: aisdlc
+  email_names: []
+  form_urls:
+    - about.gitlab.com/gartner-magic-quadrant
+  landing_page_urls:
+    - about.gitlab.com/blog/2024/08/22/gitlab-named-a-leader-in-2024-gartner-magic-quadrant-for-ai-code-assistants/
+  pathfactory_pages:
+    - learn.gitlab.com/ai-sdlc-b-consider/gartner-mq-ai
+  utm_campaign_name:
+    - gartnermqai
+  sfdc_campaigns:
+    - 701PL00000JncfXYAR
+
+- name: "[FY25 DevSecOps Survey] Phase 2: Security & Compliance trend report"
+  type: Survey
+  gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/5189
+  url_slug: 
+  gtm: speedsecurity
+  email_names: []
+  form_urls:
+    - about.gitlab.com/developer-survey/2024/security-compliance
+  landing_page_urls:
+    - about.gitlab.com/developer-survey/2024/security-compliance
+  pathfactory_pages:
+  utm_campaign_name:
+    - ds24
+    - amer_devsecopsreport_security_aug2024
+    - emea_devsecopsreport_security_aug2024
+  utm_content_name:
+    - ds24sec
+  sfdc_campaigns:
+    - 701PL00000Hx5oHYAR
+
+- name: 'Gartner Peer Insights Voice of the Customer: DevOps Platforms, 2023'
+  type: Analyst Report
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/4659
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls: []
+  landing_page_urls:
+    - about.gitlab.com/gartner-magic-quadrant/
+  pathfactory_pages:
+    - learn.gitlab.com/gartner-voice-customer-23/report-gartner-voice-devops-23
+  utm_campaign_name:
+    - devsecopsplat
+  utm_content:
+    - gartnervoicedevops23
+  sfdc_campaigns: []
+
+- name: How to think about Developer Productivity in the age of AI
+  type: Webcast
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/5207
+  url_slug: ""
+  gtm: aisdlc
+  email_names: []
+  form_urls:
+    - page.gitlab.com/webcast-0925-dev-productivity-ai-google-amer-emea.html
+  landing_page_urls: []
+  utm_campaign_name:
+    - devproductivityai
+  sfdc_campaigns:
+    - 701PL00000MdobNYAR
+
+- name: Security Case Study Package
+  type: Ebook
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/4942
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls:
+    - page.gitlab.com/ebook-security-cs-package.html
+  landing_page_urls: []
+  pathfactory_pages:
+    - learn.gitlab.com/speed-sec-b-conv/ebook-security-case-study-package
+  utm_campaign_name:
+    - eg_global_cmp_gated-content_speedsecurity_en_seccspackage
+  utm_content:
+    - seccspackage_ebook
+  sfdc_campaigns:
+    - 701PL00000AzvcmYAB
+
+- name: "2024 Global DevSecOps Report: What's next in DevSecOps"
+  type: Ebook
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls: []
+  landing_page_urls: []
+  pathfactory_pages: []
+  utm_campaign_name: []
+  sfdc_campaigns:
+    - 701PL00000MKiDN
+    - 701PL00000MKiDh
+    - 701PL00000MKiDZ
+    - 701PL00000MKiDV
+    - 701PL00000MKiDp
+    - 701PL00000OlOfS
+    - 701PL00000MKiDR
+    - 701PL00000MKiDl
+    - 701PL00000MKiDd
+    - 701PL00000GXyCH
+
+- name: '2024 Global DevSecOps Report: Application security in the digital age'
+  type: ""
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls: []
+  landing_page_urls: []
+  pathfactory_pages: []
+  utm_campaign_name: []
+  sfdc_campaigns:
+    - 701PL00000MKiDO
+    - 701PL00000MKiDi
+    - 701PL00000MKiDa
+    - 701PL00000MKiDW
+    - 701PL00000MKiDq
+    - 701PL00000OlYCl
+    - 701PL00000MKiDS
+    - 701PL00000MKiDm
+    - 701PL00000MKiDe
+    - 701PL00000Hx5oH
+
+- name: '2024 Global DevSecOps Report: Navigating AI maturity in DevSecOps'
+  type: ""
+  gitlab_epic: ""
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls:
+    - about.gitlab.com/developer-survey/2024/ai/
+  landing_page_urls: []
+  pathfactory_pages: []
+  utm_campaign_name: []
+  sfdc_campaigns:
+    - 701PL00000NNjNO
+    - 701PL00000NNkMg
+    - 701PL00000NNje3
+    - 701PL00000NNclN
+    - 701PL00000NNnpC
+    - 701PL00000OlSXp
+    - 701PL00000NNgB0
+    - 701PL00000NNgRI
+    - 701PL00000NNpJ8
+    - 701PL00000Kx5pm
+
+- name: Gartner MQ for AI code assistants
+  type: Analyst Report
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/5193
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls:
+    - about.gitlab.com/gartner-mq-ai-code-assistants/
+  landing_page_urls: []
+  pathfactory_pages: []
+  utm_campaign_name:
+    - gartnermqai
+  sfdc_campaigns:
+    - 701PL00000JncfX
+
+- name: Gartner MQ DevOps platforms
+  type: Analyst Report
+  gitlab_epic: gitlab.com/groups/gitlab-com/marketing/-/epics/5068
+  url_slug: ""
+  gtm: ""
+  email_names: []
+  form_urls: []
+  landing_page_urls: []
+  pathfactory_pages:
+    - learn.gitlab.com/gartner-devops-platforms-mq/gartner-mq-devops-plat
+  utm_campaign_name:
+    - gartnermqdevops
+  sfdc_campaigns:
+    - 701PL00000JYtzr

@@ -126,6 +126,7 @@ WITH date_spine AS (
                 'Unknown')
                                          AS sales_segment,
       type                               AS sales_type,
+      type                               AS subscription_type,
       {{  sfdc_source_buckets('leadsource') }}
       stagename                          AS stage_name,
       {{sfdc_deal_size('incremental_acv_2__c::FLOAT', 'deal_size')}},

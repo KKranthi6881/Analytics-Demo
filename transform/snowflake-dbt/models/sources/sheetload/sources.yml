@@ -110,7 +110,6 @@ sources:
       - name: sales_funnel_targets_matrix
       - name: sales_funnel_partner_alliance_targets_matrix
       - name: sdr_bdr_metric_targets
-      - name: sfdc_source_buckets
       - name: territory_mapping
       - name: scalable_employment_values
       - name: sdr_adaptive_data

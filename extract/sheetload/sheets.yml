@@ -24,7 +24,7 @@ sheets:
     tabs:
       - ar_aging_details
   - name: gitlab_data_driven_attribution_weights
-    owner: '@rkohnke', '@jahye1'
+    owner: '@rkohnke'
     tabs: 
       - gitlab_data_driven_attribution_weights
   - name: bizible_to_pathfactory_mapping

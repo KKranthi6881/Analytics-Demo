@@ -54,6 +54,7 @@ WITH opps AS (
               END                                                           AS pipe_name,
       opps.incremental_acv * touches.bizible_attribution_percent_full_path  AS iacv_full_path,
       opps.sales_type,
+      opps.subscription_type,
       opps.lead_source,
       opps.record_type_label
     FROM opps

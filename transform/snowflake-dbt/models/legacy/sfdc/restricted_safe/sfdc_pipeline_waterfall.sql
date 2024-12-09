@@ -54,8 +54,8 @@ WITH date_details AS (
        DATE(h.close_date)                   AS close_date,
        COUNT(DISTINCT h.opportunity_id)     AS opps,
        SUM(CASE
-             WHEN h.stage_name IN ('8-Closed Lost', 'Closed Lost') AND h.sales_type = 'Renewal' THEN h.renewal_acv*-1
-             WHEN h.stage_name IN ('Closed Won')                                                THEN h.forecasted_iacv
+             WHEN h.stage_name IN ('8-Closed Lost', 'Closed Lost') AND h.subscription_type = 'Renewal' THEN h.renewal_acv*-1
+             WHEN h.stage_name IN ('Closed Won')                                                       THEN h.forecasted_iacv
              ELSE 0
            END)                             AS net_iacv,
        SUM(h.forecasted_IACV)               AS forecasted_iacv
@@ -105,8 +105,8 @@ WITH date_details AS (
       DATE(h.close_date)                        AS close_date,
       COUNT(DISTINCT h.opportunity_id)          AS opps,
       SUM(CASE
-            WHEN h.stage_name IN ('8-Closed Lost', 'Closed Lost') AND h.sales_type = 'Renewal'      THEN h.renewal_acv*-1
-            WHEN h.stage_name IN ('Closed Won')                                                     THEN h.forecasted_iacv
+            WHEN h.stage_name IN ('8-Closed Lost', 'Closed Lost') AND h.subscription_type = 'Renewal'      THEN h.renewal_acv*-1
+            WHEN h.stage_name IN ('Closed Won')                                                            THEN h.forecasted_iacv
             ELSE 0
           END)                                  AS net_iacv,
       SUM(h.forecasted_iacv)                    AS forecasted_iacv

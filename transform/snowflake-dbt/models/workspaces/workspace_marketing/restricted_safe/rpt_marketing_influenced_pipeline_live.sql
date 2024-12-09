@@ -54,6 +54,7 @@
 --    wk_sales_sfdc_opportunity_xf.ultimate_parent_account_name,
     wk_sales_sfdc_opportunity_xf.opportunity_category AS opportunity_category,
     wk_sales_sfdc_opportunity_xf.sales_type,
+    wk_sales_sfdc_opportunity_xf.subscription_type,
     wk_sales_sfdc_opportunity_xf.order_type_stamped AS order_type,
     wk_sales_sfdc_opportunity_xf.sales_qualified_source AS sales_qualified_source_name,
     wk_sales_sfdc_opportunity_xf.stage_name,
@@ -161,6 +162,7 @@ combined_models AS (
 --Opportunity Dimensions
     wk_sales_sfdc_opportunity_xf_base.opportunity_category,
     wk_sales_sfdc_opportunity_xf_base.sales_type,
+    wk_sales_sfdc_opportunity_xf_base.subscription_type,
     wk_sales_sfdc_opportunity_xf_base.order_type,
     wk_sales_sfdc_opportunity_xf_base.sales_qualified_source_name,
     wk_sales_sfdc_opportunity_xf_base.stage_name,

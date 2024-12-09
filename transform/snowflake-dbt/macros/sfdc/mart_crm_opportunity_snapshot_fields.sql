@@ -60,6 +60,7 @@ final AS (
     fct_crm_opportunity.downgrade_details,
     fct_crm_opportunity.ssp_id,
     fct_crm_opportunity.sales_type,
+    fct_crm_opportunity.subscription_type,
     fct_crm_opportunity.deal_path AS deal_path_name,
     fct_crm_opportunity.order_type,
     fct_crm_opportunity.order_type_grouped,

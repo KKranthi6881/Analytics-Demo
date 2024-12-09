@@ -258,7 +258,7 @@ opportunity_renewal_prep AS (
     RANK() OVER (PARTITION BY dim_crm_account_id, close_date,arr_basis_for_clari ORDER BY created_date DESC) AS
 duplicate_renewal_order
   FROM wk_sales_gds_opportunities
-  WHERE sales_type = 'Renewal'
+  WHERE subscription_type = 'Renewal'
     AND is_closed = FALSE
     AND close_date > CURRENT_DATE
     AND arr_basis_for_clari > 0
@@ -278,7 +278,7 @@ opportunity_renewal_output AS (
 --     RANK() OVER (PARTITION BY dim_crm_account_id ORDER BY close_date DESC)          AS close_date_rank_order,
 --     RANK() OVER (PARTITION BY dim_crm_account_id, close_date ORDER BY net_arr DESC) AS close_date_multiple_narr_order
 --   FROM wk_sales_gds_opportunities
---   WHERE sales_type = 'Add-On Business'
+--   WHERE subscription_type = 'Add-On Business'
 --     AND is_closed
 --     AND is_won
 --     AND net_arr > 0

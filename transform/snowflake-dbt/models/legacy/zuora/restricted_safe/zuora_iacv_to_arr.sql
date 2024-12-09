@@ -6,7 +6,8 @@ WITH sfdc_opportunity_xf AS (
       invoice_number,
       net_incremental_acv,
       opportunity_id,
-      sales_type
+      sales_type,
+      subscription_type
     FROM {{ ref('sfdc_opportunity_xf') }}
     WHERE stage_name = 'Closed Won'
       AND invoice_number IS NOT NULL  
@@ -81,7 +82,8 @@ WITH sfdc_opportunity_xf AS (
       net_incremental_acv,
       opportunity_amount,
       opportunity_id,
-      sales_type
+      sales_type,
+      subscription_type
     FROM aggregate_subscription
     LEFT JOIN sfdc_opportunity_xf
       ON aggregate_subscription.invoice_number = sfdc_opportunity_xf.invoice_number
@@ -103,7 +105,8 @@ WITH sfdc_opportunity_xf AS (
       COALESCE(charge_join.net_incremental_acv, sfdc_opportunity_xf.net_incremental_acv) AS net_incremental_acv,
       COALESCE(charge_join.opportunity_amount, sfdc_opportunity_xf.opportunity_amount)   AS opportunity_amount,
       COALESCE(charge_join.opportunity_id, sfdc_opportunity_xf.opportunity_id)           AS opportunity_id,
-      COALESCE(charge_join.sales_type, sfdc_opportunity_xf.sales_type)                   AS sales_type
+      COALESCE(charge_join.sales_type, sfdc_opportunity_xf.sales_type)                   AS sales_type,
+      COALESCE(charge_join.subscription_type, sfdc_opportunity_xf.subscription_type)     AS subscription_type,
     FROM charge_join
     LEFT JOIN sfdc_opportunity_xf
       ON charge_join.invoice_number = sfdc_opportunity_xf.invoice_number
@@ -147,6 +150,7 @@ WITH sfdc_opportunity_xf AS (
       filtered_charges.delivery,
       filtered_charges.product_category,
       tcv_join.sales_type,
+      tcv_join.subscription_type,
       MAX(is_last_segment_version) AS is_last_segment_version
     FROM tcv_join
     INNER JOIN filtered_charges
@@ -155,7 +159,7 @@ WITH sfdc_opportunity_xf AS (
     INNER JOIN true_mrr_periods
       ON filtered_charges.charge_number = true_mrr_periods.charge_number
       AND filtered_charges.charge_segment = true_mrr_periods.charge_segment  
-    {{ dbt_utils.group_by(n=25) }}      
+    {{ dbt_utils.group_by(n=26) }}      
 
 )
 

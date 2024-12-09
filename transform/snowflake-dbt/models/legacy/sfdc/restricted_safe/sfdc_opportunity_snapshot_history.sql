@@ -48,6 +48,7 @@ WITH sfdc_opportunity_snapshots AS (
       COALESCE({{ sales_segment_cleaning('sales_segmentation_employees_o__c') }}, 'Unknown' )
                                      AS sales_segment,
       type                           AS sales_type,
+      type                           AS subscription_type,
       {{  sfdc_source_buckets('leadsource') }}
       stagename                      AS stage_name,
 

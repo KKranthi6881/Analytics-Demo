@@ -68,9 +68,11 @@ override_pubsec_user_roles AS (
       ('00E8X000001vcEfUAI'),
       ('00E8X000001vcDXUAY')
     ) AS geos (crm_user_role_id)
-    UNION
+),
+
+pubsec_user_group AS (
   SELECT 
-    DISTINCT user_role_id 
+    DISTINCT dim_crm_user.user_role_id 
   FROM {{ ref('sfdc_group_member_source') }} AS sfdc_group_member_source
     LEFT JOIN {{ ref('sfdc_group_source') }} AS sfdc_group_source 
       ON sfdc_group_member_source.group_id = sfdc_group_source.group_id
@@ -107,7 +109,8 @@ sfdc_filtered AS (
       AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
     )                                                            AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
-    IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override
+    IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
+    IFF(pubsec_user_group.user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
 
   FROM sfdc_user_source
   LEFT JOIN target_geos
@@ -118,6 +121,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   LEFT JOIN override_pubsec_user_roles
     ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
+  LEFT JOIN pubsec_user_group
+    ON sfdc_user_source.user_role_id = pubsec_user_group.user_role_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -225,6 +230,17 @@ pubsec_override AS (
   WHERE  sfdc_filtered.has_pubsec_user_role_override = TRUE
 ),
 
+pubsec_user_group AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'pubsec_user_group_override' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'PUBSEC'
+  WHERE  sfdc_filtered.has_pubsec_user_group = TRUE    
+),
+
 crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
@@ -283,6 +299,12 @@ combined AS (
   FROM pubsec_override
   
   UNION ALL
+
+  SELECT DISTINCT
+    pubsec_user_group.crm_geo,
+    pubsec_user_group.user_email,
+    entitlement_basis
+  FROM pubsec_user_group
 
   SELECT DISTINCT
     crm_user_override.crm_geo,

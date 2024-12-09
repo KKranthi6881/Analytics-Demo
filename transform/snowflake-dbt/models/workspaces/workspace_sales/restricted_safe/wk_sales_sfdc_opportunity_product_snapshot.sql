@@ -5,7 +5,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('sfdc_opportunity_product_snapshots') }}
+    FROM {{ ref('sfdc_opportunity_product_snapshots_source') }}
 
 )
 

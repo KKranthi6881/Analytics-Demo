@@ -4,11 +4,11 @@
         config(
           unique_key='id',
           strategy='timestamp',
-          updated_at='system_mod_stamp',
+          updated_at='systemmodstamp',
         )
     }}
     
     SELECT * 
-    FROM {{ ref('sfdc_opportunity_product_source') }}
+    FROM {{ source('salesforce', 'opportunity_product') }}
     
 {% endsnapshot %}

@@ -6134,6 +6134,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - stejacks:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - judume:
       member_of:
         - analyst_sales
@@ -6989,6 +6994,10 @@ users:
       can_login: true
       member_of:
         - devo
+  - stejacks:
+      can_login: true
+      member_of:
+        - stejacks
   - mvanremmerden:
       can_login: true
       member_of:

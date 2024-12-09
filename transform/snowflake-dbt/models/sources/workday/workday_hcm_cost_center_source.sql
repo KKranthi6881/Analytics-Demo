@@ -54,9 +54,7 @@ final AS (
     lvl4.organization_code AS department_code,
     lvl4.name              AS department_name,
     lvl4.inactive          AS department_inactive,
-    lvl4.inactive_date     AS department_inactive_date,
-    lvl4._fivetran_deleted,
-    lvl4._fivetran_synced
+    lvl4.inactive_date     AS department_inactive_date
   FROM lvl1
   LEFT JOIN lvl2 ON lvl1.id = lvl2.superior_organization_id
   LEFT JOIN lvl3 ON lvl2.id = lvl3.superior_organization_id

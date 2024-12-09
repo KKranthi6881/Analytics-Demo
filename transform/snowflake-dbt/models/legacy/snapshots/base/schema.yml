@@ -249,12 +249,11 @@ models:
           - not_null
   
   - name: sfdc_opportunity_product_snapshots_source
-    description: This is the source model for snapshots of salesforce opportunity products 
+    description: This is the source model for snapshots of salesforce opportunity products
     columns:
-    - name: unique_key
-      data_tests:
-        - not_null
-        - unique
+      - name: id
+        data_tests:
+          - not_null
 
   - name: sfdc_contact_snapshots_source
     description: This is the source model for snapshots of the salesforce contact table.

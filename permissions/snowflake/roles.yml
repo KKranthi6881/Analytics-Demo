@@ -6242,7 +6242,6 @@ users:
       member_of:
         - abright
         - accountadmin
-        - securityadmin
   - aghosh:
       can_login: true
       member_of:
@@ -6369,7 +6368,6 @@ users:
       member_of:
         - dvanrooijen
         - accountadmin
-        - securityadmin
   - eneuberger:
       can_login: true
       member_of:
@@ -6475,8 +6473,6 @@ users:
       member_of:
         - accountadmin
         - jstark
-        - securityadmin
-        - sysadmin
   - jtucker:
       can_login: true
       member_of:
@@ -6801,7 +6797,6 @@ users:
       can_login: true
       member_of:
         - accountadmin
-        - securityadmin
         - vprakash
   - vnagy:
       can_login: true

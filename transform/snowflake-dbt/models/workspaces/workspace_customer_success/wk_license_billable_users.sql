@@ -95,15 +95,15 @@ SELECT
     zuora_base.reporting_date,
     seat_link_base.report_date,
     service_ping_base.reporting_date
-  )                                                                         AS reporting_date,
+  )::DATE                                                                   AS reporting_date,
 
   COALESCE(
     zuora_base.dim_installation_id,
     seat_link_base.dim_installation_id,
     service_ping_base.dim_installation_id
-  )                                                                         AS dim_installation_id,
+  )::VARCHAR                                                                AS dim_installation_id,
 
-  zuora_base.dim_namespace_id,
+  zuora_base.dim_namespace_id::VARCHAR,
 
   -- Duo Pro License Users
   COALESCE(
@@ -111,9 +111,9 @@ SELECT
     service_ping_base.duo_pro_license_users_service_ping,
     seat_link_base.duo_pro_license_users_seat_link
   )::INT                                                                    AS duo_pro_license_users_coalesced,
-  zuora_base.duo_pro_license_users_zuora,
-  seat_link_base.duo_pro_license_users_seat_link,
-  service_ping_base.duo_pro_license_users_service_ping,
+  zuora_base.duo_pro_license_users_zuora::INT,
+  seat_link_base.duo_pro_license_users_seat_link::INT,
+  service_ping_base.duo_pro_license_users_service_ping::INT,
 
   -- Duo Enterprise License Users
   COALESCE(
@@ -121,28 +121,28 @@ SELECT
     service_ping_base.duo_enterprise_license_users_service_ping,
     seat_link_base.duo_enterprise_license_users_seat_link
   )::INT                                                                    AS duo_enterprise_license_users_coalesced,
-  zuora_base.duo_enterprise_license_users_zuora,
-  seat_link_base.duo_enterprise_license_users_seat_link,
-  service_ping_base.duo_enterprise_license_users_service_ping,
+  zuora_base.duo_enterprise_license_users_zuora::INT,
+  seat_link_base.duo_enterprise_license_users_seat_link::INT,
+  service_ping_base.duo_enterprise_license_users_service_ping::INT,
 
   -- Enterprise Agile Planning License Users
-  zuora_base.enterprise_agile_planning_license_users_zuora,
+  zuora_base.enterprise_agile_planning_license_users_zuora::INT,
 
   -- Duo Pro Billable Users
   COALESCE(
     service_ping_base.duo_pro_billable_users_service_ping,
     seat_link_base.duo_pro_billable_users_seat_link
-  )                                                                         AS duo_pro_billable_users_coalesced,
-  seat_link_base.duo_pro_billable_users_seat_link,
-  service_ping_base.duo_pro_billable_users_service_ping,
+  )::INT                                                                    AS duo_pro_billable_users_coalesced,
+  seat_link_base.duo_pro_billable_users_seat_link::INT,
+  service_ping_base.duo_pro_billable_users_service_ping::INT,
 
   -- Duo Enterprise Billable Users
   COALESCE(
     service_ping_base.duo_enterprise_billable_users_service_ping,
     seat_link_base.duo_enterprise_billable_users_seat_link
-  )                                                                         AS duo_enterprise_billable_users_coalesced,
-  seat_link_base.duo_enterprise_billable_users_seat_link,
-  service_ping_base.duo_enterprise_billable_users_service_ping
+  )::INT                                                                    AS duo_enterprise_billable_users_coalesced,
+  seat_link_base.duo_enterprise_billable_users_seat_link::INT,
+  service_ping_base.duo_enterprise_billable_users_service_ping::INT
 
 FROM zuora_base
 FULL OUTER JOIN seat_link_base

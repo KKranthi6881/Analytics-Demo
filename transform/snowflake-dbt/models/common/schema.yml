@@ -1004,6 +1004,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The type of action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: fct_marketo_activity
     description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities

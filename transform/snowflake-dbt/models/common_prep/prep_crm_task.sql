@@ -81,7 +81,7 @@ WITH source AS (
       source.task_recurrence_instance,
       source.task_recurrence_type,
       source.task_recurrence_activity_id,
-      source.task_recurrence_end_date,                              AS task_recurrence_date
+      source.task_recurrence_end_date                               AS task_recurrence_date,
       source.task_recurrence_day_of_week,
       source.task_recurrence_timezone,
       source.task_recurrence_start_date,

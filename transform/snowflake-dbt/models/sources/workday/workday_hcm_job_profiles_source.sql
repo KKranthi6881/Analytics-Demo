@@ -1,4 +1,3 @@
-
 WITH job_profile AS (
 
   SELECT *
@@ -7,6 +6,7 @@ WITH job_profile AS (
 
 
 ),
+
 job_family_job_profile AS (
 
   SELECT *
@@ -14,6 +14,7 @@ job_family_job_profile AS (
   WHERE NOT _fivetran_deleted
 
 ),
+
 job_family AS (
 
   SELECT *
@@ -23,21 +24,21 @@ job_family AS (
 ),
 
 final AS (
-select 
-job_profile.JOB_PROFILE_CODE AS JOB_CODE,
-job_profile.TITLE AS JOB_PROFILE,
-job_family_job_profile.job_profile_id AS job_workday_id,
-job_profile.MANAGEMENT_LEVEL,
-job_profile.LEVEL AS JOB_LEVEL,
-job_family.JOB_FAMILY_CODE,
-job_profile.INACTIVE,
-job_profile.EFFECTIVE_DATE
-from job_profile
-LEFT JOIN job_family_job_profile
-ON job_profile.id=job_family_job_profile.job_profile_id
-LEFT JOIN job_family
-ON job_family_job_profile.JOB_FAMILY_ID=job_family.id)
+  SELECT
+    job_profile.job_profile_code          AS job_code,
+    job_profile.title                     AS job_profile,
+    job_family_job_profile.job_profile_id AS job_workday_id,
+    job_profile.management_level          AS management_level,
+    job_profile.level                     AS job_level,
+    job_family.job_family_code            AS job_family,
+    job_profile.inactive                  AS is_job_profile_inactive,
+    job_profile.effective_date            AS report_effective_date
+  FROM job_profile
+  LEFT JOIN job_family_job_profile
+    ON job_profile.id = job_family_job_profile.job_profile_id
+  LEFT JOIN job_family
+    ON job_family_job_profile.job_family_id = job_family.id
+)
 
-SELECT * 
+SELECT *
 FROM final
-

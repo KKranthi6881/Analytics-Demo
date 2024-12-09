@@ -488,6 +488,8 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'

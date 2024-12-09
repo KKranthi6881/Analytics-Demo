@@ -306,6 +306,8 @@ combined AS (
     entitlement_basis
   FROM pubsec_user_group
 
+  UNION ALL
+
   SELECT DISTINCT
     crm_user_override.crm_geo,
     crm_user_override.user_email,

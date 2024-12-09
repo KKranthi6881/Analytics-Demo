@@ -30,9 +30,8 @@ live_opp AS (
 live_account AS (
 
   SELECT 
-    account_geo                                            AS parent_crm_account_geo
-  FROM {{ ref('sfdc_account_snapshots_source') }}
-  WHERE dbt_valid_to IS NULL
+    account_geo                                            AS parent_crm_account_geo_live
+  FROM {{ ref('sfdc_account_source') }}
 
   
 ),
@@ -40,8 +39,9 @@ live_account AS (
 final AS (
   SELECT
     source.*,
-    live_opportuni.close_date         AS close_date_live,
-    live.order_type_stamped AS live_order_type_stamped
+    live_opp.close_date_live,
+    live_opp.sales_qualified_source_live,
+    live_account.parent_crm_account_geo_live
   FROM source
   LEFT JOIN live_opp
     ON source.opportunity_id = live_opp.opportunity_id

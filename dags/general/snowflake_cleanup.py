@@ -105,7 +105,7 @@ test_run_arg = "--test-run" if is_local_test() else "--no-test-run"
 
 deprovision_users_cmd = f"""
     {clone_permissions_repo_command} &&
-    python3 snowflake_provisioning_automation/provision_users/deprovision_users.py {test_run_arg}
+    python3 snowflake-permissions/snowflake_provisioning_automation/provision_users/deprovision_users.py {test_run_arg}
 """
 purge_dev_schemas = KubernetesPodOperator(
     **gitlab_defaults,

@@ -5959,7 +5959,16 @@ models:
         data_tests:
           - not_null
           - unique
-  
+
+  - name: fct_crm_opportunity_daily_snapshot_aggregate
+    description: '{{ doc("fct_crm_opportunity_daily_snapshot_aggregate") }}'
+    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+    columns: 
+      - name: opportunity_weekly_snapshot_aggregate_pk
+        data_tests:
+          - not_null
+          - unique
+
   - name: fct_targets_actuals_7th_day_weekly_snapshot
     description: '{{ doc("fct_targets_actuals_7th_day_weekly_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]

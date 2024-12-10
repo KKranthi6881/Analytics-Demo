@@ -56,7 +56,7 @@ base AS (
             AS any_ai_gw_usage_day_n,
         LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id 
                            ORDER BY behavior_date) 
-            AS any_ai_gw_last_usage_date, --use current event date if no previous event date exists
+            AS any_ai_gw_last_usage_date, 
         DATEDIFF('day', any_ai_gw_last_usage_date, behavior_date) 
             AS days_since_last_any_ai_gw_usage,
         DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
@@ -64,7 +64,7 @@ base AS (
             AS up_usage_day_n,
         LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
                            ORDER BY behavior_date) 
-            AS up_last_usage_date, --use current event date if no previous event date exists
+            AS up_last_usage_date, 
         DATEDIFF('day', up_last_usage_date, behavior_date) 
             AS days_since_last_up_usage
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
@@ -82,16 +82,16 @@ base AS (
         WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
         WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)'
         ELSE NULL -- greater than 7 days since latest usage
-        END AS is_7day_any_ai_gw_return_user,
+        END AS any_ai_gw_7day_return_user_status,
         CASE 
         WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
         WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)'
         ELSE NULL -- greater than 30 days since latest usage
-        END AS is_30day_any_ai_gw_return_user,
+        END AS any_ai_gw_30day_return_user_status,
         CASE 
         WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
         ELSE 'Returning - All-Time (Any AI Feature)'
-        END AS is_alltime_any_ai_gw_return_user,
+        END AS any_ai_gw_alltime_return_user_status,
         CASE 
         WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
         WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
@@ -102,16 +102,16 @@ base AS (
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
         WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Speciific)'
         ELSE NULL -- greater than 7 days since latest usage
-        END AS is_7day_up_return_user,
+        END AS up_7day_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
         WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Speciific)'
         ELSE NULL -- greater than 30 days since latest usage
-        END AS is_30day_up_return_user,
+        END AS up_30day_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
         ELSE 'Returning - All-Time (Unit Primitive Speciific)'
-        END AS is_alltime_up_return_user,
+        END AS up_alltime_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
         WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'

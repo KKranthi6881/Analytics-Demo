@@ -1,7 +1,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ source('salesforce', 'hg_insights_technographics') }}
+    FROM {{ ref('sfdc_hg_insights_technographics_snapshots') }}
 
 ), renamed AS (
     SELECT

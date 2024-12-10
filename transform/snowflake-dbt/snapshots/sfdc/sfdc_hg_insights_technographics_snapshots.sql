@@ -2,13 +2,13 @@
             
     {{
         config(
-          unique_key='hg_unique_record_id',
+          unique_key='id',
           strategy='timestamp',
-          updated_at='system_mod_stamp',
+          updated_at='systemmodstamp',
         )
     }}
     
     SELECT * 
-    FROM {{ ref('sfdc_hg_insights_technographics_source') }}
+    FROM {{ source('salesforce', 'hg_insights_technographics') }}
     
 {% endsnapshot %}

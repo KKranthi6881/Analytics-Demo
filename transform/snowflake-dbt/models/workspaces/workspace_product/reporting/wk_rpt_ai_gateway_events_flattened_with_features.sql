@@ -49,17 +49,83 @@ base AS (
             ELSE 'None'
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
         c.feature_name
-            AS feature
+            AS feature,
+        -- returning usage prep calculations below
+        DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id 
+                      ORDER BY behavior_date) 
+            AS any_ai_gw_usage_day_n,
+        LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id 
+                           ORDER BY behavior_date) 
+            AS any_ai_gw_last_usage_date, --use current event date if no previous event date exists
+        DATEDIFF('day', any_ai_gw_last_usage_date, behavior_date) 
+            AS days_since_last_any_ai_gw_usage,
+        DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
+                      ORDER BY behavior_date) 
+            AS up_usage_day_n,
+        LAG(behavior_date) OVER(PARTITION BY gitlab_global_user_id, unit_primitive 
+                           ORDER BY behavior_date) 
+            AS up_last_usage_date, --use current event date if no previous event date exists
+        DATEDIFF('day', up_last_usage_date, behavior_date) 
+            AS days_since_last_up_usage
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
     LEFT JOIN wk_cloud_connector_configuration c
         ON e.behavior_at::DATE BETWEEN IFF(COALESCE(c.valid_from, '2024-08-03') < '2024-08-09', '2024-08-03', c.valid_from)::DATE AND COALESCE(c.valid_to, CURRENT_DATE)::DATE -- before 2024-08-08 the historical snapshot was not consistently established. For complete mapping logic this date logic is needed. 
         AND c.unit_primitive_name = e.unit_primitive
         AND c.environment_name = 'production'
 
+), final AS (
+
+    SELECT 
+        *
+        EXCLUDE(any_ai_gw_last_usage_date, up_last_usage_date, any_ai_gw_usage_day_n, days_since_last_any_ai_gw_usage, up_usage_day_n, days_since_last_up_usage),
+        CASE 
+        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+        WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)'
+        ELSE NULL -- greater than 7 days since latest usage
+        END AS is_7day_any_ai_gw_return_user,
+        CASE 
+        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+        WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)'
+        ELSE NULL -- greater than 30 days since latest usage
+        END AS is_30day_any_ai_gw_return_user,
+        CASE 
+        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+        ELSE 'Returning - All-Time (Any AI Feature)'
+        END AS is_alltime_any_ai_gw_return_user,
+        CASE 
+        WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
+        WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
+        WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returned Within 30 Days (Any AI Feature)'
+        ELSE 'Returned After 30 Days (Any AI Feature)'
+        END AS any_ai_gw_return_user_category,
+        CASE 
+        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+        WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Speciific)'
+        ELSE NULL -- greater than 7 days since latest usage
+        END AS is_7day_up_return_user,
+        CASE 
+        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+        WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Speciific)'
+        ELSE NULL -- greater than 30 days since latest usage
+        END AS is_30day_up_return_user,
+        CASE 
+        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+        ELSE 'Returning - All-Time (Unit Primitive Speciific)'
+        END AS is_alltime_up_return_user,
+        CASE 
+        WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
+        WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
+        WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
+        ELSE 'Returned After 30 Days (Unit Primitive Specific)'
+        END AS up_return_user_category
+    FROM base
+
+
+
 )
 
 	{{ dbt_audit(
-    cte_ref="base",
+    cte_ref="final",
     created_by="@eneuberger",
     updated_by="@eneuberger",
     created_date="2024-11-18",

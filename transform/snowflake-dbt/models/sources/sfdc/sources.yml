@@ -56,7 +56,7 @@ sources:
         description: '{{ doc("sfdc_execbus_source") }}'
       - name: hg_insights_technographics
         identifier: HG_Insights__HGTechnographic__c
-        description: '{{ doc("sfdc_hg_insights_technographics_source") }}'
+        description: 'Raw HG Insight Data'
       - name: lead
         description: '{{ doc("sfdc_lead_source") }}'
       - name: lead_history

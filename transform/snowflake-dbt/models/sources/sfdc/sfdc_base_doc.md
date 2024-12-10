@@ -57,7 +57,7 @@ Custom source table: This table contains executive business review data.
 
 {% docs sfdc_hg_insights_technographics_source %}
 
-This table contains HG Insights Technographic data for accounts and leads.
+This table contains snapshotted HG Insights Technographic data for accounts and leads.
 
 {% enddocs %}
 

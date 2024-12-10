@@ -2,12 +2,12 @@ WITH source AS (
 
     SELECT *
     FROM {{ ref('sfdc_hg_insights_technographics_snapshots') }}
-
+                 
 ), renamed AS (
     SELECT
       -- ids
 
-      ID::VARCHAR                                 AS hg_unique_record_id,
+      id::VARCHAR                                 AS hg_unique_record_id,
       NAME::VARCHAR                               AS hg_name_id,
       HG_INSIGHTS__HGFORCEID__C::VARCHAR          AS hg_sfdc_id,
       HG_INSIGHTS__HGID__C::VARCHAR               AS hg_id,
@@ -40,6 +40,8 @@ WITH source AS (
       _sdc_batched_at::TIMESTAMP                  AS sfdc_batched_at,
       _sdc_sequence::NUMBER                       AS sfdc_sequence,
       systemmodstamp::TIMESTAMP                   AS system_mod_stamp
+      dbt_valid_from::TIMESTAMP                   AS dbt_valid_from
+      dbt_valid_to::TIMESTAMP                     AS dbt_valid_to
 
     FROM source
 )

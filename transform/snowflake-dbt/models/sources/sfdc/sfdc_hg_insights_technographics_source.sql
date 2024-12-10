@@ -39,8 +39,8 @@ WITH source AS (
       _sdc_table_version::NUMBER                  AS sfdc_table_version,
       _sdc_batched_at::TIMESTAMP                  AS sfdc_batched_at,
       _sdc_sequence::NUMBER                       AS sfdc_sequence,
-      systemmodstamp::TIMESTAMP                   AS system_mod_stamp
-      dbt_valid_from::TIMESTAMP                   AS dbt_valid_from
+      systemmodstamp::TIMESTAMP                   AS system_mod_stamp,
+      dbt_valid_from::TIMESTAMP                   AS dbt_valid_from,
       dbt_valid_to::TIMESTAMP                     AS dbt_valid_to
 
     FROM source

@@ -19,7 +19,8 @@
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
     ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
-    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids')
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
+    ('addon_license_billable_users', 'wk_license_billable_users')
 
 ]) }}
 
@@ -433,6 +434,9 @@
     LEFT JOIN zuora_licenses_per_subscription 
       ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_sm_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
 
 ), saas_paid_user_metrics AS (
 
@@ -713,6 +717,9 @@
     LEFT JOIN issues_edit_users
       ON issues_edit_users.date_month = monthly_saas_metrics.snapshot_month
       AND issues_edit_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_saas_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
 
 ), unioned AS (
 
@@ -759,5 +766,5 @@
     created_by="@ischweickartDD",
     updated_by="@mdrussell",
     created_date="2021-06-11",
-    updated_date="2024-11-01"
+    updated_date="2024-12-10"
 ) }}

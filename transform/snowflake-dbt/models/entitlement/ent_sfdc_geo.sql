@@ -72,13 +72,15 @@ override_pubsec_user_roles AS (
 
 pubsec_user_group AS (
   SELECT 
-    DISTINCT dim_crm_user.user_role_id 
+    DISTINCT 
+    dim_crm_user.dim_crm_user_id
+
   FROM {{ ref('sfdc_group_member_source') }} AS sfdc_group_member_source
     LEFT JOIN {{ ref('sfdc_group_source') }} AS sfdc_group_source 
       ON sfdc_group_member_source.group_id = sfdc_group_source.group_id
     LEFT JOIN {{ ref('dim_crm_user') }} AS dim_crm_user 
       ON sfdc_group_member_source.user_or_group_id = dim_crm_user.dim_crm_user_id
-WHERE sfdc_group_member_source.group_id in (
+WHERE sfdc_group_member_source.group_id IN (
 '00G4M000002KxljUAC', -- SAFE 2.0 - Pub Sec Hierarchy Exceptions
 '00G8X000006HAyVUAW' -- SAFE 2.0 - PUBSEC
 )
@@ -122,7 +124,7 @@ sfdc_filtered AS (
   LEFT JOIN override_pubsec_user_roles
     ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
-    ON sfdc_user_source.user_role_id = pubsec_user_group.user_role_id
+    ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -230,7 +232,7 @@ pubsec_override AS (
   WHERE  sfdc_filtered.has_pubsec_user_role_override = TRUE
 ),
 
-pubsec_user_group AS (
+pubsec_user_group_override AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
@@ -301,10 +303,10 @@ combined AS (
   UNION ALL
 
   SELECT DISTINCT
-    pubsec_user_group.crm_geo,
-    pubsec_user_group.user_email,
+    pubsec_user_group_override.crm_geo,
+    pubsec_user_group_override.user_email,
     entitlement_basis
-  FROM pubsec_user_group
+  FROM pubsec_user_group_override
 
   UNION ALL
 
@@ -315,10 +317,5 @@ combined AS (
   FROM crm_user_override
 
 )
--- This aggregation deduplicates PUBSEC access for users who have multiple entitlements through both pubsec_override and other entitlement basis
-SELECT 
-    user_email,
-    crm_geo, 
-    MAX(entitlement_basis) as entitlement_basis 
+SELECT *
 FROM combined
-GROUP BY 1,2

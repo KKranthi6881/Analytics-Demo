@@ -79,6 +79,16 @@ models:
         description: '{{ doc("clean_event_label") }}'
       - name: event_property
         description: '{{ doc("event_property") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
       - name: unit_primitive
         description: The lowest grain of a feature that is tracked.
       - name: enabled_by_dim_subscription_ids_at_event_time

@@ -285,6 +285,7 @@
       dim_crm_opportunity.order_type,
       dim_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,
       dim_crm_opportunity.sales_type,
+      dim_crm_opportunity.subscription_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.source_buckets                                   AS opportunity_source_buckets,
       dim_crm_opportunity.crm_sales_dev_rep_id,

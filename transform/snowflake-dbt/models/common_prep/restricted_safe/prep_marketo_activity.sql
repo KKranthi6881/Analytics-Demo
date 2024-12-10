@@ -978,7 +978,12 @@ final AS (
 
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action','form_fields','campaign_id','marketo_campaign_id','marketo_email_id','marketo_webpage_id','campaign_type']) }} AS marketo_activity_sk,
-    activities_final.*
+    activities_final.*,
+    CASE
+      WHEN activity_type IN ('Click Email Link','Cohort: Organic Engaged','Conference','Conference: Visited Booth','Content Syndication','Email: Clicked Link','Email: Opened','Event Follow Up Requested','Event: Registered','Exec Roundtable','Form - General','Form - SaaS Trial','Form - Self-Managed Trial','Form - Subscription','Gated Content: Analyst Report','Gated Content: Other','Inbound Request: DNI','Inbound Request: High','Inbound Request: Medium','Inbound Request: Offline - PQL','Key Page','LI Form','Low Page','Owned Event','Paid Social','PF: Content','PF: Fast Moving Buyer boost','Self Service Virtual Event','Speaking Session','Sponsored Webcast','Survey: High','Survey: Low','Vendor Meeting','Web Chat (Drift)','Web Chat (Qualified)','Webcast','Webcast: Tech Demo','Workshop')
+        THEN TRUE
+        ELSE FALSE
+    END AS is_person_activity
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL
     AND marketo_activity_sk IS NOT NULL

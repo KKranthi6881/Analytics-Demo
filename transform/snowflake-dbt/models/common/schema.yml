@@ -488,6 +488,8 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'
@@ -1004,6 +1006,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The type of action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: fct_marketo_activity
     description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities
@@ -1283,7 +1287,9 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier.
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: product_category
@@ -1623,8 +1629,15 @@ models:
         description: Sum of the quantity where the unit of measurement is 'Seats'.
       - name: arr
         description: Annual recurring revenue associated with the subscription. 
-      
 
+  - name: fct_available_to_renew_snapshot_model
+    description: Snapshot model for `fct_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `fct_available_to_renew` model.
+    columns:
+      - name: primary_key
+        data_tests:
+          - not_null
+        tags: [ "tdf", "mart", "atr" ]
+      
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
     columns:
@@ -5438,6 +5451,7 @@ models:
       - name: sales_accepted_date
       - name: sales_path
       - name: sales_type
+      - name: subscription_type
       - name: source_buckets
       - name: stage_name
       - name: technical_evaluation_date
@@ -7164,6 +7178,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7441,6 +7465,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7718,6 +7752,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'

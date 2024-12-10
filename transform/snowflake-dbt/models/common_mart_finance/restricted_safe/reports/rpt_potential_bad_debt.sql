@@ -40,6 +40,7 @@ issued_invoices_basis AS (
     dim_crm_user.user_name                                                                                AS renewal_manager,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.resale_partner_name,
     mart_crm_opportunity.net_arr,
@@ -141,6 +142,7 @@ issued_invoices_final AS (
     issued_invoices_basis.crm_account_owner,
     issued_invoices_basis.close_date,
     issued_invoices_basis.sales_type,
+    issued_invoices_basis.subscription_type,
     issued_invoices_basis.deal_path_name,
     issued_invoices_basis.resale_partner_name,
     CASE
@@ -191,6 +193,7 @@ pending_invoices_final AS (
     dim_crm_account.crm_account_owner,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.resale_partner_name,
     CASE

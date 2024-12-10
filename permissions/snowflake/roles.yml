@@ -4907,6 +4907,7 @@ roles:
             - parmstrong_prod.*.*
   - pempey:
       member_of:
+        - adaptive
         - analytics_engineer_core
         - analyst_engineering
         - analyst_finance
@@ -5768,14 +5769,14 @@ roles:
   - vmishra:
       member_of:
         - analyst_core
-        - data_team_analyst 
+        - data_team_analyst
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - apesta:
       member_of:
         - analyst_core
-        - data_team_analyst 
+        - data_team_analyst
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6007,13 +6008,37 @@ roles:
         - dev_xs
   - aruhaak:
       member_of:
+        - adaptive
+        - analytics_engineer_core
         - snowflake_analyst
+        - netsuite
         - coupa_sandbox
       warehouses:
         - dev_xs
   - testtableau:
       member_of:
         - reporter
+      warehouses:
+        - dev_xs
+  - sgladchun:
+      member_of:
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - analyst_sales_sensitive
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - lsalmas:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - alasch:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - lmcandrew:
@@ -6164,6 +6189,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - entitlement
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -7003,6 +7029,14 @@ users:
       can_login: true
       member_of:
         - lionel
+  - sgladchun:
+      can_login: true
+      member_of:
+        - sgladchun
+  - alasch:
+      can_login: true
+      member_of:
+        - alasch
   - ahaider:
       can_login: true
       member_of:
@@ -7023,6 +7057,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - lsalmas:
+      can_login: true
+      member_of:
+        - lsalmas
   - stkerr:
       can_login: true
       member_of:

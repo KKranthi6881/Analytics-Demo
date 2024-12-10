@@ -317,5 +317,9 @@ combined AS (
   FROM crm_user_override
 
 )
-SELECT *
+SELECT 
+    user_email,
+    crm_geo, 
+    LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined
+GROUP BY 1,2

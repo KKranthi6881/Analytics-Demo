@@ -112,7 +112,7 @@ sfdc_filtered AS (
     )                                                            AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
-    IFF(pubsec_user_group.user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
+    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
 
   FROM sfdc_user_source
   LEFT JOIN target_geos

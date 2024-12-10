@@ -248,6 +248,10 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL, 
         'Zuora',
         'Service Ping')                                                            AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                 AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced          AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced         AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -488,6 +492,10 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'gitlabdotcom')                                                             AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                  AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                 AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced           AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced          AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(project_repo.distinct_users_whole_month, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,

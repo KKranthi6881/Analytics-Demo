@@ -891,35 +891,11 @@ models:
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
     columns:
-      - name: iterable_campaign_unique_id
+      - name: iterable_campaign_sk
         description: The unique ID of the iterable campaign
         data_tests:
           - not_null
           - unique
-      - name: iterable_campaign_id
-        description: The Iterable Campaign's ID from iterable
-        data_tests:
-          - not_null
-      - name: iterable_campaign_template_id
-        description: The ID of the template associated with the campaign
-      - name: iterable_recurring_campaign_id
-        description: The ID of the campaign, if it is a recurring campaign
-      - name: iterable_campaign_created_by_user_id
-        description: The ID of the user that created the campaign
-      - name: iterable_campaign_workflow_id
-        description: The ID of the workflow the campaign is used in
-      - name: iterable_campaign_updated_at
-        description: The date/time of the last update to the campaign
-      - name: iterable_campaign_updated_date
-        description: The date of the last update to the campaign
-      - name: iterable_campaign_created_at
-        description: The date/time that the campaign was created
-      - name: iterable_campaign_created_date
-        description: The date that the campaign was created
-      - name: iterable_campaign_ended_at
-        description: The date/time that the campaign ended on
-      - name: iterable_campaign_ended_date
-        description: The date that the campaign ended on
       - name: iterable_campaign_state
         description: The current state of the campaign
       - name: iterable_campaign_name
@@ -933,42 +909,26 @@ models:
       - name: iterable_campaign_suppression_list_id_array
         description: An array of all suppression list IDs used in the campaign
       
+  - name: dim_iterable_channel
+    description: Dimensional information on the Iterable Channel object
+    columns:
+      - name: iterable_channel_sk
+        description: The unique ID of the iterable channel
+      - name: iterable_channel_type
+        description: The iterable channel's type
+      - name: iterable_channel_message_medium
+        description: The iterable channel's message medium
+      - name: iterable_channel_name
+        description: The iterable channel's name
+
   - name: dim_iterable_email_template
     description: Dimensional information on the Iterable Email Template object
     columns:
-      - name: iterable_unique_email_template_id
+      - name: dim_iterable_template_sk
         description: The unique email template ID from Iterable
         data_tests:
           - not_null
           - unique
-      - name: iterable_email_template_id
-        description: The Email Template's ID from Iterable
-        data_tests:
-          - not_null
-      - name: iterable_email_template_campaign_id
-        description: The Campaign ID associated with the email template
-      - name: iterable_email_template_data_feed_id
-        description: The Data feed ID associated with the email template
-      - name: iterable_email_template_data_feed_ids
-        description: An array of Data feed IDs associated with the email template
-      - name: iterable_template_message_type_id
-        description: The Message Type ID associated with the email template
-      - name: iterable_template_client_id
-        description: The Client ID associated with the email template
-      - name: iterable_template_creator_user_id
-        description: The Id of the user that created the template
-      - name: iterable_email_template_updated_at
-        description: The date/time of the last update to the template
-      - name: iterable_email_template_updated_date
-        description: The date of the last update to the template
-      - name: iterable_template_created_at
-        description: The date/time the template was created
-      - name: iterable_template_created_date
-        description: The date the template was created
-      - name: iterable_email_link_param_updated_at
-        description: The date/time that the email link parameters were last updated
-      - name: iterable_email_link_param_updated_date
-        description: The date that the email link parameters were last updated
       - name: iterable_email_template_from_email
         description: The From Email used in the email template
       - name: iterable_email_template_from_name
@@ -1003,27 +963,11 @@ models:
   - name: dim_iterable_event
     description: Dimensional information on the Iterable Event object
     columns:
-      - name: iterable_event_unique_id
+      - name: iterable_event_sk
         description: The iterable event's unique ID
         data_tests:
           - not_null
           - unique
-      - name: iterable_event_fivetran_id
-        description: The iterable event's fivetran ID
-      - name: iterable_user_fivetran_id
-        description: The iterable event's creator user ID
-      - name: iterable_event_campaign_id
-        description: The iterable event's campaign ID
-      - name: iterable_event_message_id
-        description: The iterable event's message ID
-      - name: iterable_event_content_id
-        description: The iterable event's content ID
-      - name: iterable_event_message_bus_id
-        description: The iterable event's message bus ID
-      - name: iterable_event_message_type_id
-        description: The iterable event's message type ID
-      - name: iterable_event_created_at
-        description: The date/time the event was created at
       - name: iterable_event_name
         description: The iterable event's name
       - name: iterable_event_ip
@@ -1046,52 +990,26 @@ models:
   - name: dim_iterable_list
     description: Dimensional information on the Iterable List object
     columns:
-      - name: iterable_list_unique_id
+      - name: dim_iterable_list_sk
         description: The Iterable List's unique ID
         data_tests:
           - not_null
           - unique
-      - name: iterable_list_id
-        description: The Iterable List's ID
-        data_tests:
-          - not_null
-      - name: iterable_list_user_fivetran_id
-        description: The Iterable List's User's fivetran ID
-      - name: iterable_list_created_at
-        description: The date/time the list was created
-      - name: iterable_list_created_date
-        description: The date the list was created
-      - name: iterable_list_user_history_updated_at
-        description: The date/time the list user history was updated
-      - name: iterable_list_user_history_updated_date
-        description: The date the list user history was updated
       - name: iterable_list_description
         description: The Iterable List's description
       - name: iterable_list_type
         description: The Iterable List's type
+      - name: iterable_list_name
+        description: The Iterable List's name
 
   - name: dim_iterable_message_type
     description: Dimensional information on the Iterable Message Type object
     columns:
-      - name: iterable_unique_message_type_sk
+      - name: iterable_message_type_sk
         description: The Iterable Message Type's unique ID
         data_tests:
           - not_null
           - unique
-      - name: iterable_message_type_id
-        description: The Iterable Message Type's ID
-        data_tests:
-          - not_null
-      - name: iterable_user_fivetran_id
-        description: The ID of the user associated with the message type
-      - name: iterable_message_channel_id
-        description: The Iterable Message Type's channel ID
-      - name: iterable_message_created_at
-        description: The date/time the message was created at
-      - name: iterable_message_created_date
-        description: The date the message was created
-      - name: iterable_message_updated_at_last
-        description: The date/time the message was last updated at
       - name: iterable_message_name
         description: The Iterable Message's name
       - name: iterable_message_rate_limit_per_minute
@@ -1155,15 +1073,35 @@ models:
   - name: fct_iterable_campaign_metrics
     description: Iterable's Campaign Metrics
     columns:
-      - name: iterable_campaign_metric_sk
-        description: The Iterable Campaign's unique key
+      - name: iterable_campaign_sk
+        description: The unique ID of the iterable campaign
         data_tests:
           - not_null
           - unique
       - name: iterable_campaign_id
-        description: The Iterable Campaign's ID
+        description: The Iterable Campaign's ID from iterable
         data_tests:
           - not_null
+      - name: iterable_campaign_template_id
+        description: The ID of the template associated with the campaign
+      - name: iterable_recurring_campaign_id
+        description: The ID of the campaign, if it is a recurring campaign
+      - name: iterable_campaign_created_by_user_id
+        description: The ID of the user that created the campaign
+      - name: iterable_campaign_workflow_id
+        description: The ID of the workflow the campaign is used in
+      - name: iterable_campaign_updated_at
+        description: The date/time of the last update to the campaign
+      - name: iterable_campaign_updated_date
+        description: The date of the last update to the campaign
+      - name: iterable_campaign_created_at
+        description: The date/time that the campaign was created
+      - name: iterable_campaign_created_date
+        description: The date that the campaign was created
+      - name: iterable_campaign_ended_at
+        description: The date/time that the campaign ended on
+      - name: iterable_campaign_ended_date
+        description: The date that the campaign ended on
       - name: iterable_campaign_date
         description: The date the Iterable campaign was last invoked/run
         data_tests:
@@ -1252,6 +1190,142 @@ models:
         description: The unsubscribe rate of the campaign
       - name: iterable_campaign_unique_unsubscribe_rate
         description: The unique unsubscribe rate of the campaign
+
+  - name: fct_iterable_channel
+    description: ID and date information on the Iterable Channel object
+    columns:
+      - name: iterable_channel_sk
+        description: The Iterable Channel's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_message_type_sk
+        description: The Iterable Message Type's unique ID
+      - name: iterable_message_type_id
+        description: The Iterable Message Type's ID
+      - name: iterable_user_fivetran_id
+        description: The ID of the user associated with the message type
+      - name: iterable_message_channel_id
+        description: The Iterable Message Type's channel ID
+      - name: iterable_message_created_date_id
+        description: The date ID of the Message's created date
+      - name: iterable_message_updated_at_id
+        description: The Date ID of the Message's updated date time
+      - name: iterable_message_created_at
+        description: The date/time the message was created at
+      - name: iterable_message_created_date
+        description: The date the message was created
+      - name: iterable_message_updated_at_last
+        description: The date/time the message was last updated at
+
+  - name: fct_iterable_event
+    description: ID and Date information on the Iterable Event object
+    columns:
+      - name: iterable_event_sk
+        description: The iterable event's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_event_fivetran_id
+        description: The iterable event's fivetran ID
+      - name: iterable_user_fivetran_id
+        description: The iterable event's creator user ID
+      - name: iterable_event_campaign_id
+        description: The iterable event's campaign ID
+      - name: iterable_event_message_id
+        description: The iterable event's message ID
+      - name: iterable_event_content_id
+        description: The iterable event's content ID
+      - name: iterable_event_message_bus_id
+        description: The iterable event's message bus ID
+      - name: iterable_event_message_type_id
+        description: The iterable event's message type ID
+      - name: iterable_event_created_at_id
+        description: The date ID of the event's created date time
+      - name: iterable_event_created_at
+        description: The date/time the event was created at
+
+  - name: fct_iterable_list
+    description: ID and Date information on the Iterable List object
+    columns:
+      - name: dim_iterable_list_sk
+        description: The Iterable List's unique ID
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_list_id
+        description: The Iterable List's ID
+        data_tests:
+          - not_null
+      - name: iterable_list_user_fivetran_id
+        description: The Iterable List's User's fivetran ID
+      - name: iterable_list_created_at_id
+        description: The date ID of the List's created date time
+      - name: iterable_list_created_date_id
+        description: The date ID of the List's created date
+      - name: iterable_list_user_history_updated_at_id
+        description: The date ID of the List's user history update date time
+      - name: iterable_list_user_history_updated_date_id
+        description: The date ID of the List's user history update date
+      - name: iterable_list_created_at
+        description: The date/time the list was created
+      - name: iterable_list_created_date
+        description: The date the list was created
+      - name: iterable_list_user_history_updated_at
+        description: The date/time the list user history was updated
+      - name: iterable_list_user_history_updated_date
+        description: The date the list user history was updated
+
+  - name: fct_iterable_template_history
+    description: ID and Date information on the Iterable Email Template object
+    columns:
+      - name: dim_iterable_template_sk
+        description: The unique email template ID from Iterable
+        data_tests:
+          - not_null
+          - unique
+      - name: iterable_email_template_id
+        description: The Email Template's ID from Iterable
+        data_tests:
+          - not_null
+      - name: iterable_email_template_campaign_id
+        description: The Campaign ID associated with the email template
+      - name: iterable_email_template_data_feed_id
+        description: The Data feed ID associated with the email template
+      - name: iterable_email_template_data_feed_ids_array
+        description: An array of Data feed IDs associated with the email template
+      - name: iterable_template_message_type_id
+        description: The Message Type ID associated with the email template
+      - name: iterable_template_client_id
+        description: The Client ID associated with the email template
+      - name: iterable_template_creator_user_id
+        description: The Id of the user that created the template
+      - name: iterable_email_template_updated_at_id
+        description: The Date ID of the Email Template's updated date time. 
+      - name: iterable_email_template_updated_date_id
+        description: The Date ID of the Email Template's updated date.
+      - name: iterable_template_created_at_id
+        description: The Date ID of the of the Template's created date time.
+      - name: iterable_template_created_date_id
+        description: The Date ID of the Template's created date.
+      - name: iterable_email_link_param_updated_at_id
+        description:  The Date ID of the email link's updated date time
+      - name: iterable_email_link_param_updated_date_id
+        description: The Date ID of the email link's updated date
+      - name: iterable_template_updated_at_last_id
+        description: The Date ID of the Template's last updated date time
+      - name: iterable_email_template_updated_at
+        description: The date/time of the last update to the template
+      - name: iterable_email_template_updated_date
+        description: The date of the last update to the template
+      - name: iterable_template_created_at
+        description: The date/time the template was created
+      - name: iterable_template_created_date
+        description: The date the template was created
+      - name: iterable_email_link_param_updated_at
+        description: The date/time that the email link parameters were last updated
+      - name: iterable_email_link_param_updated_date
+        description: The date that the email link parameters were last updated
 
   - name: dim_sales_qualified_source
     description: '{{ doc("dim_sales_qualified_source") }}'

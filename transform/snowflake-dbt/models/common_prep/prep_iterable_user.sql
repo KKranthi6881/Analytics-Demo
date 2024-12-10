@@ -15,7 +15,7 @@
 final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_history_source_hash.iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS iterable_user_unique_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_history_source_hash.iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
         iterable_user_history_source_hash.iterable_user_fivetran_id,
         iterable_user_history_source_hash.iterable_user_email_hash,
         iterable_user_history_source_hash.iterable_user_first_name_hash,
@@ -24,7 +24,9 @@ final AS (
         COALESCE(iterable_user_history_source_hash.iterable_user_default_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
         iterable_user_history_source_hash.iterable_user_updated_at,
         iterable_user_history_source_hash.iterable_user_updated_date,
+        {{ get_date_id('iterable_user_history_source_hash.iterable_user_updated_date') }} AS iterable_user_updated_date_id,
         iterable_user_history_source_hash.iterable_user_signup_date,
+        {{ get_date_id('iterable_user_history_source_hash.iterable_user_signup_date') }} AS iterable_user_signup_date_id,
         iterable_user_history_source_hash.iterable_user_signup_at,
         iterable_user_history_source_hash.iterable_user_signup_source,
         iterable_user_history_source_hash.iterable_user_email_list_ids AS iterable_user_email_list_id_array,
@@ -32,6 +34,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_phone_number_country_code_iso,
         iterable_user_history_source_hash.iterable_user_phone_number_line_type,
         iterable_user_history_source_hash.iterable_user_phone_number_updated_at,
+        {{ get_date_id('iterable_user_history_source_hash.iterable_user_phone_number_updated_at') }} AS iterable_user_phone_number_updated_at_id,
         iterable_user_history_source_hash.iterable_user_additional_properties,
         iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id,
         iterable_channel_source.iterable_channel_type AS iterable_user_unsubscribed_channel_type,

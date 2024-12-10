@@ -1,18 +1,8 @@
 SELECT
 -- Ids
-    iterable_event_unique_id,
-    iterable_event_fivetran_id,
-    iterable_user_fivetran_id,
-    iterable_event_campaign_id,
-    iterable_event_message_id,
-    iterable_event_content_id,
-    iterable_event_message_bus_id,
-    iterable_event_message_type_id,
+    iterable_event_sk,
 
--- Date
-    iterable_event_created_at,
-
--- Dimensions
+-- Event Info
     iterable_event_name,
     iterable_event_ip,
     is_iterable_custom_event,

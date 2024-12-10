@@ -5,13 +5,14 @@
 , final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_event_fivetran_id','iterable_user_fivetran_id']) }} AS iterable_event_unique_id,
+        {{ dbt_utils.generate_surrogate_key(['iterable_event_fivetran_id','iterable_user_fivetran_id']) }} AS iterable_event_sk,
         iterable_event_fivetran_id, 
         iterable_user_fivetran_id,
         iterable_event_campaign_id,
         iterable_event_message_id,
         iterable_event_content_id,
         iterable_event_created_at,
+        {{ get_date_id('iterable_event_created_at') }} AS iterable_event_created_at_id,
         iterable_event_name,
         iterable_event_ip,
         is_iterable_custom_event,

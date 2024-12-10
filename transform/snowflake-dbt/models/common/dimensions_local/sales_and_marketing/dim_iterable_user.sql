@@ -1,10 +1,7 @@
 SELECT
 
 -- Ids
-    iterable_user_unique_id,
-    iterable_user_fivetran_id,
-    iterable_user_id,
-    iterable_user_unsubscribed_channel_id,
+    dim_iterable_user_history_sk,
 
 -- Hashes
     iterable_user_email_hash,
@@ -12,13 +9,7 @@ SELECT
     iterable_user_last_name_hash,
     iterable_user_phone_number_hash,
 
--- Dates
-    iterable_user_updated_at,
-    iterable_user_updated_date,
-    iterable_user_signup_at,
-    iterable_user_signup_date,
-
--- Dimensions
+-- User Info
     iterable_user_signup_source,
     iterable_user_email_list_id_array,
     iterable_user_phone_number_carrier,

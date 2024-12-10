@@ -1,21 +1,6 @@
 SELECT
 -- Ids
-    iterable_unique_email_template_id,
-    iterable_email_template_id,
-    iterable_email_template_campaign_id,
-    iterable_email_template_data_feed_id,
-    iterable_email_template_data_feed_ids,
-    iterable_template_message_type_id,
-    iterable_template_client_id,
-    iterable_template_creator_user_id,
-
--- Dates
-    iterable_email_template_updated_at,
-    iterable_email_template_updated_date,
-    iterable_template_created_at,
-    iterable_template_created_date,
-    iterable_email_link_param_updated_at,
-    iterable_email_link_param_updated_date,
+    dim_iterable_template_sk,
 
 -- Dimensions
     iterable_email_template_from_email,

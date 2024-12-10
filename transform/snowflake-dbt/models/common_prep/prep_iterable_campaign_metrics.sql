@@ -5,8 +5,9 @@
 , final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date'])}} AS iterable_campaign_metric_sk,
+        {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date'])}} AS iterable_campaign_sk,
         iterable_campaign_id,
+        {{ get_date_id('iterable_campaign_date') }} AS iterable_campaign_date_id,
         iterable_campaign_date,
         is_iterable_campaign_deleted,
         iterable_campaign_average_order_value,
@@ -54,7 +55,7 @@
         SUM(iterable_campaign_unsubscribes_total/NULLIF(iterable_campaign_email_sends_total,0)) AS iterable_campaign_unsubscribe_rate,
         SUM(iterable_campaign_unsubscribes_unique/NULLIF(iterable_campaign_email_sends_unique,0)) AS iterable_campaign_unique_unsubscribe_rate
     FROM iterable_campaign_metrics_source
-    {{dbt_utils.group_by(n=40)}}
+    {{dbt_utils.group_by(n=41)}}
 
 )
 

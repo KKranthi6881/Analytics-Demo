@@ -50,7 +50,7 @@
             AND iterable_email_template_history_source.iterable_email_template_updated_date=iterable_template_history_source.iterable_template_updated_date
     LEFT JOIN iterable_email_link_param_history_source
         ON iterable_email_template_history_source.iterable_email_template_id=iterable_email_link_param_history_source.iterable_email_template_id
-    {{dbt_utils.group_by(n=30)}}
+    {{dbt_utils.group_by(n=36)}}
 
 )
 

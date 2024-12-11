@@ -436,6 +436,9 @@ models:
       tableau_cloud:
         +schema: tableau_cloud
 
+      tableau_fivetran:
+        +schema: tableau_fivetran
+
       thanos:
         +materialized: table
         +schema: prometheus

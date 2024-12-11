@@ -2032,7 +2032,6 @@ tables:
     additional_filtering: |-
       AND created_at NOT IN ( '2746-07-23 18:16:42.925+00 BC')
       AND (namespace_id in {INTERNAL_NAMESPACE_IDS} OR project_id in {INTERNAL_PROJECT_IDS})
-      AND (namespace_id in {INTERNAL_NAMESPACE_IDS} OR project_id in {INTERNAL_PROJECT_IDS})
     dbt_source_model: true
     deletes_exempt: True
     is_incremental: True

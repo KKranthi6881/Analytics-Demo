@@ -32,7 +32,7 @@ SELECT
     prep_iterable_campaign_metrics.iterable_campaign_email_opens_filtered_total,
     prep_iterable_campaign_metrics.iterable_campaign_custom_conversions_total,
     prep_iterable_campaign_metrics.iterable_campaign_email_holdouts_total,
-    prep_iterable_campaign_metrics.iterable_campaign_email_send_skips_total
+    prep_iterable_campaign_metrics.iterable_campaign_email_send_skips_total,
     
 -- Unique Counts
     prep_iterable_campaign_metrics.iterable_campaign_email_bounced_unique,

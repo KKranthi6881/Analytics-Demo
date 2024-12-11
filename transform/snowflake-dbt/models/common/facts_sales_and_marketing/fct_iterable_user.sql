@@ -6,7 +6,6 @@ SELECT
     iterable_user_unsubscribed_channel_id,
     iterable_user_updated_date_id,
     iterable_user_signup_date_id,
-    iterable_user_phone_number_updated_at_id,
 
 -- Dates
     iterable_user_updated_at,

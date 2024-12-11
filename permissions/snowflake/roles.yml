@@ -370,6 +370,7 @@ roles:
         - snapshots
         - snowflake_db
         - static
+        - tableau_backend
         - tableau_cloud
         - airflow_stitch
         - entitlement
@@ -2734,12 +2735,15 @@ roles:
       privileges:
         databases:
           read:
+            - prep
             - raw
         schemas:
           read:
+            - prep.tableau_fivetran
             - raw.tableau_fivetran
         tables:
           read:
+            - prep.tableau_fivetran.*
             - raw.tableau_fivetran.*
   - version_db:
       privileges:

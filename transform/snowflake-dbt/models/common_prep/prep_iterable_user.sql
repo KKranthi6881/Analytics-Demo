@@ -11,7 +11,7 @@
         CASE
             WHEN iterable_user_phone_number_updated_at = '' THEN NULL
             ELSE iterable_user_phone_number_updated_at
-        END AS iterable_user_phone_number_updated_at
+        END AS iterable_user_phone_number_updated_at_clean
     FROM iterable_user_history_source
 
 ), 
@@ -37,7 +37,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_phone_number_carrier,
         iterable_user_history_source_hash.iterable_user_phone_number_country_code_iso,
         iterable_user_history_source_hash.iterable_user_phone_number_line_type,
-        NULLIF(iterable_user_history_source_hash.iterable_user_phone_number_updated_at,'') AS iterable_user_phone_number_updated_at,
+        NULLIF(iterable_user_history_source_hash.iterable_user_phone_number_updated_at_clean,'') AS iterable_user_phone_number_updated_at,
         iterable_user_history_source_hash.iterable_user_additional_properties,
         iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id,
         iterable_channel_source.iterable_channel_type AS iterable_user_unsubscribed_channel_type,

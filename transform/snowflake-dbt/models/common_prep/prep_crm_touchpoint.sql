@@ -76,7 +76,7 @@ WITH bizible_person_touchpoint_source AS (
         OR
         (
           type = 'Paid Social'
-          // they are all ABM Linkedin Lead Gen but the name doesn't say that.
+          -- they are all ABM Linkedin Lead Gen but the name doesn't say that.
           AND (bizible_ad_campaign_name LIKE '%2023_ABM%' or bizible_ad_campaign_name LIKE '%2024_ABM%')
         ) 
         THEN 'Lead Gen Form'

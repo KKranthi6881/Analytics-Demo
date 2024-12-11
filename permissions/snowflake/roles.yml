@@ -4376,6 +4376,7 @@ roles:
         - data_team_analyst
         - data_science_readonly
         - gainsight_customer_success
+        - gcp_billing
         - snowflake_analyst_safe
         - salesforce_sandbox
         - workday
@@ -5414,6 +5415,7 @@ roles:
             - raw.zuora_stitch.*
   - stseng:
       member_of:
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6029,6 +6031,21 @@ roles:
         - analyst_sales_sensitive
         - data_team_analyst
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - tgupta:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - data_science_readonly
+        - data_team_analyst
+        - data_manager
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - xactly
       warehouses:
         - dev_xs
   - lsalmas:
@@ -7078,6 +7095,10 @@ users:
       can_login: true
       member_of:
         - kgeorgeson
+  - tgupta:
+      can_login: true
+      member_of:
+        - tgupta
 warehouses:
   - admin:
       size: x-small

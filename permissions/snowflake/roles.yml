@@ -6031,6 +6031,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - tgupta:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lsalmas:
       member_of:
         - snowflake_analyst
@@ -7078,6 +7083,10 @@ users:
       can_login: true
       member_of:
         - kgeorgeson
+  - tgupta:
+      can_login: true
+      member_of:
+        - tgupta
 warehouses:
   - admin:
       size: x-small

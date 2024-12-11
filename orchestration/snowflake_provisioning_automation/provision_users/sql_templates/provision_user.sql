@@ -7,7 +7,7 @@ CREATE USER identifier($username)
   DISPLAY_NAME = $username
   EMAIL = $email
   DEFAULT_WAREHOUSE = 'DEV_XS'
-  TYPE='PERSON';
+  TYPE = 'PERSON';
 
 CREATE ROLE identifier($username);
 

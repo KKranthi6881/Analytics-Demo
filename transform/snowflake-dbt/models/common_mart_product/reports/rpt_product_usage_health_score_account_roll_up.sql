@@ -50,7 +50,11 @@ WITH final AS (
     CASE WHEN account_level_security_color = 'Green' THEN 88
       WHEN account_level_security_color = 'Yellow' THEN 63
       WHEN account_level_security_color = 'Red' THEN 25
-    END                     AS gs_security_color_value
+    END                     AS gs_security_color_value,
+    duo_pro_license_user_count,
+    duo_pro_billable_user_count,
+    duo_enterprise_license_user_count,
+    duo_enterprise_billable_user_count
   FROM {{ ref('rpt_product_usage_health_score_account_calcs') }}
 
 )

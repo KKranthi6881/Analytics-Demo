@@ -30,21 +30,21 @@ WITH bizible_attribution_touchpoints AS (
 ), data_driven_weight_base AS (
 
   SELECT
-        prep_crm_attribution_touchpoint.touchpoint_id AS dim_crm_touchpoint_id,
-        prep_crm_attribution_touchpoint.opportunity_id AS dim_crm_opportunity_id,
-        prep_crm_attribution_touchpoint.bizible_marketing_channel,
-        prep_crm_attribution_touchpoint.touchpoint_offer_type,
-        prep_crm_attribution_touchpoint.bizible_touchpoint_date AS bizible_touchpoint_datetime,
+        bizible_attribution_touchpoints.touchpoint_id AS dim_crm_touchpoint_id,
+        bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
+        bizible_attribution_touchpoints.bizible_marketing_channel,
+        bizible_attribution_touchpoints.touchpoint_offer_type,
+        bizible_attribution_touchpoints.bizible_touchpoint_date AS bizible_touchpoint_datetime,
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
         DATEDIFF(DAY,bizible_touchpoint_datetime,prep_crm_opportunity.arr_created_date) AS touchpoint_to_arr_days,
         NVL(sheetload_gitlab_data_driven_attribution_weights_source.weight,0) AS data_driven_model_weight
-    FROM prep_crm_attribution_touchpoint
+    FROM bizible_attribution_touchpoints
     LEFT JOIN prep_crm_opportunity
-        ON prep_crm_attribution_touchpoint.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
+        ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN sheetload_gitlab_data_driven_attribution_weights_source
-        ON prep_crm_attribution_touchpoint.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
-           AND prep_crm_attribution_touchpoint.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
+        ON bizible_attribution_touchpoints.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
+           AND bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
     WHERE prep_crm_opportunity.is_live = 1 
       AND touchpoint_to_arr_days BETWEEN 0 AND 365
 

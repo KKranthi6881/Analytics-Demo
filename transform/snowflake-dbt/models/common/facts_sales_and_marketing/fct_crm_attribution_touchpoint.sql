@@ -38,7 +38,7 @@ WITH bizible_attribution_touchpoints AS (
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
         DATEDIFF(DAY,bizible_touchpoint_datetime,prep_crm_opportunity.arr_created_date) AS touchpoint_to_arr_days,
-        NVL(sheetload_gitlab_data_driven_attribution_weights_source.weight,0) AS data_driven_model_weight
+        IFNULL(sheetload_gitlab_data_driven_attribution_weights_source.weight,0) AS data_driven_model_weight
     FROM bizible_attribution_touchpoints
     LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id

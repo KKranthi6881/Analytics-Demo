@@ -17,6 +17,11 @@ WITH bizible_attribution_touchpoints AS (
     SELECT *
     FROM {{ ref('map_crm_opportunity') }}
 
+), sheetload_gitlab_data_driven_attribution_weights_source AS (
+
+  SELECT *
+  FROM {{ ref('sheetload_gitlab_data_driven_attribution_weights_source') }}
+
 ), campaigns_per_opp AS (
 
     SELECT
@@ -74,6 +79,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_weight_lead_conversion,
       bizible_attribution_touchpoints.bizible_weight_u_shaped,
       bizible_attribution_touchpoints.bizible_weight_w_shaped,
+      sheetload_gitlab_data_driven_attribution_weights_source.weight AS data_driven_attribution_weight,
      
 	  -- touchpoint revenue info
       bizible_attribution_touchpoints.bizible_revenue_full_path,
@@ -93,6 +99,9 @@ WITH bizible_attribution_touchpoints AS (
       ON bizible_attribution_touchpoints.opportunity_id =  campaigns_per_opp.opportunity_id
     LEFT JOIN opps_per_touchpoint
       ON bizible_attribution_touchpoints.touchpoint_id = opps_per_touchpoint.touchpoint_id
+    LEFT JOIN sheetload_gitlab_data_driven_attribution_weights_source
+      ON bizible_attribution_touchpoints.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
+        AND bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
 
 )
 
@@ -101,5 +110,5 @@ WITH bizible_attribution_touchpoints AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2024-01-31"
+    updated_date="2024-12-11"
 ) }}

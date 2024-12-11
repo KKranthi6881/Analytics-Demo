@@ -94,6 +94,7 @@
       fct_crm_attribution_touchpoint.bizible_weight_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_weight_u_shaped,
       fct_crm_attribution_touchpoint.bizible_weight_w_shaped,
+      fct_crm_attribution_touchpoint.data_driven_attribution_weight,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_first_touch / 100)) AS first_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_w_shaped / 100)) AS w_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_u_shaped / 100)) AS u_net_arr,
@@ -376,5 +377,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2024-09-20"
+    updated_date="2024-12-11"
 ) }}

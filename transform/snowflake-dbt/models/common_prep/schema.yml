@@ -227,7 +227,7 @@ models:
   - name: prep_iterable_campaign
     description: Prep source for Iterable campaigns. 
     columns:
-      - name: iterable_campaign_unique_id
+      - name: iterable_campaign_sk
         description: A surrogate unique key for the campaign
         data_tests:
           - not_null
@@ -268,7 +268,7 @@ models:
   - name: prep_iterable_email_template
     description: Prep source for Iterable email templates. 
     columns:
-      - name: iterable_unique_email_template_id
+      - name: dim_iterable_template_sk
         description: The email template's unique id - surrogate key of template_id and updated_at
         data_tests:
           - not_null
@@ -333,7 +333,7 @@ models:
   - name: prep_iterable_event
     description: Prep source for Iterable events. 
     columns:
-      - name: iterable_event_unique_id
+      - name: iterable_event_sk
         description: Unique ID - surrogate of both fivetran ids
         data_tests:
           - not_null
@@ -378,7 +378,7 @@ models:
   - name: prep_iterable_list
     description: Prep source for Iterable lists. 
     columns:
-      - name: iterable_list_unique_id
+      - name: dim_iterable_list_sk
         description: Surrogate unique id for lists
         data_tests:
           - not_null

@@ -1020,7 +1020,7 @@ models:
   - name: dim_iterable_user
     description: Dimensional information on the Iterable User object
     columns:
-      - name: iterable_user_unique_id
+      - name: dim_iterable_user_history_sk
         description: The unique ID of the iterable user
         data_tests:
           - not_null

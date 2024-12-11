@@ -28,34 +28,57 @@ WITH bizible_person_touchpoint_source AS (
   SELECT
     bizible_person_touchpoint_base.*,
     CASE   
-      WHEN bizible_touchpoint_type = 'Web Chat' OR LOWER(bizible_ad_campaign_name) LIKE '%webchat%' 
+      WHEN bizible_touchpoint_type = 'Web Chat' 
+        OR LOWER(bizible_ad_campaign_name) LIKE '%webchat%' 
+        OR bizible_ad_campaign_name = 'FY24_Qualified.com web conversation'
         THEN 'Web Chat'
-      WHEN bizible_touchpoint_type = 'Web Form' 
+      WHEN bizible_touchpoint_type in ('Web Form', 'marketotouchpoin')
         AND bizible_form_url_clean IN ('gitlab.com/-/trial_registrations/new',
                                 'gitlab.com/-/trial_registrations',
                                 'gitlab.com/-/trials/new')
         THEN 'GitLab Dot Com Trial'
-      WHEN bizible_touchpoint_type = 'Web Form' 
+      WHEN bizible_touchpoint_type in ('Web Form', 'marketotouchpoin')
         AND bizible_form_url_clean IN (
                                 'about.gitlab.com/free-trial/index',
                                 'about.gitlab.com/free-trial',
                                 'about.gitlab.com/free-trial/self-managed',
-                                'about.gitlab.com/free-trial/self-managed/index'
+                                'about.gitlab.com/free-trial/self-managed/index',
+                                'about.gitlab.com/fr-fr/free-trial',
+                                'about.gitlab.com/ja-jp/free-trial'
                                 )
         THEN 'GitLab Self-Managed Trial'
-      WHEN  bizible_form_url_clean LIKE '%/sign_up%' 
+      WHEN  bizible_form_url_clean LIKE '%/sign_up%' or bizible_form_url_clean LIKE '%/users%' 
         THEN 'Sign Up Form'
-      WHEN bizible_form_url_clean = 'about.gitlab.com/sales' 
+      WHEN bizible_form_url_clean in ('about.gitlab.com/sales', 
+        'about.gitlab.com/ja-jp/sales',
+        'about.gitlab.com/de-de/sales',
+        'about.gitlab.com/fr-fr/sales',
+        'about.gitlab.com/es/sales',
+        'about.gitlab.com/dedicated',
+        'about.gitlab.com/pt-br/sales'
+        )
+        or bizible_form_url_clean like 'about.gitlab.com/pricing/smb%' 
         THEN 'Contact Sales Form' 
       WHEN bizible_form_url_clean LIKE '%/resources/%' 
         THEN 'Resources'
-      WHEN bizible_touchpoint_type = 'Web Form' AND (bizible_form_url_clean LIKE '%page.gitlab.com%') 
+      WHEN bizible_touchpoint_type in ('Web Form', 'marketotouchpoin') AND 
+          (
+            (bizible_form_url_clean LIKE '%page.gitlab.com%') 
+            OR (bizible_form_url_clean LIKE '%about.gitlab.com/gartner%%')
+          )
         THEN 'Online Content' 
       WHEN bizible_form_url_clean LIKE 'learn.gitlab.com%' 
         THEN 'Online Content'
       WHEN bizible_marketing_channel = 'Event' 
         THEN TYPE 
-      WHEN LOWER(bizible_ad_campaign_name) like '%lead%' AND LOWER(bizible_ad_campaign_name) LIKE '%linkedin%' 
+      WHEN (LOWER(bizible_ad_campaign_name) like '%lead%' 
+        AND LOWER(bizible_ad_campaign_name) LIKE '%linkedin%')
+        OR
+        (
+          type = 'Paid Social'
+          -- they are all ABM Linkedin Lead Gen but the name doesn't say that.
+          AND (bizible_ad_campaign_name LIKE '%2023_ABM%' or bizible_ad_campaign_name LIKE '%2024_ABM%')
+        ) 
         THEN 'Lead Gen Form'
       WHEN bizible_marketing_channel = 'IQM' 
         THEN 'IQM'
@@ -65,11 +88,14 @@ WITH bizible_person_touchpoint_source AS (
         THEN 'Company Pages'
       WHEN bizible_touchpoint_type = 'CRM' AND (LOWER(bizible_ad_campaign_name) LIKE '%partner%' OR LOWER(bizible_medium) LIKE '%partner%')
         THEN 'Partner Sourced'  
-      WHEN bizible_form_url_clean ='about.gitlab.com/company/contact/' OR bizible_form_url_clean LIKE '%/releases/%' OR bizible_form_url_clean LIKE '%/blog/%' 
+      WHEN bizible_form_url_clean ='about.gitlab.com/company/contact/' 
+        OR bizible_form_url_clean LIKE '%/releases/%' 
+        OR bizible_form_url_clean LIKE '%/blog/%' 
+        OR bizible_form_url_clean LIKE '%/community/%' 
         THEN 'Newsletter/Release/Blog Sign-Up'
       WHEN type = 'Survey' OR bizible_form_url_clean LIKE '%survey%' OR LOWER(bizible_ad_campaign_name) LIKE '%survey%' 
         THEN 'Survey'
-      WHEN bizible_form_url_clean LIKE '%/solutions/%' OR bizible_form_url_clean IN ('https://about.gitlab.com/enterprise/','https://about.gitlab.com/small-business/') 
+      WHEN bizible_form_url_clean LIKE '%/solutions/%' OR bizible_form_url_clean IN ('about.gitlab.com/enterprise/','about.gitlab.com/small-business/') 
         THEN 'Solutions' 
       WHEN bizible_form_url_clean LIKE '%/blog%'
         THEN 'Blog'
@@ -83,16 +109,31 @@ WITH bizible_person_touchpoint_source AS (
         THEN 'Product Qualified Lead'
       WHEN bizible_marketing_channel_path LIKE '%Content Syndication%' 
         THEN 'Content Syndication'
+      WHEN (bizible_form_url_clean LIKE '%about.gitlab.com/events%')
+        THEN 'Event Registration' 
       ELSE 'Other'
     END AS touchpoint_offer_type_wip,
     CASE 
       WHEN pathfactory_content_type IS NOT NULL 
         THEN pathfactory_content_type
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%registration-page%' OR bizible_form_url_clean LIKE '%registrationpage%' OR bizible_form_url_clean LIKE '%inperson%' OR bizible_form_url_clean LIKE '%in-person%' OR bizible_form_url_clean LIKE '%landing-page%'
+      WHEN (touchpoint_offer_type_wip = 'Online Content' 
+        AND bizible_form_url_clean LIKE '%registration-page%'
+        OR bizible_form_url_clean LIKE '%registrationpage%'
+        OR bizible_form_url_clean LIKE '%inperson%'
+        OR bizible_form_url_clean LIKE '%in-person%'
+        OR bizible_form_url_clean LIKE '%landing-page%')
+        OR touchpoint_offer_type_wip = 'Event Registration' 
         THEN 'Event Registration'
       WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%ebook%'
         THEN 'eBook'
-      WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%webcast%'
+      WHEN (touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%webcast%')
+        OR bizible_form_url_clean in ('about.gitlab.com/seventeen', 
+                                      'about.gitlab.com/sixteen', 
+                                      'about.gitlab.com/eighteen',
+                                      'about.gitlab.com/nineteen',
+                                      'about.gitlab.com/fr-fr/seventeen',
+                                      'about.gitlab.com/de-de/seventeen',
+                                      'about.gitlab.com/es/seventeen')
         THEN 'Webcast'
       WHEN touchpoint_offer_type_wip = 'Online Content' AND bizible_form_url_clean LIKE '%demo%' 
         THEN 'Demo'

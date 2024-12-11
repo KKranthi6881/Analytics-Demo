@@ -194,7 +194,11 @@ account_rollup_calculations AS (
       WHEN account_weighted_security_utilization <= 50 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_security_color,
-    MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at
+    MAX(ping_created_at)                                                                                                                                             AS max_ping_created_at,
+    MAX(duo_pro_license_user_count)                                                                                                                                  AS max_duo_pro_license_user_count,
+    MAX(duo_pro_billable_user_count)                                                                                                                                 AS max_duo_pro_billable_user_count,
+    MAX(duo_enterprise_license_user_count)                                                                                                                           AS max_duo_enterprise_license_user_count,
+    MAX(duo_enterprise_billable_user_count)                                                                                                                          AS max_duo_enterprise_billable_user_count
   FROM subscription_level_calculations
   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 
@@ -203,7 +207,20 @@ account_rollup_calculations AS (
 final AS (
 
   SELECT
-    rpt_product_usage_health_score.* EXCLUDE (created_by, updated_by, model_created_date, model_updated_date, dbt_updated_at, dbt_created_at, primary_key),
+    rpt_product_usage_health_score.* EXCLUDE (
+        created_by, 
+        updated_by, 
+        model_created_date, 
+        model_updated_date, 
+        dbt_updated_at, 
+        dbt_created_at, 
+        primary_key,
+        -- excluding the duo columns because they have not been aggregated into an account-level value
+        -- one account can have different installations/namespaces with different license and billable users
+        duo_pro_license_user_count,
+        duo_pro_billable_user_count,
+        duo_enterprise_license_user_count,
+        duo_enterprise_billable_user_count),
     COALESCE(account_rollup_calculations.arr_month,rpt_product_usage_health_score.snapshot_month) AS reporting_month,
     account_rollup_calculations.arr_month,
     account_rollup_calculations.dim_crm_account_id AS dim_crm_account_id_mart_arr_all,
@@ -235,6 +252,10 @@ final AS (
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
     account_rollup_calculations.max_ping_created_at,
+    account_rollup_calculations.max_duo_pro_license_user_count,
+    account_rollup_calculations.max_duo_pro_billable_user_count,
+    account_rollup_calculations.max_duo_enterprise_license_user_count,
+    account_rollup_calculations.max_duo_enterprise_billable_user_count,
     {{ dbt_utils.generate_surrogate_key(
         [
           'reporting_month',

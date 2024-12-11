@@ -15,19 +15,19 @@
 final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_history_source_hash.iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
+        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
         iterable_user_history_source_hash.iterable_user_fivetran_id,
         iterable_user_history_source_hash.iterable_user_email_hash,
         iterable_user_history_source_hash.iterable_user_first_name_hash,
         iterable_user_history_source_hash.iterable_user_last_name_hash,
         iterable_user_history_source_hash.iterable_user_phone_number_hash,
         COALESCE(iterable_user_history_source_hash.iterable_user_default_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
-        iterable_user_history_source_hash.iterable_user_updated_at,
+        NULLIF(iterable_user_history_source_hash.iterable_user_updated_at,'') AS iterable_user_updated_at,
         NULLIF(iterable_user_history_source_hash.iterable_user_updated_date,'') AS iterable_user_updated_date,
         {{ get_date_id('iterable_user_updated_date') }} AS iterable_user_updated_date_id,
         NULLIF(iterable_user_history_source_hash.iterable_user_signup_date,'') AS iterable_user_signup_date,
         {{ get_date_id('iterable_user_signup_date') }} AS iterable_user_signup_date_id,
-        iterable_user_history_source_hash.iterable_user_signup_at,
+        NULLIF(iterable_user_history_source_hash.iterable_user_signup_at,'') AS iterable_user_signup_at,
         iterable_user_history_source_hash.iterable_user_signup_source,
         iterable_user_history_source_hash.iterable_user_email_list_ids AS iterable_user_email_list_id_array,
         iterable_user_history_source_hash.iterable_user_phone_number_carrier,

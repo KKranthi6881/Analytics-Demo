@@ -7,7 +7,11 @@
 , iterable_user_history_source_hash AS (
 
     SELECT
-        {{ hash_sensitive_columns('iterable_user_history_source') }}
+        {{ hash_sensitive_columns('iterable_user_history_source') }},
+        CASE
+            WHEN iterable_user_phone_number_updated_at = '' THEN NULL
+            ELSE iterable_user_phone_number_updated_at
+        END AS iterable_user_phone_number_updated_at
     FROM iterable_user_history_source
 
 ), 
@@ -15,7 +19,6 @@
 final AS (
 
     SELECT
-        NULLIF(iterable_user_history_source_hash.iterable_user_updated_at,'') AS iterable_user_updated_at,
         {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
         iterable_user_history_source_hash.iterable_user_fivetran_id,
         iterable_user_history_source_hash.iterable_user_email_hash,
@@ -24,6 +27,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_phone_number_hash,
         COALESCE(iterable_user_history_source_hash.iterable_user_default_id,iterable_user_history_source_hash.iterable_user_id) AS iterable_user_id,
         NULLIF(iterable_user_history_source_hash.iterable_user_updated_date,'') AS iterable_user_updated_date,
+        NULLIF(iterable_user_history_source_hash.iterable_user_updated_at,'') AS iterable_user_updated_at,
         {{ get_date_id('iterable_user_updated_date') }} AS iterable_user_updated_date_id,
         NULLIF(iterable_user_history_source_hash.iterable_user_signup_date,'') AS iterable_user_signup_date,
         {{ get_date_id('iterable_user_signup_date') }} AS iterable_user_signup_date_id,

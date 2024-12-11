@@ -109,7 +109,11 @@ subscription_level_calculations AS (
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                  AS subscription_ci_utilization_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                 AS subscription_cd_utilization_dollars,
-    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars
+    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
+    production_usage_data.duo_pro_license_user_count,        
+    production_usage_data.duo_pro_billable_user_count,   
+    production_usage_data.duo_enterprise_license_user_count,
+    production_usage_data.duo_enterprise_billable_user_count
   FROM monthly_account_arr
   LEFT JOIN monthly_subscription_base_products_arr
     ON monthly_account_arr.dim_crm_account_id = monthly_subscription_base_products_arr.dim_crm_account_id

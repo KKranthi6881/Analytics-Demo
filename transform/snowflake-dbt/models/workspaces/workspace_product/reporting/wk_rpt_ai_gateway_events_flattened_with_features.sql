@@ -100,17 +100,17 @@ base AS (
         END AS any_ai_gw_return_user_category,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Speciific)'
+        WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Specific)'
         ELSE NULL -- greater than 7 days since latest usage
         END AS up_7day_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Speciific)'
+        WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Specific)'
         ELSE NULL -- greater than 30 days since latest usage
         END AS up_30day_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        ELSE 'Returning - All-Time (Unit Primitive Speciific)'
+        ELSE 'Returning - All-Time (Unit Primitive Specific)'
         END AS up_alltime_return_user_status,
         CASE 
         WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'

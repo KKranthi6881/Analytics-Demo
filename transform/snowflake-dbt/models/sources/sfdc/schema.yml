@@ -360,6 +360,8 @@ models:
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
+  - name: sfdc_hg_insights_technographics_source
+    description: '{{ doc("sfdc_hg_insights_technographics_source") }}'
   - name: sfdc_lead_source
     description: Source model for SFDC Leads
     columns:

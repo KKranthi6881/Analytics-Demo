@@ -6046,7 +6046,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
-        warehouses:
+      warehouses:
         - dev_xs
   - lsalmas:
       member_of:

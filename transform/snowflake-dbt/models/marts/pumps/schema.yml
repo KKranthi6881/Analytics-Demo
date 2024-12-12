@@ -74,6 +74,14 @@ models:
         description: Indicates if the product usage came from a SaaS or Self-Managed user.
         data_tests:
           - not_null
+      - name: duo_pro_license_user_count
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_user_count
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_user_count
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_user_count
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
       - name: umau_28_days_user
         description: '{{ doc("umau_28_days_user_desc") }}'
       - name: action_monthly_active_users_project_repo_28_days_user
@@ -172,6 +180,7 @@ models:
         description: All-time count of projects with active integrations for Drone CI ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_drone_ci_active))
       - name: projects_github_active_all_time_event
         description: All-time count of projects with active integrations for GitHub ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_github_active))
+      - name: projects_jira_dvcs_cloud_active_all_time_event
         description: All-time count of active integrations with Jira Cloud (DVCS Connector) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_jira_dvcs_cloud_active))
       - name: projects_with_repositories_enabled_all_time_event
         description: All-time count of projects with repositories enabled ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_with_repositories_enabled))
@@ -625,6 +634,14 @@ models:
         description: '{{ doc("ping_deployment_type") }}'
         data_tests:
           - not_null
+      - name: duo_pro_license_user_count
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_user_count
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_user_count
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_user_count
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
       - name: umau_28_days_user
         description: '{{ doc("umau_28_days_user_desc") }}'
       - name: action_monthly_active_users_project_repo_28_days_user

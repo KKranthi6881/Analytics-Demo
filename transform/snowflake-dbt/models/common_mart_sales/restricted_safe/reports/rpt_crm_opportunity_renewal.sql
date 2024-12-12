@@ -13,7 +13,7 @@
            ) 
       }}
     FROM {{ ref('mart_crm_opportunity') }}
-    WHERE sales_type = 'Renewal' 
+    WHERE subscription_type = 'Renewal' 
     AND Stage_name NOT IN 
       (
         'Closed Won',

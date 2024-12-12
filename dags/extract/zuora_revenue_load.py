@@ -95,7 +95,10 @@ for table_name in table_name_list:
             SNOWFLAKE_LOAD_WAREHOUSE,
             SNOWFLAKE_LOAD_PASSWORD,
         ],
-        env_vars=pod_env_vars,
+        env_vars={
+            **pod_env_vars,
+            "LOAD_DAY": "{{ data_interval_end.format('DD-MM-YYYY') }}",
+        },
         affinity=get_affinity("extraction"),
         tolerations=get_toleration("extraction"),
         arguments=[container_cmd_load],

@@ -55,11 +55,23 @@ Custom source table: This table contains executive business review data.
 
 {% enddocs %}
 
+{% docs sfdc_hg_insights_technographics_source %}
+
+This table contains snapshotted HG Insights Technographic data for accounts and leads.
+
+{% enddocs %}
+
 {% docs sfdc_lead_source %}
 
 The lead source table contains info about your leads, who are prospects or potential Opportunities. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#lead)
 
 Note: A number of fields prefixed with JB_ and ATAM_ are pulled in as part of [Territory Success Planning](https://about.gitlab.com/handbook/sales/field-operations/sales-operations/go-to-market/#territory-success-planning-tsp). These are cast as fields prefixed with TSP_ in downstream models to distinguish from equivalent "Actual" fields reflecting the current Go-To-Market approach.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_product_source %}
+
+Source model for SFDC opportunity products. [Link to Epic](https://gitlab.com/groups/gitlab-com/business-technology/enterprise-apps/-/epics/527)
 
 {% enddocs %}
 

@@ -89,6 +89,22 @@ WITH zuora_product AS (
         ELSE TRUE
       END                                                                               AS is_licensed_user,
       CASE
+        WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
+        WHEN zuora_product_rate_plan_charge.product_rate_plan_charge_name IN (
+          'Max Enrollment',
+          'GitLab Dedicated for US Public Sector - Storage 10GB - 1 Year',
+          '12x5 US Citizen Support - 3 Year',
+          '12x5 US Citizen Support - Monthly',
+          '12x5 US Citizen Support - 2 Year',
+          '12x5 US Citizen Support - 1 Year',
+          '[OSS Program] Self-Managed - Support - 1 Year',
+          '24x7 US Citizen Support - 1 Year',
+          '24x7 US Citizen Support - Monthly'
+          )
+        THEN FALSE
+        ELSE is_licensed_user
+      END                                                                               AS is_licensed_user_base_product,
+      CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 

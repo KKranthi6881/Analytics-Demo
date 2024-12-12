@@ -40,6 +40,7 @@ sources:
       - name: sfdc_contact_snapshots
       - name: sfdc_lead_snapshots
       - name: sfdc_opportunity_snapshots
+      - name: sfdc_opportunity_product_snapshots
       - name: sfdc_user_snapshots
       - name: sfdc_sandbox_user_snapshots
       - name: workday_employee_directory_snapshots

@@ -4056,3 +4056,64 @@ Flag to filter a given model to today's data.
 Time of first commit on a merge request.
 
 {% enddocs %}
+
+{% docs is_licensed_user %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users. It works by excluding `Storage` product_tier, administration fees, and storage costs.
+
+{% enddocs %}
+
+{% docs is_licensed_user_base_product %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for the base GitLab application. It works by excluding `Storage` product_tier, administration fees, storage costs, SKUs that are not in the "Base Products" `product_category`, and various rate plan charges that correspond to support SKUs.
+
+{% enddocs %}
+
+{% docs duo_pro_license_users_coalesced %}
+
+Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order:
+1. Zuora (Single Source of Truth for both GitLab.com and Self-Managed)
+2. Service Ping (Self-Managed fallback)
+3. Seat Link (final Self-Managed fallback)
+
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source 
+for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora 
+and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_pro_billable_users_coalesced %}
+
+Coalesced `Duo Pro Billable Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_users_coalesced %}
+
+Coalesced `Duo Enterprise Licensed Users` count from multiple sources in priority order:
+
+1. Zuora (Single Source of Truth for both GitLab.com and Self-Managed)
+2. Service Ping (Self-Managed fallback)
+3. Seat Link (final Self-Managed fallback)
+
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source for many critical Self-Managed metrics. Seat Link data is used only if both Zuora and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_enterprise_billable_users_coalesced %}
+
+Coalesced `Duo Enterprise Billable Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+
+{% enddocs %}

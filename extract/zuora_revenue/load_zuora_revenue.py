@@ -1,3 +1,4 @@
+import os
 import sys
 import logging
 
@@ -5,16 +6,16 @@ from os import environ as env
 from fire import Fire
 from typing import Dict
 from yaml import load, FullLoader
-from datetime import datetime
 from google.cloud import storage
 from google.oauth2 import service_account
 from google.cloud.storage.bucket import Bucket
-from sqlalchemy.engine.base import Connection, Engine
 
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     query_executor,
 )
+
+LOAD_DAY = os.environ["LOAD_DAY"]
 
 
 def get_gcs_bucket(bucket_name: str) -> Bucket:
@@ -35,8 +36,6 @@ def move_to_processed(bucket: str, table_name: str, list_of_files: list):
     # Get the gcloud storage client and authenticate
     source_bucket = get_gcs_bucket(bucket)
     destination_bucket = get_gcs_bucket(bucket)
-    now = datetime.now()
-    load_day = now.strftime("%d-%m-%Y")
     logging.info(list_of_files)
     for file_name in list_of_files:
         try:
@@ -44,14 +43,14 @@ def move_to_processed(bucket: str, table_name: str, list_of_files: list):
             source_blob = source_bucket.blob(blob_name)
             file_name = file_name.split("/")[-1]
             destination_file_name = (
-                f"RAW_DB/processed/{load_day}/{table_name}/{file_name}"
+                f"RAW_DB/processed/{LOAD_DAY}/{table_name}/{file_name}"
             )
             source_bucket.copy_blob(
                 source_blob, destination_bucket, destination_file_name
             )
         except:
             logging.error(
-                f"Source file {file_name} not found, Please ensure the direcotry is empty for next \
+                f"Source file {file_name} not found, Please ensure the directory is empty for next \
                             run else the file will be over written"
             )
             sys.exit(1)
@@ -69,28 +68,28 @@ def show_extraction_status(bucket: str, table_name: str):
     This function is responsible for showing the extraction log in airflow task.
     It download todays run log and show it in the airflow task,post that move it to the processed folder.
     """
-    log_file_name = f"RAW_DB/staging/{table_name}/{table_name}_{(datetime.now()).strftime('%d-%m-%Y')}.log"
+    log_file_name = f"RAW_DB/staging/{table_name}/{table_name}_{LOAD_DAY}.log"
+    logging.info(f"Trying to find Zuora extract log in GCS bucket: {log_file_name}")
     file_name = log_file_name.split("/")[-1]
     source_bucket = get_gcs_bucket(bucket)
     blob = source_bucket.blob(log_file_name)
     destination_bucket = get_gcs_bucket(bucket)
-    now = datetime.now()
-    load_day = now.strftime("%d-%m-%Y")
-    destination_file_name = f"RAW_DB/processed/{load_day}/{table_name}/{file_name}"
+    destination_file_name = f"RAW_DB/processed/{LOAD_DAY}/{table_name}/{file_name}"
     if blob.exists():
         logging.info(
-            f"There has been successful run for table {table_name}.Below is the log content."
+            f"There has been successful run for table {table_name}.Below is the Zuora extract log content:"
         )
         blob.download_to_filename(file_name)
         with open(file_name, "r") as log_file:
             logging.info(log_file.read())
-        logging.info("Moving the log file to processed folder.")
+        logging.info("This marks the end of the Zuora extract log")
+        logging.info("Copying the log file to GCS processed/ folder.")
         source_bucket.copy_blob(blob, destination_bucket, destination_file_name)
-        logging.info("Deleteing the log file from staging folder")
+        logging.info("Deleting the log file from GCS staging/ folder")
         blob.delete()
     else:
         logging.error(
-            f"Un successful extraction for table {table_name}.Please check the server"
+            f"Could not find Zuora extract log in GCS bucket. Either data has already been processed, or unsuccessful extraction for table {table_name}. Please check the server"
         )
         sys.exit(1)
 

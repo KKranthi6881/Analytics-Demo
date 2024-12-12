@@ -4043,6 +4043,7 @@ roles:
         - dev_xs
   - juwong:
       member_of:
+        - data_team_analyst
         - engineer
         - snowflake_analyst_safe
       warehouses:
@@ -4376,6 +4377,7 @@ roles:
         - data_team_analyst
         - data_science_readonly
         - gainsight_customer_success
+        - gcp_billing
         - snowflake_analyst_safe
         - salesforce_sandbox
         - workday
@@ -5414,6 +5416,7 @@ roles:
             - raw.zuora_stitch.*
   - stseng:
       member_of:
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6010,7 +6013,7 @@ roles:
       member_of:
         - adaptive
         - analytics_engineer_core
-        - snowflake_analyst        
+        - snowflake_analyst
         - netsuite
         - coupa_sandbox
       warehouses:
@@ -6029,6 +6032,26 @@ roles:
         - analyst_sales_sensitive
         - data_team_analyst
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - tgupta:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - data_science_readonly
+        - data_team_analyst
+        - data_manager
+        - marketo
+        - snowflake_analyst_safe
+        - salesforce_sandbox
+        - xactly
+      warehouses:
+        - dev_xs
+  - lsalmas:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - alasch:
@@ -6129,6 +6152,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - stejacks:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - judume:
       member_of:
         - analyst_sales
@@ -6184,6 +6212,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - entitlement
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6236,7 +6265,6 @@ users:
       member_of:
         - abright
         - accountadmin
-        - securityadmin
   - aghosh:
       can_login: true
       member_of:
@@ -6363,7 +6391,6 @@ users:
       member_of:
         - dvanrooijen
         - accountadmin
-        - securityadmin
   - eneuberger:
       can_login: true
       member_of:
@@ -6469,8 +6496,6 @@ users:
       member_of:
         - accountadmin
         - jstark
-        - securityadmin
-        - sysadmin
   - jtucker:
       can_login: true
       member_of:
@@ -6795,7 +6820,6 @@ users:
       can_login: true
       member_of:
         - accountadmin
-        - securityadmin
         - vprakash
   - vnagy:
       can_login: true
@@ -6983,6 +7007,10 @@ users:
       can_login: true
       member_of:
         - devo
+  - stejacks:
+      can_login: true
+      member_of:
+        - stejacks
   - mvanremmerden:
       can_login: true
       member_of:
@@ -7051,6 +7079,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - lsalmas:
+      can_login: true
+      member_of:
+        - lsalmas
   - stkerr:
       can_login: true
       member_of:
@@ -7059,6 +7091,10 @@ users:
       can_login: true
       member_of:
         - kgeorgeson
+  - tgupta:
+      can_login: true
+      member_of:
+        - tgupta
 warehouses:
   - admin:
       size: x-small

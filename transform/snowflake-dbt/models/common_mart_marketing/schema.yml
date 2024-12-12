@@ -453,6 +453,8 @@ models:
           description: The Deal Path field on the Opportunity object in Salesforce. 
         - name: sales_type
           description: The Type field on the Opportunity object in Salesforce. 
+        - name: subscription_type
+          description: The Type field on the Opportunity object in Salesforce. 
         - name: sales_accepted_date
           description: The SoT date for Sales Acceptance on the Opportunity object in Salesforce. 
         - name: opp_created_date
@@ -948,7 +950,9 @@ models:
           description: The previous score value of the activity
         - name: test_score
           description: A test score value of the activity
-  
+        - name: is_person_activity
+          description: T/F flag that indicates if the activity was person-driven or not
+
     - name: rpt_l2r_campaign_interactions
       description: Tableau-specific table that unions `mart_crm_touchpoint` with person, campaign data joined on and `mart_crm_attribution_touchpoint` with person, campaign and oppunitiy data 
       columns:
@@ -1065,6 +1069,8 @@ models:
         - name: sales_qualified_source_name
           description: The Salesforce Sales Qualified Source field. 
         - name: sales_type
+          description: The Salesforce Opportunity Type.
+        - name: subscription_type
           description: The Salesforce Opportunity Type. 
         - name: opp_account_demographics_sales_segment
           description: The Sales Demographics Sales Segment. 

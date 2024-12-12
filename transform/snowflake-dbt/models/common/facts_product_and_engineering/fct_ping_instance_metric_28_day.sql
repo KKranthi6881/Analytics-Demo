@@ -2,7 +2,8 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     unique_key = "ping_instance_metric_id",
-    on_schema_change="sync_all_columns"
+    on_schema_change="sync_all_columns",
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -23,15 +24,15 @@
 ),
 
 final AS (
-    
-    SELECT 
+
+    SELECT
       fct_ping_instance_metric.*,
       dim_ping_metric.time_frame
     FROM fct_ping_instance_metric
     INNER JOIN dim_ping_metric
       ON fct_ping_instance_metric.metrics_path = dim_ping_metric.metrics_path
     WHERE time_frame = '28d'
-        
+
 )
 
 

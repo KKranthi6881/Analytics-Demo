@@ -2,10 +2,11 @@
         materialized = "incremental",
         unique_key = "behavior_structured_event_pk",
         tags=['product'],
-        on_schema_change = "sync_all_columns"
+        on_schema_change = "sync_all_columns",
+        snowflake_warehouse="lab_transforming_xl"
 ) }}
 
-{{ 
+{{
     simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
     ('namespaces_hist', 'gitlab_dotcom_namespace_lineage_scd'),
@@ -15,7 +16,7 @@
 
 , final AS (
 
-    SELECT 
+    SELECT
 
       -- Primary Key
       fct_behavior_structured_event.behavior_structured_event_pk,
@@ -52,7 +53,7 @@
       fct_behavior_structured_event.gsc_plan,
       fct_behavior_structured_event.gsc_source,
       fct_behavior_structured_event.gsc_is_gitlab_team_member
-      
+
     FROM fct_behavior_structured_event
     INNER JOIN dim_behavior_event
       ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
@@ -66,7 +67,7 @@
     'p_terraform_state_api_unique_users',
     'i_search_paid'
     )
-   
+
     {% if is_incremental() %}
 
     AND behavior_at > (SELECT MAX(behavior_at) FROM {{this}})

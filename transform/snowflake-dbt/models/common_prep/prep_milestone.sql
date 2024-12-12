@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -17,9 +18,9 @@
 ]) }}
 
 , milestones AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_milestones_source') }} 
+    FROM {{ ref('gitlab_dotcom_milestones_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -28,7 +29,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
 
       -- SURROGATE KEY
      {{ dbt_utils.generate_surrogate_key(['milestone_id']) }}                                       AS dim_milestone_sk,
@@ -55,7 +56,7 @@
       ON milestones.project_id = dim_project.dim_project_id
     LEFT JOIN prep_epic
       ON milestones.group_id = prep_epic.epic_id
-    LEFT JOIN dim_namespace_plan_hist 
+    LEFT JOIN dim_namespace_plan_hist
       ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
       AND  milestones.created_at >= dim_namespace_plan_hist.valid_from
       AND  milestones.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')

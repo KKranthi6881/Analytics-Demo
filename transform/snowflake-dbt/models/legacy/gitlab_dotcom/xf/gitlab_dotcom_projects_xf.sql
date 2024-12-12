@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {% set sensitive_fields = ['project_description', 'project_import_source', 'project_issues_template',
                            'project_name', 'project_path', 'project_import_url', 'project_merge_requests_template'] %}
 

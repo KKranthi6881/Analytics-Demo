@@ -1,5 +1,6 @@
 {{ config({
-    "alias": "gitlab_dotcom_ci_job_artifacts"
+    "alias": "gitlab_dotcom_ci_job_artifacts",
+    "snowflake_warehouse": "lab_transforming_xl"
 }) }}
 
 WITH source AS (

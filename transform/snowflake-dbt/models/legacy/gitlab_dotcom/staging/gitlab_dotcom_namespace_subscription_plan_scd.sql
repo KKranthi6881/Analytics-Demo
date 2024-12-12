@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 WITH namespace_lineage AS (
   SELECT
     *,

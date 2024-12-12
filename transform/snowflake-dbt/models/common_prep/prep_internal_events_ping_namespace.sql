@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -9,7 +10,7 @@
 
 , transformed AS (
 
-    SELECT 
+    SELECT
       saas_usage_ping_gitlab_dotcom_namespace_id,
       namespace_ultimate_parent_id                                    AS dim_namespace_id,
       ping_name                                                       AS ping_name, --potentially renamed

@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 WITH saml_providers AS (
   
     SELECT *

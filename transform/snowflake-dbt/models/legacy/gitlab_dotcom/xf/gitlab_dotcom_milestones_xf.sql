@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {% set fields_to_mask = ['milestone_description', 'milestone_title'] %}
 
 WITH milestones AS (

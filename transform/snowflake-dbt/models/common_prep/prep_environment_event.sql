@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -15,9 +16,9 @@
 ]) }}
 
 , environment_event AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_environments_source') }} 
+    FROM {{ ref('gitlab_dotcom_environments_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})

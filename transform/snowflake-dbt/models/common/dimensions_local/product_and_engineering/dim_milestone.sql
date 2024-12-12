@@ -1,6 +1,7 @@
 {{ config({
      "tags":["product"],
-     "post-hook": "{{ missing_member_column(primary_key = 'dim_milestone_sk', not_null_test_cols = []) }}"
+     "post-hook": "{{ missing_member_column(primary_key = 'dim_milestone_sk', not_null_test_cols = []) }}",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 
@@ -21,7 +22,7 @@ WITH prep_milestone AS (
     milestone_start_date,
     milestone_due_date,
     milestone_status
-  FROM {{ ref('prep_milestone') }} 
+  FROM {{ ref('prep_milestone') }}
 
 )
 

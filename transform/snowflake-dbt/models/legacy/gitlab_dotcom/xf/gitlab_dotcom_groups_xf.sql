@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {% set fields_to_mask = ['group_name', 'group_path'] %}
 
 WITH groups AS (

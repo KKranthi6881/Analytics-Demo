@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -16,8 +17,8 @@ fact AS (
     {{ dbt_utils.star(from=ref('fct_event_namespace_daily'), except=["CREATED_BY",
         "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_event_namespace_daily
-  
-), 
+
+),
 
 fact_with_dims AS (
 
@@ -36,7 +37,7 @@ fact_with_dims AS (
     ON fact.dim_ultimate_parent_namespace_id = dim_namespace.dim_namespace_id
   LEFT JOIN dim_date
     ON fact.dim_event_date_id = dim_date.date_id
-        
+
 )
 
 {{ dbt_audit(

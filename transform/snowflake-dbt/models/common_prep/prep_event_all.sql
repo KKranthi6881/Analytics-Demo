@@ -2,7 +2,8 @@
     tags=["product"],
     materialized = "incremental",
     unique_key = "event_pk",
-    on_schema_change = "sync_all_columns"
+    on_schema_change = "sync_all_columns",
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 -- depends_on: {{ ref('prep_event') }}

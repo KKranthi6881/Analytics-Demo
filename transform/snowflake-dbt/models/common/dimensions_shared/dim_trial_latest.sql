@@ -1,18 +1,19 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 
 WITH trial_snapshot AS (
-  
+
   SELECT *
   FROM  {{ ref('customers_db_orders_snapshots_base')}}
   WHERE order_is_trial = TRUE
-  
+
 )
 
 , latest_trial_per_namespace AS (
-  
+
     SELECT
 
       --Surrogate Key
@@ -42,11 +43,11 @@ WITH trial_snapshot AS (
       trial_snapshot.last_extra_ci_minutes_sync_at,
       trial_snapshot.valid_from,
       trial_snapshot.valid_to
-  
+
     FROM trial_snapshot
     QUALIFY ROW_NUMBER() OVER (PARTITION BY TRY_TO_NUMBER(gitlab_namespace_id) ORDER BY valid_from DESC, order_id DESC) = 1
 
-)  
+)
 
 {{ dbt_audit(
     cte_ref="latest_trial_per_namespace",

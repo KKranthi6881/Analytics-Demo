@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -9,7 +10,7 @@
 
 WITH gitlab_issues AS (
 
-    SELECT 
+    SELECT
       issue_id  AS noteable_id,
       'Issue'   AS noteable_type,
       "{{this.database}}".{{target.schema}}.regexp_to_array(issue_description, '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}') AS sfdc_link_array,
@@ -20,7 +21,7 @@ WITH gitlab_issues AS (
 
 ), gitlab_epics AS (
 
-    SELECT 
+    SELECT
       epic_id  AS noteable_id,
       'Epic'   AS noteable_type,
       "{{this.database}}".{{target.schema}}.regexp_to_array(epic_description, '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}') AS sfdc_link_array,
@@ -71,7 +72,7 @@ WITH gitlab_issues AS (
       noteable_type,
       "{{this.database}}".{{target.schema}}.id15to18(f.value::VARCHAR) AS sfdc_id_18char,
       SUBSTR(sfdc_id_18char, 0, 3) AS sfdc_id_prefix
-    FROM gitlab_issues_and_epics, 
+    FROM gitlab_issues_and_epics,
       TABLE(flatten(sfdc_link_array)) f
 
 ), gitlab_issues_and_epics_zendesk_ticket_id_flattened AS (
@@ -80,7 +81,7 @@ WITH gitlab_issues AS (
       noteable_id,
       noteable_type,
       f.value AS zendesk_ticket_id
-    FROM gitlab_issues_and_epics, 
+    FROM gitlab_issues_and_epics,
       TABLE(flatten(zendesk_link_array)) f
 
 ), gitlab_issues_and_epics_with_sfdc_objects AS (
@@ -100,8 +101,8 @@ WITH gitlab_issues AS (
           sfdc_leads.converted_account_id,
           sfdc_opportunities.account_id
       )                                                        AS sfdc_account_id
-    FROM gitlab_issues_and_epics_sfdc_id_flattened  
-    LEFT JOIN sfdc_accounts 
+    FROM gitlab_issues_and_epics_sfdc_id_flattened
+    LEFT JOIN sfdc_accounts
       ON gitlab_issues_and_epics_sfdc_id_flattened.sfdc_id_18char = sfdc_accounts.account_id
     LEFT JOIN sfdc_contacts
       ON gitlab_issues_and_epics_sfdc_id_flattened.sfdc_id_18char = sfdc_contacts.contact_id
@@ -109,7 +110,7 @@ WITH gitlab_issues AS (
       ON gitlab_issues_and_epics_sfdc_id_flattened.sfdc_id_18char = sfdc_leads.lead_id
     LEFT JOIN sfdc_opportunities
       ON gitlab_issues_and_epics_sfdc_id_flattened.sfdc_id_18char = sfdc_opportunities.opportunity_id
-    WHERE link_type IS NOT NULL            
+    WHERE link_type IS NOT NULL
 
 ), gitlab_issues_and_epics_with_zendesk_ticket AS (
 

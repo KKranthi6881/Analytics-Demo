@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {{ simple_cte([
    ('ci_runner_activity', 'fct_ci_runner_activity'),
    ('dim_namespace', 'dim_namespace'),

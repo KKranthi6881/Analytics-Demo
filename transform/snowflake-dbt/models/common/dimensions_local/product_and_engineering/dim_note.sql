@@ -1,12 +1,13 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {% set fields_to_mask = ['note'] %}
 
 WITH prep_note AS (
 
-    SELECT 
+    SELECT
       -- PRIMARY KEY
       dim_note_id,
 

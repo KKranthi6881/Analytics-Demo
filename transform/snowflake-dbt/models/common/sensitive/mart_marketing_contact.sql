@@ -1,7 +1,8 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
-    
+
 {{ simple_cte ([
   ('marketing_contact', 'dim_marketing_contact'),
   ('marketing_contact_order', 'bdg_marketing_contact_order'),
@@ -26,7 +27,7 @@
 -------------------------- Start of PQL logic: --------------------------
 
 , namespaces AS (
-  
+
     SELECT
       gitlab_dotcom_users_source.email,
       dim_namespace.dim_namespace_id,
@@ -43,9 +44,9 @@
     WHERE dim_namespace.namespace_is_internal = FALSE
       AND LOWER(gitlab_dotcom_users_source.state) = 'active'
       AND LOWER(dim_namespace.namespace_type) = 'group'
-      AND dim_namespace.ultimate_parent_namespace_id = dim_namespace.dim_namespace_id 
+      AND dim_namespace.ultimate_parent_namespace_id = dim_namespace.dim_namespace_id
       AND date(dim_namespace.created_at) >= '2021-01-27'::DATE
-  
+
 ), flattened_members AS (
 
     SELECT --flattening members table to 1 record per member_id
@@ -87,27 +88,27 @@
     GROUP BY 1
 
 ), subscriptions AS (
-  
-    SELECT 
-      dim_subscription.namespace_id::INT                                     AS namespace_id, 
+
+    SELECT
+      dim_subscription.namespace_id::INT                                     AS namespace_id,
       MIN(dim_subscription.subscription_start_date)                          AS min_subscription_start_date
     FROM dim_subscription
-    INNER JOIN namespaces 
+    INNER JOIN namespaces
       ON dim_subscription.namespace_id = namespaces.dim_namespace_id
     INNER JOIN dim_product_tier
       ON namespaces.dim_product_tier_id = dim_product_tier.dim_product_tier_id
     WHERE dim_subscription.namespace_id IS NOT NULL
       AND dim_product_tier.product_tier_name IN ('SaaS - Ultimate','SaaS - Premium')
     GROUP BY 1
-  
+
 ), latest_trial_by_user AS (
-  
+
     SELECT *
     FROM fct_trial_first
     QUALIFY ROW_NUMBER() OVER(PARTITION BY user_id ORDER BY trial_start_date DESC) = 1
 
 ), pqls AS (
-  
+
     SELECT DISTINCT
       leads.product_interaction,
       leads.user_id,
@@ -122,10 +123,10 @@
     LEFT JOIN dim_namespace
       ON dim_namespace.dim_namespace_id = leads.namespace_id
     WHERE LOWER(leads.product_interaction) = 'hand raise pql'
-  
+
     UNION ALL
-  
-    SELECT DISTINCT 
+
+    SELECT DISTINCT
       leads.product_interaction,
       leads.user_id,
       users.email,
@@ -144,8 +145,8 @@
       AND leads.is_for_business_use = 'True'
 
 ), stages_adopted AS (
-  
-    SELECT 
+
+    SELECT
       namespaces.dim_namespace_id,
       namespaces.namespace_name,
       namespaces.email,
@@ -156,18 +157,18 @@
       ARRAYAGG(DISTINCT events.stage_name)       AS list_of_stages,
       COUNT(DISTINCT events.stage_name)          AS active_stage_count
     FROM fct_event_user_daily   AS events
-    INNER JOIN namespaces 
-      ON namespaces.dim_namespace_id = events.dim_ultimate_parent_namespace_id 
-    LEFT JOIN map_gitlab_dotcom_xmau_metrics AS xmau 
+    INNER JOIN namespaces
+      ON namespaces.dim_namespace_id = events.dim_ultimate_parent_namespace_id
+    LEFT JOIN map_gitlab_dotcom_xmau_metrics AS xmau
       ON xmau.common_events_to_include = events.event_name
-    LEFT JOIN subscriptions 
+    LEFT JOIN subscriptions
       ON subscriptions.namespace_id = namespaces.dim_namespace_id
     WHERE days_since_namespace_creation_at_event_date BETWEEN 0 AND 365
       AND events.plan_name_at_event_date IN ('trial','free', 'ultimate_trial') --Added in to only use events from a free or trial namespace (which filters based on the selection chose for the `free_or_trial` filter
       AND xmau.smau = TRUE
       AND events.event_date BETWEEN namespaces.namespace_created_at_date AND IFNULL(subscriptions.min_subscription_start_date,CURRENT_DATE)
     {{ dbt_utils.group_by(7) }}
-  
+
 ), pqls_with_product_information AS (
 
     SELECT
@@ -183,7 +184,7 @@
       IFNULL(namespaces_with_user_count.current_member_count, 0) + 1       AS pql_nbr_namespace_users,
       pqls.pql_event_created_at
     FROM pqls
-    LEFT JOIN stages_adopted 
+    LEFT JOIN stages_adopted
       ON pqls.dim_namespace_id = stages_adopted.dim_namespace_id
     LEFT JOIN namespaces_with_user_count
       ON namespaces_with_user_count.dim_namespace_id = pqls.dim_namespace_id
@@ -192,7 +193,7 @@
 
     UNION ALL
 
-    SELECT 
+    SELECT
       pqls.email,
       pqls.product_interaction                                             AS pql_product_interaction,
       COALESCE(pqls.dim_namespace_id,stages_adopted.dim_namespace_id)::INT AS pql_namespace_id,
@@ -239,7 +240,7 @@
     SELECT
       latest_pql.email,
       marketing_contact.job_title AS pql_namespace_creator_job_description
-    FROM latest_pql 
+    FROM latest_pql
     INNER JOIN dim_namespace
       ON latest_pql.pql_namespace_id = dim_namespace.dim_namespace_id
     INNER JOIN marketing_contact
@@ -276,14 +277,14 @@
 
 ), paid_subscription_aggregate AS (
 
-    SELECT 
+    SELECT
       dim_marketing_contact_id,
       COUNT(DISTINCT dim_subscription_id)                                                        AS nbr_of_paid_subscriptions
     FROM marketing_contact_order
     WHERE dim_subscription_id is not null
-      AND (is_saas_bronze_tier 
-           OR is_saas_premium_tier 
-           OR is_saas_ultimate_tier 
+      AND (is_saas_bronze_tier
+           OR is_saas_premium_tier
+           OR is_saas_ultimate_tier
            OR is_self_managed_starter_tier
            OR is_self_managed_premium_tier
            OR is_self_managed_ultimate_tier
@@ -329,7 +330,7 @@
 
 ), usage_metrics AS (
 
-    SELECT 
+    SELECT
       dim_marketing_contact_id,
       SUM(usage_umau_28_days_user)                                                                  AS usage_umau_28_days_user,
       SUM(usage_action_monthly_active_users_project_repo_28_days_user)                              AS usage_action_monthly_active_users_project_repo_28_days_user,
@@ -370,290 +371,290 @@
     WHERE score_date = (SELECT MAX(score_date) from prep_ptpt_scores_by_user)
 
 ), prep AS (
-  
-    SELECT     
+
+    SELECT
       marketing_contact.dim_marketing_contact_id,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.marketing_contact_role = 'Group Namespace Owner' 
-                    THEN 1 
-                  ELSE 0 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.marketing_contact_role = 'Group Namespace Owner'
+                    THEN 1
+                  ELSE 0
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_group_namespace_owner,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.marketing_contact_role = 'Group Namespace Member' 
-                    THEN 1 
-                  ELSE 0 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
+                    THEN 1
+                  ELSE 0
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_group_namespace_member,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.marketing_contact_role = 'Personal Namespace Owner' 
-                    THEN 1 
-                  ELSE 0 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.marketing_contact_role = 'Personal Namespace Owner'
+                    THEN 1
+                  ELSE 0
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_individual_namespace_owner,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Maintainer'
                                                                         )
                   AND (marketing_contact_order.is_saas_ultimate_tier OR marketing_contact_order.is_saas_premium_tier OR marketing_contact_order.is_saas_bronze_tier)
                     THEN 1
                   ELSE 0
-                END) >= 1 THEN TRUE 
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS is_group_maintainer_of_saas_paid_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Maintainer'
                                                                         )
                   AND marketing_contact_order.is_saas_free_tier
                     THEN 1
                   ELSE 0
-                END) >= 1 THEN TRUE 
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS is_group_maintainer_of_saas_free_tier,
       IFF(is_group_maintainer_of_saas_free_tier OR is_group_maintainer_of_saas_paid_tier, TRUE, FALSE) AS is_group_maintainer_of_saas,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.marketing_contact_role = 'Customer DB Owner' 
-                    THEN 1 
-                  ELSE 0 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.marketing_contact_role = 'Customer DB Owner'
+                    THEN 1
+                  ELSE 0
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_customer_db_owner,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.marketing_contact_role = 'Zuora Billing Contact' 
-                    THEN 1 
-                  ELSE 0 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.marketing_contact_role = 'Zuora Billing Contact'
+                    THEN 1
+                  ELSE 0
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_zuora_billing_contact,
       MIN(marketing_contact_order.days_since_saas_trial_ended)                                   AS days_since_saas_trial_ended,
       MIN(marketing_contact_order.days_since_saas_trial_ended_bucket)                            AS days_since_saas_trial_ended_bucket,
       MAX(marketing_contact_order.days_until_saas_trial_ends)                                    AS days_until_saas_trial_ends,
       MAX(marketing_contact_order.days_until_saas_trial_ends_bucket)                             AS days_until_saas_trial_ends_bucket,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 1 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 1
                     THEN marketing_contact_order.is_saas_trial AND marketing_contact_order.trial_end_date >= CURRENT_DATE
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS individual_namespace_is_saas_trial,   
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 1 
-                    THEN marketing_contact_order.is_saas_free_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS individual_namespace_is_saas_trial,
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 1
+                    THEN marketing_contact_order.is_saas_free_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS individual_namespace_is_saas_free_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 1 
-                    THEN marketing_contact_order.is_saas_bronze_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 1
+                    THEN marketing_contact_order.is_saas_bronze_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS individual_namespace_is_saas_bronze_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 1 
-                    THEN marketing_contact_order.is_saas_premium_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 1
+                    THEN marketing_contact_order.is_saas_premium_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS individual_namespace_is_saas_premium_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 1 
-                    THEN marketing_contact_order.is_saas_ultimate_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 1
+                    THEN marketing_contact_order.is_saas_ultimate_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS individual_namespace_is_saas_ultimate_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_group_namespace = 1
                     AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
                     THEN marketing_contact_order.is_saas_trial AND marketing_contact_order.trial_end_date >= CURRENT_DATE
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS group_member_of_saas_trial,      
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_group_namespace = 1 
-                    AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
-                    THEN marketing_contact_order.is_saas_free_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS group_member_of_saas_free_tier,
-      CASE 
-        WHEN MAX(CASE 
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS group_member_of_saas_trial,
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_group_namespace = 1
                     AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
-                    THEN marketing_contact_order.is_saas_bronze_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_free_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS group_member_of_saas_free_tier,
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_group_namespace = 1
+                    AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
+                    THEN marketing_contact_order.is_saas_bronze_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS group_member_of_saas_bronze_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_group_namespace = 1 
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_group_namespace = 1
                     AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
-                    THEN marketing_contact_order.is_saas_premium_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS group_member_of_saas_premium_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_group_namespace = 1 
-                    AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
-                    THEN marketing_contact_order.is_saas_ultimate_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_premium_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
-      END                                                                                        AS group_member_of_saas_ultimate_tier,      
-      CASE 
-        WHEN MAX(CASE 
+      END                                                                                        AS group_member_of_saas_premium_tier,
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_group_namespace = 1
+                    AND marketing_contact_order.marketing_contact_role = 'Group Namespace Member'
+                    THEN marketing_contact_order.is_saas_ultimate_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS group_member_of_saas_ultimate_tier,
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Owner'
-                                                                         ) 
+                                                                         )
                     THEN marketing_contact_order.is_saas_trial AND marketing_contact_order.trial_end_date >= CURRENT_DATE
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS group_owner_of_saas_trial,    
-      CASE 
-        WHEN MAX(CASE 
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS group_owner_of_saas_trial,
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Owner'
                                                                          )
-                    THEN marketing_contact_order.is_saas_free_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+                    THEN marketing_contact_order.is_saas_free_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS group_owner_of_saas_free_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Owner'
                                                                          )
-                    THEN marketing_contact_order.is_saas_bronze_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_bronze_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS group_owner_of_saas_bronze_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 0 
-                    AND marketing_contact_order.marketing_contact_role IN (
-                                                                          'Group Namespace Owner'
-                                                                         )
-                    THEN marketing_contact_order.is_saas_premium_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS group_owner_of_saas_premium_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Group Namespace Owner'
                                                                          )
-                    THEN marketing_contact_order.is_saas_ultimate_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_premium_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS group_owner_of_saas_premium_tier,
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 0
+                    AND marketing_contact_order.marketing_contact_role IN (
+                                                                          'Group Namespace Owner'
+                                                                         )
+                    THEN marketing_contact_order.is_saas_ultimate_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS group_owner_of_saas_ultimate_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Customer DB Owner'
                                                                           , 'Zuora Billing Contact'
-                                                                         ) 
+                                                                         )
                     THEN marketing_contact_order.is_saas_trial AND marketing_contact_order.trial_end_date >= CURRENT_DATE
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS responsible_for_group_saas_trial,    
-      CASE 
-        WHEN MAX(CASE 
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS responsible_for_group_saas_trial,
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Customer DB Owner'
                                                                           , 'Zuora Billing Contact'
                                                                          )
-                    THEN marketing_contact_order.is_saas_free_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
+                    THEN marketing_contact_order.is_saas_free_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
       END                                                                                        AS responsible_for_group_saas_free_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Customer DB Owner'
                                                                           , 'Zuora Billing Contact'
                                                                          )
-                    THEN marketing_contact_order.is_saas_bronze_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_bronze_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
       END                                                                                        AS responsible_for_group_saas_bronze_tier,
-      CASE 
-        WHEN MAX(CASE 
-                  WHEN marketing_contact_order.is_individual_namespace = 0 
-                    AND marketing_contact_order.marketing_contact_role IN (
-                                                                          'Customer DB Owner'
-                                                                          , 'Zuora Billing Contact'
-                                                                         )
-                    THEN marketing_contact_order.is_saas_premium_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS responsible_for_group_saas_premium_tier,
-      CASE 
-        WHEN MAX(CASE 
+      CASE
+        WHEN MAX(CASE
                   WHEN marketing_contact_order.is_individual_namespace = 0
                     AND marketing_contact_order.marketing_contact_role IN (
                                                                           'Customer DB Owner'
                                                                           , 'Zuora Billing Contact'
                                                                          )
-                    THEN marketing_contact_order.is_saas_ultimate_tier 
-                  ELSE NULL 
-                END) >= 1 THEN TRUE 
+                    THEN marketing_contact_order.is_saas_premium_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
         ELSE FALSE
-      END                                                                                        AS responsible_for_group_saas_ultimate_tier,      
-      CASE 
-        WHEN MAX(marketing_contact_order.is_self_managed_starter_tier)  >= 1 
-          THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS is_self_managed_starter_tier, 
-      CASE 
-        WHEN MAX(marketing_contact_order.is_self_managed_premium_tier)  >= 1 
-          THEN TRUE 
-        ELSE FALSE 
-      END                                                                                        AS is_self_managed_premium_tier, 
-      CASE 
-        WHEN MAX(marketing_contact_order.is_self_managed_ultimate_tier) >= 1 
-          THEN TRUE 
-        ELSE FALSE 
+      END                                                                                        AS responsible_for_group_saas_premium_tier,
+      CASE
+        WHEN MAX(CASE
+                  WHEN marketing_contact_order.is_individual_namespace = 0
+                    AND marketing_contact_order.marketing_contact_role IN (
+                                                                          'Customer DB Owner'
+                                                                          , 'Zuora Billing Contact'
+                                                                         )
+                    THEN marketing_contact_order.is_saas_ultimate_tier
+                  ELSE NULL
+                END) >= 1 THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS responsible_for_group_saas_ultimate_tier,
+      CASE
+        WHEN MAX(marketing_contact_order.is_self_managed_starter_tier)  >= 1
+          THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS is_self_managed_starter_tier,
+      CASE
+        WHEN MAX(marketing_contact_order.is_self_managed_premium_tier)  >= 1
+          THEN TRUE
+        ELSE FALSE
+      END                                                                                        AS is_self_managed_premium_tier,
+      CASE
+        WHEN MAX(marketing_contact_order.is_self_managed_ultimate_tier) >= 1
+          THEN TRUE
+        ELSE FALSE
       END                                                                                        AS is_self_managed_ultimate_tier,
       CASE
         WHEN MAX(marketing_contact_order.is_setup_for_company) = TRUE
@@ -689,15 +690,15 @@
                 CASE
                   WHEN marketing_contact_order.is_ultimate_parent_namespace = FALSE
                     THEN NULL
-                  ELSE IFNULL(marketing_contact_order.marketing_contact_role || ': ' || 
-                    IFNULL(marketing_contact_order.namespace_path, CASE 
+                  ELSE IFNULL(marketing_contact_order.marketing_contact_role || ': ' ||
+                    IFNULL(marketing_contact_order.namespace_path, CASE
                                             WHEN marketing_contact_order.self_managed_product_tier IS NOT NULL
-                                              THEN 'Self-Managed' 
-                                            ELSE '' 
-                                          END)  || ' | ' || 
-                    IFNULL(marketing_contact_order.saas_product_tier, '') || 
+                                              THEN 'Self-Managed'
+                                            ELSE ''
+                                          END)  || ' | ' ||
+                    IFNULL(marketing_contact_order.saas_product_tier, '') ||
                     IFNULL(marketing_contact_order.self_managed_product_tier, ''),
-                    
+
                     'No Namespace') END
                )                                                                                 AS role_tier_ultimate_namespace_text
 
@@ -708,7 +709,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       prep.*,
       IFF(individual_namespace_is_saas_bronze_tier
         OR group_owner_of_saas_bronze_tier
@@ -723,7 +724,7 @@
       IFF(individual_namespace_is_saas_ultimate_tier
         OR group_owner_of_saas_ultimate_tier
         OR group_member_of_saas_ultimate_tier
-        OR responsible_for_group_saas_ultimate_tier, 
+        OR responsible_for_group_saas_ultimate_tier,
         TRUE, FALSE)                                        AS is_saas_ultimate_tier,
       IFF(is_saas_bronze_tier
         OR is_self_managed_starter_tier,
@@ -733,7 +734,7 @@
         TRUE, FALSE)                                        AS is_premium_tier,
       IFF(is_saas_ultimate_tier
         OR is_self_managed_ultimate_tier,
-        TRUE, FALSE)                                        AS is_ultimate_tier,                                                      
+        TRUE, FALSE)                                        AS is_ultimate_tier,
       IFF(is_saas_bronze_tier
         OR is_saas_premium_tier
         OR is_saas_ultimate_tier,
@@ -755,11 +756,11 @@
       subscription_aggregate.min_subscription_start_date,
       subscription_aggregate.max_subscription_end_date,
       paid_subscription_aggregate.nbr_of_paid_subscriptions,
-      CASE 
+      CASE
         WHEN (prep.responsible_for_group_saas_free_tier
               OR prep.individual_namespace_is_saas_free_tier
               OR prep.group_owner_of_saas_free_tier
-             ) 
+             )
              AND NOT (prep.responsible_for_group_saas_ultimate_tier
                       OR prep.responsible_for_group_saas_premium_tier
                       OR prep.responsible_for_group_saas_bronze_tier
@@ -770,8 +771,8 @@
                       OR prep.group_owner_of_saas_premium_tier
                       OR prep.group_owner_of_saas_ultimate_tier
                      )
-          THEN TRUE 
-        ELSE FALSE 
+          THEN TRUE
+        ELSE FALSE
       END                                                                                        AS responsible_for_free_tier_only,
       marketing_contact.is_in_embargoed_country,
       marketing_contact.email_address,
@@ -819,7 +820,7 @@
                                             AS is_pql_change,
       latest_pql.pql_namespace_id,
       latest_pql.pql_namespace_name,
-      latest_pql.pql_namespace_name_masked, 
+      latest_pql.pql_namespace_name_masked,
       latest_pql.pql_product_interaction,
       latest_pql.pql_list_stages,
       latest_pql.pql_nbr_stages,
@@ -837,7 +838,7 @@
       marketing_contact.zuora_active_state,
       marketing_contact.wip_is_valid_email_address,
       marketing_contact.wip_invalid_email_address_reason,
-      
+
       IFF(contains(LOWER(marketing_contact.contact_role), 'gitlab admin') = TRUE, TRUE, FALSE)
                                                   AS is_gitlab_admin_in_sfdc,
 
@@ -913,9 +914,9 @@
       usage_metrics.usage_instance_user_count_not_aligned,
       usage_metrics.usage_historical_max_users_not_aligned,
       'Raw'                                                                                      AS lead_status,
-      'Snowflake Email Marketing Database'                                                       AS lead_source      
+      'Snowflake Email Marketing Database'                                                       AS lead_source
     FROM prep
-    LEFT JOIN marketing_contact 
+    LEFT JOIN marketing_contact
       ON marketing_contact.dim_marketing_contact_id = prep.dim_marketing_contact_id
     LEFT JOIN subscription_aggregate
       ON subscription_aggregate.dim_marketing_contact_id = marketing_contact.dim_marketing_contact_id
@@ -1005,7 +1006,7 @@
       'is_pql_change',
       'is_paid_tier_change',
       'is_ptpt_contact',
-      'is_ptpt_contact_change', 
+      'is_ptpt_contact_change',
       'ptpt_namespace_id',
       'ptpt_score_group',
       'ptpt_insights',

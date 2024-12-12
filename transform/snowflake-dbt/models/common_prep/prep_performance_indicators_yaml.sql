@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -12,12 +13,12 @@ WITH unioned AS (
 
   {{ dbt_utils.union_relations(
       relations=[
-          ref('performance_indicators_cost_source'), 
+          ref('performance_indicators_cost_source'),
           ref('performance_indicators_corporate_finance_source'),
           ref('performance_indicators_customer_support_source'),
-          ref('performance_indicators_dev_section_source'),              
-          ref('performance_indicators_development_department_source'),              
-          ref('performance_indicators_enablement_section_source'),          
+          ref('performance_indicators_dev_section_source'),
+          ref('performance_indicators_development_department_source'),
+          ref('performance_indicators_enablement_section_source'),
           ref('performance_indicators_engineering_source'),
           ref('performance_indicators_finance_source'),
           ref('performance_indicators_infrastructure_department_source'),

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception","product"]
+    tags=["mnpi_exception","product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{
@@ -32,7 +33,7 @@
     SELECT
       sm_free_users.ping_created_date_month::DATE                                               AS reporting_month,
       NULL                                                                                      AS dim_namespace_id,
-      sm_free_users.uuid,                                                            
+      sm_free_users.uuid,
       sm_free_users.host_name                                                                   AS hostname,
       sm_free_users.dim_installation_id,
       sm_free_users.ping_delivery_type                                                          AS delivery_type,
@@ -133,7 +134,7 @@
       sm_free_users.failed_deployments_28_days_event,
       sm_free_users.projects_compliance_framework_all_time_event,
       sm_free_users.commit_ci_config_file_28_days_user,
-      sm_free_users.view_audit_all_time_user,   
+      sm_free_users.view_audit_all_time_user,
       -- Wave 5.2
       sm_free_users.dependency_scanning_jobs_all_time_user,
       sm_free_users.analytics_devops_adoption_all_time_user,
@@ -149,7 +150,7 @@
       sm_free_users.author_epic_all_time_user,
       sm_free_users.author_issue_all_time_user,
       sm_free_users.failed_deployments_28_days_user,
-      sm_free_users.successful_deployments_28_days_user, 
+      sm_free_users.successful_deployments_28_days_user,
       -- Wave 5.3
       sm_free_users.geo_enabled,
       sm_free_users.auto_devops_pipelines_28_days_user,

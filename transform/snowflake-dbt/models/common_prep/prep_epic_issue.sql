@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -10,7 +11,7 @@
 
 , final AS (
 
-    SELECT 
+    SELECT
       -- Surrogate Key
       {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_epic_issues_source.epic_issues_relation_id']) }}  AS dim_epic_issue_sk,
 

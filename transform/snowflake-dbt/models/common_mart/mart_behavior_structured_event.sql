@@ -6,7 +6,8 @@
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true'
+    automatic_clustering='true',
+    snowflake_warehouse="lab_transforming_xl"
   )
 
 }}

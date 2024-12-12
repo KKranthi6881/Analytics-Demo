@@ -2,7 +2,8 @@
 -- depends_on: {{ ref('projects_part_of_product') }}
 
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception","product"]
+    tags=["mnpi_exception","product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([

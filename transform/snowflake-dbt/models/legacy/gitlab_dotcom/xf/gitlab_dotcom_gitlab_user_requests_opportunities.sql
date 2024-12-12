@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH issues_and_epics AS (
@@ -40,7 +41,7 @@ WITH issues_and_epics AS (
       noteable_type,
       link_id AS opportunity_id,
       sfdc_account_id
-    FROM notes    
+    FROM notes
 
 ), joined AS (
 
@@ -55,9 +56,9 @@ WITH issues_and_epics AS (
     INNER JOIN user_requests
       ON issues_epics_notes_unioned.noteable_id = user_requests.noteable_id
       AND issues_epics_notes_unioned.noteable_type = user_requests.noteable_type
-      AND issues_epics_notes_unioned.sfdc_account_id = user_requests.sfdc_account_id 
+      AND issues_epics_notes_unioned.sfdc_account_id = user_requests.sfdc_account_id
     INNER JOIN sfdc_opportunities
-      ON issues_epics_notes_unioned.opportunity_id = sfdc_opportunities.opportunity_id  
+      ON issues_epics_notes_unioned.opportunity_id = sfdc_opportunities.opportunity_id
 
 )
 

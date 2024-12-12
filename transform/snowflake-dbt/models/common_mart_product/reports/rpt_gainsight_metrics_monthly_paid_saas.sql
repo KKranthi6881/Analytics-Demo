@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{
@@ -22,7 +23,7 @@
       bdg_subscription_product_rate_plan.dim_subscription_id,
       bdg_subscription_product_rate_plan.dim_billing_account_id
     FROM bdg_subscription_product_rate_plan
-    LEFT JOIN charges 
+    LEFT JOIN charges
       ON charges.dim_subscription_id = bdg_subscription_product_rate_plan.dim_subscription_id
     WHERE bdg_subscription_product_rate_plan.product_deployment_type = 'GitLab.com'
       AND (

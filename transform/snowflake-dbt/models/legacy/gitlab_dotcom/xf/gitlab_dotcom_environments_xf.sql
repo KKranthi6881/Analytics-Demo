@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {% set fields_to_mask = ['environment_name'] %}
 
 WITH base AS (

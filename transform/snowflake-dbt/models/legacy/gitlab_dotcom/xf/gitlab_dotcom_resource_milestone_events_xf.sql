@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 WITH gitlab_dotcom_resource_milestone_events AS (
   
     SELECT *

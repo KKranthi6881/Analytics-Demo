@@ -1,6 +1,6 @@
 {{ config(
     tags=["product"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({

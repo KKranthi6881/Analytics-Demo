@@ -1,6 +1,7 @@
 {{ config(
     materialized = "incremental",
-    cluster_by = ['noteable_type']
+    cluster_by = ['noteable_type'],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 SELECT

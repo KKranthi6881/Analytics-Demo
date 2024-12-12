@@ -3,14 +3,15 @@
     unique_key='behavior_structured_event_pk',
     on_schema_change='sync_all_columns',
     tags=['product'],
-    post_hook=["{{ rolling_window_delete('behavior_at','day',190) }}"]
+    post_hook=["{{ rolling_window_delete('behavior_at','day',190) }}"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH source_190 AS (
 
   SELECT
-    {{ 
-      dbt_utils.star(from=ref('fct_behavior_structured_event_without_assignment'), 
+    {{
+      dbt_utils.star(from=ref('fct_behavior_structured_event_without_assignment'),
       except=[
         'CREATED_BY',
         'UPDATED_BY',
@@ -18,7 +19,7 @@ WITH source_190 AS (
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
     }}
   FROM {{ ref('fct_behavior_structured_event_without_assignment') }}
   WHERE DATE_TRUNC(MONTH, behavior_at) >= DATEADD(DAY, -190, DATE_TRUNC(DAY, CURRENT_DATE))

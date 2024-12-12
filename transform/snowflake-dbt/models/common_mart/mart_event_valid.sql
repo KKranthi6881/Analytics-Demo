@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -17,7 +18,7 @@
 -- this may be due to the size of the dimensions and the limited number of records needed from them but that was not verified
 -- the `namespace_project_map` finds the unique combination of namespace and project ids directly from the fct_event_valid table
 -- and not the fct_event_valid CTE as referencing the CTE caused significant spilling and a negative impact to performance.
--- Having the `namespace_project_map` built as a temp table in a pre-hook may be more stable long term but added complexity. 
+-- Having the `namespace_project_map` built as a temp table in a pre-hook may be more stable long term but added complexity.
 -- The  `namespace_project_attrs` CTE JOINs the namespace and project dimensions and with this set up Snowflake is able to pre-filter the dimensions to only the records needed.
 
 namespace_project_map AS (
@@ -54,8 +55,8 @@ fact AS (
         "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_event_valid
   WHERE event_date >= DATEADD('month', -24, DATE_TRUNC('month',CURRENT_DATE))
-  
-), 
+
+),
 
 fact_with_dims AS (
 
@@ -79,7 +80,7 @@ fact_with_dims AS (
   LEFT JOIN dim_user
     ON fact.dim_user_sk = dim_user.dim_user_sk
   LEFT JOIN dim_date
-    ON fact.dim_event_date_id = dim_date.date_id    
+    ON fact.dim_event_date_id = dim_date.date_id
 
 )
 

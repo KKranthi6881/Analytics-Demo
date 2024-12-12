@@ -1,7 +1,8 @@
 {{ config(
         materialized = "incremental",
         unique_key = "dim_behavior_operating_system_sk",
-        tags=['product']
+        tags=['product'],
+        snowflake_warehouse="lab_transforming_xl"
     )
 }}
 
@@ -20,9 +21,9 @@ WITH device_information AS (
   WHERE true
 
   {% if is_incremental() %}
-    
+
   AND behavior_at > (SELECT MAX(max_timestamp) FROM {{this}})
-    
+
   {% endif %}
 
   {{ dbt_utils.group_by(n=7) }}

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -11,7 +12,7 @@
 trials AS (
 
   SELECT DISTINCT
-    --Primary Key-- 
+    --Primary Key--
     {{ dbt_utils.generate_surrogate_key(['prep_trial.internal_order_id', 'prep_trial.dim_namespace_id', 'prep_trial.subscription_name', 'prep_trial.order_updated_at']) }} AS trial_pk,
 
     --Natural Key--

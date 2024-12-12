@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 
@@ -50,7 +51,7 @@
       prep_ci_runner.private_projects_minutes_cost_factor
 
     FROM prep_ci_build
-    LEFT JOIN prep_ci_runner 
+    LEFT JOIN prep_ci_runner
       ON prep_ci_build.dim_ci_runner_id = prep_ci_runner.dim_ci_runner_id
     LEFT JOIN prep_ci_stage
       ON prep_ci_build.dim_ci_stage_id = prep_ci_stage.dim_ci_stage_id

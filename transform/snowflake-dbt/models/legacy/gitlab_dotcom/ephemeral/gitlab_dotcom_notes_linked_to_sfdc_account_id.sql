@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -45,7 +46,7 @@ WITH gitlab_notes AS (
       noteable_type,
       "{{this.database}}".{{target.schema}}.id15to18(f.value::VARCHAR) AS sfdc_id_18char,
       SUBSTR(sfdc_id_18char, 0, 3)                         AS sfdc_id_prefix
-    FROM gitlab_notes, 
+    FROM gitlab_notes,
       TABLE(flatten(sfdc_link_array)) f
 
 ), gitlab_notes_zendesk_ticket_id_flattened AS (
@@ -55,7 +56,7 @@ WITH gitlab_notes AS (
       noteable_id,
       noteable_type,
       f.value AS zendesk_ticket_id
-    FROM gitlab_notes, 
+    FROM gitlab_notes,
       TABLE(flatten(zendesk_link_array)) f
 
 ), gitlab_notes_with_sfdc_objects AS (
@@ -75,8 +76,8 @@ WITH gitlab_notes AS (
           sfdc_leads.converted_account_id,
           sfdc_opportunities.account_id
       )                                                        AS sfdc_account_id
-    FROM gitlab_notes_sfdc_id_flattened  
-    LEFT JOIN sfdc_accounts 
+    FROM gitlab_notes_sfdc_id_flattened
+    LEFT JOIN sfdc_accounts
       ON gitlab_notes_sfdc_id_flattened.sfdc_id_18char = sfdc_accounts.account_id
     LEFT JOIN sfdc_contacts
       ON gitlab_notes_sfdc_id_flattened.sfdc_id_18char = sfdc_contacts.contact_id
@@ -84,7 +85,7 @@ WITH gitlab_notes AS (
       ON gitlab_notes_sfdc_id_flattened.sfdc_id_18char = sfdc_leads.lead_id
     LEFT JOIN sfdc_opportunities
       ON gitlab_notes_sfdc_id_flattened.sfdc_id_18char = sfdc_opportunities.opportunity_id
-    WHERE link_type IS NOT NULL            
+    WHERE link_type IS NOT NULL
 
 ), gitlab_notes_with_zendesk_ticket AS (
 

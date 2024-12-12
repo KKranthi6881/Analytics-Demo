@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH
@@ -12,7 +13,7 @@ source AS (
 current_flags AS (
 
   SELECT
-    dim_ping_instance_id,                                                                                
+    dim_ping_instance_id,
     DATE_TRUNC('week',source.ping_created_at)                                 AS ping_created_week,
     DATE_TRUNC('month',source.ping_created_at)                                AS ping_created_month,
     IFF(ROW_NUMBER() OVER (
@@ -25,7 +26,7 @@ current_flags AS (
       PARTITION BY source.uuid, source.host_id
       ORDER BY source.ping_created_at DESC, source.id DESC)                   AS next_ping_uploaded_at,
     CONDITIONAL_TRUE_EVENT(next_ping_uploaded_at != source.uploaded_at) OVER (
-      PARTITION BY source.uuid, source.host_id 
+      PARTITION BY source.uuid, source.host_id
       ORDER BY ping_created_at DESC, source.id DESC)                          AS uploaded_group
   FROM source
 

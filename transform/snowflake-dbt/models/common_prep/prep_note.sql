@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -20,9 +21,9 @@
 ]) }}
 
 , gitlab_dotcom_notes_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_notes_dedupe_source') }} 
+    FROM {{ ref('gitlab_dotcom_notes_dedupe_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -31,7 +32,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_notes_dedupe_source.id::NUMBER                                            AS dim_note_id,
       gitlab_dotcom_notes_dedupe_source.author_id::NUMBER                                     AS author_id,
       gitlab_dotcom_notes_dedupe_source.project_id::NUMBER                                    AS dim_project_id,
@@ -62,7 +63,7 @@
     FROM gitlab_dotcom_notes_dedupe_source
     LEFT JOIN prep_project ON gitlab_dotcom_notes_dedupe_source.project_id = prep_project.dim_project_id
     LEFT JOIN dim_epic ON gitlab_dotcom_notes_dedupe_source.noteable_id = dim_epic.epic_id
-    LEFT JOIN dim_namespace 
+    LEFT JOIN dim_namespace
         ON dim_epic.dim_namespace_sk = dim_namespace.dim_namespace_sk
     LEFT JOIN dim_namespace_plan_hist ON prep_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND gitlab_dotcom_notes_dedupe_source.created_at >= dim_namespace_plan_hist.valid_from

@@ -1,12 +1,13 @@
 {{ config({
      "tags":["product"],
-     "post-hook": "{{ missing_member_column(primary_key = 'dim_issue_sk', not_null_test_cols = []) }}"
+     "post-hook": "{{ missing_member_column(primary_key = 'dim_issue_sk', not_null_test_cols = []) }}",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 
 WITH prep_issue AS (
 
-    SELECT 
+    SELECT
 
       -- SURROGATE KEY
       dim_issue_sk,

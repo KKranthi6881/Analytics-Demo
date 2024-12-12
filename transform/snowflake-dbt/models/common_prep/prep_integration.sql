@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -16,9 +17,9 @@
 ]) }}
 
 , integration_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_integrations_source') }} 
+    FROM {{ ref('gitlab_dotcom_integrations_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -27,7 +28,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       {{ dbt_utils.generate_surrogate_key(['integration_source.integration_id']) }}      AS dim_integration_sk,
       integration_source.integration_id                                         AS integration_id,
       IFNULL(dim_project.dim_project_id, -1)                                    AS dim_project_id,
@@ -40,9 +41,9 @@
       integration_source.created_at::TIMESTAMP                                  AS created_at,
       integration_source.updated_at::TIMESTAMP                                  AS updated_at
     FROM  integration_source
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON  integration_source.project_id = dim_project.dim_project_id
-    LEFT JOIN dim_namespace_plan_hist 
+    LEFT JOIN dim_namespace_plan_hist
       ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
       AND  integration_source.created_at >= dim_namespace_plan_hist.valid_from
       AND  integration_source.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')

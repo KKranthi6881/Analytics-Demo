@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -18,9 +19,9 @@
 ]) }}
 
 , gitlab_dotcom_requirements_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_requirements_dedupe_source') }} 
+    FROM {{ ref('gitlab_dotcom_requirements_dedupe_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
@@ -29,7 +30,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_requirements_dedupe_source.id']) }}       AS dim_requirement_sk,
       gitlab_dotcom_requirements_dedupe_source.id::NUMBER                                  AS requirement_id,
       gitlab_dotcom_requirements_dedupe_source.project_id::NUMBER                          AS dim_project_id,

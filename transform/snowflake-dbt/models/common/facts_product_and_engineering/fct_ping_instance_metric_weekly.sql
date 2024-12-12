@@ -5,7 +5,8 @@
     materialized = "incremental",
     unique_key = "ping_instance_metric_id",
     on_schema_change="sync_all_columns",
-    post_hook=["DELETE FROM {{ this }} WHERE is_current_ping = FALSE"]
+    post_hook=["DELETE FROM {{ this }} WHERE is_current_ping = FALSE"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([

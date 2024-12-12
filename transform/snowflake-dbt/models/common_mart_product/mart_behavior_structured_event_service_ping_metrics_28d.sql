@@ -3,7 +3,8 @@
     post_hook=["{{ rolling_window_delete('behavior_at','day', 29) }}"],
     on_schema_change = "sync_all_columns",
     tags=["product", "mnpi_exception"],
-    full_refresh = only_force_full_refresh()
+    full_refresh = only_force_full_refresh(),
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH base AS (

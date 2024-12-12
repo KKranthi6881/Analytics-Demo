@@ -4,7 +4,8 @@
 {% set fields_to_mask = ['issue_title', 'issue_description'] %}
 
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -64,7 +65,7 @@
 
 ), agg_labels AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_issues_source.issue_id                                                          AS issue_id,
       ARRAY_AGG(LOWER(prep_labels.label_title)) WITHIN GROUP (ORDER BY prep_labels.label_title ASC) AS labels
     FROM gitlab_dotcom_issues_source
@@ -72,11 +73,11 @@
         ON gitlab_dotcom_issues_source.issue_id = prep_label_links.issue_id
     LEFT JOIN prep_labels
         ON prep_label_links.dim_label_id = prep_labels.dim_label_id
-    GROUP BY gitlab_dotcom_issues_source.issue_id  
+    GROUP BY gitlab_dotcom_issues_source.issue_id
 
 
 ), renamed AS (
-  
+
     SELECT
 
       -- SURROGATE KEY
@@ -87,7 +88,7 @@
 
       -- LEGACY NATURAL KEY
       gitlab_dotcom_issues_source.issue_id                                             AS dim_issue_id,
-      
+
       -- FOREIGN KEYS
       prep_project.dim_project_sk,
       namespace_prep.dim_namespace_sk,
@@ -136,7 +137,7 @@
       gitlab_dotcom_issues_source.state_id                                             AS issue_state_id,
       {{ map_state_id('gitlab_dotcom_issues_source.state_id') }}                       AS issue_state,
       gitlab_dotcom_work_item_type_source.work_item_type_name                          AS issue_type,
-      CASE 
+      CASE
         WHEN prep_issue_severity.severity = 4
           THEN 'S1'
         WHEN ARRAY_CONTAINS('severity::1'::variant, agg_labels.labels)
@@ -213,7 +214,7 @@
     FROM gitlab_dotcom_issues_source
     LEFT JOIN agg_labels
         ON gitlab_dotcom_issues_source.issue_id = agg_labels.issue_id
-    LEFT JOIN prep_project 
+    LEFT JOIN prep_project
       ON gitlab_dotcom_issues_source.project_id = prep_project.project_id
     LEFT JOIN prep_namespace_plan_hist
       ON prep_project.ultimate_parent_namespace_id = prep_namespace_plan_hist.dim_namespace_id

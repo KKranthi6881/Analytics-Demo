@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception","product"]
+    tags=["mnpi_exception","product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 
@@ -66,7 +67,7 @@
       instance_pings.is_internal,
       instance_pings.is_staging,
       instance_pings.instance_user_count,
-      instance_pings.historical_max_users, 
+      instance_pings.historical_max_users,
       COALESCE(map_license_account_md5.dim_subscription_id, map_license_account_sha256.dim_subscription_id)             AS dim_subscription_id,
       COALESCE(map_license_account_md5.dim_crm_account_id, map_license_account_sha256.dim_crm_account_id)               AS dim_crm_account_id,
       COALESCE(map_license_account_md5.dim_parent_crm_account_id, map_license_account_sha256.dim_parent_crm_account_id) AS dim_parent_crm_account_id
@@ -83,8 +84,8 @@
 
     SELECT
 
-    -- usage ping meta data 
-    core_instance_pings.dim_ping_instance_id, 
+    -- usage ping meta data
+    core_instance_pings.dim_ping_instance_id,
     core_instance_pings.ping_created_at,
     core_instance_pings.ping_created_date_28_days_earlier,
     core_instance_pings.ping_created_date_year,
@@ -92,30 +93,30 @@
     core_instance_pings.ping_created_date_week,
     core_instance_pings.ping_created_date,
 
-    -- instance settings 
-    core_instance_pings.dim_instance_id                                                                                AS uuid, 
+    -- instance settings
+    core_instance_pings.dim_instance_id                                                                                AS uuid,
     core_instance_pings.ping_delivery_type,
-    core_instance_pings.ping_deployment_type, 
+    core_instance_pings.ping_deployment_type,
     core_instance_pings.dim_installation_id,
-    version                                                                                                            AS instance_version, 
+    version                                                                                                            AS instance_version,
     core_instance_pings.cleaned_version,
     core_instance_pings.version_is_prerelease,
     core_instance_pings.major_version,
     core_instance_pings.minor_version,
     core_instance_pings.major_minor_version,
-    core_instance_pings.product_tier, 
+    core_instance_pings.product_tier,
     core_instance_pings.ping_edition,
-    core_instance_pings.host_name, 
-    core_instance_pings.dim_host_id, 
-    core_instance_pings.installation_type, 
-    core_instance_pings.is_internal, 
+    core_instance_pings.host_name,
+    core_instance_pings.dim_host_id,
+    core_instance_pings.installation_type,
+    core_instance_pings.is_internal,
     core_instance_pings.is_staging,
-    core_instance_pings.installation_creation_date,    
+    core_instance_pings.installation_creation_date,
 
-    -- instance user statistics 
+    -- instance user statistics
     core_instance_pings.raw_usage_data_payload['license_billable_users']::NUMBER(38,0)                                AS license_billable_users, --does not exist in dim_ping_instance,may need to add it eventually
-    instance_user_count, 
-    historical_max_users, 
+    instance_user_count,
+    historical_max_users,
     license_md5,
     license_sha256,
     instance_types.instance_type,

@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {{ simple_cte([
     ('prep_label_links', 'prep_label_links'),
     ('prep_labels', 'prep_labels'),

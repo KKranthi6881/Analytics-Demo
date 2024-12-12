@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 WITH members AS ( -- direct group and project members
 
     SELECT *

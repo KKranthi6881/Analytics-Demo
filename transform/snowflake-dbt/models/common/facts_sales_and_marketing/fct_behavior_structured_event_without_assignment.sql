@@ -4,10 +4,11 @@
         on_schema_change='sync_all_columns',
         tags=['product'],
         full_refresh= only_force_full_refresh(),
-        cluster_by=['behavior_at::DATE']
+        cluster_by=['behavior_at::DATE'],
+        snowflake_warehouse="lab_transforming_xl"
 ) }}
 
-{{ 
+{{
     simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
     ('dim_behavior_event', 'dim_behavior_event')
@@ -16,9 +17,9 @@
 
 , final AS (
 
-    SELECT 
-    
-      {{ 
+    SELECT
+
+      {{
       dbt_utils.star(from=ref('fct_behavior_structured_event'),
       relation_alias='fct_behavior_structured_event',
       except=[
@@ -28,7 +29,7 @@
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
       }}
 
     FROM fct_behavior_structured_event

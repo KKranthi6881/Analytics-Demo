@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -80,7 +81,7 @@ usage_data_w_date AS (
     prep_ping_instance.raw_usage_data_id                                                                          AS raw_usage_data_id,
     prep_ping_instance.container_registry_vendor                                                                  AS container_registry_vendor,
     prep_ping_instance.container_registry_version                                                                 AS container_registry_version,
-    IFF(prep_ping_instance.license_expires_at >= prep_ping_instance.ping_created_at 
+    IFF(prep_ping_instance.license_expires_at >= prep_ping_instance.ping_created_at
         OR prep_ping_instance.license_expires_at IS NULL, prep_ping_instance.main_edition, 'EE Free')             AS cleaned_edition,
     prep_ping_instance.is_dedicated_metric                                                                        AS is_dedicated_metric,
     prep_ping_instance.is_dedicated_hostname                                                                      AS is_dedicated_hostname,
@@ -108,13 +109,13 @@ usage_data_w_date AS (
     current_flags.last_ping_of_week_flag                                                                          AS is_last_ping_of_week,
     current_flags.next_ping_uploaded_at,
     current_flags.uploaded_group,
-    
+
     REPLACE(REPLACE(REPLACE(
                         LOWER((prep_ping_instance.raw_usage_data_payload['settings']['collected_data_categories']::VARCHAR)),
                         '"', ''), '[', ''), ']', '')                                                              AS collected_data_categories,
     prep_ping_instance.raw_usage_data_payload,
 
-    -- versions 
+    -- versions
     REGEXP_REPLACE(NULLIF(prep_ping_instance.version, ''), '[^0-9.]+')                                            AS cleaned_version,
     IFF(prep_ping_instance.version ILIKE '%-pre', True, False)                                                    AS version_is_prerelease,
     SPLIT_PART(cleaned_version, '.', 1)::NUMBER                                                                   AS major_version,

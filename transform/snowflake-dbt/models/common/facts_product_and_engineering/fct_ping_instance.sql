@@ -2,7 +2,8 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     on_schema_change='sync_all_columns',
-    unique_key = "ping_instance_id"
+    unique_key = "ping_instance_id",
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -15,7 +16,7 @@
     ('prep_ping_instance', 'prep_ping_instance'),
     ('dim_crm_account','dim_crm_account'),
     ('prep_app_release_major_minor', 'prep_app_release_major_minor'),
-    ('dim_installation', 'dim_installation') 
+    ('dim_installation', 'dim_installation')
     ])
 
 }}
@@ -95,8 +96,8 @@
     -- Adding the QUALIFY statement because of the latest_version CTE. There is rare case when the ping_created_at is right between the last day of a release and when the new one comes out.
     -- This causes two records to be matched and then we have two records per one ping.
     -- The rank statements gets rid of this. Using rank instead row_number since rank will preserve other might be duplicates in the data, while rank only addresses
-    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition. 
-      
+    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition.
+
 ), prep_usage_ping_and_license AS (
 
     SELECT
@@ -113,7 +114,7 @@
       prep_usage_ping_cte.dim_host_id                                                                     AS dim_host_id,
       prep_usage_ping_cte.dim_installation_id                                                             AS dim_installation_id,
       COALESCE(sha256.dim_license_id, md5.dim_license_id)                                                 AS dim_license_id,
-      prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk, 
+      prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk,
       prep_usage_ping_cte.dim_latest_available_app_release_major_minor_sk                                 AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_cte.license_sha256                                                                  AS license_sha256,
       prep_usage_ping_cte.license_md5                                                                     AS license_md5,

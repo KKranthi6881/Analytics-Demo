@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH versions AS (
@@ -18,7 +19,7 @@ WITH versions AS (
       IFF(patch_number = 0, TRUE, FALSE)    AS is_monthly_release,
       created_at::DATE                      AS release_date,
       updated_at::DATE                      AS updated_date
-    FROM versions  
+    FROM versions
 
 ) , final AS (
 
@@ -46,18 +47,18 @@ WITH versions AS (
       release_date,
       updated_date
 
-    FROM calculated  
+    FROM calculated
 
 UNION ALL
 
-SELECT 
+SELECT
 
      --surrogate_key
       {{ dbt_utils.generate_surrogate_key(['-1']) }} AS dim_app_release_sk,
 
       --natural key
       '-1'                                  AS dim_app_release_id,
-    
+
      --attributes
      'Missing application'                  AS missing_application,
      'Missing version'                      AS version,
@@ -70,7 +71,7 @@ SELECT
       '9999-12-31'                          AS release_date,
       '9999-12-31'                          AS updated_date
 
-)    
+)
 
 {{ dbt_audit(
     cte_ref="final",

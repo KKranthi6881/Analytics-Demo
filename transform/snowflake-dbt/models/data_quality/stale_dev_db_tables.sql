@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 {{ simple_cte([
     ('snowflake_databases', 'snowflake_databases_source'),
     ('snowflake_tables', 'snowflake_tables_source'),

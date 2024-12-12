@@ -1,7 +1,8 @@
 {{
   config(
     materialized='table',
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse="lab_transforming_xl"
   )
 }}
 
@@ -12,7 +13,7 @@ WITH events AS (
   -- only include redis_hll metrics with 28d time frame, which limits to user-based metrics
   -- more details here: https://gitlab.com/gitlab-org/gitlab/-/issues/411607#note_1392956155
   WHERE data_source IN (
-    'redis_hll', 
+    'redis_hll',
     'internal_events'
   )
     AND time_frame = '28d'

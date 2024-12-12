@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -122,7 +123,7 @@ joined AS (
 final AS (
 
   SELECT
-    --Primary Key-- 
+    --Primary Key--
     {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.dim_subscription_id', 'joined.order_updated_at']) }} AS trial_pk,
 
     --Natural Key--
@@ -135,7 +136,7 @@ final AS (
     joined.user_id,
     joined.dim_subscription_id,
 
-    --Other Attributes                                                                                           
+    --Other Attributes
     joined.is_gitlab_user,
     joined.user_created_at,
 

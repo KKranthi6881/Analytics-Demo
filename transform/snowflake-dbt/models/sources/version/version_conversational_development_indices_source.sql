@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "id"
+    "unique_key": "id",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 
@@ -50,7 +51,7 @@ WITH source AS (
       percentage_service_desk_issues::FLOAT        AS percentage_service_desk_issues,
       created_at::TIMESTAMP                        AS created_at,
       updated_at::TIMESTAMP                        AS updated_at
-    FROM source  
+    FROM source
 
 )
 

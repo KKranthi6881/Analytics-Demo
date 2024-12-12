@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -10,7 +11,7 @@
 ]) }}
 
 , renamed AS (
-  
+
     SELECT
       gitlab_dotcom_labels_source.label_id                              AS dim_label_id,
       -- FOREIGN KEYS
@@ -25,12 +26,12 @@
       gitlab_dotcom_labels_source.created_at,
       dim_date.date_id                                                  AS created_date_id
     FROM gitlab_dotcom_labels_source
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON gitlab_dotcom_labels_source.project_id = dim_project.dim_project_id
     LEFT JOIN dim_namespace_plan_hist ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND gitlab_dotcom_labels_source.created_at >= dim_namespace_plan_hist.valid_from
         AND gitlab_dotcom_labels_source.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON TO_DATE(gitlab_dotcom_labels_source.created_at) = dim_date.date_day
 
 )

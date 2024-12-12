@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 WITH prep_ci_runner AS (
@@ -37,7 +38,7 @@ WITH prep_ci_runner AS (
       --- Internal GitLab Runners
       WHEN ci_runner_description ILIKE 'gitlab-shared-runners-manager%'
         THEN 'gitlab-internal-runner-mgr'
-      --- Window Runners 
+      --- Window Runners
       WHEN ci_runner_description ILIKE 'windows-shared-runners-manager%'
         THEN 'windows-runner-mgr'
       --- Shared Runners

@@ -2,7 +2,8 @@
   config(
     tags=["product", "mnpi_exception"],
     schema="common_mart_product",
-    materialized="view"
+    materialized="view",
+    snowflake_warehouse="lab_transforming_xl"
   )
 }}
 

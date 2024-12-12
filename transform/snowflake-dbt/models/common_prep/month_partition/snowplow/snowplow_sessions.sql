@@ -1,3 +1,7 @@
+{{ config(
+    warehouse = 'lab_transforming_xl'
+) }}
+
 WITH snowplow_sessions as (
 
     select * from {{ ref('snowplow_sessions_tmp') }}

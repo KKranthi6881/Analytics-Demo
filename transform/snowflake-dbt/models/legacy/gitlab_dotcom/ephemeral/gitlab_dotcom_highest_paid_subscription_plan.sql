@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "ephemeral"
+    "materialized": "ephemeral",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 

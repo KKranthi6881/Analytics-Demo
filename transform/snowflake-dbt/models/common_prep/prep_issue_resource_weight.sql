@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -16,9 +17,9 @@
 ]) }}
 
 , resource_weight_events AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_resource_weight_events_source') }} 
+    FROM {{ ref('gitlab_dotcom_resource_weight_events_source') }}
     {% if is_incremental() %}
 
     WHERE created_at > (SELECT MAX(created_at) FROM {{this}})
@@ -27,7 +28,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       resource_weight_event_id                                      AS dim_resource_weight_id,
       resource_weight_events.user_id                                AS dim_user_id,
       resource_weight_events.created_at,

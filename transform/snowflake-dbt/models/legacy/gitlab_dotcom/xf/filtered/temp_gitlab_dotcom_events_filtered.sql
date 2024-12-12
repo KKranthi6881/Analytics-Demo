@@ -1,6 +1,7 @@
 {{ config(
     materialized = "incremental",
-    cluster_by=['target_type', 'event_action_type_id']
+    cluster_by=['target_type', 'event_action_type_id'],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 SELECT

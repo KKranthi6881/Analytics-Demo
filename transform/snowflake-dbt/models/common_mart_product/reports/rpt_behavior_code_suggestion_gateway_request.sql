@@ -4,8 +4,9 @@
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
-    cluster_by=['behavior_at::DATE']
-  ) 
+    cluster_by=['behavior_at::DATE'],
+    snowflake_warehouse="lab_transforming_xl"
+  )
 
 }}
 

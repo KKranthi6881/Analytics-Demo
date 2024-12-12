@@ -1,5 +1,6 @@
 {{ config({
-    "schema": "legacy"
+    "schema": "legacy",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 

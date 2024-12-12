@@ -1,4 +1,7 @@
-{{ config(materialized='table') }}
+{{ config(
+  materialized='table',
+  snowflake_warehouse="lab_transforming_xl"
+) }}
 
 {{ simple_cte([
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
@@ -259,5 +262,5 @@ SELECT *,
    LAG(account_level_cd_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_cd_color_previous_month,
    LAG(account_level_cd_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_cd_color_previous_3_month,
    LAG(account_level_security_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_month,
-   LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_3_month 
+   LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_3_month
 FROM final

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse= "lab_transforming_xl"
 ) }}
 
 {{ config({
@@ -44,7 +45,7 @@ WITH project_created AS (
   {% for event_cte in event_ctes %}
 
     SELECT *
-    FROM {{ event_cte }} 
+    FROM {{ event_cte }}
 
     {%- if not loop.last %}
       UNION

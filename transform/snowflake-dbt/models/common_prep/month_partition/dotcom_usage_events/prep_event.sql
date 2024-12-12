@@ -1,10 +1,11 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {% set year_value = var('year', (run_started_at - modules.datetime.timedelta(2)).strftime('%Y')) %}
 {% set month_value = var('month', (run_started_at - modules.datetime.timedelta(2)).strftime('%m')) %}
-   
+
 
 {%- set event_ctes = [
   {
@@ -553,7 +554,7 @@
     SELECT *
     FROM prep_ci_build
     WHERE secure_ci_build_type = 'container_scanning'
-    
+
 ), sast_jobs AS (
 
     SELECT *
@@ -637,7 +638,7 @@
 
 ), project_prometheus_source AS (
 
-    SELECT *, 
+    SELECT *,
       dim_date_id AS created_date_id
     FROM  prep_project
     WHERE ARRAY_CONTAINS('Integrations::Prometheus'::VARIANT, active_service_types_array)
@@ -650,7 +651,7 @@
     WHERE ARRAY_CONTAINS('incident'::variant, labels)
 
 ), issue_creation_other_source AS (
-    
+
     SELECT
       *
     FROM prep_issue
@@ -674,12 +675,12 @@
       {%- elif event_cte.ultimate_parent_namespace_column_name != 'NULL' %}
         NULL                                                                                                   AS dim_project_id,
         'group'                                                                                                AS parent_type,
-        {{ event_cte.source_cte_name}}.{{ event_cte.ultimate_parent_namespace_column_name }}                   AS parent_id, 
+        {{ event_cte.source_cte_name}}.{{ event_cte.ultimate_parent_namespace_column_name }}                   AS parent_id,
         {{ event_cte.source_cte_name}}.ultimate_parent_namespace_id                                            AS ultimate_parent_namespace_id,
       {%- else %}
         NULL                                                                                                   AS dim_project_id,
         NULL                                                                                                   AS parent_type,
-        NULL                                                                                                   AS parent_id, 
+        NULL                                                                                                   AS parent_id,
         NULL                                                                                                   AS ultimate_parent_namespace_id,
       {%- endif %}
       {%- if event_cte.project_column_name != 'NULL' or event_cte.ultimate_parent_namespace_column_name != 'NULL' %}
@@ -690,7 +691,7 @@
         34                                                                                                     AS plan_id_at_event_timestamp,
         'free'                                                                                                 AS plan_name_at_event_timestamp,
         FALSE                                                                                                  AS plan_was_paid_at_event_timestamp,
-      {%- endif %}  
+      {%- endif %}
       {%- if event_cte.user_column_name != 'NULL' %}
         {{ event_cte.source_cte_name}}.{{ event_cte.user_column_name }}                                        AS dim_user_id,
         prep_user.created_at                                                                                   AS user_created_at,
@@ -720,22 +721,22 @@
         NULL                                                                                                   AS is_blocked_namespace_creator,
         NULL                                                                                                   AS namespace_is_internal,
         NULL                                                                                                   AS days_since_namespace_creation_at_event_date,
-      {%- endif %}   
+      {%- endif %}
       {%- if event_cte.project_column_name != 'NULL' %}
         FLOOR(
         DATEDIFF('day',
                 dim_project.created_at::DATE,
-                {{ event_cte.source_cte_name}}.created_at::DATE))                                              AS days_since_project_creation_at_event_date, 
+                {{ event_cte.source_cte_name}}.created_at::DATE))                                              AS days_since_project_creation_at_event_date,
         IFNULL(dim_project.is_imported, FALSE)                                                                 AS project_is_imported,
         dim_project.is_learn_gitlab                                                                            AS project_is_learn_gitlab
       {%- else %}
         NULL                                                                                                   AS days_since_project_creation_at_event_date,
         NULL                                                                                                   AS project_is_imported,
         NULL                                                                                                   AS project_is_learn_gitlab
-      {%- endif %}                                                                       
+      {%- endif %}
     FROM {{ event_cte.source_cte_name }}
     {%- if event_cte.project_column_name != 'NULL' %}
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON {{event_cte.source_cte_name}}.{{event_cte.project_column_name}} = dim_project.dim_project_id
     {%- endif %}
     {%- if event_cte.ultimate_parent_namespace_column_name != 'NULL' %}

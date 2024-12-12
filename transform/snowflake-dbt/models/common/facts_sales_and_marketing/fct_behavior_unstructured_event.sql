@@ -1,12 +1,13 @@
 {{ config(
-    
+
         materialized = "incremental",
         unique_key = "fct_behavior_unstructured_sk",
         full_refresh = only_force_full_refresh(),
         on_schema_change = 'sync_all_columns',
         tags=['product'],
         cluster_by = ['behavior_at::DATE']
-
+,
+snowflake_warehouse="lab_transforming_xl"
 ) }}
 
 {{ simple_cte([
@@ -92,7 +93,7 @@
       focus_form_node_name,
       gsc_is_gitlab_team_member
     FROM unstruct_event
-      
+
 )
 
 {{ dbt_audit(

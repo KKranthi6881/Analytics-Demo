@@ -1,11 +1,12 @@
 {{ config({
     "database": env_var('SNOWFLAKE_PROD_DATABASE') ,
-    "schema": "legacy"
+    "schema": "legacy",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 WITH namespace_groups AS (
 
-  SELECT 
+  SELECT
     namespace_id                                        AS group_id,
     namespace_name                                      AS group_name,
     namespace_path                                      AS group_path,

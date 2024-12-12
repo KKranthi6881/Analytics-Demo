@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "event_id"
+    "unique_key": "event_id",
+    "snowflake_warehouse": "lab_transforming_xl"
     })
 }}
 
@@ -30,11 +31,11 @@ WITH source AS (
     FROM {{ ref('gitlab_dotcom_plans') }}
 
 ), users AS (
-    
+
     SELECT *
     FROM {{ ref('gitlab_dotcom_users') }} users
     WHERE {{ filter_out_blocked_users('users', 'user_id') }}
-  
+
 ), joined AS (
 
     SELECT

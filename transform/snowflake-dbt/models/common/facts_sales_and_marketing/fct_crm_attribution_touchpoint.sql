@@ -175,9 +175,9 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_weight_u_shaped,
       bizible_attribution_touchpoints.bizible_weight_w_shaped,
       data_driven_weight_calculation_final.is_mgp_opportunity,
-      data_driven_weight_calculation_final.gitlab_model_weight,
-      data_driven_weight_calculation_final.time_decay_model_weight,
-      data_driven_weight_calculation_final.data_driven_model_weight,
+      IFNULL(data_driven_weight_calculation_final.gitlab_model_weight,0)      AS gitlab_model_weight,
+      IFNULL(data_driven_weight_calculation_final.time_decay_model_weight,0)  AS time_decay_model_weight,
+      IFNULL(data_driven_weight_calculation_final.data_driven_model_weight,0) AS data_driven_model_weight,
      
 	  -- touchpoint revenue info
       bizible_attribution_touchpoints.bizible_revenue_full_path,

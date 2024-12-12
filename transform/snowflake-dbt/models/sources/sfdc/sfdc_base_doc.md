@@ -55,6 +55,12 @@ Custom source table: This table contains executive business review data.
 
 {% enddocs %}
 
+{% docs sfdc_hg_insights_technographics_source %}
+
+This table contains snapshotted HG Insights Technographic data for accounts and leads.
+
+{% enddocs %}
+
 {% docs sfdc_lead_source %}
 
 The lead source table contains info about your leads, who are prospects or potential Opportunities. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#lead)

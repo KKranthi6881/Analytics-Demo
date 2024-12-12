@@ -39,6 +39,7 @@
         trial_type,
         activity_type,
         in_current_scoring_model,
+        is_person_activity,
         scored_action
     FROM prep_marketo_activity
 

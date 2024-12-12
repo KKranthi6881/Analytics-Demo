@@ -780,6 +780,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: prep_quote
     description: '{{ doc("prep_quote") }}'

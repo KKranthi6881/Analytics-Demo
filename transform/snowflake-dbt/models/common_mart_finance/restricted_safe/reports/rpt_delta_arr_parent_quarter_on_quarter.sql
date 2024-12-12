@@ -119,13 +119,18 @@ final_arr AS (
     py_arr_with_cy_parent.py_product_ranking                                                                                                                                                   AS prior_quarter_product_ranking,
     CASE
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 100000 THEN '1. ARR > $100K'
-      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 100000 AND SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
+      WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) > 5000 THEN '2. ARR $5K-100K'
       WHEN SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr)) <= 5000 THEN '3. ARR <= $5K'
     END                                                                                                                                                                                        AS prior_quarter_arr_band,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_mrr))                                                                                                                                              AS prior_quarter_mrr,
     SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_mrr))                                                                                                                                        AS current_quarter_mrr,
     SUM(ZEROIFNULL(py_arr_with_cy_parent.py_arr))                                                                                                                                              AS prior_quarter_arr,
     SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr))                                                                                                                                        AS current_quarter_arr,
+    CASE
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) > 100000 THEN '1. ARR > $100K'
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) > 5000 THEN '2. ARR $5K-100K'
+      WHEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr)) <= 5000 THEN '3. ARR <= $5K'
+    END                                                                                                                                                                                        AS current_quarter_arr_band,
     CASE
       WHEN py_arr_with_cy_parent.parent_account_id_in_delta_arr_month IS NULL
         THEN SUM(ZEROIFNULL(cy_arr_with_cy_parent.retained_arr))
@@ -257,6 +262,7 @@ SELECT
   current_quarter_mrr,
   prior_quarter_arr,
   current_quarter_arr,
+  current_quarter_arr_band,
   new_arr,
   churn_arr,
   gross_retention_arr,

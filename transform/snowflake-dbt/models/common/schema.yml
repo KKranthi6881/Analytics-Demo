@@ -488,6 +488,8 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'
@@ -1004,6 +1006,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The type of action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: fct_marketo_activity
     description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities

@@ -63,6 +63,7 @@
         dim_marketo_activity.activity_type,
         dim_marketo_activity.in_current_scoring_model,
         dim_marketo_activity.scored_action,
+        dim_marketo_activity.is_person_activity,
 
   -- Lead Scores
         fct_marketo_activity.score_change_net_value,

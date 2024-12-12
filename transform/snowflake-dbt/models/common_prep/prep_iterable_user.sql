@@ -7,11 +7,7 @@
 , iterable_user_history_source_hash AS (
 
     SELECT
-        {{ hash_sensitive_columns('iterable_user_history_source') }},
-        CASE
-            WHEN iterable_user_phone_number_updated_at = '' THEN NULL
-            ELSE iterable_user_phone_number_updated_at
-        END AS iterable_user_phone_number_updated_at_clean
+        {{ hash_sensitive_columns('iterable_user_history_source') }}
     FROM iterable_user_history_source
 
 ), 
@@ -19,7 +15,7 @@
 final AS (
 
     SELECT
-        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
+        {{ dbt_utils.generate_surrogate_key(['iterable_user_history_source_hash.iterable_user_fivetran_id','iterable_user_history_source_hash.iterable_user_updated_at','iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id']) }} AS dim_iterable_user_history_sk,
         iterable_user_history_source_hash.iterable_user_fivetran_id,
         iterable_user_history_source_hash.iterable_user_email_hash,
         iterable_user_history_source_hash.iterable_user_first_name_hash,
@@ -37,7 +33,7 @@ final AS (
         iterable_user_history_source_hash.iterable_user_phone_number_carrier,
         iterable_user_history_source_hash.iterable_user_phone_number_country_code_iso,
         iterable_user_history_source_hash.iterable_user_phone_number_line_type,
-        iterable_user_history_source_hash.iterable_user_phone_number_updated_at_clean AS iterable_user_phone_number_updated_at,
+        iterable_user_history_source_hash.iterable_user_phone_number_updated_at,
         iterable_user_history_source_hash.iterable_user_additional_properties,
         iterable_user_unsubscribed_channel_source.iterable_user_unsubscribed_channel_id,
         iterable_channel_source.iterable_channel_type AS iterable_user_unsubscribed_channel_type,

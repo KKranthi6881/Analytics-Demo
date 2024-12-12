@@ -38,8 +38,8 @@ WITH bizible_attribution_touchpoints AS (
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
         CASE
-          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.dim_crm_opportunity_id) >= 2 AND touchpoints.order_type = '1. New - First Order' THEN TRUE
-          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.dim_crm_opportunity_id) >= 3 THEN TRUE
+          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 2 AND touchpoints.order_type = '1. New - First Order' THEN TRUE
+          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 3 THEN TRUE
           ELSE FALSE
         END AS is_mgp_opportunity,
         DATEDIFF(DAY,bizible_touchpoint_datetime,prep_crm_opportunity.arr_created_date) AS touchpoint_to_arr_days,

@@ -288,6 +288,7 @@
 # ======
 
 🛃dbt_sqlfluff:
+  <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc
   script:
     - set +e

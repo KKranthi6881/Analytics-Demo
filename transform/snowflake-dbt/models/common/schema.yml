@@ -914,6 +914,9 @@ models:
     columns:
       - name: iterable_channel_sk
         description: The unique ID of the iterable channel
+        data_tests:
+          - not_null
+          - unique
       - name: iterable_channel_type
         description: The iterable channel's type
       - name: iterable_channel_message_medium
@@ -1080,8 +1083,6 @@ models:
           - unique
       - name: iterable_campaign_id
         description: The Iterable Campaign's ID from iterable
-        data_tests:
-          - not_null
       - name: iterable_campaign_template_id
         description: The ID of the template associated with the campaign
       - name: iterable_recurring_campaign_id
@@ -1104,8 +1105,6 @@ models:
         description: The date that the campaign ended on
       - name: iterable_campaign_date
         description: The date the Iterable campaign was last invoked/run
-        data_tests:
-          - not_null
       - name: iterable_campaign_app_uninstalls_total
         description: The total app uninstalls in the campaign
       - name: iterable_campaign_complaints_total

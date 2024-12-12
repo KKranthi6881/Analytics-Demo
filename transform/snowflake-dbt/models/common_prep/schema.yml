@@ -427,7 +427,7 @@ models:
   - name: prep_iterable_user
     description: Prep source for Iterable users. 
     columns:
-      - name: iterable_user_unique_id
+      - name: iterable_user_sk
         description: Surrogate unique id for users
         data_tests:
           - not_null

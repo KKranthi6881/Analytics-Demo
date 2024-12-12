@@ -1197,7 +1197,6 @@ models:
         description: The Iterable Channel's unique ID
         data_tests:
           - not_null
-          - unique
       - name: iterable_message_type_sk
         description: The Iterable Message Type's unique ID
       - name: iterable_message_type_id

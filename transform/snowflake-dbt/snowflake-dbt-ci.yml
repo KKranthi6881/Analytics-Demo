@@ -217,7 +217,7 @@
 # SAFE Models Check
 # ======
 
-.safe_models_check: &safe_models_check
+safe_models_check: &safe_models_check
   <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc
   only:

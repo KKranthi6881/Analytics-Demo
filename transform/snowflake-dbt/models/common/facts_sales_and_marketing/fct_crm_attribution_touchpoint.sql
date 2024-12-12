@@ -38,7 +38,7 @@ WITH bizible_attribution_touchpoints AS (
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
         CASE
-          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 2 AND bizible_attribution_touchpoints.order_type = '1. New - First Order' 
+          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 2 AND prep_crm_opportunity.order_type = '1. New - First Order' 
             THEN TRUE
           WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 3 
             THEN TRUE

@@ -46,6 +46,7 @@ exposures:
     depends_on:
       - ref('mart_arr_snapshot_model')
       - ref('mart_product_usage_paid_user_metrics_monthly')
+      - ref('mart_crm_opportunity_daily_snapshot')
       - ref('monthly_stage_usage_by_account')
       - ref('dim_ping_instance')
       - ref('mart_arr_snapshot_bottom_up')

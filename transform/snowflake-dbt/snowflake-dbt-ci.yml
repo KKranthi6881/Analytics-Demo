@@ -225,6 +225,7 @@
       - "transform/snowflake-dbt/models/**/*.sql"
     refs:
       - merge_request
+  when: always
   allow_failure: False
 
 🚫safe_model_script:

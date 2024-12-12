@@ -4043,6 +4043,7 @@ roles:
         - dev_xs
   - juwong:
       member_of:
+        - data_team_analyst
         - engineer
         - snowflake_analyst_safe
       warehouses:

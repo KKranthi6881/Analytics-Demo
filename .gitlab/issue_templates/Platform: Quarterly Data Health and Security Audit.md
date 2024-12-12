@@ -15,7 +15,7 @@ Below checklist of activities would be run once for quarter to validate security
 
 ## DBT Execution
 1. [ ] DBT Execution: Generate report on top 25 long running dbt models. [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/dbt.md)
-2. [ ] DBT Execution: Generate a report with all models that have the `mnpi_exception` tag applied for review.
+2. [ ] DBT Execution: Generate a report with all models that have the `mnpi_exception` tag applied for review. [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/dbt.md?ref_type=heads#generate-a-report-with-all-models-that-have-the-mnpi_exception-tag-applied-for-review)
  
 ## AIRFLOW
 1. [ ] Airflow: Validate off-boarded employees have been removed from Airflow access. [Runbook](https://gitlab.com/gitlab-data/runbooks/-/blob/main/quarterly_data_health_and_security_audit/airflow.md#validate-off-boarded-employees-have-been-removed-from-airflow-access)

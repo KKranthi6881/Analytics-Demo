@@ -21,7 +21,7 @@ WITH source AS (
         phone_number_carrier::VARCHAR                AS iterable_user_phone_number_carrier,
         phone_number_country_code_iso::VARCHAR       AS iterable_user_phone_number_country_code_iso,
         phone_number_line_type::VARCHAR              AS iterable_user_phone_number_line_type,
-        phone_number_updated_at::VARCHAR             AS iterable_user_phone_number_updated_at,
+        phone_number_updated_at::TIMESTAMP           AS iterable_user_phone_number_updated_at,
         iterable_user_id::VARCHAR                    AS iterable_user_id,
         additional_properties::VARIANT               AS iterable_user_additional_properties
     FROM source

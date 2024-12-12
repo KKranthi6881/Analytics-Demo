@@ -875,7 +875,7 @@ models:
 
 
   - name: mart_arr_with_zero_dollar_charges
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 1
         defined_in: mart_arr_with_zero_dollar_charges

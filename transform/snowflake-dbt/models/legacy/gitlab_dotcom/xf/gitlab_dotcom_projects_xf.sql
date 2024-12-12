@@ -1,5 +1,5 @@
 {{ config(
-    warehouse = 'lab_transforming_xl'
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {% set sensitive_fields = ['project_description', 'project_import_source', 'project_issues_template',

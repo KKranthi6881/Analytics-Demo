@@ -37,6 +37,11 @@ WITH bizible_attribution_touchpoints AS (
         bizible_attribution_touchpoints.bizible_touchpoint_date AS bizible_touchpoint_datetime,
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
+        CASE
+          WHEN COUNT(DISTINCT touchpoints.bizible_marketing_channel) OVER (PARTITION BY touchpoints.dim_crm_opportunity_id) >= 2 AND touchpoints.order_type = '1. New - First Order' THEN TRUE
+          WHEN COUNT(DISTINCT touchpoints.bizible_marketing_channel) OVER (PARTITION BY touchpoints.dim_crm_opportunity_id) >= 3 THEN TRUE
+          ELSE FALSE
+        END AS is_mgp_opportunity,
         DATEDIFF(DAY,bizible_touchpoint_datetime,prep_crm_opportunity.arr_created_date) AS touchpoint_to_arr_days,
         IFNULL(sheetload_gitlab_data_driven_attribution_weights_source.weight,0) AS data_driven_model_weight
     FROM bizible_attribution_touchpoints
@@ -74,6 +79,7 @@ WITH bizible_attribution_touchpoints AS (
   SELECT 
     dim_crm_touchpoint_id,
     dim_crm_opportunity_id,
+    is_mgp_opportunity,
     bizible_marketing_channel,
     touchpoint_offer_type,
     bizible_touchpoint_datetime,
@@ -100,6 +106,7 @@ WITH bizible_attribution_touchpoints AS (
   SELECT 
     dim_crm_touchpoint_id,
     dim_crm_opportunity_id,
+    is_mgp_opportunity,
     bizible_marketing_channel,
     touchpoint_offer_type,
     SUM(gitlab_model_weight) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_gitlab_model_weight,
@@ -165,7 +172,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_weight_lead_conversion,
       bizible_attribution_touchpoints.bizible_weight_u_shaped,
       bizible_attribution_touchpoints.bizible_weight_w_shaped,
-      data_driven_weight_calculation_final.total_opp_gitlab_model_weight,
+      data_driven_weight_calculation_final.is_mgp_opportunity,
       data_driven_weight_calculation_final.gitlab_model_weight,
       data_driven_weight_calculation_final.time_decay_model_weight,
       data_driven_weight_calculation_final.data_driven_model_weight,

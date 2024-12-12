@@ -94,7 +94,7 @@
       fct_crm_attribution_touchpoint.bizible_weight_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_weight_u_shaped,
       fct_crm_attribution_touchpoint.bizible_weight_w_shaped,
-      fct_crm_attribution_touchpoint.total_opp_gitlab_model_weight,
+      fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.gitlab_model_weight,
       fct_crm_attribution_touchpoint.time_decay_model_weight,
       fct_crm_attribution_touchpoint.data_driven_model_weight,
@@ -380,5 +380,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2024-12-11"
+    updated_date="2024-12-12"
 ) }}

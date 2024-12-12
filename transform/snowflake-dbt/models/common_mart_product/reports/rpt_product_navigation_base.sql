@@ -2,7 +2,7 @@
     "materialized": "incremental",
     "unique_key": "behavior_structured_event_pk",
     "tags": ["product","mnpi_exception"],
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

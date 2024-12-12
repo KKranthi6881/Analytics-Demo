@@ -1,7 +1,7 @@
 {{ config({
      "tags":["product"],
      "post-hook": "{{ missing_member_column(primary_key = 'dim_issue_sk', not_null_test_cols = []) }}",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

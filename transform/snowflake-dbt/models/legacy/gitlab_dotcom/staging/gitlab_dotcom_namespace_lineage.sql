@@ -1,7 +1,7 @@
 {{ config({
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
     "schema": "legacy",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

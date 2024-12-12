@@ -3,7 +3,7 @@
 
 {{config({
     "unique_key":"bad_event_surrogate",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 

@@ -1,6 +1,6 @@
 {{ config({
     "alias": "snowplow_gitlab_good_events_source",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 WITH source as (

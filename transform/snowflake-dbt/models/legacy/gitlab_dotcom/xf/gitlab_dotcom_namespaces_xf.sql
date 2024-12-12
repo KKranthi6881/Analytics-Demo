@@ -1,6 +1,6 @@
 {{ config({
     "alias": "gitlab_dotcom_namespaces_xf",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 {% set fields_to_mask = ['namespace_name', 'namespace_path'] %}

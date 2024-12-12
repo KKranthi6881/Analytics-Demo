@@ -3,7 +3,7 @@
     "unique_key":"event_id",
     "cluster_by":['event', 'derived_tstamp::DATE'],
     "on_schema_change":"sync_all_columns",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 

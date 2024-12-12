@@ -7,7 +7,7 @@
     "materialized":"incremental",
     "unique_key":"event_id",
     "on_schema_change":"sync_all_columns",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 

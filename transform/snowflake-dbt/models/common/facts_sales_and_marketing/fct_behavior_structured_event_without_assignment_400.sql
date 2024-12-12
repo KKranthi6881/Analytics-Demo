@@ -5,7 +5,7 @@
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     post_hook=["{{ rolling_window_delete('behavior_at','day',400) }}"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH source_400 AS (

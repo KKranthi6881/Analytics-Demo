@@ -4,7 +4,7 @@
     unique_key = "snowplow_events_service_ping_metrics_sk",
     on_schema_change = "sync_all_columns",
     tags=["product", "mnpi_exception"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 

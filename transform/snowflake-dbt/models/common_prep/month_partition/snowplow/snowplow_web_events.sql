@@ -2,7 +2,7 @@
     config(
         materialized='incremental',
         unique_key='page_view_id',
-        snowflake_warehouse="lab_transforming_xl"
+        snowflake_warehouse=generate_warehouse_name('XL')
     )
 }}
 

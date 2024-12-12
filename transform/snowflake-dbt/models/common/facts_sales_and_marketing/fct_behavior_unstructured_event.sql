@@ -7,7 +7,7 @@
         tags=['product'],
         cluster_by = ['behavior_at::DATE']
 ,
-snowflake_warehouse="lab_transforming_xl"
+snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([

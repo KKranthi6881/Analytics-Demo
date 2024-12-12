@@ -1,6 +1,6 @@
 {{ config(
     tags=["product"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH gitlab_dotcom_label_links_source AS (

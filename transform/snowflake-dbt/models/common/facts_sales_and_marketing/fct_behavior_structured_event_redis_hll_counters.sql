@@ -3,7 +3,7 @@
         unique_key = "behavior_structured_event_pk",
         tags=['product'],
         on_schema_change = "sync_all_columns",
-        snowflake_warehouse="lab_transforming_xl"
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{

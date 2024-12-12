@@ -7,7 +7,7 @@
     tags=["product", "mnpi_exception"],
     tmp_relation_type = "table"
 ,
-snowflake_warehouse="lab_transforming_xl"
+snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 

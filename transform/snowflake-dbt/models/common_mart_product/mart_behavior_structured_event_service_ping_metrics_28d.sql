@@ -4,7 +4,7 @@
     on_schema_change = "sync_all_columns",
     tags=["product", "mnpi_exception"],
     full_refresh = only_force_full_refresh(),
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH base AS (

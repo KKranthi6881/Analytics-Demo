@@ -4,7 +4,7 @@
     unique_key='suggestion_id',
     tags=['mnpi_exception', 'product'],
     on_schema_change='sync_all_columns',
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}

@@ -1,6 +1,6 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH fct_ping_instance_metric_rolling_6_months AS (

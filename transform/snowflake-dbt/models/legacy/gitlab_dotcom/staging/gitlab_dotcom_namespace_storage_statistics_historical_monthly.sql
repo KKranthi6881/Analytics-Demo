@@ -1,6 +1,6 @@
 {{ config(
   materialized='view',
-  snowflake_warehouse="lab_transforming_xl"
+  snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH date_details AS (

@@ -4,7 +4,7 @@
         on_schema_change='sync_all_columns',
         post_hook=["{{ rolling_window_delete('behavior_at','month',25) }}"],
         tags=['product'],
-        snowflake_warehouse="lab_transforming_xl"
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{

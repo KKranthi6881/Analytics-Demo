@@ -5,7 +5,7 @@
         tags=['product'],
         full_refresh= only_force_full_refresh(),
         cluster_by=['behavior_at::DATE'],
-        snowflake_warehouse="lab_transforming_xl"
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{

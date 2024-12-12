@@ -6,7 +6,7 @@
     unique_key = "ping_instance_metric_id",
     on_schema_change="sync_all_columns",
     post_hook=["DELETE FROM {{ this }} WHERE is_current_ping = FALSE"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([

@@ -4,7 +4,7 @@
         on_schema_change='sync_all_columns',
         cluster_by=['experiment_name'],
         tags=['product'],
-        snowflake_warehouse="lab_transforming_xl"
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{

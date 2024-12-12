@@ -1,6 +1,6 @@
 {{ config(
     tags=["product"],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {% set year_value = var('year', (run_started_at - modules.datetime.timedelta(2)).strftime('%Y')) %}

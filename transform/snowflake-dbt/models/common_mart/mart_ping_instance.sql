@@ -3,7 +3,7 @@
     materialized = "table",
     unique_key = "ping_instance_id",
     cluster_by=['ping_created_at::DATE'],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([

@@ -16,7 +16,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
     post_hook=[tmp_table_statement,delete_statement],
-    snowflake_warehouse="lab_transforming_xl"
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ macro_mart_ping_instance_metric('fct_ping_instance_metric_weekly') }}

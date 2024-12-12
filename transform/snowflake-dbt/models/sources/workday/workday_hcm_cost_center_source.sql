@@ -1,34 +1,46 @@
-WITH lvl1 AS (
+WITH workday_hcm_organization_source AS (
+
   SELECT *
-  FROM {{ source('workday_hcm','organization') }}
+  FROM {{ ref('workday_hcm_organization_source') }}
+),
+
+workday_hcm_organization_hierarchy_detail_source AS (
+
+  SELECT *
+  FROM {{ ref('workday_hcm_organization_hierarchy_detail_source') }}
+),
+
+lvl1 AS (
+  SELECT *
+  FROM workday_hcm_organization_source
   WHERE type = 'Cost_Center_Hierarchy'
     AND sub_type = 'Top Level'
 ),
 
 lvl2 AS (
   SELECT *
-  FROM {{ source('workday_hcm','organization') }}
+  FROM workday_hcm_organization_source
   WHERE type = 'Cost_Center_Hierarchy'
     AND sub_type = 'Cost_Center'
 ),
 
 lvl3 AS (
   SELECT *
-  FROM {{ source('workday_hcm','organization') }}
+  FROM workday_hcm_organization_source
   WHERE type = 'Cost_Center_Hierarchy'
     AND sub_type = 'Division'
 ),
 
 lvl4_base AS (
   SELECT *
-  FROM {{ source('workday_hcm','organization') }}
+  FROM workday_hcm_organization_source
   WHERE type = 'Cost_Center'
     AND sub_type = 'Department'
 ),
 
 lvl4_link AS (
   SELECT *
-  FROM {{ source('workday_hcm','organization_hierarchy_detail') }}
+  FROM workday_hcm_organization_hierarchy_detail_source
 ),
 
 lvl4 AS (
@@ -53,7 +65,7 @@ final AS (
     lvl4.id                AS department_reference_id,
     lvl4.organization_code AS department_code,
     lvl4.name              AS department_name,
-    lvl4.inactive          AS department_inactive,
+    lvl4.is_active         AS is_department_active,
     lvl4.inactive_date     AS department_inactive_date
   FROM lvl1
   LEFT JOIN lvl2 ON lvl1.id = lvl2.superior_organization_id

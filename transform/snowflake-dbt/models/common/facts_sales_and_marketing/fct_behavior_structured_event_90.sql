@@ -4,7 +4,8 @@
     unique_key='behavior_structured_event_pk',
     tags=['product'],
     on_schema_change='sync_all_columns',
-    snowflake_warehouse='lab_transforming_xl',
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook=["{{ rolling_window_delete('behavior_at','day',90) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"],
     cluster_by=['behavior_at::DATE']
   )
 

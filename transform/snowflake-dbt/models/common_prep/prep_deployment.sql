@@ -1,6 +1,7 @@
 {{ config(
     tags=["product"],
-    snowflake_warehouse= "lab_transforming_xl"
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
 ) }}
 
 {{ config({

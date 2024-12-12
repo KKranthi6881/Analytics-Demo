@@ -3,7 +3,8 @@
     materialized = "incremental",
     on_schema_change='sync_all_columns',
     unique_key = "ping_instance_metric_id",
-    snowflake_warehouse="lab_transforming_xl"
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
 ) }}
 
 

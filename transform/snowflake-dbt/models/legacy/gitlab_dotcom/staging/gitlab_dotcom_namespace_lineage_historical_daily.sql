@@ -1,10 +1,13 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "snapshot_day_namespace_id",
-    "snowflake_warehouse": "lab_transforming_xl"
+    "unique_key": "snapshot_day_namespace_id"
     })
 }}
 
+{{ config(
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
+) }}
 
 {{ simple_cte([
     ('map_namespace_internal', 'map_namespace_internal'),

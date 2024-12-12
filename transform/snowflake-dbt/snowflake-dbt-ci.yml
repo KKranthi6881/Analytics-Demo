@@ -286,12 +286,9 @@
 # ======
 # Lint dbt SQL
 # ======
-.dbt_sql_lint: &dbt_sql_lint
-  <<: *snowflake_dbt_jobs
-  stage: 🛠 dbt Misc
 
 🛃dbt_sqlfluff:
-  <<: *dbt_sql_lint
+  stage: 🛠 dbt Misc
   script:
     - set +e
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA

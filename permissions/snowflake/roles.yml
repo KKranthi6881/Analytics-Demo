@@ -6264,7 +6264,6 @@ users:
       can_login: true
       member_of:
         - abright
-        - accountadmin
   - aghosh:
       can_login: true
       member_of:
@@ -6658,7 +6657,6 @@ users:
       can_login: true
       member_of:
         - parmstrong
-        - accountadmin
   - pempey:
       can_login: true
       member_of:
@@ -6693,8 +6691,6 @@ users:
       can_login: true
       member_of:
         - rdemiri
-        - accountadmin
-        - securityadmin
   - remy:
       can_login: true
       member_of:

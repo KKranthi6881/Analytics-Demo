@@ -1028,16 +1028,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: iterable_user_fivetran_id
-        description: The User's fivetran ID
-        data_tests:
-          - not_null
-      - name: iterable_user_id
-        description: The Iterable User's ID
-        data_tests:
-          - not_null
-      - name: iterable_user_unsubscribed_channel_id
-        description: The Iterable User's unsubscribe channel ID
       - name: iterable_user_email_hash
         description: The Iterable User's hashed email
       - name: iterable_user_first_name_hash
@@ -1046,14 +1036,6 @@ models:
         description: The Iterable User's hashed last name
       - name: iterable_user_phone_number_hash
         description: The Iterable User's hashed phone number
-      - name: iterable_user_updated_at
-        description: The date/time the user was last updated
-      - name: iterable_user_updated_date
-        description: The date the user was last updated
-      - name: iterable_user_signup_at
-        description: The date/time of the user's signup
-      - name: iterable_user_signup_date
-        description: The date of the user's signup
       - name: iterable_user_signup_source
         description: The Iterable User's signup source
       - name: iterable_user_email_list_id_array

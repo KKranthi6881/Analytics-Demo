@@ -185,6 +185,7 @@ eda AS (
     END as country,
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, region_modified)
     END as region,
     location_factor,
@@ -272,6 +273,7 @@ eda AS (
     END as country,
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, region_modified)
     END as region,
     location_factor,

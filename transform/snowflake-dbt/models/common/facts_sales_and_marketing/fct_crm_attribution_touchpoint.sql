@@ -95,9 +95,9 @@ WITH bizible_attribution_touchpoints AS (
     (1- LEAST(1, touchpoint_days_from_last/180)) AS last_touch_weight,
     (1- LEAST(1, touchpoint_days_since_first/180)) AS first_touch_weight,
     SUM(last_touch_weight) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_last_touch_weight,
-    DIV0NULL((last_touch_weight / total_opp_last_touch_weight),1) AS normalized_last_touch_weight,
+    DIV0NULL(last_touch_weight,total_opp_last_touch_weight) AS normalized_last_touch_weight,
     SUM(first_touch_weight) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_first_touch_weight, 
-    first_touch_weight / total_opp_first_touch_weight AS normalized_first_touch_weight,
+    DIV0NULL(first_touch_weight,total_opp_first_touch_weight) AS normalized_first_touch_weight,
     0.67*normalized_last_touch_weight + 0.33*normalized_first_touch_weight AS time_decay_model_weight,
     DIV0NULL(0.4*time_decay_model_weight + 0.6*normalised_data_driven_weight,1) AS gitlab_model_weight
   FROM data_driven_weight_final
@@ -111,7 +111,7 @@ WITH bizible_attribution_touchpoints AS (
     bizible_marketing_channel,
     touchpoint_offer_type,
     SUM(gitlab_model_weight) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_gitlab_model_weight,
-    gitlab_model_weight / total_opp_gitlab_model_weight AS gitlab_model_weight,
+    DIV0NULL(gitlab_model_weight,total_opp_gitlab_model_weight) AS gitlab_model_weight,
     time_decay_model_weight,
     normalised_data_driven_weight AS data_driven_model_weight
   FROM data_driven_weight_calculation_base

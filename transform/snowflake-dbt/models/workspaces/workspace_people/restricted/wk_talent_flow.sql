@@ -361,7 +361,8 @@ listing AS (
       ELSE COALESCE(staff_hist.country_current, listing_stage.country)
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
-      WHEN 'NORAM' THEN 'Americas'
+      WHEN 'NORAM' THEN 'Americas'    
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,
@@ -431,6 +432,7 @@ listing AS (
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
       WHEN 'NORAM' THEN 'Americas'
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,

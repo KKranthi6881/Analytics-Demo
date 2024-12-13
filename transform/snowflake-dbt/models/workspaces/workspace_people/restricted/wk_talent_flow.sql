@@ -96,6 +96,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END AS region,
     cost_center,
@@ -118,6 +120,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'  
       ELSE region_modified
     END AS region,
     cost_center,
@@ -140,6 +144,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END     AS region,
     last_cost_center,

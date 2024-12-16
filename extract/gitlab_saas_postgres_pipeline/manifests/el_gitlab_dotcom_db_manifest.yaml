@@ -2952,9 +2952,9 @@ tables:
     import_db: GITLAB_DB
     import_query: |-
       SELECT id
-      , created_at
-      , updated_at
-      , add_on_purchase_id
+      , organisation_id
+      , item_id
+      , purchase_id
       , user_id
       , created_at
       , event

@@ -1031,7 +1031,8 @@ def get_min_or_max_id(
     Returns:
     int: The minimum or maximum ID value.
     """
-    id_query = f"SELECT COALESCE({min_or_max}({primary_key}), 0) as {primary_key} FROM {table} WHERE true {additional_filtering};"
+    # removed WHERE filter to account for queries that JOIN another table(s)
+    id_query = f"SELECT COALESCE({min_or_max}({primary_key}), 0) as {primary_key} FROM {table};"
     try:
         id_results = query_results(id_query, engine)
         id_value = id_results[primary_key].tolist()[0]

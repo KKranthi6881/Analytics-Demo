@@ -2963,7 +2963,7 @@ tables:
       , add_on_name
       , object
       FROM subscription_user_add_on_assignment_versions
-      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   system_note_metadata:
     dbt_source_model: true

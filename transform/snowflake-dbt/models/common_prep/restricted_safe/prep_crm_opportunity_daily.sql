@@ -16,9 +16,7 @@ WITH source AS (
 
 daily_spine AS (
 
-  SELECT 
-    dim_date.*,
-    date_actual::TIMESTAMP_TZ AS timestamp_actual
+  SELECT *
   FROM {{ ref('dim_date') }}
   /* Restricting snapshot model to only have data from this date forward. 
      More information https://gitlab.com/gitlab-data/analytics/-/issues/14418#note_1134521216
@@ -26,7 +24,8 @@ daily_spine AS (
   WHERE date_actual::DATE >= '2020-02-01' 
     AND date_actual <= CURRENT_DATE
      {% if is_incremental() %}
-    AND timestamp_actual > (SELECT MAX(snapshot_date) FROM {{ this }}) -- Use timestamp instead of date
+      -- Add a lookback window to keep the is_latest_snapshot flag up to date
+      AND date_actual > DATEADD(DAY, -1, (SELECT MAX(snapshot_date) FROM {{ this }}))
     {% endif %}
 
 ),
@@ -35,8 +34,8 @@ combined AS (
 
   SELECT
     {{ dbt_utils.generate_surrogate_key(['source.dim_crm_opportunity_id','daily_spine.date_id'])}}   AS crm_opportunity_snapshot_id,
-    daily_spine.date_actual                                                                          AS snapshot_date,
     daily_spine.date_id                                                                              AS snapshot_date_id,
+    daily_spine.date_actual                                                                          AS snapshot_date,
     ROW_NUMBER() OVER (
       PARTITION BY dim_crm_opportunity_id
       ORDER BY snapshot_date DESC
@@ -53,9 +52,11 @@ final AS (
 
   SELECT 
     combined.*, 
-    CASE
-      WHEN row_number = 1 THEN TRUE
-        ELSE FALSE
+    CASE 
+      -- Remove deleted opportunities from "live" data 
+      WHEN row_number = 1 AND NOT is_deleted 
+        THEN TRUE
+          ELSE FALSE
     END AS is_latest_snapshot
   FROM combined
 

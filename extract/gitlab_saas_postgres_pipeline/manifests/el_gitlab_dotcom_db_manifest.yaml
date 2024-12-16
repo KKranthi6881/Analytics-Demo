@@ -2952,7 +2952,7 @@ tables:
     import_db: GITLAB_DB
     import_query: |-
       SELECT id
-      , organisation_id
+      , organization_id
       , item_id
       , purchase_id
       , user_id

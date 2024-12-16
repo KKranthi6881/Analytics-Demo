@@ -80,3 +80,11 @@ This model applies all calculated fields and internal transformations to the sou
 This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, so any new fields added to that table will automatically be included. Avoid adding fields directly to this model unless a specific transformation is required. Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
 
 {% enddocs %}
+
+{% docs prep_crm_opportunity_daily %}
+
+This model fans out opportunity data to a daily grain, creating a row for each day an opportunity is valid.
+
+It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `opportunity_id | snapshot_date`.
+
+{% enddocs %}

@@ -12,7 +12,7 @@ WITH source AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_live') }}
   {% if is_incremental() %}
-    AND sdc_batched_at > (SELECT MAX(sdc_batched_at) FROM {{ this }})
+    WHERE sdc_batched_at > (SELECT MAX(sdc_batched_at) FROM {{ this }})
   {% endif %}
 
 ),

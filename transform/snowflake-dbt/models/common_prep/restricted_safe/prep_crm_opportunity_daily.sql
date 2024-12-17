@@ -2,6 +2,7 @@
   config(
     tags=['six_hourly'],
     materialized="incremental",
+    unique_key="crm_opportunity_snapshot_id",
     on_schema_change="sync_all_columns"
   )
 }}

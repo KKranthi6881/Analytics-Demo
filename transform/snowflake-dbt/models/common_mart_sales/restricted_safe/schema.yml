@@ -75,6 +75,8 @@ models:
         description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -952,6 +954,8 @@ models:
         description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category

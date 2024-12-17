@@ -1017,7 +1017,6 @@ def get_min_or_max_id(
     engine: Engine,
     table: str,
     min_or_max: str,
-    additional_filtering: str = "",
 ) -> int:
     """
     Retrieve the minimum or maximum value of the specified primary key column in the specified table.

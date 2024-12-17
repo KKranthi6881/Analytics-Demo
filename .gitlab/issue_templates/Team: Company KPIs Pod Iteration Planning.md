@@ -14,11 +14,12 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @dantenel   |              |                                                         |
 | @annie-analyst |              |                                                         |
 | @annapiaseczna |              |                                                         |
-| @pempey     |              |                 
+| @pempey     |              |    |             
+| @csnehansh  |              |                 |    
 
 # Capacity
 
-How many points do you expect to complete next iteration? Use the above section to help you generate an estimate. This does not need to be an exact number, an estimate is fine.
+How many points do you expect to complete next iteration? Use the above section to help you generate an estimate. This does not need to be an exact number, an estimate is fine. (Please use 1.5 issue points per development day for Senior+ team members and 1 issue point per development day for associate / intermediate team members to estimate the planned points. These estimates can vary depending upon the team member and the domain they are working in.)
 
 | Team member | Planned points | Notes |
 |-------------|----------------|-------|
@@ -29,6 +30,7 @@ How many points do you expect to complete next iteration? Use the above section 
 | @annie-analyst |                |       |
 | @annapiaseczna |                |       |
 | @pempey     |                |       |
+| @csnehansh  |              |                 |    
 
 # Planned work
 
@@ -61,6 +63,7 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @annie-analyst |        |       |
 | @annapiaseczna |        |       |
 | @pempey     |        |       |
+| @csnehansh  |              |                 |    
 
 
 Please leave any questions, comments, or concerns in the comments.

@@ -3497,15 +3497,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - dgupta:
-      member_of:
-        - adaptive
-        - analyst_finance
-        - customers_db
-        - analyst_marketing
-        - data_team_analyst
-        - snowflake_analyst_safe
-        - zuora_query_api_sandbox
       warehouses:
         - dev_xs
   - dmicovic:
@@ -6402,10 +6393,6 @@ users:
       can_login: true
       member_of:
         - dfrey
-  - dgupta:
-      can_login: true
-      member_of:
-        - dgupta
   - dmicovic:
       can_login: true
       member_of:

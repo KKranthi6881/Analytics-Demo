@@ -2,15 +2,6 @@ version: 2
 
 models:
   - name: mart_arr
-    latest_version: 2
-    versions:
-      - v: 1
-        defined_in: mart_arr
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr") }}'
     columns:
       - name: arr
@@ -875,15 +866,6 @@ models:
 
 
   - name: mart_arr_with_zero_dollar_charges
-    latest_version: 2
-    versions:
-      - v: 1
-        defined_in: mart_arr_with_zero_dollar_charges
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr_with_zero_dollar_charges") }}'
     columns:
       - name: primary_key

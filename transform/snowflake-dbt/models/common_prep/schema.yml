@@ -3037,8 +3037,6 @@ models:
       - name: order_updated_at
       - name: glm_source
       - name: glm_content
-      - name: trial_entity
-        description: Can contain values of company or individial
       - name: trial_type
         description: '{{ doc("trial_type") }}'
       - name: trial_type_name

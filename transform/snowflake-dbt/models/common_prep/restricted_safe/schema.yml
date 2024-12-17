@@ -218,6 +218,7 @@ models:
       - name: executive_sponsor
         description: executive sponsor of this account
 
+
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
     data_tests:
@@ -361,8 +362,8 @@ models:
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
-  - name: prep_crm_opportunity_calcs
-    description: '{{ doc("prep_crm_opportunity_calcs") }}'
+  - name: prep_crm_opportunity_live
+    description: '{{ doc("prep_crm_opportunity_live") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -667,20 +668,14 @@ models:
       - name: xdr_net_arr_stage_3
       - name: _last_dbt_run
 
-  - name: prep_crm_opportunity_daily
-    description: '{{ doc("prep_crm_opportunity_daily") }}'
+  - name: prep_crm_opportunity_calcs
+    description: '{{ doc("prep_crm_opportunity_calcs") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_opportunity_id
+            - dbt_valid_from
     columns:
-      - name: crm_opportunity_snapshot_id
-        data_tests:
-          - not_null
-          - unique
-      - name: is_latest_snapshot
-        description: >
-          This flag identifies the latest snapshot of non-deleted opportunities.
-          The snapshot_date for the latest snapshot should be consistent across all opportunities. 
-          Opportunities that have been deleted are excluded.
-      - name: snapshot_date
-      - name: snapshot_date_id
       - name: account_id
       - name: account_owner
       - name: acv
@@ -698,6 +693,7 @@ models:
       - name: closed_buckets
       - name: close_date
       - name: close_date_id
+      - name: close_date_live
       - name: close_fiscal_year
       - name: competitors
       - name: competitors_amazon_code_commit_flag
@@ -766,9 +762,11 @@ models:
       - name: days_in_stage
       - name: days_since_last_activity
       - name: dbt_scd_id
+      - name: dbt_updated_at
       - name: dbt_valid_from
       - name: dbt_valid_to
       - name: deal_path
+      - name: deal_path_live
       - name: deal_size
       - name: deployment_preference
       - name: dim_crm_account_id
@@ -812,7 +810,9 @@ models:
       - name: is_downgrade
       - name: is_duplicate
       - name: is_edu_oss
+      - name: is_edu_oss_live
       - name: is_focus_partner
+      - name: is_jihu_account_live
       - name: is_lost
       - name: is_pipeline_created_eligible
       - name: is_ps_opp
@@ -841,6 +841,7 @@ models:
       - name: new_logo_count
       - name: next_steps
       - name: opportunity_category
+      - name: opportunity_category_live
       - name: opportunity_deal_size
       - name: opportunity_development_representative
       - name: opportunity_health
@@ -854,10 +855,13 @@ models:
       - name: order_type
       - name: order_type_current
       - name: order_type_grouped
+      - name: order_type_grouped_live
+      - name: order_type_live
       - name: order_type_stamped
       - name: other_non_recurring_amount
       - name: override_arr_basis_clari
       - name: owner_id
+      - name: parent_crm_account_geo_live
       - name: parent_opportunity_id
       - name: parent_segment
       - name: partner_account
@@ -869,6 +873,7 @@ models:
       - name: payment_schedule
       - name: platform_partner
       - name: primary_campaign_source_id
+      - name: primary_key
       - name: primary_solution_architect
       - name: probability
       - name: products_purchased
@@ -907,7 +912,10 @@ models:
       - name: sales_qualified_date_id
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
+      - name: sales_qualified_source_grouped_live
+      - name: sales_qualified_source_live
       - name: sales_segment
+      - name: sales_segmentation_employees
       - name: sales_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
@@ -957,6 +965,7 @@ models:
       - name: total_contract_value
       - name: true_up_amount
       - name: true_up_value
+      - name: ultimate_parent_sales_segment_emp
       - name: upside_swing_deal_iacv
       - name: user_area_stamped
       - name: user_business_unit_stamped

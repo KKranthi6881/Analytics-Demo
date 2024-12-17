@@ -7,7 +7,8 @@
     "materialized":"incremental",
     "unique_key":['event_id', 'derived_tstamp_date'],
     "cluster_by":['derived_tstamp_date'],
-    "on_schema_change":"sync_all_columns"
+    "on_schema_change":"sync_all_columns",
+    "full_refresh": only_force_full_refresh()
   })
 }}
 

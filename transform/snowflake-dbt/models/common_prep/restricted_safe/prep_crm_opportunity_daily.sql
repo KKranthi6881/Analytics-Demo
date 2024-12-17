@@ -11,9 +11,6 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('prep_crm_opportunity_live') }}
-  {% if is_incremental() %}
-    WHERE sdc_batched_at > (SELECT MAX(sdc_batched_at) FROM {{ this }})
-  {% endif %}
 
 ),
 
@@ -27,6 +24,9 @@ daily_spine AS (
   */
   WHERE date_actual::DATE >= '2020-02-01' 
     AND date_actual <= CURRENT_DATE
+    {% if is_incremental() %}
+      AND date_actual >= (SELECT MAX(snapshot_date) FROM {{ this }})
+    {% endif %}
 
 ), 
 

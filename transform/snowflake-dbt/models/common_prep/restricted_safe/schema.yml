@@ -995,11 +995,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: is_latest_snapshot
-        description: >
-          This flag identifies the latest snapshot of non-deleted opportunities.
-          The snapshot_date for the latest snapshot should be consistent across all opportunities. 
-          Opportunities that have been deleted are excluded.
       - name: snapshot_date
       - name: snapshot_date_id
       - name: account_id

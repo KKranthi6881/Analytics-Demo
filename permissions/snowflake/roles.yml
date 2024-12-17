@@ -3820,7 +3820,7 @@ roles:
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
-        - dev_xs
+        - reporter
   - jlarsen:
       member_of:
         - analyst_growth
@@ -6184,7 +6184,9 @@ roles:
         - dev_xs
   - dgonzalez:
       member_of:
-        - snowflake_analyst
+        - analyst_sales
+        - snowflake_analyst_safe
+        - static_sensitive
       warehouses:
         - dev_xs
   - judume:

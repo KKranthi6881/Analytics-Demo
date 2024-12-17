@@ -92,6 +92,7 @@ joined AS (
     zuora_subscription.contract_seat_reconciliation,
     zuora_subscription.turn_on_seat_reconciliation,
     zuora_subscription.created_date                                                                                                                                                               AS subscription_created_datetime,
+    zuora_subscription.updated_date                                                                                                                                                               AS subscription_updated_datetime,
     zuora_subscription.created_date::DATE                                                                                                                                                         AS subscription_created_date,
     zuora_subscription.updated_date::DATE                                                                                                                                                         AS subscription_updated_date,
     IFF(
@@ -135,7 +136,7 @@ joined AS (
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@mdrussell",
     created_date="2021-01-07",
-    updated_date="2024-09-12"
+    updated_date="2024-11-05"
 ) }}

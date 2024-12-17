@@ -25,13 +25,20 @@ How many points do you expect to complete next iteration? Use the above section 
 
 # Planned work
 
+### AEs
 ```glql
----
 display: table
-fields: titles, assignees, weight, labels("workflow::*"), updatedAt
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
----
-project = "gitlab-data/analytics" and label = "Team::CPA" and milestone = "x"
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x
+```
+
+### DEs
+```glql
+display: table
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+limit: 20
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x
 ```
 
 # Personal development
@@ -46,4 +53,4 @@ Do you have any personal development time planned in the next iteration? Remembe
 
 Please leave any questions, comments, or concerns in the comments.
 
-/label ~"Team::CPA" ~"Iteration Planning"
+/label ~"Pod::CPA" ~"Iteration Planning"

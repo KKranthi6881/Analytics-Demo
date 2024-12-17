@@ -5,4 +5,4 @@ WITH base AS (
 
 )
 
-{{ scd_latest_state(source='base', max_column='_task_instance') }}
+{{ scd_latest_state(primary_key='group_id') }}

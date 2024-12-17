@@ -48,7 +48,7 @@ projects AS (
 
       {% for field in fields_to_mask %}
       CASE
-        WHEN namespaces.visibility_level = 'public' OR namespace_is_internal THEN {{field}}
+        WHEN namespaces.visibility_level = 'public' OR namespace_lineage.namespace_is_internal THEN {{field}}
         WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
         WHEN namespaces.visibility_level = 'private'  THEN 'private - masked'
       END                                                              AS {{field}},

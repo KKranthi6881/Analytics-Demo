@@ -18,7 +18,9 @@
     ('redis_metrics_28d_user', 'rpt_user_based_metric_counts_namespace_monthly'),
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
-    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription')
+    ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
+    ('addon_license_billable_users', 'wk_license_billable_users')
 
 ]) }}
 
@@ -56,7 +58,10 @@
     FROM charges
     LEFT JOIN dim_product_detail
       ON charges.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+    LEFT JOIN exclude_charge_ids
+      ON charges.dim_charge_id = exclude_charge_ids.dim_charge_id
     WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
+      AND exclude_charge_ids.dim_charge_id IS NULL
 
 ), zuora_licenses_per_subscription AS (
   
@@ -71,7 +76,7 @@
       AND dates.day_of_month = 1
     LEFT JOIN subscriptions ON charges.dim_subscription_id = subscriptions.dim_subscription_id
     WHERE charges.subscription_status IN ('Active','Cancelled')
-      AND charges.is_licensed_user = TRUE
+      AND charges.is_licensed_user_base_product = TRUE
     {{ dbt_utils.group_by(n = 2) }}
     
 ), action_active_users_project_repo_users AS (
@@ -243,6 +248,10 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL, 
         'Zuora',
         'Service Ping')                                                            AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                 AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced          AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced         AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -429,6 +438,9 @@
     LEFT JOIN zuora_licenses_per_subscription 
       ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_sm_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
 
 ), saas_paid_user_metrics AS (
 
@@ -480,6 +492,10 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'gitlabdotcom')                                                             AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                  AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                 AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced           AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced          AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(project_repo.distinct_users_whole_month, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,
@@ -709,6 +725,9 @@
     LEFT JOIN issues_edit_users
       ON issues_edit_users.date_month = monthly_saas_metrics.snapshot_month
       AND issues_edit_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_saas_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
 
 ), unioned AS (
 
@@ -753,7 +772,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@mdrussell",
     created_date="2021-06-11",
-    updated_date="2024-10-02"
+    updated_date="2024-12-10"
 ) }}

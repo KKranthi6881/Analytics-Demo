@@ -1,5 +1,7 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"]
 ) }}
 
 {{ config({

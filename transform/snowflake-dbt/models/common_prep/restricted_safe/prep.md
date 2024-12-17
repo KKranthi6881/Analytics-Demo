@@ -72,3 +72,17 @@ This represents the actual effective dates of the products, as updated with each
 a history in the charges.
 
 {% enddocs %}
+
+{% docs prep_crm_opportunity_calcs %}
+
+This model applies all calculated fields and internal transformations to the source opportunity data, ensuring standardized data definitions and calculations as a foundation for downstream modeling. Joins with other tables are excluded at this stage to focus on opportunity data transformations. 
+
+This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, so any new fields added to that table will automatically be included. Avoid adding fields directly to this model unless a specific transformation is required. Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_live %}
+
+This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.
+
+{% enddocs %}

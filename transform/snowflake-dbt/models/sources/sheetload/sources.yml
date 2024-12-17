@@ -61,6 +61,7 @@ sources:
       - name: gcp_active_cud
       - name: gitlab_contributing_organizations
       - name: gitlab_certification_tracking_dashboard
+      - name: gitlab_data_driven_attribution_weights
       - name: gitlab_roulette_capacity_history
       - name: gitlab_slack_stats
       - name: google_referrals
@@ -137,3 +138,4 @@ sources:
       - name: case_creation_data
       - name: zero_dollar_subscription_to_paid_subscription
       - name: license_md5_to_subscription_mapping
+      - name: multiple_delivery_types_per_month_charge_ids

@@ -20,6 +20,15 @@ clean-targets:
     - "target"
     - "dbt_packages"
 
+# =====
+# dbt Flags
+# =====
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: true
+  partial_parse: true
+
 # ======
 # Snowflake Configs
 # ======
@@ -123,6 +132,7 @@ models:
   +copy_grants: true # Maintain any existing Permifrost grants
   +post-hook:
     - "{{ mask_model() }}"
+    - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
   # ------------------
@@ -425,6 +435,9 @@ models:
 
       tableau_cloud:
         +schema: tableau_cloud
+
+      tableau_fivetran:
+        +schema: tableau_fivetran
 
       thanos:
         +materialized: table
@@ -839,6 +852,9 @@ snapshots:
       +tags: ["daily"]
 
     sheetload:
+      +tags: ["daily"]
+
+    tableau_cloud:
       +tags: ["daily"]
 
     workday:

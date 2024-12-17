@@ -57,6 +57,8 @@
     fct_campaign.count_opportunities,
     fct_campaign.count_responses,
     fct_campaign.count_won_opportunities,
+    dim_campaign.series_campaign_id,
+    dim_campaign.series_campaign_name,
     CASE 
     WHEN true_event_date > CURRENT_DATE 
     THEN TRUE END AS future_event_flag,
@@ -243,6 +245,7 @@ opportunity_snapshot_base AS (
     account.parent_crm_account_name,
     live.opportunity_category,
     live.sales_type,
+    live.subscription_type,
     live.order_type,
     live.sales_qualified_source_name,
     snapshot.opportunity_name,
@@ -508,6 +511,7 @@ combined_models AS (
     --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
     opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.snapshot_stage_name,
@@ -646,12 +650,15 @@ final AS (
     campaigns.campaign_budgeted_cost,
     campaigns.campaign_actual_cost,
     campaigns.future_event_flag,
+    campaigns.series_campaign_id,
+    campaigns.series_campaign_name,
   --Opportunity dimensions
     opportunity_snapshot_base.snapshot_stage_name,
     opportunity_snapshot_base.live_stage_name,
     opportunity_snapshot_base.opportunity_stage_progression,
     opportunity_snapshot_base.opportunity_category,
     opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.opportunity_name,
@@ -730,7 +737,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@dmicovic",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2024-04-23",
-    updated_date="2024-09-11",
+    updated_date="2024-10-31",
   ) }}

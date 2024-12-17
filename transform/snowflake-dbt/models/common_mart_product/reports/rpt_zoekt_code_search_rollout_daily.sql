@@ -36,7 +36,9 @@
     IFF(zoekt_enabled_namespaces_indices.namespace_id IS NOT NULL, TRUE, FALSE) AS is_zoekt_indices_record,
     CASE
       WHEN is_zoekt_enabled_namespaces_record = FALSE THEN 'not indexed'
-      WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = FALSE THEN 'not indexed'
+      WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = FALSE AND zoekt_enabled_namespaces.search IS NULL THEN 'not indexed'
+      WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = FALSE AND zoekt_enabled_namespaces.search = TRUE THEN 'not indexed - search enabled'
+      WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = FALSE AND zoekt_enabled_namespaces.search = FALSE THEN 'not indexed - search disabled'
       WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = TRUE AND zoekt_enabled_namespaces.search = FALSE THEN 'indexed - search disabled'
       WHEN is_zoekt_enabled_namespaces_record = TRUE AND is_zoekt_indices_record = TRUE AND zoekt_enabled_namespaces.search = TRUE THEN 'indexed - search enabled'
       ELSE 'error'

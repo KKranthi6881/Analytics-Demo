@@ -219,6 +219,14 @@ models:
         description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
       - name: compensation_target_account
         description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
 
   - name: sfdc_bizible_attribution_touchpoint_snapshots_source
@@ -240,6 +248,24 @@ models:
       - name: valid_from
           - not_null
   
+  - name: sfdc_opportunity_product_snapshots_source
+    description: This is the source model for snapshots of salesforce opportunity products
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - opportunity_product_id
+            - dbt_valid_from
+    columns:
+      - name: opportunity_product_id
+        data_tests:
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
+        data_tests:
+          - not_null
+
   - name: sfdc_contact_snapshots_source
     description: This is the source model for snapshots of the salesforce contact table.
     data_tests:
@@ -295,6 +321,8 @@ models:
     description: Source layer for Zuora Rate Plan Charges Snapshots for cleaning and renaming
   - name: zuora_subscription_snapshots_source
     description: Source layer for Zuora Subscriptions
+  - name: zuora_query_api_charge_metrics_snapshot_source
+    description: Source layer for Zuora Charge Metrics for cleaning and renaming
 
   - name: sfdc_sandbox_user_snapshots_source
 

@@ -423,3 +423,21 @@ models:
         description: When the the user was last updated. A value of `1970-01-01` reflects the user hasn't been updated since iniital export in May, 2024
         data_tests:
           - not_null
+  - name: rally_marketing_list
+    columns:
+      - name: plan_name
+      - name: gitlab_dotcom_user_id
+      - name: email_address
+        data_tests:
+          - unique
+          - not_null
+      - name: job_title
+      - name: account_age
+      - name: is_admin
+      - name: sales_segment
+      - name: gitlab_dotcom_last_login_date
+      - name: is_marketo_opted_in
+      - name: has_marketo_unsubscribed
+      - name: gitlab_dotcom_email_opted_in
+      - name: is_opted_in
+      - name: is_opted_out

@@ -24,10 +24,6 @@ daily_spine AS (
   WHERE date_actual::DATE >= '2020-02-01' 
     AND date_actual <= CURRENT_DATE()
     {% if is_incremental() %}
-      /* 
-        For incremental runs, add a 1 day lookback window to ensure the 
-        is_latest_snapshot flag is updated and to catch any late arriving data 
-      */
       AND date_actual > SELECT MAX(snapshot_date) FROM {{ this }})
     {% endif %}
 

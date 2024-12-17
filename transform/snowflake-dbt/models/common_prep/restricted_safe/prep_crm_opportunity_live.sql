@@ -7,10 +7,16 @@
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_calcs') }}
+  WHERE NOT is_deleted --prep_crm_opportunity L201
+
 ),
 
 live_opp AS (
 
+  /* 
+    Pull the "live" values for certain fields 
+    Context: https://gitlab.com/gitlab-data/analytics/-/issues/18976
+  */
   SELECT 
     dim_crm_opportunity_id,
     sales_qualified_source          AS sales_qualified_source_live,
@@ -38,12 +44,13 @@ live_account AS (
     account_geo                     AS parent_crm_account_geo_live, 
     is_jihu_account                 AS is_jihu_account_live
   FROM {{ ref('sfdc_account_source') }}
-  WHERE account_id IS NOT NULL
-      AND NOT is_deleted 
+  WHERE account_id IS NOT NULL -- prep_crm_opportunity L200
 
 ),
 
 final AS (
+
+  -- Join live values with snapshot data 
   SELECT
     source.*,
 

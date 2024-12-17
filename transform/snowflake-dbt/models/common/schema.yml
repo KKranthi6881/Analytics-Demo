@@ -5964,7 +5964,7 @@ models:
     description: '{{ doc("fct_crm_opportunity_daily_snapshot_aggregate") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
     columns: 
-      - name: opportunity_weekly_snapshot_aggregate_pk
+      - name: opportunity_daily_snapshot_aggregate_pk
         data_tests:
           - not_null
           - unique

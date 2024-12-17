@@ -2061,7 +2061,9 @@ This query aggregates key sales metrics and attributes from the actuals table to
 
 {% docs fct_crm_opportunity_daily_snapshot_aggregate %}
    
-Aggregated fact model based on `fct_crm_opportunity_daily_snapshot`. It has the same format as `fct_crm_opportunity_7th_day_weekly_snapshot_aggregate` but contains daily snapshot days.
+Derived fact table from `fct_crm_opportunity_daily_snapshot`. 
+
+This table aggregates key sales metrics and attributes from the actuals table to the daily grain and across multiple dimensions like sales source, order type, hierarchy, stage, deal path. 
 
 {% enddocs %}
 

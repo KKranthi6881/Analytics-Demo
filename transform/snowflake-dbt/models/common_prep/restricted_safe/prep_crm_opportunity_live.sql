@@ -13,14 +13,26 @@ live_opp AS (
 
   SELECT 
     dim_crm_opportunity_id,
-    sales_qualified_source          AS sales_qualified_source_live,
-    sales_qualified_source_grouped  AS sales_qualified_source_grouped_live,
-    is_edu_oss                      AS is_edu_oss_live,
-    opportunity_category            AS opportunity_category_live,
-    deal_path                       AS deal_path_live,
-    order_type_grouped              AS order_type_grouped_live,
-    order_type                      AS order_type_live,
-    close_date                      AS close_date_live
+    sales_qualified_source              AS sales_qualified_source_live,
+    sales_qualified_source_grouped      AS sales_qualified_source_grouped_live,
+    is_edu_oss                          AS is_edu_oss_live,
+    opportunity_category                AS opportunity_category_live,
+    deal_path                           AS deal_path_live,
+    order_type_grouped                  AS order_type_grouped_live,
+    order_type                          AS order_type_live,
+    close_date                          AS close_date_live,
+    opportunity_owner_role              AS opportunity_owner_role_live,
+    opportunity_account_owner_role      AS opportunity_account_owner_role_live,
+    crm_opp_owner_sales_segment_stamped AS crm_opp_owner_sales_segment_stamped_live,
+    crm_opp_owner_geo_stamped           AS crm_opp_owner_geo_stamped_live,
+    crm_opp_owner_region_stamped        AS crm_opp_owner_region_stamped_live,
+    crm_opp_owner_area_stamped          AS crm_opp_owner_area_stamped_live,
+    crm_opp_owner_business_unit_stamped AS crm_opp_owner_business_unit_stamped_live,
+    CASE 
+      WHEN DATE_PART('month', close_date) < 2
+        THEN DATE_PART('year', close_date)
+      ELSE (DATE_PART('year', close_date)+1) 
+    END                             AS close_fiscal_year_live
   FROM {{ ref('prep_crm_opportunity_calcs') }}
   WHERE dbt_valid_to IS NULL
 
@@ -30,9 +42,20 @@ live_account AS (
 
   SELECT 
     account_id                      AS dim_crm_account_id,
+    owner_id                        AS dim_crm_user_id,
     account_geo                     AS parent_crm_account_geo_live, 
     is_jihu_account                 AS is_jihu_account_live
   FROM {{ ref('sfdc_account_source') }}
+
+  
+),
+
+live_user AS (
+
+  SELECT 
+    user_id                         AS dim_crm_user_id,
+    dim_crm_user_hierarchy_sk       AS dim_crm_user_hierarchy_account_user_sk_live
+  FROM {{ ref('sfdc_users_source') }}
 
   
 ),
@@ -53,12 +76,17 @@ final AS (
 
     --live account fields
     live_account.parent_crm_account_geo_live,
-    live_account.is_jihu_account_live
+    live_account.is_jihu_account_live,
+
+    --live user fields
+    live_user.dim_crm_user_hierarchy_account_user_sk_live
   FROM source
   LEFT JOIN live_opp
     ON source.dim_crm_opportunity_id = live_opp.dim_crm_opportunity_id
   LEFT JOIN live_account
     ON source.dim_crm_account_id = live_account.dim_crm_account_id
+  LEFT JOIN live_user
+    ON live_account.dim_crm_user_id = live_user.dim_crm_user_id
 
 )
 

@@ -143,11 +143,49 @@ calculations AS (
       WHEN net_arr > 250000 THEN '250K+'
       ELSE 'Missing opportunity_deal_size'
     END                                                                                    AS opportunity_deal_size,
+    CASE
+      WHEN net_arr > 0 AND net_arr < 1000
+        THEN '1. (0k -1k)'
+      WHEN net_arr >=1000 AND net_arr < 10000
+        THEN '2. (1k - 10k)'
+      WHEN net_arr >=10000 AND net_arr < 50000
+        THEN '3. (10k - 50k)'
+      WHEN net_arr >=50000 AND net_arr < 100000
+        THEN '4. (50k - 100k)'
+      WHEN net_arr >= 100000 AND net_arr < 250000
+        THEN '5. (100k - 250k)'
+      WHEN net_arr >= 250000 AND net_arr < 500000
+        THEN '6. (250k - 500k)'
+      WHEN net_arr >= 500000 AND net_arr < 1000000
+        THEN '7. (500k-1000k)'
+      WHEN net_arr >= 1000000
+        THEN '8. (>1000k)'
+      ELSE 'Other'
+    END                                                                                    AS calculated_deal_size,
+    CASE
+      WHEN net_arr > -5000
+        THEN '1. < 5k'
+      WHEN net_arr > -20000 AND net_arr <= -5000
+        THEN '2. 5k-20k'
+      WHEN net_arr > -50000 AND net_arr <= -20000
+        THEN '3. 20k-50k'
+      WHEN net_arr > -100000 AND net_arr <= -50000
+        THEN '4. 50k-100k'
+      WHEN net_arr < -100000
+        THEN '5. 100k+'
+    END                                                                                    AS churned_contraction_net_arr_bucket,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS sales_segment,
     {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp') }}                      AS parent_segment,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS division_sales_segment_stamped,
     {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                      AS channel_type,
 
+
+      CASE
+        WHEN stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
+                                                              'Closed Won', '10-Duplicate')
+            THEN 0
+        ELSE 1
+      END                                                                                  AS is_open,
     COALESCE((
       days_in_stage > 30
       OR source.incremental_acv > 100000

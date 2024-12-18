@@ -174,7 +174,7 @@ WITH mart_arr_snapshot_bottom_up AS (
         , SUM(CASE WHEN cp_use_cases = 'Other' THEN 1 ELSE 0 END) AS use_case_other
         , SUM(CASE WHEN cp_use_cases = 'Cloud-Native: Embrace modern, cloud-native application development' THEN 1 ELSE 0 END) AS use_case_cloud_native
         , SUM(CASE WHEN cp_use_cases = 'GitOps: Automatically provision, manage and maintain infrastructure' THEN 1 ELSE 0 END) AS use_case_git_ops
-    FROM {{ref('wk_sales_sfdc_opportunity_snapshot_history_xf')}}
+    FROM {{ref('mart_crm_opportunity_daily_snapshot')}}
     WHERE snapshot_date = '{{ end_date }}'
         AND opportunity_category IN ('Standard', 'Decommissioned', 'Ramp Deal') -- filter as requested by Noel
         AND created_date BETWEEN DATEADD('{{ period_type }}', -'{{ delta_value }}', '{{ end_date }}') AND '{{ end_date }}'

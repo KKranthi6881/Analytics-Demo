@@ -1,7 +1,7 @@
 WITH parse_keystone AS (
 
     SELECT *
-    FROM {{ ref('content_keystone') }},
+    FROM {{ ref('content_keystone_source') }},
         
 ), union_types AS (
 

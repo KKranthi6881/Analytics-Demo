@@ -31,7 +31,8 @@ models:
         description: '{{ doc("cloud_connector_min_gitlab_version") }}'
       - name: min_gitlab_version_for_free_access
         description: '{{ doc("cloud_connector_min_gitlab_version_for_free_access") }}'              
-  - name: content_keystone
+ 
+  - name: content_keystone_source
     description: Content Marketing's keystone file of content attributes. 
     columns:
       - name: content_name

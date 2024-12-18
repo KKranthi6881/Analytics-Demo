@@ -91,8 +91,7 @@ WITH parse_keystone AS (
             utm_campaigns.content_name,
             form_urls.content_name,
             landing_pages.content_name,
-            pathfactory_landing.content_name,
-            null
+            pathfactory_landing.content_name
         ) AS content_name,
         COALESCE(
             sfdc_campaigns.gitlab_epic,

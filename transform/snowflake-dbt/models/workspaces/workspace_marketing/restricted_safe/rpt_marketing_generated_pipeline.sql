@@ -31,7 +31,7 @@
     AND date_day = CURRENT_DATE-1
   ORDER BY 1 DESC
 
-  )
+  ),
 
 opportunity_snapshot_base AS (
   SELECT

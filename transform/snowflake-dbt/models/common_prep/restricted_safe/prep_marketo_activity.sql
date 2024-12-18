@@ -533,7 +533,11 @@ change_score AS (
     activity_date::TIMESTAMP AS activity_datetime,
     activity_date::DATE      AS activity_date,
     primary_attribute_value  AS changed_score_field,
-    change_value             AS scoring_rule,
+    CASE
+      WHEN change_value IS NULL 
+        THEN 'Do Nothing'
+      ELSE change_value
+    END                      AS scoring_rule,
     old_value                AS old_score,
     new_value                AS new_score,
     'Score Change'           AS activity_type,

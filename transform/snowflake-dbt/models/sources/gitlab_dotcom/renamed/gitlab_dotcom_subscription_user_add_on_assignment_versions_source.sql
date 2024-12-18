@@ -16,14 +16,14 @@ WITH source AS (
       event::VARCHAR                            AS event,
       item_type::VARCHAR                        AS item_type,
       namespace_path::VARCHAR                   AS namespace_path,
-      add_on_name::VARCHAR                      AS add_on_type_original,
+      add_on_name::VARCHAR                      AS add_on_name_original,
       CASE 
-        WHEN add_on_type_original = 'code_suggestions'
+        WHEN add_on_name_original = 'code_suggestions'
           THEN 'GitLab Duo Pro'
-        WHEN add_on_type_original = 'duo_enterprise'
+        WHEN add_on_name_original = 'duo_enterprise'
           THEN 'GitLab Duo Enterprise'
-        ELSE add_on_type_original
-      END AS add_on_type,
+        ELSE add_on_name_original
+      END AS add_on_name,
       object::VARCHAR                           AS object,
       TO_TIMESTAMP(_uploaded_at::INT)           AS uploaded_at,
       pgp_is_deleted                            AS pgp_is_deleted,

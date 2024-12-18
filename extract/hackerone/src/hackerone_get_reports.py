@@ -140,7 +140,7 @@ def get_reports(start_date: str, end_date: str):
                     "bounties": report["relationships"]["bounties"]["data"],
                 }
             report_data = nullify_vulnerability_information(report_data)
-            reports_list.append(report_data)
+            reports_list.extend(report_data)
             info(f"current length of reports {len(reports_list)}")
             if (
                 len(reports_list) >= RECORD_THRESHOLD

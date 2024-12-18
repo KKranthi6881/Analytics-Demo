@@ -1,12 +1,12 @@
 WITH parse_keystone AS (
 
     SELECT DISTINCT
-    flattened_keystone.value:name::VARCHAR        AS content_name,
-    flattened_keystone.value:gitlab_epic::VARCHAR AS gitlab_epic,
-    flattened_keystone.value:gtm::VARCHAR         AS gtm,
-    flattened_keystone.value:type::VARCHAR        AS type,
-    flattened_keystone.value:url_slug::VARCHAR    AS url_slug,
-    flattened_keystone.value                      AS full_value
+      flattened_keystone.value:name::VARCHAR        AS content_name,
+      flattened_keystone.value:gitlab_epic::VARCHAR AS gitlab_epic,
+      flattened_keystone.value:gtm::VARCHAR         AS gtm,
+      flattened_keystone.value:type::VARCHAR        AS type,
+      flattened_keystone.value:url_slug::VARCHAR    AS url_slug,
+      flattened_keystone.value                      AS full_value
     FROM {{ ref('content_keystone') }},
         LATERAL FLATTEN(input => PARSE_JSON(content_keystone.jsontext)) AS flattened_keystone
         

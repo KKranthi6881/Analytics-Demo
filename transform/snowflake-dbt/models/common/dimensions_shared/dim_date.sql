@@ -17,7 +17,7 @@ WITH dates AS (
 {{ dbt_audit(
     cte_ref="dates",
     created_by="@msendal",
-    updated_by="@jjstark",
+    updated_by="@jpeguero",
     created_date="2020-06-01",
-    updated_date="2024-12-18"
+    updated_date="2023-08-14"
 ) }}

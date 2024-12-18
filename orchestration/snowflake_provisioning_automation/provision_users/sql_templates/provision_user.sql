@@ -13,5 +13,3 @@ CREATE ROLE identifier($username);
 
 GRANT ROLE identifier($username) TO ROLE "SYSADMIN";
 GRANT ROLE identifier($username) TO USER identifier($username);
-
-ALTER USER identifier($username) SET DEFAULT_ROLE = identifier($username);

@@ -339,7 +339,6 @@ class TestPostgresUtils:
         dataframe = pd.DataFrame({"ID": [1]})
         mock_query_results.return_value = dataframe
 
-
         min_id = get_min_or_max_id(
             primary_key, engine, table, min_or_max, additional_filtering
         )

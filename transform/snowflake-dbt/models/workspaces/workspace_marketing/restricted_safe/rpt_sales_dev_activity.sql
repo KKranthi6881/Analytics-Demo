@@ -169,8 +169,8 @@
     LEFT JOIN dim_date 
     ON mart_crm_event.event_date = dim_date.date_day
   INNER JOIN sales_dev_opps 
-    ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
-      OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id 
+  --Joins on the Event Booked By User Name First, and if it's not available it joins on the Event Created By User Name
+    ON IFNULL(dim_crm_user.dim_crm_user_id,mart_crm_event.dim_crm_user_id) = sales_dev_opps.sdr_bdr_user_id 
   WHERE activity_date >= '2021-01-01'
   UNION
   SELECT 
@@ -428,12 +428,6 @@
     opp_to_lead.sales_dev_bdr_or_sdr,
     opp_to_lead.opportunity_sales_development_representative,
     opp_to_lead.opportunity_business_development_representative,
-    /* 
-    opp_to_lead.crm_opp_owner_sales_segment_stamped,
-    opp_to_lead.crm_opp_owner_business_unit_stamped,
-    opp_to_lead.crm_opp_owner_geo_stamped,
-    opp_to_lead.crm_opp_owner_region_stamped,
-    opp_to_lead.crm_opp_owner_area_stamped,*/
     opp_to_lead.is_sao,
     opp_to_lead.is_net_arr_closed_deal,
     opp_to_lead.is_net_arr_pipeline_created,
@@ -646,12 +640,7 @@
     opps_missing_link.sales_dev_bdr_or_sdr,
     opps_missing_link.opportunity_sales_development_representative,
     opps_missing_link.opportunity_business_development_representative,
-    /* 
-    opps_missing_link.crm_opp_owner_sales_segment_stamped,
-    opps_missing_link.crm_opp_owner_business_unit_stamped,
-    opps_missing_link.crm_opp_owner_geo_stamped,
-    opps_missing_link.crm_opp_owner_region_stamped,
-    opps_missing_link.crm_opp_owner_area_stamped,*/
+
     opps_missing_link.is_sao,
     opps_missing_link.is_net_arr_closed_deal,
     opps_missing_link.is_net_arr_pipeline_created,

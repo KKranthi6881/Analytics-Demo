@@ -2942,6 +2942,29 @@ tables:
       FROM subscription_user_add_on_assignments
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  subscription_user_add_on_assignment_versions:
+    dbt_source_model: true
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'subscription_user_add_on_assignment_versions'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , organization_id
+      , item_id
+      , purchase_id
+      , user_id
+      , created_at
+      , event
+      , item_type
+      , namespace_path
+      , add_on_name
+      , object
+      FROM subscription_user_add_on_assignment_versions
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   system_note_metadata:
     dbt_source_model: true
     deletes_exempt: True

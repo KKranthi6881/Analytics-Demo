@@ -7,6 +7,7 @@
     "materialized":"incremental",
     "unique_key":"event_id",
     "on_schema_change":"sync_all_columns",
+    "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}

@@ -94,6 +94,22 @@ models:
           - not_null
           - unique
 
+  - name: prep_bizible_touchpoint_keystone
+    description: Bizible touchpoints joined to the content marketing keystone values. 
+    columns:
+      - name: dim_crm_touchpoint_id
+        description: The Bizible Touchpoint's Unique ID
+      - name: content_name
+        description: The name of the content associated with the TP
+      - name: gitlab_epic
+        description: The marketing epic for the content associated with the TP 
+      - name: gtm
+        description: The Go to Market motion of the content associated with the TP
+      - name: url_slug
+        description: The URL slug used with the content associated with the TP
+      - name: type
+        description: The type of content associated with the TP
+
   - name: prep_issue_user_request_collaboration_project
     description: ' {{ doc("prep_issue_user_request_collaboration_project") }} '
     columns:
@@ -3037,8 +3053,6 @@ models:
       - name: order_updated_at
       - name: glm_source
       - name: glm_content
-      - name: trial_entity
-        description: Can contain values of company or individial
       - name: trial_type
         description: '{{ doc("trial_type") }}'
       - name: trial_type_name

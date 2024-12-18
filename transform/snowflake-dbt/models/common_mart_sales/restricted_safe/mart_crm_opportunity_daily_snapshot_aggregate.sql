@@ -1,8 +1,30 @@
-{{ simple_cte([
-    ('fct_crm_opportunity','fct_crm_opportunity_daily_snapshot_aggregate'),
-    ('dim_date', 'dim_date'),
-    ('dim_crm_user_hierarchy','dim_crm_user_hierarchy')
-]) }},
+{{ config(
+    materialized="incremental",
+    unique_key="opportunity_daily_snapshot_aggregate_pk"
+) }}
+
+WITH fct_crm_opportunity AS (
+  
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity_daily_snapshot_aggregate') }}
+
+  {% if is_incremental() %}
+    WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+  {% endif %}
+
+), dim_date AS (
+
+  SELECT *
+  FROM {{ ref('dim_date') }}
+
+),
+
+dim_crm_user_hierarchy AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_user_hierarchy') }}
+
+),
 
 distinct_quarters AS (
 

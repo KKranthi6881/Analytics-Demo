@@ -1,7 +1,16 @@
+{{ config(
+    materialized="incremental",
+    unique_key="opportunity_daily_snapshot_aggregate_pk"
+) }}
+
 WITH actuals AS (
 
   SELECT * 
   FROM {{ ref('fct_crm_opportunity_daily_snapshot') }}
+  
+  {% if is_incremental() %}
+    WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+  {% endif %}
 
 ),
 

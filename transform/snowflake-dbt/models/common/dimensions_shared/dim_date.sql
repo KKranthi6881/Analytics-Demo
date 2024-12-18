@@ -21,4 +21,3 @@ WITH dates AS (
     created_date="2020-06-01",
     updated_date="2024-12-18"
 ) }}
--- test changes

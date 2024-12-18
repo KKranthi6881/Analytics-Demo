@@ -19,6 +19,6 @@ WITH dates AS (
     created_by="@msendal",
     updated_by="@jjstark",
     created_date="2020-06-01",
-    updated_date="2023-08-14"
+    updated_date="2024-12-18"
 ) }}
 -- test changes

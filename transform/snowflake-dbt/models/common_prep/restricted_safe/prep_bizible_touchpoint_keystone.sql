@@ -7,7 +7,7 @@ WITH parse_keystone AS (
       flattened_keystone.value:type::VARCHAR        AS type,
       flattened_keystone.value:url_slug::VARCHAR    AS url_slug,
       flattened_keystone.value                      AS full_value
-    FROM {{ ref('content_keystone') }},
+    FROM {{ source('gitlab_data_yaml', 'content_keystone') }},
         LATERAL FLATTEN(input => PARSE_JSON(content_keystone.jsontext)) AS flattened_keystone
         
 ), union_types AS (

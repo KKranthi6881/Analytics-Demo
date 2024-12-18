@@ -5,7 +5,7 @@
 }}
 
 SELECT *
-FROM {{ source('gitlab_dotcom', 'subscription_user_add_on_assignments_versions') }}
+FROM {{ source('gitlab_dotcom', 'subscription_user_add_on_assignment_versions') }}
 {% if is_incremental() %}
 
 WHERE _uploaded_at >= (SELECT MAX(_uploaded_at) FROM {{this}})

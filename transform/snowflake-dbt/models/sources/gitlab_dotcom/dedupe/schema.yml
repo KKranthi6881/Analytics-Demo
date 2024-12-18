@@ -321,7 +321,7 @@ models:
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_subscription_user_add_on_assignments_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
-  - name: gitlab_dotcom_subscription_user_add_on_assignments_versions_dedupe_source
+  - name: gitlab_dotcom_subscription_user_add_on_assignment_versions_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_suggestions_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'

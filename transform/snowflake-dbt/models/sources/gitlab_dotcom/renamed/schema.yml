@@ -1575,6 +1575,24 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
+  
+  - name: gitlab_dotcom_subscription_user_add_on_assignment_versions_source
+    description: Base model for Gitlab.com subscriptions_add_ons_user_add_on_assignments
+    columns:
+      - name: id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+      - name: add_on_type_original
+        description: '{{ doc("add_on_type_original") }}'
+        data_tests:
+          - accepted_values:
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
 
   - name: gitlab_dotcom_system_note_metadata_source
     description: Base model for Gitlab.com system_note_metadata

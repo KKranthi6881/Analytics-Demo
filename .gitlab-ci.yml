@@ -254,7 +254,7 @@ clone_stop:
     expire_in: 1 day
     when: on_success
 
-✅namespace_metrics_check:
+📈namespace_metrics_check:
   <<: *python_testing
   script:
     - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)

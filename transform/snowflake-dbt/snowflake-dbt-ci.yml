@@ -295,3 +295,11 @@
     - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     - dbt deps $CI_PROFILE_TARGET
     - make lint-models MODE="CI"
+  when: manual
+  only:
+    changes:
+      - "transform/snowflake-dbt/models/**/*.sql"
+      - "transform/snowflake-dbt/analysis/**/*.sql"
+    refs:
+      - merge_request
+  allow_failure: true

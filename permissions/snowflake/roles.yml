@@ -6179,7 +6179,7 @@ roles:
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
-        - reporter
+        - reporting
   - judume:
       member_of:
         - analyst_sales

@@ -334,12 +334,20 @@ class TestPostgresUtils:
         engine = MagicMock(spec=Engine)
         table = "alerts"
         min_or_max = "min"
+        additional_filtering = "AND id = 50"
 
         dataframe = pd.DataFrame({"ID": [1]})
         mock_query_results.return_value = dataframe
 
-        min_id = get_min_or_max_id(primary_key, engine, table, min_or_max)
-        expected_id_query = "SELECT COALESCE(min(ID), 0) as ID FROM alerts;"
+
+        min_id = get_min_or_max_id(
+            primary_key, engine, table, min_or_max, additional_filtering
+        )
+        expected_id_query = (
+            "SELECT COALESCE(min(ID), 0) as ID FROM alerts WHERE true AND id = 50;"
+        )
+        # min_id = get_min_or_max_id(primary_key, engine, table, min_or_max)
+        # expected_id_query = "SELECT COALESCE(min(ID), 0) as ID FROM alerts;"
 
         mock_query_results.assert_called_once_with(expected_id_query, engine)
         assert min_id == 1

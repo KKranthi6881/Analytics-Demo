@@ -164,6 +164,45 @@
     LEFT JOIN dim_crm_account
       ON mart_crm_person.dim_crm_account_id=dim_crm_account.dim_crm_account_id
 
+), attribution_touchpoint_opportunity_calculations AS (
+
+    SELECT
+      mart_crm_opportunity.dim_crm_opportunity_id,
+      mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+      mart_crm_attribution_touchpoint.custom_net_arr,
+      mart_crm_attribution_touchpoint.bizible_count_custom_model,
+      mart_crm_opportunity.is_sao,
+      mart_crm_opportunity.is_won,
+      CASE
+          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
+          ELSE null
+      END AS influenced_opportunity_id,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS custom_sao,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS pipeline_custom_net_arr,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS won_custom,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS won_custom_net_arr
+    FROM mart_crm_attribution_touchpoint
+    LEFT JOIN mart_crm_opportunity
+      ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+    {{dbt_utils.group_by(n=6)}}
+
   ), opp_base_with_batp AS (
     
     SELECT
@@ -399,32 +438,11 @@
       mart_crm_attribution_touchpoint.devrel_campaign_type,
       mart_crm_attribution_touchpoint.devrel_campaign_description,
       mart_crm_attribution_touchpoint.devrel_campaign_influence_type,
-      CASE
-          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
-          ELSE null
-      END AS influenced_opportunity_id,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
-      CASE 
-        WHEN mart_crm_opportunity.is_sao = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS custom_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_sao = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS pipeline_custom_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_won = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS won_custom,
-      CASE 
-        WHEN mart_crm_opportunity.is_won = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS won_custom_net_arr
-
+      attribution_touchpoint_opportunity_calculations.influenced_opportunity_id,
+      attribution_touchpoint_opportunity_calculations.custom_sao,
+      attribution_touchpoint_opportunity_calculations.pipeline_custom_net_arr,
+      attribution_touchpoint_opportunity_calculations.won_custom,
+      attribution_touchpoint_opportunity_calculations.won_custom_net_arr
     FROM mart_crm_attribution_touchpoint
     LEFT JOIN mart_crm_person
       ON mart_crm_attribution_touchpoint.dim_crm_person_id = mart_crm_person.dim_crm_person_id
@@ -436,7 +454,8 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=208)}}
+    LEFT JOIN attribution_touchpoint_opportunity_calculations
+      ON mart_crm_attribution_touchpoint.dim_crm_touchpoint_id=attribution_touchpoint_opportunity_calculations.dim_crm_touchpoint_id
     
 ), cohort_base_combined AS (
   

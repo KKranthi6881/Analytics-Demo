@@ -22,3 +22,4 @@ WITH dates AS (
     updated_date="2023-08-14"
 ) }}
 
+

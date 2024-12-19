@@ -2,9 +2,9 @@
     tags=["mnpi", "six_hourly"]
 ) }}
 
-/* 
-  This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, 
-  so any new fields added to that table will automatically be included here. 
+/*
+  This model pulls all fields from the `sfdc_opportunity_snapshots_source` table,
+  so any new fields added to that table will automatically be included here.
   Avoid adding fields directly to this model unless a specific transformation is required.
 
   Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
@@ -146,11 +146,11 @@ calculations AS (
     CASE
       WHEN net_arr > 0 AND net_arr < 1000
         THEN '1. (0k -1k)'
-      WHEN net_arr >=1000 AND net_arr < 10000
+      WHEN net_arr >= 1000 AND net_arr < 10000
         THEN '2. (1k - 10k)'
-      WHEN net_arr >=10000 AND net_arr < 50000
+      WHEN net_arr >= 10000 AND net_arr < 50000
         THEN '3. (10k - 50k)'
-      WHEN net_arr >=50000 AND net_arr < 100000
+      WHEN net_arr >= 50000 AND net_arr < 100000
         THEN '4. (50k - 100k)'
       WHEN net_arr >= 100000 AND net_arr < 250000
         THEN '5. (100k - 250k)'
@@ -180,12 +180,14 @@ calculations AS (
     {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                      AS channel_type,
 
 
-      CASE
-        WHEN stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
-                                                              'Closed Won', '10-Duplicate')
-            THEN 0
-        ELSE 1
-      END                                                                                  AS is_open,
+    CASE
+      WHEN stage_name IN (
+          '8-Closed Lost', 'Closed Lost', '9-Unqualified',
+          'Closed Won', '10-Duplicate'
+        )
+        THEN 0
+      ELSE 1
+    END                                                                                    AS is_open,
     COALESCE((
       days_in_stage > 30
       OR source.incremental_acv > 100000

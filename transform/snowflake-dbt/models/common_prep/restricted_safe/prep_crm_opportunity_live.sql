@@ -13,11 +13,11 @@ WITH source AS (
 
 live_opp AS (
 
-  /* 
-    Pull the "live" values for certain fields 
+  /*
+    Pull the "live" values for certain fields
     Context: https://gitlab.com/gitlab-data/analytics/-/issues/18976
   */
-  SELECT 
+  SELECT
     dim_crm_opportunity_id,
     sales_qualified_source              AS sales_qualified_source_live,
     sales_qualified_source_grouped      AS sales_qualified_source_grouped_live,
@@ -32,15 +32,15 @@ live_opp AS (
     crm_opp_owner_region_stamped        AS crm_opp_owner_region_stamped_live,
     crm_opp_owner_area_stamped          AS crm_opp_owner_area_stamped_live,
     crm_opp_owner_business_unit_stamped AS crm_opp_owner_business_unit_stamped_live,
-    CASE 
+    CASE
       WHEN DATE_PART('month', close_date) < 2
         THEN DATE_PART('year', close_date)
-      ELSE (DATE_PART('year', close_date)+1) 
-    END                             AS close_fiscal_year_live
+      ELSE (DATE_PART('year', close_date) + 1)
+    END                                 AS close_fiscal_year_live
   FROM {{ ref('prep_crm_opportunity_calcs') }}
-  /* 
-    Since hard deletes are invalidated in the snapshot data, 
-    deleted opportunities are automatically excluded in this step 
+  /*
+    Since hard deletes are invalidated in the snapshot data,
+    deleted opportunities are automatically excluded in this step
     because they do not have a dbt_valid_to value set to NULL.
   */
   WHERE dbt_valid_to IS NULL
@@ -49,26 +49,26 @@ live_opp AS (
 
 live_account AS (
 
-  SELECT 
+  SELECT
     dim_crm_account_id,
     dim_crm_user_id,
-    parent_crm_account_geo          AS parent_crm_account_geo_live, 
-    is_jihu_account                 AS is_jihu_account_live,
-    crm_account_owner_role          AS opportunity_account_owner_role_live
+    parent_crm_account_geo AS parent_crm_account_geo_live,
+    is_jihu_account        AS is_jihu_account_live,
+    crm_account_owner_role AS opportunity_account_owner_role_live
   FROM {{ ref('prep_crm_account') }}
-  WHERE dim_crm_account_id IS NOT NULL 
+  WHERE dim_crm_account_id IS NOT NULL
 
 ),
 
 live_user AS (
 
-  SELECT 
+  SELECT
     dim_crm_user_id,
-    dim_crm_user_hierarchy_sk       AS dim_crm_user_hierarchy_account_user_sk_live,
-    user_role_name                  AS opportunity_owner_role_live
+    dim_crm_user_hierarchy_sk AS dim_crm_user_hierarchy_account_user_sk_live,
+    user_role_name            AS opportunity_owner_role_live
   FROM {{ ref('prep_crm_user') }}
 
-  
+
 ),
 
 final AS (
@@ -99,7 +99,7 @@ final AS (
     live_account.opportunity_account_owner_role_live,
 
     --live user fields
-    account_owner.dim_crm_user_hierarchy_account_user_sk_live, 
+    account_owner.dim_crm_user_hierarchy_account_user_sk_live,
     opportunity_owner.opportunity_owner_role_live
   FROM source
   LEFT JOIN live_opp

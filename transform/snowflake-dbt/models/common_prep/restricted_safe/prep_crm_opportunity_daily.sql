@@ -35,7 +35,6 @@ final AS (
   SELECT
     {{ dbt_utils.generate_surrogate_key(['source.dim_crm_opportunity_id','daily_spine.date_id'])}}   AS crm_opportunity_snapshot_id,
     daily_spine.date_id                                                                              AS snapshot_date_id,
-    daily_spine.date_actual                                                                          AS snapshot_date,
     daily_spine.date_id                                                                              AS snapshot_id,
     daily_spine.date_actual                                                                          AS snapshot_date,
     daily_spine.first_day_of_month                                                                   AS snapshot_month,

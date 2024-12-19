@@ -7,7 +7,7 @@
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_calcs') }}
-  WHERE NOT is_deleted --prep_crm_opportunity L201
+  WHERE NOT is_deleted
 
 ),
 
@@ -27,8 +27,6 @@ live_opp AS (
     order_type_grouped                  AS order_type_grouped_live,
     order_type                          AS order_type_live,
     close_date                          AS close_date_live,
-    opportunity_owner_role              AS opportunity_owner_role_live,
-    opportunity_account_owner_role      AS opportunity_account_owner_role_live,
     crm_opp_owner_sales_segment_stamped AS crm_opp_owner_sales_segment_stamped_live,
     crm_opp_owner_geo_stamped           AS crm_opp_owner_geo_stamped_live,
     crm_opp_owner_region_stamped        AS crm_opp_owner_region_stamped_live,
@@ -52,21 +50,23 @@ live_opp AS (
 live_account AS (
 
   SELECT 
-    account_id                      AS dim_crm_account_id,
-    owner_id                        AS dim_crm_user_id,
-    account_geo                     AS parent_crm_account_geo_live, 
-    is_jihu_account                 AS is_jihu_account_live
-  FROM {{ ref('sfdc_account_source') }}
-  WHERE account_id IS NOT NULL -- prep_crm_opportunity L200
+    dim_crm_account_id,
+    dim_crm_user_id,
+    parent_crm_account_geo          AS parent_crm_account_geo_live, 
+    is_jihu_account                 AS is_jihu_account_live,
+    crm_account_owner_role          AS opportunity_account_owner_role_live
+  FROM {{ ref('prep_crm_account') }}
+  WHERE dim_crm_account_id IS NOT NULL 
 
 ),
 
 live_user AS (
 
   SELECT 
-    user_id                         AS dim_crm_user_id,
-    dim_crm_user_hierarchy_sk       AS dim_crm_user_hierarchy_account_user_sk_live
-  FROM {{ ref('sfdc_users_source') }}
+    dim_crm_user_id,
+    dim_crm_user_hierarchy_sk       AS dim_crm_user_hierarchy_account_user_sk_live,
+    user_role_name                  AS opportunity_owner_role_live
+  FROM {{ ref('prep_crm_user') }}
 
   
 ),
@@ -86,8 +86,6 @@ final AS (
     live_opp.order_type_grouped_live,
     live_opp.order_type_live,
     live_opp.close_date_live,
-    live_opp.opportunity_owner_role_live,
-    live_opp.opportunity_account_owner_role_live,
     live_opp.crm_opp_owner_sales_segment_stamped_live,
     live_opp.crm_opp_owner_geo_stamped_live,
     live_opp.crm_opp_owner_region_stamped_live,
@@ -98,14 +96,18 @@ final AS (
     --live account fields
     live_account.parent_crm_account_geo_live,
     live_account.is_jihu_account_live,
+    live_account.opportunity_account_owner_role_live,
 
     --live user fields
-    account_owner.dim_crm_user_hierarchy_account_user_sk_live
+    account_owner.dim_crm_user_hierarchy_account_user_sk_live, 
+    opportunity_owner.opportunity_owner_role_live
   FROM source
   LEFT JOIN live_opp
     ON source.dim_crm_opportunity_id = live_opp.dim_crm_opportunity_id
   LEFT JOIN live_account
     ON source.dim_crm_account_id = live_account.dim_crm_account_id
+  LEFT JOIN live_user AS opportunity_owner
+    ON source.dim_crm_user_id = opportunity_owner.dim_crm_user_id
   LEFT JOIN live_user AS account_owner
     ON live_account.dim_crm_user_id = account_owner.dim_crm_user_id
 

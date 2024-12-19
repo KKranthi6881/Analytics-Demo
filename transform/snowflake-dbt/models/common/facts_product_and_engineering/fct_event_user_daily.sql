@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -20,8 +21,8 @@ fct_event_user_daily_grouped AS (
     --Primary Key
     {{ dbt_utils.generate_surrogate_key(['event_date', 'dim_user_id', 'dim_ultimate_parent_namespace_id', 'event_name']) }}
                                                   AS event_user_daily_pk,
-    
-    --Foreign Keys                                               
+
+    --Foreign Keys
     dim_latest_product_tier_id,
     dim_latest_subscription_id,
     dim_crm_account_id,
@@ -30,7 +31,7 @@ fct_event_user_daily_grouped AS (
     dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be updated to user_id in a future MR.
     dim_ultimate_parent_namespace_id,
     dim_event_date_id,
-    
+
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     event_date,
     event_name,
@@ -43,11 +44,11 @@ fct_event_user_daily_grouped AS (
     is_gmau,
     is_umau,
     data_source,
-    
+
     --Facts
     MAX(plan_id_at_event_date)                  AS plan_id_at_event_date, -- We are seeing multiple plans per day at the user level, so we will take the MAX plan_id for the day (issue: https://gitlab.com/gitlab-data/analytics/-/issues/21808)
     COUNT(*) AS event_count
-    
+
   FROM fct_event_valid
   WHERE is_null_user = FALSE
     AND event_date >= DATEADD('month', -24, DATE_TRUNC('month',CURRENT_DATE))
@@ -58,7 +59,7 @@ fct_event_user_daily_grouped AS (
 , fct_event_user_daily AS (
 
 
-  SELECT 
+  SELECT
     fct_event_user_daily_grouped.*,
     dim_plan.plan_name              AS plan_name_at_event_date,
     dim_plan.is_plan_paid           AS plan_was_paid_at_event_date

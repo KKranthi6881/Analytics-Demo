@@ -1,7 +1,8 @@
 {{ config(
         materialized = "incremental",
         unique_key = "dim_behavior_website_page_sk",
-        tags=['product']
+        tags=['product'],
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -91,8 +92,8 @@
       referrer_medium,
       REGEXP_SUBSTR(page_url_path, 'namespace(\\d+)', 1, 1, 'e', 1)             AS url_namespace_id,
       REGEXP_SUBSTR(page_url_path, 'project(\\d+)', 1, 1, 'e', 1)               AS url_project_id,
-      CASE 
-        WHEN page_url_path LIKE '%/-/activity' 
+      CASE
+        WHEN page_url_path LIKE '%/-/activity'
           THEN 'Namespace information - Activity'
         WHEN page_url_path LIKE '%/activity'
           THEN 'Project information - Activity'
@@ -150,9 +151,9 @@
           THEN 'Security & Compliance - Vulnerability report'
         WHEN page_url_path LIKE '%/-/on_demand_scans'
           THEN 'Security & Compliance - On-demand scans'
-        WHEN page_url_path LIKE '%/-/dependencies' 
+        WHEN page_url_path LIKE '%/-/dependencies'
           THEN 'Security & Compliance - Dependency list'
-        WHEN page_url_path LIKE '%/-/licenses' 
+        WHEN page_url_path LIKE '%/-/licenses'
           THEN 'Security & Compliance - License compliance'
         WHEN page_url_path LIKE '%/-/security/policies'
           THEN 'Security & Compliance - Policies'
@@ -184,11 +185,11 @@
           THEN 'Infrastructure - Kubernetes clusters'
         WHEN page_url_path LIKE '%/-/serverless/functions'
           THEN 'Infrastructure - Serverless platform'
-        WHEN page_url_path LIKE '%/-/terraform' 
+        WHEN page_url_path LIKE '%/-/terraform'
           THEN 'Infrastructure - Terraform'
         WHEN page_url_path LIKE '%/-/packages'
           THEN 'Packages & Registries - Package Registry'
-        WHEN page_url_path LIKE '%/container_registry' 
+        WHEN page_url_path LIKE '%/container_registry'
           THEN 'Packages & Registries - Container Registry'
         WHEN page_url_path LIKE '%/-/infastructure_registry'
           THEN 'Packages & Registries - Infastructure Registry'
@@ -226,19 +227,19 @@
           THEN 'Settings - Packages and Registries'
         WHEN page_url_path LIKE '%/-/hooks'
           THEN 'Settings - Hooks'
-        WHEN page_url_path LIKE '%/-/usage_quotas#seats-quota-tab' 
+        WHEN page_url_path LIKE '%/-/usage_quotas#seats-quota-tab'
           THEN 'Settings - Usage Quotas'
         WHEN page_url_path LIKE '%/-/billings'
           THEN 'Settings - Billings'
-        WHEN page_url_path LIKE '%/-/group_members' 
+        WHEN page_url_path LIKE '%/-/group_members'
           THEN 'Namespace information - Members'
-        WHEN page_url_path LIKE '%/sign_in' 
+        WHEN page_url_path LIKE '%/sign_in'
           THEN 'Sign in'
         ELSE 'Other'
       END                                                                       AS url_path_category,
-      CASE 
-       WHEN 
-       ( 
+      CASE
+       WHEN
+       (
         page_url_path like '%/security/dashboard%'
           or page_url_path like '%/security/dasboard%'
           or page_url_path like '%/security/vulnerabilities%'

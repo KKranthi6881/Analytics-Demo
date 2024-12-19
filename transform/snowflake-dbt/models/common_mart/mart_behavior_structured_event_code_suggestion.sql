@@ -4,8 +4,9 @@
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
-    cluster_by=['behavior_at::DATE']
-  ) 
+    cluster_by=['behavior_at::DATE'],
+    snowflake_warehouse=generate_warehouse_name('XL')
+  )
 
 }}
 
@@ -19,19 +20,19 @@
 , fct_behavior_structured_event AS (
 
  SELECT
-  {{ dbt_utils.star(from=ref('fct_behavior_structured_event'), except=["CREATED_BY", 
+  {{ dbt_utils.star(from=ref('fct_behavior_structured_event'), except=["CREATED_BY",
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT",
     "IDE_EXTENSION_VERSION_CONTEXT","EXTENSION_NAME","EXTENSION_VERSION","IDE_NAME","IDE_VENDOR","IDE_VERSION","LANGUAGE_SERVER_VERSION",
     "MODEL_ENGINE","MODEL_NAME","PREFIX_LENGTH","SUFFIX_LENGTH","LANGUAGE","USER_AGENT","DELIVERY_TYPE","API_STATUS_CODE","NAMESPACE_IDS","DIM_INSTANCE_ID","HOST_NAME"]) }}
   FROM fct_behavior_structured_event
-  
+
 
 ),
 
 code_suggestions_context AS (
 
   SELECT
-    {{ dbt_utils.star(from=ref('fct_behavior_structured_event_code_suggestion'), except=["CREATED_BY", 
+    {{ dbt_utils.star(from=ref('fct_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_behavior_structured_event_code_suggestion
 
@@ -40,7 +41,7 @@ code_suggestions_context AS (
 ide_extension_version_context AS (
 
   SELECT
-    {{ dbt_utils.star(from=ref('fct_behavior_structured_event_ide_extension_version'), except=["BEHAVIOR_AT", 
+    {{ dbt_utils.star(from=ref('fct_behavior_structured_event_ide_extension_version'), except=["BEHAVIOR_AT",
     "CREATED_BY", "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_behavior_structured_event_ide_extension_version
 
@@ -86,8 +87,8 @@ code_suggestions_joined_to_fact_and_dim AS (
     dim_behavior_event.event_label,
     dim_behavior_event.event_property,
     CASE
-      WHEN joined_code_suggestions_contexts.ide_name = 'Visual Studio Code' 
-        AND joined_code_suggestions_contexts.extension_version = '3.76.0' 
+      WHEN joined_code_suggestions_contexts.ide_name = 'Visual Studio Code'
+        AND joined_code_suggestions_contexts.extension_version = '3.76.0'
         THEN TRUE --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
       ELSE FALSE
     END AS is_event_to_exclude

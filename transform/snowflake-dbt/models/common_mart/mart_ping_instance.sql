@@ -2,7 +2,8 @@
     tags=["product", "mnpi_exception"],
     materialized = "table",
     unique_key = "ping_instance_id",
-    cluster_by=['ping_created_at::DATE']
+    cluster_by=['ping_created_at::DATE'],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -175,7 +176,7 @@ joined AS (
     dim_app_release_major_minor.version_number                                                              AS version_number,
     dim_app_release_major_minor.release_date                                                                AS release_date,
     IFF(DATEDIFF('days', dim_app_release_major_minor.release_date, fct_ping_instance.ping_created_at) < 0 AND version_is_prerelease = FALSE,
-      0, DATEDIFF('days', dim_app_release_major_minor.release_date, fct_ping_instance.ping_created_at)) 
+      0, DATEDIFF('days', dim_app_release_major_minor.release_date, fct_ping_instance.ping_created_at))
                                                                                                             AS days_after_version_release_date,
     latest_version.major_minor_version                                                                      AS latest_version_available_at_ping_creation,
     IFF(latest_version.version_number - dim_app_release_major_minor.version_number < 0 AND version_is_prerelease = FALSE,

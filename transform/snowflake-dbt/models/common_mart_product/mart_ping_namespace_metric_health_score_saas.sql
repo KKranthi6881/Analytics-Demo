@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{
@@ -58,18 +59,18 @@
 
 , joined AS (
 
-    SELECT 
+    SELECT
       prep_saas_usage_ping_namespace.dim_namespace_id,
       prep_saas_usage_ping_namespace.ping_date,
       prep_saas_usage_ping_namespace.ping_name,
       prep_saas_usage_ping_namespace.counter_value,
-      dim_date.first_day_of_month                           AS reporting_month, 
+      dim_date.first_day_of_month                           AS reporting_month,
       COALESCE(
-        map_subscription_namespace_month.dim_subscription_id, 
+        map_subscription_namespace_month.dim_subscription_id,
         namespace_subscription_monthly_distinct.dim_subscription_id
       ) AS dim_subscription_id,
       COALESCE(
-        map_subscription_namespace_month.dim_subscription_id_original, 
+        map_subscription_namespace_month.dim_subscription_id_original,
         namespace_subscription_monthly_distinct.dim_subscription_id_original
       ) AS dim_subscription_id_original,
       instance_types_ordering.instance_type,
@@ -88,16 +89,16 @@
       ON prep_saas_usage_ping_namespace.dim_namespace_id = map_subscription_namespace_month.dim_namespace_id
       AND dim_date.first_day_of_month = map_subscription_namespace_month.date_month
     WHERE COALESCE(
-        map_subscription_namespace_month.dim_subscription_id, 
+        map_subscription_namespace_month.dim_subscription_id,
         namespace_subscription_monthly_distinct.dim_subscription_id
       ) IS NOT NULL
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         dim_date.first_day_of_month,
         map_subscription_namespace_month.dim_subscription_id_original,
         prep_saas_usage_ping_namespace.dim_namespace_id,
         prep_saas_usage_ping_namespace.ping_name
-      ORDER BY 
+      ORDER BY
         prep_saas_usage_ping_namespace.ping_date DESC,
         instance_types_ordering.instance_type_ordering_field ASC, --prioritizing Production instances
         instance_types_ordering.health_score_ordering_field ASC,

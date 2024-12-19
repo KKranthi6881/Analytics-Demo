@@ -3238,6 +3238,8 @@ roles:
   - apiaseczna:
       member_of:
         - analyst_engineering
+        - salesforce
+        - salesforce_sandbox
         - snowflake_analyst_safe
         - zuora_query_api
         - zuora_query_api_sandbox
@@ -6162,7 +6164,15 @@ roles:
             - dnel_prod.*.*
   - lvarathan:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
+        - zuora
+        - zuora_central_sandbox
+        - zuora_dev_sandbox
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora_query_api
+        - zuora_revenue
       warehouses:
         - dev_xs
   - kgeorgeson:

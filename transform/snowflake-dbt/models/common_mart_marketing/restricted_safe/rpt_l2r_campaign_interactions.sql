@@ -121,6 +121,11 @@
       mart_crm_touchpoint.utm_content_offer,
       mart_crm_touchpoint.utm_content_asset_type,
       mart_crm_touchpoint.utm_content_industry,
+      mart_crm_touchpoint.keystone_content_name,
+      mart_crm_touchpoint.keystone_gitlab_epic,
+      mart_crm_touchpoint.keystone_gtm,
+      mart_crm_touchpoint.keystone_url_slug,
+      mart_crm_touchpoint.keystone_type,
       -- Touchpoint Data Cont.
       mart_crm_touchpoint.bizible_marketing_channel,
       mart_crm_touchpoint.bizible_marketing_channel_path,
@@ -343,6 +348,11 @@
       mart_crm_attribution_touchpoint.bizible_form_url_raw,
       mart_crm_attribution_touchpoint.bizible_landing_page_raw,
       mart_crm_attribution_touchpoint.touchpoint_sales_stage AS opp_touchpoint_sales_stage,
+      mart_crm_attribution_touchpoint.keystone_content_name,
+      mart_crm_attribution_touchpoint.keystone_gitlab_epic,
+      mart_crm_attribution_touchpoint.keystone_gtm,
+      mart_crm_attribution_touchpoint.keystone_url_slug,
+      mart_crm_attribution_touchpoint.keystone_type,
     -- UTM Parameters 
       mart_crm_attribution_touchpoint.utm_campaign,
       mart_crm_attribution_touchpoint.utm_medium,
@@ -426,7 +436,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=203)}}
+  {{dbt_utils.group_by(n=208)}}
     
 ), cohort_base_combined AS (
   
@@ -602,6 +612,11 @@
       bizible_form_url_raw,
       bizible_landing_page_raw,
       NULL AS opp_touchpoint_sales_stage,
+      keystone_content_name,
+      keystone_gitlab_epic,
+      keystone_gtm,
+      keystone_url_slug,
+      keystone_type,
       -- UTM Parameters 
       utm_campaign,
       utm_medium,
@@ -836,6 +851,11 @@
       bizible_form_url_raw,
       bizible_landing_page_raw,
       opp_touchpoint_sales_stage,
+      keystone_content_name,
+      keystone_gitlab_epic,
+      keystone_gtm,
+      keystone_url_slug,
+      keystone_type,
       -- UTM Parameters 
       utm_campaign,
       utm_medium,
@@ -1131,5 +1151,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-11-22",
+    updated_date="2024-12-19",
   ) }}

@@ -81,6 +81,14 @@ This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, 
 
 {% enddocs %}
 
+{% docs prep_crm_opportunity_daily %}
+
+This model fans out opportunity data to a daily grain, creating a row for each day an opportunity is valid.
+
+It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `opportunity_id | snapshot_date`.
+
+{% enddocs %}
+
 {% docs prep_crm_opportunity_live %}
 
 This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.

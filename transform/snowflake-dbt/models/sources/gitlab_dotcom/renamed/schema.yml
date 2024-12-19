@@ -1588,8 +1588,7 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
-      - name: add_on_name_original
-        description: '{{ doc("add_on_name_original") }}'
+      - name: add_on_name
         data_tests:
           - accepted_values:
               values: ['code_suggestions', 'duo_enterprise', 'product_analytics']

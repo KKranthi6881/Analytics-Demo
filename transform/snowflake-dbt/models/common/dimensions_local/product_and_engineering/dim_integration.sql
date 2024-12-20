@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -12,7 +13,7 @@
 
 WITH final AS (
 
-    SELECT 
+    SELECT
       -- Surrogate Key
       dim_integration_sk,
 

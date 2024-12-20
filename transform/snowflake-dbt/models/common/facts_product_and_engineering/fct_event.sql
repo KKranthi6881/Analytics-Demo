@@ -2,7 +2,8 @@
     tags=["mnpi_exception", "product"],
     materialized = "incremental",
     unique_key = "event_pk",
-    on_schema_change = "sync_all_columns"
+    on_schema_change = "sync_all_columns",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -37,7 +38,7 @@ fct_events AS (
   LEFT JOIN prep_user
     --dim_user_id is the natural_key and will be renamed to user_id in a subsequent MR on prep_event.
     ON prep_event_all.dim_user_id = prep_user.user_id
-  
+
   {% if is_incremental() %}
 
    WHERE event_created_at > (SELECT DATEADD(DAY, -30 , max(event_created_at)) FROM {{ this }})
@@ -55,18 +56,18 @@ gitlab_dotcom_fact AS (
 
     --Natural Key
     fct_events.event_id,
-    
+
     --Foreign Keys
     dim_date.date_id AS dim_event_date_id,
     fct_events.ultimate_parent_namespace_id AS dim_ultimate_parent_namespace_id,
     fct_events.dim_project_id,
     fct_events.dim_user_sk,
     fct_events.dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be updated to user_id in a future MR.
-    
+
     --Time attributes
     fct_events.event_created_at,
     fct_events.event_date,
-    
+
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     fct_events.is_null_user,
     fct_events.parent_id,

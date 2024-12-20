@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH merge_requests AS (
@@ -17,19 +18,19 @@ WITH merge_requests AS (
     SELECT
       noteable_id,
       note_author_id,
-      note 
+      note
     FROM {{ ref('gitlab_dotcom_notes_xf')}}
 
 ), users AS (
 
-    SELECT 
+    SELECT
       user_id,
       user_name
     FROM {{ ref('gitlab_dotcom_users_xf')}}
 
 ), joined_to_mr AS (
 
-    SELECT 
+    SELECT
       merge_requests.project_id,
       merge_requests.namespace_id,
       merge_requests.merge_request_internal_id,

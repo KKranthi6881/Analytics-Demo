@@ -1,7 +1,8 @@
 {{
   config(
     materialized='table',
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
@@ -19,7 +20,8 @@
     ('redis_metrics_all_time_event', 'rpt_event_based_metric_counts_namespace_all_time'),
     ('dim_product_detail', 'dim_product_detail'),
     ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
-    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids')
+    ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
+    ('addon_license_billable_users', 'wk_license_billable_users')
 ]) }}
 
 
@@ -48,7 +50,7 @@
     ) = 1
 
 ), subscription_with_deployment_type AS (
-  
+
     SELECT DISTINCT
         charges.dim_subscription_id,
         dim_product_detail.product_delivery_type,
@@ -62,7 +64,7 @@
       AND exclude_charge_ids.dim_charge_id IS NULL
 
 ), zuora_licenses_per_subscription AS (
-  
+
     SELECT
       dates.first_day_of_month AS month,
       subscriptions.dim_subscription_id_original,
@@ -76,21 +78,21 @@
     WHERE charges.subscription_status IN ('Active','Cancelled')
       AND charges.is_licensed_user_base_product = TRUE
     {{ dbt_utils.group_by(n = 2) }}
-    
+
 ), action_active_users_project_repo_users AS (
-  
+
     SELECT
       *
-    FROM aggregated_metrics 
+    FROM aggregated_metrics
     WHERE event_action = 'action_active_users_project_repo'
-  
-), p_terraform_state_api_unique_users AS (  
-    
-    SELECT  
-      * 
-    FROM aggregated_metrics   
-    WHERE event_action = 'p_terraform_state_api_unique_users' 
-    
+
+), p_terraform_state_api_unique_users AS (
+
+    SELECT
+      *
+    FROM aggregated_metrics
+    WHERE event_action = 'p_terraform_state_api_unique_users'
+
 ), user_packages AS (
 
     SELECT
@@ -231,21 +233,25 @@
       monthly_sm_metrics.installation_creation_date,
       -- Wave 1
       DIV0(
-        monthly_sm_metrics.billable_user_count, 
+        monthly_sm_metrics.billable_user_count,
         COALESCE(
-          zuora_licenses_per_subscription.license_user_count, 
+          zuora_licenses_per_subscription.license_user_count,
           monthly_sm_metrics.license_user_count)
       )                                                                            AS license_utilization,
       monthly_sm_metrics.billable_user_count,
       monthly_sm_metrics.active_user_count,
       monthly_sm_metrics.max_historical_user_count,
       COALESCE(
-        zuora_licenses_per_subscription.license_user_count, 
+        zuora_licenses_per_subscription.license_user_count,
         monthly_sm_metrics.license_user_count)                                     AS license_user_count,
       IFF(
-        zuora_licenses_per_subscription.license_user_count IS NOT NULL, 
+        zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'Service Ping')                                                            AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                 AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced          AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced         AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -429,9 +435,12 @@
       ON subscription_with_deployment_type.dim_subscription_id = monthly_sm_metrics.dim_subscription_id
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
-    LEFT JOIN zuora_licenses_per_subscription 
+    LEFT JOIN zuora_licenses_per_subscription
       ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_sm_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_sm_metrics.snapshot_month
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_sm_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
 
 ), saas_paid_user_metrics AS (
 
@@ -468,7 +477,7 @@
       NULL                                                                          AS installation_creation_date,
       -- Wave 1
       DIV0(
-        monthly_saas_metrics.billable_user_count, 
+        monthly_saas_metrics.billable_user_count,
         COALESCE(
           zuora_licenses_per_subscription.license_user_count,
           monthly_saas_metrics.subscription_seats)
@@ -483,6 +492,10 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'gitlabdotcom')                                                             AS license_user_count_source,
+      addon_license_billable_users.duo_pro_license_users_coalesced                  AS duo_pro_license_user_count,
+      addon_license_billable_users.duo_pro_billable_users_coalesced                 AS duo_pro_billable_user_count,
+      addon_license_billable_users.duo_enterprise_license_users_coalesced           AS duo_enterprise_license_user_count,
+      addon_license_billable_users.duo_enterprise_billable_users_coalesced          AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(project_repo.distinct_users_whole_month, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,
@@ -662,16 +675,16 @@
       ON subscriptions.dim_subscription_id = monthly_saas_metrics.dim_subscription_id
     LEFT JOIN most_recent_subscription_version
       ON subscriptions.subscription_name = most_recent_subscription_version.subscription_name
-    LEFT JOIN zuora_licenses_per_subscription 
+    LEFT JOIN zuora_licenses_per_subscription
       ON zuora_licenses_per_subscription.dim_subscription_id_original = monthly_saas_metrics.dim_subscription_id_original
       AND zuora_licenses_per_subscription.month = monthly_saas_metrics.snapshot_month
-    LEFT JOIN namespaces 
+    LEFT JOIN namespaces
       ON namespaces.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN action_active_users_project_repo_users
-      ON action_active_users_project_repo_users.date_month = monthly_saas_metrics.snapshot_month 
+      ON action_active_users_project_repo_users.date_month = monthly_saas_metrics.snapshot_month
       AND action_active_users_project_repo_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
-    LEFT JOIN p_terraform_state_api_unique_users  
-      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month  
+    LEFT JOIN p_terraform_state_api_unique_users
+      ON p_terraform_state_api_unique_users.date_month = monthly_saas_metrics.snapshot_month
       AND p_terraform_state_api_unique_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
     LEFT JOIN user_packages
       ON user_packages.date_month = monthly_saas_metrics.snapshot_month
@@ -712,6 +725,9 @@
     LEFT JOIN issues_edit_users
       ON issues_edit_users.date_month = monthly_saas_metrics.snapshot_month
       AND issues_edit_users.ultimate_parent_namespace_id = monthly_saas_metrics.dim_namespace_id
+    LEFT JOIN addon_license_billable_users
+      ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_saas_metrics.ping_created_at)::DATE
+      AND addon_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
 
 ), unioned AS (
 
@@ -736,7 +752,7 @@
       ON unioned.dim_subscription_id_original_recorded = sheetload_zero_dollar_subscription_to_paid_subscription.dim_original_subscription_id_zero_duo_trial
 
 ), final AS (
-  
+
     SELECT
        manual_adjustment_for_zero_dollar_trial_subs.*,
       {{ dbt_utils.generate_surrogate_key(
@@ -749,7 +765,7 @@
         ]
       ) }} AS primary_key
     FROM  manual_adjustment_for_zero_dollar_trial_subs
-  
+
 )
 
 {{ dbt_audit(
@@ -757,5 +773,5 @@
     created_by="@mdrussell",
     updated_by="@mdrussell",
     created_date="2022-10-12",
-    updated_date="2024-11-01"
+    updated_date="2024-12-10"
 ) }}

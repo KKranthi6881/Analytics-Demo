@@ -2,7 +2,8 @@
 {% set month_value = var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) %}
 
 {{config({
-    "unique_key":"bad_event_surrogate"
+    "unique_key":"bad_event_surrogate",
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
@@ -16,7 +17,7 @@ WITH base AS (
 
 ), renamed AS (
 
-    SELECT 
+    SELECT
       DISTINCT JSONTEXT['line']::VARCHAR       AS base64_event,
       TO_ARRAY(JSONTEXT['errors'])            AS error_array,
       JSONTEXT[ 'failure_tstamp']::timestamp  AS failure_timestamp,

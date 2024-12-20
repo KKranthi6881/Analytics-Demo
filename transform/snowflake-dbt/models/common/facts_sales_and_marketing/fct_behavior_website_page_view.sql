@@ -3,7 +3,8 @@
         unique_key = "fct_behavior_website_page_view_sk",
         on_schema_change='sync_all_columns',
         post_hook=["{{ rolling_window_delete('behavior_at','month',25) }}"],
-        tags=['product']
+        tags=['product'],
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{
@@ -94,7 +95,7 @@
       page_views_w_clean_url.gsc_project_id,
 
       -- User Location Attributes
-      page_views_w_clean_url.user_city, 
+      page_views_w_clean_url.user_city,
       page_views_w_clean_url.user_country,
       page_views_w_clean_url.user_region,
       page_views_w_clean_url.user_region_name,

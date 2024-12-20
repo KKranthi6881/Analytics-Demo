@@ -46,15 +46,15 @@ discount_prep_step_1 AS (
       WHEN '2032-02-29' BETWEEN dim_charge.effective_start_date AND dim_charge.effective_end_date
         THEN DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date) - 1
       ELSE DATEDIFF(D, dim_charge.effective_start_date, dim_charge.effective_end_date)
-    END                                                                                                AS effective_days,
+    END                                                                                                        AS effective_days,
     CASE
       WHEN fct_charge.list_price IS NOT NULL
         THEN fct_charge.list_price / NULLIFZERO(fct_invoice_item.quantity)
       WHEN dim_charge.billing_period = 'Month' AND fct_charge.list_price IS NULL
         THEN (fct_charge.extended_list_price / NULLIFZERO(fct_invoice_item.quantity)) / dim_subscription.current_term
       ELSE (fct_charge.extended_list_price * 365 / NULLIFZERO(effective_days)) / NULLIFZERO(fct_invoice_item.quantity)
-    END                                                                                                AS list_price_per_unit,
-    fct_invoice_item.arr / NULLIFZERO(fct_invoice_item.quantity)                                       AS arpu,
+    END                                                                                                        AS list_price_per_unit,
+    fct_invoice_item.arr / NULLIFZERO(fct_invoice_item.quantity)                                               AS arpu,
     fct_invoice_item.invoice_number,
     fct_invoice_item.invoice_item_id,
     fct_invoice_item.is_last_segment_version,
@@ -66,7 +66,7 @@ discount_prep_step_1 AS (
           PARTITION BY fct_invoice_item.invoice_number, dim_charge.rate_plan_charge_number
           ORDER BY fct_invoice_item.quantity ASC, fct_invoice_item.is_last_segment_version DESC, fct_invoice_item.invoice_item_charge_amount DESC
         )
-    ))                                                                                                 AS delta_quantity, --delta quantity on add-on orders
+    ))                                                                                                         AS delta_quantity, --delta quantity on add-on orders
     fct_invoice_item.invoice_item_unit_price,
     fct_invoice_item.invoice_date,
     fct_invoice_item.dim_subscription_id,
@@ -82,7 +82,7 @@ discount_prep_step_1 AS (
     dim_crm_account.parent_crm_account_geo,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_upa_country,
-    fct_charge.delta_mrc                                                                               AS delta_mrr,
+    fct_charge.delta_mrc                                                                                       AS delta_mrr,
     dim_charge.specific_billing_period,
     dim_charge.billing_period,
     dim_charge.effective_start_date,
@@ -105,9 +105,9 @@ discount_prep_step_1 AS (
       WHEN dim_order_type.order_type_name = '1. New - First Order'
         THEN 'First Order'
       ELSE 'Growth'
-    END                                                                                                AS order_type,
-    COALESCE(dim_deal_path.deal_path_name, 'Other')                                                    AS deal_path_name,
-    COALESCE(sheetload_partner_discount.partner_margin, fct_crm_opportunity.partner_margin_percentage) AS partner_margin
+    END                                                                                                        AS order_type,
+    COALESCE(dim_deal_path.deal_path_name, 'Other')                                                            AS deal_path_name,
+    COALESCE(sheetload_partner_discount.partner_margin, (fct_crm_opportunity.partner_margin_percentage / 100)) AS partner_margin
   FROM fct_invoice_item
   LEFT JOIN dim_charge
     ON fct_invoice_item.charge_id = dim_charge.dim_charge_id
@@ -387,7 +387,7 @@ final AS (
       WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'
         THEN 'APJ'
       ELSE dim_crm_user_hierarchy.crm_user_geo
-    END                                           AS report_geo_updated, 
+    END                                           AS report_geo_updated,
     dim_crm_user_hierarchy.crm_user_area          AS report_area,
     dim_crm_user_hierarchy.crm_user_region        AS report_region,
     dim_crm_user_hierarchy.crm_user_sales_segment AS report_segment,
@@ -405,7 +405,7 @@ final AS (
   LEFT JOIN fct_crm_opportunity
     ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_crm_user_hierarchy
-    ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk -- updated
+    ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_crm_user
     ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN manager_data

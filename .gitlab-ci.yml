@@ -254,6 +254,18 @@ clone_stop:
     expire_in: 1 day
     when: on_success
 
+📈namespace_metrics_check:
+  <<: *python_testing
+  script:
+    - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)
+    - python -m pytest ${CI_PROJECT_DIR}/extract/test/test_namespace_metrics_calculation.py -vv -x --junitxml=report.xml
+  only:
+    changes:
+      - "**/usage_ping_namespace_queries.json"
+    refs:
+      - merge_requests
+  allow_failure: true
+
 # ======
 # Snowflake Permissions Validator
 # ======

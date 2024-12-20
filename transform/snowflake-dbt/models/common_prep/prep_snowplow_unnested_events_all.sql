@@ -1,6 +1,7 @@
 {{config({
     "materialized":"view",
-    "tags":"product"
+    "tags":"product",
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 

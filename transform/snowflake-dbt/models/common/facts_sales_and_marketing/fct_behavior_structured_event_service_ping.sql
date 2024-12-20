@@ -3,14 +3,15 @@
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     on_schema_change = "sync_all_columns",
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
 WITH redis_clicks AS (
   SELECT
     behavior_structured_event_pk,
-    behavior_at, 
+    behavior_at,
     gsc_pseudonymized_user_id,
     dim_namespace_id,
     dim_project_id,
@@ -24,9 +25,9 @@ WITH redis_clicks AS (
   AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
 
   {% if is_incremental() %}
-  
+
     AND behavior_at >= (SELECT MAX(behavior_at) FROM {{this}})
-  
+
   {% endif %}
 ),
 

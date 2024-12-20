@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -23,8 +24,8 @@ fact_with_month AS (
 --find namespace's plan on last event of the month
 
 plan_by_month AS (
-                                                            
-  SELECT                                                    
+
+  SELECT
     dim_ultimate_parent_namespace_id,
     event_calendar_month,
     plan_id_at_event_date,
@@ -42,19 +43,19 @@ Exclude the current month because the data is incomplete (and the plan could cha
 */
 
 fct_event_namespace_monthly AS (
-    
+
     SELECT
-      --Primary Key 
+      --Primary Key
       {{ dbt_utils.generate_surrogate_key(['fact_with_month.event_calendar_month', 'fact_with_month.event_name', 'fact_with_month.dim_ultimate_parent_namespace_id']) }}
                                                    AS event_namespace_monthly_pk,
-                                            
+
       --Foreign Keys
       fact_with_month.dim_ultimate_parent_namespace_id,
       fact_with_month.dim_latest_product_tier_id,
       fact_with_month.dim_latest_subscription_id,
       fact_with_month.dim_crm_account_id,
       fact_with_month.dim_billing_account_id,
-      
+
       --Degenerate Dimensions (No stand-alone, promoted dimension table)
       plan_by_month.plan_id_at_event_date         AS plan_id_at_event_month,
       plan_by_month.plan_name_at_event_date       AS plan_name_at_event_month,
@@ -68,7 +69,7 @@ fct_event_namespace_monthly AS (
       fact_with_month.is_gmau,
       fact_with_month.is_umau,
       fact_with_month.data_source,
-      
+
       --Facts
       COUNT(*)                                    AS event_count,
       COUNT(DISTINCT fact_with_month.dim_user_id) AS user_count,
@@ -80,7 +81,7 @@ fct_event_namespace_monthly AS (
       AND fact_with_month.event_calendar_month = plan_by_month.event_calendar_month
     WHERE fact_with_month.dim_ultimate_parent_namespace_id IS NOT NULL
     {{ dbt_utils.group_by(n=18) }}
-        
+
 )
 
 {{ dbt_audit(

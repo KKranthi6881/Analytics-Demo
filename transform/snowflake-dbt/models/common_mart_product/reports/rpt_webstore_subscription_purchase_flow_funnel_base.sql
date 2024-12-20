@@ -1,6 +1,7 @@
 {{ config(
     materialized='incremental',
-    unique_key='behavior_structured_event_pk'
+    unique_key='behavior_structured_event_pk',
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -13,11 +14,11 @@
     {{ dbt_utils.star(from=ref('mart_behavior_structured_event'), except=["CREATED_BY", "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM mart_behavior_structured_event
   WHERE behavior_at > '2022-03-07' --filtering down to when the correct tracking was first added for the purchase funnel
-  
+
   {% if is_incremental() %}
-  
+
       AND behavior_at >= (SELECT MAX(behavior_at) FROM {{this}})
-  
+
   {% endif %}
 
     AND app_id IN (

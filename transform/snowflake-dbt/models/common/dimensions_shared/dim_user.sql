@@ -5,49 +5,78 @@
 
 WITH prep_user AS (
 
-    SELECT 
-      --surrogate_key
-      dim_user_sk,
-      
-      --natural_key
-      user_id,
-      
-      --legacy natural_key to be deprecated during change management plan
-      dim_user_id,
-      
-      --Other attributes
-      remember_created_at,
-      sign_in_count,
-      current_sign_in_at,
-      last_sign_in_at,
-      created_at,
-      updated_at,
-      is_admin,
-      is_blocked_user,
-      notification_email_domain,
-      notification_email_domain_classification,
-      email_domain,
-      email_domain_classification,
-      IFF(email_domain_classification IS NULL,TRUE,FALSE) AS is_valuable_signup,
-      public_email_domain,
-      public_email_domain_classification,
-      commit_email_domain,
-      commit_email_domain_classification,
-      identity_provider,
-      role,
-      last_activity_date,
-      last_sign_in_date,
-      setup_for_company,
-      jobs_to_be_done,
-      for_business_use,
-      employee_count,
-      country,
-      state,
-      user_type_id,
-      user_type,
-      is_bot
- 
-    FROM {{ ref('prep_user') }}
+  SELECT
+    --surrogate_key
+    dim_user_sk,
+
+    --natural_key
+    user_id,
+
+    --legacy natural_key to be deprecated during change management plan
+    dim_user_id,
+
+    --Other attributes
+    user_name,
+    users_name,
+    public_email,
+    remember_created_at,
+    sign_in_count,
+    current_sign_in_at,
+    last_sign_in_at,
+    created_at,
+    updated_at,
+    notification_email_domain,
+    notification_email_domain_classification,
+    email_domain,
+    email_domain_classification,
+    IFF(email_domain_classification IS NULL, TRUE, FALSE) AS is_valuable_signup,
+    public_email_domain,
+    public_email_domain_classification,
+    commit_email_domain,
+    commit_email_domain_classification,
+    identity_provider,
+    role,
+    last_activity_date,
+    last_sign_in_date,
+    setup_for_company,
+    jobs_to_be_done,
+    for_business_use,
+    employee_count,
+    country,
+    state,
+    timezone,
+    early_access_program_participant,
+    preferred_language,
+    user_locked,
+    job_title,
+    registration_objective,
+    user_type_id,
+    user_type,
+    locked_at,
+    created_by_id,
+    account_age,
+    account_age_cohort,
+    days_from_account_creation_to_last_activity,
+    user_state,
+
+    -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
+    highest_paid_subscription_plan_id,
+
+    -- Flags
+    is_admin,
+    is_blocked_user,
+    is_bot,
+    is_auditor,
+    is_external_user,
+    is_notified_of_own_activity,
+    is_private_profile,
+    has_create_group_permissions,
+    has_create_team_permissions,
+    has_hide_no_password_enabled,
+    has_hide_no_ssh_key_enabled,
+    has_hide_project_limit_enabled,
+    include_private_contributions
+  FROM {{ ref('prep_user') }}
 
 )
 

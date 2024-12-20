@@ -18,6 +18,7 @@ sources:
       - name: customers_db_customers_snapshots
       - name: customers_db_orders_snapshots
       - name: dim_subscription_snapshot
+      - name: fct_available_to_renew_snapshot
       - name: fct_mrr_snapshot
       - name: fct_retention_parent_account_snapshot
       - name: gitlab_dotcom_application_settings_snapshots
@@ -50,6 +51,7 @@ sources:
       - name: zuora_invoice_snapshots
       - name: zuora_invoiceitem_snapshots
       - name: zuora_product_rate_plan_charge_snapshots
+      - name: zuora_chargemetrics_snapshots
       - name: zuora_product_rate_plan_charge_tier_snapshots
       - name: zuora_product_rate_plan_snapshots
       - name: zuora_product_snapshots

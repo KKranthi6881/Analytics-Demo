@@ -260,7 +260,9 @@ SELECT
     INNER JOIN prep_crm_user_roles
       ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name 
     WHERE is_live = 1
-      AND prep_crm_user_roles.user_role_level_1 IS NOT NULL
+      AND (prep_crm_user_roles.user_role_level_1 IS NOT NULL
+            OR LOWER(prep_crm_opportunity.opportunity_owner_role) IN ('executive', 'channel manager-programs')
+          ) -- temp workaround for roles that should have a level 1 mapping
       AND prep_crm_opportunity.close_fiscal_year >= 2025
   
 ), unioned AS (
@@ -368,18 +370,18 @@ SELECT
 
     SELECT DISTINCT
       fiscal_year,
-      MIN(UPPER(user_segment))          AS user_segment,
-      MIN(UPPER(user_geo))              AS user_geo,
-      MIN(UPPER(user_region))           AS user_region,
-      MIN(UPPER(user_area))             AS user_area,
-      MIN(UPPER(user_business_unit))    AS user_business_unit,
+      MIN(UPPER(user_segment))                  AS user_segment,
+      COALESCE(MIN(UPPER(user_geo)), 'UNKNOWN') AS user_geo,
+      MIN(UPPER(user_region))                   AS user_region,
+      MIN(UPPER(user_area))                     AS user_area,
+      MIN(UPPER(user_business_unit))            AS user_business_unit,
       dim_crm_user_hierarchy_sk,
-      MIN(UPPER(user_role_name))        AS user_role_name,
-      MIN(UPPER(user_role_level_1))     AS user_role_level_1,
-      MIN(UPPER(user_role_level_2))     AS user_role_level_2,
-      MIN(UPPER(user_role_level_3))     AS user_role_level_3, -- workaround linked to https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5181
-      MIN(UPPER(user_role_level_4))     AS user_role_level_4, -- hopefully the MIN function can be removed before merging to production.
-      MIN(UPPER(user_role_level_5))     AS user_role_level_5
+      MIN(UPPER(user_role_name))                AS user_role_name,
+      MIN(UPPER(user_role_level_1))             AS user_role_level_1,
+      MIN(UPPER(user_role_level_2))             AS user_role_level_2,
+      MIN(UPPER(user_role_level_3))             AS user_role_level_3, -- workaround linked to https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5181
+      MIN(UPPER(user_role_level_4))             AS user_role_level_4, -- hopefully the MIN function can be removed before merging to production.
+      MIN(UPPER(user_role_level_5))             AS user_role_level_5
     FROM unioned 
     WHERE fiscal_year >= 2025
     GROUP BY fiscal_year, dim_crm_user_hierarchy_sk

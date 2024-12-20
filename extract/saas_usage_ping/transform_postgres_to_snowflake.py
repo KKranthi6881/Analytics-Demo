@@ -8,6 +8,7 @@ from typing import Any, Callable, Dict, List
 import sqlparse
 from sqlparse.sql import Token, TokenList
 from sqlparse.tokens import Whitespace
+
 from utils import Utils
 
 utils = Utils()
@@ -251,11 +252,11 @@ def is_for_renaming(current_token: str, next_token: str) -> bool:
     function as a condition will
     the next position will be renamed or not
     """
-
     return (
         not next_token.startswith("prep")
         and not next_token.startswith("prod")
         and not (current_token == "FROM" and next_token.startswith("("))
+        and not ("JOIN" in current_token.upper() and next_token.startswith("("))
     )
 
 

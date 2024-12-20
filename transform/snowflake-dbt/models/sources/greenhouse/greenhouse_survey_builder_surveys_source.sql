@@ -1,4 +1,4 @@
-WITH source AS (
+WITH survey_builder_surveys AS (
 
   SELECT *
 
@@ -10,17 +10,17 @@ renamed AS (
 
   SELECT
     --keys
-    id::NUMBER              AS question_id,
+    id::NUMBER              AS survey_id,
     organization_id::NUMBER AS organization_id,
 
     --info
-    key::VARCHAR            AS key,
+    key::VARCHAR            AS survey_key,
     active:BOOLEAN          AS is_survey_active,
     activated_at::TIMESTAMP AS activated_at,
     created_at::TIMESTAMP   AS created_at,
     updated_at::TIMESTAMP   AS updated_at
 
-  FROM source
+  FROM survey_builder_surveys
 
 )
 

@@ -40,9 +40,6 @@ extraction_highmem_tolerations = get_toleration_with_value("extraction_highmem")
 dbt_affinity = get_affinity_with_key_value("dbt", ["true"])
 dbt_tolerations = get_toleration_with_value("dbt")
 
-sales_analytics_affinity = get_affinity_with_key_value("sales_analytics", ["true"])
-sales_analytics_tolerations = get_toleration_with_value("sales_analytics")
-
 
 def is_local_test():
     return "NAMESPACE" in env and env["NAMESPACE"] == "testing"
@@ -57,8 +54,6 @@ def get_affinity(affinity):
         return extraction_highmem_affinity
     if affinity == "dbt":
         return dbt_affinity
-    if affinity == "sales_analytics":
-        return sales_analytics_affinity
     return production_affinity
 
 
@@ -71,6 +66,4 @@ def get_toleration(tolerations):
         return extraction_highmem_tolerations
     if tolerations == "dbt":
         return dbt_tolerations
-    if tolerations == "sales_analytics":
-        return sales_analytics_tolerations
     return production_tolerations

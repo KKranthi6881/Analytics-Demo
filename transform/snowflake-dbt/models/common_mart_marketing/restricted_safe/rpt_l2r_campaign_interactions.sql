@@ -221,6 +221,7 @@
       mart_crm_opportunity.sales_qualified_source_name,
       mart_crm_opportunity.deal_path_name,
       mart_crm_opportunity.sales_type,
+      mart_crm_opportunity.subscription_type,
       mart_crm_opportunity.report_segment,
       mart_crm_opportunity.report_region,
       mart_crm_opportunity.report_area,
@@ -240,8 +241,8 @@
       mart_crm_opportunity.closed_buckets,
       mart_crm_opportunity.opportunity_category,
       mart_crm_opportunity.source_buckets AS opp_source_buckets,
-      mart_crm_opportunity.opportunity_sales_development_representative,
-      mart_crm_opportunity.opportunity_business_development_representative,
+      mart_crm_opportunity.crm_sales_dev_rep_id,
+      mart_crm_opportunity.crm_business_dev_rep_id,
       mart_crm_opportunity.opportunity_development_representative,
       mart_crm_opportunity.sdr_or_bdr,
       mart_crm_opportunity.sdr_pipeline_contribution,
@@ -425,7 +426,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=202)}}
+  {{dbt_utils.group_by(n=203)}}
     
 ), cohort_base_combined AS (
   
@@ -549,6 +550,7 @@
       NULL AS sales_qualified_source_name,
       NULL AS deal_path_name,
       NULL AS sales_type,
+      NULL AS subscription_type,
       NULL AS report_segment,
       NULL AS report_region,
       NULL AS report_area,
@@ -568,8 +570,8 @@
       NULL AS closed_buckets,
       NULL AS opportunity_category,
       NULL AS opp_source_buckets,
-      NULL AS opportunity_sales_development_representative,
-      NULL AS opportunity_business_development_representative,
+      NULL AS crm_sales_dev_rep_id,
+      NULL AS crm_business_dev_rep_id,
       NULL AS opportunity_development_representative,
       NULL AS sdr_or_bdr,
       NULL AS sdr_pipeline_contribution,
@@ -782,6 +784,7 @@
       sales_qualified_source_name,
       deal_path_name,
       sales_type,
+      subscription_type,
       report_segment,
       report_region,
       report_area,
@@ -801,8 +804,8 @@
       closed_buckets,
       opportunity_category,
       opp_source_buckets,
-      opportunity_sales_development_representative,
-      opportunity_business_development_representative,
+      crm_sales_dev_rep_id,
+      crm_business_dev_rep_id,
       opportunity_development_representative,
       sdr_or_bdr,
       sdr_pipeline_contribution,
@@ -973,6 +976,10 @@
       dim_campaign.alliance_partner_name,
       campaign_owner.user_name          AS campaign_owner,
       campaign_owner_manager.user_name  AS campaign_owner_manager,
+      fct_campaign.dim_parent_campaign_id,
+      parent_campaign.campaign_name     AS parent_campaign_name,
+      dim_campaign.series_campaign_id,
+      dim_campaign.series_campaign_name,
       CASE  
         WHEN dim_campaign.will_there_be_mdf_funding = 'Yes'
           THEN TRUE
@@ -1077,6 +1084,8 @@
     ON cohort_base_combined.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
     ON cohort_base_combined.dim_campaign_id = fct_campaign.dim_campaign_id
+  LEFT JOIN dim_campaign parent_campaign
+    ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   LEFT JOIN dim_crm_user user
     ON cohort_base_combined.dim_crm_user_id = user.dim_crm_user_id
   LEFT JOIN dim_crm_user manager
@@ -1122,5 +1131,5 @@
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2022-07-05",
-    updated_date="2024-10-07",
+    updated_date="2024-11-22",
   ) }}

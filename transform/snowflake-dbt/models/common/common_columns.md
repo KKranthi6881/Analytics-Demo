@@ -613,6 +613,30 @@ The unique monthly active user (UMAU) value for the installation (i.e., the valu
 
 {% enddocs %}
 
+{% docs duo_pro_purchased_seats %}
+
+The number of Duo Pro seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_pro_assigned_seats %}
+
+The number of Duo Pro seats assigned for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_purchased_seats %}
+
+The number of Duo Enterprise seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_enterprise_assigned_seats %}
+
+The number of Duo Enterprise seats assigned for the installation
+
+{% enddocs %}
+
 {% docs is_paid_gmau %}
 
 Boolean flag set to True if the metric (Service Ping data) is chosen for the group's paid GMAU metric
@@ -871,6 +895,18 @@ The peak active (defined as non-blocked) user count ever reported over the lifet
 {% docs license_user_count %}
 
 Count of licensed users purchased with the customer's subscription.
+
+{% enddocs %}
+
+{% docs active_user_count %}
+
+Count of active users currently on the customer's subcription. A count of 0 indicates that Seat Link has been turned off by the customer.
+
+{% enddocs %}
+
+{% docs max_historical_user_count %}
+
+Maximum active user count ever reported over the lifetime of the customer's subcription.
 
 {% enddocs %}
 
@@ -1325,12 +1361,6 @@ The source of the metric. May be set to a value like `database`, `redis`, `redis
 {% docs data_category_ping_metric %}
 
 The category of the metric. May be set to a value like `operational`, `optional`, `subscription`, `standard`.
-
-{% enddocs %}
-
-{% docs distribution_ping_metric %}
-
-The distribution where the tracked feature is available, formatted as an array containing one or a combination of `ce, ee` or `ee` (ex. `["ce", "ee"]`)
 
 {% enddocs %}
 
@@ -2781,6 +2811,36 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs interface %}
+
+Interface where the Snowplow request originates from, e.g. Duo Chat
+
+{% enddocs %}
+
+{% docs client_type %}
+
+Client type which sends the request (e.g. 'ide', 'browser') inferred from client_name
+
+{% enddocs %}
+
+{% docs client_name %}
+
+Client name which sends the request (e.g. 'chrome', 'firefox', 'vscode', 'jetbrains') inferred from user agent
+
+{% enddocs %}
+
+{% docs client_version %}
+
+Client version which sends the request (e.g. '1.4.5') inferred from user agent
+
+{% enddocs %}
+
+{% docs feature_category %}
+
+Category where the specific feature belongs to (e.g. duo chat related features) recorded in the Snowplow standard context
+
+{% enddocs %}
+
 {% docs web_page_context %}
 
 Web page fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0)
@@ -3636,6 +3696,12 @@ Datetime the subscription was created.
 
 {% enddocs %}
 
+{% docs subscription_updated_datetime %}
+
+Datetime the subscription was updated.
+
+{% enddocs %}
+
 {% docs subscription_created_datetime_adjusted %}
 
 Some subscriptions are created after the effective date of the subscription. In order to properly attribute subscriptions across the entire effective date, we adjust the created date to reflect the minimum between the first created date (version 1 of the subscription) and the subscription_start_date for that subscription version.
@@ -3982,5 +4048,23 @@ The month when the segmented charge ends or ended.
 {% docs is_current_date %}
 
 Flag to filter a given model to today's data.
+
+{% enddocs %}
+
+{% docs first_commit_at %}
+
+Time of first commit on a merge request.
+
+{% enddocs %}
+
+{% docs is_licensed_user %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users. It works by excluding `Storage` product_tier, administration fees, and storage costs.
+
+{% enddocs %}
+
+{% docs is_licensed_user_base_product %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for the base GitLab application. It works by excluding `Storage` product_tier, administration fees, storage costs, SKUs that are not in the "Base Products" `product_category`, and various rate plan charges that correspond to support SKUs.
 
 {% enddocs %}

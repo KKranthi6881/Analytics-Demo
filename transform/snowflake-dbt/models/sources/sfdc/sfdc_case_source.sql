@@ -41,10 +41,16 @@ renamed AS (
     Close_Case_Spam__c AS spam_checkbox, 
     context__c AS context,
     feedback__c AS feedback,
+    feedback_type__c AS feedback_type,
     Date_Time_First_Responded__c AS first_responded_date,
     Time_to_First_Response__c AS time_to_first_response, 
     Notes__c AS next_steps,
     Next_Steps_Date__c AS next_steps_date,
+    dr_deal_id__c AS dr_deal_id,
+    primary_registration__c AS primary_deal_registration,
+    case_close_reason__c AS case_close_reason,
+    first_case_owner__c AS first_case_owner_name,
+    days_since_last_activity__c AS days_since_last_activity,
     
     -- metadata
     createdbyid AS created_by_id,

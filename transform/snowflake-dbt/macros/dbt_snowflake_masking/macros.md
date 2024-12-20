@@ -87,3 +87,12 @@ Output:
 * The specific masking policy applied to the specific column
 
 {% enddocs %}
+
+{% docs create_latest_version_view %}
+
+This macro creates or replaces a view for the latest version of a model, ensuring it always points to the most current data.
+
+- Latest Version Check: Only operates if the model is versioned and set as the latest; otherwise, it performs no action (no-op).
+- View Creation: If the model is the latest, it creates or replaces a view for that model. It will drop any existing relation that isn’t a view to avoid conflicts.
+
+{% enddocs %}

@@ -14,8 +14,13 @@ WITH account_dimensions AS (
 
 ), crm_person AS (
 
-    SELECT *
+    SELECT 
+      bizible_person_id,
+      dim_crm_person_id,
+      dim_crm_user_id
     FROM {{ ref('prep_crm_person') }}
+    -- occasionally we see duplicate bizible_person_id's in prep_crm_person so we should qualify on that field
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY bizible_person_id ORDER BY created_date DESC) = 1
 
 ), final_touchpoint AS (
 

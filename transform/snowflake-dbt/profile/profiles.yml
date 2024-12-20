@@ -1,14 +1,10 @@
-config:
-    send_anonymous_usage_stats: False
-    use_colors: True
-    partial_parse: true
 
 gitlab-snowflake:
   target: prod
   outputs:
     prod_cleanup:
       type: snowflake
-      threads: 16
+      threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_LOAD_USER') }}"
       password: "{{ env_var('SNOWFLAKE_LOAD_PASSWORD') }}"
@@ -19,7 +15,7 @@ gitlab-snowflake:
       client_session_keep_alive: True
     prod:
       type: snowflake
-      threads: 16
+      threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
@@ -30,7 +26,7 @@ gitlab-snowflake:
       client_session_keep_alive: True
     ci:
       type: snowflake
-      threads: 16
+      threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"

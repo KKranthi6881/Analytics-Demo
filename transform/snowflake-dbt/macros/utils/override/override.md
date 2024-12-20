@@ -1,7 +1,14 @@
 {% docs ref %}
-This macro will return a the normal relation unless one of the following conditions are met:
-- The table is configured to be sampled, will return relation with the sample_suffix variable appended to the table name
+This macro will return a the normal relation unless one of the following conditions is met:
 
+- Versioning: This macro allows you to specify a model, with optional package and version arguments to control the reference:
+  - Basic Usage: Providing just the model name (e.g., `ref("model_name")`) will default to the latest version of that model.
+  - Optional Arguments: You can also specify a package or version (or shorthand v). For example:
+    - `ref("model_name", version=2)`: References version 2 of model_name.
+    - `ref("package_name", "model_name")`: References model_name within package_name, using the latest version.
+    - `ref("package_name", "model_name", version=2)`: References version 2 of model_name from package_name.
+If no version is specified, the latest version will be used by default. These options provide flexibility in managing cross-package references and version-specific models.
+- Sampling: If the table is configured to be sampled, the macro will return the relation with the sample_suffix variable appended to the table name.
 {% enddocs %}
 
 {% docs generate_schema_name %}

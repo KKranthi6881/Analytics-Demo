@@ -360,6 +360,7 @@ tables:
         , glm_content
         , trial_entity
         , trial_type
+        , product_rate_plan_id
       FROM trial_histories
   trials:
     advanced_metadata: true

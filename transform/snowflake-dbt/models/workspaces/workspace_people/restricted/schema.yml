@@ -171,6 +171,7 @@ models:
       - name: job_id
       - name: opening_id
       - name: hired_application_id
+      - name: opening_status
       - name: job_opened_at
       - name: job_closed_at
       - name: close_reason
@@ -192,6 +193,7 @@ models:
       - name: cost_center_name
       - name: job_name
       - name: job_status
+      - name: is_template
       - name: job_created_at  
       - name: job_opened_at
       - name: job_closed_at
@@ -295,3 +297,28 @@ models:
       - name: Department
       - name: Team
       - name: Recruiter
+  - name: wk_survey_builder
+    columns: 
+      - name: survey_id
+      - name: survey_key
+      - name: is_survey_active
+      - name: answer_id
+      - name: answer_type
+      - name: answer
+      - name: question_id
+      - name: question
+      - name: question_order
+      - name: delivered_candidate_survey_id
+      - name: comment
+      - name: answer_submitted_at
+      - name: answer_created_at
+      - name: answer_updated_at
+      - name: organization_id
+      - name: department_id
+      - name: department_hierarchy_level
+      - name: sub_department
+      - name: department
+      - name: cost_center
+      - name: office_id
+      - name: office_name
+      

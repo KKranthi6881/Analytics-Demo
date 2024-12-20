@@ -149,49 +149,53 @@
     ON sales_dev_opps.dim_crm_opportunity_id = bdg_crm_opportunity_contact_role.dim_crm_opportunity_id
   
 ), activity_base AS (
-
-  SELECT 
+SELECT 
     mart_crm_event.event_id AS activity_id,
-    mart_crm_event.dim_crm_user_id,
+    IFNULL(user_match.dim_crm_user_id, booked_by_match.dim_crm_user_id) as dim_crm_user_id,
     mart_crm_event.dim_crm_opportunity_id,
     mart_crm_event.dim_crm_account_id,
     mart_crm_event.sfdc_record_id,
     mart_crm_event.dim_crm_person_id,
-    dim_crm_user.dim_crm_user_id AS booked_by_user_id,
     mart_crm_event.event_date AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     'Event' AS activity_type,
     mart_crm_event.event_type AS activity_subtype
-  FROM mart_crm_event
-  LEFT JOIN dim_crm_user 
-    ON booked_by_employee_number = dim_crm_user.employee_number 
-    LEFT JOIN dim_date 
+FROM mart_crm_event
+-- Join for direct user ID matches
+LEFT JOIN dim_sales_dev_user_hierarchy user_match
+    ON mart_crm_event.event_date = user_match.snapshot_date
+    AND mart_crm_event.dim_crm_user_id = user_match.dim_crm_user_id
+-- Join for booked by employee number matches
+LEFT JOIN dim_sales_dev_user_hierarchy booked_by_match
+    ON mart_crm_event.event_date = booked_by_match.snapshot_date
+    AND mart_crm_event.booked_by_employee_number = booked_by_match.sales_dev_rep_employee_number
+LEFT JOIN dim_date 
     ON mart_crm_event.event_date = dim_date.date_day
-  INNER JOIN sales_dev_opps 
-  --Joins on the Event Booked By User Name First, and if it's not available it joins on the Event Created By User Name
-    ON IFNULL(dim_crm_user.dim_crm_user_id,mart_crm_event.dim_crm_user_id) = sales_dev_opps.sdr_bdr_user_id 
-  WHERE activity_date >= '2021-01-01'
-  UNION
-  SELECT 
+WHERE mart_crm_event.event_date >= '2021-02-01'
+AND (user_match.dim_crm_user_id IS NOT NULL OR booked_by_match.dim_crm_user_id IS NOT NULL)
+
+
+SELECT 
     mart_crm_task.task_id AS activity_id,
-    mart_crm_task.dim_crm_user_id,
+    user_match.dim_crm_user_id,
     mart_crm_task.dim_crm_opportunity_id,
     mart_crm_task.dim_crm_account_id,
     mart_crm_task.sfdc_record_id,
     mart_crm_task.dim_crm_person_id,
-    NULL AS booked_by_user_id,
     DATE(mart_crm_task.task_completed_date) AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     mart_crm_task.task_type AS activity_type,
     mart_crm_task.task_subtype AS activity_subtype
-  FROM mart_crm_task
-  INNER JOIN sales_dev_opps 
-    ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
-  LEFT JOIN dim_date 
+FROM mart_crm_task
+LEFT JOIN dim_sales_dev_user_hierarchy user_match
+    ON DATE(mart_crm_task.task_completed_date) = user_match.snapshot_date
+    AND mart_crm_task.dim_crm_user_id = user_match.dim_crm_user_id
+LEFT JOIN dim_date 
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
-  WHERE activity_date >= '2021-01-01'
+WHERE DATE(mart_crm_task.task_completed_date) >= '2021-01-01'
+AND user_match.dim_crm_user_id IS NOT NULL;
 
 ), activity_final AS (
 

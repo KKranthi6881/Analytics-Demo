@@ -31,5 +31,5 @@ Forecasted days until an opportunity becomes close won
 {% enddocs %}
 
 {% docs icp_successful_accounts_scores_source %}
-tbd
+Source data for ICP successful customer clusters
 {% enddocs %}

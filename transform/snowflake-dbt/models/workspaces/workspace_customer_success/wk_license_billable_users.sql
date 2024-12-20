@@ -111,8 +111,8 @@ dotcom_add_on_purchases AS (
     ON purchases_snapshot.purchase_xid = mart_charge.subscription_name
     AND purchases_snapshot.namespace_id = mart_charge.ultimate_parent_namespace_id
     AND mart_charge.product_rate_plan_name LIKE '%Duo%'
-  WHERE purchase_xid NOT LIKE '%trial%' 
-    AND purchase_xid NOT LIKE '%gitlab%' 
+  WHERE purchase_xid NOT LIKE '%trial%'
+    AND purchase_xid NOT LIKE '%gitlab%'
     AND purchase_xid NOT LIKE '%team%'
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
@@ -148,7 +148,7 @@ dotcom_assignment_base AS (
 
   SELECT
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
-    purchases_snapshot.namespace_id::VARCHAR                                                                  AS dim_namespace_id,
+    purchases_snapshot.namespace_id                                                                           AS dim_namespace_id,
     purchases_snapshot.corrected_purchase_date                                                                AS purchase_date,
     MAX(IFF(purchases_snapshot.subscription_add_on_id = 1000002, purchases_snapshot.quantity, NULL))          AS duo_pro_license_users_assignment_table,
     MAX(IFF(purchases_snapshot.subscription_add_on_id = 1000035, purchases_snapshot.quantity, NULL))          AS duo_enterprise_license_users_assignment_table,
@@ -169,61 +169,70 @@ SELECT
     dotcom_assignment_base.purchase_date,
     seat_link_base.report_date,
     service_ping_base.reporting_date
-  )::DATE                                                                   AS reporting_date,
+  )::DATE                                                                    AS reporting_date,
 
   COALESCE(
     zuora_base.dim_installation_id,
     seat_link_base.dim_installation_id,
     service_ping_base.dim_installation_id
-  )::VARCHAR                                                                AS dim_installation_id,
+  )::VARCHAR                                                                 AS dim_installation_id,
 
   COALESCE(
-    zuora_base.dim_namespace_id::VARCHAR                                      AS dim_namespace_id,
+    zuora_base.dim_namespace_id,
     dotcom_assignment_base.dim_namespace_id
-  )                                                                         AS dim_namespace_id,
+  )::VARCHAR                                                                 AS dim_namespace_id,
 
   -- Duo Pro License Users
   COALESCE(
     zuora_base.duo_pro_license_users_zuora,
-  dotcom_assignment_base.duo_pro_license_users_assignment_table,
+    dotcom_assignment_base.duo_pro_license_users_assignment_table,
     service_ping_base.duo_pro_license_users_service_ping,
     seat_link_base.duo_pro_license_users_seat_link
-  )::INT                                                                    AS duo_pro_license_users_coalesced,
-  zuora_base.duo_pro_license_users_zuora::INT                               AS duo_pro_license_users_zuora,
-  seat_link_base.duo_pro_license_users_seat_link::INT                       AS duo_pro_license_users_seat_link,
-  service_ping_base.duo_pro_license_users_service_ping::INT                 AS duo_pro_license_users_service_ping,
+  )::INT                                                                     AS duo_pro_license_users_coalesced,
+
+  zuora_base.duo_pro_license_users_zuora::INT                                AS duo_pro_license_users_zuora,
+  dotcom_assignment_base.duo_pro_license_users_assignment_table::INT         AS duo_pro_license_users_assignment_table,
+  seat_link_base.duo_pro_license_users_seat_link::INT                        AS duo_pro_license_users_seat_link,
+  service_ping_base.duo_pro_license_users_service_ping::INT                  AS duo_pro_license_users_service_ping,
 
   -- Duo Enterprise License Users
   COALESCE(
     zuora_base.duo_enterprise_license_users_zuora,
-  dotcom_assignment_base.duo_enterprise_license_users_assignment_table,
+    dotcom_assignment_base.duo_enterprise_license_users_assignment_table,
     service_ping_base.duo_enterprise_license_users_service_ping,
     seat_link_base.duo_enterprise_license_users_seat_link
-  )::INT                                                                    AS duo_enterprise_license_users_coalesced,
-  zuora_base.duo_enterprise_license_users_zuora::INT                        AS duo_enterprise_license_users_zuora,
-  seat_link_base.duo_enterprise_license_users_seat_link::INT                AS duo_enterprise_license_users_seat_link,
-  service_ping_base.duo_enterprise_license_users_service_ping::INT          AS duo_enterprise_license_users_service_ping,
- 
+  )::INT                                                                     AS duo_enterprise_license_users_coalesced,
+
+  dotcom_assignment_base.duo_enterprise_license_users_assignment_table       AS duo_enterprise_license_users_assignment_table,
+  zuora_base.duo_enterprise_license_users_zuora::INT                         AS duo_enterprise_license_users_zuora,
+  seat_link_base.duo_enterprise_license_users_seat_link::INT                 AS duo_enterprise_license_users_seat_link,
+  service_ping_base.duo_enterprise_license_users_service_ping::INT           AS duo_enterprise_license_users_service_ping,
+
   -- Enterprise Agile Planning License Users
-  zuora_base.enterprise_agile_planning_license_users_zuora::INT             AS enterprise_agile_planning_license_users_zuora,
+  zuora_base.enterprise_agile_planning_license_users_zuora::INT              AS enterprise_agile_planning_license_users_zuora,
 
   -- Duo Pro Billable Users
-  dotcom_assignment_base.duo_pro_billable_users_assignment_table,
   COALESCE(
+    dotcom_assignment_base.duo_pro_billable_users_assignment_table,
     service_ping_base.duo_pro_billable_users_service_ping,
     seat_link_base.duo_pro_billable_users_seat_link
-  )::INT                                                                    AS duo_pro_billable_users_coalesced,
-  seat_link_base.duo_pro_billable_users_seat_link::INT                      AS duo_pro_billable_users_seat_link,
-  service_ping_base.duo_pro_billable_users_service_ping::INT                AS duo_pro_billable_users_service_ping,
+  )::INT                                                                     AS duo_pro_billable_users_coalesced,
+
+  dotcom_assignment_base.duo_pro_billable_users_assignment_table::INT        AS duo_pro_billable_users_assignment_table,
+  seat_link_base.duo_pro_billable_users_seat_link::INT                       AS duo_pro_billable_users_seat_link,
+  service_ping_base.duo_pro_billable_users_service_ping::INT                 AS duo_pro_billable_users_service_ping,
 
   -- Duo Enterprise Billable Users
-  dotcom_assignment_base.duo_enterprise_billable_users_assignment_table,
+
   COALESCE(
+    dotcom_assignment_base.duo_enterprise_billable_users_assignment_table,
     service_ping_base.duo_enterprise_billable_users_service_ping,
     seat_link_base.duo_enterprise_billable_users_seat_link
-  )::INT                                                                    AS duo_enterprise_billable_users_coalesced,
-  seat_link_base.duo_enterprise_billable_users_seat_link::INT               AS duo_enterprise_billable_users_seat_link,
-  service_ping_base.duo_enterprise_billable_users_service_ping::INT         AS duo_enterprise_billable_users_service_ping
+  )::INT                                                                     AS duo_enterprise_billable_users_coalesced,
+
+  dotcom_assignment_base.duo_enterprise_billable_users_assignment_table::INT AS duo_enterprise_billable_users_assignment_table,
+  seat_link_base.duo_enterprise_billable_users_seat_link::INT                AS duo_enterprise_billable_users_seat_link,
+  service_ping_base.duo_enterprise_billable_users_service_ping::INT          AS duo_enterprise_billable_users_service_ping
 
 FROM zuora_base
 FULL OUTER JOIN seat_link_base
@@ -233,5 +242,5 @@ FULL OUTER JOIN service_ping_base
   ON COALESCE(zuora_base.reporting_date, seat_link_base.report_date) = service_ping_base.reporting_date
     AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id
 FULL OUTER JOIN dotcom_assignment_base
-  ON zuora_base.reporting_date = dotcom_assignment_base.purchase_date
-    AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
+  ON zuora_base.reporting_date::DATE = dotcom_assignment_base.purchase_date::DATE
+    AND zuora_base.dim_namespace_id::VARCHAR = dotcom_assignment_base.dim_namespace_id::VARCHAR

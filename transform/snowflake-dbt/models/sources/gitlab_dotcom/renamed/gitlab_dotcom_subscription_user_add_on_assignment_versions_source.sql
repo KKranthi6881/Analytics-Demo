@@ -2,7 +2,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_subscription_user_add_on_assignment_versions_dedupe_source') }}
-  
+
 ), renamed AS (
 
     SELECT
@@ -18,9 +18,7 @@ WITH source AS (
       namespace_path::VARCHAR                   AS namespace_path,
       add_on_name::VARCHAR                      AS add_on_name,
       object::VARCHAR                           AS object,
-      TO_TIMESTAMP(_uploaded_at::INT)           AS uploaded_at,
-      pgp_is_deleted                            AS pgp_is_deleted,
-      pgp_is_deleted_updated_at                 AS pgp_is_deleted_updated_at
+      TO_TIMESTAMP(_uploaded_at::INT)           AS uploaded_at
 
     FROM source
 

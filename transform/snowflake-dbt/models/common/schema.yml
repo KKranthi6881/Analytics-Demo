@@ -5698,6 +5698,9 @@ models:
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
+  - name: dim_crm_command_plan
+
+
   - name: fct_charge
     description: '{{ doc("fct_charge") }}'
     columns:
@@ -6018,6 +6021,8 @@ models:
       - name: aggregate_partner
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
 
+  - name: fct_crm_opportunity_v2
+  
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]

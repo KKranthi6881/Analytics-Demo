@@ -3057,13 +3057,13 @@ roles:
       privileges:
         databases:
           read:
-            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE
+            - zuora_snow_usw2_prod_001_zuora_inhevie
         schemas:
           read:
-            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE.ZUORA_INHEVIE
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie
         tables:
           read:
-            - ZUORA_SNOW_USW2_PROD_001_ZUORA_INHEVIE.ZUORA_INHEVIE.*
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie.*
   - clari:
       warehouses:
         - dev_xs

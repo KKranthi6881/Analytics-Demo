@@ -2,7 +2,6 @@ WITH job_profile AS (
 
   SELECT *
   FROM {{ ref('workday_hcm_job_profile_source') }}
-  WHERE NOT _fivetran_deleted
 
 
 ),
@@ -11,7 +10,6 @@ job_family_job_profile AS (
 
   SELECT *
   FROM {{ ref('workday_hcm_job_family_job_profile_source') }}
-  WHERE NOT _fivetran_deleted
 
 ),
 
@@ -19,7 +17,6 @@ job_family AS (
 
   SELECT *
   FROM {{ ref('workday_hcm_job_family_source') }}
-  WHERE NOT _fivetran_deleted
 
 ),
 

@@ -105,6 +105,10 @@ WITH zuora_product AS (
         ELSE is_licensed_user
       END                                                                               AS is_licensed_user_base_product,
       CASE
+        WHEN is_licensed_user = TRUE AND is_licensed_user_base_product = FALSE THEN TRUE
+        ELSE FALSE
+      END                                                                               AS is_licensed_user_add_on,
+      CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 

@@ -4069,6 +4069,12 @@ Flag to identify SKUs that should whose quantities should be counted as licensed
 
 {% enddocs %}
 
+{% docs is_licensed_user_add_on %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for add ons. It works by excluding `Storage` product_tier, administration fees, storage costs, and SKUs that are in the "Base Products" `product_category`.
+
+{% enddocs %}
+
 {% docs duo_pro_license_users_coalesced %}
 
 Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order:

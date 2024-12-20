@@ -144,6 +144,7 @@ dotcom_add_on_assignments AS (
   SELECT
     DISTINCT -- Unique assignments per namespace_id
     memebership.namespace_id,
+    assignments.add_on_purchase_id,
     assignments.user_id,
     assignments.created_at,
     CASE
@@ -175,7 +176,8 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to get number of seats ass
   FROM dotcom_add_on_assignments
   CROSS JOIN dim_date
   LEFT JOIN dotcom_add_on_purchases AS purchases_snapshot
-    ON purchases_snapshot.namespace_id = dotcom_add_on_assignments.namespace_id
+    ON dotcom_add_on_assignments.namespace_id = purchases_snapshot.namespace_id
+    AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
     -- Assignment happens for the right product type, ideally subscription_add_on_id should be present in assignments table, it can be joined with purchases but purchases is not type 2 table yet.
     AND DATE(dotcom_add_on_assignments.created_at) >=  DATE(purchases_snapshot.corrected_purchase_date)
   WHERE dim_date.date_actual BETWEEN DATE(dotcom_add_on_assignments.created_at) AND DATE(dotcom_add_on_assignments.effective_end_date)

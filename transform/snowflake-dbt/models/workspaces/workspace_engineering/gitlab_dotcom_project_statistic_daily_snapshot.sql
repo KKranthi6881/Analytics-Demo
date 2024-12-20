@@ -1,6 +1,10 @@
 {{ config(materialized='table') }}
 
-WITH date_details AS (
+{{ simple_cte([
+    ('gitlab_dotcom_namespace_lineage_historical_daily', 'gitlab_dotcom_namespace_lineage_historical_daily')
+])}}
+
+, date_details AS (
 
     SELECT *
     FROM {{ ref("dim_date") }}
@@ -23,6 +27,9 @@ WITH date_details AS (
       project_snapshots.project_statistics_id,
       project_snapshots.project_id,
       project_snapshots.namespace_id,
+      gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_id AS ultimate_parent_namespace_id,
+      gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_plan_id,
+      gitlab_dotcom_namespace_lineage_historical_daily.finance_pl_category,
       project_snapshots.commit_count,
       project_snapshots.storage_size,
       project_snapshots.repository_size,
@@ -32,11 +39,15 @@ WITH date_details AS (
       project_snapshots.packages_size,
       project_snapshots.wiki_size,
       project_snapshots.shared_runners_seconds,
-      project_snapshots.last_update_started_at
+      project_snapshots.last_update_started_at,
+      COALESCE(project_snapshots.build_artifacts_size, 0) / POW(1024, 3) AS build_artifacts_gb
     FROM project_snapshots
     INNER JOIN date_details
       ON date_details.date_actual >= project_snapshots.valid_from::DATE
       AND date_details.date_actual < project_snapshots.valid_to_::DATE
+    LEFT JOIN gitlab_dotcom_namespace_lineage_historical_daily
+      ON date_details.date_actual = gitlab_dotcom_namespace_lineage_historical_daily.snapshot_day
+        AND project_snapshots.namespace_id = gitlab_dotcom_namespace_lineage_historical_daily.namespace_id
 
 )
 

@@ -1,7 +1,7 @@
 {{ config({
     "materialized": "incremental",
     "unique_key": "snapshot_day_namespace_id",
-    "on_schema_change"="sync_all_columns",
+    "on_schema_change":"sync_all_columns"
     })
 }}
 

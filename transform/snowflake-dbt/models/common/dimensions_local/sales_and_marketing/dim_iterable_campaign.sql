@@ -1,12 +1,12 @@
 SELECT
 -- IDs
-    iterable_campaign_sk,
+  iterable_campaign_sk,
 
--- Campaign Info
-    iterable_campaign_state,
-    iterable_campaign_name,
-    iterable_campaign_type,
-    iterable_campaign_message_medium,
-    iterable_campaign_list_id_array,
-    iterable_campaign_suppression_list_id_array    
-FROM {{ ref('prep_iterable_campaign')}}
+  -- Campaign Info
+  iterable_campaign_state,
+  iterable_campaign_name,
+  iterable_campaign_type,
+  iterable_campaign_message_medium,
+  iterable_campaign_list_id_array,
+  iterable_campaign_suppression_list_id_array
+FROM {{ ref('prep_iterable_campaign') }}

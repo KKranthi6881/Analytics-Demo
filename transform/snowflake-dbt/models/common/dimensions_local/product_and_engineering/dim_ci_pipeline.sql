@@ -1,10 +1,11 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITh prep AS (
 
-  SELECT * 
+  SELECT *
   FROM {{ ref('prep_ci_pipeline') }}
 
 ),

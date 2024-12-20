@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -20,7 +21,7 @@
     FROM zuora_subscriptions
     INNER JOIN dates
       ON dates.date_actual BETWEEN '2017-04-01' AND CURRENT_DATE                        -- first month Usage Ping was collected
-    LEFT JOIN charges 
+    LEFT JOIN charges
       ON charges.dim_subscription_id = zuora_subscriptions.dim_subscription_id
     WHERE zuora_subscriptions.product_deployment_type = 'GitLab.com'
       AND (

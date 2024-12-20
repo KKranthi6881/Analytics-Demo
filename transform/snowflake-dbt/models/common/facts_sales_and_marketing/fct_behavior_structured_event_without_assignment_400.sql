@@ -4,14 +4,15 @@
     on_schema_change='sync_all_columns',
     tags=['product'],
     full_refresh= only_force_full_refresh(),
-    post_hook=["{{ rolling_window_delete('behavior_at','day',400) }}"]
+    post_hook=["{{ rolling_window_delete('behavior_at','day',400) }}"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH source_400 AS (
 
   SELECT
-    {{ 
-      dbt_utils.star(from=ref('fct_behavior_structured_event_without_assignment'), 
+    {{
+      dbt_utils.star(from=ref('fct_behavior_structured_event_without_assignment'),
       except=[
         'CREATED_BY',
         'UPDATED_BY',
@@ -19,11 +20,11 @@ WITH source_400 AS (
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
     }}
   FROM {{ ref('fct_behavior_structured_event_without_assignment') }}
   WHERE DATE_TRUNC(MONTH, behavior_at) >= DATEADD(DAY, -400, DATE_TRUNC(DAY, CURRENT_DATE))
-    
+
     {% if is_incremental() %}
        AND behavior_at > (SELECT MAX({{ var('incremental_backfill_date', 'behavior_at') }}) FROM {{ this }})
        AND behavior_at <= (SELECT DATEADD(MONTH, 1, MAX({{ var('incremental_backfill_date', 'behavior_at') }})) FROM {{ this }})

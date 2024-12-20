@@ -223,7 +223,7 @@
   },
   {
     "counter_name": "counts.incident_issues",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(issues.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(issues.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -271,7 +271,7 @@
   },
   {
     "counter_name": "counts.projects_creating_incidents",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -290,12 +290,6 @@
   {
     "counter_name": "counts.projects_with_error_tracking_enabled",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(project_error_tracking_settings.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_project_error_tracking_settings_dedupe_source AS project_error_tracking_settings  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = project_error_tracking_settings.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE project_error_tracking_settings.enabled = TRUE GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_with_alerts_service_enabled",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.type = 'AlertsService' AND services.active = TRUE GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -414,12 +408,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_asana_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'AsanaService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_asana_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'AsanaService' GROUP BY 1",
     "time_window_query": false,
@@ -446,12 +434,6 @@
   {
     "counter_name": "counts.groups_assembla_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'AssemblaService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_assembla_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'AssemblaService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -486,12 +468,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_bamboo_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'BambooService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_bamboo_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'BambooService' GROUP BY 1",
     "time_window_query": false,
@@ -518,12 +494,6 @@
   {
     "counter_name": "counts.groups_bugzilla_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'BugzillaService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_bugzilla_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'BugzillaService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -558,12 +528,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_buildkite_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'BuildkiteService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_buildkite_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'BuildkiteService' GROUP BY 1",
     "time_window_query": false,
@@ -590,12 +554,6 @@
   {
     "counter_name": "counts.groups_campfire_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'CampfireService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_campfire_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'CampfireService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -630,12 +588,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_confluence_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'ConfluenceService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_confluence_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'ConfluenceService' GROUP BY 1",
     "time_window_query": false,
@@ -662,12 +614,6 @@
   {
     "counter_name": "counts.groups_custom_issue_tracker_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'CustomIssueTrackerService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_custom_issue_tracker_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'CustomIssueTrackerService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -702,12 +648,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_datadog_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'DatadogService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_datadog_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'DatadogService' GROUP BY 1",
     "time_window_query": false,
@@ -734,12 +674,6 @@
   {
     "counter_name": "counts.groups_discord_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'DiscordService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_discord_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'DiscordService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -774,12 +708,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_drone_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'DroneCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_drone_ci_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'DroneCiService' GROUP BY 1",
     "time_window_query": false,
@@ -806,12 +734,6 @@
   {
     "counter_name": "counts.groups_emails_on_push_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'EmailsOnPushService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_emails_on_push_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'EmailsOnPushService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -846,12 +768,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_ewm_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'EwmService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_ewm_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'EwmService' GROUP BY 1",
     "time_window_query": false,
@@ -882,12 +798,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_external_wiki_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'ExternalWikiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_external_wiki_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'ExternalWikiService' GROUP BY 1",
     "time_window_query": false,
@@ -906,42 +816,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.projects_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.instances_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_inheriting_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_inheriting_flowdock_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'FlowdockService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.projects_github_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'GithubService' GROUP BY 1",
     "time_window_query": false,
@@ -950,12 +824,6 @@
   {
     "counter_name": "counts.groups_github_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'GithubService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_github_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'GithubService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -990,12 +858,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_hangouts_chat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'HangoutsChatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_hangouts_chat_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'HangoutsChatService' GROUP BY 1",
     "time_window_query": false,
@@ -1014,42 +876,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.projects_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.instances_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_inheriting_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_inheriting_hipchat_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'HipchatService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.projects_irker_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'IrkerService' GROUP BY 1",
     "time_window_query": false,
@@ -1058,12 +884,6 @@
   {
     "counter_name": "counts.groups_irker_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'IrkerService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_irker_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'IrkerService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1098,12 +918,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_jenkins_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'JenkinsService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_jenkins_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'JenkinsService' GROUP BY 1",
     "time_window_query": false,
@@ -1130,12 +944,6 @@
   {
     "counter_name": "counts.groups_jira_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'JiraService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_jira_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'JiraService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1170,12 +978,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_mattermost_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'MattermostService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_mattermost_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'MattermostService' GROUP BY 1",
     "time_window_query": false,
@@ -1202,12 +1004,6 @@
   {
     "counter_name": "counts.groups_mattermost_slash_commands_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'MattermostSlashCommandsService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_mattermost_slash_commands_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'MattermostSlashCommandsService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1242,12 +1038,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_microsoft_teams_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'MicrosoftTeamsService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_microsoft_teams_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'MicrosoftTeamsService' GROUP BY 1",
     "time_window_query": false,
@@ -1266,78 +1056,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.projects_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.instances_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_inheriting_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_inheriting_mock_ci_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'MockCiService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.instances_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.projects_inheriting_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.groups_inheriting_mock_monitoring_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.inherit_from_id IS NOT NULL AND services.type = 'MockMonitoringService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.projects_packagist_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.project_id IS NOT NULL AND services.type = 'PackagistService' GROUP BY 1",
     "time_window_query": false,
@@ -1346,12 +1064,6 @@
   {
     "counter_name": "counts.groups_packagist_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'PackagistService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_packagist_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'PackagistService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1386,12 +1098,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_pipelines_email_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'PipelinesEmailService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_pipelines_email_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'PipelinesEmailService' GROUP BY 1",
     "time_window_query": false,
@@ -1418,12 +1124,6 @@
   {
     "counter_name": "counts.groups_pivotaltracker_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'PivotaltrackerService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_pivotaltracker_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'PivotaltrackerService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1458,12 +1158,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_prometheus_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'PrometheusService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_prometheus_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'PrometheusService' GROUP BY 1",
     "time_window_query": false,
@@ -1490,12 +1184,6 @@
   {
     "counter_name": "counts.groups_pushover_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'PushoverService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_pushover_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'PushoverService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1530,12 +1218,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_redmine_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'RedmineService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_redmine_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'RedmineService' GROUP BY 1",
     "time_window_query": false,
@@ -1562,12 +1244,6 @@
   {
     "counter_name": "counts.groups_slack_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'SlackService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_slack_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'SlackService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1602,12 +1278,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_slack_slash_commands_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'SlackSlashCommandsService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_slack_slash_commands_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'SlackSlashCommandsService' GROUP BY 1",
     "time_window_query": false,
@@ -1634,12 +1304,6 @@
   {
     "counter_name": "counts.groups_teamcity_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'TeamcityService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_teamcity_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'TeamcityService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -1674,12 +1338,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_unify_circuit_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'UnifyCircuitService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_unify_circuit_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'UnifyCircuitService' GROUP BY 1",
     "time_window_query": false,
@@ -1710,12 +1368,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "counts.templates_webex_teams_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'WebexTeamsService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "counts.instances_webex_teams_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.instance = TRUE AND services.type = 'WebexTeamsService' GROUP BY 1",
     "time_window_query": false,
@@ -1742,12 +1394,6 @@
   {
     "counter_name": "counts.groups_youtrack_active",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.group_id IS NOT NULL AND services.type = 'YoutrackService' GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "counts.templates_youtrack_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(services.id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = services.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.active = TRUE AND services.template = TRUE AND services.type = 'YoutrackService' GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -2214,12 +1860,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "usage_activity_by_stage.configure.projects_with_prometheus_alerts",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services ON services.project_id = projects.id AND services.type = 'PrometheusService' LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id  GROUP BY 1,2",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "usage_activity_by_stage.create.merge_requests",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT merge_requests.author_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_merge_requests_dedupe_source AS merge_requests LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = merge_requests.source_project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id  GROUP BY 1,2",
     "time_window_query": false,
@@ -2244,12 +1884,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "usage_activity_by_stage.create.remote_mirrors",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  DISTINCT COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_remote_mirrors_dedupe_source AS remote_mirrors ON remote_mirrors.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE remote_mirrors.enabled = TRUE GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
     "counter_name": "usage_activity_by_stage.create.snippets",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT snippets.author_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_snippets_dedupe_source AS snippets LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = snippets.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id  GROUP BY 1,2",
     "time_window_query": false,
@@ -2258,12 +1892,6 @@
   {
     "counter_name": "usage_activity_by_stage.create.projects_enforcing_code_owner_approval",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_protected_branches_dedupe_source AS protected_branches ON protected_branches.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE protected_branches.code_owner_approval_required = TRUE GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "usage_activity_by_stage.create.merge_requests_with_overridden_project_rules",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT approval_merge_request_rules.merge_request_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_approval_merge_request_rules_dedupe_source AS approval_merge_request_rules  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE ((EXISTS (   SELECT     1   FROM     prep.gitlab_dotcom.gitlab_dotcom_approval_merge_request_rule_sources_dedupe_source AS approval_merge_request_rule_sources   WHERE     approval_merge_request_rule_sources.approval_merge_request_rule_id = approval_merge_request_rules.id     AND NOT EXISTS (       SELECT         1       FROM         prep.gitlab_dotcom.gitlab_dotcom_approval_project_rules_dedupe_source AS approval_project_rules       WHERE         approval_project_rules.id = approval_merge_request_rule_sources.approval_project_rule_id         AND EXISTS (           SELECT             1           FROM             prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects           WHERE             projects.id = approval_project_rules.project_id             AND projects.disable_overriding_approvers_per_merge_request = FALSE))))     OR(approval_merge_request_rules.modified_from_project_rule = TRUE) ) GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -2330,12 +1958,6 @@
   {
     "counter_name": "usage_activity_by_stage.manage.users_created",
     "counter_query": "SELECT COUNT(users.id) FROM prep.gitlab_dotcom.gitlab_dotcom_users_dedupe_source AS users",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "usage_activity_by_stage.manage.unique_users_all_imports",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE projects.import_type IS NOT NULLSELECT COUNT(DISTINCT bulk_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_bulk_importsSELECT_dedupe_source AS bulk_importsSELECT COUNT(DISTINCT jira_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_jira_importsSELECT_dedupe_source AS jira_importsSELECT COUNT(DISTINCT csv_issue_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_csv_issue_importsSELECT_dedupe_source AS csv_issue_importsSELECT COUNT(DISTINCT group_import_states.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_group_import_states_dedupe_source AS group_import_states GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -2461,13 +2083,13 @@
   },
   {
     "counter_name": "usage_activity_by_stage.monitor.projects_with_incidents",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
   {
     "counter_name": "usage_activity_by_stage.monitor.projects_with_alert_incidents",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_alert_management_alerts_dedupe_source AS alert_management_alerts ON alert_management_alerts.issue_id = issues.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_alert_management_alerts_dedupe_source AS alert_management_alerts ON alert_management_alerts.issue_id = issues.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -2528,12 +2150,6 @@
   {
     "counter_name": "usage_activity_by_stage.plan.projects_jira_active",
     "counter_query": "SELECT namespaces_xf.ultimate_parent_namespace_id AS id, namespaces_xf.ultimate_parent_namespace_id AS namespace_ultimate_parent_id, COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_integrations_dedupe_source AS integrations ON integrations.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.common.dim_namespace AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE integrations.type_new = 'Integrations::Jira' AND integrations.active = TRUE GROUP BY 1",
-    "time_window_query": false,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "usage_activity_by_stage.plan.projects_jira_dvcs_cloud_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services ON services.project_id = projects.id INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_project_feature_usages_dedupe_source AS project_feature_usages ON project_feature_usages.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.type = 'JiraService' AND services.active = TRUE AND project_feature_usages.jira_dvcs_cloud_last_sync_at IS NOT NULL GROUP BY 1",
     "time_window_query": false,
     "level": "namespace"
   },
@@ -2772,12 +2388,6 @@
     "level": "namespace"
   },
   {
-    "counter_name": "usage_activity_by_stage_monthly.configure.projects_with_prometheus_alerts",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services ON services.project_id = projects.id AND services.type = 'PrometheusService'  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE projects.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
-    "time_window_query": true,
-    "level": "namespace"
-  },
-  {
     "counter_name": "usage_activity_by_stage_monthly.create.merge_requests",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT merge_requests.author_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_merge_requests_dedupe_source AS merge_requests  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = merge_requests.source_project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE merge_requests.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
     "time_window_query": true,
@@ -2816,12 +2426,6 @@
   {
     "counter_name": "usage_activity_by_stage_monthly.create.projects_enforcing_code_owner_approval",
     "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_protected_branches_dedupe_source AS protected_branches ON protected_branches.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE protected_branches.code_owner_approval_required = TRUE AND projects.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
-    "time_window_query": true,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "usage_activity_by_stage_monthly.create.merge_requests_with_overridden_project_rules",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT approval_merge_request_rules.merge_request_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_approval_merge_request_rules_dedupe_source AS approval_merge_request_rules  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE approval_merge_request_rules.created_at BETWEEN between_start_date AND between_end_date AND ((EXISTS (   SELECT     1   FROM     prep.gitlab_dotcom.gitlab_dotcom_approval_merge_request_rule_sources_dedupe_source AS approval_merge_request_rule_sources   WHERE     approval_merge_request_rule_sources.approval_merge_request_rule_id = approval_merge_request_rules.id     AND NOT EXISTS (       SELECT         1       FROM         prep.gitlab_dotcom.gitlab_dotcom_approval_project_rules_dedupe_source AS approval_project_rules       WHERE         approval_project_rules.id = approval_merge_request_rule_sources.approval_project_rule_id         AND EXISTS (           SELECT             1           FROM             prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects           WHERE             projects.id = approval_project_rules.project_id             AND projects.disable_overriding_approvers_per_merge_request = FALSE))))     OR(approval_merge_request_rules.modified_from_project_rule = TRUE) ) GROUP BY 1",
     "time_window_query": true,
     "level": "namespace"
   },
@@ -2893,7 +2497,7 @@
   },
   {
     "counter_name": "usage_activity_by_stage_monthly.manage.unique_users_all_imports",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE projects.created_at BETWEEN between_start_date AND between_end_date AND projects.import_type IS NOT NULLSELECT COUNT(DISTINCT bulk_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_bulk_imports_dedupe_source AS bulk_imports WHERE bulk_imports.created_at BETWEEN between_start_date AND between_end_dateSELECT COUNT(DISTINCT jira_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_jira_imports_dedupe_source AS jira_imports WHERE jira_imports.created_at BETWEEN between_start_date AND between_end_dateSELECT COUNT(DISTINCT csv_issue_imports.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_csv_issue_imports_dedupe_source AS csv_issue_imports WHERE csv_issue_imports.created_at BETWEEN between_start_date AND between_end_dateSELECT COUNT(DISTINCT group_import_states.user_id) FROM prep.gitlab_dotcom.gitlab_dotcom_group_import_states_dedupe_source AS group_import_states WHERE group_import_states.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
+    "counter_query": "SELECT id, namespace_ultimate_parent_id, SUM(counter_value) AS counter_value FROM (SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf   ON namespaces.id = namespaces_xf.namespace_id WHERE projects.created_at BETWEEN between_start_date AND between_end_date AND projects.import_type IS NOT NULL GROUP BY 1 UNION ALL SELECT namespaces_xf.namespace_ultimate_parent_id AS id,   namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT bulk_imports.user_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_bulk_imports_dedupe_source AS bulk_imports LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_bulk_import_entities_dedupe_source AS entities  ON entities.bulk_import_id = bulk_imports.id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces   ON namespaces.id = entities.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf  ON namespaces.id = namespaces_xf.namespace_id WHERE bulk_imports.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1 UNION ALL SELECT   namespaces_xf.namespace_ultimate_parent_id AS id,   namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT jira_imports.user_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_jira_imports_dedupe_source AS jira_imports LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects   ON projects.id = jira_imports.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces   ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf  AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE jira_imports.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1 UNION ALL SELECT   namespaces_xf.namespace_ultimate_parent_id AS id,   namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT csv_issue_imports.user_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_csv_issue_imports_dedupe_source AS csv_issue_imports LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects   ON projects.id = csv_issue_imports.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces   ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf   AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE csv_issue_imports.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1 UNION ALL SELECT  namespaces_xf.namespace_ultimate_parent_id AS id,   namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT group_import_states.user_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_group_import_states_dedupe_source AS group_import_states LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces   ON group_import_states.group_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf   AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE group_import_states.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1) GROUP BY 1, 2",
     "time_window_query": true,
     "level": "namespace"
   },
@@ -3019,13 +2623,13 @@
   },
   {
     "counter_name": "usage_activity_by_stage_monthly.monitor.projects_with_incidents",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 AND issues.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 AND issues.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
     "time_window_query": true,
     "level": "namespace"
   },
   {
     "counter_name": "usage_activity_by_stage_monthly.monitor.projects_with_alert_incidents",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_alert_management_alerts_dedupe_source AS alert_management_alerts ON alert_management_alerts.issue_id = issues.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE issues.issue_type = 1 AND issues.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
+    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT issues.project_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS issues  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_work_item_types_dedupe_source AS work_item_types ON issues.work_item_type_id = work_item_types.work_item_type_id  INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_alert_management_alerts_dedupe_source AS alert_management_alerts ON alert_management_alerts.issue_id = issues.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = issues.project_id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE work_item_types.base_type = 1 AND issues.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
     "time_window_query": true,
     "level": "namespace"
   },
@@ -3086,12 +2690,6 @@
   {
     "counter_name": "usage_activity_by_stage_monthly.plan.projects_jira_active",
     "counter_query": "SELECT namespaces_xf.ultimate_parent_namespace_id AS id, namespaces_xf.ultimate_parent_namespace_id AS namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_integrations_dedupe_source AS integrations ON integrations.project_id = projects.id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.common.dim_namespace AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE integrations.type_new = 'Integrations::Jira' AND integrations.active = TRUE AND projects.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
-    "time_window_query": true,
-    "level": "namespace"
-  },
-  {
-    "counter_name": "usage_activity_by_stage_monthly.plan.projects_jira_dvcs_cloud_active",
-    "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id,  COUNT(DISTINCT projects.creator_id) AS counter_value  FROM prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_services_dedupe_source AS services ON services.project_id = projects.id INNER JOIN prep.gitlab_dotcom.gitlab_dotcom_project_feature_usages_dedupe_source AS project_feature_usages ON project_feature_usages.project_id = projects.id  LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON namespaces.id = projects.namespace_id  LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE services.type = 'JiraService' AND services.active = TRUE AND project_feature_usages.jira_dvcs_cloud_last_sync_at IS NOT NULL AND projects.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
     "time_window_query": true,
     "level": "namespace"
   },

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -28,7 +29,7 @@
     {% endif %}
 
 ), renamed AS (
-  
+
     SELECT
       {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_packages_packages_source.packages_package_id']) }}     AS dim_package_sk,
       packages_package_id                                                                               AS package_id,
@@ -47,16 +48,16 @@
       gitlab_dotcom_packages_packages_source.updated_at                                                 AS updated_at
 
     FROM gitlab_dotcom_packages_packages_source
-    LEFT JOIN prep_project 
+    LEFT JOIN prep_project
       ON gitlab_dotcom_packages_packages_source.project_id = prep_project.dim_project_id
-    LEFT JOIN dim_namespace_plan_hist 
+    LEFT JOIN dim_namespace_plan_hist
       ON prep_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
       AND gitlab_dotcom_packages_packages_source.created_at >= dim_namespace_plan_hist.valid_from
       AND gitlab_dotcom_packages_packages_source.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')
     LEFT JOIN prep_namespace
       ON prep_project.dim_namespace_id = prep_namespace.dim_namespace_id
       AND is_currently_valid = TRUE
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON TO_DATE(gitlab_dotcom_packages_packages_source.created_at) = dim_date.date_day
 
 )

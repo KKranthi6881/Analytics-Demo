@@ -1,5 +1,6 @@
 {{ config({
-    "materialized": "table"
+    "materialized": "table",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

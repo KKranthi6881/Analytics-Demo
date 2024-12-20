@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH gitlab_dotcom_label_links_source AS (
@@ -8,24 +9,24 @@ WITH gitlab_dotcom_label_links_source AS (
     FROM {{ ref('gitlab_dotcom_label_links_source')}}
 
 ), renamed AS (
-  
+
     SELECT
       gitlab_dotcom_label_links_source.label_link_id     AS dim_label_link_id,
       -- FOREIGN KEYS
       gitlab_dotcom_label_links_source.label_id          AS dim_label_id,
       -- foreign key to different table depending on target type of label
       CASE
-        WHEN gitlab_dotcom_label_links_source.target_type = 'Issue' 
+        WHEN gitlab_dotcom_label_links_source.target_type = 'Issue'
         THEN gitlab_dotcom_label_links_source.target_id
         ELSE NULL
       END AS issue_id,
       CASE
-        WHEN gitlab_dotcom_label_links_source.target_type = 'MergeRequest' 
+        WHEN gitlab_dotcom_label_links_source.target_type = 'MergeRequest'
         THEN gitlab_dotcom_label_links_source.target_id
         ELSE NULL
       END AS merge_request_id,
       CASE
-        WHEN gitlab_dotcom_label_links_source.target_type = 'Epic' 
+        WHEN gitlab_dotcom_label_links_source.target_type = 'Epic'
         THEN gitlab_dotcom_label_links_source.target_id
         ELSE NULL
       END AS epic_id,

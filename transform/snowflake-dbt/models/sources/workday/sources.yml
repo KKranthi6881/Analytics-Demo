@@ -72,7 +72,7 @@ sources:
       - name: job_profiles_historical_source
       - name: blended_job_profiles_source
       - name: blended_cost_centers_source
-  
+      
   - name: workday_hcm
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: workday_hcm

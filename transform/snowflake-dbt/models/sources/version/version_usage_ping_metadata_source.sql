@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "id"
+    "unique_key": "id",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

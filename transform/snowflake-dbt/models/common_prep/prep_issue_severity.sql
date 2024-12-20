@@ -1,15 +1,16 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
 WITH gitlab_dotcom_issue_severity_source AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('gitlab_dotcom_issuable_severities_source')}}
 
 ), renamed AS (
-  
+
     SELECT
       gitlab_dotcom_issue_severity_source.issue_severity_id     AS dim_issue_severity_id,
       gitlab_dotcom_issue_severity_source.issue_id              AS issue_id,

@@ -30,7 +30,8 @@ installation_agg AS (
     -- https://gitlab.com/gitlab-data/analytics/-/merge_requests/8416#note_1473684265
     AND dim_installation_id NOT IN (
       'cc89cba853f6caf1a100259b1048704f',
-      '5f03898242847ecbaff5b5f8973d5910'
+      '5f03898242847ecbaff5b5f8973d5910',
+      '41e744c635b09914b02635a9542c7773'
     )
   {{ dbt_utils.group_by(n = 1) }}
 
@@ -130,7 +131,7 @@ joined AS (
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@mpeychet_",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2021-05-20",
-    updated_date="2024-10-07"
+    updated_date="2024-12-17"
 ) }}

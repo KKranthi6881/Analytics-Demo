@@ -80,23 +80,23 @@ opportunity_data AS (
     CASE
       WHEN mart_crm_opportunity.order_type LIKE '7%' AND qsr_flag = FALSE THEN 'PS/CI/CD'
       WHEN mart_crm_opportunity.order_type LIKE '1%' AND mart_crm_opportunity.net_arr > 0 THEN 'First Order'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = FALSE THEN 'Growth - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Contraction'
       WHEN mart_crm_opportunity.order_type LIKE ANY ('5.%', '6.%') THEN 'Churn'
       ELSE 'Other'
@@ -115,7 +115,7 @@ opportunity_data AS (
     --and (opportunity_category is null or opportunity_category not like 'Decom%')
     AND partial_churn_0_narr_flag = FALSE
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 )
 
@@ -218,7 +218,7 @@ We have to manually parse the Subject field to get the Trigger Type, hopefully t
 --     AND (opportunity_category IS NULL OR opportunity_category NOT LIKE 'Decom%')
 -- --and partial_churn_0_narr_flag = false
 -- --and fiscal_year >= 2023
--- --and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+-- --and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 -- ),
 
 opps_for_upgrades as
@@ -234,7 +234,7 @@ AND stage_name not like '%Duplicate%'
 and (opportunity_category is null or opportunity_category not like 'Decom%')
 --and partial_churn_0_narr_flag = false
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 ),
 

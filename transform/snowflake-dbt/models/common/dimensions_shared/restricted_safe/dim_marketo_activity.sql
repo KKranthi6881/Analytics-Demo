@@ -30,8 +30,8 @@
         marketo_email_test_variant,
         changed_score_field,
         scoring_rule,
-        old_score,
-        new_score,
+        score_change_original_value,
+        score_change_new_value,
         clicked_url,
         push_lead_to_marketo_source,
         marketo_score_decay_reason,
@@ -39,6 +39,7 @@
         trial_type,
         activity_type,
         in_current_scoring_model,
+        is_person_activity,
         scored_action
     FROM prep_marketo_activity
 

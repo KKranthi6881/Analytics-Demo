@@ -8,7 +8,6 @@ models:
       - name: fct_behavior_unstructured_sk
         data_tests:
           - not_null
-          - unique
   - name: wk_mart_behavior_structured_event_ai_gateway_flattened
     description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
     columns:
@@ -80,6 +79,16 @@ models:
         description: '{{ doc("clean_event_label") }}'
       - name: event_property
         description: '{{ doc("event_property") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
       - name: unit_primitive
         description: The lowest grain of a feature that is tracked.
       - name: enabled_by_dim_subscription_ids_at_event_time

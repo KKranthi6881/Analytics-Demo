@@ -26,7 +26,7 @@ renamed AS (
     origin,
     ownerid AS owner_id,
     priority,
-    reason,
+    case_reason__c AS reason,
     recordtypeid AS record_type_id,
     resolution_action__c AS resolution_action,
     sourceid AS source_id,

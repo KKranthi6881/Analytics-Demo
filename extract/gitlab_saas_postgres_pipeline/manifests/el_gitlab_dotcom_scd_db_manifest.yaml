@@ -599,7 +599,6 @@ tables:
       SELECT additional_purchased_storage_size
       , additional_purchased_storage_ends_on
       , namespace_id
-      , temporary_storage_increase_ends_on
       , pre_enforcement_notification_at
       , first_enforced_at
       , last_enforced_at
@@ -713,20 +712,6 @@ tables:
       SELECT id
       , name
       FROM programming_languages
-  project_authorizations:
-    dbt_source_model: true
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'project_authorizations'
-    export_table_primary_key: user_id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT user_id
-      , project_id
-      , access_level
-      , is_unique
-      FROM project_authorizations
   project_ci_cd_settings:
     is_incremental: False
     database_type: main

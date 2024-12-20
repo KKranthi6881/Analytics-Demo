@@ -94,6 +94,22 @@ models:
           - not_null
           - unique
 
+  - name: prep_bizible_touchpoint_keystone
+    description: Bizible touchpoints joined to the content marketing keystone values. 
+    columns:
+      - name: dim_crm_touchpoint_id
+        description: The Bizible Touchpoint's Unique ID
+      - name: content_name
+        description: The name of the content associated with the TP
+      - name: gitlab_epic
+        description: The marketing epic for the content associated with the TP 
+      - name: gtm
+        description: The Go to Market motion of the content associated with the TP
+      - name: url_slug
+        description: The URL slug used with the content associated with the TP
+      - name: type
+        description: The type of content associated with the TP
+
   - name: prep_issue_user_request_collaboration_project
     description: ' {{ doc("prep_issue_user_request_collaboration_project") }} '
     columns:
@@ -559,6 +575,14 @@ models:
         description: The Person's 6QA segment. 
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: prep_bizible_touchpoint_information
     description: Touchpoint information from key marketing and sales milestones.
@@ -638,6 +662,8 @@ models:
       - name: crm_user_sales_segment
         data_tests:
           - not_null
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
 
   - name: prep_app_release_major_minor
     description: '{{ doc("prep_app_release_major_minor") }}'
@@ -922,6 +948,10 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce..
+      - name: is_licensed_user
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
 
   - name: prep_ptp_scores_by_user
     description: '{{ doc("prep_ptp_scores_by_user") }}'
@@ -2680,6 +2710,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -3013,8 +3053,6 @@ models:
       - name: order_updated_at
       - name: glm_source
       - name: glm_content
-      - name: trial_entity
-        description: Can contain values of company or individial
       - name: trial_type
         description: '{{ doc("trial_type") }}'
       - name: trial_type_name

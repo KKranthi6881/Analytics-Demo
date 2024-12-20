@@ -2789,7 +2789,7 @@ Name of the source application/ event tracker, such as gitlab-rails or gitlab-ja
 
 {% docs gsc_is_gitlab_team_member %}
 
-Name of the property that allows to distinguish between Gitlab Employees and non-employees. When `gsc_is_gitlab_team_member = TRUE` THEN the event was triggered by a GitLab team member. When `gsc_is_gitlab_team_member = FALSE` THEN the event was not triggered by a GitLab team member.
+Boolean flag that aims to distinguish between GitLab team members and non-team members. This is defined using the [gitlab-com namespace members list](https://gitlab.com/groups/gitlab-com/-/group_members), meaning that non-team members like contractors and core team members could trigger `gsc_is_gitlab_team_member = TRUE`. When `gsc_is_gitlab_team_member = TRUE`, the event was triggered by a member of the gitlab-com namespace. When `gsc_is_gitlab_team_member = FALSE`, the event was not triggered by a member of the gitlab-com namespace.
 
 {% enddocs %}
 
@@ -2808,6 +2808,36 @@ Version of the GitLab instance where the event comes from.
 {% docs gsc_correlation_id %}
 
 Unique request id for each request in Snowplow.
+
+{% enddocs %}
+
+{% docs interface %}
+
+Interface where the Snowplow request originates from, e.g. Duo Chat
+
+{% enddocs %}
+
+{% docs client_type %}
+
+Client type which sends the request (e.g. 'ide', 'browser') inferred from client_name
+
+{% enddocs %}
+
+{% docs client_name %}
+
+Client name which sends the request (e.g. 'chrome', 'firefox', 'vscode', 'jetbrains') inferred from user agent
+
+{% enddocs %}
+
+{% docs client_version %}
+
+Client version which sends the request (e.g. '1.4.5') inferred from user agent
+
+{% enddocs %}
+
+{% docs feature_category %}
+
+Category where the specific feature belongs to (e.g. duo chat related features) recorded in the Snowplow standard context
 
 {% enddocs %}
 
@@ -4024,5 +4054,66 @@ Flag to filter a given model to today's data.
 {% docs first_commit_at %}
 
 Time of first commit on a merge request.
+
+{% enddocs %}
+
+{% docs is_licensed_user %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users. It works by excluding `Storage` product_tier, administration fees, and storage costs.
+
+{% enddocs %}
+
+{% docs is_licensed_user_base_product %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for the base GitLab application. It works by excluding `Storage` product_tier, administration fees, storage costs, SKUs that are not in the "Base Products" `product_category`, and various rate plan charges that correspond to support SKUs.
+
+{% enddocs %}
+
+{% docs duo_pro_license_users_coalesced %}
+
+Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order:
+1. Zuora (Single Source of Truth for both GitLab.com and Self-Managed)
+2. Service Ping (Self-Managed fallback)
+3. Seat Link (final Self-Managed fallback)
+
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source 
+for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora 
+and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_pro_billable_users_coalesced %}
+
+Coalesced `Duo Pro Billable Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_users_coalesced %}
+
+Coalesced `Duo Enterprise Licensed Users` count from multiple sources in priority order:
+
+1. Zuora (Single Source of Truth for both GitLab.com and Self-Managed)
+2. Service Ping (Self-Managed fallback)
+3. Seat Link (final Self-Managed fallback)
+
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source for many critical Self-Managed metrics. Seat Link data is used only if both Zuora and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_enterprise_billable_users_coalesced %}
+
+Coalesced `Duo Enterprise Billable Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+For GitLab.com, future implementation will rely on assignment tables which is not added yet.
 
 {% enddocs %}

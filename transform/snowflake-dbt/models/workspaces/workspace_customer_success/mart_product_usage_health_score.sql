@@ -47,6 +47,10 @@
         paid_user_metrics.billable_user_count,
         paid_user_metrics.license_user_count,
         paid_user_metrics.license_user_count_source,
+        paid_user_metrics.duo_pro_license_user_count,
+        paid_user_metrics.duo_pro_billable_user_count,
+        paid_user_metrics.duo_enterprise_license_user_count,
+        paid_user_metrics.duo_enterprise_billable_user_count,
         (CASE WHEN account_age_months < 3 THEN NULL
         WHEN account_age_months >= 3 and account_age_months < 7 THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25
                                                                             WHEN paid_user_metrics.license_utilization > .10 and paid_user_metrics.license_utilization <= .50 THEN 63

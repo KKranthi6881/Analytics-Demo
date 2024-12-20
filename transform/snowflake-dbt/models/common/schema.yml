@@ -444,6 +444,14 @@ models:
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
       - name: inactive_contact
         description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: usergem_past_account_id
+        description: The ID of the UserGem's Past account.
+      - name: usergem_past_account_type
+        description: The account type of the UserGem's past account.
+      - name: usergem_past_contact_relationship
+        description: The contact's relationship of the UserGem's past account.
+      - name: usergem_past_company
+        description: The name of the UserGem's past account.
 
   - name: dim_crm_user
     description: '{{ doc("dim_crm_user") }}'
@@ -480,6 +488,8 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'
@@ -976,9 +986,9 @@ models:
         description: The score field that was changed
       - name: scoring_rule
         description: The scoring rule invoked for he score change
-      - name: old_score
+      - name: score_change_original_value
         description: The lead score before change
-      - name: new_score
+      - name: score_change_new_value
         description: The lead score after change
       - name: clicked_url
         description: The URL clicked from the email
@@ -996,6 +1006,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The type of action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: fct_marketo_activity
     description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities
@@ -1043,6 +1055,8 @@ models:
         description: The previous score value of the activity
       - name: test_score
         description: A test score value of the activity
+      - name: score_change_net_value
+        description: The delta between old and new scores for score change activities
     
   - name: dim_order
     description: '{{ doc("dim_order") }}'
@@ -1273,7 +1287,9 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier.
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: product_category
@@ -1557,6 +1573,71 @@ models:
           - unique
         tags: ["tdf", "common"]
 
+  - name: fct_available_to_renew
+    description: '{{ doc("fct_available_to_renew") }}'
+    columns:
+      - name: primary_key
+        description: Composite key for the model combining the unique identifier of the charge
+        data_tests:
+          - not_null
+          - unique
+      - name: fiscal_year
+        description: Fiscal year when the subscription will be available to renew.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: fiscal_quarter_name_fy
+        description: Fiscal quarter when the subscription will be available to renew.
+      - name: dim_charge_id
+        description: Unique identifier of a rate plan charge associated with the subscription.
+      - name: dim_crm_opportunity_id
+        description: Unique identifier of the crm opportunity associated with the subscription.
+      - name: dim_crm_account_id
+        description: Unique identifier of the crm account associated with the subscription.
+      - name: dim_billing_account_id
+        description: Unique identifier of the billing account associated with the subscription.
+      - name: dim_subscription_id
+        description: Unique identifier of a subscription.
+        data_tests:
+          - not_null
+        tags: ["tdf", "mart", "atr"]
+      - name: subscription_name
+        description: Name applied to the subscription.
+      - name: renewal_subscription_name
+        description: Name of a renewal subscription associated with the current subscription.
+      - name: parent_crm_account_name
+        description: Name of the ultimate parent crm account associated with the subscription.
+      - name: atr_term_start_date
+        description: The minimum term start date of the Subscription
+      - name: atr_term_end_date
+        description: The maximum term end date of the Subscription
+      - name: dim_crm_user_id
+        description: Unique identifier of the account owner associated with the subscription.
+      - name: user_name
+        description: Name of the account owner associated with the subscription.
+      - name: user_role_id
+        description: Unique identifier of the role of the account owner associated with the subscription.
+      - name: crm_user_sales_segment
+        description: Segment of the account owner associated with the subscription.
+      - name: crm_user_geo
+        description: Geo of the account owner associated with the subscription.
+      - name: crm_user_region
+        description: Region of the account owner associated with the subscription.
+      - name: crm_user_area
+        description: Area of the account owner associated with the subscription.
+      - name: quantity
+        description: Sum of the quantity where the unit of measurement is 'Seats'.
+      - name: arr
+        description: Annual recurring revenue associated with the subscription. 
+
+  - name: fct_available_to_renew_snapshot_model
+    description: Snapshot model for `fct_available_to_renew` expanded to the daily grain. This models shows the state of what was available to renew on any given day based on snapshot data from the base `fct_available_to_renew` model.
+    columns:
+      - name: primary_key
+        data_tests:
+          - not_null
+        tags: [ "tdf", "mart", "atr" ]
+      
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
     columns:
@@ -1588,6 +1669,26 @@ models:
           3. the touchpoint that converted that prospect to an opportunity - `Opportunity Creation`
       - name: bizible_count_custom_model
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
+      - name: is_mgp_opportunity
+        description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+      - name: gitlab_model_weight
+        description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: time_decay_model_weight
+        description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: data_driven_model_weight
+        description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
 
   - name: fct_crm_touchpoint
     description: '{{ doc("fct_crm_touchpoint") }}'
@@ -5087,6 +5188,14 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -5362,6 +5471,7 @@ models:
       - name: sales_accepted_date
       - name: sales_path
       - name: sales_type
+      - name: subscription_type
       - name: source_buckets
       - name: stage_name
       - name: technical_evaluation_date
@@ -7088,6 +7198,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7365,6 +7485,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7642,6 +7772,16 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: debounce_interval
         description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'

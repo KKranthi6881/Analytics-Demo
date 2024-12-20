@@ -54,6 +54,9 @@ sources:
       - name: executive_business_review
         identifier: executive_business_review__c
         description: '{{ doc("sfdc_execbus_source") }}'
+      - name: hg_insights_technographics
+        identifier: HG_Insights__HGTechnographic__c
+        description: 'Raw HG Insight Data'
       - name: lead
         description: '{{ doc("sfdc_lead_source") }}'
       - name: lead_history
@@ -79,6 +82,9 @@ sources:
       - name: opportunity_contact_role
         identifier: opportunitycontactrole
         description: '{{ doc("sfdc_contact_role_source")}}'
+      - name: opportunity_product
+        identifier: opportunitylineitem
+        description: '{{ doc("sfdc_opportunity_product_source")}}'
       - name: opportunity_history
         identifier: opportunityhistory
         description: '{{ doc("sfdc_opphistory_source") }}'

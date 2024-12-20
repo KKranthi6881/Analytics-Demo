@@ -6,7 +6,8 @@
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     post_hook=["{{ rolling_window_delete('behavior_at','month',25) }}"],
-    cluster_by=['behavior_at::DATE']
+    cluster_by=['behavior_at::DATE'],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -18,7 +19,7 @@ WITH plans AS (
 
 structured_event_renamed AS (
     SELECT
-    
+
       event_id,
       tracker_version,
       dim_behavior_event_sk,
@@ -56,12 +57,12 @@ structured_event_renamed AS (
       gsc_source,
       gsc_is_gitlab_team_member,
       gsc_feature_enabled_by_namespace_ids,
-      user_city, 
+      user_city,
       user_country,
       user_region,
       user_region_name,
       user_timezone_name,
-      has_performance_timing_context, 
+      has_performance_timing_context,
       has_web_page_context,
       has_ci_build_failed_context,
       has_wiki_page_context,
@@ -71,7 +72,7 @@ structured_event_renamed AS (
       has_design_management_context,
       has_customer_standard_context,
       has_secure_scan_context,
-      has_gitlab_experiment_context, 
+      has_gitlab_experiment_context,
       has_subscription_auto_renew_context,
       has_code_suggestions_context,
       has_ide_extension_version_context,
@@ -146,7 +147,12 @@ structured_event_renamed AS (
       output_tokens,
       context_tokens_sent,
       context_tokens_used,
-      debounce_interval
+      debounce_interval,
+      interface,
+      client_type,
+      client_name,
+      client_version,
+      feature_category
 
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
@@ -159,10 +165,10 @@ structured_event_renamed AS (
 
     {% endif %}
 
-), 
+),
 
 events_with_plan AS (
-  SELECT 
+  SELECT
     structured_event_renamed.*,
     plans.dim_plan_id,
     plans.dim_plan_sk
@@ -226,6 +232,11 @@ structured_events_w_dim AS (
       events_with_plan.gsc_instance_version,
       events_with_plan.gsc_correlation_id,
       events_with_plan.gitlab_global_user_id,
+      events_with_plan.interface,
+      events_with_plan.client_type,
+      events_with_plan.client_name,
+      events_with_plan.client_version,
+      events_with_plan.feature_category,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,
@@ -237,7 +248,7 @@ structured_events_w_dim AS (
       events_with_plan.language_server_version,
 
       -- Degenerate Dimensions (User Location)
-      events_with_plan.user_city, 
+      events_with_plan.user_city,
       events_with_plan.user_country,
       events_with_plan.user_region,
       events_with_plan.user_region_name,
@@ -312,7 +323,7 @@ structured_events_w_dim AS (
       events_with_plan.unload_event_start,
 
       -- Junk Dimensions (Context Flags)
-      events_with_plan.has_performance_timing_context, 
+      events_with_plan.has_performance_timing_context,
       events_with_plan.has_web_page_context,
       events_with_plan.has_ci_build_failed_context,
       events_with_plan.has_wiki_page_context,
@@ -322,7 +333,7 @@ structured_events_w_dim AS (
       events_with_plan.has_design_management_context,
       events_with_plan.has_customer_standard_context,
       events_with_plan.has_secure_scan_context,
-      events_with_plan.has_gitlab_experiment_context, 
+      events_with_plan.has_gitlab_experiment_context,
       events_with_plan.has_subscription_auto_renew_context,
       events_with_plan.has_code_suggestions_context,
       events_with_plan.has_ide_extension_version_context
@@ -337,5 +348,5 @@ structured_events_w_dim AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2022-09-01",
-    updated_date="2024-08-23"
+    updated_date="2024-11-27"
 ) }}

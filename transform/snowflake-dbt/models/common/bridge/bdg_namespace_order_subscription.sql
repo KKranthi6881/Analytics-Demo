@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -45,7 +46,7 @@
       fct_mrr_with_zero_dollar_charges.dim_subscription_id,
       product_details.product_rate_plan_id,
       product_details.dim_product_tier_id
-    FROM fct_mrr_with_zero_dollar_charges 
+    FROM fct_mrr_with_zero_dollar_charges
     INNER JOIN product_details
       ON fct_mrr_with_zero_dollar_charges.dim_product_detail_id = product_details.dim_product_detail_id
       AND product_details.product_deployment_type = 'GitLab.com'
@@ -77,7 +78,7 @@
       ON namespaces.dim_namespace_id = trials.dim_namespace_id
 
 ), subscription_list AS (
-  
+
     SELECT DISTINCT
       subscriptions.dim_subscription_id,
       subscriptions.dim_subscription_id_original,
@@ -177,19 +178,19 @@
       CASE
         WHEN namespace_list.gitlab_plan_id IN (102, 103)
           AND order_list.order_id IS NULL
-          THEN 'Trial Namespace Missing Order' 
+          THEN 'Trial Namespace Missing Order'
         WHEN order_list.namespace_id_order != namespace_list.ultimate_parent_namespace_id
           AND namespace_list.is_namespace_active = TRUE
           THEN 'Order Linked to Non-Ultimate Parent Namespace'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND order_list.order_id IS NULL
-          THEN 'Paid Namespace Missing Order' 
+          THEN 'Paid Namespace Missing Order'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND order_list.subscription_id_order IS NULL
-          THEN 'Paid Namespace Missing Order Subscription' 
+          THEN 'Paid Namespace Missing Order Subscription'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND subscription_list.dim_subscription_id IS NULL
-          THEN 'Paid Namespace Missing Zuora Subscription' 
+          THEN 'Paid Namespace Missing Zuora Subscription'
         WHEN order_list.subscription_id_order IS NOT NULL
           AND namespace_list.dim_namespace_id IS NULL
           THEN 'Paid Order Missing Namespace Assignment'
@@ -199,7 +200,7 @@
           THEN 'Paid Order Product Rate Plan Misaligned with Zuora'
         WHEN order_list.order_id IS NOT NULL
           AND order_list.namespace_id_order IS NULL
-          THEN 'Free Order Missing Namespace Assignment' 
+          THEN 'Free Order Missing Namespace Assignment'
         WHEN order_list.namespace_id_order IS NOT NULL
           AND namespace_list.dim_namespace_id IS NULL
           THEN 'Order Namespace Not Found'
@@ -216,7 +217,7 @@
     FROM order_list
     FULL OUTER JOIN subscription_list
       ON order_list.subscription_id_order = subscription_list.dim_subscription_id
-      AND order_list.product_rate_plan_id_order = subscription_list.product_rate_plan_id_subscription 
+      AND order_list.product_rate_plan_id_order = subscription_list.product_rate_plan_id_subscription
     FULL OUTER JOIN namespace_list
       ON order_list.namespace_id_order = namespace_list.dim_namespace_id
 

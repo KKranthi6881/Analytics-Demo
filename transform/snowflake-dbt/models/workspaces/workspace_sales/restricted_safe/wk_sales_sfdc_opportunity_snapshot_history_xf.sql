@@ -184,6 +184,7 @@ WITH date_details AS (
       edm_snapshot_opty.merged_opportunity_id,
       edm_snapshot_opty.sales_path,
       edm_snapshot_opty.sales_type,
+      edm_snapshot_opty.subscription_type,
       edm_snapshot_opty.stage_name,
       edm_snapshot_opty.competitors,
       edm_snapshot_opty.forecast_category_name,
@@ -218,8 +219,6 @@ WITH date_details AS (
       edm_snapshot_opty.cp_why_gitlab,
       edm_snapshot_opty.cp_why_now,
       edm_snapshot_opty.cp_score,
-
-      edm_snapshot_opty.dbt_updated_at                            AS _last_dbt_run,
       edm_snapshot_opty.is_deleted,
 
       -- Channel Org. fields

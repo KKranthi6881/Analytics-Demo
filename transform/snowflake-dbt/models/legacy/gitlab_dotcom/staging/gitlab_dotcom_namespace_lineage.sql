@@ -1,6 +1,7 @@
 {{ config({
     "database": env_var('SNOWFLAKE_PROD_DATABASE'),
-    "schema": "legacy"
+    "schema": "legacy",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 
@@ -22,10 +23,10 @@ WITH namespaces AS (
     SELECT *
     FROM {{ref('gitlab_dotcom_plans')}}
 
-), 
+),
 
 extracted AS (
-  SELECT 
+  SELECT
     namespace_id,
     parent_id,
     lineage AS upstream_lineage,
@@ -55,7 +56,7 @@ with_plans AS (
     CASE
     WHEN ultimate_parent_gitlab_subscriptions.is_trial
       THEN FALSE
-      ELSE COALESCE(ultimate_parent_plans.plan_is_paid, FALSE) 
+      ELSE COALESCE(ultimate_parent_plans.plan_is_paid, FALSE)
     END                                                                               AS ultimate_parent_plan_is_paid,
     namespace_gitlab_subscriptions.max_seats_used                                     AS max_seats_used,
     namespace_gitlab_subscriptions.seats_in_use                                       AS seats_in_use,

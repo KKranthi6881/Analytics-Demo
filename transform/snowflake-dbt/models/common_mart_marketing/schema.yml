@@ -104,7 +104,26 @@ models:
           description: The asset type portion of the new utm_content structure.
         - name: utm_content_industry
           description: The industry portion of the new utm_content structure.
-
+        - name: is_mgp_opportunity
+          description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        - name: gitlab_model_weight
+          description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+        - name: time_decay_model_weight
+          description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+        - name: data_driven_model_weight
+          description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack.
+          data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
     - name: mart_crm_touchpoint
       description: Model containing Bizible touchpoints (non-attribution) along with contact, lead, account, and campaign details.
       columns:
@@ -306,6 +325,14 @@ models:
           description: The latest update date and time when 6sense Scores were updated.
         - name: six_sense_segments
           description: The Person's 6QA segment. 
+        - name: usergem_past_account_id
+          description: The ID of the UserGem's Past account.
+        - name: usergem_past_account_type
+          description: The account type of the UserGem's past account.
+        - name: usergem_past_contact_relationship
+          description: The contact's relationship of the UserGem's past account.
+        - name: usergem_past_company
+          description: The name of the UserGem's past account.
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.
@@ -444,6 +471,8 @@ models:
         - name: deal_path_name
           description: The Deal Path field on the Opportunity object in Salesforce. 
         - name: sales_type
+          description: The Type field on the Opportunity object in Salesforce. 
+        - name: subscription_type
           description: The Type field on the Opportunity object in Salesforce. 
         - name: sales_accepted_date
           description: The SoT date for Sales Acceptance on the Opportunity object in Salesforce. 
@@ -815,6 +844,14 @@ models:
           description: The account's engagement status from Groove through SFDC. 
         - name: account_groove_inferred_status
           description: The account's inferred status from Groove through SFDC. 
+        - name: usergem_past_account_id
+          description: The ID of the UserGem's Past account.
+        - name: usergem_past_account_type
+          description: The account type of the UserGem's past account.
+        - name: usergem_past_contact_relationship
+          description: The contact's relationship of the UserGem's past account.
+        - name: usergem_past_company
+          description: The name of the UserGem's past account.
 
     - name: mart_marketo_activity
       description: The activity data mart from Marketo. 
@@ -902,10 +939,12 @@ models:
           description: The score field that was changed
         - name: scoring_rule
           description: The scoring rule invoked for he score change
-        - name: old_score
+        - name: score_change_original_value
           description: The lead score before change
-        - name: new_score
+        - name: score_change_new_value
           description: The lead score after change
+        - name: score_change_net_value
+          description: The delta between old and new scores for score change activities
         - name: clicked_url
           description: The URL clicked from the email
         - name: push_lead_to_marketo_source
@@ -930,7 +969,9 @@ models:
           description: The previous score value of the activity
         - name: test_score
           description: A test score value of the activity
-  
+        - name: is_person_activity
+          description: T/F flag that indicates if the activity was person-driven or not
+
     - name: rpt_l2r_campaign_interactions
       description: Tableau-specific table that unions `mart_crm_touchpoint` with person, campaign data joined on and `mart_crm_attribution_touchpoint` with person, campaign and oppunitiy data 
       columns:
@@ -1047,6 +1088,8 @@ models:
         - name: sales_qualified_source_name
           description: The Salesforce Sales Qualified Source field. 
         - name: sales_type
+          description: The Salesforce Opportunity Type.
+        - name: subscription_type
           description: The Salesforce Opportunity Type. 
         - name: opp_account_demographics_sales_segment
           description: The Sales Demographics Sales Segment. 

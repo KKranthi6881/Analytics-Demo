@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -18,7 +19,7 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
 */
 
-  SELECT 
+  SELECT
     prep_charge_mrr_daily.*
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
@@ -29,11 +30,11 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
 /*
 
-These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the 
+These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the
 products as they were used by the customer. They are all associated with the most current dim_subscription_id in the subscription_name lineage.
 
 We need to map these charges to the dim_subscription_id at the time the charges were effective otherwise the most recent version will be associated with dates before it was created, based on
-how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object 
+how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object
 between the subscription_created_datetime (adjusted for the first version of a subscription due to backdated effective dates in subscriptions) and the created date of the next subscription version.
 */
 

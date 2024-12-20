@@ -108,3 +108,5 @@ models:
         description: Forecasted number of days remaining until close-won bucketed
       - name: forecast_insights
         description: Top insights about how the model arrived at its forecast for that opportunity
+
+

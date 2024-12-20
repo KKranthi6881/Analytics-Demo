@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 {{ simple_cte([
     ('snowflake_databases', 'snowflake_databases_source'),
     ('snowflake_tables', 'snowflake_tables_source'),

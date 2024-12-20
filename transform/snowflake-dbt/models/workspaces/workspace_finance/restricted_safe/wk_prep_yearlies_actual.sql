@@ -171,7 +171,7 @@ SELECT
    FROM mart_crm_opportunity
    JOIN dim_crm_account
    ON dim_crm_account.dim_crm_account_id = mart_crm_opportunity.dim_crm_account_id
-   WHERE mart_crm_opportunity.sales_type = 'Renewal' 
+   WHERE mart_crm_opportunity.subscription_type = 'Renewal' 
    AND mart_crm_opportunity.stage_name IN ('Closed Won','8-Closed Lost')
    AND mart_crm_opportunity.is_jihu_account = FALSE 
    AND mart_crm_opportunity.order_type IN ('3. Growth','4. Contraction','5. Churn - Partial','6. Churn - Final')

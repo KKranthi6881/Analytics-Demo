@@ -359,6 +359,8 @@ sources:
         identifier: gitlab_db_subscription_add_on_purchases
       - name: subscription_user_add_on_assignments
         identifier: gitlab_db_subscription_user_add_on_assignments
+      - name: subscription_user_add_on_assignment_versions
+        identifier: gitlab_db_subscription_user_add_on_assignment_versions
       - name: system_note_metadata
         identifier: gitlab_db_system_note_metadata
       - name: snippets
@@ -531,3 +533,5 @@ sources:
         identifier: gitlab_db_projects_internal_only
       - name: issues_internal_only
         identifier: gitlab_db_issues_internal_only
+      - name: sprints_internal_only
+        identifier: gitlab_db_sprints_internal_only

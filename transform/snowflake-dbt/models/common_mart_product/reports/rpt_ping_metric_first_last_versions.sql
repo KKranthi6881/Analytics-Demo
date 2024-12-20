@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
@@ -34,7 +35,7 @@ final AS (
     INNER JOIN dim_gitlab_releases --limit to valid versions
         ON dim_ping_instance.major_minor_version = dim_gitlab_releases.major_minor_version
 
-    WHERE 
+    WHERE
       -- Removing SaaS
       fct_ping_instance_metric.dim_instance_id != 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
 

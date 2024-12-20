@@ -1,13 +1,14 @@
 {{ config({
     "materialized": "incremental",
     "unique_key": "behavior_structured_event_pk",
-    "tags": ["product","mnpi_exception"]
+    "tags": ["product","mnpi_exception"],
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 
 WITH filtered_snowplow_events AS (
 
-  SELECT 
+  SELECT
     CASE
       WHEN
         event_label LIKE 'group_dropdown_frequent_items_list_item_%'
@@ -86,10 +87,10 @@ WITH filtered_snowplow_events AS (
           AND
           event_category LIKE 'groups%'
         )
-        OR 
+        OR
         event_action = 'click_pinned_menu_item'
       )
-      OR 
+      OR
       event_property LIKE 'nav%' -- this condition should catch all new nav events. Preceding block of logic allows the historical events to also be added.
     )
   {% if is_incremental() %}

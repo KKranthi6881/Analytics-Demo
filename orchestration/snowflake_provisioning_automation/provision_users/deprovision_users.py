@@ -86,7 +86,7 @@ def validate_users_and_roles(users_and_roles: list):
     ), "Not all key roles were found in roles.yml"
 
     # 346 users_and_roles as of 2024-11-18
-    assert len(users_and_roles) > 250, "Length of users_and_roles suspciously small"
+    assert len(users_and_roles) > 250, "Length of users_and_roles suspiciously small"
 
 
 def get_users_from_roles_yaml() -> list:

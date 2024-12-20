@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{
@@ -32,10 +33,10 @@
 , final AS (
 
     SELECT
-  
-    fct_ping_instance_metric_with_license.dim_ping_instance_id                                 AS dim_ping_instance_id, 
-    fct_ping_instance_metric_with_license.dim_instance_id                                      AS dim_instance_id, 
-    fct_ping_instance_metric_with_license.dim_host_id                                          AS dim_host_id, 
+
+    fct_ping_instance_metric_with_license.dim_ping_instance_id                                 AS dim_ping_instance_id,
+    fct_ping_instance_metric_with_license.dim_instance_id                                      AS dim_instance_id,
+    fct_ping_instance_metric_with_license.dim_host_id                                          AS dim_host_id,
     fct_ping_instance_metric_with_license.license_md5                                          AS license_md5,
     fct_ping_instance_metric_with_license.license_sha256                                       AS license_sha256,
     fct_ping_instance_metric_with_license.dim_subscription_id                                  AS dim_subscription_id,
@@ -43,7 +44,7 @@
     fct_ping_instance.dim_crm_account_id                                                       AS dim_crm_account_id,
     fct_ping_instance.dim_parent_crm_account_id                                                AS dim_parent_crm_account_id,
     fct_ping_instance_metric_with_license.dim_location_country_id                              AS dim_location_country_id,
-    fct_ping_instance_metric_with_license.dim_product_tier_id                                  AS dim_product_tier_id, 
+    fct_ping_instance_metric_with_license.dim_product_tier_id                                  AS dim_product_tier_id,
     fct_ping_instance_metric_with_license.dim_ping_date_id                                     AS dim_ping_date_id,
     fct_ping_instance_metric_with_license.dim_installation_id                                  AS dim_installation_id,
     fct_ping_instance_metric_with_license.dim_subscription_license_id                          AS dim_subscription_license_id,
@@ -53,7 +54,7 @@
     fct_ping_instance.historical_max_user_count                                                AS historical_max_user_count,
     fct_ping_instance.instance_user_count                                                      AS instance_user_count,
     fct_ping_instance_metric_with_license.metrics_path                                         AS metrics_path,
-    fct_ping_instance_metric_with_license.metric_value                                         AS metric_value,    
+    fct_ping_instance_metric_with_license.metric_value                                         AS metric_value,
     fct_ping_instance_metric_with_license.ping_created_at                                      AS ping_created_at,
     dim_ping_instance.ping_created_date_month                                                  AS ping_created_date_month,
     fct_ping_instance.hostname                                                                 AS hostname,

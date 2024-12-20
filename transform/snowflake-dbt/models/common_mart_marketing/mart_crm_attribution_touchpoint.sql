@@ -94,6 +94,10 @@
       fct_crm_attribution_touchpoint.bizible_weight_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_weight_u_shaped,
       fct_crm_attribution_touchpoint.bizible_weight_w_shaped,
+      fct_crm_attribution_touchpoint.is_mgp_opportunity,
+      fct_crm_attribution_touchpoint.gitlab_model_weight,
+      fct_crm_attribution_touchpoint.time_decay_model_weight,
+      fct_crm_attribution_touchpoint.data_driven_model_weight,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_first_touch / 100)) AS first_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_w_shaped / 100)) AS w_net_arr,
       (fct_crm_opportunity.net_arr * (fct_crm_attribution_touchpoint.bizible_weight_u_shaped / 100)) AS u_net_arr,
@@ -285,6 +289,7 @@
       dim_crm_opportunity.order_type,
       dim_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,
       dim_crm_opportunity.sales_type,
+      dim_crm_opportunity.subscription_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.source_buckets                                   AS opportunity_source_buckets,
       dim_crm_opportunity.crm_sales_dev_rep_id,
@@ -375,5 +380,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2024-09-20"
+    updated_date="2024-12-12"
 ) }}

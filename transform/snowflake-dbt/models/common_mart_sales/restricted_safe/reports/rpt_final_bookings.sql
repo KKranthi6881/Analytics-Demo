@@ -21,6 +21,7 @@ WITH live_actuals AS (
     order_type_grouped,
     deal_path_name,
     sales_type,
+    subscription_type,
     stage_name,
     booked_net_arr,
     booked_deal_count,
@@ -86,6 +87,7 @@ booked_arr AS (
     live_actuals.order_type_grouped,
     live_actuals.deal_path_name,
     live_actuals.sales_type,
+    live_actuals.subscription_type,
     live_actuals.stage_name,
     SUM(live_actuals.booked_net_arr) AS total_booked_arr,
     SUM(live_actuals.booked_deal_count) AS total_booked_deal_count,
@@ -93,7 +95,7 @@ booked_arr AS (
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN live_actuals.booked_net_arr ELSE NULL END) AS total_positive_booked_net_arr,
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN 1 ELSE NULL END) AS total_positive_booked_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 
@@ -119,11 +121,12 @@ created_arr AS (
     live_actuals.order_type_grouped,
     live_actuals.deal_path_name,
     live_actuals.sales_type,
+    live_actuals.subscription_type,
     live_actuals.stage_name,
     SUM(live_actuals.created_arr) AS total_created_arr,
     SUM(live_actuals.created_deals) AS total_created_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=20) }}
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 
@@ -149,6 +152,7 @@ base AS (
     booked_arr.order_type_grouped,
     booked_arr.deal_path_name,
     booked_arr.sales_type,
+    booked_arr.subscription_type,
     booked_arr.stage_name
   FROM booked_arr
 
@@ -174,6 +178,7 @@ base AS (
     created_arr.order_type_grouped,
     created_arr.deal_path_name,
     created_arr.sales_type,
+    created_arr.subscription_type,
     created_arr.stage_name
   FROM created_arr
 
@@ -200,6 +205,7 @@ final AS (
     base.order_type_grouped                                                        AS order_type_grouped_live,
     base.deal_path_name                                                            AS deal_path_live,
     base.sales_type,
+    base.subscription_type,
     base.stage_name, 
     snapshot_date.current_day_name,
     snapshot_date.current_date_actual,
@@ -246,7 +252,7 @@ final AS (
       AND base.order_type = created_arr.order_type
       AND base.order_type_grouped = created_arr.order_type_grouped
       AND base.deal_path_name = created_arr.deal_path_name
-      AND base.sales_type = created_arr.sales_type
+      AND base.subscription_type = created_arr.subscription_type
       AND base.stage_name = created_arr.stage_name
       AND base.dim_crm_current_account_set_hierarchy_sk = created_arr.dim_crm_current_account_set_hierarchy_sk
   LEFT JOIN booked_arr
@@ -256,7 +262,7 @@ final AS (
       AND base.order_type = booked_arr.order_type
       AND base.order_type_grouped = booked_arr.order_type_grouped
       AND base.deal_path_name = booked_arr.deal_path_name
-      AND base.sales_type = booked_arr.sales_type
+      AND base.subscription_type = booked_arr.subscription_type
       AND base.stage_name = booked_arr.stage_name
       AND base.dim_crm_current_account_set_hierarchy_sk = booked_arr.dim_crm_current_account_set_hierarchy_sk
 

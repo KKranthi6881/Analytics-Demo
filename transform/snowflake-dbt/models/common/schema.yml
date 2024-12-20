@@ -488,6 +488,8 @@ models:
           - not_null
           - unique
         tags: ["tdf", "common", "sales_funnel"]
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
   - name: dim_crm_touchpoint
     description: '{{ doc("dim_crm_touchpoint") }}'
@@ -1004,6 +1006,8 @@ models:
         description: Whether the activity is in the current scoring model
       - name: scored_action
         description: The type of action being scored
+      - name: is_person_activity
+        description: T/F flag that indicates if the activity was person-driven or not
 
   - name: fct_marketo_activity
     description: The Marketo Activity factless fact model, containing all of the IDs and join keys for Marketo Activities
@@ -1283,7 +1287,9 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier.
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: product_category
@@ -1663,6 +1669,26 @@ models:
           3. the touchpoint that converted that prospect to an opportunity - `Opportunity Creation`
       - name: bizible_count_custom_model
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
+      - name: is_mgp_opportunity
+        description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+      - name: gitlab_model_weight
+        description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: time_decay_model_weight
+        description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: data_driven_model_weight
+        description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
 
   - name: fct_crm_touchpoint
     description: '{{ doc("fct_crm_touchpoint") }}'
@@ -5445,6 +5471,7 @@ models:
       - name: sales_accepted_date
       - name: sales_path
       - name: sales_type
+      - name: subscription_type
       - name: source_buckets
       - name: stage_name
       - name: technical_evaluation_date

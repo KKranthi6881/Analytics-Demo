@@ -184,6 +184,7 @@ WITH date_details AS (
       edm_snapshot_opty.merged_opportunity_id,
       edm_snapshot_opty.sales_path,
       edm_snapshot_opty.sales_type,
+      edm_snapshot_opty.subscription_type,
       edm_snapshot_opty.stage_name,
       edm_snapshot_opty.competitors,
       edm_snapshot_opty.forecast_category_name,

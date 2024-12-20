@@ -1,7 +1,8 @@
 {{ config(
     materialized = "incremental",
     unique_key = "dim_behavior_browser_sk",
-    tags=['product']
+    tags=['product'],
+    snowflake_warehouse=generate_warehouse_name('XL')
     )
 }}
 WITH browser_information AS (
@@ -23,9 +24,9 @@ WITH browser_information AS (
   WHERE true
 
   {% if is_incremental() %}
-    
+
   AND behavior_at > (SELECT MAX(max_timestamp) FROM {{this}})
-    
+
   {% endif %}
 
   {{ dbt_utils.group_by(n=6) }}

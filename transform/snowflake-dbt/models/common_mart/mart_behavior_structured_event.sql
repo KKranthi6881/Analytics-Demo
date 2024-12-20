@@ -1,12 +1,14 @@
 {{ config(
 
     materialized='incremental',
+    incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true'
+    automatic_clustering='true',
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -163,5 +165,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-11-27"
+    updated_date="2024-12-04"
 ) }}

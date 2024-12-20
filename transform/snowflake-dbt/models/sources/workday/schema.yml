@@ -632,5 +632,9 @@ models:
       - name: is_department_active
       - name: valid_from
       - name: valid_to
-  - name: workday_hcm_job_profiles_source
+  - name: workday_hcm_job_profile_source
+  - name: workday_hcm_job_family_source
+  - name: workday_hcm_job_family_job_profile_source
+  - name: workday_hcm_job_profiles
+
 

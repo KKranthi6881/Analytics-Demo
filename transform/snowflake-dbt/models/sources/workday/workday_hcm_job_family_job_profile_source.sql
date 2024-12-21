@@ -9,8 +9,8 @@ WITH source AS (
 final AS (
 
   SELECT
-    job_profile_id::VARCHAR,
-    job_family_id::VARCHAR
+    job_profile_id::VARCHAR AS job_profile_id,
+    job_family_id::VARCHAR  AS job_family_id
   FROM source
 
 )

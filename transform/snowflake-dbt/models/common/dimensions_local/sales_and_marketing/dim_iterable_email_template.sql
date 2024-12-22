@@ -1,3 +1,7 @@
+{{ simple_cte([
+    ('prep_iterable_email_template','prep_iterable_email_template')
+]) }}
+
 SELECT
 -- Ids
   dim_iterable_template_sk,
@@ -18,4 +22,4 @@ SELECT
   iterable_template_name,
   iterable_template_type,
   iterable_email_link_param_key
-FROM {{ ref('prep_iterable_email_template') }}
+FROM prep_iterable_email_template

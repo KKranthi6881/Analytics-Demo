@@ -1,3 +1,7 @@
+{{ simple_cte([
+    ('prep_iterable_list','prep_iterable_list')
+]) }}
+
 SELECT
 -- Ids
     dim_iterable_list_sk,
@@ -13,4 +17,4 @@ SELECT
     iterable_list_created_date,
     iterable_list_user_history_updated_at,
     iterable_list_user_history_updated_date
-FROM {{ ref('prep_iterable_list')}}
+FROM prep_iterable_list

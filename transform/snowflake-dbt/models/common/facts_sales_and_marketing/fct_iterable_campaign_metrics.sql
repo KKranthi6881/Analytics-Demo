@@ -1,3 +1,9 @@
+{{ simple_cte([
+    ('prep_iterable_campaign_metrics','prep_iterable_campaign_metrics'),
+    ('prep_iterable_campaign','prep_iterable_campaign')
+]) }}
+
+
 SELECT 
 
 -- Ids
@@ -64,6 +70,6 @@ SELECT
     prep_iterable_campaign_metrics.iterable_campaign_unique_click_to_open_rate,
     prep_iterable_campaign_metrics.iterable_campaign_unsubscribe_rate,
     prep_iterable_campaign_metrics.iterable_campaign_unique_unsubscribe_rate
-FROM {{ ref('prep_iterable_campaign_metrics')}}
-LEFT JOIN {{ ref('prep_iterable_campaign')}}
+FROM prep_iterable_campaign_metrics
+LEFT JOIN prep_iterable_campaign
     ON prep_iterable_campaign_metrics.iterable_campaign_sk = prep_iterable_campaign.iterable_campaign_sk

@@ -1,3 +1,8 @@
+{{ simple_cte([
+    ('prep_iterable_user','prep_iterable_user')
+]) }}
+
+
 SELECT
 
 -- Ids
@@ -19,4 +24,4 @@ SELECT
   iterable_user_unsubscribed_channel_type,
   iterable_user_unsubscribed_channel_name,
   iterable_user_unsubscribed_channel_message_medium
-FROM {{ ref('prep_iterable_user') }}
+FROM prep_iterable_user

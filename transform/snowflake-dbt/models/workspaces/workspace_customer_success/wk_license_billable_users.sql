@@ -28,7 +28,7 @@ zuora_base AS (
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS reporting_date,
 
-    map_namespace_subscription_product.dim_namespace_id::VARCHAR                                                                                       AS dim_namespace_id,
+    map_namespace_subscription_product.dim_namespace_id::INT                                                                                           AS dim_namespace_id,
     map_installation_subscription_product.dim_installation_id::VARCHAR                                                                                 AS dim_installation_id,
 
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
@@ -192,7 +192,7 @@ dotcom_assignment_base AS (
   SELECT
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
     date_day::DATE                                                    AS reporting_date,
-    namespace_id::VARCHAR                                             AS dim_namespace_id,
+    namespace_id::INT                                                 AS dim_namespace_id,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
     MAX(IFF(subscription_add_on_id = 1000002, purchased_seats, NULL)) AS duo_pro_license_users_assignment_table,
     MAX(IFF(subscription_add_on_id = 1000035, purchased_seats, NULL)) AS duo_enterprise_license_users_assignment_table,
@@ -200,7 +200,7 @@ dotcom_assignment_base AS (
     MAX(IFF(subscription_add_on_id = 1000035, assigned_seats, NULL))  AS duo_enterprise_billable_users_assignment_table
   FROM dotcom_add_on_daily_purchases_assignments
   -- Exclude assignment records where subscription_add_on_id is null because either the associated purchase got filtered in the dotcom_add_on_purchases CTE due to the purchase_xid criteria but dotcom_add_on_assignments has data because the ID for the other purchase was same 
-  -- OR the a subscription was upgraded, but no new assignment record was created after the upgrade date. This prevents attributing old assignments to a new subscription type.
+  -- OR the subscription was upgraded, but no new assignment record was created after the upgrade date. This prevents attributing old assignments to a new subscription type.
   WHERE subscription_add_on_id IS NOT NULL
   GROUP BY ALL
 
@@ -223,7 +223,7 @@ SELECT
   COALESCE(
     zuora_base.dim_namespace_id,
     dotcom_assignment_base.dim_namespace_id
-  )::VARCHAR                                                                 AS dim_namespace_id,
+  )::INT                                                                     AS dim_namespace_id,
 
   -- Duo Pro License Users
   COALESCE(

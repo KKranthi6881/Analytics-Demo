@@ -1,10 +1,12 @@
 """
 Test unit for MailGun
 """
+import json
 from unittest.mock import patch
 
 import pytest
-from extract.mailgun.src.execute import Config
+import requests
+from extract.mailgun.src.execute import Config, get_chunks, get_logs
 
 
 def test_config_initialization():
@@ -29,6 +31,7 @@ def test_config_initialization():
     [
         ("test_env_key", "test_env_key"),
         (None, None),
+        ("test_env_key", "test_env_key"),
     ],
 )
 def test_config_from_env(env_api_key, expected_api_key):
@@ -60,3 +63,85 @@ def test_config_from_env_default_values():
         assert len(config.domains) == 4
         assert config.base_url == "https://api.mailgun.net/v3"
         assert config.request_timeout == 120
+
+
+@pytest.mark.parametrize(
+    "input_list, chunk_size, expected_chunks",
+    [
+        # Test with a list of 10 items and chunk size of 3
+        (list(range(10)), 3, [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9]]),
+        # Test with an empty list
+        ([], 3, []),
+        # Test with chunk size larger than list length
+        (list(range(10)), 15, [list(range(10))]),
+        # Test with chunk size equal to list length
+        (list(range(10)), 10, [list(range(10))]),
+    ],
+)
+def test_get_chunks(input_list, chunk_size, expected_chunks):
+    """
+    Test the get_chunks function with various input scenarios:
+    - Normal case with multiple chunks
+    - Empty input list
+    - Chunk size larger than list length
+    - Chunk size equal to list length
+    """
+    chunks = list(get_chunks(input_list, chunk_size))
+    assert chunks == expected_chunks
+
+
+@patch("requests.get")
+def test_get_logs(mock_get):
+    """
+    Test the get_logs function with mocked API response
+    """
+    # Test data setup
+    test_data = {
+        "items": [
+            {"event": "delivered", "timestamp": 1234567890},
+            {"event": "opened", "timestamp": 1234567891},
+        ],
+        "paging": {
+            "next": "https://api.mailgun.net/v3/domain.com/events?page=next_token"
+        },
+    }
+
+    # Mock response setup
+    fake_response = requests.Response()
+    fake_response.status_code = 200
+    fake_response._content = json.dumps(test_data).encode("utf-8")
+    mock_get.return_value = fake_response
+
+    # Test parameters
+    test_params = {
+        "domain": "test.com",
+        "event": "delivered",
+        "formatted_start_date": "Wed, 01 Jan 2020 00:00:00 GMT",
+        "formatted_end_date": "Thu, 02 Jan 2020 00:00:00 GMT",
+    }
+
+    # Execute function
+    response = get_logs(**test_params)
+    response_data = response.json()
+
+    # Verify response structure and content
+    assert response.status_code == 200
+    assert isinstance(response_data, dict)
+    assert all(key in response_data for key in ["items", "paging"])
+    assert len(response_data["items"]) == len(test_data["items"])
+
+    # Verify API call parameters
+    config = Config.from_env()
+    expected_params = {
+        "url": f"{config.base_url}/{test_params['domain']}/events",
+        "auth": ("api", str(config.api_key)),
+        "timeout": config.request_timeout,
+        "params": {
+            "begin": test_params["formatted_start_date"],
+            "end": test_params["formatted_end_date"],
+            "ascending": "yes",
+            "event": test_params["event"],
+        },
+    }
+
+    mock_get.assert_called_once_with(**expected_params)

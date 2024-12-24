@@ -5,11 +5,11 @@ import datetime
 import json
 import sys
 import time
+from dataclasses import dataclass
 from email import utils
 from logging import basicConfig, error, getLogger, info
 from os import environ as env
 from typing import Dict, List
-from dataclasses import dataclass
 
 import requests
 from dateutil import parser as date_parser
@@ -22,16 +22,26 @@ from requests.exceptions import SSLError
 
 config_dict = env.copy()
 
+
 @dataclass
 class Config:
+    """
+    Configuration class
+    """
+
     api_key: str
     domains: List[str]
     base_url: str
     request_timeout: int
     encoding: str
+    schema_name: str = "mailgun"
+    table_name: str = "events"
 
     @classmethod
     def from_env(cls):
+        """
+        Get the values
+        """
         return cls(
             api_key=env.get("MAILGUN_API_KEY"),
             domains=[
@@ -41,11 +51,13 @@ class Config:
                 "users.noreply.gitlab.com",
             ],
             base_url="https://api.mailgun.net/v3",
-            request_timeout=120,  # in seconds
-            encoding = "utf-8"
+            request_timeout=120,
+            encoding="utf-8",
         )
 
+
 config = Config.from_env()
+
 
 def get_chunks(seq: List, size: int):
     """
@@ -69,7 +81,7 @@ def get_logs(
     :return:
     """
     return requests.get(
-        f"{config.base_url}/{domain}/events",
+        url=f"{config.base_url}/{domain}/events",
         auth=("api", str(config.api_key)),
         timeout=config.request_timeout,
         params={
@@ -113,7 +125,9 @@ def handle_empty_response(page_token: str) -> tuple[list, str | None]:
     """
     info("Empty response received, retrying")
     time.sleep(60)
-    response = requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+    response = requests.get(
+        page_token, auth=("api", config.api_key), timeout=config.request_timeout
+    )
     return process_response(response)
 
 
@@ -127,11 +141,15 @@ def get_paginated_response(page_token: str) -> requests.Response:
         API response
     """
     try:
-        return requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+        return requests.get(
+            page_token, auth=("api", config.api_key), timeout=config.request_timeout
+        )
     except SSLError:
         error("SSL error received, waiting 30 seconds before retrying")
         time.sleep(30)
-        return requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+        return requests.get(
+            page_token, auth=("api", config.api_key), timeout=config.request_timeout
+        )
 
 
 def extract_logs(
@@ -213,13 +231,27 @@ def check_response(mailgun_domains: list, event, start_date, end_date):
     return False
 
 
+def upload_to_snowflake(file: str, event: str) -> None:
+    """
+    Upload data to Snowflake
+    """
+    snowflake_engine = snowflake_engine_factory(config_dict, "LOADER")
+
+    snowflake_stage_load_copy_remove(
+        file=file,
+        stage=f"{config.schema_name}.mailgun_load_{event}",
+        table_path=f"{config.schema_name}.{config.table_name}",
+        engine=snowflake_engine,
+        on_error="ABORT_STATEMENT",
+    )
+
+
 def load_event_logs(event: str, full_refresh: bool = False):
     """
     CLI main function, starting point for setting up engine and processing data.
     :param event:
     :param full_refresh:
     """
-    snowflake_engine = snowflake_engine_factory(config_dict, "LOADER")
 
     if full_refresh:
         start_date = datetime.datetime(2021, 2, 1)
@@ -256,13 +288,7 @@ def load_event_logs(event: str, full_refresh: bool = False):
             with open(file_name, mode="w", encoding=config.encoding) as outfile:
                 json.dump(group, outfile)
 
-            snowflake_stage_load_copy_remove(
-                file_name,
-                f"mailgun.mailgun_load_{event}",
-                "mailgun.mailgun_events",
-                snowflake_engine,
-                on_error="ABORT_STATEMENT",
-            )
+            upload_to_snowflake(file=file_name, event=event)
 
 
 if __name__ == "__main__":

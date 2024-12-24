@@ -1,30 +1,53 @@
-""" Extracts data from the MailGun API event stream """
+"""
+Extracts data from the MailGun API event stream
+"""
 import datetime
 import json
 import sys
 import time
 from email import utils
-from logging import info, basicConfig, getLogger, error
+from logging import basicConfig, error, getLogger, info
 from os import environ as env
 from typing import Dict, List
-from dateutil import parser as date_parser
+from dataclasses import dataclass
 
 import requests
-from requests.exceptions import SSLError
+from dateutil import parser as date_parser
 from fire import Fire
-
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
+from requests.exceptions import SSLError
 
 config_dict = env.copy()
 
-api_key = env.get("MAILGUN_API_KEY", "")
-domains = ["mg.gitlab.com"]
+@dataclass
+class Config:
+    api_key: str
+    domains: List[str]
+    base_url: str
+    request_timeout: int
+    encoding: str
 
+    @classmethod
+    def from_env(cls):
+        return cls(
+            api_key=env.get("MAILGUN_API_KEY"),
+            domains=[
+                "customers.gitlab.com",
+                "mg.release.gitlab.net",
+                "gitlab.io",
+                "users.noreply.gitlab.com",
+            ],
+            base_url="https://api.mailgun.net/v3",
+            request_timeout=120,  # in seconds
+            encoding = "utf-8"
+        )
 
-def chunker(seq: List, size: int):
+config = Config.from_env()
+
+def get_chunks(seq: List, size: int):
     """
 
     :param seq:
@@ -46,8 +69,9 @@ def get_logs(
     :return:
     """
     return requests.get(
-        f"https://api.mailgun.net/v3/{domain}/events",
-        auth=("api", str(api_key)),
+        f"{config.base_url}/{domain}/events",
+        auth=("api", str(config.api_key)),
+        timeout=config.request_timeout,
         params={
             "begin": formatted_start_date,
             "end": formatted_end_date,
@@ -57,15 +81,71 @@ def get_logs(
     )
 
 
+def process_response(response: requests.Response) -> tuple[list, str | None]:
+    """
+    Process API response and extract items and next page token
+
+    Args:
+        response: API response object
+    Returns:
+        Tuple containing list of items and next page token
+    """
+    try:
+        data = response.json()
+    except json.decoder.JSONDecodeError:
+        error("No response received")
+        return [], None
+
+    items = data.get("items", [])
+    page_token = data.get("paging", {}).get("next")
+
+    return items, page_token
+
+
+def handle_empty_response(page_token: str) -> tuple[list, str | None]:
+    """
+    Handle empty response by retrying once
+
+    Args:
+        page_token: Token for the page to retry
+    Returns:
+        Tuple containing list of items and next page token
+    """
+    info("Empty response received, retrying")
+    time.sleep(60)
+    response = requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+    return process_response(response)
+
+
+def get_paginated_response(page_token: str) -> requests.Response:
+    """
+    Get response for a page token with SSL error handling
+
+    Args:
+        page_token: Token for the page to fetch
+    Returns:
+        API response
+    """
+    try:
+        return requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+    except SSLError:
+        error("SSL error received, waiting 30 seconds before retrying")
+        time.sleep(30)
+        return requests.get(page_token, auth=("api", config.api_key), timeout=config.request_timeout)
+
+
 def extract_logs(
     event: str, start_date: datetime.datetime, end_date: datetime.datetime
 ) -> List[Dict]:
     """
     Requests and retrieves the event logs for a particular event.
-    :param start_date:
-    :param end_date:
-    :param event:
-    :return:
+
+    Args:
+        event: Type of event to fetch
+        start_date: Start date for fetching logs
+        end_date: End date for fetching logs
+    Returns:
+        List of event log dictionaries
     """
     page_token = None
     all_results: List[Dict] = []
@@ -73,69 +153,33 @@ def extract_logs(
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
 
-    for domain in domains:
+    for domain in config.domains:
         while True:
             if page_token:
-                try:
-                    response = requests.get(page_token, auth=("api", api_key))
-                except SSLError:
-                    # Not a particularly cultured retry, but handles SSL errors sometimes experienced here and has
-                    # no risk of infinite loops.
-                    error("SSL error received, waiting 30 seconds before retrying")
-                    time.sleep(30)
-                    response = requests.get(page_token, auth=("api", api_key))
-                try:
-                    data = response.json()
-                except json.decoder.JSONDecodeError:
-                    error("No response received")
-                    break
+                response = get_paginated_response(page_token)
+            else:
+                response = get_logs(
+                    domain, event, formatted_start_date, formatted_end_date
+                )
 
-                items = data.get("items")
+            items, page_token = process_response(response)
 
-                if items is None or len(items) == 0:
-                    info("Empty response received, retrying")
-                    time.sleep(60)
-                    response = requests.get(page_token, auth=("api", api_key))
-
-                try:
-                    data = response.json()
-                    page_token = data.get("paging").get("next")
-                    items = data.get("items")
-                    if items is None or len(items) == 0:
-                        info("Another empty response, ending")
+            if not items:
+                if page_token:
+                    items, page_token = handle_empty_response(page_token)
+                    if not items:
                         break
-                except json.decoder.JSONDecodeError:
-                    error("No response received")
+                else:
                     break
 
+            if items:
                 first_timestamp = items[0].get("timestamp")
                 str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
                     "%d-%m-%Y %H:%M:%S.%f"
                 )
                 info(f"Processed data starting on {str_stamp}")
 
-                all_results = all_results[:] + items[:]
-
-            else:
-                response = get_logs(
-                    domain, event, formatted_start_date, formatted_end_date
-                )
-
-                try:
-                    data = response.json()
-                except json.decoder.JSONDecodeError:
-                    error("No response received")
-                    break
-
-                items = data.get("items")
-
-                # First request should return data, if not, quit.
-                if items is None or len(items) == 0:
-                    break
-
-                all_results = all_results[:] + items[:]
-
-            page_token = data.get("paging").get("next")
+                all_results.extend(items)
 
             if not page_token:
                 break
@@ -143,7 +187,7 @@ def extract_logs(
     return all_results
 
 
-def check_response(domains, event, start_date, end_date):
+def check_response(mailgun_domains: list, event, start_date, end_date):
     """
     Checks if the API response is as expected.
     :param start_date:
@@ -156,13 +200,13 @@ def check_response(domains, event, start_date, end_date):
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
 
-    for domain in domains:
-        check_response = get_logs(
+    for domain in mailgun_domains:
+        response_check = get_logs(
             domain, event, formatted_start_date, formatted_end_date
         )
-        info(f"Repsonse Status {check_response.status_code}")
-        if check_response.status_code != 200:
-            error(f"Error getting logs, response {check_response.status_code} received")
+        info(f"Response Status {response_check.status_code}")
+        if response_check.status_code != 200:
+            error(f"Error getting logs, response {response_check.status_code} received")
             return (
                 True  # If the value returned is true then there was API response error
             )
@@ -191,9 +235,9 @@ def load_event_logs(event: str, full_refresh: bool = False):
         f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"
     )
 
-    is_bad_request = check_response(domains, event, start_date, end_date)
+    is_bad_request = check_response(config.domains, event, start_date, end_date)
 
-    if is_bad_request == True:
+    if is_bad_request:
         sys.exit(1)
 
     else:
@@ -205,11 +249,11 @@ def load_event_logs(event: str, full_refresh: bool = False):
 
         # Stay under snowflakes max column size.
         file_count = 0
-        for group in chunker(results, 5000):
+        for group in get_chunks(results, 5000):
             file_count = file_count + 1
             file_name = f"{event}_{file_count}.json"
 
-            with open(file_name, "w", encoding="utf-8") as outfile:
+            with open(file_name, mode="w", encoding=config.encoding) as outfile:
                 json.dump(group, outfile)
 
             snowflake_stage_load_copy_remove(
@@ -222,6 +266,7 @@ def load_event_logs(event: str, full_refresh: bool = False):
 
 
 if __name__ == "__main__":
+    info("Start.")
     basicConfig(stream=sys.stdout, level=20)
     getLogger("snowflake.connector.cursor").disabled = True
     Fire({"load_event_logs": load_event_logs})

@@ -15,7 +15,6 @@ WITH source AS (
     config_options::VARCHAR             AS config_options,
     config_variables::VARCHAR           AS config_variables,
     has_exposed_artifacts::BOOLEAN      AS has_exposed_artifacts,
-    has_exposed_artifacts::BOOLEAN      AS has_exposed_artifacts,
     exit_code::NUMBER                   AS exit_code
 
   FROM source

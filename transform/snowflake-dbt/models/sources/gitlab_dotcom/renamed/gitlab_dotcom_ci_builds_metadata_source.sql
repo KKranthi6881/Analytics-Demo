@@ -7,7 +7,7 @@ WITH source AS (
 ), renamed AS (
 
   SELECT
-    id::NUMBER                          AS id,
+    id::NUMBER                          AS ci_builds_metadata_id,
     project_id::NUMBER                  AS project_id,
     timeout::TIMESTAMP                  AS timeout,
     timeout_source::VARCHAR             AS timeout_source,

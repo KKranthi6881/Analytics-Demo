@@ -156,7 +156,7 @@ models:
   - name: gitlab_dotcom_ci_builds_metadata_source
     description: Base model for Gitlab.com ci_builds
     columns:
-      - name: id
+      - name: ci_builds_metadata_id
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null

@@ -93,7 +93,7 @@ def get_logs(
     )
 
 
-def process_response(response: requests.Response) -> tuple[list, str | None]:
+def process_response(response: requests.Response) -> tuple:
     """
     Process API response and extract items and next page token
 
@@ -114,7 +114,7 @@ def process_response(response: requests.Response) -> tuple[list, str | None]:
     return items, page_token
 
 
-def handle_empty_response(page_token: str) -> tuple[list, str | None]:
+def handle_empty_response(page_token: str) -> tuple:
     """
     Handle empty response by retrying once
 
@@ -239,7 +239,7 @@ def upload_to_snowflake(file: str, event: str) -> None:
 
     snowflake_stage_load_copy_remove(
         file=file,
-        stage=f"{config.schema_name}.mailgun_load_{event}",
+        stage=f"{config.schema_name}.mailgun_load", #_{event}",
         table_path=f"{config.schema_name}.{config.table_name}",
         engine=snowflake_engine,
         on_error="ABORT_STATEMENT",

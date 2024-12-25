@@ -1,8 +1,8 @@
 cloud_connector:
   files:
-    cloud_connector: cloud_connector
+    cloud_connector: generate_cloud_connector_yml
   URL:
-    cloud_connector: https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config%2Fcloud_connector.yml%3Fjob%3Dgenerate_cloud_connector_yml
+    cloud_connector: https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config%2Fcloud_connector.yml%3Fjob%3D
   streaming: False
 #comp_calc:
 #  files:

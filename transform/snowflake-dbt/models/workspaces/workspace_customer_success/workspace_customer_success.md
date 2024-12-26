@@ -31,7 +31,7 @@
 {% docs wk_license_billable_users %}
 
 **Description:**
-This model provides a comprehensive view of license and billable users for GitLab Duo Pro, GitLab Duo Enterprise, and Enterprise Agile Planning add-ons across different data sources (Zuora, Seat Link, and Service Ping). It combines data to offer insights for Self-Managed, Dedicated and GitLab.com deployments.
+This model provides a comprehensive view of license and billable users for GitLab Duo Pro, GitLab Duo Enterprise, and Enterprise Agile Planning add-ons across different data sources (Zuora, Seat Link, Service Ping, and Postgres Assignment tables for GitLab.com). It combines data to offer insights for Self-Managed, Dedicated and GitLab.com deployments, including daily license and billable user counts for GitLab.com Duo Pro and Duo Enterprise add-ons.
 
 **Data Grain:**
 - reporting_date
@@ -43,8 +43,8 @@ This model provides a comprehensive view of license and billable users for GitLa
 - Includes data for GitLab Duo Pro, GitLab Duo Enterprise and Enterprise Agile Planning add-ons only
 
 **Business Logic in this Model:**
-1. Combines license user data from Zuora, Seat Link, and Service Ping
-2. Includes billable user data from Seat Link and Service Ping
+1. Combines license user data from Zuora, Seat Link, Service Ping, and Postgres Assignment tables (for GitLab.com)
+2. Includes billable user data from Seat Link and Service Ping and Postgres Assignment tables (for GitLab.com)
 3. Handles both Self-Managed, Dedicated (using dim_installation_id) and GitLab.com (using dim_namespace_id) deployments
 4. For Self-Managed instances, preserves data points from both Seat Link and Service Ping when available on the same day
 

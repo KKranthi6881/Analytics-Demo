@@ -169,13 +169,16 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
                                                -- Seat count updates daily to reflect new assignments and unassignments
   SELECT
     -- Use COALESCE to handle cases where assignments might be NULL
-    COALESCE(dotcom_add_on_assignments.namespace_id, purchases_snapshot.namespace_id) AS namespace_id,
+    COALESCE(dotcom_add_on_assignments.namespace_id, purchases_snapshot.namespace_id)   AS namespace_id,
     dim_date.date_day,
     purchases_snapshot.subscription_add_on_id,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of namespace, date, and subscription add-on
-    MAX(purchases_snapshot.quantity)                                                  AS purchased_seats,
+    MAX(purchases_snapshot.quantity)                                                    AS purchased_seats,
+    -- If effective_end_date IS NULL (PaperTrial has no deletion record but the pgp_is_deleted is TRUE), it doesn't count the user_id
     -- For namespaces that have no assignments, the assigned seats should be NULL rather than 0.
-    NULLIF(COUNT(DISTINCT dotcom_add_on_assignments.user_id), 0)                      AS assigned_seats
+    NULLIF(COUNT(DISTINCT IFF(dotcom_add_on_assignments.effective_end_date IS NOT NULL,
+                          dotcom_add_on_assignments.user_id,
+                          NULL)), 0)                                                    AS assigned_seats
   FROM dotcom_add_on_purchases AS purchases_snapshot
   -- LEFT OUTER JOIN to include namespaces that have no assignments
   LEFT OUTER JOIN dotcom_add_on_assignments
@@ -186,13 +189,16 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
   CROSS JOIN dim_date
   WHERE -- Include rows for purchases without assignments and filter date range for those with assignments
     (-- Purchases without assignments: Include all dates from purchase to current date
-      dotcom_add_on_assignments.namespace_id IS NULL AND dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) AND CURRENT_DATE())
-    OR 
+      dotcom_add_on_assignments.namespace_id IS NULL
+      AND dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) AND CURRENT_DATE()
+    )
+    OR
     (-- Purchases with assignments: Include dates within the assignment period
-      dotcom_add_on_assignments.namespace_id IS NOT NULL 
-     AND dim_date.date_actual BETWEEN DATE(dotcom_add_on_assignments.created_at) AND DATE(dotcom_add_on_assignments.effective_end_date)
-     -- Exclude assignments where deleted_at is not present (PaperTrial has no deletion record) but the pgp_is_deleted is true
-     AND dotcom_add_on_assignments.effective_end_date IS NOT NULL)
+      dotcom_add_on_assignments.namespace_id IS NOT NULL
+      -- If the effective_end_date is NULL (indicating a deleted assignment without a known deletion date),
+      -- we include all dates up to the current date in order to include those purchases and keep assigned seats NULL as assignment was deleted but we don't know when it was deleted
+      AND dim_date.date_actual BETWEEN DATE(dotcom_add_on_assignments.created_at) AND COALESCE(dotcom_add_on_assignments.effective_end_date, CURRENT_DATE())
+    )
   GROUP BY ALL
 
 ),

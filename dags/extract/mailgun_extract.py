@@ -34,13 +34,13 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2023, 8, 24),
+    "start_date": datetime(2024, 12, 24),
 }
 
 dag = DAG(
     "mailgun_extract",
     default_args=default_args,
-    schedule_interval="0 */12 * * *",
+    schedule_interval="0 */24 * * *",
     concurrency=2,
     catchup=True,
 )

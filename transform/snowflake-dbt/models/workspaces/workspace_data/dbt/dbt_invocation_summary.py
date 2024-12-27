@@ -124,7 +124,7 @@ def model(dbt, session):
     dbt.config(full_refresh=False)
 
     # Schema not defined in target, setting it as part of the model
-    session.sql(f"USE SCHEMA {dbt.this.database}.{dbt.this.schema}").collect()
+    session.sql(f'USE SCHEMA "{dbt.this.database}".{dbt.this.schema}').collect()
 
     df = dbt.ref("dbt_node_executions")
     max_from_this = f"SELECT MAX(run_started_at) FROM {dbt.this}"

@@ -59,7 +59,7 @@ def calculate_node_summary(df: DataFrame, mode_histogram_udf) -> DataFrame:
 def model(dbt, session):
     """Main model function for dbt execution."""
     # Set up schema
-    session.sql(f"USE SCHEMA {dbt.this.database}.{dbt.this.schema}").collect()
+    session.sql(f'USE SCHEMA "{dbt.this.database}".{dbt.this.schema}').collect()
 
     OCCURRENCE_LIMIT = 50
 

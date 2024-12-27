@@ -180,6 +180,9 @@ clone_stop:
       - "**/*.ipynb"
     refs:
       - merge_requests
+  except:
+    changes:
+      - "public/**/*"
   allow_failure: false
 
 .python_check: &python_check

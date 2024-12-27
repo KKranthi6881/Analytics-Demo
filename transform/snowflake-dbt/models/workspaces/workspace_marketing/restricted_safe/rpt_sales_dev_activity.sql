@@ -175,6 +175,7 @@ LEFT JOIN dim_date
 WHERE mart_crm_event.event_date >= '2021-02-01'
 AND (user_match.dim_crm_user_id IS NOT NULL OR booked_by_match.dim_crm_user_id IS NOT NULL)
 
+UNION
 
 SELECT 
     mart_crm_task.task_id AS activity_id,

@@ -212,7 +212,7 @@ clone_stop:
   <<: *python_critical_check
   script:
     - echo "Changed files are $CHANGED_FILES"
-    - black --check CHANGED_FILES
+    - black --check $CHANGED_FILES
 
 ✏️python_mypy:
   <<: *python_critical_check

@@ -16,11 +16,6 @@ candidates_raw AS (
 candidate AS (
   SELECT
     c1.candidate_id,
-    c1.candidate_recruiter_id,
-    c1.candidate_coordinator_id,
-    c1.candidate_recruiter,
-    c2.recruiter_id,
-    c2.coordinator_id,
     c1.candidate_coordinator,
     c1.candidate_company,
     c1.candidate_title,

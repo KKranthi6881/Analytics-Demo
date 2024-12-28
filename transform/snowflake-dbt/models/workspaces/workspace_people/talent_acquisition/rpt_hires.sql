@@ -6,8 +6,7 @@
     ('openings','greenhouse_openings_source'),
     ('departments','wk_prep_greenhouse_departments'),
     ('application_jobs','greenhouse_applications_jobs_source'),
-    ('jobs','greenhouse_jobs_source'),
-    ('candidates','greenhouse_candidates_source')
+    ('jobs','greenhouse_jobs_source')
 ])}}
 
 , job_departments AS (
@@ -25,7 +24,7 @@ SELECT
   bamboohr_mapping.region,
   jobs.job_id,
   jobs.job_name,
-  candidates.candidate_recruiter,
+  applications.application_recruiter,
   sources.source_name,
   sources.source_type,
   applications.applied_at,
@@ -55,7 +54,5 @@ LEFT JOIN departments
   ON job_departments.department_id = departments.department_id
 LEFT JOIN jobs
   ON application_jobs.job_id = jobs.job_id
-LEFT JOIN candidates
-  ON applications.candidate_id = candidates.candidate_id
 WHERE offers.offer_status = 'accepted'
 

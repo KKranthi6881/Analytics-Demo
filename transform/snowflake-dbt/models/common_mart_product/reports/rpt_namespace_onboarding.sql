@@ -507,7 +507,7 @@ base AS (
 {{ dbt_audit(
     cte_ref="base",
     created_by="@snalamaru",
-    updated_by="@ddeng1",
+    updated_by="@cbraza",
     created_date="2023-11-10",
-    updated_date="2024-11-20"
+    updated_date="2024-12-31"
 ) }}

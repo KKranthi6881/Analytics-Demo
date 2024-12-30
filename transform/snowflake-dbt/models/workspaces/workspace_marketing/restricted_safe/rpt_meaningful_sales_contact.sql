@@ -64,7 +64,6 @@ activity_base AS (
             ELSE 'Other'
         END AS interaction_type,
         CASE
-            WHEN is_high_priority = TRUE THEN 3
             WHEN is_opportunity_initiation_call_task = 1 
                  OR is_opportunity_initiation_email_task = 1 THEN 3
             WHEN is_opportunity_followup_call_task = 1 

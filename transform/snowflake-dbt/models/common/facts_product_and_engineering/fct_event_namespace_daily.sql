@@ -50,7 +50,7 @@ fct_event_namespace_daily_grouped AS (
     COUNT(dim_user_id) AS user_count
   FROM {{ ref( 'fct_event_daily') }}
   WHERE dim_ultimate_parent_namespace_id IS NOT NULL
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=17) }}
 
 ),
 

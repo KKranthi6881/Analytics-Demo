@@ -64,7 +64,7 @@ fct_event_daily_grouped AS (
   FROM fct_event_valid
   WHERE
     event_date >= DATEADD('month', -24, DATE_TRUNC('month', CURRENT_DATE))
-  GROUP BY ALL
+  {{ dbt_utils.group_by(n=21) }}
 
 ),
 

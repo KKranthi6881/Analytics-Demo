@@ -6,7 +6,6 @@
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),
     ('mart_crm_account','mart_crm_account'),
-    ('dim_crm_account_daily_snapshot','dim_crm_account_daily_snapshot'),
     ('mart_crm_event','mart_crm_event'),
     ('mart_crm_task','mart_crm_task'),
     ('mart_team_member_directory','mart_team_member_directory'),
@@ -88,7 +87,12 @@
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
     mart_crm_opportunity.products_purchased,
-    mart_crm_opportunity.crm_account_focus_account, 
+    mart_crm_opportunity.crm_account_focus_account, /* 
+    mart_crm_opportunity.crm_opp_owner_sales_segment_stamped,
+    mart_crm_opportunity.crm_opp_owner_business_unit_stamped,
+    mart_crm_opportunity.crm_opp_owner_geo_stamped,
+    mart_crm_opportunity.crm_opp_owner_region_stamped,
+    mart_crm_opportunity.crm_opp_owner_area_stamped,*/
     mart_crm_opportunity.is_sao,
     mart_crm_opportunity.is_net_arr_closed_deal,
     mart_crm_opportunity.is_net_arr_pipeline_created,
@@ -149,54 +153,49 @@
     ON sales_dev_opps.dim_crm_opportunity_id = bdg_crm_opportunity_contact_role.dim_crm_opportunity_id
   
 ), activity_base AS (
-SELECT 
+
+  SELECT 
     mart_crm_event.event_id AS activity_id,
-    IFNULL(user_match.dim_crm_user_id, booked_by_match.dim_crm_user_id) as dim_crm_user_id,
+    mart_crm_event.dim_crm_user_id,
     mart_crm_event.dim_crm_opportunity_id,
     mart_crm_event.dim_crm_account_id,
     mart_crm_event.sfdc_record_id,
     mart_crm_event.dim_crm_person_id,
+    dim_crm_user.dim_crm_user_id AS booked_by_user_id,
     mart_crm_event.event_date AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     'Event' AS activity_type,
     mart_crm_event.event_type AS activity_subtype
-FROM mart_crm_event
--- Join for direct user ID matches
-LEFT JOIN dim_sales_dev_user_hierarchy user_match
-    ON mart_crm_event.event_date = user_match.snapshot_date
-    AND mart_crm_event.dim_crm_user_id = user_match.dim_crm_user_id
--- Join for booked by employee number matches
-LEFT JOIN dim_sales_dev_user_hierarchy booked_by_match
-    ON mart_crm_event.event_date = booked_by_match.snapshot_date
-    AND mart_crm_event.booked_by_employee_number = booked_by_match.sales_dev_rep_employee_number
-LEFT JOIN dim_date 
+  FROM mart_crm_event
+  LEFT JOIN dim_crm_user 
+    ON booked_by_employee_number = dim_crm_user.employee_number 
+    LEFT JOIN dim_date 
     ON mart_crm_event.event_date = dim_date.date_day
-WHERE mart_crm_event.event_date >= '2021-02-01'
-AND (user_match.dim_crm_user_id IS NOT NULL OR booked_by_match.dim_crm_user_id IS NOT NULL)
-
-UNION
-
-SELECT 
+  INNER JOIN sales_dev_opps 
+    ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
+      OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id 
+  WHERE activity_date >= '2021-01-01'
+  UNION
+  SELECT 
     mart_crm_task.task_id AS activity_id,
-    user_match.dim_crm_user_id,
+    mart_crm_task.dim_crm_user_id,
     mart_crm_task.dim_crm_opportunity_id,
     mart_crm_task.dim_crm_account_id,
     mart_crm_task.sfdc_record_id,
     mart_crm_task.dim_crm_person_id,
+    NULL AS booked_by_user_id,
     DATE(mart_crm_task.task_completed_date) AS activity_date,
     dim_date.day_of_fiscal_quarter as activity_day_of_fiscal_quarter,
     dim_date.fiscal_quarter_name_fy as activity_fiscal_quarter_name,
     mart_crm_task.task_type AS activity_type,
     mart_crm_task.task_subtype AS activity_subtype
-FROM mart_crm_task
-LEFT JOIN dim_sales_dev_user_hierarchy user_match
-    ON DATE(mart_crm_task.task_completed_date) = user_match.snapshot_date
-    AND mart_crm_task.dim_crm_user_id = user_match.dim_crm_user_id
-LEFT JOIN dim_date 
+  FROM mart_crm_task
+  INNER JOIN sales_dev_opps 
+    ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
+  LEFT JOIN dim_date 
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
-WHERE DATE(mart_crm_task.task_completed_date) >= '2021-01-01'
-AND user_match.dim_crm_user_id IS NOT NULL;
+  WHERE activity_date >= '2021-01-01'
 
 ), activity_final AS (
 
@@ -210,20 +209,12 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     activity_base.activity_day_of_fiscal_quarter,
     activity_base.activity_fiscal_quarter_name,
     activity_base.activity_type,
-    activity_base.activity_subtype,
-    CASE 
-      WHEN dim_crm_account_daily_snapshot.bdr_prospecting_status IN ('Actively Working', 'Actively Working - ABM') 
-      THEN TRUE 
-      ELSE FALSE 
-    END AS actively_working_stamped_flag
+    activity_base.activity_subtype
   FROM activity_base
   LEFT JOIN merged_person_base 
     ON activity_base.sfdc_record_id = merged_person_base.original_lead_id
   LEFT JOIN mart_crm_person 
-    ON COALESCE(merged_person_base.dim_crm_person_id,activity_base.dim_crm_person_id) = mart_crm_person.dim_crm_person_id   
-  LEFT JOIN dim_crm_account_daily_snapshot
-    ON  COALESCE(mart_crm_person.dim_crm_account_id, activity_base.dim_crm_account_id) = dim_crm_account_daily_snapshot.dim_crm_account_id
-    AND activity_base.activity_date::DATE = dim_crm_account_daily_snapshot.snapshot_date 
+    ON COALESCE(merged_person_base.dim_crm_person_id,activity_base.dim_crm_person_id) = mart_crm_person.dim_crm_person_id    
   
 ), opp_to_lead AS (
 
@@ -233,7 +224,7 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     contacts_on_opps.dim_crm_person_id AS contact_person_id,
     activity_final.dim_crm_person_id AS activity_person_id,
     COALESCE(merged_person_base.dim_crm_person_id,contacts_on_opps.dim_crm_person_id,activity_final.dim_crm_person_id) AS waterfall_person_id,
-    COALESCE(DATEDIFF(DAY,activity_date,sales_dev_opps.stage_1_discovery_date),0) AS activity_to_sao_days
+    COALESCE(DATEDIFF(DAY,activity_date,sales_dev_opps.sales_accepted_date),0) AS activity_to_sao_days
   FROM sales_dev_opps
   LEFT JOIN merged_person_base 
     ON sales_dev_opps.dim_crm_opportunity_id = merged_person_base.dim_crm_opportunity_id
@@ -241,7 +232,7 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     ON sales_dev_opps.dim_crm_opportunity_id = contacts_on_opps.dim_crm_opportunity_id
   LEFT JOIN activity_final
     ON sales_dev_opps.dim_crm_account_id = activity_final.dim_crm_account_id 
-      AND activity_final.activity_date <= sales_dev_opps.stage_1_discovery_date
+      AND activity_final.activity_date <= sales_dev_opps.sales_accepted_date 
       AND sales_dev_opps.sdr_bdr_user_id = activity_final.dim_crm_user_id
 
 ), opps_missing_link AS (
@@ -334,7 +325,6 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     activity_final.activity_date,
     activity_final.activity_type,
     activity_final.activity_subtype,
-    activity_final.actively_working_stamped_flag,
     activity_final.activity_id,
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
@@ -433,6 +423,12 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     opp_to_lead.sales_dev_bdr_or_sdr,
     opp_to_lead.opportunity_sales_development_representative,
     opp_to_lead.opportunity_business_development_representative,
+    /* 
+    opp_to_lead.crm_opp_owner_sales_segment_stamped,
+    opp_to_lead.crm_opp_owner_business_unit_stamped,
+    opp_to_lead.crm_opp_owner_geo_stamped,
+    opp_to_lead.crm_opp_owner_region_stamped,
+    opp_to_lead.crm_opp_owner_area_stamped,*/
     opp_to_lead.is_sao,
     opp_to_lead.is_net_arr_closed_deal,
     opp_to_lead.is_net_arr_pipeline_created,
@@ -551,7 +547,6 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     NULL AS activity_date,
     NULL AS activity_type,
     NULL AS activity_subtype,
-    NULL AS actively_working_stamped_flag,
     NULL AS activity_id,
     NULL AS activity_day_of_fiscal_quarter,
     NULL AS activity_fiscal_quarter_name,
@@ -645,7 +640,12 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     opps_missing_link.sales_dev_bdr_or_sdr,
     opps_missing_link.opportunity_sales_development_representative,
     opps_missing_link.opportunity_business_development_representative,
-
+    /* 
+    opps_missing_link.crm_opp_owner_sales_segment_stamped,
+    opps_missing_link.crm_opp_owner_business_unit_stamped,
+    opps_missing_link.crm_opp_owner_geo_stamped,
+    opps_missing_link.crm_opp_owner_region_stamped,
+    opps_missing_link.crm_opp_owner_area_stamped,*/
     opps_missing_link.is_sao,
     opps_missing_link.is_net_arr_closed_deal,
     opps_missing_link.is_net_arr_pipeline_created,
@@ -700,5 +700,5 @@ AND user_match.dim_crm_user_id IS NOT NULL;
     created_by="@rkohnke",
     updated_by="@dmicovic",
     created_date="2023-09-06",
-    updated_date="2024-11-28",
+    updated_date="2024-11-25",
   ) }}

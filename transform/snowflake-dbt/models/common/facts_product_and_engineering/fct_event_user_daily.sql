@@ -1,7 +1,7 @@
 {{ config(
     materialized='view',
     tags=["mnpi_exception", "product"],
-    snowflake_warehouse=generate_warehouse_name('M')
+    snowflake_warehouse=generate_warehouse_name('XS')
 ) }}
 
 /*

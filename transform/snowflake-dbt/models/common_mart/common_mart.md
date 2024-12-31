@@ -283,9 +283,9 @@
 - Exclude non-production SaaS installations (ex: `staging.gitlab.com`)
 - Exclude metrics with non-numeric or negative values (`TRY_TO_DECIMAL(monthly_metric_value::TEXT) >= 0`)
 - `Inherited` - Exclude metrics that timed out during ping generation
-- `Inherited` - Include 28-day and all-time metrics (`time_frame != 'none'`)
+- `Inherited` - Include 28-day and all-time metrics (`time_frame IN ('28d', 'all')`)
 - `Inherited` - Include metrics from the 'Last Ping of the Month' pings
-- Include only Self-Managed and Dedicated deployments, or SaaS delivery type with a specific installation ID
+- Include only Self-Managed and Dedicated deployments, or the GitLab.com production installation (i.e., exclude any GitLab.com staging installations)
 
 **Business Logic in this Model:**
 - License / Subscription Logic:

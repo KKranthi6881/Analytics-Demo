@@ -36,7 +36,7 @@ aggregation AS (
     ON GET_PATH(dim_ping_instance.raw_usage_data_payload, dim_ping_metric.metrics_path) IS NOT NULL
   INNER JOIN dim_gitlab_releases --limit to valid versions
     ON dim_ping_instance.major_minor_version = dim_gitlab_releases.major_minor_version
-  WHERE dim_ping_instance.dim_instance_id != 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+  WHERE dim_ping_instance.dim_instance_id != 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' -- Removing SaaS
   GROUP BY 1, 2, 3, 4
 )
 

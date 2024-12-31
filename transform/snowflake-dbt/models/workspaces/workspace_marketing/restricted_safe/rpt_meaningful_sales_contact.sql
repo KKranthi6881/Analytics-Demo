@@ -16,7 +16,7 @@
         dim_parent_crm_account_id,
         created_date,
         sales_accepted_date,
-        sales_qualified_date,
+        pipeline_created_date,
         close_date,
         stage_name,
         stage_1_discovery_date,
@@ -25,10 +25,10 @@
         stage_4_proposal_date,
         sales_type,
         opportunity_owner,
-        DATEADD('day', -90, created_date) AS pre_opportunity_window,
+        DATEADD('day', -90, pipeline_created_date) AS pre_opportunity_window,
         COALESCE(close_date, CURRENT_DATE) AS activity_end_date
     FROM mart_crm_opportunity
-    WHERE is_deleted = FALSE
+    WHERE is_deleted = FALSE 
 ),
 
 person_base AS (
@@ -46,17 +46,15 @@ person_base AS (
 
 activity_base AS (
     SELECT 
-        'task' AS activity_type,
-        dim_crm_task_sk AS activity_id,
+        'task'              AS activity_type,
+        dim_crm_task_sk     AS activity_id,
         dim_crm_opportunity_id,
         dim_crm_person_id,
-        dim_crm_account_id AS activity_account_id,
-        task_date AS activity_date,
-        task_created_date AS record_created_date,
-        task_completed_date AS completion_date,
-        task_type AS activity_subtype,
-        task_status AS activity_status,
-        dim_crm_user_id AS activity_owner,
+        dim_crm_account_id,
+        task_completed_date AS activity_date,
+        task_type           AS activity_subtype,
+        task_status         AS activity_status,
+        dim_crm_user_id     AS activity_owner_user_id,
         CASE 
             WHEN is_meeting_task = 1 THEN 'Meeting'
             WHEN is_call_task = 1 THEN 'Call'
@@ -85,22 +83,20 @@ activity_base AS (
     FROM mart_crm_task 
     WHERE 
         is_deleted = FALSE
-        AND task_date IS NOT NULL
+        AND task_completed_date IS NOT NULL
 
     UNION ALL
 
     SELECT 
-        'event' AS activity_type,
-        dim_crm_event_sk AS activity_id,
+        'event'                                             AS activity_type,
+        dim_crm_event_sk                                    AS activity_id,
         dim_crm_opportunity_id,
         dim_crm_person_id,
-        dim_crm_account_id AS activity_account_id,
-        event_date AS activity_date,
-        event_created_date AS record_created_date,
-        event_end_date_time AS completion_date,
-        event_type AS activity_subtype,
-        NULL AS activity_status,
-        dim_crm_user_id AS activity_owner,
+        dim_crm_account_id,
+        event_date                                          AS activity_date,
+        event_type                                          AS activity_subtype,
+        NULL                                                AS activity_status,
+        dim_crm_user_id                                     AS activity_owner_user_id,
         CASE
             WHEN outreach_meeting_type IS NOT NULL THEN outreach_meeting_type
             WHEN event_type IN ('Meeting', 'Call') THEN event_type
@@ -176,7 +172,7 @@ contact_opportunity_relationship AS (
         DATEDIFF('day', opportunity_base.created_date, MAX(activity_base.activity_date)) AS days_engaged_during_opportunity
     FROM activity_base 
     INNER JOIN opportunity_base 
-        ON activity_base.dim_crm_opportunity_id = opportunity_base.dim_crm_opportunity_id
+        ON activity_base.dim_crm_account_id = opportunity_base.dim_crm_account_id
         AND activity_base.activity_date BETWEEN opportunity_base.pre_opportunity_window AND opportunity_base.activity_end_date
     INNER JOIN person_base 
         ON activity_base.dim_crm_person_id = person_base.dim_crm_person_id

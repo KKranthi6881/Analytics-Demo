@@ -129,7 +129,7 @@ contact_opportunity_relationship AS (
         person_base.title AS contact_title,
         person_base.status AS contact_status,
         opportunity_base.created_date AS opportunity_created_date,
-        opportunity_base.sales_accepted_date,
+        opportunity_base.pipeline_created_date,
         opportunity_base.stage_name,
         opportunity_base.sales_type,
         MIN(activity_base.activity_date) AS first_activity_date,
@@ -176,7 +176,7 @@ contact_opportunity_relationship AS (
         AND activity_base.activity_date BETWEEN opportunity_base.pre_opportunity_window AND opportunity_base.activity_end_date
     INNER JOIN person_base 
         ON activity_base.dim_crm_person_id = person_base.dim_crm_person_id
-    {{dbt_utils.group_by(n=1)}}
+    {{dbt_utils.group_by(n=9)}}
 
 ), final AS (
     SELECT 

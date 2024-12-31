@@ -123,7 +123,7 @@ activity_base AS (
 
 contact_opportunity_relationship AS (
     SELECT 
-        activity_base.dim_crm_opportunity_id,
+        opportunity_base.dim_crm_opportunity_id,
         activity_base.dim_crm_person_id,
         person_base.sfdc_record_id,
         person_base.title AS contact_title,

@@ -5,7 +5,7 @@
     ('mart_crm_person','mart_crm_person'),
     ('mart_crm_account','mart_crm_account'),
     ('mart_crm_event','mart_crm_event'),
-    ('mart_crm_task','mart_crm_task'),
+    ('mart_crm_task','mart_crm_task')
   ]) 
 }}
 
@@ -180,8 +180,7 @@ contact_opportunity_relationship AS (
         AND activity_base.activity_date BETWEEN opportunity_base.pre_opportunity_window AND opportunity_base.activity_end_date
     INNER JOIN person_base 
         ON activity_base.dim_crm_person_id = person_base.dim_crm_person_id
-    GROUP BY 
-        ALL 
+    {{dbt_utils.group_by(n=1)}}
 
 ), final AS (
     SELECT 

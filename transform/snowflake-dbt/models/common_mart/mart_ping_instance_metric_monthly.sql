@@ -96,7 +96,7 @@ license_subscriptions_instance AS (
         license_subscriptions.parent_crm_account_industry                                                                               AS parent_crm_account_industry,
         license_subscriptions.parent_crm_account_territory                                                                              AS parent_crm_account_territory,
         license_subscriptions.technical_account_manager                                                                                 AS technical_account_manager,
-        license_subscriptions.is_paid_subscription                                                                                      AS is_paid_subscription,
+        COALESCE(license_subscriptions.is_paid_subscription, FALSE)                                                                     AS is_paid_subscription,
         COALESCE(license_subscriptions.is_program_subscription, FALSE)                                                                  AS is_program_subscription,
         dim_ping_instance.ping_delivery_type                                                                                            AS ping_delivery_type,
         dim_ping_instance.ping_deployment_type                                                                                          AS ping_deployment_type,

@@ -40,5 +40,10 @@ aggregation AS (
   GROUP BY 1, 2, 3, 4
 )
 
-SELECT *
-FROM aggregation
+{{ dbt_audit(
+    cte_ref="aggregation",
+    created_by="@icooper-acp",
+    updated_by="@pempey",
+    created_date="2022-04-07",
+    updated_date="2024-12-27"
+) }}

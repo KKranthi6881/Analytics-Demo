@@ -47,9 +47,6 @@
         {% for email_column in email_column_list %}
 
             {% set delete_sql %}
-                {{ log(fqd_name, info = True) }}
-                {{ log(email_column, info = True) }}
-                {{ log(email_sha, info = True) }}
                 DELETE FROM {{fqd_name}} WHERE SHA2(TRIM(LOWER("{{email_column}}"))) =  '{{email_sha}}';
             {% endset %}
             {{ log(delete_sql, info = True) }}

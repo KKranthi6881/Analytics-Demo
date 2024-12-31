@@ -4,121 +4,56 @@
 ) }}
 
 {{ simple_cte([
-    ('dim_ping_instance', 'dim_ping_instance'),
-    ('dim_product_tier', 'dim_product_tier'),
-    ('dim_date', 'dim_date'),
-    ('dim_billing_account', 'dim_billing_account'),
-    ('dim_crm_accounts', 'dim_crm_account'),
-    ('dim_product_detail', 'dim_product_detail'),
-    ('fct_charge', 'fct_charge'),
-    ('dim_license', 'dim_license'),
-    ('dim_hosts', 'dim_hosts'),
+    ('dim_ping_instance', 'dim_ping_instance'),    
+    ('dim_date', 'dim_date'), 
     ('dim_location', 'dim_location_country'),
-    ('dim_ping_metric', 'dim_ping_metric'),
-    ('fct_ping_instance', 'fct_ping_instance'),
+    ('dim_ping_metric', 'dim_ping_metric'),    
     ('dim_app_release_major_minor', 'dim_app_release_major_minor')
-
     ])
 
 }}
 
-, dim_subscription AS (
-
-    SELECT *
-    FROM {{ ref('dim_subscription') }}
-    WHERE (subscription_name_slugify <> zuora_renewal_subscription_name_slugify[0]::TEXT
-      OR zuora_renewal_subscription_name_slugify IS NULL)
-      AND subscription_status NOT IN ('Draft', 'Expired')
-
-), fct_ping_instance_metric AS  (
+,  fct_ping_instance_metric AS  (
 
   SELECT *
   FROM {{ ref('fct_ping_instance_metric_monthly') }}
   WHERE IS_REAL(TO_VARIANT(metric_value))
 
-), subscription_source AS (
+), 
 
-    SELECT *
-    FROM {{ ref('zuora_subscription_source') }}
-    WHERE is_deleted = FALSE
-      AND exclude_from_analysis IN ('False', '')
+license_subscriptions_w_latest_subscription AS (
+  SELECT *
+  FROM {{ ref('prep_license_subscription') }}
+),
+    
+bdg_license_instance AS (
+  SELECT DISTINCT
+    dim_ping_instance_id,
+    license_md5,
+    license_sha256
+  FROM {{ ref('dim_ping_instance') }}
+  WHERE COALESCE(license_md5, license_sha256) IS NOT NULL
+),
 
-), license_subscriptions AS (
+license_subscriptions_instance AS (
+  SELECT
+    license_subscriptions.*,
+    bdg_license_instance.dim_ping_instance_id
+  FROM license_subscriptions_w_latest_subscription AS license_subscriptions
+  LEFT JOIN bdg_license_instance
+    ON license_subscriptions.license_md5 = bdg_license_instance.license_md5
 
-    SELECT DISTINCT
-      dim_date.first_day_of_month                                                 AS reporting_month,
-      dim_license.dim_license_id                                                  AS license_id,
-      dim_license.license_sha256                                                  AS license_sha256,
-      dim_license.license_md5                                                     AS license_md5,
-      dim_license.company                                                         AS license_company_name,
-      subscription_source.subscription_name_slugify                               AS original_subscription_name_slugify,
-      dim_subscription.dim_subscription_id                                        AS dim_subscription_id,
-      dim_subscription.subscription_name                                          AS subscription_name,
-      dim_subscription.subscription_start_date                                    AS subscription_start_date,
-      dim_subscription.subscription_end_date                                      AS subscription_end_date,
-      dim_subscription.subscription_start_month                                   AS subscription_start_month,
-      dim_subscription.subscription_end_month                                     AS subscription_end_month,
-      dim_subscription.dim_subscription_id_original                               AS dim_subscription_id_original,
-      dim_billing_account.dim_billing_account_id                                  AS dim_billing_account_id,
-      dim_crm_accounts.dim_crm_account_id                                         AS dim_crm_account_id,
-      dim_crm_accounts.crm_account_name                                           AS crm_account_name,
-      dim_crm_accounts.dim_parent_crm_account_id                                  AS dim_parent_crm_account_id,
-      dim_crm_accounts.parent_crm_account_name                                    AS parent_crm_account_name,
-      dim_crm_accounts.parent_crm_account_upa_country                             AS parent_crm_account_upa_country,
-      dim_crm_accounts.parent_crm_account_sales_segment                           AS parent_crm_account_sales_segment,
-      dim_crm_accounts.parent_crm_account_industry                                AS parent_crm_account_industry,
-      dim_crm_accounts.parent_crm_account_territory                               AS parent_crm_account_territory,
-      dim_crm_accounts.technical_account_manager                                  AS technical_account_manager,
-      IFF(MAX(fct_charge.mrr) > 0, TRUE, FALSE)                                   AS is_paid_subscription,
-      MAX(IFF(dim_product_detail.product_rate_plan_name ILIKE ANY ('%edu%', '%oss%'), TRUE, FALSE))
-                                                                                  AS is_program_subscription,
-      ARRAY_AGG(DISTINCT dim_product_detail.product_tier_name)
-        WITHIN GROUP (ORDER BY dim_product_detail.product_tier_name ASC)          AS product_category_array,
-      ARRAY_AGG(DISTINCT dim_product_detail.product_rate_plan_name)
-        WITHIN GROUP (ORDER BY dim_product_detail.product_rate_plan_name ASC)     AS product_rate_plan_name_array,
-      SUM(fct_charge.quantity)                                                    AS quantity,
-      SUM(fct_charge.mrr * 12)                                                    AS arr
-    FROM dim_license
-    INNER JOIN subscription_source
-      ON dim_license.dim_subscription_id = subscription_source.subscription_id
-    LEFT JOIN dim_subscription
-      ON subscription_source.subscription_name_slugify = dim_subscription.subscription_name_slugify
-    LEFT JOIN subscription_source AS all_subscriptions
-      ON subscription_source.subscription_name_slugify = all_subscriptions.subscription_name_slugify
-    INNER JOIN fct_charge
-      ON all_subscriptions.subscription_id = fct_charge.dim_subscription_id
-        AND fct_charge.charge_type = 'Recurring'
-    INNER JOIN dim_product_detail
-      ON dim_product_detail.dim_product_detail_id = fct_charge.dim_product_detail_id
-      AND dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
-      AND dim_product_detail.product_rate_plan_name NOT IN ('Premium - 1 Year - Eval')
-    LEFT JOIN dim_billing_account
-      ON dim_subscription.dim_billing_account_id = dim_billing_account.dim_billing_account_id
-    LEFT JOIN dim_crm_accounts
-      ON dim_billing_account.dim_crm_account_id = dim_crm_accounts.dim_crm_account_id
-    INNER JOIN dim_date
-      ON fct_charge.effective_start_month <= dim_date.date_day AND fct_charge.effective_end_month > dim_date.date_day
-    {{ dbt_utils.group_by(n=23)}}
+  UNION
 
+  SELECT
+    license_subscriptions.*,
+    bdg_license_instance.dim_ping_instance_id
+  FROM license_subscriptions_w_latest_subscription AS license_subscriptions
+  LEFT JOIN bdg_license_instance
+    ON license_subscriptions.license_sha256 = bdg_license_instance.license_sha256
+),
 
-  ), latest_subscription AS (
-
-    SELECT
-        dim_subscription_id             AS latest_subscription_id,
-        dim_subscription_id_original    AS dim_subscription_id_original
-    FROM dim_subscription
-        WHERE subscription_status IN ('Active', 'Cancelled')
-
-  ), license_subscriptions_w_latest_subscription AS (
-
-    SELECT
-      license_subscriptions.*,
-      latest_subscription.latest_subscription_id
-      FROM license_subscriptions
-        LEFT JOIN latest_subscription
-      ON license_subscriptions.dim_subscription_id_original = latest_subscription.dim_subscription_id_original
-
-  ), joined AS (
+  joined AS (
 
       SELECT
         fct_ping_instance_metric.ping_instance_metric_monthly_pk                                                                        AS ping_instance_metric_monthly_pk,
@@ -142,27 +77,27 @@
         dim_ping_instance.license_md5                                                                                                   AS license_md5,
         dim_ping_instance.is_trial                                                                                                      AS is_trial,
         fct_ping_instance_metric.umau_value                                                                                             AS umau_value,
-        COALESCE(license_sha256.license_id, license_md5.license_id)                                                                     AS license_id,
-        COALESCE(license_sha256.license_company_name, license_md5.license_company_name)                                                 AS license_company_name,
-        COALESCE(license_sha256.latest_subscription_id, license_md5.latest_subscription_id)                                             AS latest_subscription_id,
-        COALESCE(license_sha256.original_subscription_name_slugify, license_md5.original_subscription_name_slugify)                     AS original_subscription_name_slugify,
-        COALESCE(license_sha256.product_category_array, license_md5.product_category_array)                                             AS product_category_array,
-        COALESCE(license_sha256.product_rate_plan_name_array, license_md5.product_rate_plan_name_array)                                 AS product_rate_plan_name_array,
-        COALESCE(license_sha256.subscription_name, license_md5.subscription_name)                                                       AS subscription_name,
-        COALESCE(license_sha256.subscription_start_month, license_md5.subscription_start_month)                                         AS subscription_start_month,
-        COALESCE(license_sha256.subscription_end_month, license_md5.subscription_end_month)                                             AS subscription_end_month,
-        COALESCE(license_sha256.dim_billing_account_id, license_md5.dim_billing_account_id)                                             AS dim_billing_account_id,
-        COALESCE(license_sha256.dim_crm_account_id, license_md5.dim_crm_account_id)                                                     AS dim_crm_account_id,
-        COALESCE(license_sha256.crm_account_name, license_md5.crm_account_name)                                                         AS crm_account_name,
-        COALESCE(license_sha256.dim_parent_crm_account_id, license_md5.dim_parent_crm_account_id)                                       AS dim_parent_crm_account_id,
-        COALESCE(license_sha256.parent_crm_account_name, license_md5.parent_crm_account_name)                                           AS parent_crm_account_name,
-        COALESCE(license_sha256.parent_crm_account_upa_country, license_md5.parent_crm_account_upa_country)                             AS parent_crm_account_upa_country,
-        COALESCE(license_sha256.parent_crm_account_sales_segment, license_md5.parent_crm_account_sales_segment)                         AS parent_crm_account_sales_segment,
-        COALESCE(license_sha256.parent_crm_account_industry, license_md5.parent_crm_account_industry)                                   AS parent_crm_account_industry,
-        COALESCE(license_sha256.parent_crm_account_territory, license_md5.parent_crm_account_territory)                                 AS parent_crm_account_territory,
-        COALESCE(license_sha256.technical_account_manager, license_md5.technical_account_manager)                                       AS technical_account_manager,
-        COALESCE(license_sha256.is_paid_subscription, license_md5.is_paid_subscription, FALSE)                                          AS is_paid_subscription,
-        COALESCE(license_sha256.is_program_subscription, license_md5.is_program_subscription, FALSE)                                    AS is_program_subscription,
+        license_subscriptions.license_id                                                                                                AS license_id,
+        license_subscriptions.license_company_name                                                                                      AS license_company_name,
+        license_subscriptions.latest_subscription_id                                                                                    AS latest_subscription_id,
+        license_subscriptions.original_subscription_name_slugify                                                                        AS original_subscription_name_slugify,
+        license_subscriptions.product_category_array                                                                                    AS product_category_array,
+        license_subscriptions.product_rate_plan_name_array                                                                              AS product_rate_plan_name_array,
+        license_subscriptions.subscription_name                                                                                         AS subscription_name,
+        license_subscriptions.subscription_start_month                                                                                  AS subscription_start_month,
+        license_subscriptions.subscription_end_month                                                                                    AS subscription_end_month,
+        license_subscriptions.dim_billing_account_id                                                                                    AS dim_billing_account_id,
+        license_subscriptions.dim_crm_account_id                                                                                        AS dim_crm_account_id,
+        license_subscriptions.crm_account_name                                                                                          AS crm_account_name,
+        license_subscriptions.dim_parent_crm_account_id                                                                                 AS dim_parent_crm_account_id,
+        license_subscriptions.parent_crm_account_name                                                                                   AS parent_crm_account_name,
+        license_subscriptions.parent_crm_account_upa_country                                                                            AS parent_crm_account_upa_country,
+        license_subscriptions.parent_crm_account_sales_segment                                                                          AS parent_crm_account_sales_segment,
+        license_subscriptions.parent_crm_account_industry                                                                               AS parent_crm_account_industry,
+        license_subscriptions.parent_crm_account_territory                                                                              AS parent_crm_account_territory,
+        license_subscriptions.technical_account_manager                                                                                 AS technical_account_manager,
+        license_subscriptions.is_paid_subscription                                                                                      AS is_paid_subscription,
+        COALESCE(license_subscriptions.is_program_subscription, FALSE)                                                                  AS is_program_subscription,
         dim_ping_instance.ping_delivery_type                                                                                            AS ping_delivery_type,
         dim_ping_instance.ping_deployment_type                                                                                          AS ping_deployment_type,
         dim_ping_instance.ping_edition                                                                                                  AS ping_edition,
@@ -199,16 +134,9 @@
         ON fct_ping_instance_metric.dim_ping_date_id = dim_date.date_id
       LEFT JOIN dim_ping_instance
         ON fct_ping_instance_metric.dim_ping_instance_id = dim_ping_instance.dim_ping_instance_id
-      LEFT JOIN dim_hosts
-        ON dim_ping_instance.dim_host_id = dim_hosts.host_id
-          AND dim_ping_instance.ip_address_hash = dim_hosts.source_ip_hash
-          AND dim_ping_instance.dim_instance_id = dim_hosts.instance_id
-      LEFT JOIN license_subscriptions_w_latest_subscription AS license_md5
-        ON dim_ping_instance.license_md5 = license_md5.license_md5
-          AND dim_date.first_day_of_month = license_md5.reporting_month
-      LEFT JOIN license_subscriptions_w_latest_subscription AS license_sha256
-        ON dim_ping_instance.license_sha256 = license_sha256.license_sha256
-          AND dim_date.first_day_of_month = license_sha256.reporting_month
+      LEFT JOIN license_subscriptions_instance AS license_subscriptions
+        ON dim_date.first_day_of_month = license_subscriptions.reporting_month
+        AND fct_ping_instance_metric.dim_ping_instance_id = license_subscriptions.dim_ping_instance_id
       LEFT JOIN dim_location
         ON fct_ping_instance_metric.dim_location_country_id = dim_location.dim_location_country_id
       LEFT JOIN dim_app_release_major_minor

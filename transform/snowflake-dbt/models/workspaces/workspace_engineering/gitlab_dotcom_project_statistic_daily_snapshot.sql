@@ -1,10 +1,32 @@
-{{ config(materialized='table') }}
+{{ config(
+    materialized='incremental',
+    unique_key= ['snapshot_day', 'project_statistics_id'],
+    on_schema_change='sync_all_columns'
+  ) 
+}}
 
-{{ simple_cte([
-    ('gitlab_dotcom_namespace_lineage_historical_daily', 'gitlab_dotcom_namespace_lineage_historical_daily')
-])}}
+WITH gitlab_dotcom_project_statistics_snapshots AS (
 
-, date_details AS (
+  SELECT*
+  FROM {{ ref('gitlab_dotcom_project_statistics_snapshots_base') }}
+  {% if is_incremental() %}
+  
+   WHERE uploaded_at >= (SELECT MAX(snapshot_day) FROM {{this}})
+
+  {% endif %}
+
+), gitlab_dotcom_namespace_lineage_historical_daily AS (
+
+  SELECT *
+  FROM {{ ref('gitlab_dotcom_namespace_lineage_historical_daily') }}
+
+  {% if is_incremental() %}
+  
+   WHERE snapshot_day >= (SELECT MAX(snapshot_day) FROM {{this}})
+
+  {% endif %}
+
+), date_details AS (
 
     SELECT *
     FROM {{ ref("dim_date") }}
@@ -17,17 +39,17 @@
    SELECT
      *,
      IFNULL(valid_to, CURRENT_TIMESTAMP) AS valid_to_
-   FROM {{ ref('gitlab_dotcom_project_statistics_snapshots_base') }}
+   FROM gitlab_dotcom_project_statistics_snapshots
    QUALIFY ROW_NUMBER() OVER (PARTITION BY project_id, valid_from::DATE ORDER BY valid_from DESC) = 1
 
 ), project_snapshots_daily AS (
 
     SELECT
-      date_details.date_actual AS snapshot_day,
+      date_details.date_actual                                                                                        AS snapshot_day,
       project_snapshots.project_statistics_id,
       project_snapshots.project_id,
       project_snapshots.namespace_id,
-      gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_id AS ultimate_parent_namespace_id,
+      gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_id                                             AS ultimate_parent_namespace_id,
       gitlab_dotcom_namespace_lineage_historical_daily.ultimate_parent_plan_id,
       gitlab_dotcom_namespace_lineage_historical_daily.finance_pl_category,
       project_snapshots.commit_count,
@@ -40,7 +62,7 @@
       project_snapshots.wiki_size,
       project_snapshots.shared_runners_seconds,
       project_snapshots.last_update_started_at,
-      COALESCE(project_snapshots.build_artifacts_size, 0) / POW(1024, 3) AS build_artifacts_gb
+      COALESCE(project_snapshots.build_artifacts_size, 0) / POW(1024, 3)                                              AS build_artifacts_gb
     FROM project_snapshots
     INNER JOIN date_details
       ON date_details.date_actual >= project_snapshots.valid_from::DATE

@@ -22,6 +22,7 @@
       dim_product_detail_id,
       dim_billing_account_id,
       dim_crm_account_id,
+      dim_charge_id,
       SUM(mrr)                                                                      AS mrr,
       SUM(arr)                                                                      AS arr,
       SUM(quantity)                                                                 AS quantity,
@@ -29,13 +30,16 @@
 
     FROM {{ ref('fct_mrr_with_zero_dollar_charges') }}
     WHERE subscription_status IN ('Active', 'Cancelled')
-    {{ dbt_utils.group_by(n=5) }}
+    {{ dbt_utils.group_by(n=6) }}
 
 ), joined AS (
 
     SELECT
       --primary_key
-      {{ dbt_utils.generate_surrogate_key(['fct_mrr_all.dim_date_id', 'dim_subscription.subscription_name', 'fct_mrr_all.dim_product_detail_id']) }}
+      {{ dbt_utils.generate_surrogate_key(['fct_mrr_all.dim_date_id', 
+                                           'dim_subscription.subscription_name', 
+                                           'fct_mrr_all.dim_product_detail_id', 
+                                           'fct_mrr_all.dim_charge_id']) }}
                                                                                       AS primary_key,
 
       --date info
@@ -128,6 +132,9 @@
       dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
+      --charge info
+      fct_mrr_all.dim_charge_id,
+
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring
       --  fct_mrr.charge_type,
@@ -194,6 +201,7 @@
       cohort_diffs.dim_crm_account_id,
       cohort_diffs.dim_subscription_id,
       cohort_diffs.dim_product_detail_id,
+      cohort_diffs.dim_charge_id,
 
       --date info
       cohort_diffs.fiscal_quarter_name_fy,
@@ -304,7 +312,7 @@
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@snalamaru",
-    updated_by="@mdrussell",
+    updated_by="@chrissharp",
     created_date="2023-12-01",
-    updated_date="2024-12-03"
+    updated_date="2024-12-17"
 ) }}

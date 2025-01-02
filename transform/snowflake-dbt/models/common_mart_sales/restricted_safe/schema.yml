@@ -2,15 +2,6 @@ version: 2
 
 models:
   - name: mart_arr
-    latest_version: 1
-    versions:
-      - v: 1
-        defined_in: mart_arr
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr") }}'
     columns:
       - name: arr
@@ -86,6 +77,8 @@ models:
         description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -879,15 +872,6 @@ models:
 
 
   - name: mart_arr_with_zero_dollar_charges
-    latest_version: 1
-    versions:
-      - v: 1
-        defined_in: mart_arr_with_zero_dollar_charges
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr_with_zero_dollar_charges") }}'
     columns:
       - name: primary_key
@@ -976,6 +960,8 @@ models:
         description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category

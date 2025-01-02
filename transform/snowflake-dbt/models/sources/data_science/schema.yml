@@ -17,6 +17,9 @@ models:
       description: '{{ doc("ptpl_scores_source") }}'
     - name: opportunity_forecasting_scores_source
       description: '{{ doc("opportunity_forecasting_scores_source") }}'
+    - name: icp_successful_accounts_scores_source
+      description: '{{ doc("icp_successful_accounts_scores_source") }}'
+
 
 
 

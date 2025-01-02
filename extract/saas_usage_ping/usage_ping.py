@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import sys
+import time
 from logging import info
 from typing import Any, Dict, List, Tuple
 
@@ -307,9 +308,18 @@ class UsagePing:
         """
         Call the Non SQL Metrics API and store the results in Snowflake RAW database
         """
-        url = "https://gitlab.com/api/v4/usage_data/non_sql_metrics"
+        # url = "https://gitlab.com/api/v4/usage_data/non_sql_metrics"
+        # redis_metrics = self.utils.get_response_as_dict(url=url)
 
-        redis_metrics = self.utils.get_response_as_dict(url=url)
+        # ======= Temporary fix ======
+        # allow user to cp local file into pod
+        time.sleep(60)
+        pod_file_path = "/tmp/non_sql_metrics.json"
+        with open(pod_file_path, "r") as file:
+            json_str = file.read()
+            redis_metrics = json.loads(json_str)
+        # ======= end Temporary fix ======
+
         redis_metadata = self.utils.keep_meta_data(json_data=redis_metrics)
 
         payload_source = self.utils.REDIS_KEY

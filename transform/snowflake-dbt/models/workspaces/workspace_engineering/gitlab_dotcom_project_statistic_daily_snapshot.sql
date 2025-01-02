@@ -11,7 +11,7 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
   FROM {{ ref('gitlab_dotcom_project_statistics_snapshots_base') }}
   {% if is_incremental() %}
   
-   WHERE uploaded_at >= (SELECT MAX(snapshot_day) FROM {{this}})
+   WHERE uploaded_at::DATE >= (SELECT MAX(snapshot_day) FROM {{this}})
 
   {% endif %}
 

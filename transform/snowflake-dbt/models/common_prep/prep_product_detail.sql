@@ -107,7 +107,7 @@ WITH zuora_product AS (
       END                                                                               AS is_licensed_user_base_product,
       CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE ANY ('%oss%', '%edu%')
+            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
             OR product_rate_plan_charge_name LIKE '%Administration%' 
             OR product_rate_plan_charge_name LIKE '%Storage%'
         THEN FALSE

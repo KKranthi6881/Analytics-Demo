@@ -5,7 +5,7 @@
 calculations AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date']) }} AS iterable_campaign_sk,
+    iterable_campaign_sk,
     SUM(iterable_campaign_email_delivered_total / NULLIF(iterable_campaign_email_sends_total, 0))        AS iterable_campaign_delivery_rate,
     SUM(iterable_campaign_email_clicked_total / NULLIF(iterable_campaign_email_sends_total, 0))          AS iterable_campaign_click_rate,
     SUM(iterable_campaign_email_clicks_unique / NULLIF(iterable_campaign_email_sends_unique, 0))         AS iterable_campaign_unique_click_rate,
@@ -21,7 +21,7 @@ calculations AS (
 final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date']) }} AS iterable_campaign_sk,
+    iterable_campaign_sk,
     iterable_campaign_id,
     {{ get_date_id('iterable_campaign_date') }} AS iterable_campaign_date_id,
     iterable_campaign_date,
@@ -72,7 +72,7 @@ final AS (
     calculations.iterable_campaign_unique_unsubscribe_rate
   FROM iterable_campaign_metrics_source
   LEFT JOIN calculations
-    ON {{ dbt_utils.generate_surrogate_key(['iterable_campaign_metrics_source.iterable_campaign_id','iterable_campaign_metrics_source.iterable_campaign_date']) }}=calculations.iterable_campaign_sk
+    ON iterable_campaign_metrics_source.iterable_campaign_sk=calculations.iterable_campaign_sk
 
 )
 

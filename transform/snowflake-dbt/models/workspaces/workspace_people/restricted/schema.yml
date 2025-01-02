@@ -271,6 +271,11 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
+      - name: candidate_recruiter_id
+      - name: candidate_coordinator_id
+      - name: candidate_recruiter
+      - name: recruiter_id
+      - name: coordinator_id
       - name: canddidate_coordinator
       - name: candidate_company
       - name: candidate_title

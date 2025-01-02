@@ -134,6 +134,11 @@
               THEN 'Stage 6 - Closed Lost'
             ELSE stage_name||'-Mapping Missing'
           END AS touchpoint_sales_stage,
+      dim_crm_touchpoint.keystone_content_name,
+      dim_crm_touchpoint.keystone_gitlab_epic,
+      dim_crm_touchpoint.keystone_gtm,
+      dim_crm_touchpoint.keystone_url_slug,
+      dim_crm_touchpoint.keystone_type,
 
       -- person info
       fct_crm_attribution_touchpoint.dim_crm_person_id,

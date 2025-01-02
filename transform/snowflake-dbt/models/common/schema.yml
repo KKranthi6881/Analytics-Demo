@@ -567,6 +567,16 @@ models:
         description: The asset type portion of the new utm_content structure.
       - name: utm_content_industry
         description: The industry portion of the new utm_content structure.
+      - name: keystone_content_name
+        description: The name of the content associated with the TP
+      - name: keystone_gitlab_epic
+        description: The marketing epic for the content associated with the TP
+      - name: keystone_gtm
+        description: The Go to Market motion of the content associated with the TP
+      - name: keystone_url_slug
+        description: The URL slug used with the content associated with the TP
+      - name: keystone_type
+        description: The type of content associated with the TP
 
   - name: dim_date
     description: '{{ doc("dim_date") }}'

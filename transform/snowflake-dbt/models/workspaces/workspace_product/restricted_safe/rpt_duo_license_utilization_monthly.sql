@@ -84,8 +84,8 @@ sm_dedicated_duo_monthly_seats AS ( -- duo pro monthly seats associated entities
       AS duo_seats -- max because left join can result in duplicate records
   FROM duo_and_paired_tier AS duo
   LEFT JOIN map_installation_subscription_product AS s
-    ON s.dim_subscription_id = duo_pro.dim_subscription_id
-    AND DATE_TRUNC(week, s.date_actual) = duo_pro.reporting_week
+    ON s.dim_subscription_id = duo.dim_subscription_id
+    AND DATE_TRUNC(week, s.date_actual) = duo.reporting_month
   LEFT JOIN mart_ping_instance AS m 
     ON m.dim_installation_id = s.dim_installation_id
     AND m.ping_created_date_month = DATE_TRUNC(month, s.date_actual)
@@ -113,7 +113,7 @@ dotcom_duo_monthly_seats AS ( -- duo pro monthly seats and associated entities
   FROM duo_and_paired_tier AS duo
   INNER JOIN map_namespace_subscription_product AS s -- joining to get namespace id because that identifier is not in mart_arr
     ON duo.dim_subscription_id = s.dim_subscription_id
-    AND duo.reporting_week = DATE_TRUNC(month, s.date_actual) 
+    AND duo.reporting_month = DATE_TRUNC(month, s.date_actual) 
   LEFT JOIN mart_ping_instance AS m -- for latest version
     ON m.ping_created_date_month = reporting_month
     AND m.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' -- installation id for Gitlab.com

@@ -1,5 +1,6 @@
 {{ config({
         "materialized": "incremental",
+        "on_schema_change": "sync_all_columns",
         "unique_key": "mart_arr_snapshot_id",
         "tags": ["edm_snapshot", "arr_snapshots"]
     })

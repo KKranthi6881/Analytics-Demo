@@ -5698,6 +5698,8 @@ models:
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
+
+  - name: dim_crm_opportunity_v2
   - name: dim_crm_command_plan
 
 

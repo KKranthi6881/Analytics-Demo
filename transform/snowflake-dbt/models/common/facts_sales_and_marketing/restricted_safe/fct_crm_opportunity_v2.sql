@@ -17,9 +17,15 @@
 
     SELECT 
 
+      -- TO DO: investigate where to use get_keyed_nulls macro
+
+
+
+
+
       -- Keys
       sfdc_opportunity.dim_crm_opportunity_id        AS opportunity_id,
-      sfdc_opportunity.dim_crm_account_id,
+      sfdc_opportunity.dim_crm_account_id, 
       sfdc_opportunity.merged_opportunity_id         AS merged_crm_opportunity_id,
       sfdc_opportunity.dim_crm_account_id,
       sfdc_opportunity.dim_parent_crm_account_id,

@@ -11,7 +11,8 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
   FROM {{ ref('gitlab_dotcom_project_statistics_snapshots_base') }}
   {% if is_incremental() %}
   
-   WHERE uploaded_at::DATE >= (SELECT MAX(snapshot_day) FROM {{this}})
+   WHERE COALESCE(valid_to, CURRENT_DATE) >= (SELECT MAX(snapshot_day) FROM {{this}})
+
 
   {% endif %}
 
@@ -31,8 +32,8 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
     SELECT *
     FROM {{ ref("dim_date") }}
     -- reduce size of results significantly
-    WHERE date_actual > '2020-03-01'
-      AND date_actual <  {{ dbt.current_timestamp() }}::DATE
+    WHERE date_actual >= (SELECT MAX(snapshot_day) FROM {{this}})
+      AND date_actual <=  {{ dbt.current_timestamp() }}::DATE
 
 ), project_snapshots AS (
 

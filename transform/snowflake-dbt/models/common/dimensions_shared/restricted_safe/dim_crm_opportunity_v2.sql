@@ -23,6 +23,10 @@ WITH prep_crm_opportunity AS (
       -- Descriptive columns
       prep_crm_opportunity.opportunity_name
 
+
+      -- more columns to be added
+      
+
     FROM prep_crm_opportunity
 )
 SELECT *

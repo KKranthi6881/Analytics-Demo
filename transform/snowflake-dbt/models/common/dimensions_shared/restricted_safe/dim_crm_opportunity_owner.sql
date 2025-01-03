@@ -20,8 +20,7 @@ WITH prep_crm_opportunity AS (
 
       -- Keys
       {{ dbt_utils.generate_surrogate_key(['dim_crm_user_id', 'crm_business_dev_rep_id', 'crm_sales_dev_rep_id', 'opportunity_owner_role']) }} AS dim_crm_opportunity_owner_sk, -- TBD if other columns required for unique values
-      dim_crm_user_id AS owner_id,
-      dim_crm_user_id,
+      dim_crm_user_id AS owner_id, -- renaming to have consistent downstream use
       crm_business_dev_rep_id,
       crm_sales_dev_rep_id,
 

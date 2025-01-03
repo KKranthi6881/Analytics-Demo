@@ -3,9 +3,7 @@
 ) }}
 
 {{ simple_cte([
-    ('dim_crm_command_plan', 'dim_crm_command_plan'),
     ('prep_crm_opportunity', 'prep_crm_opportunity')
-
 ]) }}
 
 , sfdc_opportunity AS (

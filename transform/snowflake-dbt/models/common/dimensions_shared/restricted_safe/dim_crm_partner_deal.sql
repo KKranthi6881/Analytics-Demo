@@ -17,7 +17,14 @@ WITH prep_crm_opportunity AS (
 ), sfdc_opportunity AS (
 
     SELECT 
-      {{ dbt_utils.generate_surrogate_key(['dr_deal_id', 'fulfillment_partner', 'partner_account', 'partner_margin_percentage', 'dr_status']) }} AS dim_partner_deal_sk,
+      -- Keys
+      {{ dbt_utils.generate_surrogate_key(['dr_deal_id', 'fulfillment_partner', 'partner_account', 'partner_margin_percentage', 'partner_discount_calc', 'dr_status']) }} AS dim_partner_deal_sk,
+      dr_deal_id, -- note that this is often null, hence we need to create a surrogate key above
+      partner_account, -- seems to be id when fulfillment_partner is null
+      fulfillment_partner, -- seems to be id when partner_account is null
+      
+      -- Descriptive columns
+      dr_status
       partner_initiated_opportunity,
       aggregate_partner,
       dr_partner_engagement,
@@ -30,17 +37,13 @@ WITH prep_crm_opportunity AS (
       cp_partner,
       influence_partner,
       platform_partner,
-      fulfillment_partner, -- seems to be id when partner_account is null
       fulfillment_partner_account_name,
       is_focus_partner,
       partner_track,
       partner_discount_calc,
       fulfillment_partner_partner_track,
       partner_account_account_name,
-      partner_account, -- seems to be id when fulfillment_partner is null
       partner_margin_percentage, 
-      dr_deal_id, -- sometimes null! 
-      dr_status
 
     FROM prep_crm_opportunity
 

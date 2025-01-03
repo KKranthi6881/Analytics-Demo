@@ -34,9 +34,9 @@
       sfdc_opportunity.ssp_id,
       sfdc_opportunity.dim_crm_current_account_set_hierarchy_sk,
 
-
       
       {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.cp_why_now', 'sfdc_opportunity.cp_why_do_anything_at_all', 'sfdc_opportunity.cp_close_plan', 'sfdc_opportunity.cp_identify_pain', 'sfdc_opportunity.cp_decision_criteria', 'sfdc_opportunity.cp_metrics', 'sfdc_opportunity.cp_help', 'sfdc_opportunity.cp_score']) }} AS dim_crm_command_plan_sk,
+      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.dr_deal_id', 'sfdc_opportunity.fulfillment_partner', 'sfdc_opportunity.partner_account', 'sfdc_opportunity.partner_margin_percentage', 'sfdc_opportunity.dr_status']) }} AS dim_partner_deal_sk,
 
       -- Descriptive columns
       sfdc_opportunity.invoice_number AS invoice_number,

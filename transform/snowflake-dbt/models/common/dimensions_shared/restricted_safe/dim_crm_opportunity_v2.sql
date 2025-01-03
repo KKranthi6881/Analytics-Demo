@@ -17,12 +17,9 @@ WITH prep_crm_opportunity AS (
 ), final_opportunities AS (
 
     SELECT
-      -- keys
-
-      prep_crm_opportunity.dim_crm_opportunity_id,
+      -- Primary key
+      prep_crm_opportunity.dim_crm_opportunity_id
       
-
-
       -- Descriptive columns
       prep_crm_opportunity.opportunity_name
 

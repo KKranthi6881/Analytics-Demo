@@ -14,7 +14,7 @@
     SELECT *
     FROM prep_crm_opportunity
     WHERE is_live = 1
-    LIMIT 1000
+    LIMIT 100
 
 ), key_creation AS (
 
@@ -29,34 +29,34 @@
       opportunities_live.next_steps AS next_steps,
 
       -- Dates
-      opportunities_live.created_date,
+      {# opportunities_live.created_date, #}
       opportunities_live.created_date_id,
-      opportunities_live.sales_accepted_date,
+      {# opportunities_live.sales_accepted_date, #}
       opportunities_live.sales_accepted_date_id,
-      opportunities_live.close_date,
+      {# opportunities_live.close_date, #}
       opportunities_live.close_date_id,
       opportunities_live.arr_created_date_id,
-      opportunities_live.arr_created_date,
+      {# opportunities_live.arr_created_date, #}
 
 
       -- considering having opportunity stages as separate model
-      opportunities_live.stage_0_pending_acceptance_date,
+      {# opportunities_live.stage_0_pending_acceptance_date, #}
       opportunities_live.stage_0_pending_acceptance_date_id,
-      opportunities_live.stage_1_discovery_date,
+      {# opportunities_live.stage_1_discovery_date, #}
       opportunities_live.stage_1_discovery_date_id,
-      opportunities_live.stage_2_scoping_date,
+      {# opportunities_live.stage_2_scoping_date, #}
       opportunities_live.stage_2_scoping_date_id,
-      opportunities_live.stage_3_technical_evaluation_date,
+      {# opportunities_live.stage_3_technical_evaluation_date, #}
       opportunities_live.stage_3_technical_evaluation_date_id,
-      opportunities_live.stage_4_proposal_date,
+      {# opportunities_live.stage_4_proposal_date, #}
       opportunities_live.stage_4_proposal_date_id,
-      opportunities_live.stage_5_negotiating_date,
+      {# opportunities_live.stage_5_negotiating_date, #}
       opportunities_live.stage_5_negotiating_date_id,
-      opportunities_live.stage_6_awaiting_signature_date,
+      {# opportunities_live.stage_6_awaiting_signature_date, #}
       opportunities_live.stage_6_awaiting_signature_date_id,
-      opportunities_live.stage_6_closed_won_date,
+      {# opportunities_live.stage_6_closed_won_date, #}
       opportunities_live.stage_6_closed_won_date_id,
-      opportunities_live.stage_6_closed_lost_date,
+      {# opportunities_live.stage_6_closed_lost_date, #}
       opportunities_live.stage_6_closed_lost_date_id,
       opportunities_live.days_in_0_pending_acceptance,
       opportunities_live.days_in_1_discovery,
@@ -69,11 +69,11 @@
       opportunities_live.subscription_start_date_id,
       opportunities_live.subscription_end_date_id,
       opportunities_live.sales_qualified_date_id,
-      opportunities_live.last_activity_date,
+      {# opportunities_live.last_activity_date, #}
       opportunities_live.last_activity_date_id,
-      opportunities_live.sales_last_activity_date,
+      {# opportunities_live.sales_last_activity_date, #}
       opportunities_live.sales_last_activity_date_id,
-      opportunities_live.technical_evaluation_date,
+      {# opportunities_live.technical_evaluation_date, #}
       opportunities_live.technical_evaluation_date_id,
 
 

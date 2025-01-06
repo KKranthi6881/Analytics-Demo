@@ -53,6 +53,11 @@ WITH applications AS (
     SELECT * 
     FROM {{ ref ('greenhouse_sourcer') }}
 
+), candidates AS (
+
+    SELECT * 
+    FROM {{ ref ('greenhouse_candidates_source') }}
+
 ), rejection_reasons AS (
     
     SELECT * 
@@ -114,8 +119,8 @@ WITH applications AS (
                              'Viren - LinkedIn','LinkedIn (Social Media)','Twitter') THEN 1
             WHEN TRIM(source_type) = 'In person event' THEN 1 ELSE 0 END                AS is_sourced,
         greenhouse_sourcer.sourcer_name,
-        applications.application_recruiter,
-        applications.application_coordinator,
+        candidates.candidate_recruiter,
+        candidates.candidate_coordinator,
         IFF(greenhouse_sources.source_name ='LinkedIn (Prospecting)',True, False)       AS sourced_candidate,
         rejection_reasons.rejection_reason_name,
         rejection_reasons.rejection_reason_type,
@@ -135,6 +140,8 @@ WITH applications AS (
       ON greenhouse_sources.source_id = applications.source_id 
     LEFT JOIN offers 
       ON applications.application_id = offers.application_id
+    LEFT JOIN candidates
+      ON applications.candidate_id = candidates.candidate_id  
     LEFT JOIN greenhouse_sourcer
       ON applications.application_id = greenhouse_sourcer.application_id
     LEFT JOIN rejection_reasons

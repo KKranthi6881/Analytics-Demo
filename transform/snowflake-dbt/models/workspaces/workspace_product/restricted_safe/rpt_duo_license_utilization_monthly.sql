@@ -39,7 +39,14 @@ SELECT
   SUM(arr)
     AS duo_arr,
   IFF(duo_arr > 0, TRUE, FALSE)
-    AS is_duo_subscription_paid
+    AS is_duo_subscription_paid,
+  turn_on_cloud_licensing,
+  CASE WHEN turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
+       WHEN turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
+       WHEN turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
+       WHEN turn_on_cloud_licensing = '' THEN 'Missing information on cloud licensing'
+       ELSE 'error' END
+  AS license_type
 FROM mart_arr_all
 WHERE arr_month BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
   AND LOWER(product_rate_plan_name) LIKE '%duo%'
@@ -319,7 +326,9 @@ final AS (
     acct.parent_crm_account_geo,
     acct.parent_crm_account_sales_segment,
     acct.parent_crm_account_industry, 
-    acct.technical_account_manager
+    acct.technical_account_manager,
+    a.turn_on_cloud_licensing,
+    a.license_type
   FROM all_monthly_duo_seats AS a
   LEFT JOIN unit_primitive_group_product_usage AS u
     ON a.reporting_month = u.reporting_month

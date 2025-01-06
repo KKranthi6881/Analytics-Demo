@@ -100,11 +100,11 @@ dotcom_duo_monthly_seats AS ( -- duo pro monthly seats and associated entities
 
   SELECT DISTINCT
     duo.*,
-    s.namespace_id
+    s.dim_namespace_id
       AS product_entity_id,
     'ultimate_parent_namespace_id'
       AS product_entity_type,
-    IFF(s.namespace_id IS NOT NULL, TRUE, FALSE)
+    IFF(s.dim_namespace_id IS NOT NULL, TRUE, FALSE)
       AS is_product_entity_associated_w_subscription,
     MAX(m.major_minor_version_id)
       AS major_minor_version_id, --max major minor version within month

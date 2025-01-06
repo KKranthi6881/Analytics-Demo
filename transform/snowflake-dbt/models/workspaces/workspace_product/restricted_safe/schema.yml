@@ -37,7 +37,7 @@ models:
       - name: paid_duo_seats
         description: quantity associated with Duo Pro subscription from mart_arr within a given reporting month.
       - name: count_seats_assigned
-        description: Number of users assigned to use Duo Pro by the account admin within a paid Gitlab.com account. Given that admins can re-assign purchased Duo Pro seats to different users during the course of time, gitlab_dotcom_subscription_user_add_on_assignments can have more user assignments than its purchase quantity (per purchase). i.e. The data source will have records for both old users & new/replaced users. We can only identify valid users once per month using PGP_IS_DELETED. Until this process runs, the assignment rate for some subscriptions can be greater than 100%. 
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. 
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -47,13 +47,27 @@ models:
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
       - name: pct_assignment_seat_utilization
-        description: number_of_seats_assigned / paid_duo_seats This metric will equal 0 for all SM and Dedicated deployments since assigned seats are only captured for Gitlab.com accounts.
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. number_of_seats_assigned / paid_duo_seats This metric will equal 0 for all SM and Dedicated deployments since assigned seats are only captured for Gitlab.com accounts.
       - name: standard_pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats Result cannot exceed 100%.
       - name: standard_pct_assignment_seat_utilization
-        description: number_of_seats_assigned / paid_duo_seats Result cannot exceed 100%.
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. number_of_seats_assigned / paid_duo_seats Result cannot exceed 100%.
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU.
+      - name: account_owner
+        description: account_owner from dim_crm_account
+      - name: parent_crm_account_geo
+        description: parent_crm_account from dim_crm_account
+      - name: parent_crm_account_sales_segment
+        description: parent_crm_account_sales_segment from dim_crm_account
+      - name: parent_crm_account_industry
+        description: parent_crm_account_industry from dim_crm_account
+      - name: technical_account_manager
+        description: parent_crm_account_manager from dim_crm_account
+      - name: turn_on_cloud_licensing
+        description: Categories 'Offline', 'No', 'Yes' from Zuora subscription object
+      - name: license_type
+        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), standard cloud licensing ('Yes'), with 'Missing information' label for empty values.
 
   - name:  wk_rpt_gitlab_registered_users_monthly
     description: '{{ doc("wk_rpt_gitlab_registered_users_monthly") }}'
@@ -117,7 +131,7 @@ models:
       - name: paid_duo_seats
         description: quantity associated with Duo Pro subscription from mart_arr within a given reporting week.
       - name: count_seats_assigned
-        description: Number of users assigned to use Duo Pro by the account admin within a paid Gitlab.com account. Given that admins can re-assign purchased Duo Pro seats to different users during the course of time, gitlab_dotcom_subscription_user_add_on_assignments can have more user assignments than its purchase quantity (per purchase). i.e. The data source will have records for both old users & new/replaced users. We can only identify valid users once per month using PGP_IS_DELETED. Until this process runs, the assignment rate for some subscriptions can be greater than 100%. 
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. 
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -127,11 +141,11 @@ models:
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
       - name: pct_assignment_seat_utilization
-        description: number_of_seats_assigned / paid_duo_seats This metric will equal 0 for all SM and Dedicated deployments since assigned seats are only captured for Gitlab.com accounts.
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. number_of_seats_assigned / paid_duo_seats This metric will equal 0 for all SM and Dedicated deployments since assigned seats are only captured for Gitlab.com accounts.
       - name: standard_pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats Result cannot exceed 100%.
       - name: standard_pct_assignment_seat_utilization
-        description: number_of_seats_assigned / paid_duo_seats Result cannot exceed 100%.
+        description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. number_of_seats_assigned / paid_duo_seats Result cannot exceed 100%.
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU.
 

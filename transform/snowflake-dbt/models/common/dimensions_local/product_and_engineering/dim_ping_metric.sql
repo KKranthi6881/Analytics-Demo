@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
@@ -68,7 +69,7 @@ ping_metric AS (
 
 final AS (
 
-  SELECT 
+  SELECT
     ping_metric.ping_metric_id,
     ping_metric.metrics_path,
     ping_metric.sql_friendly_path,
@@ -97,7 +98,7 @@ final AS (
   FROM ping_metric
   LEFT JOIN group_section_stage_source
     ON ping_metric.group_name = group_section_stage_source.group_name
-    
+
 )
 
 {{ dbt_audit(

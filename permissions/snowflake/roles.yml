@@ -611,7 +611,10 @@ roles:
   - data_manager:
       warehouses:
         - dev_xs
+        - dev_s
+        - dev_m
         - dev_l
+        - dev_xl
       member_of:
         - analyst_core
         - analyst_engineering
@@ -844,9 +847,11 @@ roles:
             - snowplow_stg_raw.snowplow.*
   - data_science:
       warehouses:
-        - dev_s
         - dev_xs
+        - dev_s
+        - dev_m
         - dev_l
+        - dev_xl
       privileges:
         databases:
           read:
@@ -1694,6 +1699,13 @@ roles:
         tables:
           read:
             - prep.sensitive.*
+  - dbt_local_developer:
+      warehouses:
+        - dev_xs
+        - dev_s
+        - dev_m
+        - dev_l
+        - dev_xl
   - demandbase:
       warehouses:
         - dev_xs
@@ -2211,6 +2223,7 @@ roles:
             - prod.workspace_marketing.user_unsubscribed_channel
             - prod.workspace_marketing.user_unsubscribed_message_type
             - prod.restricted_safe_workspace_marketing.rpt_create_partner_touchpoints
+            - prod.workspace_marketing.wk_rpt_giltab_16_expiring_tokens
   - influx_db:
       privileges:
         databases:
@@ -3187,6 +3200,7 @@ roles:
   - anelson:
       member_of:
         - analyst_core
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3225,6 +3239,8 @@ roles:
   - apiaseczna:
       member_of:
         - analyst_engineering
+        - salesforce
+        - salesforce_sandbox
         - snowflake_analyst_safe
         - zuora_query_api
         - zuora_query_api_sandbox
@@ -3297,6 +3313,7 @@ roles:
   - cbraza:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
         - data_team_analyst
       warehouses:
@@ -3405,6 +3422,7 @@ roles:
   - ddeng:
       member_of:
         - analyst_engineering
+        - dbt_local_developer
         - prometheus
         - snowflake_analyst_safe
         - hackerone
@@ -3452,6 +3470,7 @@ roles:
         - analyst_marketing
         - snowflake_analyst_safe
         - data_science_readonly
+        - dbt_local_developer
         - facebook_ads
         - hightouch_role
         - linkedin_ads
@@ -3497,8 +3516,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-      warehouses:
-        - dev_xs
   - dmicovic:
       member_of:
         - analyst_marketing
@@ -3511,6 +3528,7 @@ roles:
   - dpeterson:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3595,6 +3613,7 @@ roles:
   - eneuberger:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3765,6 +3784,7 @@ roles:
   - jcaine:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -3829,6 +3849,7 @@ roles:
       member_of:
         - data_science_readonly
         - data_team_analyst
+        - dbt_local_developer
         - driveload
         - gainsight
         - gainsight_customer_success
@@ -4133,6 +4154,7 @@ roles:
   - kgliksman:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
         - zuora_query_api
       warehouses:
@@ -4482,6 +4504,7 @@ roles:
       member_of:
         - analyst_growth
         - customers_db
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -4520,6 +4543,7 @@ roles:
   - mramirez:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -4563,9 +4587,10 @@ roles:
   - mvilain:
       member_of:
         - analyst_sales
-        - xactly
-        - snowflake_analyst_safe
         - clari
+        - dbt_local_developer
+        - snowflake_analyst_safe
+        - xactly
         - zendesk
       warehouses:
         - dev_xs
@@ -4609,6 +4634,8 @@ roles:
         - dev_xs
   - mxiao:
       member_of:
+        - data_team_analyst
+        - dbt_local_developer
         - commonroom_sensitive
         - snowflake_analyst_safe
       warehouses:
@@ -4676,6 +4703,7 @@ roles:
   - nhervas:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -4765,8 +4793,9 @@ roles:
   - nraisinghani:
       member_of:
         - analyst_growth
-        - snowflake_analyst_safe
         - customers_db
+        - dbt_local_developer
+        - snowflake_analyst_safe
         - zuora_query_api
       warehouses:
         - dev_xs
@@ -4811,12 +4840,13 @@ roles:
   - nwingfield:
       member_of:
         - analyst_sales
-        - snowflake_analyst_safe
         - data_team_analyst
-        - xactly
         - data_science_readonly
+        - dbt_local_developer
         - marketo
         - static_sensitive
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
       owns:
@@ -5106,6 +5136,7 @@ roles:
         - commonroom_sensitive
         - data_team_analyst
         - data_science_readonly
+        - dbt_local_developer
         - facebook_ads
         - iterable
         - linkedin_ads
@@ -5223,6 +5254,7 @@ roles:
   - skhan:
       member_of:
         - analyst_sales
+        - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -5419,6 +5451,7 @@ roles:
   - syasonik:
       member_of:
         - analyst_growth
+        - dbt_local_developer
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6130,6 +6163,19 @@ roles:
           write:
             - dnel_prep.*.*
             - dnel_prod.*.*
+  - lvarathan:
+      member_of:
+        - snowflake_analyst_safe
+        - zuora
+        - zuora_central_sandbox
+        - zuora_dev_sandbox
+        - zuora_api_sandbox_stitch
+        - zuora_stitch_rest_api
+        - zuora_query_api_sandbox
+        - zuora_query_api
+        - zuora_revenue
+      warehouses:
+        - dev_xs
   - kgeorgeson:
       member_of:
         - analyst_sales
@@ -6205,7 +6251,7 @@ roles:
         - customers_db
         - data_science_readonly
         - data_team_analyst
-        - data_manager
+        - dbt_local_developer
         - marketo
         - snowflake_analyst_safe
         - salesforce_sandbox
@@ -7086,6 +7132,10 @@ users:
       can_login: true
       member_of:
         - akanwar
+  - lvarathan:
+      can_login: true
+      member_of:
+        - lvarathan
   - dgonzalez:
       can_login: true
       member_of:

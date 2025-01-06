@@ -1,19 +1,20 @@
 {{
     config(
         materialized='incremental',
-        unique_key='page_view_id'
+        unique_key='page_view_id',
+        snowflake_warehouse=generate_warehouse_name('XL')
     )
 }}
 
 
 WITH all_events AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('snowplow_base_events') }}
 
 ), events AS (
 
-    SELECT * 
+    SELECT *
     FROM all_events
     {% if is_incremental() %}
         WHERE collector_tstamp > DATEADD('days', -1 * {{ var('snowplow:page_view_lookback_days') }}
@@ -22,7 +23,7 @@ WITH all_events AS (
 
 ), web_page_context AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('snowplow_web_page_context') }}
 
 ), prep AS (
@@ -134,7 +135,7 @@ WITH all_events AS (
 
 
     FROM events AS ev
-        INNER JOIN web_page_context AS wp  
+        INNER JOIN web_page_context AS wp
           ON ev.event_id = wp.root_id
 
     WHERE ev.platform = 'web'
@@ -142,7 +143,7 @@ WITH all_events AS (
 
 )
 
-    SELECT 
+    SELECT
       *
     FROM prep
     QUALIFY (ROW_NUMBER() OVER (PARTITION BY page_view_id ORDER BY dvce_created_tstamp))=1

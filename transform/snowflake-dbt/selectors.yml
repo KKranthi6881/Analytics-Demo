@@ -39,6 +39,14 @@ selectors:
           - method: path
             value: models/workspaces
 
+  - name: non_product_models_and_product_models
+    definition:
+      union:
+        - method: selector
+          value: non_product_models
+        - method: selector
+          value: product_models
+
   - name: workspaces
     description: Catch all for workspace models
     definition:

@@ -1,7 +1,8 @@
 {{ config(
         materialized = "incremental",
         unique_key = "dim_behavior_event_sk",
-        tags=['product']
+        tags=['product'],
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -26,9 +27,9 @@
     FROM events
 
     {% if is_incremental() %}
-    
+
     WHERE behavior_at > (SELECT MAX(max_timestamp) FROM {{this}})
-    
+
     {% endif %}
 
     {{ dbt_utils.group_by(n=10) }}

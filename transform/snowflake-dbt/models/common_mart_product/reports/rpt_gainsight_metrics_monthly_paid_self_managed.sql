@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{
@@ -55,7 +56,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       ping_instance_wave_sm.dim_subscription_id,
       sm_subscriptions.dim_subscription_id_original,
       sm_subscriptions.dim_billing_account_id,
@@ -145,11 +146,11 @@
       ping_instance_wave_sm.remote_mirrors_all_time_event,
       ping_instance_wave_sm.projects_enforcing_code_owner_approval_28_days_user,
       ping_instance_wave_sm.project_clusters_enabled_28_days_user,
-      ping_instance_wave_sm.analytics_28_days_user,                           
-      ping_instance_wave_sm.issues_edit_28_days_user,                         
-      ping_instance_wave_sm.user_packages_28_days_user,                            
-      ping_instance_wave_sm.terraform_state_api_28_days_user,                          
-      ping_instance_wave_sm.incident_management_28_days_user,                            
+      ping_instance_wave_sm.analytics_28_days_user,
+      ping_instance_wave_sm.issues_edit_28_days_user,
+      ping_instance_wave_sm.user_packages_28_days_user,
+      ping_instance_wave_sm.terraform_state_api_28_days_user,
+      ping_instance_wave_sm.incident_management_28_days_user,
       -- Wave 3.2
       ping_instance_wave_sm.auto_devops_enabled,
       ping_instance_wave_sm.gitaly_clusters_instance,
@@ -283,20 +284,20 @@
           TRUE, FALSE)                                                                                   AS is_latest_data
     FROM ping_instance_wave_sm
     JOIN sm_subscriptions
-      ON sm_subscriptions.dim_subscription_id = ping_instance_wave_sm.dim_subscription_id 
+      ON sm_subscriptions.dim_subscription_id = ping_instance_wave_sm.dim_subscription_id
     LEFT JOIN seat_link
       ON ping_instance_wave_sm.dim_subscription_id = seat_link.dim_subscription_id
       AND ping_instance_wave_sm.ping_created_date_month = seat_link.snapshot_month
-    LEFT JOIN instance_type_ordering 
+    LEFT JOIN instance_type_ordering
       ON ping_instance_wave_sm.dim_instance_id = instance_type_ordering.instance_uuid
       AND ping_instance_wave_sm.hostname = instance_type_ordering.instance_hostname
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         ping_instance_wave_sm.ping_created_date_month,
         sm_subscriptions.dim_subscription_id_original,
         ping_instance_wave_sm.dim_instance_id,
         ping_instance_wave_sm.hostname
-        ORDER BY 
+        ORDER BY
           ping_instance_wave_sm.ping_created_at DESC,
           instance_type_ordering.ordering_field ASC --prioritizing Production instances
     ) = 1

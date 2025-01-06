@@ -3,7 +3,8 @@
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     on_schema_change='sync_all_columns',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
@@ -23,9 +24,9 @@ WITH flattened AS (
   WHERE behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND has_ide_extension_version_context = TRUE
     {% if is_incremental() %}
-    
+
         AND fct_behavior_structured_event.behavior_at >= (SELECT MAX(behavior_at) FROM {{this}})
-    
+
     {% endif %}
 )
 

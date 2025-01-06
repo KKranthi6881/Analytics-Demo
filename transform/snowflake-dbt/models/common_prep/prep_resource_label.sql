@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -18,9 +19,9 @@
 ]) }}
 
 , resource_label_events AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_resource_label_events_source') }} 
+    FROM {{ ref('gitlab_dotcom_resource_label_events_source') }}
     {% if is_incremental() %}
 
     WHERE created_at > (SELECT MAX(created_at) FROM {{this}})
@@ -35,7 +36,7 @@
 
 ) , joined AS (
 
-    SELECT 
+    SELECT
       resource_label_events.resource_label_event_id                         AS dim_issue_label_id,
       COALESCE(issue_project.project_id,
                 mr_project.project_id)                                      AS dim_project_id,
@@ -58,7 +59,7 @@
       ON resource_label_events.issue_id = prep_issue.issue_id
     LEFT JOIN prep_merge_request
       ON resource_label_events.merge_request_id = prep_merge_request.merge_request_id
-    INNER JOIN dim_date 
+    INNER JOIN dim_date
       ON TO_DATE(resource_label_events.created_at) = dim_date.date_day
     LEFT JOIN namespace_prep
       ON prep_epic.dim_namespace_sk = namespace_prep.dim_namespace_sk

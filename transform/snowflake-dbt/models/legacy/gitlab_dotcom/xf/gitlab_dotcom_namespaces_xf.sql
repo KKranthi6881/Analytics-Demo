@@ -1,5 +1,6 @@
 {{ config({
-    "alias": "gitlab_dotcom_namespaces_xf"
+    "alias": "gitlab_dotcom_namespaces_xf",
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 {% set fields_to_mask = ['namespace_name', 'namespace_path'] %}
@@ -36,12 +37,12 @@ projects AS (
       author_id AS creator_id,
       entity_id AS group_id
     FROM {{ ref('gitlab_dotcom_audit_event_details') }} AS audit_event_details
-    LEFT JOIN {{ ref('gitlab_dotcom_audit_events') }} AS audit_events 
+    LEFT JOIN {{ ref('gitlab_dotcom_audit_events') }} AS audit_events
         ON audit_event_details.audit_event_id = audit_events.audit_event_id
     WHERE entity_type = 'Group'
       AND key_name = 'add'
       AND key_value = 'group'
-  
+
 ), joined AS (
     SELECT
       namespaces.namespace_id,
@@ -70,7 +71,7 @@ projects AS (
       namespaces.ldap_sync_last_sync_at,
       namespaces.lfs_enabled,
       namespaces.parent_id,
-      namespaces.shared_runners_enabled, 
+      namespaces.shared_runners_enabled,
       namespaces.shared_runners_minutes_limit,
       namespaces.extra_shared_runners_minutes_limit,
       namespaces.repository_size_limit,

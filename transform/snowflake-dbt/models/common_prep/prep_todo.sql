@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -15,9 +16,9 @@
 ]) }}
 
 , gitlab_dotcom_todo_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_todos_source') }} 
+    FROM {{ ref('gitlab_dotcom_todos_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -26,7 +27,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_todo_dedupe_source.todo_id                          AS dim_todo_id,
       gitlab_dotcom_todo_dedupe_source.author_id                        AS author_id,
       IFNULL(dim_project.dim_project_id, -1)                            AS dim_project_id,
@@ -36,7 +37,7 @@
       gitlab_dotcom_todo_dedupe_source.created_at::TIMESTAMP            AS created_at,
       gitlab_dotcom_todo_dedupe_source.updated_at::TIMESTAMP            AS updated_at
     FROM gitlab_dotcom_todo_dedupe_source
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON gitlab_dotcom_todo_dedupe_source.project_id = dim_project.dim_project_id
     LEFT JOIN dim_namespace_plan_hist ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND gitlab_dotcom_todo_dedupe_source.created_at >= dim_namespace_plan_hist.valid_from

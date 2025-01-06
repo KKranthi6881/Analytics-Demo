@@ -42,6 +42,7 @@ target_user_roles AS (
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
     ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),
     ('Global XDREnablement Manager ALL ALL ALL', TRUE),
+    ('Global SDR Manager', FALSE),
     ('Executive - Global Minus Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),

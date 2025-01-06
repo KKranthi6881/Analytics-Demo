@@ -148,4 +148,18 @@ models:
         description: DO NOT USE - Data team to create standard seat assignment reporting. Logic will be replaced here when trusted model is available. number_of_seats_assigned / paid_duo_seats Result cannot exceed 100%.
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU.
+      - name: account_owner
+        description: Current account_owner from dim_crm_account
+      - name: parent_crm_account_geo
+        description: Current parent_crm_account from dim_crm_account
+      - name: parent_crm_account_sales_segment
+        description: Current parent_crm_account_sales_segment from dim_crm_account
+      - name: parent_crm_account_industry
+        description: Current parent_crm_account_industry from dim_crm_account
+      - name: technical_account_manager
+        description: Current parent_crm_account_manager from dim_crm_account
+      - name: turn_on_cloud_licensing
+        description: Categories 'Offline', 'No', 'Yes' from Zuora subscription object
+      - name: license_type
+        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), standard cloud licensing ('Yes'), with 'Missing information' label for empty values.
 

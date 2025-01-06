@@ -92,7 +92,7 @@ sm_dedicated_duo_monthly_seats AS ( -- duo pro monthly seats associated entities
   FROM duo_and_paired_tier AS duo
   LEFT JOIN map_installation_subscription_product AS s
     ON s.dim_subscription_id = duo.dim_subscription_id
-    AND DATE_TRUNC(week, s.date_actual) = duo.reporting_month
+    AND DATE_TRUNC(month, s.date_actual) = duo.reporting_month
   LEFT JOIN mart_ping_instance AS m 
     ON m.dim_installation_id = s.dim_installation_id
     AND m.ping_created_date_month = DATE_TRUNC(month, s.date_actual)

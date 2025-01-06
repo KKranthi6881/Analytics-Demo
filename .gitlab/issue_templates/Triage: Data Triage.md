@@ -5,13 +5,14 @@ Please complete all items. Ask questions in the #data slack channel
 --->
 
 # Housekeeping
-* [ ] Title the issue as "<ISO date> Data Triage" e.g. **2020-07-09 Data Triage**
-* [ ] Assign this issue to both the Data Analyst, Analytics Engineer and Data Engineer assigned to Triage
+* [ ] Title the issue as "<ISO date> Data Triage" for the first business day of the week e.g. **2025-01-06 Data Triage**. One triage issue is opened per week; however, triaging tasks should still be done on a daily basis.
+* [ ] Assign this issue to both the Data Analyst, Analytics Engineer, Data Engineer, and Data Scientist assigned to Triage
 * [ ] [Add a weight to the issue](https://about.gitlab.com/handbook/business-ops/data-team/how-we-work/#issue-pointing)
 * [ ] Link any issues opened as a result of Data Triage to this `parent` issue.
-* [ ] Link the previous day triage issue to present day's triage issue.
+* [ ] Link the previous week triage issue to present week's triage issue.
+
 ## Data Analyst tasks
-All tasks below should be checked off at the end of Triage day.
+All tasks below should be checked off at the end of each Triage week.
 
 ### Reply to slack channels
 * [ ] Review each slack message request in the **#data** channel
@@ -27,7 +28,7 @@ All tasks below should be checked off at the end of Triage day.
 
 The focus area for the Analytics Engineer are the `DBT` models including the applied tests. The source for the tasks below are the Airflow logs posted in **#analytics-pipelines** and the Sisense Trusted Data Operations [Dashboard](https://app.periscopedata.com/app/gitlab/756199/TD:-Trusted-Data-Operations-Dashboard).
 
-* [ ] Review each slack message in the **#data-triage** channel, which will inform the triager of what issues have been opened in the data team project that day.  Because this channel can sometimes be difficult to keep track of, you **should** also look at [issues with the ~"Needs Triage" label](https://gitlab.com/gitlab-data/analytics/-/issues?label_name%5B%5D=Needs+Triage&scope=all&state=opened), as this label is added every hour to issues that may have been missed.
+* [ ] Review each slack message in the **#data-triage** channel, which will inform the triager of what issues have been opened in the data team project that week.  Because this channel can sometimes be difficult to keep track of, you **should** also look at [issues with the ~"Needs Triage" label](https://gitlab.com/gitlab-data/analytics/-/issues?label_name%5B%5D=Needs+Triage&scope=all&state=opened), as this label is added every hour to issues that may have been missed.
     - [ ] For each issue opened by a non-Data Team member, label the issue by:
         - [ ] Adding the `Workflow::start (triage)` and `Triage` label
         - [ ] Adding additional [labels](https://about.gitlab.com/handbook/business-ops/data-team/how-we-work/#issue-labeling)
@@ -51,10 +52,10 @@ The focus area for the Analytics Engineer are the `DBT` models including the app
 
 *Occasionally you we encounter connection errors, in which case [re-running the Airflow task](https://airflow.apache.org/docs/apache-airflow/1.10.15/dag-run.html#re-run-tasks) may be more appropriate than creating an issue. If the connection error persists then create an issue and escalate to the triage Data Engineer.*
 
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue in **#analytics-pipelines** and **#data-triage** so that it is clear for the next triager what time to check for issues from.
+* [ ] At the end of your triage week post EOW message to slack along with a link to this issue in **#analytics-pipelines** and **#data-triage** so that it is clear for the next triager what time to check for issues from.
 
 ### Prepare for Next Milestone
-* [ ] Groom Issues for Next Milestone: for issues that have missing or poor requirements, add comments in the issue asking questions to the Business DRI.
+* [ ] Refine Issues for Next Milestone: for issues that have missing or poor requirements, add comments in the issue asking questions to the Business DRI.
 * [ ] Update the planning issues for this milestone and the next milestone
 * [ ] Close/clean-up any irrelevant issues in your backlog.
 
@@ -107,7 +108,7 @@ The focus area for the Data Engineer are the Data Pipelines and Data Infrastruct
 
 In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
 
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
+* [ ] At the end of your working week post EOW message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
 
 ### Data Notification Templates
 
@@ -163,9 +164,6 @@ The link to the Data Team Incident issue is <link>
 
 Several columns were nullified or removed entirely from Snowflake, due to work being done to remove all red / sensitive data from Snowflake.
 You can find details on those columns in the [Sensitive Data Handbook entry](https://internal.gitlab.com/handbook/enterprise-data/platform/sensitive-data/) and use it as a quick check, whenever some clarification request comes over via Slack, where team members are wondering why some data is suddenly missing.
-
-## Finishing the Day
-
 
 /label ~"workflow::In dev" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Priority::1-Ops"
 

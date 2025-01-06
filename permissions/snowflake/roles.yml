@@ -6094,7 +6094,6 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
-        - snowflake_analyst
         - snowflake_analyst_safe
       warehouses:
         - dev_xs

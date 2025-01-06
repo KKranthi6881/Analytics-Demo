@@ -5691,25 +5691,25 @@ models:
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
 
-- name: dim_crm_opportunity_v2
+  - name: dim_crm_opportunity_v2
 
-- name: dim_crm_command_plan
-  description: The sales command plan for a given opportunity.
-  columns:
-  - name: dim_crm_command_plan_sk
-    description: The unique identifier for a command plan
-    data_tests:
-    - unique
-  - name: opportunity_id
-    description: The opportunity ID for a given command plan
-    data_tests:
-    - not_null
+  - name: dim_crm_command_plan
+    description: The sales command plan for a given opportunity.
+    columns:
+      - name: dim_crm_command_plan_sk
+        description: The unique identifier for a command plan
+        data_tests:
+        - unique
+      - name: opportunity_id
+        description: The opportunity ID for a given command plan
+        data_tests:
+        - not_null
 
   
 
-- name: dim_crm_opportunity_owner
+  - name: dim_crm_opportunity_owner
 
-- name: dim_crm_partner_deal
+  - name: dim_crm_partner_deal
 
 
   - name: fct_charge

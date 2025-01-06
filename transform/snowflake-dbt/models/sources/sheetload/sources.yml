@@ -41,13 +41,12 @@ sources:
       - name: communication_certificate
       - name: compensation_certificate
       - name: data_team_capacity
-      - name: data_team_csat_survey_fy2021_q4
       - name: days_sales_outstanding
       - name: days_to_close
       - name: deleted_mrs
       - name: engineering_infra_prod_console_access
       - name: engineering_speciality_prior_to_capture
-        description: > 
+        description: >
           This sheetload is used to retain the Engineering department Job Title specialties prior to 2020-09-30.
           It can also be used as an override of current BambooHR data should the need arise. To use it as an override
           add the appropriate Job Title specialty and the appropriate start and end dates that need to override.
@@ -61,6 +60,7 @@ sources:
       - name: gcp_active_cud
       - name: gitlab_contributing_organizations
       - name: gitlab_certification_tracking_dashboard
+      - name: gitlab_data_driven_attribution_weights
       - name: gitlab_roulette_capacity_history
       - name: gitlab_slack_stats
       - name: google_referrals

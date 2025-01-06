@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -17,9 +18,9 @@
 ]) }}
 
 , gitlab_dotcom_releases_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_releases_dedupe_source') }} 
+    FROM {{ ref('gitlab_dotcom_releases_dedupe_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -28,7 +29,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_releases_dedupe_source.id::NUMBER                                      AS dim_release_id,
       gitlab_dotcom_releases_dedupe_source.project_id::NUMBER                              AS dim_project_id,
       prep_project.ultimate_parent_namespace_id::NUMBER                                    AS ultimate_parent_namespace_id,

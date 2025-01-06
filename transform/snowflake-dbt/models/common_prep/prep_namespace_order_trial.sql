@@ -14,7 +14,6 @@ WITH trial_histories AS (
     updated_at,
     glm_source,
     glm_content,
-    trial_entity,
     trial_type,
     trial_type_name,
     'trial_histories' AS record_source
@@ -69,7 +68,6 @@ final AS (
     trial_orders.dim_subscription_id,
     trial_orders.product_rate_plan_id,
     trial_histories.glm_content,
-    trial_histories.trial_entity,
     trial_histories.trial_type,
     trial_histories.trial_type_name,
     COALESCE(trial_histories.record_source, trial_orders.record_source)                                                                                                                                                                                     AS record_source
@@ -84,7 +82,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@michellecooper",
+    updated_by="@rakreddy",
     created_date="2023-06-19",
-    updated_date="2024-10-17"
+    updated_date="2024-12-13"
 ) }}

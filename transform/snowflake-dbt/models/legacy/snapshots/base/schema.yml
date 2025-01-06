@@ -248,6 +248,24 @@ models:
       - name: valid_from
           - not_null
   
+  - name: sfdc_opportunity_product_snapshots_source
+    description: This is the source model for snapshots of salesforce opportunity products
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - opportunity_product_id
+            - dbt_valid_from
+    columns:
+      - name: opportunity_product_id
+        data_tests:
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
+        data_tests:
+          - not_null
+
   - name: sfdc_contact_snapshots_source
     description: This is the source model for snapshots of the salesforce contact table.
     data_tests:

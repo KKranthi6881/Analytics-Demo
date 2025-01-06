@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -9,7 +10,7 @@
 ]) }}
 
 , renamed AS (
-  
+
     SELECT
       gitlab_dotcom_issue_links_source.issue_link_id        AS dim_issue_link_id,
       -- FOREIGN KEYS

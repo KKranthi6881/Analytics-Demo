@@ -5,10 +5,11 @@
           unique_key='id',
           strategy='check',
           check_cols='all',
+          invalidate_hard_deletes=True,
         )
     }}
     
-    SELECT * 
+    SELECT *
     FROM {{ source('salesforce', 'account') }}
     
 {% endsnapshot %}

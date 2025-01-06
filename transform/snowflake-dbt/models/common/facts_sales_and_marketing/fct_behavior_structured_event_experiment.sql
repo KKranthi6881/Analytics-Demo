@@ -3,10 +3,11 @@
         unique_key = "behavior_structured_event_pk",
         on_schema_change='sync_all_columns',
         cluster_by=['experiment_name'],
-        tags=['product']
+        tags=['product'],
+        snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
-{{ 
+{{
     simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event')
 
@@ -17,7 +18,7 @@
 
     SELECT
 
-      {{ 
+      {{
       dbt_utils.star(from=ref('fct_behavior_structured_event'),
       relation_alias='fct_behavior_structured_event',
       except=[
@@ -27,9 +28,9 @@
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
       }}
-      
+
     FROM fct_behavior_structured_event
     WHERE fct_behavior_structured_event.has_gitlab_experiment_context = TRUE
 

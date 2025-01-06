@@ -16,7 +16,6 @@ renamed AS (
     updated_at::TIMESTAMP                    AS updated_at,
     glm_source::VARCHAR                      AS glm_source,
     glm_content::VARCHAR                     AS glm_content,
-    trial_entity::VARCHAR                    AS trial_entity,
     trial_type::INTEGER                      AS trial_type,
     CASE
       WHEN trial_type::INTEGER = 1 THEN 'Ultimate/Premium'

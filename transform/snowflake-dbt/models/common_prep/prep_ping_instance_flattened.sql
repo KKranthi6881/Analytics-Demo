@@ -6,7 +6,8 @@
     on_schema_change = "sync_all_columns",
     tags=["product", "mnpi_exception"],
     tmp_relation_type = "table"
-
+,
+snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 

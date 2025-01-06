@@ -33,7 +33,10 @@ def create_graph_from_rows(rows: List[Dict]) -> nx.DiGraph:
             for parent in parents:
                 if any(parent == node for node in G.nodes()):
                     G.add_edge(
-                        parent, row["NODE_ID"], weight=G.nodes[parent]["build_time"]
+                        parent,
+                        row["NODE_ID"],
+                        weight=G.nodes[parent]["build_time"]
+                        + row["TOTAL_NODE_RUNTIME"],
                     )
         return G
 

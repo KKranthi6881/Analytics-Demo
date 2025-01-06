@@ -91,11 +91,8 @@ models:
       description: >
         This model calculates the critical path for each dbt invocation. 
         It processes node execution data to create a directed acyclic graph (DAG) 
-        and determines the longest path, which represents the critical path of the dbt run.
+        and determines the critical path of the dbt run.
         The model also generates a Mermaid gantt chart representation of the critical path.
-      config:
-        full_refresh_force: "{{ var('full_refresh_force', False) }}"
-        full_refresh_flag: "{{ flags.FULL_REFRESH }}"
         
       columns:
         - name: invocation_id
@@ -126,6 +123,8 @@ models:
               - node_id
               - materialization
               - was_full_refresh
+      config:
+        occurrence_limit: 50
       
       columns:
         - name: node_id

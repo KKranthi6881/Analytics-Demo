@@ -61,14 +61,14 @@ def model(dbt, session):
     # Set up schema
     session.sql(f'USE SCHEMA "{dbt.this.database}".{dbt.this.schema}').collect()
 
-    OCCURRENCE_LIMIT = 50
+    occurrence_limit = dbt.config.get("occurrence_limit")
 
     # Create the UDF with the session
     mode_histogram_udf = create_calculate_mode_histogram(session)
 
     # Process data
     df = dbt.ref("dbt_node_executions")
-    processed_df = prepare_dataframe(df, OCCURRENCE_LIMIT)
+    processed_df = prepare_dataframe(df, occurrence_limit)
     result_data = calculate_node_summary(processed_df, mode_histogram_udf)
 
     return result_data

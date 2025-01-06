@@ -438,12 +438,12 @@ The name (URL) of the host. This appears as `hostname` in the ping payload. In S
 
 {% docs ping_delivery_type %}
 
-How the product is delivered to the installation (Self-Managed, SaaS). GitLab Dedicated installations are assigned a delivery type of `SaaS`. `ping_delivery_type` is determined using `dim_instance_id`/`uuid` and `is_saas_dedicated` and is defined as 
+How the product is delivered to the installation (Self-Managed, SaaS). GitLab Dedicated installations are assigned a delivery type of `SaaS`. `ping_delivery_type` is determined using `dim_instance_id`/`uuid` and `is_saas_dedicated` and is defined as
 
 ``` sql
 CASE
   WHEN dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS' --dim_instance_id is synonymous with uuid
-  WHEN is_saas_dedicated = TRUE THEN 'SaaS' 
+  WHEN is_saas_dedicated = TRUE THEN 'SaaS'
   ELSE 'Self-Managed'
 END AS ping_delivery_type
 ```
@@ -550,7 +550,7 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% docs latest_version_available_at_ping_creation %}
 
-The most recent version that is available at the time the ping is created. 
+The most recent version that is available at the time the ping is created.
 
 {% enddocs %}
 
@@ -572,8 +572,8 @@ CASE
   WHEN installation_type = 'gitlab-development-kit' THEN TRUE
   WHEN hostname = 'gitlab.com'                      THEN TRUE
   WHEN hostname ILIKE '%.gitlab.com'                THEN TRUE
-  ELSE FALSE 
-END AS is_internal 
+  ELSE FALSE
+END AS is_internal
 ```
 
 {% enddocs %}
@@ -589,7 +589,7 @@ CASE
     'staging.gitlab.com',
     'dr.gitlab.com'
     )                             THEN TRUE
-  ELSE FALSE 
+  ELSE FALSE
 END AS is_staging
 ```
 
@@ -603,7 +603,7 @@ Boolean flag which is set to True if the installation has a valid trial license 
 
 {% docs license_trial_ping_model %}
 
-Boolean flag which is set to True if the installation has a valid trial license at Service Ping creation. This field can be NULL if no license information is provided. There are cases where `license_trial = TRUE` even when an installation is outside of a trial period, so be cautious using this field. 
+Boolean flag which is set to True if the installation has a valid trial license at Service Ping creation. This field can be NULL if no license information is provided. There are cases where `license_trial = TRUE` even when an installation is outside of a trial period, so be cautious using this field.
 
 {% enddocs %}
 
@@ -992,7 +992,7 @@ The date the license expires
 
 The add-ons associated with the license. In [the handbook](https://about.gitlab.com/handbook/support/license-and-renewals/#common-terminology), the term "add-on" is defined as
 
-> An optional extra that can be purchased to increase the limits of what is available in GitLab. Common examples of this are a Seat add-on where additional seats are purchased during the subscription term, or an additional Storage or Units of Compute purchase (on SaaS only). 
+> An optional extra that can be purchased to increase the limits of what is available in GitLab. Common examples of this are a Seat add-on where additional seats are purchased during the subscription term, or an additional Storage or Units of Compute purchase (on SaaS only).
 
 {% enddocs %}
 
@@ -1541,7 +1541,7 @@ The type of event i.e if an event is a strutured event OR an unstructured event 
 
 {% docs event_name_behavior_model %}
 
-Event type of an unstructured event (i.e. change form, click link, submit form etc). Note: WHEN `event=struct` THEN this value will always be `event` and WHEN `event=page_ping` THEN it will be `page_ping` and WHEN `event=page_view` it will be `page_view` 
+Event type of an unstructured event (i.e. change form, click link, submit form etc). Note: WHEN `event=struct` THEN this value will always be `event` and WHEN `event=page_ping` THEN it will be `page_ping` and WHEN `event=page_view` it will be `page_view`
 
 {% enddocs %}
 
@@ -1553,15 +1553,15 @@ The platform is used to distinguish server side events and web events. When `pla
 
 {% docs environment_behavior_model %}
 
-Gitlab.com environment (production, staging etc) of the event. 
+Gitlab.com environment (production, staging etc) of the event.
 
 {% enddocs %}
 
 {% docs event_category %}
 
-The event category i.e. The page or backend section of the application. Example: `projects:merge_requests:creations:new`, `InvitesController`, `projects:issues:designs` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+The event category i.e. The page or backend section of the application. Example: `projects:merge_requests:creations:new`, `InvitesController`, `projects:issues:designs` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`) and **can not be NULL**
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1569,7 +1569,7 @@ Note:
 
 {% docs event_action %}
 
-The action the user takes, or aspect that’s being instrumented. Example: `invite_email_sent`, `join_clicked` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+The action the user takes, or aspect that’s being instrumented. Example: `invite_email_sent`, `join_clicked` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
 Note:
 - It is only populated for strutured events (`event=struct`) and **can not be NULL**
@@ -1579,9 +1579,9 @@ Note:
 
 {% docs event_label %}
 
-An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1591,21 +1591,21 @@ Note:
 
 {% docs clean_event_label %}
 
-An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
-- It includes [REGEX logic](https://docs.snowflake.com/en/sql-reference/functions/regexp_like) to standardize the namespace identifiers in this field. 
+- It includes [REGEX logic](https://docs.snowflake.com/en/sql-reference/functions/regexp_like) to standardize the namespace identifiers in this field.
 Example: If `REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')` THEN `identifier_containing_numbers` ELSE `event_label`.
 
 {% enddocs %}
 
 {% docs event_property %}
 
-An optional string describing the object or the action performed on it. Example: There are four different possible merge request actions: “create”, “merge”, “comment”, and “close”. Each of these would be a possible property value. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string describing the object or the action performed on it. Example: There are four different possible merge request actions: “create”, “merge”, “comment”, and “close”. Each of these would be a possible property value. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1615,7 +1615,7 @@ Note:
 
 An optional numeric data to quantify or further describe the user action. Example: `1` could mean success and `0` could mean failure of an event . See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1623,7 +1623,7 @@ Note:
 
 {% docs max_timestamp_behavior_model %}
 
-The timestamp of the last event for that combination of columns/primary key. This is (defined as `MAX(behavior_at)`). The logic behind using max_timestamp is to avoid daily incremental refresh for all dimensions. 
+The timestamp of the last event for that combination of columns/primary key. This is (defined as `MAX(behavior_at)`). The logic behind using max_timestamp is to avoid daily incremental refresh for all dimensions.
 
 {% enddocs %}
 
@@ -1665,7 +1665,7 @@ The date when the event happened (YYYY-MM-DD). This is based on the `derived_tst
 
 {% docs tracker_version %}
 
-Information about the event tracker version. 
+Information about the event tracker version.
 
 {% enddocs %}
 
@@ -1695,7 +1695,7 @@ Unique User ID set by Snowplow when the user visits GitLab.com for the first tim
 
 {% docs contexts %}
 
-JSON object for custom contexts implemented during tracking implementation. [More information on Snowplow contexts](https://docs.snowplow.io/docs/understanding-your-pipeline/canonical-event/#contexts). [More information on GitLab standard context](https://docs.gitlab.com/ee/development/snowplow/schemas.html#gitlab_standard) 
+JSON object for custom contexts implemented during tracking implementation. [More information on Snowplow contexts](https://docs.snowplow.io/docs/understanding-your-pipeline/canonical-event/#contexts). [More information on GitLab standard context](https://docs.gitlab.com/ee/development/snowplow/schemas.html#gitlab_standard)
 
 {% enddocs %}
 
@@ -1707,7 +1707,7 @@ The page URL example: 'http://www.example.com'.
 
 {% docs page_url_host_path %}
 
-The page URL path of the event **with** the host (gitlab.com) information. Example: `gitlab.com/namespace9495566/project21362945/-/merge_requests/1575`. 
+The page URL path of the event **with** the host (gitlab.com) information. Example: `gitlab.com/namespace9495566/project21362945/-/merge_requests/1575`.
 
 {% enddocs %}
 
@@ -1725,7 +1725,7 @@ Scheme i.e. protocol. Example: 'https'.
 
 {% docs page_url_host %}
 
-Host/Domain information 
+Host/Domain information
 
 {% enddocs %}
 
@@ -1785,7 +1785,7 @@ This field is populated with the Querystring passed in the URL. Example: Branch 
 
 {% docs clean_url_path %}
 
-This field includes [REGEX logic](https://dbt.gitlabdata.com/#!/macro/macro.gitlab_snowflake.clean_url) to standardize the page_url_path field. Example: If `page_url_path` = `/groups/abc/-/group_members` THEN `clean_url_path` = `groups/abc/group_members`. 
+This field includes [REGEX logic](https://dbt.gitlabdata.com/#!/macro/macro.gitlab_snowflake.clean_url) to standardize the page_url_path field. Example: If `page_url_path` = `/groups/abc/-/group_members` THEN `clean_url_path` = `groups/abc/group_members`.
 
 {% enddocs %}
 
@@ -1833,7 +1833,7 @@ If the page URL is part of any page within the Group/Project Security feature on
 
 {% docs min_timestamp_behavior_model %}
 
-The timestamp of the first event for that combination of columns/primary key. This field is defined as MIN (behavior_at). 
+The timestamp of the first event for that combination of columns/primary key. This field is defined as MIN (behavior_at).
 
 {% enddocs %}
 
@@ -1851,13 +1851,13 @@ Surrogate key consisting of referer_url, app_id and referer_url_scheme, easily J
 
 {% docs page_view_start_at %}
 
-Timestamp of when a web page was first rendered for that `fct_behavior_website_page_view_sk`. 
+Timestamp of when a web page was first rendered for that `fct_behavior_website_page_view_sk`.
 
 {% enddocs %}
 
 {% docs page_view_end_at %}
 
-Timestamp of when a web page was last rendered for that `fct_behavior_website_page_view_sk`. 
+Timestamp of when a web page was last rendered for that `fct_behavior_website_page_view_sk`.
 
 {% enddocs %}
 
@@ -1869,37 +1869,37 @@ The referer URL. Example: 'www.google.de/'
 
 {% docs referer_url_path %}
 
-URL path of the referrer page. 
+URL path of the referrer page.
 
 {% enddocs %}
 
 {% docs engaged_seconds %}
 
-Total time (in seconds) user was on the page. This is calculated as difference between page_view_start_at and page_view_end_at. 
+Total time (in seconds) user was on the page. This is calculated as difference between page_view_start_at and page_view_end_at.
 
 {% enddocs %}
 
 {% docs page_load_time_in_ms %}
 
-Total time (in milliseconds) for the page to render. 
+Total time (in milliseconds) for the page to render.
 
 {% enddocs %}
 
 {% docs page_view_index %}
 
-It is the number of page views per user. 
+It is the number of page views per user.
 
 {% enddocs %}
 
 {% docs page_view_in_session_index %}
 
-It is the number of the page views per user per session. 
+It is the number of the page views per user per session.
 
 {% enddocs %}
 
 {% docs event_id_behavior_model %}
 
-Unique identifier for each event. 
+Unique identifier for each event.
 
 {% enddocs %}
 
@@ -2106,7 +2106,7 @@ A change in the quantity of seats purchased.
 
 {% docs price_change_arr %}
 
-The price changes represents discounts provided to the customer. 
+The price changes represents discounts provided to the customer.
 
 {% enddocs %}
 
@@ -2118,7 +2118,7 @@ Change in ARR due to an upward or downward change in the product purchased (i.e.
 
 {% docs end_arr %}
 
-The ARR at the end of the arr_month. 
+The ARR at the end of the arr_month.
 
 {% enddocs %}
 
@@ -2196,8 +2196,8 @@ The date the Value Stream Assessment readout is presented to the prospect/custom
 
 {% docs installation_creation_date %}
 
-Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml) 
-Service Ping metric. For installations where the root user (id = 1) is not deleted, it returns the root user creation date. For installations where the root user 
+Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml)
+Service Ping metric. For installations where the root user (id = 1) is not deleted, it returns the root user creation date. For installations where the root user
 is deleted, it returns the earliest available user creation date.
 
 {% enddocs %}
@@ -2524,7 +2524,7 @@ Boolean flag set to True if the epic's namespace is identified as an internal Gi
 
 {% docs cycle_time_in_days %}
 
-Number of days since created date of opportunity till its closure. For renewal opportunities created date = ARR created date 
+Number of days since created date of opportunity till its closure. For renewal opportunities created date = ARR created date
 
 {% enddocs %}
 
@@ -2998,7 +2998,7 @@ Flag to indicate whether the request for a suggestion was triggered automaticall
 {% enddocs %}
 
 {% docs code_suggestions_options_count %}
- 
+
 The total number of options provided for the current suggestion. A user can select from one of these options.
 
 {% enddocs %}
@@ -3187,7 +3187,7 @@ Name of the redis event (for Redis HLL/unique metrics) or the redis key (for Red
 
 {% docs performance_timing_context %}
 
-Performance Timing fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/org.w3/PerformanceTiming/jsonschema/1-0-0). 
+Performance Timing fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/org.w3/PerformanceTiming/jsonschema/1-0-0).
 
 Definitions for these attributes can be found [here](https://www.w3.org/TR/navigation-timing/#sec-navigation-timing-interface).
 
@@ -3584,36 +3584,36 @@ Boolean flag set to `TRUE` if the suggestion had a `suggestion_stream_completed`
 
 {% docs dimensions_checked_at %}
 
-A timestamp used for checking when the last time the dimensions for the record were updated. 
+A timestamp used for checking when the last time the dimensions for the record were updated.
 
 {% enddocs %}
 
 {% docs has_merge_trains_enabled %}
- 
+
 Flag to indicate a project has turned on the [Merge Trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html) feature
 
 {% enddocs %}
 
 {% docs cost_factor %}
- 
+
 For Shared Runners, whenever a user runs jobs on a specific machine type the cost to GitLab needs to be multiplied by a cost factor as the larger the machine the more expensive it is to run.
 
 {% enddocs %}
 
 {% docs ping_instance_metric_monthly_pk %}
- 
+
 Primary key for the model, consisting of dim_installation_id, metrics_path, and ping_created_date_month
 
 {% enddocs %}
 
 {% docs is_deleted %}
- 
+
 The flag indicating if the record has been deleted
 
 {% enddocs %}
 
 {% docs is_deleted_updated_at %}
- 
+
 The timestamp of when the `is_deleted` flag has been updated
 
 {% enddocs %}
@@ -3722,7 +3722,7 @@ A unique number that identifies the charge. This number is returned as a string.
 
 {% docs rate_plan_charge_version %}
 
-The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge. 
+The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge.
 
 {% enddocs %}
 
@@ -3766,7 +3766,7 @@ Unique identifier of the rate plan charge.
 
 {% docs dim_product_detail_id %}
 
-Unique identifier of the product rate plan charge. 
+Unique identifier of the product rate plan charge.
 
 A product rate plan charge represents a charge model or a set of fees associated with a product rate plan, which is the part of a product that your customers subscribe to. Each product rate plan can have multiple product rate plan charges.
 
@@ -3890,8 +3890,8 @@ Difference between MRR and the previous MRR of a charge
 
 {% docs delta_mrr %}
 
-When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is 
-equal to `-previous_mrr`. 
+When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is
+equal to `-previous_mrr`.
 
 When the subscription is cancelled and it is the last segment of the charge, then the delta_mrr is equal to `-previous_mrr`.
 
@@ -3913,7 +3913,7 @@ Monthly recurring revenue * 12
 
 {% docs previous_arr %}
 
-Previous ARR associated with the 
+Previous ARR associated with the
 
 {% enddocs %}
 
@@ -3965,8 +3965,8 @@ quantity - previous_quantity
 
 {% docs delta_quantity %}
 
-When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is 
-equal to `-previous_quantity`. 
+When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is
+equal to `-previous_quantity`.
 
 When the subscription is cancelled and it is the last segment of the charge, then the delta_mrr is equal to `-previous_quantity`.
 
@@ -4082,8 +4082,8 @@ Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order
 2. Service Ping (Self-Managed fallback)
 3. Seat Link (final Self-Managed fallback)
 
-For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source 
-for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora 
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source
+for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora
 and Service Ping data are unavailable.
 
 {% enddocs %}
@@ -4121,5 +4121,17 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
 For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+
+{% enddocs %}
+
+{% docs is_null_user %}
+
+Indicates if the user is NULL (does not exist).
+
+{% enddocs %}
+
+{% docs latest_event_date_timestamp %}
+
+The latest event_date_timestamp for that grain. Used in downstream fct_event_namespace_monthly model to calculate the plan.
 
 {% enddocs %}

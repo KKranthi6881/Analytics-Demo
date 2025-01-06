@@ -3156,12 +3156,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - ahan:
-      member_of:
-        - snowflake_analyst_safe
-        - salesforce
-      warehouses:
-        - dev_xs
   - akramer:
       member_of: []
       warehouses: []
@@ -6338,10 +6332,6 @@ users:
       can_login: true
       member_of:
         - aghosh
-  - ahan:
-      can_login: true
-      member_of:
-        - ahan
   - akramer:
       can_login: false
       member_of: []

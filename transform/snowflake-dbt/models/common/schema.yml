@@ -1300,6 +1300,8 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: product_category

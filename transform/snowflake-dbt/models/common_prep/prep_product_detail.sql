@@ -83,7 +83,7 @@ WITH zuora_product AS (
       CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
+            OR product_rate_plan_charge_name LIKE '%Storage%'
             OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
         THEN FALSE
         ELSE TRUE
@@ -110,10 +110,9 @@ WITH zuora_product AS (
       END                                                                               AS is_licensed_user_add_on,
       CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
+            OR product_rate_plan_charge_name LIKE '%Administration%' 
+            OR product_rate_plan_charge_name LIKE '%Storage%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,

@@ -9,7 +9,7 @@ SELECT *
 FROM {{ source('gitlab_dotcom', 'ci_builds_metadata') }}
 {% if is_incremental() %}
 
-WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
+WHERE id >= (SELECT MAX(id) FROM {{this}})
 
 {% endif %}
-QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _UPLOADED_AT DESC) = 1

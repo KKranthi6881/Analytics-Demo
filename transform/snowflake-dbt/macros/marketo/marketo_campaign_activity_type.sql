@@ -154,7 +154,12 @@
       WHEN LOWER({{ campaign_name }})  LIKE '%saas%'
         AND LOWER({{ campaign_name }})  LIKE '%trial%'
         THEN 'Form - SaaS Trial'
-    END AS activity_type
+    END AS activity_type,
+    CASE
+      WHEN activity_type IN ('Conference','Conference: Visited Booth','Content Syndication','Event Follow Up Requested','Event: Registered','Exec Roundtable','Gated Content: Analyst Report','Gated Content: Other','Inbound Request: Medium','Inbound Request: Offline - PQL','Owned Event','PF: Content','Self Service Virtual Event','Speaking Session','Sponsored Webcast','Survey: High','Survey: Low','Vendor Meeting','Web Chat (Drift)','Web Chat (Qualified)','Webcast','Webcast: Tech Demo',Workshop')
+        THEN TRUE
+        ELSE FALSE
+    END AS in_current_scoring_model
   
 
 {%- endmacro -%}

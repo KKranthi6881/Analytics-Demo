@@ -28,7 +28,8 @@ def create_calculate_mode_histogram(session):
         if not values:
             return None
         hist, bin_edges = np.histogram(values, bins="auto")
-        return float(bin_edges[np.argmax(hist)])
+        mode_bin_index = np.argmax(hist)
+        return float((bin_edges[mode_bin_index] + bin_edges[mode_bin_index + 1]) / 2)
 
     return calculate_mode_histogram
 

@@ -6185,6 +6185,7 @@ roles:
         - zuora_query_api_sandbox
         - zuora_query_api
         - zuora_revenue
+        - zuora_revenue_secure_share
       warehouses:
         - dev_xs
   - kgeorgeson:

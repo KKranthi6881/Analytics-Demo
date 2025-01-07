@@ -20,6 +20,7 @@ WITH prep_crm_opportunity AS (
  
       -- Keys
       {{ dbt_utils.generate_surrogate_key(['cp_why_now', 'cp_why_do_anything_at_all', 'cp_close_plan', 'cp_identify_pain', 'cp_decision_criteria', 'cp_metrics', 'cp_help', 'cp_score']) }} AS dim_crm_command_plan_sk,
+      -- potentially just pull in opportunity_id instead of generating the surrogate key, seeing that the command plan is based on the opportunity
 
       -- Command Plan fields
       cp_partner,

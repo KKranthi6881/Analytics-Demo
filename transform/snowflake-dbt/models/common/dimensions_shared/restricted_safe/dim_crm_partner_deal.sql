@@ -17,6 +17,10 @@ WITH prep_crm_opportunity AS (
 ), sfdc_opportunity AS (
 
     SELECT 
+
+      -- TO DO: check whether we could use any existing partner dims (or check RAW.SALESFORCE_V2_STITCH.PARTNER)
+
+
       -- Keys
       {{ dbt_utils.generate_surrogate_key(['dr_deal_id', 'fulfillment_partner', 'partner_account', 'partner_margin_percentage', 'partner_discount_calc', 'dr_status']) }} AS dim_partner_deal_sk,
       dr_deal_id, -- note that this is often null, hence we need to create a surrogate key above
@@ -32,7 +36,7 @@ WITH prep_crm_opportunity AS (
       partner_account_partner_track,
       resale_partner_track,
       calculated_partner_track,
-      partner_discount,
+      partner_discount,  -- potentially on the fact table for opportunity
       resale_partner_name,
       cp_partner,
       influence_partner,
@@ -40,10 +44,10 @@ WITH prep_crm_opportunity AS (
       fulfillment_partner_account_name,
       is_focus_partner,
       partner_track,
-      partner_discount_calc,
+      partner_discount_calc, -- potentially on the fact table for opportunity
       fulfillment_partner_partner_track,
       partner_account_account_name,
-      partner_margin_percentage, 
+      partner_margin_percentage, -- potentially on the fact table for opportunity
 
     FROM prep_crm_opportunity
 

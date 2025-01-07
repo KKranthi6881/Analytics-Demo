@@ -7,6 +7,7 @@ from snowflake.snowpark.functions import (
     count,
     array_agg,
     row_number,
+    when,
 )
 from snowflake.snowpark.types import FloatType, ArrayType
 from snowflake.snowpark import Window, DataFrame
@@ -39,8 +40,10 @@ def prepare_dataframe(df: DataFrame, occurrence_limit) -> DataFrame:
         col("run_started_at").desc()
     )
 
-    return df.withColumn("rn", row_number().over(window)).filter(
-        col("rn") <= occurrence_limit
+    return (
+        df.filter(col("node_status") == "success")
+        .withColumn("rn", row_number().over(window))
+        .filter(col("rn") <= occurrence_limit)
     )
 
 
@@ -52,7 +55,9 @@ def calculate_node_summary(df: DataFrame, mode_histogram_udf) -> DataFrame:
         count("*").alias("node_occurrence"),
         min("TOTAL_NODE_RUNTIME").alias("min_runtime"),
         max("TOTAL_NODE_RUNTIME").alias("max_runtime"),
-        mode_histogram_udf(array_agg("TOTAL_NODE_RUNTIME")).alias("mode_runtime"),
+        when(count("*") == 1, min("TOTAL_NODE_RUNTIME"))
+        .otherwise(mode_histogram_udf(array_agg("TOTAL_NODE_RUNTIME")))
+        .alias("mode_runtime"),
     )
 
 

@@ -5,26 +5,26 @@
   ) 
 }}
 
+{% set max_snapshot_date_query %}
+  SELECT MAX(snapshot_day) FROM {{this}}
+{% endset %}
+
+{% set max_snapshot_date = run_query(max_snapshot_date_query) %}
+
 WITH gitlab_dotcom_project_statistics_snapshots AS (
 
   SELECT*
   FROM {{ ref('gitlab_dotcom_project_statistics_snapshots_base') }}
   {% if is_incremental() %}
-  
    WHERE COALESCE(valid_to, CURRENT_DATE) >= (SELECT MAX(snapshot_day) FROM {{this}})
-
-
   {% endif %}
 
 ), gitlab_dotcom_namespace_lineage_historical_daily AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_namespace_lineage_historical_daily') }}
-
   {% if is_incremental() %}
-  
-   WHERE snapshot_day >= (SELECT MAX(snapshot_day) FROM {{this}})
-
+   WHERE snapshot_day >= max_snapshot_date
   {% endif %}
 
 ), date_details AS (
@@ -32,8 +32,11 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
     SELECT *
     FROM {{ ref("dim_date") }}
     -- reduce size of results significantly
-    WHERE date_actual >= (SELECT MAX(snapshot_day) FROM {{this}})
-      AND date_actual <=  {{ dbt.current_timestamp() }}::DATE
+    WHERE date_actual > '2020-03-01'
+      AND date_actual <  {{ dbt.current_timestamp() }}::DATE
+    {% if is_incremental() %}
+      AND date_actual >= max_snapshot_date
+    {% endif %}
 
 ), project_snapshots AS (
 

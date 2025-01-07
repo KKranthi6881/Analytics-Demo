@@ -22,6 +22,27 @@ calculations AS (
     -- Pull all fields from the source table
     {{ dbt_utils.star(from=ref('sfdc_opportunity_snapshots_source', v='2'), except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path']) }},
 
+    -- dates & date ids
+    {{ get_date_id('source.iacv_created_date') }}                                           AS arr_created_date_id,
+    {{ get_date_id('source.created_date') }}                                                AS created_date_id,
+    {{ get_date_id('source.sales_accepted_date') }}                                         AS sales_accepted_date_id,
+    {{ get_date_id('source.close_date') }}                                                  AS close_date_id,
+    {{ get_date_id('source.stage_0_pending_acceptance_date') }}                             AS stage_0_pending_acceptance_date_id,
+    {{ get_date_id('source.stage_1_discovery_date') }}                                      AS stage_1_discovery_date_id,
+    {{ get_date_id('source.stage_2_scoping_date') }}                                        AS stage_2_scoping_date_id,
+    {{ get_date_id('source.stage_3_technical_evaluation_date') }}                           AS stage_3_technical_evaluation_date_id,
+    {{ get_date_id('source.stage_4_proposal_date') }}                                       AS stage_4_proposal_date_id,
+    {{ get_date_id('source.stage_5_negotiating_date') }}                                    AS stage_5_negotiating_date_id,
+    {{ get_date_id('source.stage_6_awaiting_signature_date') }}                             AS stage_6_awaiting_signature_date_id,
+    {{ get_date_id('source.stage_6_closed_won_date') }}                                     AS stage_6_closed_won_date_id,
+    {{ get_date_id('source.stage_6_closed_lost_date') }}                                    AS stage_6_closed_lost_date_id,
+    {{ get_date_id('source.technical_evaluation_date') }}                                   AS technical_evaluation_date_id,
+    {{ get_date_id('source.last_activity_date') }}                                          AS last_activity_date_id,
+    {{ get_date_id('source.sales_last_activity_date') }}                                    AS sales_last_activity_date_id,
+    {{ get_date_id('source.subscription_start_date') }}                                     AS subscription_start_date_id,
+    {{ get_date_id('source.subscription_end_date') }}                                       AS subscription_end_date_id,
+    {{ get_date_id('source.sales_qualified_date') }}                                        AS sales_qualified_date_id,
+    
     -- Opportunity fields
     source.opportunity_id                                                                  AS dim_crm_opportunity_id,
     {{ get_keyed_nulls('source.owner_id') }}                                               AS dim_crm_user_id,
@@ -39,25 +60,7 @@ calculations AS (
     source.order_type_stamped                                                              AS order_type,
     source.opportunity_term                                                                AS opportunity_term_base,
 
-    -- Date ID Fields
-    {{ get_date_id('source.created_date') }}                                              AS created_date_id,
-    {{ get_date_id('source.sales_accepted_date') }}                                       AS sales_accepted_date_id,
-    {{ get_date_id('source.close_date') }}                                                AS close_date_id,
-    {{ get_date_id('source.stage_0_pending_acceptance_date') }}                           AS stage_0_pending_acceptance_date_id,
-    {{ get_date_id('source.stage_1_discovery_date') }}                                    AS stage_1_discovery_date_id,
-    {{ get_date_id('source.stage_2_scoping_date') }}                                      AS stage_2_scoping_date_id,
-    {{ get_date_id('source.stage_3_technical_evaluation_date') }}                         AS stage_3_technical_evaluation_date_id,
-    {{ get_date_id('source.stage_4_proposal_date') }}                                     AS stage_4_proposal_date_id,
-    {{ get_date_id('source.stage_5_negotiating_date') }}                                  AS stage_5_negotiating_date_id,
-    {{ get_date_id('source.stage_6_awaiting_signature_date') }}                           AS stage_6_awaiting_signature_date_id,
-    {{ get_date_id('source.stage_6_closed_won_date') }}                                   AS stage_6_closed_won_date_id,
-    {{ get_date_id('source.stage_6_closed_lost_date') }}                                  AS stage_6_closed_lost_date_id,
-    {{ get_date_id('source.technical_evaluation_date') }}                                 AS technical_evaluation_date_id,
-    {{ get_date_id('source.last_activity_date') }}                                        AS last_activity_date_id,
-    {{ get_date_id('source.sales_last_activity_date') }}                                  AS sales_last_activity_date_id,
-    {{ get_date_id('source.subscription_start_date') }}                                   AS subscription_start_date_id,
-    {{ get_date_id('source.subscription_end_date') }}                                     AS subscription_end_date_id,
-    {{ get_date_id('source.sales_qualified_date') }}                                      AS sales_qualified_date_id,
+   
 
     -- Timestamp and Dates
     DATEDIFF(DAYS, last_activity_date::DATE, CURRENT_DATE)                                 AS days_since_last_activity,
@@ -74,12 +77,12 @@ calculations AS (
       WHEN stage_name = '6-Awaiting Signature' THEN stage_6_awaiting_signature_date
     END                                                                                    AS calculation_days_in_stage_date,
     DATEDIFF(DAYS, calculation_days_in_stage_date::DATE, CURRENT_DATE::DATE) + 1           AS days_in_stage,
+    -- The fiscal year has to be created from scratch instead of joining to the date model because of sales practices which put close dates out 100+ years in the future
     CASE
       WHEN DATE_PART('month', source.close_date) < 2
         THEN DATE_PART('year', source.close_date)
       ELSE (DATE_PART('year', source.close_date) + 1)
     END                                                                                    AS close_fiscal_year,
-    {{ get_date_id('source.iacv_created_date') }}                                          AS arr_created_date_id,
 
     -- Opportunity Details
     {{ sfdc_source_buckets('lead_source') }}

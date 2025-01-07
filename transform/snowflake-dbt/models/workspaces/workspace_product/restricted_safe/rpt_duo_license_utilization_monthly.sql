@@ -44,7 +44,7 @@ SELECT
   CASE WHEN turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
        WHEN turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
        WHEN turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
-       WHEN turn_on_cloud_licensing = '' THEN 'Missing information on cloud licensing'
+       WHEN turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
        ELSE 'error' END
   AS license_type
 FROM mart_arr_all
@@ -322,7 +322,6 @@ final AS (
     COALESCE(a.is_oss_or_edu_rate_plan, FALSE) 
       AS is_oss_or_edu_rate_plan,
     acct.account_owner,
-    acct.crm_account_owner,
     acct.parent_crm_account_geo,
     acct.parent_crm_account_sales_segment,
     acct.parent_crm_account_industry, 

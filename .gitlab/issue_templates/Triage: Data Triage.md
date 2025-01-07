@@ -7,7 +7,7 @@ Please complete all items. Ask questions in the #data slack channel
 # Housekeeping
 * [ ] Title the issue as "<ISO date> Data Triage" for the first business day of the week e.g. **2025-01-06 Data Triage**. One triage issue is opened per week; however, triaging tasks should still be done on a daily basis.
 * [ ] Assign this issue to both the Data Analyst, Analytics Engineer, Data Engineer, and Data Scientist assigned to Triage
-* [ ] [Add a weight to the issue](https://about.gitlab.com/handbook/business-ops/data-team/how-we-work/#issue-pointing)
+* [ ] [Add a weight to the issue](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing)
 * [ ] Link any issues opened as a result of Data Triage to this `parent` issue.
 * [ ] Link the previous week triage issue to present week's triage issue.
 
@@ -31,7 +31,7 @@ The focus area for the Analytics Engineer are the `DBT` models including the app
 * [ ] Review each slack message in the **#data-triage** channel, which will inform the triager of what issues have been opened in the data team project that week.  Because this channel can sometimes be difficult to keep track of, you **should** also look at [issues with the ~"Needs Triage" label](https://gitlab.com/gitlab-data/analytics/-/issues?label_name%5B%5D=Needs+Triage&scope=all&state=opened), as this label is added every hour to issues that may have been missed.
     - [ ] For each issue opened by a non-Data Team member, label the issue by:
         - [ ] Adding the `Workflow::start (triage)` and `Triage` label
-        - [ ] Adding additional [labels](https://about.gitlab.com/handbook/business-ops/data-team/how-we-work/#issue-labeling)
+        - [ ] Adding additional [labels](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling)
         - [ ] Assigning the issue based on:
             - [ ] the [CODEOWNERS file](https://gitlab.com/gitlab-data/analytics/blob/master/CODEOWNERS) for specific dbt model failures
             - [ ] the [functional DRIs](https://about.gitlab.com/handbook/business-ops/data-team/organization/#team-organization)

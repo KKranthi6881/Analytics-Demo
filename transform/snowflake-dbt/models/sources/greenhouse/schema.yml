@@ -490,11 +490,15 @@ models:
             - not_null
     - name: greenhouse_job_posts_source
       description: '{{ doc("greenhouse_job_posts_source") }}'
+      data_tests:
+        - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - job_post_id
+              - job_post_location
       columns:
         - name: job_post_id
           data_tests:
             - not_null
-            - unique
         - name: job_id
         - name: job_post_title
           data_tests:

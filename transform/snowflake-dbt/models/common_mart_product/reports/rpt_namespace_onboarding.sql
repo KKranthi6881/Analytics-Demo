@@ -145,8 +145,8 @@ charges AS ( --First paid subscription for ultimate namespace
   FROM namespaces
   INNER JOIN mart_charge AS charges
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
-  WHERE charges.product_tier_name != 'Storage' --exclude storage payments
-    AND charges.product_tier_name NOT LIKE 'Self-Managed%' --exclude SM plans
+  WHERE charges.is_licensed_user_base_product = TRUE --exclude add-ons, support, etc
+    AND charges.product_deployment_type = 'GitLab.com' --limit to GitLab.com only
     AND charges.dim_namespace_id IS NOT NULL
     AND charges.mrr > 0
   QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date) = 1
@@ -507,7 +507,7 @@ base AS (
 {{ dbt_audit(
     cte_ref="base",
     created_by="@snalamaru",
-    updated_by="@ddeng1",
+    updated_by="@cbraza",
     created_date="2023-11-10",
-    updated_date="2024-11-20"
+    updated_date="2024-12-31"
 ) }}

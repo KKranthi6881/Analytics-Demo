@@ -45,8 +45,8 @@ SELECT
   saas_usage_ping_gitlab_dotcom_namespace_id AS ping_namespace_metric_pk,
 
   --Foreign Keys
-  dim_namespace_id,
-  ping_metric_id,
+  {{ get_keyed_nulls('dim_namespace_id') }}  AS dim_namespace_id,
+  {{ get_keyed_nulls('ping_metric_id') }}    AS ping_metric_id,
 
   --Time attributes
   ping_date,

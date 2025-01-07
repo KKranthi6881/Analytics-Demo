@@ -95,13 +95,13 @@ calculations AS (
     {{ sfdc_deal_size('net_arr', 'deal_size') }},
     CASE
       WHEN order_type_stamped = '1. New - First Order'
-        THEN 'New - First Order'
+        THEN '1) New - First Order'
       WHEN order_type_stamped IN ('2. New - Connected', '3. Growth', '4. Contraction', '5. Churn - Partial', '6. Churn - Final')
-        THEN 'Growth / Connected / Churn / Contraction'
+        THEN '2) Growth (Growth / New - Connected / Churn / Contraction)'
       WHEN order_type_stamped IN ('7. PS / Other')
-        THEN 'Consumption / PS / Other'
+        THEN '3) Consumption / PS / Other'
       ELSE 'Missing order_type_name_grouped'
-    END                                                                                    AS order_type_grouped,
+    END                                                                              AS order_type_grouped,
     {{ growth_type('order_type_stamped', 'arr_basis') }}                                   AS growth_type,
 
     -- Hierarchy
@@ -137,46 +137,6 @@ calculations AS (
     END                                                                                    AS sao_crm_opp_owner_sales_segment_stamped_grouped,
     {{ sales_segment_region_grouped('sao_crm_opp_owner_sales_segment_stamped', 'sao_crm_opp_owner_geo_stamped', 'sao_crm_opp_owner_region_stamped') }}
                                                                                            AS sao_crm_opp_owner_segment_region_stamped_grouped,
-    CASE
-      WHEN is_web_portal_purchase THEN 'Web Direct'
-      WHEN net_arr < 5000 THEN '<5K'
-      WHEN net_arr < 25000 THEN '5-25K'
-      WHEN net_arr < 100000 THEN '25-100K'
-      WHEN net_arr < 250000 THEN '100-250K'
-      WHEN net_arr > 250000 THEN '250K+'
-      ELSE 'Missing opportunity_deal_size'
-    END                                                                                    AS opportunity_deal_size,
-    CASE
-      WHEN net_arr > 0 AND net_arr < 1000
-        THEN '1. (0k -1k)'
-      WHEN net_arr >= 1000 AND net_arr < 10000
-        THEN '2. (1k - 10k)'
-      WHEN net_arr >= 10000 AND net_arr < 50000
-        THEN '3. (10k - 50k)'
-      WHEN net_arr >= 50000 AND net_arr < 100000
-        THEN '4. (50k - 100k)'
-      WHEN net_arr >= 100000 AND net_arr < 250000
-        THEN '5. (100k - 250k)'
-      WHEN net_arr >= 250000 AND net_arr < 500000
-        THEN '6. (250k - 500k)'
-      WHEN net_arr >= 500000 AND net_arr < 1000000
-        THEN '7. (500k-1000k)'
-      WHEN net_arr >= 1000000
-        THEN '8. (>1000k)'
-      ELSE 'Other'
-    END                                                                                    AS calculated_deal_size,
-    CASE
-      WHEN net_arr > -5000
-        THEN '1. < 5k'
-      WHEN net_arr > -20000 AND net_arr <= -5000
-        THEN '2. 5k-20k'
-      WHEN net_arr > -50000 AND net_arr <= -20000
-        THEN '3. 20k-50k'
-      WHEN net_arr > -100000 AND net_arr <= -50000
-        THEN '4. 50k-100k'
-      WHEN net_arr < -100000
-        THEN '5. 100k+'
-    END                                                                                    AS churned_contraction_net_arr_bucket,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS sales_segment,
     {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp') }}                      AS parent_segment,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS division_sales_segment_stamped,

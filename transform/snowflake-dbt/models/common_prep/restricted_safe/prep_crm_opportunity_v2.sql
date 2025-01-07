@@ -461,6 +461,64 @@ final AS (
     base.incremental_acv / linear_attribution_base.count_crm_attribution_touchpoints      AS weighted_linear_iacv,
 
     -- opportunity attributes
+
+    /* 
+    the following fields use a net_arr which is calculated in this model, not the net_arr 
+    that comes from SFDC
+    */ 
+
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1 - Small (<5k)'
+      WHEN net_arr >=5000 AND net_arr < 25000
+        THEN '2 - Medium (5k - 25k)'
+      WHEN net_arr >=25000 AND net_arr < 100000
+        THEN '3 - Big (25k - 100k)'
+      WHEN net_arr >= 100000
+        THEN '4 - Jumbo (>100k)'
+      ELSE 'Other'
+    END                                                          AS deal_size,
+
+    CASE
+      WHEN is_web_portal_purchase THEN 'Web Direct'
+      WHEN net_arr < 5000 THEN '<5K'
+      WHEN net_arr < 25000 THEN '5-25K'
+      WHEN net_arr < 100000 THEN '25-100K'
+      WHEN net_arr < 250000 THEN '100-250K'
+      WHEN net_arr > 250000 THEN '250K+'
+      ELSE 'Missing opportunity_deal_size'
+    END                                                                                    AS opportunity_deal_size,
+    CASE
+      WHEN net_arr > 0 AND net_arr < 1000
+        THEN '1. (0k -1k)'
+      WHEN net_arr >= 1000 AND net_arr < 10000
+        THEN '2. (1k - 10k)'
+      WHEN net_arr >= 10000 AND net_arr < 50000
+        THEN '3. (10k - 50k)'
+      WHEN net_arr >= 50000 AND net_arr < 100000
+        THEN '4. (50k - 100k)'
+      WHEN net_arr >= 100000 AND net_arr < 250000
+        THEN '5. (100k - 250k)'
+      WHEN net_arr >= 250000 AND net_arr < 500000
+        THEN '6. (250k - 500k)'
+      WHEN net_arr >= 500000 AND net_arr < 1000000
+        THEN '7. (500k-1000k)'
+      WHEN net_arr >= 1000000
+        THEN '8. (>1000k)'
+      ELSE 'Other'
+    END                                                                                    AS calculated_deal_size,
+    CASE
+      WHEN net_arr > -5000
+        THEN '1. < 5k'
+      WHEN net_arr > -20000 AND net_arr <= -5000
+        THEN '2. 5k-20k'
+      WHEN net_arr > -50000 AND net_arr <= -20000
+        THEN '3. 20k-50k'
+      WHEN net_arr > -100000 AND net_arr <= -50000
+        THEN '4. 50k-100k'
+      WHEN net_arr < -100000
+        THEN '5. 100k+'
+    END                                                                                    AS churned_contraction_net_arr_bucket,
     CASE
       WHEN net_arr > -5000
         AND is_eligible_churn_contraction = 1

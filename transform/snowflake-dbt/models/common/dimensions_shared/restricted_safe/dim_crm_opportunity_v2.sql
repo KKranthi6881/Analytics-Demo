@@ -17,6 +17,10 @@ WITH prep_crm_opportunity AS (
 ), final_opportunities AS (
 
     SELECT
+
+      -- TO DO: decide whether we want a separate surrogate key from the dim_crm_opportunity_id natural key
+
+
       -- Primary key
       prep_crm_opportunity.dim_crm_opportunity_id
       
@@ -25,7 +29,7 @@ WITH prep_crm_opportunity AS (
 
 
       -- more columns to be added
-      
+
 
     FROM prep_crm_opportunity
 )

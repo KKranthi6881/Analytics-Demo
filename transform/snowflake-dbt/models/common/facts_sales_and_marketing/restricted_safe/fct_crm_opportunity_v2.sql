@@ -3,7 +3,7 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_crm_opportunity', 'prep_crm_opportunity')
+      ('prep_crm_opportunity', 'prep_crm_opportunity')
 ]) }}
 
 , sfdc_opportunity AS (
@@ -17,14 +17,17 @@
 
     SELECT 
 
+      -- Primary Key
+
+      -- TO DO: decide grain https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/#keys-for-fact-tables
+        -- perhaps this is the state that the opportunity is in 
+
+      sfdc_opportunity.dim_crm_opportunity_id        AS opportunity_id, -- or opportunity_pk based on new naming convention?
+
+      -- Foreign Keys
+
       -- TO DO: investigate where to use get_keyed_nulls macro
 
-
-
-
-
-      -- Keys
-      sfdc_opportunity.dim_crm_opportunity_id        AS opportunity_id,
       sfdc_opportunity.dim_crm_account_id, 
       sfdc_opportunity.merged_opportunity_id         AS merged_crm_opportunity_id,
       sfdc_opportunity.dim_crm_account_id,
@@ -49,6 +52,8 @@
       sfdc_opportunity.next_steps AS next_steps,
 
       -- Dates
+
+      -- only including date id columns rather than the natural dates themselves
       {# sfdc_opportunity.created_date, #}
       sfdc_opportunity.created_date_id,
       {# sfdc_opportunity.sales_accepted_date, #}
@@ -78,7 +83,7 @@
       sfdc_opportunity.stage_6_closed_won_date_id,
       {# sfdc_opportunity.stage_6_closed_lost_date, #}
       sfdc_opportunity.stage_6_closed_lost_date_id,
-      sfdc_opportunity.days_in_0_pending_acceptance,
+      sfdc_opportunity.days_in_0_pending_acceptance, -- do these get updated each day for the latest stage?
       sfdc_opportunity.days_in_1_discovery,
       sfdc_opportunity.days_in_2_scoping,
       sfdc_opportunity.days_in_3_technical_evaluation,

@@ -170,7 +170,7 @@ abm_tier_unioned AS (
 base AS (
 
   SELECT
-    sfdc_opportunity.*,
+    {{ dbt_utils.star(from=ref('prep_crm_opportunity_daily'), except=["net_arr", "opportunity_term", "is_won"],relation_alias="sfdc_opportunity")}},
     sfdc_account_snapshot.dim_crm_user_id                                                 AS dim_crm_account_user_id,
     sfdc_account_snapshot.parent_crm_account_geo,
     sfdc_account_snapshot.crm_account_owner_sales_segment,
@@ -228,37 +228,11 @@ base AS (
 final AS (
 
   SELECT
-    -- dates & date ids
-    {{ get_date_id('base.iacv_created_date') }}                                           AS arr_created_date_id,
-    {{ get_date_id('base.created_date') }}                                                AS created_date_id,
-    {{ get_date_id('base.sales_accepted_date') }}                                         AS sales_accepted_date_id,
-    {{ get_date_id('base.close_date') }}                                                  AS close_date_id,
-    {{ get_date_id('base.stage_0_pending_acceptance_date') }}                             AS stage_0_pending_acceptance_date_id,
-    {{ get_date_id('base.stage_1_discovery_date') }}                                      AS stage_1_discovery_date_id,
-    {{ get_date_id('base.stage_2_scoping_date') }}                                        AS stage_2_scoping_date_id,
-    {{ get_date_id('base.stage_3_technical_evaluation_date') }}                           AS stage_3_technical_evaluation_date_id,
-    {{ get_date_id('base.stage_4_proposal_date') }}                                       AS stage_4_proposal_date_id,
-    {{ get_date_id('base.stage_5_negotiating_date') }}                                    AS stage_5_negotiating_date_id,
-    {{ get_date_id('base.stage_6_awaiting_signature_date') }}                             AS stage_6_awaiting_signature_date_id,
-    {{ get_date_id('base.stage_6_closed_won_date') }}                                     AS stage_6_closed_won_date_id,
-    {{ get_date_id('base.stage_6_closed_lost_date') }}                                    AS stage_6_closed_lost_date_id,
-    {{ get_date_id('base.technical_evaluation_date') }}                                   AS technical_evaluation_date_id,
-    {{ get_date_id('base.last_activity_date') }}                                          AS last_activity_date_id,
-    {{ get_date_id('base.sales_last_activity_date') }}                                    AS sales_last_activity_date_id,
-    {{ get_date_id('base.subscription_start_date') }}                                     AS subscription_start_date_id,
-    {{ get_date_id('base.subscription_end_date') }}                                       AS subscription_end_date_id,
-    {{ get_date_id('base.sales_qualified_date') }}                                        AS sales_qualified_date_id,
+    base.*,
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                AS close_fiscal_quarter_date,
     90 - DATEDIFF(DAY, base.snapshot_date, close_date.last_day_of_fiscal_quarter)         AS close_day_of_fiscal_quarter_normalised,
-    -- The fiscal year has to be created from scratch instead of joining to the date model because of sales practices which put close dates out 100+ years in the future
-    CASE
-      WHEN DATE_PART('month', base.close_date) < 2
-        THEN DATE_PART('year', base.close_date)
-      ELSE (DATE_PART('year', base.close_date) + 1)
-    END                                                                                   AS close_fiscal_year,
-    base.iacv_created_date                                                                AS arr_created_date,
     arr_created_date.fiscal_quarter_name_fy                                               AS arr_created_fiscal_quarter_name,
     arr_created_date.first_day_of_fiscal_quarter                                          AS arr_created_fiscal_quarter_date,
     created_date.fiscal_quarter_name_fy                                                   AS created_fiscal_quarter_name,
@@ -277,8 +251,8 @@ final AS (
     END                                                                                   AS opportunity_based_iacv_to_net_arr_ratio,
     -- If there is no opportunity, use a default table ratio
     -- I am faking that using the upper CTE, that should be replaced by the official table
-    -- calculated base.net_arr
-    -- uses ratios to estimate the base.net_arr based on iacv if open or net_iacv if closed
+    -- calculated net_arr
+    -- uses ratios to estimate the net_arr based on iacv if open or net_iacv if closed
     -- if there is an opportunity based ratio, use that, if not, use default from segment / order type
     -- NUANCE: Lost deals might not have net_incremental_acv populated, so we must rely on iacv
     -- Using opty ratio for open deals doesn't seem to work well
@@ -408,7 +382,7 @@ final AS (
         -- Contract Reset, Decomission
         AND base.opportunity_category_live IN ('Standard', 'Ramp Deal', 'Internal Correction')
         -- Exclude Deals with nARR < 0
-        AND base.net_arr > 0
+        AND net_arr > 0
         THEN 1
       ELSE 0
     END                                                                                   AS is_eligible_asp_analysis,
@@ -450,11 +424,6 @@ final AS (
       ELSE 0
     END                                                                                   AS is_eligible_churn_contraction,
     CASE
-      WHEN base.stage_name IN ('10-Duplicate')
-        THEN 1
-      ELSE 0
-    END                                                                                   AS is_duplicate,
-    CASE
       WHEN base.opportunity_category_live IN ('Credit')
         THEN 1
       ELSE 0
@@ -493,31 +462,22 @@ final AS (
 
     -- opportunity attributes
     CASE
-      WHEN base.days_in_sao < 0 THEN '1. Closed in < 0 days'
-      WHEN base.days_in_sao BETWEEN 0 AND 30 THEN '2. Closed in 0-30 days'
-      WHEN base.days_in_sao BETWEEN 31 AND 60 THEN '3. Closed in 31-60 days'
-      WHEN base.days_in_sao BETWEEN 61 AND 90 THEN '4. Closed in 61-90 days'
-      WHEN base.days_in_sao BETWEEN 91 AND 180 THEN '5. Closed in 91-180 days'
-      WHEN base.days_in_sao BETWEEN 181 AND 270 THEN '6. Closed in 181-270 days'
-      WHEN base.days_in_sao > 270 THEN '7. Closed in > 270 days'
-    END                                                                                   AS closed_buckets,
-    CASE
-      WHEN base.net_arr > -5000
+      WHEN net_arr > -5000
         AND is_eligible_churn_contraction = 1
         THEN '1. < 5k'
-      WHEN base.net_arr > -20000
-        AND base.net_arr <= -5000
+      WHEN net_arr > -20000
+        AND net_arr <= -5000
         AND is_eligible_churn_contraction = 1
         THEN '2. 5k-20k'
-      WHEN base.net_arr > -50000
-        AND base.net_arr <= -20000
+      WHEN net_arr > -50000
+        AND net_arr <= -20000
         AND is_eligible_churn_contraction = 1
         THEN '3. 20k-50k'
-      WHEN base.net_arr > -100000
-        AND base.net_arr <= -50000
+      WHEN net_arr > -100000
+        AND net_arr <= -50000
         AND is_eligible_churn_contraction = 1
         THEN '4. 50k-100k'
-      WHEN base.net_arr < -100000
+      WHEN net_arr < -100000
         AND is_eligible_churn_contraction = 1
         THEN '5. 100k+'
     END                                                                                   AS churn_contraction_net_arr_bucket,
@@ -548,28 +508,6 @@ final AS (
         THEN '4. Churn'
       ELSE '5. Other'
     END                                                                                   AS deal_category,
-    COALESCE(base.reason_for_loss, base.downgrade_reason)                                 AS reason_for_loss_staged,
-    CASE
-      WHEN reason_for_loss_staged IN ('Do Nothing', 'Other', 'Competitive Loss', 'Operational Silos')
-        OR reason_for_loss_staged IS NULL
-        THEN 'Unknown'
-      WHEN reason_for_loss_staged IN (
-          'Missing Feature', 'Product value/gaps', 'Product Value / Gaps',
-          'Stayed with Community Edition', 'Budget/Value Unperceived'
-        )
-        THEN 'Product Value / Gaps'
-      WHEN reason_for_loss_staged IN ('Lack of Engagement / Sponsor', 'Went Silent', 'Evangelist Left')
-        THEN 'Lack of Engagement / Sponsor'
-      WHEN reason_for_loss_staged IN ('Loss of Budget', 'No budget')
-        THEN 'Loss of Budget'
-      WHEN reason_for_loss_staged = 'Merged into another opportunity'
-        THEN 'Merged Opp'
-      WHEN reason_for_loss_staged = 'Stale Opportunity'
-        THEN 'No Progression - Auto-close'
-      WHEN reason_for_loss_staged IN ('Product Quality / Availability', 'Product quality/availability')
-        THEN 'Product Quality / Availability'
-      ELSE reason_for_loss_staged
-    END                                                                                   AS reason_for_loss_calc,
     CASE
       WHEN (
         (
@@ -671,35 +609,35 @@ final AS (
           OR sfdc_opportunity_stage.is_won = 1
         )
         AND is_eligible_churn_contraction = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS booked_churned_contraction_net_arr,
 
     CASE
       WHEN is_eligible_churn_contraction = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS churned_contraction_net_arr,
     CASE
       WHEN is_eligible_open_pipeline = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS open_1plus_net_arr,
     CASE
       WHEN is_eligible_open_pipeline = 1
         AND base.is_stage_3_plus = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS open_3plus_net_arr,
     CASE
       WHEN is_eligible_open_pipeline = 1
         AND base.is_stage_4_plus = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS open_4plus_net_arr,
     CASE
       WHEN is_booked_net_arr = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS booked_net_arr,
     CASE
@@ -764,11 +702,10 @@ final AS (
     CASE
       WHEN arr_created_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_net_arr_pipeline_created = 1
-        THEN base.net_arr
+        THEN net_arr
       ELSE 0
     END                                                                                   AS created_and_won_same_quarter_net_arr,
-    IFF(base.comp_new_logo_override = 'Yes', 1, 0)                                        AS is_comp_new_logo_override,
-    IFF(arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name AND is_net_arr_pipeline_created = 1, base.net_arr, 0)          
+    IFF(arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name AND is_net_arr_pipeline_created = 1, net_arr, 0)          
                                                                                           AS created_in_snapshot_quarter_net_arr,
     IFF(arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name AND is_net_arr_pipeline_created = 1, calculated_deal_count, 0) 
                                                                                           AS created_in_snapshot_quarter_deal_count,
@@ -886,7 +823,7 @@ final AS (
     CASE
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
         AND is_net_arr_pipeline_created = 1
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS created_arr_in_snapshot_quarter,
 
     CASE
@@ -905,7 +842,7 @@ final AS (
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_booked_net_arr = TRUE
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS booked_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
@@ -930,19 +867,19 @@ final AS (
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_eligible_open_pipeline = 1
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS open_1plus_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_eligible_open_pipeline = 1
         AND base.is_stage_3_plus = 1
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS open_3plus_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_eligible_open_pipeline = 1
         AND base.is_stage_4_plus = 1
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS open_4plus_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
@@ -968,26 +905,26 @@ final AS (
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_booked_net_arr = TRUE
-        AND base.net_arr > 0
+        AND net_arr > 0
         THEN 1
     END                                                                                   AS positive_booked_deal_count_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_booked_net_arr = TRUE
-        AND base.net_arr > 0
-        THEN base.net_arr
+        AND net_arr > 0
+        THEN net_arr
     END                                                                                   AS positive_booked_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_eligible_open_pipeline = 1
-        AND base.net_arr > 0
+        AND net_arr > 0
         THEN 1
     END                                                                                   AS positive_open_deal_count_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_eligible_open_pipeline = 1
-        AND base.net_arr > 0
-        THEN base.net_arr
+        AND net_arr > 0
+        THEN net_arr
     END                                                                                   AS positive_open_net_arr_in_snapshot_quarter,
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
@@ -997,14 +934,14 @@ final AS (
     CASE
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND base.is_closed = 'TRUE'
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS closed_net_arr_in_snapshot_quarter,
     -- Overall Sales Metrics
 
     -- This code calculates sales metrics without specific quarter alignment
     CASE
       WHEN is_net_arr_pipeline_created = 1
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS created_arr,
 
     CASE
@@ -1025,23 +962,23 @@ final AS (
     -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
     CASE
       WHEN is_booked_net_arr = TRUE
-        AND base.net_arr > 0
+        AND net_arr > 0
         THEN 1
     END                                                                                   AS positive_booked_deal_count,
     CASE
       WHEN is_booked_net_arr = TRUE
-        AND base.net_arr > 0
-        THEN base.net_arr
+        AND net_arr > 0
+        THEN net_arr
     END                                                                                   AS positive_booked_net_arr,
     CASE
       WHEN is_eligible_open_pipeline = 1
-        AND base.net_arr > 0
+        AND net_arr > 0
         THEN 1
     END                                                                                   AS positive_open_deal_count,
     CASE
       WHEN is_eligible_open_pipeline = 1
-        AND base.net_arr > 0
-        THEN base.net_arr
+        AND net_arr > 0
+        THEN net_arr
     END                                                                                   AS positive_open_net_arr,
     CASE
       WHEN base.is_closed = 'TRUE'
@@ -1049,7 +986,7 @@ final AS (
     END                                                                                   AS closed_deals,
     CASE
       WHEN base.is_closed = 'TRUE'
-        THEN base.net_arr
+        THEN net_arr
     END                                                                                   AS closed_net_arr
   FROM base
   INNER JOIN sfdc_opportunity_stage

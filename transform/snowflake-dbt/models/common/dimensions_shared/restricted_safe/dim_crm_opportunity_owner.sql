@@ -18,6 +18,8 @@ WITH prep_crm_opportunity AS (
 
     SELECT 
 
+      -- TO DO: Plan A = check whether we can pull from dim_crm_user, in which case potentially we wouldn't need a separate dimension. Could just use that for the mart table
+
       -- Keys
       {{ dbt_utils.generate_surrogate_key(['dim_crm_user_id', 'crm_business_dev_rep_id', 'crm_sales_dev_rep_id', 'opportunity_owner_role']) }} AS dim_crm_opportunity_owner_sk, -- TBD if other columns required for unique values
       dim_crm_user_id AS owner_id, -- renaming to have consistent downstream use

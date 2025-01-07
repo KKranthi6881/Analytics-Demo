@@ -34,7 +34,7 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
     -- reduce size of results significantly
     WHERE date_actual > '2020-03-01'
       AND date_actual <  {{ dbt.current_timestamp() }}::DATE
-    % if is_incremental() %}
+    {% if is_incremental() %}
       AND date_actual >= {{ max_snapshot_date }}
     {% endif %}
 

@@ -26,6 +26,7 @@ BASE_URL = "https://api.ziphq.com/"
 
 TIMEOUT = 60
 
+
 def get_start_and_end_date() -> Tuple[int, int]:
     """
     Get the start and end date and convert to epoch.
@@ -78,6 +79,7 @@ def upload_payload_to_snowflake(
     )
     loader_engine.dispose()
 
+
 def get_response(params, page, table_name) -> Any:
 
     """
@@ -101,8 +103,9 @@ def get_response(params, page, table_name) -> Any:
             sleep(60)
         error(f"Error occurred: {e}")
         return None
-    
-def extract_json_next_page_token(response) -> Any:
+
+
+def extract_json_and_next_page_token(response) -> Any:
     """
     Extract json from response.
     """
@@ -110,5 +113,5 @@ def extract_json_next_page_token(response) -> Any:
     response_list = response_json["list"]
     # if the response contains "next_page_token" then paginate
     next_page_token = response_json.get("next_page_token")
-    
+
     return response_list, next_page_token

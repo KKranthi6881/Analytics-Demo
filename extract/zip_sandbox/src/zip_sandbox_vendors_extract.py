@@ -4,15 +4,20 @@ Extract Zip data from the Zip API.
 
 import os
 import sys
-from logging import error, info
-from time import sleep
+from logging import info
 from typing import Dict, Union
 
-from utils import get_start_and_end_date, upload_events_to_snowflake, get_response
+from utils import (
+    get_start_and_end_date,
+    upload_events_to_snowflake,
+    get_response,
+    extract_json_and_next_page_token,
+)
 
 config_dict = os.environ.copy()
 
 PAGE_SIZE = 100
+
 
 def get_zip_vendors(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
@@ -26,15 +31,12 @@ def get_zip_vendors(start_epoch: int, end_epoch: int, table_name: str) -> list:
         "page_size": PAGE_SIZE,
     }
     while True:
-        response = get_response(params,page,table_name)
+        response = get_response(params, page, table_name)
         if response.status_code == 200:
-            response_json = response.json()
-            response_list = response_json["list"]
+
+            response_list, next_page_token = extract_json_and_next_page_token(response)
 
             reports_list.extend(response_list)
-
-            # if the response contains "next_page_token" then paginate
-            next_page_token = response_json.get("next_page_token")
 
             if next_page_token is not None:
                 params = {
@@ -47,13 +49,6 @@ def get_zip_vendors(start_epoch: int, end_epoch: int, table_name: str) -> list:
             else:
                 info("Extracted all records")
                 break
-        elif (
-            response.status_code == 429
-        ):  # if we hit rate limit, wait 60 seconds and try again
-            info(
-                f"Rate limit exceeded: {response.status_code}, waiting for 60 seconds before sending another request"
-            )
-            sleep(60)
 
     return reports_list
 

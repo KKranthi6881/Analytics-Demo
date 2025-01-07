@@ -19,7 +19,7 @@ if __name__ == "__main__":
     fire.Fire(
         {
             "vendors": zip_sandbox_vendors_extract,
-            "requests": zip_sandbox_requests_extract
+            "requests": zip_sandbox_requests_extract,
         }
     )
     info("Complete.")

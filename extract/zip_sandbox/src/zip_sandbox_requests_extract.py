@@ -3,15 +3,19 @@ Extract Zip data from the Zip API.
 """
 
 import os
-import sys
-import json
-from logging import basicConfig, error, getLogger, info
+from logging import info
 from typing import Dict, Union
-from utils import get_start_and_end_date, upload_events_to_snowflake, get_response, extract_json_next_page_token
+from utils import (
+    get_start_and_end_date,
+    upload_events_to_snowflake,
+    get_response,
+    extract_json_and_next_page_token,
+)
 
 config_dict = os.environ.copy()
 
 PAGE_SIZE = 100
+
 
 def get_zip_requests(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
@@ -25,10 +29,10 @@ def get_zip_requests(start_epoch: int, end_epoch: int, table_name: str) -> list:
         "page_size": PAGE_SIZE,
     }
     while True:
-        response = get_response(params,page,table_name)
+        response = get_response(params, page, table_name)
         if response.status_code == 200:
 
-            response_list, next_page_token = extract_json_next_page_token(response)
+            response_list, next_page_token = extract_json_and_next_page_token(response)
 
             reports_list.extend(response_list)
 

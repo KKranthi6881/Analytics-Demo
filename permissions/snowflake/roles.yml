@@ -20,6 +20,8 @@ databases:
       shared: false
   - zoominfo_inbound:
       shared: true
+  - zuora_snow_usw2_prod_001_zuora_inhevie:
+      shared: true
   - monte_carlo:
       shared: true
   - feature_store:
@@ -693,6 +695,7 @@ roles:
         - transformer
         - snowflake_db
         - static_admin
+        - zuora_revenue_secure_share
         - zoominfo
       warehouses:
         - dev_l
@@ -1182,6 +1185,7 @@ roles:
         - snowflake_db
         - zoominfo
         - static_sensitive_readonly
+        - zuora_revenue_secure_share
       owns:
         schemas:
           - prod.common
@@ -3060,6 +3064,19 @@ roles:
           read:
             - raw.zuora_revenue.*
             - prep.zuora_revenue.*
+  - zuora_revenue_secure_share:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie
+        schemas:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie
+        tables:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie.*
   - clari:
       warehouses:
         - dev_xs
@@ -3154,12 +3171,6 @@ roles:
   - aghosh:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ahan:
-      member_of:
-        - snowflake_analyst_safe
-        - salesforce
       warehouses:
         - dev_xs
   - akramer:
@@ -6100,7 +6111,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - alasch:
@@ -6174,6 +6185,7 @@ roles:
         - zuora_query_api_sandbox
         - zuora_query_api
         - zuora_revenue
+        - zuora_revenue_secure_share
       warehouses:
         - dev_xs
   - kgeorgeson:
@@ -6338,10 +6350,6 @@ users:
       can_login: true
       member_of:
         - aghosh
-  - ahan:
-      can_login: true
-      member_of:
-        - ahan
   - akramer:
       can_login: false
       member_of: []

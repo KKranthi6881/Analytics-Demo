@@ -55,19 +55,19 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: Flag for rate plans containing OSS or EDU.
       - name: account_owner
-        description: account_owner from dim_crm_account
+        description: Current account_owner from dim_crm_account
       - name: parent_crm_account_geo
-        description: parent_crm_account from dim_crm_account
+        description: Current parent_crm_account from dim_crm_account
       - name: parent_crm_account_sales_segment
-        description: parent_crm_account_sales_segment from dim_crm_account
+        description: Current parent_crm_account_sales_segment from dim_crm_account
       - name: parent_crm_account_industry
-        description: parent_crm_account_industry from dim_crm_account
+        description: Current parent_crm_account_industry from dim_crm_account
       - name: technical_account_manager
-        description: parent_crm_account_manager from dim_crm_account
+        description: Current parent_crm_account_manager from dim_crm_account
       - name: turn_on_cloud_licensing
         description: Categories 'Offline', 'No', 'Yes' from Zuora subscription object
       - name: license_type
-        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), standard cloud licensing ('Yes'), with 'Missing information' label for empty values.
+        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 
   - name:  wk_rpt_gitlab_registered_users_monthly
     description: '{{ doc("wk_rpt_gitlab_registered_users_monthly") }}'
@@ -161,5 +161,5 @@ models:
       - name: turn_on_cloud_licensing
         description: Categories 'Offline', 'No', 'Yes' from Zuora subscription object
       - name: license_type
-        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), standard cloud licensing ('Yes'), with 'Missing information' label for empty values.
+        description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 

@@ -169,7 +169,7 @@ abm_tier_unioned AS (
 base AS (
 
   SELECT
-    {{ dbt_utils.star(from=ref('prep_crm_opportunity_daily'), except=["net_arr", "opportunity_term", "is_won"],relation_alias="sfdc_opportunity")}},
+    {{ dbt_utils.star(from=ref('prep_crm_opportunity_daily'), except=["net_arr", "opportunity_term", "is_won", "deal_size"],relation_alias="sfdc_opportunity")}},
     sfdc_account_snapshot.dim_crm_user_id                                                 AS dim_crm_account_user_id,
     sfdc_account_snapshot.parent_crm_account_geo,
     sfdc_account_snapshot.crm_account_owner_sales_segment,

@@ -3000,6 +3000,11 @@ models:
           - unique
       - name: user_id
         description: Natural key representing the unique identifier for the user.
+      - name: it_job_title_hierarchy
+        description: > 
+          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
+          managers, or individual contributors within IT, information systems, or engineering. Titles 
+          outside these areas are assigned NULL.
       - name: is_blocked_user
         description: TRUE if user_state is one of 'blocked' or 'banned', otherwise FALSE
       - name: role

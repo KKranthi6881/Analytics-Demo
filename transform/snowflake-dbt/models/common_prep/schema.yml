@@ -1696,6 +1696,11 @@ models:
         description: '{{ doc("user_type") }}'
       - name: is_bot
         description: '{{ doc("is_bot") }}'
+      - name: it_job_title_hierarchy
+        description: > 
+          Maps job titles to the IT hierarchy by string matching, categorizing them as decision-makers, 
+          managers, or individual contributors within IT, information systems, or engineering. Titles 
+          outside these areas are assigned NULL.
 
   - name: prep_ci_build
     description: '{{ doc("prep_ci_build") }}'

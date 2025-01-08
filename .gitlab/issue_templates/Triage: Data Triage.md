@@ -134,7 +134,6 @@ In addition to these tasks, the Data Engineer on triage should be focused on res
 
 </details>
 
-
 <details>
 <summary>Wednesday</summary>
 
@@ -185,7 +184,6 @@ In addition to these tasks, the Data Engineer on triage should be focused on res
 * [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
 
 </details>
-
 
 ### Data Notification Templates
 

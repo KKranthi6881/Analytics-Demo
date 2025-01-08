@@ -5156,6 +5156,12 @@ roles:
         - zuora_order
         - zuora_stitch_rest_api
         - sensitive_marketing
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
       owns:
@@ -5335,6 +5341,12 @@ roles:
         - zuora_query_api
         - zuora_revenue
         - zuora_stitch_rest_api
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
         - dev_m
@@ -5823,6 +5835,18 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - tlee:
+      member_of:
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - abubakar:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -6268,6 +6292,12 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
   - vtatarintev:
@@ -7132,6 +7162,14 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - tlee:
+      can_login: true
+      member_of:
+        - tlee
+  - abubakar:
+      can_login: true
+      member_of:
+        - abubakar
   - jjanes:
       can_login: true
       member_of:

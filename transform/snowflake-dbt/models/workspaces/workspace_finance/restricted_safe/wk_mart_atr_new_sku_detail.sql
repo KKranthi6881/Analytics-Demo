@@ -258,9 +258,7 @@ ON renewal_filled_in.subscription_name = unioned.subscription_name
 
 -- PART 2 - the actual 'Day 5 ATR Detail (New SKU)'
 
-rpt_available_to_renew_combined AS (
-
-WITH snapshot_dates AS (
+snapshot_dates AS (
     
     SELECT DISTINCT
       first_day_of_month,
@@ -270,12 +268,16 @@ WITH snapshot_dates AS (
       END                                   AS snapshot_date_fpa
     FROM dim_date
 
-), fct_available_to_renew_snapshot AS (
+), 
+
+fct_available_to_renew_snapshot AS (
 
     SELECT *
     FROM fct_available_to_renew_snapshot_model
 
-), prep AS (
+), 
+
+prep AS (
 
     SELECT 
       fct_available_to_renew_snapshot.*,
@@ -288,7 +290,9 @@ WITH snapshot_dates AS (
     LEFT JOIN dim_product_detail
     ON fct_available_to_renew_snapshot.dim_product_detail_id = dim_product_detail.dim_product_detail_id
 
-), final AS (
+), 
+
+final AS (
 
 SELECT
 snapshot_date,
@@ -318,8 +322,6 @@ LEFT JOIN is_available_to_renew
 ON is_available_to_renew.subscription_name = rpt_available_to_renew_combined.subscription_name
 GROUP BY 1,2,3,4,5,6,7,8
 ORDER BY 1 DESC, 2 DESC,3,4,5
-
-)
 
 )
 

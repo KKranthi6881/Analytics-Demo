@@ -222,6 +222,12 @@ base AS (
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id
 
+  {% if is_incremental() %}
+
+  WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }} WHERE is_live = 0)
+
+  {% endif %}
+
 ),
 
 final AS (

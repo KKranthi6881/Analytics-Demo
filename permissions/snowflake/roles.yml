@@ -1165,6 +1165,7 @@ roles:
         - dev_l
         - dev_xl
         - transforming_s
+        - transforming_m
         - transforming_l
         - transforming_xl
         - transforming_xs
@@ -7285,6 +7286,8 @@ warehouses:
       size: small
   - transforming_l:
       size: large
+  - transforming_m:
+      size: medium
   - transforming_xl:
       size: x-large
   - transforming_xs:

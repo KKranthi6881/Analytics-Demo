@@ -7286,6 +7286,8 @@ warehouses:
       size: small
   - transforming_l:
       size: large
+  - transforming_m:
+      size: medium
   - transforming_xl:
       size: x-large
   - transforming_xs:

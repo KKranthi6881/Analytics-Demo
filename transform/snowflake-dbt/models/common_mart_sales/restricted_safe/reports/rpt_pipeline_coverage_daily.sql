@@ -168,7 +168,14 @@ base AS (
 final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['base.snapshot_date', 'base.dim_crm_current_account_set_hierarchy_sk', 'base.sales_qualified_source_live', 'base.sales_qualified_source_grouped_live', 'base.order_type_live', 'base.order_type_grouped_live']) }} AS rpt_pipeline_coverage_daily_pk,
+    {{ dbt_utils.generate_surrogate_key([
+      'base.snapshot_date',
+      'base.dim_crm_current_account_set_hierarchy_sk',
+      'base.sales_qualified_source_live',
+      'base.sales_qualified_source_grouped_live',
+      'base.order_type_live',
+      'base.order_type_grouped_live']) 
+    }}                                                                                       AS rpt_pipeline_coverage_daily_pk,
 
     base.dim_crm_current_account_set_hierarchy_sk,
     base.snapshot_date,

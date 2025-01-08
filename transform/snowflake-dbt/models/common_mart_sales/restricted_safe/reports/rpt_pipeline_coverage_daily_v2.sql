@@ -30,6 +30,7 @@ dim_date_for_close_quarters as (
       first_day_of_fiscal_quarter,
       fiscal_quarter_name_fy
     from dim_date
+
 ),
 
 opportunity_live_base AS (
@@ -208,7 +209,15 @@ final AS (
 
   SELECT
 
-    {{ dbt_utils.generate_surrogate_key(['base.dim_crm_current_account_set_hierarchy_sk', 'base.close_fiscal_quarter_name', 'base.snapshot_date', 'base.sales_qualified_source_live', 'base.sales_qualified_source_grouped_live', 'base.order_type_live', 'base.order_type_grouped_live']) }} AS rpt_pipeline_coverage_daily_pk,
+    {{ dbt_utils.generate_surrogate_key([
+      'base.dim_crm_current_account_set_hierarchy_sk',
+      'base.close_fiscal_quarter_name',
+      'base.snapshot_date',
+      'base.sales_qualified_source_live',
+      'base.sales_qualified_source_grouped_live',
+      'base.order_type_live',
+      'base.order_type_grouped_live'])
+    }}                                                                      AS rpt_pipeline_coverage_daily_pk,
 
     base.dim_crm_current_account_set_hierarchy_sk,
     base.close_fiscal_quarter_name,

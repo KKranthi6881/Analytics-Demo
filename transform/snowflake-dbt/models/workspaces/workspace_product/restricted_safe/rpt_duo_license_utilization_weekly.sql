@@ -49,7 +49,7 @@ SELECT
        ELSE 'error' END
   AS license_type
 FROM mart_arr_all_weekly AS arr
-INNER JOIN dim_subscription AS sub
+LEFT JOIN dim_subscription AS sub
   ON arr.dim_subscription_id = sub.dim_subscription_id
 WHERE arr_week BETWEEN '2024-02-18' AND CURRENT_DATE -- first duo pro arr
   AND LOWER(product_rate_plan_name) LIKE '%duo%'

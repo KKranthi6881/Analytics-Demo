@@ -304,22 +304,22 @@ WHEN dim_product_detail.product_rate_plan_name ilike '%24x7%' THEN '24x7'
 WHEN dim_product_detail.product_rate_plan_category ilike '%duo%' THEN 'duo'
 WHEN dim_product_detail.product_rate_plan_category ilike '%enterprise agile planning%' THEN 'enterprise agile planning'
 WHEN dim_product_detail.product_rate_plan_category ilike '%dedicated%' THEN 'dedicated - ultimate'
-WHEN rpt_available_to_renew_combined.product_tier_name ilike '%premium%' THEN 'premium'
-WHEN rpt_available_to_renew_combined.product_tier_name ilike '%ultimate%' THEN 'ultimate'
-WHEN rpt_available_to_renew_combined.product_tier_name ilike '%bronze%' or a.product_tier_name ilike '%starter%' THEN 'bronze/starter'
-ELSE rpt_available_to_renew_combined.product_tier_name end ) AS product_name,
-rpt_available_to_renew_combined.product_tier_name,
-rpt_available_to_renew_combined.product_delivery_type,
+WHEN prep.product_tier_name ilike '%premium%' THEN 'premium'
+WHEN prep.product_tier_name ilike '%ultimate%' THEN 'ultimate'
+WHEN prep.product_tier_name ilike '%bronze%' or a.product_tier_name ilike '%starter%' THEN 'bronze/starter'
+ELSE prep.product_tier_name end ) AS product_name,
+prep.product_tier_name,
+prep.product_delivery_type,
 CASE 
 WHEN is_available_to_renew.is_available_to_renew IS NULL THEN 'ATR'
 ELSE is_available_to_renew.is_available_to_renew
 END AS bookings_type,
 SUM(arr) AS arr
-FROM rpt_available_to_renew_combined
+FROM prep
 LEFT JOIN dim_product_detail
-ON rpt_available_to_renew_combined.dim_product_detail_id = dim_product_detail.dim_product_detail_id
+ON prep.dim_product_detail_id = dim_product_detail.dim_product_detail_id
 LEFT JOIN is_available_to_renew
-ON is_available_to_renew.subscription_name = rpt_available_to_renew_combined.subscription_name
+ON is_available_to_renew.subscription_name = prep.subscription_name
 GROUP BY 1,2,3,4,5,6,7,8
 ORDER BY 1 DESC, 2 DESC,3,4,5
 

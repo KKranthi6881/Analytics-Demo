@@ -36,15 +36,19 @@
       sfdc_opportunity.sfdc_contact_id,
       sfdc_opportunity.record_type_id,
       sfdc_opportunity.dim_crm_user_id,
+
+      sfdc_opportunity.dim_crm_user_id              AS dim_crm_opportunity_owner_sk,
+
       sfdc_opportunity.dim_parent_crm_opportunity_id,
       sfdc_opportunity.duplicate_opportunity_id,
       sfdc_opportunity.ssp_id,
       sfdc_opportunity.dim_crm_current_account_set_hierarchy_sk,
 
       -- in the section below we create the foreign keys used to join on the respective dimensions (which use the same columns to create their keys)
-      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.cp_why_now', 'sfdc_opportunity.cp_why_do_anything_at_all', 'sfdc_opportunity.cp_close_plan', 'sfdc_opportunity.cp_identify_pain', 'sfdc_opportunity.cp_decision_criteria', 'sfdc_opportunity.cp_metrics', 'sfdc_opportunity.cp_help', 'sfdc_opportunity.cp_score']) }} AS dim_crm_command_plan_sk,
-      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.dr_deal_id', 'sfdc_opportunity.fulfillment_partner', 'sfdc_opportunity.partner_account', 'sfdc_opportunity.partner_margin_percentage', 'partner_discount_calc', 'sfdc_opportunity.dr_status']) }} AS dim_partner_deal_sk,
-      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.dim_crm_user_id', 'sfdc_opportunity.crm_business_dev_rep_id', 'sfdc_opportunity.crm_sales_dev_rep_id', 'sfdc_opportunity.opportunity_owner_role']) }} AS dim_crm_opportunity_owner_sk, -- TBD if other columns required for unique values
+      {# {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.cp_why_now', 'sfdc_opportunity.cp_why_do_anything_at_all', 'sfdc_opportunity.cp_close_plan', 'sfdc_opportunity.cp_identify_pain', 'sfdc_opportunity.cp_decision_criteria', 'sfdc_opportunity.cp_metrics', 'sfdc_opportunity.cp_help', 'sfdc_opportunity.cp_score']) }} AS dim_crm_command_plan_sk, #}
+      {# {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity.dr_deal_id', 'sfdc_opportunity.fulfillment_partner', 'sfdc_opportunity.partner_account', 'sfdc_opportunity.partner_margin_percentage', 'partner_discount_calc', 'sfdc_opportunity.dr_status']) }} AS dim_partner_deal_sk, #}
+      sfdc_opportunity.dim_crm_opportunity_id        AS dim_crm_command_plan_sk, 
+      sfdc_opportunity.dim_crm_opportunity_id        AS dim_crm_partner_deal_sk, 
 
       -- Descriptive columns
       sfdc_opportunity.invoice_number AS invoice_number,

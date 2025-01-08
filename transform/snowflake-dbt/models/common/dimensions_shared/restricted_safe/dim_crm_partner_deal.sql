@@ -18,17 +18,21 @@ WITH prep_crm_opportunity AS (
 
     SELECT 
 
-      -- TO DO: check whether we could use any existing partner dims (or check RAW.SALESFORCE_V2_STITCH.PARTNER)
+      -- Have checked whether we could use any existing partner dims (dim_dr_partner_engagement, prep_dr_partner_engagement) (or check RAW.SALESFORCE_V2_STITCH.PARTNER)
+      -- TBC - whether we have a sparate dim for partners and another for partner deals e.g. discount and margin percentage. Might get too complicated if we have a dim for each type of partner.
 
 
       -- Keys
-      {{ dbt_utils.generate_surrogate_key(['dr_deal_id', 'fulfillment_partner', 'partner_account', 'partner_margin_percentage', 'partner_discount_calc', 'dr_status']) }} AS dim_partner_deal_sk,
-      dr_deal_id, -- note that this is often null, hence we need to create a surrogate key above
-      partner_account, -- seems to be id when fulfillment_partner is null
-      fulfillment_partner, -- seems to be id when partner_account is null
+      opportunity_id AS dim_partner_deal_sk -- renaming the surrogate key, as the partner deal is unique for each opportunity
+      
+      {# {{ dbt_utils.generate_surrogate_key(['dr_deal_id', 'fulfillment_partner', 'partner_account', 'partner_margin_percentage', 'partner_discount_calc', 'dr_status']) }} AS dim_partner_deal_sk, #}
+      
+      dr_deal_id, -- note that this is often null
+      partner_account, -- seems to be populated when fulfillment_partner is null
+      fulfillment_partner, -- seems to be populated when partner_account is null
       
       -- Descriptive columns
-      dr_status
+      dr_status  -- potentially on the fact table for opportunity? We would expect this to change, perhaps here as a SCD
       partner_initiated_opportunity,
       aggregate_partner,
       dr_partner_engagement,

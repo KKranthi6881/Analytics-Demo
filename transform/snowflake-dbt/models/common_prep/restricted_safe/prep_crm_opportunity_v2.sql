@@ -8,7 +8,6 @@
 {{ simple_cte([
     ('net_iacv_to_net_arr_ratio', 'net_iacv_to_net_arr_ratio'),
     ('dim_date', 'dim_date'),
-    ('sfdc_opportunity','prep_crm_opportunity_daily'),
     ('sfdc_opportunity_stage', 'sfdc_opportunity_stage_source'),
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
@@ -16,6 +15,18 @@
     ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
     ('sfdc_zqu_quote_source','sfdc_zqu_quote_source')
 ]) }},
+
+sfdc_opportunity AS (
+
+  SELECT * 
+  FROM {{ref('prep_crm_opportunity_daily')}}
+  {% if is_incremental() %}
+
+  WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }})
+
+  {% endif %}
+
+),
 
 first_contact AS (
 
@@ -221,12 +232,6 @@ base AS (
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id
-
-  {% if is_incremental() %}
-
-  WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }} WHERE is_live = 0)
-
-  {% endif %}
 
 ),
 

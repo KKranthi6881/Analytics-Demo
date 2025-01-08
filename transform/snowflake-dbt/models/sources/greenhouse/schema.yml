@@ -27,9 +27,13 @@ models:
         - name: event_id
         - name: rejection_reason_id
         - name: converted_prospect_application_id
+        - name: application_recruiter_id
+        - name: application_coordinator_id
         - name: application_status
           data_tests:
             - not_null
+        - name: application_recruiter
+        - name: application_coordinator
         - name: prospect
         - name: pipeline_percent
         - name: migrated

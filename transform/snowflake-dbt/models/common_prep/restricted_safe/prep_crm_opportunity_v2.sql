@@ -21,24 +21,24 @@ first_contact AS (
 
   SELECT
     opportunity_id,
-    contact_id                                              AS sfdc_contact_id,
-    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}  AS dim_crm_person_id
+    contact_id                                                                    AS sfdc_contact_id,
+    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                        AS dim_crm_person_id,
+    ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC)     AS row_num
   FROM {{ ref('sfdc_opportunity_contact_role_source') }}
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC) = 1
 
 ),
 
 account_history_final AS (
 
   SELECT
-    account_id_18                                           AS dim_crm_account_id,
-    owner_id                                                AS dim_crm_user_id,
-    ultimate_parent_id                                      AS dim_crm_parent_account_id,
+    account_id_18                                                                 AS dim_crm_account_id,
+    owner_id                                                                      AS dim_crm_user_id,
+    ultimate_parent_id                                                            AS dim_crm_parent_account_id,
     abm_tier_1_date,
     abm_tier_2_date,
     abm_tier,
-    CAST(MIN(dbt_valid_from) AS DATE)                      AS valid_from,
-    CAST(MAX(dbt_valid_to) AS DATE)                        AS valid_to
+    CAST(MIN(dbt_valid_from) AS DATE)                                            AS valid_from,
+    CAST(MAX(dbt_valid_to) AS DATE)                                              AS valid_to
   FROM sfdc_account_snapshots_source
   WHERE abm_tier_1_date >= '2022-02-01'
     OR abm_tier_2_date >= '2022-02-01'
@@ -81,7 +81,7 @@ quote AS (
   SELECT DISTINCT
     sfdc_zqu_quote_source.zqu__opportunity               AS dim_crm_opportunity_id,
     sfdc_zqu_quote_source.zqu_quote_id                   AS dim_quote_id,
-    CAST(sfdc_zqu_quote_source.zqu__start_date AS DATE) AS quote_start_date
+    CAST(sfdc_zqu_quote_source.zqu__start_date AS DATE)  AS quote_start_date
   FROM sfdc_zqu_quote_source
   INNER JOIN sfdc_opportunity
     ON sfdc_zqu_quote_source.zqu__opportunity = sfdc_opportunity.dim_crm_opportunity_id
@@ -163,7 +163,6 @@ abm_tier_unioned AS (
     ON abm_tier_id.dim_crm_opportunity_id = sao_base.dim_crm_opportunity_id
   LEFT JOIN cw_base
     ON abm_tier_id.dim_crm_opportunity_id = cw_base.dim_crm_opportunity_id
-
 
 ),
 

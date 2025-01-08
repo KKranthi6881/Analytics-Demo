@@ -50,3 +50,26 @@ Each row represents a unique opportunity, recording the dates it entered each st
 - CURRENT_DAYS tracks how long an open opportunity has remained in its current stage.
 
 {% enddocs %}
+
+{% docs rpt_pipeline_coverage_daily_v2 %}
+
+This report table is an updated version of rpt_pipeline_coverage_daily that adds support for future Close Quarters and extends the Snapshot Normalized Days range to 180 days (-90 to +90 Days).
+Unlike rpt_pipeline_coverage and rpt_pipeline_coverage_daily, it uses Close Fiscal Quarters as the primary date axis.
+
+{% enddocs %}
+
+{% docs rpt_pipeline_coverage_daily %}
+
+This report table is an updated version of rpt_pipeline_coverage that supports daily reporting instead of weekly (7-day interval) reporting.
+Like rpt_pipeline_coverage, this model is designed for users to use Snapshot Quarters as the primary date axis.
+
+{% enddocs %}
+
+{% docs rpt_pipeline_coverage %}
+
+This report table simplifies tracking sales performance by showing targets and actuals combined, every seven days within a quarter. 
+It combines daily targets, daily actuals along with the total quarterly targets and actuals. The daily actuals come from the snapshot data, whereas the quarterly actuals
+come from the live data. This is because there are many deals are closed on the last day of the quarter but are not settled until a few days into the new quarter.
+This model includes both the numerator and denominator for calculating coverage throughout a quarter.
+
+{% enddocs %}

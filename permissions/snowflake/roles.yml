@@ -6232,7 +6232,7 @@ roles:
         - dev_xs
   - ahaider:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - plopez:

@@ -299,15 +299,15 @@ snapshot_date,
 fiscal_year AS renewal_fiscal_year,
 renewal_month,
 fiscal_quarter_name_fy,
-(CASE WHEN dim_product_detail.product_rate_plan_name ilike '%12x5%' THEN '12x5'
-WHEN dim_product_detail.product_rate_plan_name ilike '%24x7%' THEN '24x7'
-WHEN dim_product_detail.product_rate_plan_category ilike '%duo%' THEN 'duo'
-WHEN dim_product_detail.product_rate_plan_category ilike '%enterprise agile planning%' THEN 'enterprise agile planning'
-WHEN dim_product_detail.product_rate_plan_category ilike '%dedicated%' THEN 'dedicated - ultimate'
-WHEN prep.product_tier_name ilike '%premium%' THEN 'premium'
-WHEN prep.product_tier_name ilike '%ultimate%' THEN 'ultimate'
-WHEN prep.product_tier_name ilike '%bronze%' or a.product_tier_name ilike '%starter%' THEN 'bronze/starter'
-ELSE prep.product_tier_name end ) AS product_name,
+(CASE WHEN dim_product_detail.product_rate_plan_name ILIKE '%12x5%' THEN '12x5'
+WHEN dim_product_detail.product_rate_plan_name ILIKE '%24x7%' THEN '24x7'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%duo%' THEN 'duo'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%enterprise agile planning%' THEN 'enterprise agile planning'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%dedicated%' THEN 'dedicated - ultimate'
+WHEN prep.product_tier_name ILIKE '%premium%' THEN 'premium'
+WHEN prep.product_tier_name ILIKE '%ultimate%' THEN 'ultimate'
+WHEN prep.product_tier_name ILIKE '%bronze%' OR prep.product_tier_name ILIKE '%starter%' THEN 'bronze/starter'
+ELSE prep.product_tier_name END ) AS product_name,
 prep.product_tier_name,
 prep.product_delivery_type,
 CASE 

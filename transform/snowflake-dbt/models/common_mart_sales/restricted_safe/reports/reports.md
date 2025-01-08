@@ -50,25 +50,3 @@ Each row represents a unique opportunity, recording the dates it entered each st
 - CURRENT_DAYS tracks how long an open opportunity has remained in its current stage.
 
 {% enddocs %}
-
-{% docs rpt_pipeline_coverage_daily_v2 %}
-
-This report model provides data for creating Pipeline Coverage charts based on Snapshot Normalized Day (-90 to +90 Days) and Close Fiscal Quarter. The charts can be filtered by dimensions such as Report Role Level, Order Type, and Sales Qualified Source.
-This is an updated version of rpt_pipeline_coverage_daily that adds support for future Close Quarters and extends the Snapshot Normalized Days range to 180 days.
-
-{% enddocs %}
-
-{% docs rpt_pipeline_coverage_daily %}
-
-This report model provides data for creating Pipeline Coverage charts based on Snapshot Day of Fiscal Quarter (1 to 92 days) and Snapshot Fiscal Quarter. The charts can be filtered by dimensions such as Report Role Level, Order Type, and Sales Qualified Source.
-This model is designed for users to use Snapshot Date as the primary date axis.
-This is an updated version of rpt_pipeline_coverage that supports daily reporting instead of weekly (7-day interval) reporting.
-
-{% enddocs %}
-
-{% docs rpt_pipeline_coverage %}
-
-This report model provides data for creating Pipeline Coverage charts based on Snapshot Day of Fiscal Quarter (7 to 92 days) and Snapshot Fiscal Quarter. The charts can be filtered by dimensions such as Report Role Level, Order Type, and Sales Qualified Source.
-The model contains data for every 7th day and is designed for users to use Snapshot Date as the primary date axis.
-
-{% enddocs %}

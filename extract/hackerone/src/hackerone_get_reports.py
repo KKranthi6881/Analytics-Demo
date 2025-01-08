@@ -92,17 +92,17 @@ def nullify_vulnerability_information(report_data):
     This function will nullify the vulnerability information
     """
     info("Nullifying vulnerability_information")
-    if "bounties" in report_data:
-        for bounty in report_data["bounties"]:
-            if "relationships" in bounty:
-                if (
-                    "report" in bounty["relationships"]
-                    and "data" in bounty["relationships"]["report"]
-                ):
-                    if "attributes" in bounty["relationships"]["report"]["data"]:
-                        bounty["relationships"]["report"]["data"]["attributes"][
-                            "vulnerability_information"
-                        ] = "None"
+    for reports in report_data:
+        for bounty in reports["bounties"]:
+            if (
+                "relationships" in bounty
+                and "report" in bounty["relationships"]
+                and "data" in bounty["relationships"]["report"]
+                and "attributes" in bounty["relationships"]["report"]["data"]
+            ):
+                bounty["relationships"]["report"]["data"]["attributes"][
+                    "vulnerability_information"
+                ] = "None"
 
     return report_data
 
@@ -132,15 +132,18 @@ def get_reports(start_date: str, end_date: str):
         )
         if response.status_code == 200:
             response_json = response.json()
-            for report in response_json["data"]:
-                report_data = {
-                    "id": report["id"],
-                    "state": report["attributes"]["state"],
-                    "created_at": report["attributes"]["created_at"],
-                    "bounties": report["relationships"]["bounties"]["data"],
-                }
-            report_data = nullify_vulnerability_information(report_data)
-            reports_list.append(report_data)
+            reports_list.extend(
+                [
+                    {
+                        "id": report["id"],
+                        "state": report["attributes"]["state"],
+                        "created_at": report["attributes"]["created_at"],
+                        "bounties": report["relationships"]["bounties"]["data"],
+                    }
+                    for report in response_json["data"]
+                ]
+            )
+            reports_list = nullify_vulnerability_information(reports_list)
             info(f"current length of reports {len(reports_list)}")
             if (
                 len(reports_list) >= RECORD_THRESHOLD

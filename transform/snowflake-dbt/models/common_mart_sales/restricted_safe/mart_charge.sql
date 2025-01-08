@@ -208,6 +208,7 @@
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
+      dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
       dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
 

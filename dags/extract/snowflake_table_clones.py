@@ -68,7 +68,7 @@ default_args = {
 dag = DAG(
     "snowflake_table_clones",
     default_args=default_args,
-    schedule_interval="0 7 * * *",
+    schedule_interval="0 7 5 * *",
     catchup=False,
 )
 

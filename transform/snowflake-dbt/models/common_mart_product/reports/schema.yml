@@ -1702,6 +1702,14 @@ models:
       description: '{{ doc("license_user_count") }}'
     - name: license_user_count_source
       description: The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
+    - name: duo_pro_license_user_count
+      description: '{{ doc("duo_pro_license_users_coalesced") }}'
+    - name: duo_pro_billable_user_count
+      description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+    - name: duo_enterprise_license_user_count
+      description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+    - name: duo_enterprise_billable_user_count
+      description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color

@@ -23,6 +23,10 @@ sheets:
     owner: '@s_mccauley'
     tabs:
       - ar_aging_details
+  - name: gitlab_data_driven_attribution_weights
+    owner: '@rkohnke'
+    tabs: 
+      - gitlab_data_driven_attribution_weights
   - name: bizible_to_pathfactory_mapping
     owner: '@dmicovic'
     tabs: 
@@ -59,10 +63,6 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - data_team_capacity
-  - name: data_team_csat_survey_fy2021_q4
-    owner: '@ken_aguilar'
-    tabs:
-      - data_team_csat_survey_fy2021_q4
   - name: days_sales_outstanding
     owner: '@s_mccauley'
     tabs:

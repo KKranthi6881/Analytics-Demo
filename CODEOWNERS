@@ -44,11 +44,11 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 [dbt]
 /transform/                                         @jjstark @paul_armstrong @vedprakash2021
 /transform/general/                                 @jjstark @paul_armstrong @vedprakash2021
-/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @iweeks @pempey @mdrussell @snalamaru
+/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @iweeks @pempey @mdrussell @snalamaru @chrissharp
 /transform/snowflake-dbt/snowflake-dbt-ci.yml       @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/generate_dbt_schema.py     @jjstark @paul_armstrong @vedprakash2021
 
-/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @mdrussell @snalamaru
+/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @mdrussell @snalamaru @chrissharp
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @mdrussell @jeanpeguero @michellecooper @pempey @iweeks
 
@@ -142,6 +142,9 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 transform/snowflake-dbt/models/marts/pumps/                 @jjstark @paul_armstrong
 transform/snowflake-dbt/models/marts/pumps/pump_gainsight_metrics_monthly_paid.sql  @mdrussell @utkarsh060 @michellecooper
 transform/snowflake-dbt/models/marts/pumps/mart_product_usage_paid_user_metrics_monthly.sql  @mdrussell @utkarsh060 @michellecooper
+transform/snowflake-dbt/models/marts/pumps/pump_sfdc_seat_utilization.sql  @mdrussell @iweeks
+transform/snowflake-dbt/models/marts/pumps/schema.yml       @mdrussell @utkarsh060 @michellecooper @jjstark @paul_armstrong
+transform/snowflake-dbt/models/marts/pumps/pumps.md         @mdrussell @utkarsh060 @michellecooper @jjstark @paul_armstrong
 transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armstrong               
 
 /transform/snowflake-dbt/models/workspaces/workspace_sales/          @mvilain @snalamaru @chrissharp @lisvinueza @iweeks @michellecooper
@@ -161,7 +164,7 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 # ======
 # dbt data file Overwrites
 # ======
-[dbt Seed Data]                                                                         @iweeks @snalamaru @pempey @mdrussell
+[dbt Seed Data]                                                                         @iweeks @pempey @mdrussell
 /transform/snowflake-dbt/seeds/ 
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product.csv            @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1

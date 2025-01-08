@@ -42,6 +42,7 @@ target_user_roles AS (
     ('Director XDR Operations ALL_ ALL_ ALL', TRUE),
     ('XDR Operations Senior Associate ALL_ ALL_ ALL', TRUE),
     ('Global XDREnablement Manager ALL ALL ALL', TRUE),
+    ('Global SDR Manager', FALSE),
     ('Executive - Global Minus Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),
@@ -70,6 +71,22 @@ override_pubsec_user_roles AS (
     ) AS geos (crm_user_role_id)
 ),
 
+pubsec_user_group AS (
+  SELECT 
+    DISTINCT 
+    dim_crm_user.dim_crm_user_id
+
+  FROM {{ ref('sfdc_group_member_source') }} AS sfdc_group_member_source
+    LEFT JOIN {{ ref('sfdc_group_source') }} AS sfdc_group_source 
+      ON sfdc_group_member_source.group_id = sfdc_group_source.group_id
+    LEFT JOIN {{ ref('dim_crm_user') }} AS dim_crm_user 
+      ON sfdc_group_member_source.user_or_group_id = dim_crm_user.dim_crm_user_id
+WHERE sfdc_group_member_source.group_id IN (
+'00G4M000002KxljUAC', -- SAFE 2.0 - Pub Sec Hierarchy Exceptions
+'00G8X000006HAyVUAW' -- SAFE 2.0 - PUBSEC
+)
+),
+
 sfdc_user_source AS (
   SELECT *
   FROM {{ ref('dim_crm_user') }}
@@ -95,7 +112,8 @@ sfdc_filtered AS (
       AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
     )                                                            AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
-    IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override
+    IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
+    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
 
   FROM sfdc_user_source
   LEFT JOIN target_geos
@@ -106,6 +124,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   LEFT JOIN override_pubsec_user_roles
     ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
+  LEFT JOIN pubsec_user_group
+    ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
 
 ),
@@ -213,6 +233,17 @@ pubsec_override AS (
   WHERE  sfdc_filtered.has_pubsec_user_role_override = TRUE
 ),
 
+pubsec_user_group_override AS (
+  SELECT
+    sfdc_filtered.user_email,
+    target_geos.target_geos AS crm_geo,
+    'pubsec_user_group_override' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'PUBSEC'
+  WHERE  sfdc_filtered.has_pubsec_user_group = TRUE    
+),
+
 crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
@@ -273,12 +304,23 @@ combined AS (
   UNION ALL
 
   SELECT DISTINCT
+    pubsec_user_group_override.crm_geo,
+    pubsec_user_group_override.user_email,
+    entitlement_basis
+  FROM pubsec_user_group_override
+
+  UNION ALL
+
+  SELECT DISTINCT
     crm_user_override.crm_geo,
     crm_user_override.user_email,
     entitlement_basis
   FROM crm_user_override
 
 )
-
-SELECT *
+SELECT 
+    user_email,
+    crm_geo, 
+    LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined
+GROUP BY 1,2

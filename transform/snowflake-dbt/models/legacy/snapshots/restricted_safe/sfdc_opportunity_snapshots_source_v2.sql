@@ -247,7 +247,11 @@ renamed AS (
     dbt_scd_id::VARCHAR                                      AS dbt_scd_id,
     dbt_updated_at::TIMESTAMP_TZ                             AS dbt_updated_at,
     dbt_valid_from::TIMESTAMP_TZ                             AS dbt_valid_from,
-    dbt_valid_to::TIMESTAMP_TZ                               AS dbt_valid_to
+    dbt_valid_to::TIMESTAMP_TZ                               AS dbt_valid_to,
+    _sdc_received_at::TIMESTAMP_TZ                           AS sdc_received_at,
+    _sdc_sequence::NUMBER                                    AS sdc_sequence,
+    _sdc_batched_at::TIMESTAMP_TZ                            AS sdc_batched_at,
+    _sdc_extracted_at::TIMESTAMP_TZ                          AS sdc_extracted_at
   FROM source
 )
 

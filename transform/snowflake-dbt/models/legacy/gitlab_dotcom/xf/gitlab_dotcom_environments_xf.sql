@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 {% set fields_to_mask = ['environment_name'] %}
 
 WITH base AS (

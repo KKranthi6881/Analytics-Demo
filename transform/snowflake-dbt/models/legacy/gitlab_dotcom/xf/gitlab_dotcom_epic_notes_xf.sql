@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "note_id"
+    "unique_key": "note_id",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 
@@ -23,7 +24,7 @@ WITH base AS (
 
 , epics AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('prep_epic') }}
 )
 
@@ -35,8 +36,8 @@ WITH base AS (
 )
 
 , internal_namespaces AS (
-  
-    SELECT 
+
+    SELECT
       namespace_id,
       dim_namespace_sk,
       ultimate_parent_namespace_id AS namespace_ultimate_parent_id,
@@ -48,12 +49,12 @@ WITH base AS (
 )
 
 , anonymised AS (
-    
+
     SELECT
       {{ dbt_utils.star(from=ref('gitlab_dotcom_notes'), except=fields_to_mask, relation_alias='base') }},
       {% for field in fields_to_mask %}
         CASE
-          WHEN TRUE 
+          WHEN TRUE
             AND namespaces.visibility_level != 'public'
             AND NOT internal_namespaces.namespace_is_internal
             THEN 'confidential - masked'
@@ -62,7 +63,7 @@ WITH base AS (
       {% endfor %}
       epics.ultimate_parent_namespace_id AS ultimate_parent_id
     FROM base
-      LEFT JOIN epics 
+      LEFT JOIN epics
         ON base.noteable_id = epics.epic_id
       LEFT JOIN namespaces
         ON epics.dim_namespace_sk = namespaces.dim_namespace_sk
@@ -71,5 +72,5 @@ WITH base AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM anonymised

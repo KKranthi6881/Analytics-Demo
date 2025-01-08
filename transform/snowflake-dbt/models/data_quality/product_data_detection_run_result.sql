@@ -1,15 +1,16 @@
 {{ config(
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH detection_rule AS (
- 
+
     SELECT *
     FROM {{ ref('data_detection_rule') }}
- 
+
 ), rule_run_detail AS (
-  
-   SELECT 
+
+   SELECT
         rule_id,
         processed_record_count,
         passed_record_count,
@@ -19,9 +20,9 @@ WITH detection_rule AS (
         rule_run_date,
         type_of_data
    FROM {{ ref('product_data_detection_run_detail') }}
- 
+
 ), final AS (
- 
+
     SELECT DISTINCT
         detection_rule.rule_id,
         detection_rule.rule_name,
@@ -34,7 +35,7 @@ WITH detection_rule AS (
     FROM rule_run_detail
     LEFT OUTER JOIN  detection_rule ON
     rule_run_detail.rule_id = detection_rule.rule_id
- 
+
 )
 
 {{ dbt_audit(

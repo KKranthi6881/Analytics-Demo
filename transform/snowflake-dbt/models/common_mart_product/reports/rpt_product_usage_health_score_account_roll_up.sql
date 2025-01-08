@@ -8,7 +8,7 @@
 
 WITH final AS (
 
-  SELECT DISTINCT
+  SELECT
     reporting_month,
     dim_crm_account_id_mart_arr_all AS dim_crm_account_id,
     max_ping_created_at,
@@ -52,11 +52,12 @@ WITH final AS (
       WHEN account_level_security_color = 'Yellow' THEN 63
       WHEN account_level_security_color = 'Red' THEN 25
     END                     AS gs_security_color_value,
-    max_duo_pro_license_user_count,
-    max_duo_pro_billable_user_count,
-    max_duo_enterprise_license_user_count,
-    max_duo_enterprise_billable_user_count
+    SUM(duo_pro_license_user_count)           AS account_level_duo_pro_license_user_count,
+    SUM(duo_pro_billable_user_count)          AS account_level_duo_pro_billable_user_count,
+    SUM(duo_enterprise_license_user_count)    AS account_level_duo_enterprise_license_user_count,
+    SUM(duo_enterprise_billable_user_count)   AS account_level_duo_enterprise_billable_user_count,
   FROM {{ ref('rpt_product_usage_health_score_account_calcs') }}
+  {{ dbt_utils.group_by(n=25) }}
 
 )
 

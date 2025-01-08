@@ -5823,6 +5823,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - tlee:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - abubakar:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -7132,6 +7142,14 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - tlee:
+      can_login: true
+      member_of:
+        - tlee
+  - abubakar:
+      can_login: true
+      member_of:
+        - abubakar
   - jjanes:
       can_login: true
       member_of:

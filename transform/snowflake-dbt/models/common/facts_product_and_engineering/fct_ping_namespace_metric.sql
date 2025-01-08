@@ -9,7 +9,7 @@ WITH database_metrics AS (
   SELECT
     saas_usage_ping_gitlab_dotcom_namespace_id,
     dim_namespace_id,
-    {{ dbt_utils.generate_surrogate_key('ping_name') }} AS ping_metric_id,
+    {{ dbt_utils.generate_surrogate_key(['ping_name']) }} AS ping_metric_id,
     ping_date,
     counter_value
   FROM {{ ref('prep_saas_usage_ping_namespace') }}
@@ -21,7 +21,7 @@ internal_events_metrics AS (
   SELECT
     saas_usage_ping_gitlab_dotcom_namespace_id,
     dim_namespace_id,
-    {{ dbt_utils.generate_surrogate_key('ping_name') }} AS ping_metric_id,
+    {{ dbt_utils.generate_surrogate_key(['ping_name']) }} AS ping_metric_id,
     ping_date,
     counter_value
   FROM {{ ref('prep_internal_events_ping_namespace') }}

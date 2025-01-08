@@ -110,27 +110,26 @@ dotcom_duo_weekly_seats AS ( -- duo pro weekly seats and associated entities
 
   SELECT DISTINCT
     duo.*,
-    s.dim_namespace_id
+    s.namespace_id
       AS product_entity_id,
     'ultimate_parent_namespace_id'
       AS product_entity_type,
-    IFF(s.dim_namespace_id IS NOT NULL, TRUE, FALSE)
+    IFF(s.namespace_id IS NOT NULL, TRUE, FALSE)
       AS is_product_entity_associated_w_subscription,
     MAX(m.major_minor_version_id)
       AS major_minor_version_id, --max major minor version within week
     MAX(duo.d_seats)
       AS duo_seats -- max because left join can result in duplicate records
   FROM duo_and_paired_tier AS duo
-  INNER JOIN map_namespace_subscription_product AS s -- joining to get namespace id because that identifier is not in mart_arr
+  INNER JOIN dim_subscription AS s -- joining to get namespace id because that identifier is not in mart_arr
     ON duo.dim_subscription_id = s.dim_subscription_id
-    AND duo.reporting_week = DATE_TRUNC(week, s.date_actual) 
   LEFT JOIN mart_ping_instance_metric_weekly AS m-- for latest version
     ON m.ping_created_date_week = reporting_week
     AND m.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' -- installation id for Gitlab.com
   WHERE product_deployment = 'GitLab.com'
     AND reporting_week BETWEEN '2024-02-18' AND DATEADD(day, -7, DATE_TRUNC(WEEK, current_date)) -- last week MONDAY (not including current week)
   GROUP BY ALL
-
+  
 ),
 
 duo_seat_assignments AS ( -- CTE to get number of seats assigned per namepsace ID

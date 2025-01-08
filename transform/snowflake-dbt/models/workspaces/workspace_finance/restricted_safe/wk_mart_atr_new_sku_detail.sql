@@ -10,14 +10,14 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_date', 'dim_date')
 
-]) }}
+]) }},
 
 
 -- Day 5 ATR Detail (New SKU) with new MYB/ATR model refined for legacy ramps only (no contract resets or change of entity)
 
 -- PART 1 of the new mart - identifying the legacy ramps AND marking MYB for Y1 AND 2 AND ATR for Y3
 
-all_cancelled AS (
+all_cancelled AS 
 
 -- all cancelled subscriptions - this includes the change of entity AND contract resets
 -- should not be sub_1

@@ -2,10 +2,6 @@
     tags=["six_hourly"]
 ) }}
 
-{# {{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_id') }}"
-    })
-}} #}
 
 WITH prep_crm_opportunity AS (
 
@@ -19,8 +15,11 @@ WITH prep_crm_opportunity AS (
     SELECT
  
       -- Keys
-      {{ dbt_utils.generate_surrogate_key(['cp_why_now', 'cp_why_do_anything_at_all', 'cp_close_plan', 'cp_identify_pain', 'cp_decision_criteria', 'cp_metrics', 'cp_help', 'cp_score']) }} AS dim_crm_command_plan_sk,
+
       -- potentially just pull in opportunity_id instead of generating the surrogate key, seeing that the command plan is based on the opportunity
+      opportunity_id AS dim_crm_command_plan_sk -- renaming the surrogate key, as the command plan is unique for each opportunity
+      
+      {# {{ dbt_utils.generate_surrogate_key(['cp_why_now', 'cp_why_do_anything_at_all', 'cp_close_plan', 'cp_identify_pain', 'cp_decision_criteria', 'cp_metrics', 'cp_help', 'cp_score']) }} AS dim_crm_command_plan_sk, #}
 
       -- Command Plan fields
       cp_partner,
@@ -43,7 +42,6 @@ WITH prep_crm_opportunity AS (
       cp_score
     
     FROM prep_crm_opportunity
-
 
 
 )

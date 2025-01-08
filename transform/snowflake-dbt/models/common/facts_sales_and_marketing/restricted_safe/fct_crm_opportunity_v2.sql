@@ -36,6 +36,9 @@
       sfdc_opportunity.sfdc_contact_id,
       sfdc_opportunity.record_type_id,
       sfdc_opportunity.dim_crm_user_id,
+
+      sfdc_opportunity.dim_crm_user_id              AS dim_crm_opportunity_owner_sk,
+
       sfdc_opportunity.dim_parent_crm_opportunity_id,
       sfdc_opportunity.duplicate_opportunity_id,
       sfdc_opportunity.ssp_id,

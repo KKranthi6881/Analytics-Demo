@@ -152,6 +152,15 @@ models:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
       - name: created_at
         tags: ["tdf","gitlab_dotcom"]
+      
+  - name: gitlab_dotcom_ci_builds_metadata_source
+    description: Base model for Gitlab.com ci_builds
+    columns:
+      - name: ci_builds_metadata_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
 
   - name: gitlab_dotcom_ci_group_variables_source
     description: Base model for Gitlab.com ci_group_variables

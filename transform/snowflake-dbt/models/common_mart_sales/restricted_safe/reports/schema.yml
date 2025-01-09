@@ -56,6 +56,3 @@ models:
         data_tests:
           - not_null
           - unique
-
-  - name: rpt_pipeline_coverage
-    description: '{% docs rpt_pipeline_coverage %}'

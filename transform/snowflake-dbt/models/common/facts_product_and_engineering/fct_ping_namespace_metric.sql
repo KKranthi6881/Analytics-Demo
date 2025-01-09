@@ -17,7 +17,7 @@ WITH database_metrics AS (
     counter_value
   FROM {{ ref('prep_saas_usage_ping_namespace') }}
   {% if is_incremental() %}
-  WHERE ping_date >= (SELECT MAX(ping_date) FROM {{this}})
+  WHERE ping_date >= (SELECT MAX(ping_created_at) FROM {{this}})
   {% endif %}
 
 
@@ -34,7 +34,7 @@ internal_events_metrics AS (
     counter_value
   FROM {{ ref('prep_internal_events_ping_namespace') }}
   {% if is_incremental() %}
-  WHERE ping_date >= (SELECT MAX(ping_date) FROM {{this}})
+  WHERE ping_date >= (SELECT MAX(ping_created_at) FROM {{this}})
   {% endif %}
 
 ),

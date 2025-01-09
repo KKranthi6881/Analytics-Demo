@@ -94,11 +94,11 @@ tables:
       , timeout
       , timeout_source
       , interruptible
-      , config_options
-      , config_variables
       , has_exposed_artifacts
       , id
       , exit_code
+      , build_id
+      , partition_id
       FROM p_ci_builds_metadata
     incremental_type: 'load_by_id'
   ci_secure_files:

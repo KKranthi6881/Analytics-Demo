@@ -9,7 +9,7 @@ mart_arr_all AS (
   SELECT * 
   FROM {{ ref('mart_arr_with_zero_dollar_charges') }}
 ),
-
+--test
 billing_accounts AS (
   SELECT DISTINCT
     dim_crm_account_id,

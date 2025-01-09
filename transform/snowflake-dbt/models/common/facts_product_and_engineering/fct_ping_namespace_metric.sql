@@ -67,7 +67,7 @@ SELECT
   unioned.ping_name                          AS metrics_path,
 
   --Measurement
-  counter_value                              AS metric_value
+  unioned.counter_value                       AS metric_value
 
 FROM unioned
 LEFT JOIN prep_date

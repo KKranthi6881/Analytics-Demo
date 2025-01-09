@@ -98,7 +98,6 @@ tables:
       , id
       , exit_code
       , build_id
-      , partition_id
       FROM p_ci_builds_metadata
     incremental_type: 'load_by_id'
   ci_secure_files:

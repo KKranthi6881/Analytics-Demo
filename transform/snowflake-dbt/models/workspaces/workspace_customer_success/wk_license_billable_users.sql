@@ -31,16 +31,15 @@ zuora_base AS (
   FROM prep_charge_mrr_daily
   LEFT JOIN map_namespace_subscription_product
     ON prep_charge_mrr_daily.date_actual = map_namespace_subscription_product.date_actual
-      AND prep_charge_mrr_daily.dim_subscription_id_original = map_namespace_subscription_product.dim_subscription_id_original
+      AND prep_charge_mrr_daily.dim_subscription_id = map_namespace_subscription_product.dim_subscription_id
       AND prep_charge_mrr_daily.dim_product_detail_id = map_namespace_subscription_product.dim_product_detail_id
   LEFT JOIN map_installation_subscription_product
     ON prep_charge_mrr_daily.date_actual = map_installation_subscription_product.date_actual
-      AND prep_charge_mrr_daily.dim_subscription_id_original = map_installation_subscription_product.dim_subscription_id_original
+      AND prep_charge_mrr_daily.dim_subscription_id = map_installation_subscription_product.dim_subscription_id
       AND prep_charge_mrr_daily.dim_product_detail_id = map_installation_subscription_product.dim_product_detail_id
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
-  WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
-    AND prep_product_detail.is_licensed_user = TRUE
+  WHERE prep_product_detail.is_licensed_user = TRUE
     AND prep_product_detail.product_category = 'Add On Services'
     AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
     AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr

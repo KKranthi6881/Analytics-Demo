@@ -5,15 +5,13 @@ Utility methods for zip sandbox extract
 import json
 import os
 from datetime import datetime
-from logging import info, error
+from logging import error, info
 from time import sleep
-from typing import Dict, Tuple, Any
-import requests
+from typing import Any, Dict, Tuple
 
-from gitlabdata.orchestration_utils import (
-    snowflake_engine_factory,
-    snowflake_stage_load_copy_remove,
-)
+import requests
+from gitlabdata.orchestration_utils import (snowflake_engine_factory,
+                                            snowflake_stage_load_copy_remove)
 
 config_dict = os.environ.copy()
 

@@ -10,8 +10,8 @@ import fire
 
 config_dict = os.environ.copy()
 
-from zip_sandbox_vendors_extract import zip_sandbox_vendors_extract
 from zip_sandbox_requests_extract import zip_sandbox_requests_extract
+from zip_sandbox_vendors_extract import zip_sandbox_vendors_extract
 
 if __name__ == "__main__":
     basicConfig(stream=sys.stdout, level=20)

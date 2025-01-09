@@ -5,12 +5,9 @@ Extract Zip data from the Zip API.
 import os
 from logging import info
 from typing import Dict, Union
-from utils import (
-    get_start_and_end_date,
-    upload_events_to_snowflake,
-    get_response,
-    extract_json_and_next_page_token,
-)
+
+from utils import (extract_json_and_next_page_token, get_response,
+                   get_start_and_end_date, upload_events_to_snowflake)
 
 config_dict = os.environ.copy()
 

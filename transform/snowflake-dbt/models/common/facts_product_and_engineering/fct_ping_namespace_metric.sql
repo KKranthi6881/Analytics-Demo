@@ -33,7 +33,7 @@ internal_events_metrics AS (
 prep_date AS (
 
   SELECT
-    date_id,
+    date_id::VARCHAR AS date_id,
     date_day
   FROM {{ ref('prep_date') }}
 

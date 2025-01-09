@@ -7967,17 +7967,21 @@ models:
       - name: has_subscription_auto_renew_context
         description: '{{ doc("has_subscription_auto_renew_context") }}'
       - name: experiment_name
-        data_tests:
-          - not_null:
-              config:
-                error_if: ">5784"
         description: '{{ doc("experiment_name") }}'
-      - name: experiment_variant
         data_tests:
           - not_null:
               config:
+                severity: error
                 error_if: ">5784"
+                warn_if: ">5784"
+      - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
+        data_tests:
+          - not_null:
+              config:
+                severity: error
+                error_if: ">5784"
+                warn_if: ">5784"
       - name: experiment_context_key
         description: '{{ doc("experiment_context_key") }}'
       - name: experiment_migration_keys

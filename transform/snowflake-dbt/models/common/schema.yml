@@ -10491,3 +10491,21 @@ models:
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: fct_ping_namespace_metric
+    description: '{{ doc("fct_ping_namespace_metric") }}'
+    columns:
+      - name: ping_namespace_metric_pk
+        data_tests:
+          - unique
+          - not_null
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: ping_metric_id
+        description: '{{ doc("ping_metric_id") }}'
+      - name: dim_ping_date_id
+        description: '{{ doc("dim_ping_date_id") }}'
+      - name: metrics_path
+        description: '{{ doc("metrics_path") }}'
+      - name: metric_value
+        description: '{{ doc("metric_value") }}'

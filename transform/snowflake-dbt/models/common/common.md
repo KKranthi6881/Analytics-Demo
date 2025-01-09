@@ -2095,3 +2095,9 @@ The grain of this table is one row per pto_uuid per absence_date per dim_team_me
 Contains the team members' employment history.
 
 {% enddocs %}
+
+{% docs fct_ping_namespace_metric %}
+
+Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
+
+{% enddocs %}

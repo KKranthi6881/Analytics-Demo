@@ -71,9 +71,9 @@ LEFT JOIN mart_arr_all_weekly AS tier -- joining to get tier occuring within sam
   ON duo.reporting_week = tier.arr_week
   AND duo.dim_crm_account_id = tier.dim_crm_account_id
   AND duo.dim_subscription_id = tier.dim_subscription_id -- add on will be on the same subscription as the tier
-INNER JOIN dim_product_detail AS detail
+  AND tier.product_category = 'Base Products' --tiers only - not add ons or other charges
+LEFT JOIN dim_product_detail AS detail
   ON detail.dim_product_detail_id = tier.dim_product_detail_id
-  AND detail.is_licensed_user_base_product = TRUE
 GROUP BY ALL
 
 ), 

@@ -184,8 +184,6 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
   LEFT OUTER JOIN dotcom_add_on_assignments
     ON dotcom_add_on_assignments.namespace_id = purchases_snapshot.namespace_id
     AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
-    -- Ensure assignment is for the correct product and happens after the purchase
-    AND DATE(dotcom_add_on_assignments.created_at) >= DATE(purchases_snapshot.corrected_purchase_date)
   CROSS JOIN dim_date
   WHERE -- Include rows for purchases without assignments and filter date range for those with assignments
     (-- Purchases without assignments: Include all dates from purchase to current date

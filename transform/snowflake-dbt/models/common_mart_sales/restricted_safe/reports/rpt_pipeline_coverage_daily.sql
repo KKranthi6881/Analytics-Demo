@@ -1,8 +1,3 @@
-{{ config(
-    materialized="incremental",
-    unique_key="rpt_pipeline_coverage_daily_pk"
-) }}
-
 {{ simple_cte([
     ('targets', 'mart_sales_funnel_target_daily'),
     ('actuals', 'mart_crm_opportunity_daily_snapshot'),
@@ -15,11 +10,6 @@ actuals AS (
 
   SELECT *
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
-  {% if is_incremental() %}
-
-    WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }})
-
-  {% endif %}
 
 ), live_actuals AS (
 
@@ -46,12 +36,6 @@ actuals AS (
   WHERE 
     date_actual::DATE >= '2020-02-01'
     AND date_actual < CURRENT_DATE
-
-    {% if is_incremental() %}
-
-      AND date_actual > (SELECT MAX(snapshot_date) FROM {{ this }})
-
-    {% endif %}
 
 ), total_targets AS (
 

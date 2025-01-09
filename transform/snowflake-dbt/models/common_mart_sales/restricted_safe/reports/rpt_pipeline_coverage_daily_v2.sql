@@ -1,8 +1,3 @@
-{{ config(
-    materialized="incremental",
-    unique_key="rpt_pipeline_coverage_daily_pk"
-) }}
-
 {{ simple_cte([
     ('targets', 'mart_sales_funnel_target_daily'),
     ('dim_date', 'dim_date'),
@@ -15,12 +10,6 @@ opportunity_snapshot_base AS (
   SELECT *
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
   WHERE close_fiscal_quarter_date >= snapshot_fiscal_quarter_date
-
-  {% if is_incremental() %}
-
-    AND snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }})
-
-  {% endif %}
 
 ),
 

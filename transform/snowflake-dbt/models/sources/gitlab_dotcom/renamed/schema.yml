@@ -1381,15 +1381,6 @@ models:
         data_tests:
           - not_null
 
-  - name: gitlab_dotcom_requirements_source
-    description: Base model for requirements table
-    columns:
-      - name: requirement_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-
   - name: gitlab_dotcom_resource_iteration_events_source
     description: A base model for Gitlab.com Gitlab.com resource_iteration_events.
     columns:

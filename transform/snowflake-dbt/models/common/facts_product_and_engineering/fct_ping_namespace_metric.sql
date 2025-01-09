@@ -1,6 +1,8 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table",
+    materialized = "incremental",
+    unique_key = "ping_namespace_metric_pk",
+    on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
@@ -14,6 +16,10 @@ WITH database_metrics AS (
     ping_date,
     counter_value
   FROM {{ ref('prep_saas_usage_ping_namespace') }}
+  {% if is_incremental() %}
+  WHERE ping_date >= (SELECT MAX(ping_date) FROM {{this}})
+  {% endif %}
+
 
 ),
 
@@ -27,6 +33,9 @@ internal_events_metrics AS (
     ping_date,
     counter_value
   FROM {{ ref('prep_internal_events_ping_namespace') }}
+  {% if is_incremental() %}
+  WHERE ping_date >= (SELECT MAX(ping_date) FROM {{this}})
+  {% endif %}
 
 ),
 
@@ -61,13 +70,13 @@ SELECT
   {{ get_keyed_nulls('date_id') }}           AS dim_ping_date_id,
 
   --Time attributes
-  unioned.ping_date,
+  unioned.ping_date                          AS ping_created_at,
 
   --Dimensional value
   unioned.ping_name                          AS metrics_path,
 
   --Measurement
-  unioned.counter_value                       AS metric_value
+  unioned.counter_value                      AS metric_value
 
 FROM unioned
 LEFT JOIN prep_date

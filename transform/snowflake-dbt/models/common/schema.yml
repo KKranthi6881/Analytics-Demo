@@ -10497,7 +10497,9 @@ models:
     columns:
       - name: ping_namespace_metric_pk
         data_tests:
-          - unique
+          - unique:
+              config:
+                where: "ping_created_at >= DATEADD('day', -7, CURRENT_DATE())"
           - not_null
       - name: dim_namespace_id
         description: '{{ doc("dim_namespace_id") }}'
@@ -10505,6 +10507,8 @@ models:
         description: '{{ doc("ping_metric_id") }}'
       - name: dim_ping_date_id
         description: '{{ doc("dim_ping_date_id") }}'
+      - name: ping_created_at
+        description: '{{ doc("ping_created_at") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value

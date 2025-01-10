@@ -249,7 +249,7 @@ final AS (
       WHEN first_day_of_close_fiscal_quarter < today_date.current_first_day_of_fiscal_quarter
         THEN SUM(quarterly_actuals.quarterly_total_booked_net_arr)
       ELSE SUM(total_targets.net_arr_total_quarter_target)
-    END                                                                     AS target_or_actual 
+    END                                                                     AS target_or_actual_for_coverage_denominator 
 
   FROM base
   LEFT JOIN total_targets

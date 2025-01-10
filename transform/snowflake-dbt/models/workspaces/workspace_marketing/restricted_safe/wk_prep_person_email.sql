@@ -1,6 +1,6 @@
 {{ simple_cte([
     ('marketo_lead_source','marketo_lead_source'),
-    ('user_history','user_history'), 
+    ('iterable_user_history_source','iterable_user_history_source'), 
     ('sfdc_contact_source','sfdc_contact_source'),
     ('sfdc_lead_source','sfdc_lead_source'), 
     ('commonroom_community_members_source','commonroom_community_members_source'), 
@@ -49,13 +49,13 @@
 
     SELECT
         'Iterable' AS source_system,
-        first_name,
-        last_name,
-        phone_number AS phone,
-        signup_date AS created_date,
-        _fivetran_id AS iterable_user_fivetran_id,
-        email
-    FROM user_history
+        iterable_user_first_name AS first_name,
+        iterable_user_last_name AS last_name,
+        iterable_user_phone_number AS phone,
+        iterable_user_signup_date AS created_date,
+        iterable_user_fivetran_id AS iterable_user_fivetran_id,
+        iterable_user_email AS email
+    FROM iterable_user_history_source
 
 ), crm_person AS (
 

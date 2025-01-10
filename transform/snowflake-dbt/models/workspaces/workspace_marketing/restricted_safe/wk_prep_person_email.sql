@@ -147,17 +147,17 @@
 
     SELECT
         'Customerdot' AS source_system,
-        first_name,
+        customer_first_name AS first_name,
         company,
-        id AS customer_dot_person_id,
+        customer_id AS customer_dot_person_id,
         country,
-        created_at::DATE AS created_date,
+        customer_created_at::DATE AS created_date,
         state,
         city,
-        salesforce_account_id AS dim_crm_account_id,
-        phone_number AS phone,
-        last_name,
-        email
+        sfdc_account_id AS dim_crm_account_id,
+        customer_phone_number AS phone,
+        customer_last_name AS last_name,
+        customer_email AS email
     FROM customers_db_customers
 
 ), zendesk_person AS (

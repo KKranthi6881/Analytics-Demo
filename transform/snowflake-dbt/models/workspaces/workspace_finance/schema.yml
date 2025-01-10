@@ -1221,3 +1221,20 @@ models:
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null
+
+  - name: wk_rpt_coupa_po_report
+    description: Coupa report with contract start and end dates and total contract value by PO
+    columns:
+      - name: po_number
+        description: unique PO number
+        data_tests:
+          - not_null
+          - unique
+      - name: po_start_date
+        description: contract start date
+      - name: po_end_date
+        description: contract end date
+      - name: total_contract_value
+        description: total value of all PO lines by PO number
+        
+      

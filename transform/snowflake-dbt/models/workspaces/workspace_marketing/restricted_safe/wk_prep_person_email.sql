@@ -288,7 +288,7 @@
         COALESCE(crm_person.phone,marketo_person.phone,iterable_person.phone,zuora_person.phone,customer_dot_person.phone,zendesk_person.phone) AS phone,
         COALESCE(crm_person.is_opted_out,marketo_person.is_opted_out) AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
-        crm_person.dim_crm_person_id,
+        crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,

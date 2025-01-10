@@ -564,11 +564,11 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% docs is_internal_ping_model %}
 
-Boolean flag set to True if the installation meets our defined "internal" criteria. However, this field seems to also capture some Self-Managed customers, so the best way to identify a gitlab.com installation is using `ping_delivery_type = 'SaaS'`. `is_internal` is defined as
+Boolean flag set to True if the installation meets our defined "internal" criteria. However, this field seems to also capture some Self-Managed customers, so the best way to identify a gitlab.com installation is using `ping_deployment_type = 'SaaS'`. `is_internal` is defined as
 
 ``` sql
 CASE
-  WHEN ping_delivery_type = 'SaaS'                  THEN TRUE
+  WHEN ping_deployment_type = 'GitLab.com'          THEN TRUE
   WHEN installation_type = 'gitlab-development-kit' THEN TRUE
   WHEN hostname = 'gitlab.com'                      THEN TRUE
   WHEN hostname ILIKE '%.gitlab.com'                THEN TRUE

@@ -23,7 +23,7 @@
         email,
         job_title,
         account_id_18_c AS dim_crm_account_id,
-        company AS account_name,
+        company_name AS account_name,
         first_name,
         last_name,
         is_opt_in,

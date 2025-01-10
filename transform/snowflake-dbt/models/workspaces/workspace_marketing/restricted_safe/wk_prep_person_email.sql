@@ -6,7 +6,7 @@
     ('commonroom_community_members_source','commonroom_community_members_source'), 
     ('gitlab_dotcom_users_source','gitlab_dotcom_users_source'), 
     ('zuora_contact_source','zuora_contact_source'), 
-    ('customers_db_customers','customers_db_customers'), 
+    ('customers_db_customers_source','customers_db_customers_source'), 
     ('zendesk_users_source','zendesk_users_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
@@ -158,7 +158,7 @@
         customer_phone_number AS phone,
         customer_last_name AS last_name,
         customer_email AS email
-    FROM customers_db_customers
+    FROM customers_db_customers_source
 
 ), zendesk_person AS (
 

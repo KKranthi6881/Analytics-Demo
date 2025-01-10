@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: coupa_sandbox
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: coupa_sandbox
+    loader: Fivetran
+    
+    quoting:
+      database: true
+      schema: false
+      identifier: false
+
+    tables:
+      - name: order_line

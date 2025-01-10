@@ -1,8 +1,5 @@
 {{ simple_cte([
-    ('prep_namespace_plan_hist', 'prep_namespace_plan_hist'),
-    ('gitlab_dotcom_project_statistic_daily_snapshot', 'gitlab_dotcom_project_statistic_daily_snapshot'),
-    ('prep_namespace', 'prep_namespace'),
-    ('prep_project', 'prep_project')
+    ('gitlab_dotcom_project_statistic_daily_snapshot', 'gitlab_dotcom_project_statistic_daily_snapshot')
 ])}}
 
 

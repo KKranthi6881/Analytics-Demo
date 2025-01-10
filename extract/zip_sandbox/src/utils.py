@@ -10,8 +10,10 @@ from time import sleep
 from typing import Any, Dict, Tuple
 
 import requests
-from gitlabdata.orchestration_utils import (snowflake_engine_factory,
-                                            snowflake_stage_load_copy_remove)
+from gitlabdata.orchestration_utils import (
+    snowflake_engine_factory,
+    snowflake_stage_load_copy_remove,
+)
 
 config_dict = os.environ.copy()
 

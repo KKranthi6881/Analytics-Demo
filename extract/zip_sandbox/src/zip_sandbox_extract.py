@@ -10,6 +10,7 @@ import fire
 
 config_dict = os.environ.copy()
 
+from zip_sandbox_agreements_extract import zip_sandbox_agreements_extract
 from zip_sandbox_requests_extract import zip_sandbox_requests_extract
 from zip_sandbox_vendors_extract import zip_sandbox_vendors_extract
 
@@ -20,6 +21,7 @@ if __name__ == "__main__":
         {
             "vendors": zip_sandbox_vendors_extract,
             "requests": zip_sandbox_requests_extract,
+            "agreements": zip_sandbox_agreements_extract,
         }
     )
     info("Complete.")

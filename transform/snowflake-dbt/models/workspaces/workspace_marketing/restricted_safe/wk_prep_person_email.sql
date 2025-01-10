@@ -1,13 +1,13 @@
 {{ simple_cte([
-    ('marketo_lead',ref('marketo','lead')),
+    ('marketo_lead_source','marketo_lead_source'),
     ('user_history','user_history'), 
-    ('sfdc_contact',ref('salesforce_v2_stitch','contact')),
-    ('sfdc_lead',ref('salesforce_v2_stitch','lead')), 
+    ('sfdc_contact_source','sfdc_contact_source'),
+    ('sfdc_lead_source','sfdc_lead_source'), 
     ('commonroom_community_members_source','commonroom_community_members_source'), 
     ('gitlab_dotcom_users_source','gitlab_dotcom_users_source'), 
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers','customers_db_customers'), 
-    ('zendesk_users',ref('tap_zendesk','users')), 
+    ('zendesk_users_source','zendesk_users_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('level_up_users_source','level_up_users_source'),
@@ -19,14 +19,14 @@
 
     SELECT
         'Marketo' AS source_system,
-        id AS dim_marketo_person_id,
+        marketo_lead_id AS dim_marketo_person_id,
         email,
-        title AS job_title,
+        job_title,
         account_id_18_c AS dim_crm_account_id,
         company AS account_name,
         first_name,
         last_name,
-        opt_in,
+        is_opt_in,
         opt_in_date,
         opt_out_date,
         CASE
@@ -43,7 +43,7 @@
         postal_code,
         city,
         created_at::DATE AS created_date
-    FROM marketo_lead
+    FROM marketo_lead_source
 
 ), iterable_person AS (
 
@@ -61,44 +61,42 @@
 
     SELECT
         'SFDC' AS source_system,
-        id AS dim_crm_person_id,
-        email,
-        accountid AS dim_crm_account_id,
-        firstname AS first_name,
-        lastname AS last_name,
-        contact_status__c AS person_status,
-        createddate AS created_date,
-        current_customer__c AS is_current_customer,
-        mailingcity AS city,
-        mailingcountry AS country,
-        mailingpostalcode AS postal_code,
-        mailingstate AS state,
-        mailingstreet AS street,
-        phone,
-        title AS job_title,
-        hasoptedoutofemail AS is_opted_out
-    FROM sfdc_contact
+        contact_id AS sfdc_record_id,
+        contact_email AS email,
+        account_id AS dim_crm_account_id,
+        contact_first_name AS first_name,
+        contact_last_name AS last_name,
+        contact_status AS person_status,
+        reated_date,
+        mailing_city AS city,
+        mailing_country AS country,
+        mailing_zip_code AS postal_code,
+        mailing_state AS state,
+        mailing_address AS street,
+        mobile_phone AS phone,
+        contact_title AS job_title,
+        has_opted_out_email AS is_opted_out
+    FROM sfdc_contact_source
     WHERE isdeleted = FALSE
     UNION ALL
     SELECT
         'SFDC' AS source_system,
-        id AS dim_crm_person_id,
-        email,
-        lean_data_matched_account__c AS dim_crm_account_id,
-        firstname AS first_name,
-        lastname AS last_name,
-        status AS person_status,
+        lead_id AS sfdc_record_id,
+        lead_email AS email,
+        lean_data_matched_account AS dim_crm_account_id,
+        lead_first_name AS first_name,
+        lead_last_name AS last_name,
+        lead_status AS person_status,
         createddate AS created_date,
-        FALSE AS is_current_customer,
         city,
         country,
-        postalcode AS postal_code,
+        postal_code AS postal_code,
         state,
         street,
-        zi_phone_number__c AS phone,
+        zoominfo_phone_number AS phone,
         title AS job_title,
-        hasoptedoutofemail AS is_opted_out
-    FROM sfdc_lead
+        has_opted_out_email AS is_opted_out
+    FROM sfdc_lead_source
     WHERE isdeleted = FALSE
         AND isconverted = FALSE
 
@@ -168,10 +166,10 @@
         'Zendesk' AS source_system,
         email,
         created_at::DATE AS created_date,
-        id AS zendesk_person_id,
+        user_id AS zendesk_person_id,
         name,
         phone
-    FROM zendesk_users
+    FROM zendesk_users_source
 
 ), qualtrics_person AS (
 

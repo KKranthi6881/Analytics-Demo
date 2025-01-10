@@ -77,7 +77,7 @@
         contact_title AS job_title,
         has_opted_out_email AS is_opted_out
     FROM sfdc_contact_source
-    WHERE isdeleted = FALSE
+    WHERE is_deleted = FALSE
     UNION ALL
     SELECT
         'SFDC' AS source_system,
@@ -97,8 +97,8 @@
         title AS job_title,
         has_opted_out_email AS is_opted_out
     FROM sfdc_lead_source
-    WHERE isdeleted = FALSE
-        AND isconverted = FALSE
+    WHERE is_deleted = FALSE
+        AND is_converted = FALSE
 
 ), commonroom_person AS (
 

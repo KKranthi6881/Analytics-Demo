@@ -4,7 +4,8 @@ WITH ci_minutes AS (
     DATE_TRUNC('day', prep_ci_build.started_at)::DATE AS reporting_day,
 
     CASE
-      WHEN plan_name_modified ILIKE ('%trial%','default', 'Open Source Program', 'Free') 
+      WHEN plan_name_modified LIKE '%trial%'
+        OR plan_name_modified IN ('default', 'Open Source Program', 'Free') 
         THEN 'free'
       WHEN plan_name_modified IN ('premium', 'Bronze') 
         THEN 'paid'
@@ -38,7 +39,13 @@ WITH ci_minutes AS (
         THEN 'macos shared runners'
       ELSE ci_runner_manager
     END                                                                                       AS ci_runner_manager,
-    is_paid_by_gitlab,
+    CASE
+        WHEN prep_namespace.namespace_is_internal = TRUE
+          THEN TRUE
+        WHEN prep_ci_runner.ci_runner_type = 1
+          THEN TRUE
+        ELSE FALSE
+      END                                                                                     AS is_paid_by_gitlab,
     SUM(DATEDIFF('minutes', prep_ci_build.started_at,prep_ci_build.finished_at))              AS ci_build_minutes
 
   FROM {{ ref('prep_ci_build') }}
@@ -49,7 +56,7 @@ WITH ci_minutes AS (
   INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
     ON prep_ci_build.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   WHERE DATE_TRUNC('month', prep_ci_build.started_at) >= '2023-02-01' -- FY23 start date for data recency and accuracy purposes
-    AND ci_build_finished_at IS NOT NULL
+    AND prep_ci_build.finished_at IS NOT NULL
     AND namespace_creator_is_blocked = FALSE
   {{ dbt_utils.group_by(n=5) }}
 

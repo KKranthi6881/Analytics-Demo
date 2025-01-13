@@ -1,12 +1,9 @@
 {{ config(
     tags=["six_hourly"],
-    cluster_by=["is_closed_won", "is_sao"]
+    cluster_by=["is_closed_won", "is_sao"],
+    materialized='incremental',
+    unique_key='dim_crm_opportunity_flags_sk'
 ) }}
-
-{{ config({
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_id') }}"
-    })
-}}
 
 WITH prep_crm_opportunity AS (
 
@@ -65,7 +62,7 @@ WITH prep_crm_opportunity AS (
       is_excluded_from_pipeline_created,
       is_comp_new_logo_override,
 
-      -- Analysis Eligibility
+      -- Eligibility
       is_eligible_open_pipeline,
       is_eligible_asp_analysis,
       is_eligible_age_analysis,

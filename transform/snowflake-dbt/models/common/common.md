@@ -101,6 +101,14 @@ The grain of the table is the SalesForce Account and day, also referred to as `C
 
 {% enddocs %}
 
+{% docs dim_crm_command_plan %}
+A dimension table containing command plan fields from CRM opportunities. Command plans track key aspects of the sales 
+process including discovery, stakeholder information, decision criteria, and risk assessment. Each record maps to an 
+opportunity and captures the state of various sales methodology checkpoints, helping teams track deal progression and 
+health. The fields are primarily notes taken by sales team members in our CRM.
+
+{% enddocs %}
+
 {% docs dim_crm_touchpoint %}
 Descriptive fields for both attribution and non-attribution Bizible touchpoints.
 
@@ -112,6 +120,7 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 {% enddocs %}
 
 {% docs dim_crm_opportunity_flags %}
+
 A junk dimension containing boolean flags related to CRM opportunities. This dimension consolidates various opportunity 
 attributes including status, deal classification, pipeline metrics, and eligibility criteria into a single table to 
 reduce the number of columns in the fact table. The model takes distinct combinations of these flags from 
@@ -120,6 +129,13 @@ prep_crm_opportunity and assigns a surrogate key to each unique combination.
 This table serves as a reference for opportunity attributes to provide additional context and filtering capabilities.
 
 {% enddocs %}
+
+{% docs dim_crm_partner_deal %}
+
+Dimension table tracking partner deal attributes including partner relationships, classifications, and deal terms for each opportunity.
+
+{% enddocs %}
+
 
 {% docs dim_crm_person %}
 Dimension that combines demographic data from salesforce leads and salesforce contacts. They are combined with a union and a filter on leads excluding converted leads and leads where there is a corresponding contact.

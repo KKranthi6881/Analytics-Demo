@@ -1,5 +1,7 @@
 {{ config(
-    tags=["six_hourly"]
+    tags=["six_hourly"],
+    materialized='incremental',
+    unique_key='dim_crm_command_plan_sk'
 ) }}
 
 
@@ -16,26 +18,36 @@ WITH prep_crm_opportunity AS (
     -- Surrogate Key 
     {{ dbt_utils.generate_surrogate_key([ 'cp_partner','cp_paper_process','cp_help','cp_review_notes','cp_use_cases','cp_champion','cp_close_plan','cp_decision_criteria','cp_decision_process','cp_economic_buyer','cp_identify_pain','cp_metrics','cp_risks','cp_value_driver','cp_why_do_anything_at_all','cp_why_gitlab','cp_why_now','cp_score']) }} AS dim_crm_command_plan_sk,
           
-    -- Command Plan fields
-    cp_partner,
-    cp_paper_process,
-    cp_help,
-    cp_review_notes,
-    cp_use_cases,
-    cp_champion,
-    cp_close_plan,
-    cp_decision_criteria,
-    cp_decision_process,
-    cp_economic_buyer,
+    -- Discovery and Qualification
+    cp_why_do_anything_at_all,
+    cp_why_now,
     cp_identify_pain,
     cp_metrics,
-    cp_risks,
     cp_value_driver,
-    cp_why_do_anything_at_all,
     cp_why_gitlab,
-    cp_why_now,
+
+    -- Stakeholder Analysis
+    cp_champion,
+    cp_economic_buyer,
+    cp_partner,
+
+    -- Decision Making Process
+    cp_decision_process,
+    cp_decision_criteria,
+    cp_paper_process,
+
+    -- Use Cases & Assistance
+    cp_use_cases,
+    cp_help,
+
+    -- Deal Execution
+    cp_close_plan,
+    cp_review_notes,
+
+    -- Risk and Overall Assessment  
+    cp_risks,
     cp_score
-    
+
   FROM prep_crm_opportunity
 
 )

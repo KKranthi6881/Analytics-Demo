@@ -111,6 +111,16 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 {% enddocs %}
 
+{% docs dim_crm_opportunity_flags %}
+A junk dimension containing boolean flags related to CRM opportunities. This dimension consolidates various opportunity 
+attributes including status, deal classification, pipeline metrics, and eligibility criteria into a single table to 
+reduce the number of columns in the fact table. The model takes distinct combinations of these flags from 
+prep_crm_opportunity and assigns a surrogate key to each unique combination.
+
+This table serves as a reference for opportunity attributes to provide additional context and filtering capabilities.
+
+{% enddocs %}
+
 {% docs dim_crm_person %}
 Dimension that combines demographic data from salesforce leads and salesforce contacts. They are combined with a union and a filter on leads excluding converted leads and leads where there is a corresponding contact.
 

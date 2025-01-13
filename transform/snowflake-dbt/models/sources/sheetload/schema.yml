@@ -60,8 +60,6 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
-
-- name: sheetload_data_team_csat_survey_fy2021_q4_source
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:

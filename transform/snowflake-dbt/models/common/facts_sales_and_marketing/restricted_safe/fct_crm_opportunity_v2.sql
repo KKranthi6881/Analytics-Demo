@@ -11,9 +11,9 @@
     SELECT *
     FROM prep_crm_opportunity
     WHERE is_live = 1
-    LIMIT 100
+    {# LIMIT 100 #}
 
-), final_opportunities AS (
+), final AS (
 
   SELECT 
 
@@ -44,7 +44,6 @@
     -- Foreign Keys
     sfdc_opportunity.dim_crm_account_id,
     sfdc_opportunity.merged_opportunity_id                    AS merged_crm_opportunity_id,
-    sfdc_opportunity.dim_crm_account_id,
     sfdc_opportunity.dim_parent_crm_account_id,
     sfdc_opportunity.dim_crm_person_id,
     sfdc_opportunity.sfdc_contact_id,
@@ -170,4 +169,4 @@
 
 )
 SELECT *
-FROM final_opportunities
+FROM final

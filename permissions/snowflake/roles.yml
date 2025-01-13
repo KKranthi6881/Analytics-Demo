@@ -5990,6 +5990,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - kjamoralin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - krichardson:
       member_of:
         - snowflake_analyst
@@ -7235,6 +7240,10 @@ users:
       can_login: true
       member_of:
         - tgupta
+  - kjamoralin:
+      can_login: true
+      member_of:
+        - kjamoralin
 warehouses:
   - admin:
       size: x-small

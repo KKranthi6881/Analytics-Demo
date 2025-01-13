@@ -105,7 +105,7 @@ dotcom_add_on_purchases AS (
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
     purchases_snapshot.corrected_purchase_date,
-    purchases_snapshot.expires_on
+    purchases_snapshot.corrected_expires_on_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
   -- To get only valid rows. gitlab_dotcom_susbcription_add_on_purchases has some invalid charges. More details here https://gitlab.com/gitlab-data/product-analytics/-/merge_requests/153#note_2033854134
   INNER JOIN mart_charge -- Can't join in the gitlab_dotcom_subscription_add_on_purchases_snapshots_base table because the grain of the model changes without aggregating or using a QUALIFY statement.
@@ -185,17 +185,24 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
     ON dotcom_add_on_assignments.namespace_id = purchases_snapshot.namespace_id
     AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
   CROSS JOIN dim_date
-  WHERE -- Include rows for purchases without assignments and filter date range for those with assignments
-    (-- Purchases without assignments: Include all dates from purchase to current date
+  WHERE 
+    -- Main date range: from purchase date to expiration date (or current date if no expiration)
+    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) 
+                             AND COALESCE(purchases_snapshot.corrected_expires_on_date, CURRENT_DATE())
+    AND (
+      -- Include purchases without assignments
       dotcom_add_on_assignments.namespace_id IS NULL
-      AND dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) AND CURRENT_DATE()
-    )
-    OR
-    (-- Purchases with assignments: Include dates within the assignment period
-      dotcom_add_on_assignments.namespace_id IS NOT NULL
-      -- If the effective_end_date is NULL (indicating a deleted assignment without a known deletion date),
-      -- we include all dates up to the current date in order to include those purchases and keep assigned seats NULL as assignment was deleted but we don't know when it was deleted
-      AND dim_date.date_actual BETWEEN DATE(dotcom_add_on_assignments.created_at) AND COALESCE(dotcom_add_on_assignments.effective_end_date, CURRENT_DATE())
+      OR
+      (
+        -- For purchases with assignments: Include dates within the assignment period
+        dotcom_add_on_assignments.namespace_id IS NOT NULL
+        -- Only count from when the assignment was created
+        AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
+        -- If the effective_end_date is NULL (indicating a deleted assignment without a known deletion date),
+        -- we include all dates up to the current date in order to include those purchases
+        AND (dotcom_add_on_assignments.effective_end_date IS NULL 
+             OR dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date)
+      )
     )
   GROUP BY ALL
 

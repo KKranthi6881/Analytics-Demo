@@ -3720,6 +3720,7 @@ roles:
   - hselim:
       member_of:
         - adaptive
+        - entitlement
         - snowflake_analyst_safe
         - salesforce
         - xactly
@@ -5990,8 +5991,10 @@ roles:
         - dev_xs
   - bfulton:
       member_of:
-        - snowflake_analyst
-      warehouses:
+        - analyst_sales
+        - dbt_local_developer
+        - snowflake_analyst_safe
+        warehouses:
         - dev_xs
   - sbeckham:
       member_of:

@@ -31,11 +31,11 @@ sfdc_opportunity AS (
 first_contact AS (
 
   SELECT
-    opportunity_id,
-    contact_id                                                                    AS sfdc_contact_id,
-    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                        AS dim_crm_person_id,
-    ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC)     AS row_num
-  FROM {{ ref('sfdc_opportunity_contact_role_source') }}
+    opportunity_id,                                                             -- opportunity_id
+    contact_id                                                                  AS sfdc_contact_id,
+    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                      AS dim_crm_person_id
+  FROM {{ ref('sfdc_opportunity_contact_role_source')}}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC) = 1
 
 ),
 
@@ -501,7 +501,6 @@ final AS (
       WHEN net_arr < 250000 THEN '100-250K'
       WHEN net_arr > 250000 THEN '250K+'
       ELSE 'Missing opportunity_deal_size'
-    END                                                                                                                                             AS deal_size,
     END                                                                                                                                             AS opportunity_deal_size,
     CASE
       WHEN net_arr > 0 AND net_arr < 1000

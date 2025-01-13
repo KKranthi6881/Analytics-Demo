@@ -1223,18 +1223,24 @@ models:
           - not_null
 
   - name: wk_rpt_coupa_po_report
-    description: Coupa report with contract start and end dates and total contract value by PO
+    description: Coupa report to aggregrate PO lines and provide summary of POs and their contract start and end date and total contract value
     columns:
       - name: po_number
         description: unique PO number
         data_tests:
           - not_null
           - unique
+      - name: vendor
+        description: supplier name pulled from supplier table
+      - name: description
+        description: pulls in the first line description for that unique PO from the order_line table
+      - name: department
+        description: middle of the account.name string to pull the Coupa Department field
       - name: po_start_date
         description: contract start date
       - name: po_end_date
         description: contract end date
       - name: total_contract_value
-        description: total value of all PO lines by PO number
+        description: total value of aggregrated PO lines by PO number
         
       

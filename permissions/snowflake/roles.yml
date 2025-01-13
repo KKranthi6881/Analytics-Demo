@@ -5988,6 +5988,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - bfulton:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sbeckham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - kjamoralin:
       member_of:
         - snowflake_analyst
@@ -7194,6 +7204,14 @@ users:
       can_login: true
       member_of:
         - lionel
+  - bfulton:
+      can_login: true
+      member_of:
+        - bfulton
+  - sbeckham:
+      can_login: true
+      member_of:
+        - sbeckham
   - sgladchun:
       can_login: true
       member_of:

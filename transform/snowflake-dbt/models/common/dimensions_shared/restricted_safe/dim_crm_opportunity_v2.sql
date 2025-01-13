@@ -12,9 +12,8 @@ WITH prep_crm_opportunity AS (
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
-    LIMIT 100
 
-), final_opportunities AS (
+), final AS (
 
     SELECT
 
@@ -40,4 +39,4 @@ WITH prep_crm_opportunity AS (
     FROM prep_crm_opportunity
 )
 SELECT *
-FROM final_opportunities
+FROM final

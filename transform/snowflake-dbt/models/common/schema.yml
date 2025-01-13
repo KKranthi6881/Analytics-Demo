@@ -5701,12 +5701,7 @@ models:
         data_tests:
         - not_null
 
-  - name: dim_crm_partner_deal
-    description: '{{ doc("dim_crm_partner_deal") }}'
-    columns:
-    - name: dim_partner_deal_sk
-      tests:
-        - not_null
+
   - name: dim_crm_opportunity_flags
     description: '{{ doc("dim_crm_opportunity_flags") }}'
     columns:

@@ -130,13 +130,6 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% enddocs %}
 
-{% docs dim_crm_partner_deal %}
-
-Dimension table tracking partner deal attributes including partner relationships, classifications, and deal terms for each opportunity.
-
-{% enddocs %}
-
-
 {% docs dim_crm_person %}
 Dimension that combines demographic data from salesforce leads and salesforce contacts. They are combined with a union and a filter on leads excluding converted leads and leads where there is a corresponding contact.
 

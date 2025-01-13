@@ -51,7 +51,7 @@ Each row represents a unique opportunity, recording the dates it entered each st
 
 {% enddocs %}
 
-{% docs rpt_pipeline_coverage_daily_v2 %}
+{% docs rpt_pipeline_coverage_daily_normalised_180_days %}
 
 This report table is an updated version of rpt_pipeline_coverage_daily that adds support for future Close Quarters and extends the Snapshot Normalized Days range to 180 days (-90 to +90 Days).
 Unlike rpt_pipeline_coverage and rpt_pipeline_coverage_daily, it uses Close Fiscal Quarters as the primary date axis.

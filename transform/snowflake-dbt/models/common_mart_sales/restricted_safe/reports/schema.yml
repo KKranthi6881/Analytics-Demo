@@ -41,8 +41,8 @@ models:
   - name: rpt_parent_delta_arr_snapshot_combined
     description: A report table which contains ARR and Quantity at the level of the parent account, and includes the delta for the ARR and Quantity change at the parent account level from the prior month, quarter, and year for delta reporting.
 
-  - name: rpt_pipeline_coverage_daily_v2
-    description: '{{ doc("rpt_pipeline_coverage_daily_v2") }}'
+  - name: rpt_pipeline_coverage_daily_normalised_180_days
+    description: '{{ doc("rpt_pipeline_coverage_daily_normalised_180_days") }}'
     columns:
       - name: rpt_pipeline_coverage_daily_pk
         data_tests:

@@ -4371,6 +4371,11 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - marin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - marntz:
       member_of:
         - analyst_sales
@@ -6657,6 +6662,10 @@ users:
       can_login: true
       member_of:
         - lvinueza
+  - marin:
+      can_login: true
+      member_of:
+        - marin
   - marntz:
       can_login: true
       member_of:

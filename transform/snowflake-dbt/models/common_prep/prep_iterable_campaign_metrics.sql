@@ -21,7 +21,7 @@ calculations AS (
 final AS (
 
   SELECT
-    iterable_campaign_sk,
+    iterable_campaign_metrics_source.iterable_campaign_sk,
     iterable_campaign_id,
     {{ get_date_id('iterable_campaign_date') }} AS iterable_campaign_date_id,
     iterable_campaign_date,

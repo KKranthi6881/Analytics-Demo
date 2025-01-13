@@ -73,6 +73,8 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: dim_charge_id
@@ -319,6 +321,8 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
       - name: dim_amendment_id_subscription
       - name: dim_amendment_id_charge
@@ -952,6 +956,8 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
       - name: dim_charge_id
@@ -992,6 +998,16 @@ models:
           - relationships:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot_aggregate')
               field: opportunity_weekly_snapshot_aggregate_pk
+
+  - name: mart_crm_opportunity_daily_snapshot_aggregate
+    columns:
+      - name: opportunity_daily_snapshot_aggregate_pk
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('fct_crm_opportunity_daily_snapshot_aggregate')
+              field: opportunity_daily_snapshot_aggregate_pk
 
   - name: mart_arr_discount
     description: '{{ doc("mart_arr_discount") }}'

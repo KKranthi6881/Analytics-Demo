@@ -1074,7 +1074,7 @@ The grain of the table is the `dim_locality_id` and the `valid_from` date filed.
 - `is_last_ping_of_month` = last ping created per calendar month per installation (`dim_installation_id`)
 - `is_last_ping_of_week` = last ping created per calendar week per installation (`dim_installation_id`)
 - `is_internal` = TRUE WHERE:
-  - uuid/dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+  - ping_deployment_type = 'GitLab.com'
   - (OR) installation_type = 'gitlab-development-kit'
   - (OR) hostname = 'gitlab.com'
   - (OR) hostname LIKE '%.gitlab.com'

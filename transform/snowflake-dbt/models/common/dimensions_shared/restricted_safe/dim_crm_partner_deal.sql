@@ -17,8 +17,10 @@ WITH prep_crm_opportunity AS (
 ), sfdc_opportunity AS (
 
   SELECT 
-  -- Keys 
+    -- Surrogate key 
     {{ dbt_utils.generate_surrogate_key([ 'dr_deal_id','partner_account','fulfillment_partner','dr_status','partner_initiated_opportunity','aggregate_partner','dr_partner_engagement','dr_partner_deal_type','partner_account_partner_track','resale_partner_track','calculated_partner_track','partner_discount','resale_partner_name','cp_partner','influence_partner','platform_partner','fulfillment_partner_account_name','is_focus_partner','partner_track','partner_discount_calc','fulfillment_partner_partner_track','partner_account_account_name','partner_margin_percentage' ]) }} AS dim_partner_deal_sk,
+    
+    -- Related keys
     dr_deal_id,
     partner_account,
     fulfillment_partner,
@@ -43,9 +45,8 @@ WITH prep_crm_opportunity AS (
     fulfillment_partner_partner_track,
     partner_account_account_name,
     partner_margin_percentage
+    
   FROM prep_crm_opportunity
-
-
 
 )
 SELECT *

@@ -5705,10 +5705,6 @@ models:
         data_tests:
         - not_null
 
-  
-
-  - name: dim_crm_opportunity_owner
-
   - name: dim_crm_partner_deal
 
 

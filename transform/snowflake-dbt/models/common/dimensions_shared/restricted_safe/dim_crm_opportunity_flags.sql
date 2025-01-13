@@ -11,7 +11,7 @@ WITH prep_crm_opportunity AS (
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
 
-), final_opportunities AS (
+), final AS (
 
     SELECT DISTINCT -- note that we get the distinct combinations of flags. This remains performant even at large row numbers owing to the flags beeing boolean
 
@@ -72,4 +72,4 @@ WITH prep_crm_opportunity AS (
 
 )
 SELECT *
-FROM final_opportunities
+FROM final

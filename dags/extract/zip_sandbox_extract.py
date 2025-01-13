@@ -54,21 +54,31 @@ dag = DAG(
     default_args=default_args,
     # Run shortly before dbt dag which is at 8:45UTC
     schedule_interval="0 7 * * *",
-    start_date=datetime(2024, 11, 15),
+    start_date=datetime(2025, 1, 1),
     catchup=False,
     max_active_runs=1,
     concurrency=2,
     params=params,
 )
 
-zip_sandbox_extract_command = (
-    f"{clone_and_setup_extraction_cmd} && "
-    f"python zip_sandbox/src/zip_sandbox_extract.py"
+extraction_command_path = "python zip_sandbox/src/zip_sandbox_extract.py"
+
+
+zip_sandbox_requests_extract_command = (
+    f"{clone_and_setup_extraction_cmd} && " f"{extraction_command_path} requests"
+)
+
+zip_sandbox_vendors_extract_command = (
+    f"{clone_and_setup_extraction_cmd} && " f"{extraction_command_path} vendors"
+)
+
+zip_sandbox_agreements_extract_command = (
+    f"{clone_and_setup_extraction_cmd} && " f"{extraction_command_path} agreements"
 )
 
 zip_sandbox_task_name = "zip_sandbox_extract"
 
-zip_sandbox_task = KubernetesPodOperator(
+zip_sandbox_requests_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
     task_id=zip_sandbox_task_name,
@@ -89,8 +99,59 @@ zip_sandbox_task = KubernetesPodOperator(
     },
     affinity=get_affinity("extraction"),
     tolerations=get_toleration("extraction"),
-    arguments=[zip_sandbox_extract_command],
+    arguments=[zip_sandbox_requests_extract_command],
     dag=dag,
 )
 
-zip_sandbox_task
+zip_sandbox_vendors_task = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DATA_IMAGE_3_10,
+    task_id=zip_sandbox_task_name,
+    name=zip_sandbox_task_name,
+    secrets=[
+        SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_LOAD_ROLE,
+        SNOWFLAKE_LOAD_USER,
+        SNOWFLAKE_LOAD_WAREHOUSE,
+        SNOWFLAKE_LOAD_PASSWORD,
+        ZIP_SANDBOX_API_KEY,
+    ],
+    env_vars={
+        **pod_env_vars,
+        "is_full_refresh": "{{params.is_full_refresh}}",
+        "data_interval_start": "{{data_interval_start}}",
+        "data_interval_end": "{{data_interval_end}}",
+    },
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
+    arguments=[zip_sandbox_vendors_extract_command],
+    dag=dag,
+)
+
+zip_sandbox_agreements_task = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DATA_IMAGE_3_10,
+    task_id=zip_sandbox_task_name,
+    name=zip_sandbox_task_name,
+    secrets=[
+        SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_LOAD_ROLE,
+        SNOWFLAKE_LOAD_USER,
+        SNOWFLAKE_LOAD_WAREHOUSE,
+        SNOWFLAKE_LOAD_PASSWORD,
+        ZIP_SANDBOX_API_KEY,
+    ],
+    env_vars={
+        **pod_env_vars,
+        "is_full_refresh": "{{params.is_full_refresh}}",
+        "data_interval_start": "{{data_interval_start}}",
+        "data_interval_end": "{{data_interval_end}}",
+    },
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
+    arguments=[zip_sandbox_agreements_extract_command],
+    dag=dag,
+)
+
+zip_sandbox_requests_task >> zip_sandbox_agreements_task
+zip_sandbox_vendors_task

@@ -1,6 +1,8 @@
 {{ simple_cte([
     ('prep_iterable_campaign_metrics','prep_iterable_campaign_metrics'),
-    ('prep_iterable_campaign','prep_iterable_campaign')
+    ('iterable_campaign_history_source', 'iterable_campaign_history_source'),
+    ('iterable_campaign_list_history_source', 'iterable_campaign_list_history_source'),
+    ('iterable_campaign_suppression_list_history_source', 'iterable_campaign_suppression_list_history_source')
 ]) }}
 
 
@@ -8,18 +10,25 @@ SELECT
 
 -- Ids
   prep_iterable_campaign_metrics.iterable_campaign_sk,
-  prep_iterable_campaign.iterable_campaign_id,
-  prep_iterable_campaign.iterable_campaign_created_by_user_id,
-  prep_iterable_campaign.iterable_campaign_template_id,
-  prep_iterable_campaign.iterable_recurring_campaign_id,
-  prep_iterable_campaign.iterable_campaign_workflow_id,
-  prep_iterable_campaign.iterable_campaign_created_date_id,
-  prep_iterable_campaign.iterable_campaign_updated_date_id,
-  prep_iterable_campaign.iterable_campaign_ended_date_id,
+
+  iterable_campaign_history_source.iterable_campaign_id,
+  {{ get_date_id('iterable_campaign_history_source.iterable_campaign_updated_date') }} AS iterable_campaign_updated_date_id,
+  iterable_campaign_history_source.iterable_campaign_template_id,
+  iterable_campaign_history_source.iterable_recurring_campaign_id,
+  {{ get_date_id('iterable_campaign_history_source.iterable_campaign_created_date') }} AS iterable_campaign_created_date_id,
+  iterable_campaign_history_source.iterable_campaign_created_by_user_id,
+  {{ get_date_id('iterable_campaign_history_source.iterable_campaign_ended_date') }} AS iterable_campaign_ended_date_id,
+  iterable_campaign_history_source.iterable_campaign_workflow_id,
   prep_iterable_campaign_metrics.iterable_campaign_date_id,
 
   -- Date
   prep_iterable_campaign_metrics.iterable_campaign_date,
+  iterable_campaign_history_source.iterable_campaign_updated_at,
+  iterable_campaign_history_source.iterable_campaign_updated_date,
+  iterable_campaign_history_source.iterable_campaign_created_at,
+  iterable_campaign_history_source.iterable_campaign_created_date,
+  iterable_campaign_history_source.iterable_campaign_ended_at,
+  iterable_campaign_history_source.iterable_campaign_ended_date,
 
   -- Totals
   prep_iterable_campaign_metrics.iterable_campaign_app_uninstalls_total,
@@ -71,5 +80,11 @@ SELECT
   prep_iterable_campaign_metrics.iterable_campaign_unsubscribe_rate,
   prep_iterable_campaign_metrics.iterable_campaign_unique_unsubscribe_rate
 FROM prep_iterable_campaign_metrics
-LEFT JOIN prep_iterable_campaign
-  ON prep_iterable_campaign_metrics.iterable_campaign_sk = prep_iterable_campaign.iterable_campaign_sk
+LEFT JOIN iterable_campaign_history_source
+  ON prep_iterable_campaign_metrics.iterable_campaign_sk = {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }}
+LEFT JOIN iterable_campaign_list_history_source
+    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_list_history_source.iterable_campaign_id
+      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_list_history_source.iterable_campaign_list_updated_date
+  LEFT JOIN iterable_campaign_suppression_list_history_source
+    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_suppression_list_history_source.iterable_campaign_id
+      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_suppression_list_history_source.iterable_campaign_list_updated_date

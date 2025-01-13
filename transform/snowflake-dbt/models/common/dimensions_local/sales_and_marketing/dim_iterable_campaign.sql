@@ -1,10 +1,12 @@
 {{ simple_cte([
-    ('prep_iterable_campaign','prep_iterable_campaign')
-]) }}
+    ('iterable_campaign_history_source', 'iterable_campaign_history_source'),
+    ('iterable_campaign_list_history_source', 'iterable_campaign_list_history_source'),
+    ('iterable_campaign_suppression_list_history_source', 'iterable_campaign_suppression_list_history_source')
+]) }},
 
 SELECT
 -- IDs
-  iterable_campaign_sk,
+  {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_sk,
 
   -- Campaign Info
   iterable_campaign_state,
@@ -12,5 +14,13 @@ SELECT
   iterable_campaign_type,
   iterable_campaign_message_medium,
   iterable_campaign_list_id_array,
-  iterable_campaign_suppression_list_id_array
-FROM prep_iterable_campaign
+  ARRAY_AGG(iterable_campaign_list_history_source.iterable_campaign_list_id)                                                                                        AS iterable_campaign_list_id_array,
+  ARRAY_AGG(iterable_campaign_suppression_list_history_source.iterable_campaign_suppressed_list_id)                                                                 AS iterable_campaign_suppression_list_id_array
+  FROM iterable_campaign_history_source
+  LEFT JOIN iterable_campaign_list_history_source
+    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_list_history_source.iterable_campaign_id
+      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_list_history_source.iterable_campaign_list_updated_date
+  LEFT JOIN iterable_campaign_suppression_list_history_source
+    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_suppression_list_history_source.iterable_campaign_id
+      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_suppression_list_history_source.iterable_campaign_list_updated_date
+  {{ dbt_utils.group_by(n=6) }}

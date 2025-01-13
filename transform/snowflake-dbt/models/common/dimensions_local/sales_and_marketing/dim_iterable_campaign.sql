@@ -2,7 +2,7 @@
     ('iterable_campaign_history_source', 'iterable_campaign_history_source'),
     ('iterable_campaign_list_history_source', 'iterable_campaign_list_history_source'),
     ('iterable_campaign_suppression_list_history_source', 'iterable_campaign_suppression_list_history_source')
-]) }},
+]) }}
 
 SELECT
 -- IDs

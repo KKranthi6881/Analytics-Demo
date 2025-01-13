@@ -39,7 +39,6 @@ WITH prep_crm_opportunity AS (
 
       -- more columns to be added
 
-
     FROM prep_crm_opportunity
 )
 SELECT *

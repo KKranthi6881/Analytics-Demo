@@ -12,7 +12,7 @@ WITH prep_crm_opportunity AS (
     WHERE is_live = 1
     limit 100
 
-), layered AS (
+), final AS (
 
   SELECT 
     -- Surrogate Key 
@@ -51,5 +51,6 @@ WITH prep_crm_opportunity AS (
   FROM prep_crm_opportunity
 
 )
-select * from layered
+SELECT * 
+FROM final
 

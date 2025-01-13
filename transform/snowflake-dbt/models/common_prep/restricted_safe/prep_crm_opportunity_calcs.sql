@@ -20,7 +20,11 @@ WITH source AS (
 calculations AS (
   SELECT
     -- Pull all fields from the source table
-    {{ dbt_utils.star(from=ref('sfdc_opportunity_snapshots_source', v='2'), except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path']) }},
+    {{ dbt_utils.star(
+        from=ref('sfdc_opportunity_snapshots_source', v='2'), 
+        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'merged_opportunity_id', 'account_id', 'parent_opportunity_id', 'incremental_acv', 'net_incremental_acv', 'user_geo_stamped', 'user_region_stamped', 'user_area_stamped', 'user_business_unit_stamped', 'net_arr', 'opportunity_term', 'is_won']
+      ) 
+    }},
 
     -- dates & date ids
     {{ get_date_id('source.iacv_created_date') }}                                           AS arr_created_date_id,
@@ -92,7 +96,6 @@ calculations AS (
     {{ sqs_bucket_engagement('sales_qualified_source') }}                                  AS sqs_bucket_engagement,
 
     -- Deal Metrics and Growth
-    {{ sfdc_deal_size('net_arr', 'deal_size') }},
     CASE
       WHEN order_type_stamped = '1. New - First Order'
         THEN '1) New - First Order'

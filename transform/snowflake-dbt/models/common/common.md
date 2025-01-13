@@ -337,6 +337,12 @@ A fact table for salesforce opportunities with keys to connect opportunities to 
 
 {% enddocs %}
 
+{% docs fct_crm_opportunity_v2 %}
+
+The second version of the opportunity fact table. This fact table for salesforce opportunities has keys to connect opportunities to shared dimensions through the attributes of the crm account. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG. 
+
+{% enddocs %}
+
 {% docs fct_crm_opportunity_daily_snapshot %}
 
 A daily snapshot fact table for salesforce opportunities with keys to connect opportunities to shared dimensions. This table shows the state of the opportunity as it was on the day of the snapshot.

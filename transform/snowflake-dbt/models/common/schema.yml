@@ -5969,7 +5969,13 @@ models:
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
 
   - name: fct_crm_opportunity_v2
-  
+    description: '{{ doc("fct_crm_opportunity_v2") }}'
+    columns:
+      - name: dim_crm_opportunity_id
+        description: Unique identifier per row in this opportunity fact table
+        data_tests:
+          - not_null
+
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]

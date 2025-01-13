@@ -12,10 +12,9 @@ WITH source AS (
     timeout::TIMESTAMP                  AS timeout,
     timeout_source::VARCHAR             AS timeout_source,
     interruptible::NUMBER               AS interruptible,
-    config_options::VARCHAR             AS config_options,
-    config_variables::VARCHAR           AS config_variables,
     has_exposed_artifacts::BOOLEAN      AS has_exposed_artifacts,
-    exit_code::NUMBER                   AS exit_code
+    exit_code::NUMBER                   AS exit_code,
+    build_id::NUMBER                    AS build_id
 
   FROM source
 

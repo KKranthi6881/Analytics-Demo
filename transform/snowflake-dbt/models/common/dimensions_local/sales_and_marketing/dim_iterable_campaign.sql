@@ -13,7 +13,6 @@ SELECT
   iterable_campaign_name,
   iterable_campaign_type,
   iterable_campaign_message_medium,
-  iterable_campaign_list_id_array,
   ARRAY_AGG(iterable_campaign_list_history_source.iterable_campaign_list_id)                                                                                        AS iterable_campaign_list_id_array,
   ARRAY_AGG(iterable_campaign_suppression_list_history_source.iterable_campaign_suppressed_list_id)                                                                 AS iterable_campaign_suppression_list_id_array
   FROM iterable_campaign_history_source
@@ -23,4 +22,4 @@ SELECT
   LEFT JOIN iterable_campaign_suppression_list_history_source
     ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_suppression_list_history_source.iterable_campaign_id
       AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_suppression_list_history_source.iterable_campaign_list_updated_date
-  {{ dbt_utils.group_by(n=6) }}
+  {{ dbt_utils.group_by(n=5) }}

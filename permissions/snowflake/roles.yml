@@ -3720,6 +3720,7 @@ roles:
   - hselim:
       member_of:
         - adaptive
+        - entitlement
         - snowflake_analyst_safe
         - salesforce
         - xactly
@@ -4260,13 +4261,6 @@ roles:
   - kkarthikeyan:
       member_of: []
       warehouses: []
-  - ksu:
-      member_of:
-        - data_team_analyst
-        - analyst_core
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - lchilamakuru:
       member_of:
         - snowflake_analyst
@@ -5995,6 +5989,18 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - bfulton:
+      member_of:
+        - analyst_sales
+        - dbt_local_developer
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - sbeckham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - kjamoralin:
       member_of:
         - snowflake_analyst
@@ -6639,10 +6645,6 @@ users:
   - kkarthikeyan:
       can_login: false
       member_of: []
-  - ksu:
-      can_login: true
-      member_of:
-        - ksu
   - lchilamakuru:
       can_login: true
       member_of:
@@ -7205,6 +7207,14 @@ users:
       can_login: true
       member_of:
         - lionel
+  - bfulton:
+      can_login: true
+      member_of:
+        - bfulton
+  - sbeckham:
+      can_login: true
+      member_of:
+        - sbeckham
   - sgladchun:
       can_login: true
       member_of:

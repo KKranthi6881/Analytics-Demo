@@ -5994,7 +5994,7 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
-        warehouses:
+      warehouses:
         - dev_xs
   - sbeckham:
       member_of:

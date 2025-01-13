@@ -18,9 +18,6 @@ WITH prep_crm_opportunity AS (
 
     SELECT
 
-      -- TO DO: decide whether we want a separate surrogate key from the dim_crm_opportunity_id natural key
-
-
       -- Primary key
       prep_crm_opportunity.dim_crm_opportunity_id, 
       

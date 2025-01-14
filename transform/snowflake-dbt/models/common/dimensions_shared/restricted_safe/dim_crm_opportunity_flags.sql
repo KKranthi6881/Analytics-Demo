@@ -1,6 +1,5 @@
 {{ config(
     tags=["six_hourly"],
-    cluster_by=["is_closed_won", "is_sao"],
     materialized='incremental',
     unique_key='dim_crm_opportunity_flags_sk'
 ) }}

@@ -1,5 +1,5 @@
 <!---
-  Use this template to request the elevated roles in Snowflake.
+  Use this template to request elevated roles in Snowflake before submitting an Access Request (AR). Once the template is completed and approved, an AR can be initiated, which will still require manager approval.
 --->
 
 ## Requestor Details:
@@ -22,20 +22,9 @@ Duration of Access: [Specify duration, e.g., "Ongoing" or "From [Start Date] to 
 
 Approval:
 
-Name: [Approving Admin's Full Name]
-
-Job Title: [Approving Admin's Job Title]
-
-Email: [Approving Admin's Email Address]
+GitLab Handle: [Approving Admin's GitLab handle]
 
 _Note: Any of the existing admins with access to the requested role (Account Admin, Security Admin, or Sys Admin) can approve the request based on the purpose provided._
-
-## Security and Compliance:
-
-Acknowledgment:
-I acknowledge that I will use the Snowflake Admin role responsibly and comply with data governance regulations.
-
-Date: _______
 
 ## For Internal Use Only
 

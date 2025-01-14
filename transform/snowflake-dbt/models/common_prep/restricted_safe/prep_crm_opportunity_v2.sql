@@ -162,7 +162,7 @@ abm_tier_id AS (
 
 abm_tier_unioned AS (
   
-SELECT
+SELECT DISTINCT
   abm_tier_id.dim_crm_opportunity_id,
   is_abm_tier_sao,
   is_abm_tier_closed_won

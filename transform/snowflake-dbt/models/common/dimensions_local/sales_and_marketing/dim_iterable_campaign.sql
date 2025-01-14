@@ -23,4 +23,4 @@ SELECT DISTINCT
   LEFT JOIN iterable_campaign_suppression_list_history_source
     ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_suppression_list_history_source.iterable_campaign_id
       AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_suppression_list_history_source.iterable_campaign_list_updated_date
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=6) }}

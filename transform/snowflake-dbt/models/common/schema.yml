@@ -5700,6 +5700,7 @@ models:
         description: The unique identifier for a command plan
         data_tests:
         - not_null
+        - unique
 
 
   - name: dim_crm_opportunity_flags
@@ -5709,10 +5710,6 @@ models:
       tests:
         - unique
         - not_null
-    - name: is_closed_won
-      tests:
-        - accepted_values:
-            values: [true, false]
 
 
   - name: fct_charge

@@ -6,6 +6,7 @@
 
 SELECT DISTINCT
 -- IDs
+  {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_sk,
   iterable_campaign_history_source.iterable_campaign_id,
 
   -- Campaign Info

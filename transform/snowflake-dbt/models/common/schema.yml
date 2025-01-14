@@ -901,11 +901,15 @@ models:
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
     columns:
-      - name: iterable_campaign_id
+      - name: iterable_campaign_sk
         description: The unique ID of the iterable campaign
         data_tests:
           - not_null
           - unique
+      - name: iterable_campaign_id
+        description: Iterable's internal ID for the campaign. 
+        data_tests:
+          - not_null
       - name: iterable_campaign_state
         description: The current state of the campaign
       - name: iterable_campaign_name

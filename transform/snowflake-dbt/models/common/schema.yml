@@ -6039,9 +6039,10 @@ models:
     description: '{{ doc("fct_crm_opportunity_v2") }}'
     columns:
       - name: dim_crm_opportunity_id
-        description: Unique identifier per row in this opportunity fact table
+        description: The ID of each opportunity related to this fact table.
         data_tests:
           - not_null
+          - unique
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'

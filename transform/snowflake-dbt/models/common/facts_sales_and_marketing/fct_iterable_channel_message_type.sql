@@ -15,6 +15,7 @@ prep_iterable_message_channel AS (
 SELECT
 -- Ids
   prep_iterable_message_channel.iterable_channel_sk,
+  prep_iterable_message_channel.iterable_channel_id,
   prep_iterable_message_type.iterable_message_type_sk,
   prep_iterable_message_type.iterable_message_type_id,
   prep_iterable_message_type.iterable_user_fivetran_id,

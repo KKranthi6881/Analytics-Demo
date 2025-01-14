@@ -80,8 +80,8 @@ zip_sandbox_task_name = "zip_sandbox_extract"
 zip_sandbox_requests_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
-    task_id=zip_sandbox_task_name,
-    name=zip_sandbox_task_name,
+    task_id="zip_sandbox_requests_extract",
+    name="zip_sandbox_requests_extract",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,
@@ -105,8 +105,8 @@ zip_sandbox_requests_task = KubernetesPodOperator(
 zip_sandbox_vendors_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
-    task_id=zip_sandbox_task_name,
-    name=zip_sandbox_task_name,
+    task_id="zip_sandbox_vendors_extract",
+    name="zip_sandbox_vendors_extract",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,
@@ -130,8 +130,8 @@ zip_sandbox_vendors_task = KubernetesPodOperator(
 zip_sandbox_agreements_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
-    task_id=zip_sandbox_task_name,
-    name=zip_sandbox_task_name,
+    task_id="zip_sandbox_agreements_extract",
+    name="zip_sandbox_agreements_extract",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,

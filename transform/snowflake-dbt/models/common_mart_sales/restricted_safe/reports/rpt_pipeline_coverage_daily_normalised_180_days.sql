@@ -283,7 +283,7 @@ final AS (
     ON today_date.date_actual = current_date()  
   LEFT JOIN hierarchy
     ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk  
-  {{ dbt_utils.group_by(n=18) }}
+  {{ dbt_utils.group_by(n=16) }}
 
 )
 

@@ -63,3 +63,32 @@ models:
     description: A view to `snowflake.account_usage.accounts` to be introduced into our transformation layer
   - name: snowflake_databases_source
     description: A view to `snowflake.account_usage.databases` to be introduced into our transformation layer
+
+  - name: snowflake_automatic_clustering_history
+    description: "This model contains information about Snowflake automatic clustering usage history. https://docs.snowflake.com/en/sql-reference/account-usage/automatic_clustering_history"
+    columns:
+      - name: clustering_start_at
+        description: "Start of the specified time range"
+      - name: clustering_end_at
+        description: "End of the specified time range"
+      - name: credits_used
+        description: "Number of credits billed for automatic clustering during the START_TIME and END_TIME window"
+      - name: bytes_reclustered
+        description: "Number of bytes reclustered during the START_TIME and END_TIME window"
+      - name: rows_reclustered
+        description: "Number of rows reclustered during the START_TIME and END_TIME window"
+      - name: table_id
+        description: "Internal/system-generated identifier for the table"
+      - name: table_name
+        description: "Name of the table"
+      - name: schema_id
+        description: "Internal/system-generated identifier for the schema that contains the table"
+      - name: schema_name
+        description: "Name of the schema that contains the table"
+      - name: database_id
+        description: "Internal/system-generated identifier for the database that contains the table"
+      - name: database_name
+        description: "Name of the database that contains the table"
+      - name: instance_id
+        description: "Internal/system-generated identifier for the instance which the object belongs to"
+

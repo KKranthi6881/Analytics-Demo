@@ -22,7 +22,7 @@ calculations AS (
     -- Pull all fields from the source table
     {{ dbt_utils.star(
         from=ref('sfdc_opportunity_snapshots_source', v='2'), 
-        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'merged_opportunity_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won']
+        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees'],
       ) 
     }},
 
@@ -50,11 +50,8 @@ calculations AS (
     -- Opportunity fields
     source.opportunity_id                                                                   AS dim_crm_opportunity_id,
     {{ get_keyed_nulls('source.owner_id') }}                                                AS dim_crm_user_id,
-    source.merged_opportunity_id                                                            AS merged_crm_opportunity_id,
     source.account_id                                                                       AS dim_crm_account_id,
     source.parent_opportunity_id                                                            AS dim_parent_crm_opportunity_id,
-    source.incremental_acv                                                                  AS iacv,
-    source.net_incremental_acv                                                              AS net_iacv,
     source.iacv_created_date                                                                AS arr_created_date,
     source.user_geo_stamped                                                                 AS crm_opp_owner_geo_stamped,
     source.user_region_stamped                                                              AS crm_opp_owner_region_stamped,
@@ -72,15 +69,14 @@ calculations AS (
     source.sales_accepted_date::DATE                                                       AS sales_accepted_date,
     source.close_date::DATE                                                                AS close_date,
     CASE
-      WHEN stage_name = '0-Pending Acceptance' THEN stage_0_pending_acceptance_date
-      WHEN stage_name = '1-Discovery' THEN stage_1_discovery_date
-      WHEN stage_name = '2-Scoping' THEN stage_2_scoping_date
-      WHEN stage_name = '3-Technical Evaluation' THEN stage_3_technical_evaluation_date
-      WHEN stage_name = '4-Proposal' THEN stage_4_proposal_date
-      WHEN stage_name = '5-Negotiating' THEN stage_5_negotiating_date
-      WHEN stage_name = '6-Awaiting Signature' THEN stage_6_awaiting_signature_date
-    END                                                                                    AS calculation_days_in_stage_date,
-    DATEDIFF(DAYS, calculation_days_in_stage_date::DATE, CURRENT_DATE::DATE) + 1           AS days_in_stage,
+      WHEN stage_name = '0-Pending Acceptance' THEN DATEDIFF(DAYS, stage_0_pending_acceptance_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '1-Discovery' THEN DATEDIFF(DAYS, stage_1_discovery_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '2-Scoping' THEN DATEDIFF(DAYS, stage_2_scoping_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '3-Technical Evaluation' THEN DATEDIFF(DAYS, stage_3_technical_evaluation_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '4-Proposal' THEN DATEDIFF(DAYS, stage_4_proposal_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '5-Negotiating' THEN DATEDIFF(DAYS, stage_5_negotiating_date::DATE, CURRENT_DATE::DATE) + 1
+      WHEN stage_name = '6-Awaiting Signature' THEN DATEDIFF(DAYS, stage_6_awaiting_signature_date::DATE, CURRENT_DATE::DATE) + 1
+    END AS days_in_stage,
     -- The fiscal year has to be created from scratch instead of joining to the date model because of sales practices which put close dates out 100+ years in the future
     CASE
       WHEN DATE_PART('month', source.close_date) < 2

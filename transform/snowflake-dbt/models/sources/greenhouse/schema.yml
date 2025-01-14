@@ -27,9 +27,13 @@ models:
         - name: event_id
         - name: rejection_reason_id
         - name: converted_prospect_application_id
+        - name: application_recruiter_id
+        - name: application_coordinator_id
         - name: application_status
           data_tests:
             - not_null
+        - name: application_recruiter
+        - name: application_coordinator
         - name: prospect
         - name: pipeline_percent
         - name: migrated
@@ -490,11 +494,15 @@ models:
             - not_null
     - name: greenhouse_job_posts_source
       description: '{{ doc("greenhouse_job_posts_source") }}'
+      data_tests:
+        - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - job_post_id
+              - job_post_location
       columns:
         - name: job_post_id
           data_tests:
             - not_null
-            - unique
         - name: job_id
         - name: job_post_title
           data_tests:

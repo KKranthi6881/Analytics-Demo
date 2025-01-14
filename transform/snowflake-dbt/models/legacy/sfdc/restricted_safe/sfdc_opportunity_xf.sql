@@ -62,13 +62,13 @@ WITH sfdc_opportunity AS (
       COALESCE(sfdc_lead_source.initial_source_type, 'Unknown')                                   AS lead_source_type,
       sfdc_opportunity.merged_opportunity_id,
       sfdc_opportunity.net_new_source_categories,
-      sfdc_opportunity.opportunity_business_development_representative,
+      sfdc_opportunity.crm_business_dev_rep_id,
       sfdc_opportunity.opportunity_owner                                                          AS opportunity_owner,
       sfdc_opportunity.opportunity_owner_department                                               AS opportunity_owner_department,
       sfdc_opportunity.opportunity_owner_manager                                                  AS opportunity_owner_manager,
       opportunity_owner.role_name                                                                 AS opportunity_owner_role,
       opportunity_owner.title                                                                     AS opportunity_owner_title,
-      sfdc_opportunity.opportunity_sales_development_representative,
+      sfdc_opportunity.crm_sales_dev_rep_id,
       sfdc_opportunity.opportunity_development_representative,
       sfdc_opportunity.opportunity_term,
       sfdc_opportunity.primary_campaign_source_id                                                 AS primary_campaign_source_id,
@@ -76,6 +76,7 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.sales_path,
       sfdc_opportunity.sales_qualified_date,
       sfdc_opportunity.sales_type,
+      sfdc_opportunity.subscription_type,
       sfdc_opportunity.sdr_pipeline_contribution,
       sfdc_opportunity.source_buckets,
       sfdc_opportunity.stage_name,
@@ -295,7 +296,7 @@ WITH sfdc_opportunity AS (
       END                                                                                               AS stage_category,
 
       CASE
-        WHEN LOWER(sfdc_opportunity.sales_type) like '%renewal%'
+        WHEN LOWER(sfdc_opportunity.subscription_type) like '%renewal%'
           THEN 1
         ELSE 0
       END                                                                                               AS is_renewal,

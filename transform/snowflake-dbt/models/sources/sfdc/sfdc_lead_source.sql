@@ -221,6 +221,12 @@ renamed AS (
     tracrtc__first_response_time_in_seconds__c AS traction_first_response_time_seconds,
     tracrtc__response_time_within_business_hours__c AS traction_response_time_in_business_hours,
 
+    --UserGems
+    usergem__pastaccount__c AS usergem_past_account_id,
+    usergem__pastaccounttype__c AS usergem_past_account_type,
+    usergem__pastcontactrelationship__c AS usergem_past_contact_relationship,
+    usergem__pastcompany__c AS usergem_past_company,
+
     --path factory info
     pathfactory_experience_name__c AS pathfactory_experience_name,
     pathfactory_engagement_score__c AS pathfactory_engagement_score,
@@ -237,7 +243,7 @@ renamed AS (
     bdr_lu__c AS business_development_look_up,
     business_development_rep_contact__c AS business_development_representative_contact,
     business_development_representative__c AS business_development_representative,
-    sdr_lu__c AS sales_development_representative,
+    sdr_lu__c AS crm_sales_dev_rep_id,
     competition__c AS competition,
 
     -- Cognism Data

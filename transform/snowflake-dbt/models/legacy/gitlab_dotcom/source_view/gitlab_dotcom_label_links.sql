@@ -1,5 +1,6 @@
 {{ config({
-    "schema": "legacy"
+    "schema": "legacy",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 

@@ -59,8 +59,6 @@ sources:
         identifier: gitlab_db_catalog_resources
       - name: boards
         identifier: gitlab_db_boards
-      - name: ci_builds_metadata
-        identifier: gitlab_db_ci_builds_metadata
       - name: ci_build_trace_chunks
         identifier: gitlab_db_ci_build_trace_chunks
       - name: ci_build_trace_section_names
@@ -69,6 +67,8 @@ sources:
         freshness: null
       - name: ci_builds
         identifier: gitlab_db_ci_builds
+      - name: ci_builds_metadata
+        identifier: gitlab_db_ci_builds_metadata
       - name: ci_builds_internal_only
         identifier: gitlab_db_ci_builds_internal_only
       - name: ci_builds_runner_session
@@ -193,6 +193,8 @@ sources:
         identifier: gitlab_db_gitlab_subscriptions
       - name: gpg_signatures
         identifier: gitlab_db_gpg_signatures
+      - name: group_audit_events
+        identifier: gitlab_db_group_audit_events
       - name: group_group_links
         identifier: gitlab_db_group_group_links
       - name: identities
@@ -318,8 +320,6 @@ sources:
       - name: protected_environments
         identifier: gitlab_db_protected_environments
         freshness: null
-      - name: remote_development_agent_configs
-        identifier: gitlab_db_remote_development_agent_configs
       - name: related_epic_links
         identifier: gitlab_db_related_epic_links
       - name: releases
@@ -361,6 +361,8 @@ sources:
         identifier: gitlab_db_subscription_add_on_purchases
       - name: subscription_user_add_on_assignments
         identifier: gitlab_db_subscription_user_add_on_assignments
+      - name: subscription_user_add_on_assignment_versions
+        identifier: gitlab_db_subscription_user_add_on_assignment_versions
       - name: system_note_metadata
         identifier: gitlab_db_system_note_metadata
       - name: snippets
@@ -533,3 +535,5 @@ sources:
         identifier: gitlab_db_projects_internal_only
       - name: issues_internal_only
         identifier: gitlab_db_issues_internal_only
+      - name: sprints_internal_only
+        identifier: gitlab_db_sprints_internal_only

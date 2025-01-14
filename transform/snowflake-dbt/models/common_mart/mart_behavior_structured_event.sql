@@ -1,12 +1,14 @@
 {{ config(
 
     materialized='incremental',
+    incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true'
+    automatic_clustering='true',
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -61,7 +63,12 @@ structured_behavior AS (
     gsc_instance_version,
     delivery_type,
     gitlab_global_user_id,
-    gsc_correlation_id
+    gsc_correlation_id,
+    interface,
+    client_type,
+    client_name,
+    client_version,
+    feature_category
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
@@ -111,6 +118,11 @@ report AS (
     structured_behavior.gsc_correlation_id,
     structured_behavior.delivery_type,
     structured_behavior.gitlab_global_user_id,
+    structured_behavior.interface,
+    structured_behavior.client_name,
+    structured_behavior.client_type,
+    structured_behavior.client_version,
+    structured_behavior.feature_category,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -153,5 +165,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-07-26"
+    updated_date="2024-12-04"
 ) }}

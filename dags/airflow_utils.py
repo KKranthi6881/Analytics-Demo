@@ -1,7 +1,6 @@
 """ This file contains common operators/functions to be used across multiple DAGs """
 
 import os
-import pathlib
 import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Dict, List
@@ -10,7 +9,6 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.models import Variable
 from airflow.providers.slack.operators.slack import SlackAPIPostOperator
 from airflow.providers.slack.operators.slack_webhook import SlackWebhookOperator
-
 from kube_secrets import (
     GITLAB_ANALYTICS_PRIVATE_TOKEN,
     SNOWFLAKE_ACCOUNT,
@@ -20,8 +18,8 @@ from kube_secrets import (
     SNOWFLAKE_PASSWORD,
     SNOWFLAKE_USER,
 )
-from kubernetes_helpers import get_affinity, get_toleration
 from kubernetes.client import models as k8s
+from kubernetes_helpers import get_affinity, get_toleration
 
 if os.environ["IN_CLOUD"] == "False":
     REPO_BASE_PATH = f"{os.environ['AIRFLOW_HOME']}/analytics"
@@ -31,31 +29,9 @@ else:
 SSH_REPO = "git@gitlab.com:gitlab-data/analytics.git"
 HTTP_REPO = "https://gitlab.com/gitlab-data/analytics.git"
 DATA_IMAGE = "registry.gitlab.com/gitlab-data/data-image/data-image:v1.0.31"
-DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
+DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.10"
 DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
-ANALYST_IMAGE = "registry.gitlab.com/gitlab-data/analyst-image:v0.0.2"
-
-SALES_ANALYTICS_NOTEBOOKS_PATH = "analytics/sales_analytics_notebooks"
-# Needed to find the correct drives as the path when running in cloud in the latest Airflow is different
-AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH = f"{REPO_BASE_PATH}/sales_analytics_notebooks"
-
-
-def get_sales_analytics_notebooks(frequency: str) -> Dict:
-    notebooks = []
-    fileNames = []
-
-    path = pathlib.Path(f"{AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH}/{frequency}/")
-
-    for file in path.rglob("*.ipynb"):
-        relative_path = file.relative_to(AIRFLOW_SALES_ANALYTICS_NOTEBOOKS_PATH)
-        notebooks.append(relative_path.as_posix())
-        expanded_name = (
-            str(relative_path.parent).replace("/", "_") + "_" + relative_path.stem
-        )
-        fileNames.append(expanded_name)
-
-    return dict(zip(notebooks, fileNames))
 
 
 analytics_pipelines_dag = [
@@ -67,14 +43,7 @@ analytics_pipelines_dag = [
     "dbt_snowplow_backfill_specific_model",
     "dbt_snowplow_full_refresh",
     "t_prep_dotcom_usage_events_backfill",
-    "dbt_six_hourly",
-]
-
-sales_analytics_pipelines_dag = [
-    "sales_analytics_daily_notebooks",
-    "sales_analytics_weekly_notebooks",
-    "sales_analytics_monthly_notebooks",
-    "sales_analytics_quarterly_notebooks",
+    "dbt_sfdc_validation_and_run",
 ]
 
 
@@ -176,8 +145,6 @@ def slack_defaults(context, task_type):
     if task_type == "failure":
         if dag_id in analytics_pipelines_dag:
             slack_channel = "#analytics-pipelines"
-        elif dag_id in sales_analytics_pipelines_dag:
-            slack_channel = "#sales-analytics-pipelines"
         else:
             slack_channel = dag_context.params.get(
                 "slack_channel_override", "#data-pipelines"
@@ -223,8 +190,6 @@ def slack_webhook_conn(slack_channel):
         slack_webhook = Variable.get("AIRFLOW_VAR_ANALYTICS_PIPELINES")
     elif slack_channel == "#data-science-pipelines":
         slack_webhook = Variable.get("AIRFLOW_VAR_DATA_SCIENCE_PIPELINES")
-    elif slack_channel == "#sales-analytics-pipelines":
-        slack_webhook = Variable.get("AIRFLOW_VAR_SALES_ANALYTICS_PIPELINES")
     else:
         slack_webhook = Variable.get("AIRFLOW_VAR_DATA_PIPELINES")
     airflow_http_con_id = Variable.get("AIRFLOW_VAR_SLACK_CONNECTION")
@@ -437,6 +402,32 @@ service_ping_dag_config = {
         "affinity": {"namespace": "extraction_highmem"},
         "toleration": {"namespace": "extraction_highmem"},
     },
+    "saas_usage_ping_backfill": {
+        "DAG_NAME": "saas_usage_ping_backfill",
+        "DAG_DESCRIPTION": (
+            "This DAG runs on demand to do a backfill "
+            "for namespace metrics. "
+            "In order to have this DAG run properly, "
+            "the variable NAMESPACE_BACKFILL_VAR should be filled"
+        ),
+        "task_name": "namespace",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
+    },
+    "internal_events_namespace_metrics_backfill": {
+        "DAG_NAME": "internal_events_namespace_metrics_backfill",
+        "DAG_DESCRIPTION": (
+            "This DAG runs on demand to do a backfill "
+            "for internal_events_namespace_metrics_backfill metrics. "
+            "In order to have this DAG run properly, "
+            "the variable NAMESPACE_BACKFILL_VAR should be filled"
+        ),
+        "task_name": "internal_events_backfill",
+        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
+        "affinity": {"namespace": "extraction_highmem"},
+        "toleration": {"namespace": "extraction_highmem"},
+    },
 }
 
 
@@ -496,4 +487,100 @@ def generate_namespace_task(
         tolerations=get_toleration(
             service_ping_dag_config[metrics_type]["toleration"]["namespace"]
         ),
+    )
+
+
+# Backfill routines
+def get_backfill_command(metrics_type: str):
+    """
+    Namespace, Group, Project, User Level Usage Ping
+    Generate execution command to call Python code
+    """
+    cmd = f"""
+            {clone_repo_cmd} &&
+            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL --metrics_type={metrics_type}
+        """
+    return cmd
+
+
+def date_to_str(input_date: date) -> str:
+    """
+    Convert date to string to assign it to DAG name
+    """
+    return input_date.strftime("%Y%m%d")
+
+
+def get_backfill_task_name(metrics_type: str, run_date: date) -> str:
+    """
+    Generate task name
+    """
+    start_monday = date_to_str(input_date=run_date)
+    return f"{service_ping_dag_config[metrics_type]['task_name']}-{start_monday}"
+
+
+def get_run_dates(start: date, end: date) -> list:
+    """
+    Generate date range for loop to create tasks
+    """
+    res = []
+    curr_date = start
+
+    while curr_date < end:
+        res.append(curr_date.date())
+
+        curr_date += timedelta(days=7)
+
+    return res
+
+
+def get_monday(day: datetime):
+    """
+    Get Monday from the input day
+    """
+    res = day - timedelta(days=day.weekday())
+
+    return res
+
+
+def get_date(parameters, date_param: str) -> datetime:
+    """
+    Get starting date (Monday in this case)
+    Convert date str to date type,
+    used when user passes in airflow backfill date params as string
+    """
+    res = parameters.get(date_param)
+
+    return datetime.strptime(res, "%Y-%m-%d")
+
+
+def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
+    """
+    Generate tasks for back-filling DAG start from Monday,
+    as the original pipeline run on Monday
+    """
+
+    pod_env_vars = service_ping_default_pod_env_vars
+    # override default parameters
+    pod_env_vars["RUN_DATE"] = run_date.isoformat()
+    pod_env_vars["METRICS_BACKFILL"] = metrics
+
+    pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
+
+    task_id = task_name = get_backfill_task_name(
+        metrics_type=metrics_type, run_date=run_date
+    )
+
+    command = get_backfill_command(metrics_type=metrics_type)
+
+    return KubernetesPodOperator(
+        **gitlab_defaults,
+        image=DATA_IMAGE,
+        task_id=task_id,
+        name=task_name,
+        secrets=service_ping_dag_secrets,
+        env_vars=pod_env_vars,
+        arguments=[command],
+        affinity=get_affinity("extraction_highmem"),
+        tolerations=get_toleration("extraction_highmem"),
+        dag=dag,
     )

@@ -1,6 +1,7 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "note_id"
+    "unique_key": "note_id",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 
@@ -22,13 +23,13 @@ WITH base AS (
 
 , projects AS (
 
-    SELECT * 
+    SELECT *
     FROM {{ ref('gitlab_dotcom_projects_xf') }}
 )
 
 , internal_namespaces AS (
-  
-    SELECT 
+
+    SELECT
       namespace_id,
       namespace_ultimate_parent_id,
       (namespace_ultimate_parent_id IN {{ get_internal_parent_namespaces() }}) AS namespace_is_internal
@@ -37,8 +38,8 @@ WITH base AS (
 )
 
 , system_note_metadata AS (
-  
-    SELECT 
+
+    SELECT
       note_id,
       ARRAY_AGG(action_type) WITHIN GROUP (ORDER BY action_type ASC) AS action_type_array
     FROM {{ ref('gitlab_dotcom_system_note_metadata') }}
@@ -47,12 +48,12 @@ WITH base AS (
 )
 
 ,  anonymised AS (
-    
+
     SELECT
       {{ dbt_utils.star(from=ref('gitlab_dotcom_notes'), except=fields_to_mask, relation_alias='base') }},
       {% for field in fields_to_mask %}
         CASE
-          WHEN TRUE 
+          WHEN TRUE
             AND projects.visibility_level != 'public'
             AND NOT internal_namespaces.namespace_is_internal
             THEN 'confidential - masked'
@@ -62,7 +63,7 @@ WITH base AS (
       projects.ultimate_parent_id,
       action_type_array
     FROM base
-      LEFT JOIN projects 
+      LEFT JOIN projects
         ON base.project_id = projects.project_id
       LEFT JOIN internal_namespaces
         ON projects.namespace_id = internal_namespaces.namespace_id
@@ -71,5 +72,5 @@ WITH base AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM anonymised

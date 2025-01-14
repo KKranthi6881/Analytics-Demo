@@ -8,6 +8,7 @@
     ('mart_crm_opportunity','mart_crm_opportunity'),
     ('mart_crm_account','mart_crm_account'),
     ('sfdc_bizible_attribution_touchpoint_snapshots_source', 'sfdc_bizible_attribution_touchpoint_snapshots_source'),
+    ('dim_campaign','dim_campaign'),
     ('dim_date','dim_date')
 ]) }}
 
@@ -75,24 +76,29 @@
     mart_crm_attribution_touchpoint.account_demographics_sales_segment AS person_sales_segment,
     mart_crm_attribution_touchpoint.touchpoint_offer_type,
     mart_crm_attribution_touchpoint.touchpoint_offer_type_grouped,
+    mart_crm_attribution_touchpoint.keystone_content_name,
+    mart_crm_attribution_touchpoint.keystone_gitlab_epic,
+    mart_crm_attribution_touchpoint.keystone_gtm,
+    mart_crm_attribution_touchpoint.keystone_url_slug,
+    mart_crm_attribution_touchpoint.keystone_type,
+    dim_campaign.series_campaign_id,
+    dim_campaign.series_campaign_name,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model/100 AS bizible_count_custom_model,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model,
     mart_crm_attribution_touchpoint.touchpoint_sales_stage AS opp_touchpoint_sales_stage
-    FROM 
-    sfdc_bizible_attribution_touchpoint_snapshots_source
-
-    INNER JOIN mart_crm_attribution_touchpoint ON 
-    sfdc_bizible_attribution_touchpoint_snapshots_source.touchpoint_id = mart_crm_attribution_touchpoint.dim_crm_touchpoint_id
-
-    INNER JOIN snapshot_dates ON 
-        (dbt_valid_FROM <= date_day AND dbt_valid_to > date_day) OR (dbt_valid_from <= date_day AND dbt_valid_to is null)
-
-
-    LEFT JOIN mart_crm_opportunity ON
-    sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id = mart_crm_opportunity.DIM_CRM_OPPORTUNITY_ID
-
-    WHERE 
-    snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity.pipeline_created_fiscal_quarter_name 
+    FROM sfdc_bizible_attribution_touchpoint_snapshots_source
+    INNER JOIN mart_crm_attribution_touchpoint 
+      ON sfdc_bizible_attribution_touchpoint_snapshots_source.touchpoint_id = mart_crm_attribution_touchpoint.dim_crm_touchpoint_id
+    INNER JOIN snapshot_dates 
+      ON (dbt_valid_FROM <= date_day 
+        AND dbt_valid_to > date_day) 
+        OR (dbt_valid_from <= date_day 
+          AND dbt_valid_to is null)
+    LEFT JOIN mart_crm_opportunity 
+      ON sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id = mart_crm_opportunity.DIM_CRM_OPPORTUNITY_ID
+    LEFT JOIN dim_campaign
+      ON sfdc_bizible_attribution_touchpoint_snapshots_source.campaign_id= dim_campaign.dim_campaign_id
+    WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity.pipeline_created_fiscal_quarter_name 
 
 )
 
@@ -106,6 +112,7 @@ SELECT
   account.parent_crm_account_name,
   live.opportunity_category,
   live.sales_type,
+  live.subscription_type,
   live.order_type,
   live.sales_qualified_source_name,
   snapshot.stage_name,
@@ -238,6 +245,7 @@ combined_models AS (
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
     opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.stage_name,
@@ -287,6 +295,11 @@ combined_models AS (
     attribution_touchpoint_snapshot_base.campaign_sub_region,
     attribution_touchpoint_snapshot_base.budgeted_cost,
     attribution_touchpoint_snapshot_base.actual_cost,
+    attribution_touchpoint_snapshot_base.keystone_content_name,
+    attribution_touchpoint_snapshot_base.keystone_gitlab_epic,
+    attribution_touchpoint_snapshot_base.keystone_gtm,
+    attribution_touchpoint_snapshot_base.keystone_url_slug,
+    attribution_touchpoint_snapshot_base.keystone_type,
     attribution_touchpoint_snapshot_base.utm_campaign,
     attribution_touchpoint_snapshot_base.utm_source,
     attribution_touchpoint_snapshot_base.utm_medium,
@@ -303,6 +316,8 @@ combined_models AS (
     attribution_touchpoint_snapshot_base.person_sales_segment,
     attribution_touchpoint_snapshot_base.touchpoint_offer_type,
     attribution_touchpoint_snapshot_base.touchpoint_offer_type_grouped,
+    attribution_touchpoint_snapshot_base.series_campaign_id,
+    attribution_touchpoint_snapshot_base.series_campaign_name,
 
   --Metrics
     opportunity_snapshot_base.opp_net_arr,
@@ -389,6 +404,7 @@ combined_models AS (
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
     opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.stage_name,
@@ -423,6 +439,11 @@ combined_models AS (
     NULL AS campaign_sub_region,
     NULL AS budgeted_cost,
     NULL AS actual_cost,
+    NULL AS keystone_content_name,
+    NULL AS keystone_gitlab_epic,
+    NULL AS keystone_gtm,
+    NULL AS keystone_url_slug,
+    NULL AS keystone_type,
     NULL AS utm_campaign,
     NULL AS utm_source,
     NULL AS utm_medium,
@@ -439,6 +460,8 @@ combined_models AS (
     NULL AS person_sales_segment,
     NULL AS touchpoint_offer_type,
     NULL AS touchpoint_offer_type_grouped,
+    NULL AS series_campaign_id,
+    NULL AS series_campaign_name,
 
   --Metrics
     opportunity_snapshot_base.opp_net_arr,
@@ -483,5 +506,5 @@ combined_models AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-04-11",
-    updated_date="2024-09-12",
+    updated_date="2024-12-19",
   ) }}

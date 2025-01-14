@@ -82,6 +82,11 @@
       dim_crm_touchpoint.devrel_campaign_type,
       dim_crm_touchpoint.devrel_campaign_description,
       dim_crm_touchpoint.devrel_campaign_influence_type,
+      dim_crm_touchpoint.keystone_content_name,
+      dim_crm_touchpoint.keystone_gitlab_epic,
+      dim_crm_touchpoint.keystone_gtm,
+      dim_crm_touchpoint.keystone_url_slug,
+      dim_crm_touchpoint.keystone_type,
 
       -- person info
       fct_crm_touchpoint.dim_crm_person_id,

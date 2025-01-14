@@ -4,7 +4,7 @@ Test internal namespace metrics
 from os import environ
 
 import pytest
-
+import yaml
 from extract.saas_usage_ping.internal_events_namespace_metrics import (
     InternalEventsNamespaceMetrics,
     SQLGenerate,
@@ -440,8 +440,10 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
     depending on if it's a backfill or not
     """
 
-    no_backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=False)
-    backfill_sql_statement = sql_generate.transform(metrics=metrics, backfill=True)
+    sql_backfill = SQLGenerate(is_backfill=True)
+
+    no_backfill_sql_statement = sql_generate.transform(metrics=metrics)
+    backfill_sql_statement = sql_backfill.transform(metrics=metrics)
 
     if metrics.get("time_frame") == "all":
         assert no_backfill_sql_statement == backfill_sql_statement
@@ -466,7 +468,7 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
 
 
 @pytest.mark.parametrize(
-    "metrics, backfill, expected_result",
+    "metrics, is_backfill, expected_result",
     [
         (
             {"data_source": "redis", "time_frame": "7d"},
@@ -500,8 +502,55 @@ def test_sql_generate_transform_backfill(sql_generate, metrics):
         ),
     ],
 )
-def test_get_additional_filters(sql_generate, metrics, backfill, expected_result):
+def test_get_additional_filters(sql_generate, metrics, is_backfill, expected_result):
     """
     Test the get_additional_filters method of SQLGenerate class
     """
-    assert sql_generate.get_additional_filters(metrics, backfill) == expected_result
+    sql_generate.is_backfill = is_backfill
+
+    assert sql_generate.get_additional_filters(metrics) == expected_result
+
+
+@pytest.mark.skipif(
+    "RUNALL" not in environ,
+    reason="Takes too long if run in the pipeline, want to run locally only",
+)
+def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
+    """
+    Validate transformed file
+    if you want to run it locally, execute the command:
+        export RUNALL=YES
+    Check variable:
+        echo $RUNALL
+    """
+    metrics_raw = internal_events_namespace_metrics.util.get_response(
+        url=internal_events_namespace_metrics.url
+    )
+    metrics_prepared = yaml.safe_load(metrics_raw.text)
+
+    metrics_prepared = internal_events_namespace_metrics.filter_metrics(
+        metrics=metrics_prepared
+    )
+
+    internal_events_namespace_metrics.is_backfill = True
+    metrics_prepared = internal_events_namespace_metrics.generate_sql_metrics(
+        metrics_data=metrics_prepared
+    )
+
+    def validate_metric(metric):
+        assert metric["time_window_query"] in [False, True]
+        assert metric["time_frame"] in ["all", "7d", "28d"]
+        assert metric["level"] == "namespace"
+        assert (
+            metric["time_frame"] == "all"
+            and not metric["time_window_query"]
+            or metric["time_frame"] != "all"
+            and metric["time_window_query"]
+        )
+        assert "SELECT" in metric["counter_query"]
+        assert "FROM" in metric["counter_query"]
+        assert "GROUP BY" in metric["counter_query"]
+        assert "WHERE" in metric["counter_query"]
+
+    for metric in metrics_prepared:
+        validate_metric(metric)

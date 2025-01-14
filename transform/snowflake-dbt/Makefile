@@ -9,18 +9,20 @@ CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA...HEAD
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
 DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_DEV_CHANGES_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_DEV_CHANGES_UPSTREAM)\""; fi)
-DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 basename | grep '\.sql\|\.csv'  | sed -E "s/(.sql|.csv)/$(DOWNSTREAM)/g")
+DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep '\.sql\|\.csv\|models/.*\.py' | xargs -n1 basename | sed -E "s/(.sql|.csv|.py)/$(DOWNSTREAM)/g" )
 DBT_DEV_CHANGES_DOWNSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
+| xargs -n1 \
+| grep '\.sql\|\.csv\|models/.*\.py' \
 | xargs -n1 basename \
-| grep '\.sql\|\.csv' \
-| sed -E "s/(.sql|.csv)/+/g" \
+| sed -E "s/(.sql|.csv|.py)/+/g" \
 | tr '\n' ',' \
 | sed "s/\(.*\),/\1/g")
 DBT_DEV_CHANGES_UPSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
+| xargs -n1 \
+| grep '\.sql\|\.csv\|models/.*\.py' \
 | xargs -n1 basename \
-| grep '\.sql\|\.csv' \
 | sed "s/^/+/g" \
-| sed -E "s/(.sql|.csv)//g" \
+| sed -E "s/(.sql|.csv|.py)//g" \
 | tr '\n' ',' \
 | sed "s/\(.*\),/\1/g")
 

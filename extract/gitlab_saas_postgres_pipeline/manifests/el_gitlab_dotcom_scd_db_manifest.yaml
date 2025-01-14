@@ -1,23 +1,4 @@
 tables:
-  ci_builds_metadata:
-    advanced_metadata: true
-    export_schema: 'gitlab_com'    
-    is_incremental: False
-    database_type: ci
-    export_table: ci_builds_metadata
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT project_id
-      , timeout
-      , timeout_source
-      , interruptible
-      , config_options
-      , config_variables
-      , has_exposed_artifacts
-      , id
-      , exit_code
-      FROM p_ci_builds_metadata
   ci_builds_runner_session:
     export_schema: 'gitlab_com'
     is_incremental: False
@@ -618,7 +599,6 @@ tables:
       SELECT additional_purchased_storage_size
       , additional_purchased_storage_ends_on
       , namespace_id
-      , temporary_storage_increase_ends_on
       , pre_enforcement_notification_at
       , first_enforced_at
       , last_enforced_at
@@ -732,20 +712,6 @@ tables:
       SELECT id
       , name
       FROM programming_languages
-  project_authorizations:
-    dbt_source_model: true
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'project_authorizations'
-    export_table_primary_key: user_id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT user_id
-      , project_id
-      , access_level
-      , is_unique
-      FROM project_authorizations
   project_ci_cd_settings:
     is_incremental: False
     database_type: main
@@ -1052,6 +1018,7 @@ tables:
       , project_id
       FROM users_security_dashboard_projects
   vulnerability_reads:
+    advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
     database_type: main

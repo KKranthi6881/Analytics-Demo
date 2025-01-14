@@ -13,3 +13,7 @@ sources:
 
     tables:
       - name: order_line
+      - name: order_header
+      - name: supplier
+      - name: commodity
+      - name: account

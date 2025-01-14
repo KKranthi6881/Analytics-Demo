@@ -21,9 +21,7 @@ sfdc_opportunity AS (
   SELECT * 
   FROM {{ref('prep_crm_opportunity_daily')}}
   {% if is_incremental() %}
-
   WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }})
-
   {% endif %}
 
 ),
@@ -65,22 +63,13 @@ attribution_touchpoints AS (
 
 ),
 
-linear_attribution_base AS (
+opportunity_attribution_metrics AS (
 
   --the number of attribution touches a given opp has in total
   --linear attribution IACV of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
   SELECT
     opportunity_id                                                                AS dim_crm_opportunity_id,
-    COUNT(DISTINCT attribution_touchpoints.touchpoint_id)                         AS count_crm_attribution_touchpoints
-  FROM attribution_touchpoints
-  GROUP BY 1
-
-),
-
-campaigns_per_opp AS (
-
-  SELECT
-    opportunity_id                                                               AS dim_crm_opportunity_id,
+    COUNT(DISTINCT attribution_touchpoints.touchpoint_id)                         AS count_crm_attribution_touchpoints,
     COUNT(DISTINCT attribution_touchpoints.campaign_id)                          AS count_campaigns
   FROM attribution_touchpoints
   GROUP BY 1
@@ -104,76 +93,84 @@ quote AS (
 ),
 
 sao_base AS (
-
+  
   SELECT
-    --IDs
+   --IDs
     sfdc_opportunity.dim_crm_opportunity_id,
-
-    --Opp Data  
+  
+  --Opp Data  
 
     sfdc_opportunity.sales_accepted_date,
-    COALESCE(sfdc_opportunity.is_edu_oss = 0
-    AND sfdc_opportunity.stage_name != '10-Duplicate'
-    AND sales_accepted_date BETWEEN valid_from AND valid_to, FALSE)              AS is_abm_tier_sao
+    CASE 
+      WHEN sfdc_opportunity.is_edu_oss = 0
+          AND sfdc_opportunity.stage_name != '10-Duplicate'
+          AND sales_accepted_date BETWEEN valid_from AND valid_to
+        THEN TRUE
+      ELSE FALSE
+    END AS is_abm_tier_sao  
   FROM sfdc_opportunity
   LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id = account_history_final.dim_crm_account_id
+    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
   WHERE abm_tier IS NOT NULL
-    AND sales_accepted_date IS NOT NULL
-    AND sales_accepted_date >= '2022-02-01'
-    AND (
-      abm_tier_1_date IS NOT NULL
-      OR abm_tier_2_date IS NOT NULL
-    )
-    AND is_abm_tier_sao = TRUE
+  AND sales_accepted_date IS NOT NULL
+  AND sales_accepted_date >= '2022-02-01'
+  AND (abm_tier_1_date IS NOT NULL
+    OR abm_tier_2_date IS NOT NULL)
+  AND is_abm_tier_sao = TRUE
 
-),
+), 
 
 cw_base AS (
-
+  
   SELECT
-    --IDs
+   --IDs
     sfdc_opportunity.dim_crm_opportunity_id,
-
-    --Opp Data  
+  
+  --Opp Data  
     sfdc_opportunity.close_date,
-    COALESCE(stage_name = 'Closed Won'
-    AND close_date BETWEEN valid_from AND valid_to, FALSE)                      AS is_abm_tier_closed_won
+    CASE 
+      WHEN stage_name = 'Closed Won'
+        AND close_date BETWEEN valid_from AND valid_to
+        THEN TRUE
+      ELSE FALSE
+    END AS is_abm_tier_closed_won 
   FROM sfdc_opportunity
   LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id = account_history_final.dim_crm_account_id
+    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
   WHERE abm_tier IS NOT NULL
-    AND close_date IS NOT NULL
-    AND close_date >= '2022-02-01'
-    AND (
-      abm_tier_1_date IS NOT NULL
-      OR abm_tier_2_date IS NOT NULL
-    )
-    AND is_abm_tier_closed_won = TRUE
-
-),
+  AND close_date IS NOT NULL
+  AND close_date >= '2022-02-01'
+  AND (abm_tier_1_date IS NOT NULL
+    OR abm_tier_2_date IS NOT NULL)
+  AND is_abm_tier_closed_won = TRUE
+  
+), 
 
 abm_tier_id AS (
 
-  SELECT dim_crm_opportunity_id
-  FROM sao_base
-  UNION
-  SELECT dim_crm_opportunity_id
-  FROM cw_base
+    SELECT
+        dim_crm_opportunity_id
+    FROM sao_base
 
-),
+    UNION
+
+    SELECT
+        dim_crm_opportunity_id
+    FROM cw_base
+
+), 
 
 abm_tier_unioned AS (
-
-  SELECT DISTINCT
-    abm_tier_id.dim_crm_opportunity_id,
-    is_abm_tier_sao,
-    is_abm_tier_closed_won
-  FROM abm_tier_id
-  LEFT JOIN sao_base
-    ON abm_tier_id.dim_crm_opportunity_id = sao_base.dim_crm_opportunity_id
-  LEFT JOIN cw_base
-    ON abm_tier_id.dim_crm_opportunity_id = cw_base.dim_crm_opportunity_id
+  
+SELECT
+  abm_tier_id.dim_crm_opportunity_id,
+  is_abm_tier_sao,
+  is_abm_tier_closed_won
+FROM abm_tier_id
+LEFT JOIN sao_base
+  ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
+LEFT JOIN cw_base
+  ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
 
 ),
 
@@ -218,7 +215,7 @@ base AS (
     sfdc_account_snapshot.crm_account_owner_role                                                                                                   AS opportunity_account_owner_role
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
-    ON sfdc_opportunity.account_id = sfdc_account_snapshot.dim_crm_account_id
+    ON sfdc_opportunity.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
       AND sfdc_opportunity.snapshot_id = sfdc_account_snapshot.snapshot_id
   LEFT JOIN sfdc_account_snapshot AS fulfillment_partner
     ON fulfillment_partner = fulfillment_partner.dim_crm_account_id
@@ -227,7 +224,7 @@ base AS (
     ON sfdc_opportunity.partner_account = partner_account.dim_crm_account_id
       AND sfdc_opportunity.snapshot_id = partner_account.snapshot_id
   LEFT JOIN sfdc_user_snapshot
-    ON sfdc_opportunity.owner_id = sfdc_user_snapshot.dim_crm_user_id
+    ON sfdc_opportunity.dim_crm_user_id = sfdc_user_snapshot.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = sfdc_user_snapshot.snapshot_id
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
@@ -470,9 +467,9 @@ final AS (
     sfdc_record_type_source.record_type_name,
 
     -- attribution information
-    linear_attribution_base.count_crm_attribution_touchpoints,
-    campaigns_per_opp.count_campaigns,
-    base.incremental_acv / linear_attribution_base.count_crm_attribution_touchpoints                                                               AS weighted_linear_iacv,
+    opportunity_attribution_metrics.count_crm_attribution_touchpoints,
+    opportunity_attribution_metrics.count_campaigns,
+    base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints                                                               AS weighted_linear_iacv,
 
     -- opportunity attributes
 
@@ -1065,10 +1062,8 @@ final AS (
     ON base.stage_name = sfdc_opportunity_stage.primary_label
   LEFT JOIN quote
     ON base.dim_crm_opportunity_id = quote.dim_crm_opportunity_id
-  LEFT JOIN linear_attribution_base
-    ON base.dim_crm_opportunity_id = linear_attribution_base.dim_crm_opportunity_id
-  LEFT JOIN campaigns_per_opp
-    ON base.dim_crm_opportunity_id = campaigns_per_opp.dim_crm_opportunity_id
+  LEFT JOIN opportunity_attribution_metrics
+    ON base.dim_crm_opportunity_id = opportunity_attribution_metrics.dim_crm_opportunity_id
   LEFT JOIN first_contact
     ON base.dim_crm_opportunity_id = first_contact.opportunity_id
   LEFT JOIN dim_date AS close_date

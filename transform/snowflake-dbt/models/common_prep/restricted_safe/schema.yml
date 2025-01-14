@@ -221,17 +221,21 @@ models:
 
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
-    data_tests:
-    - dbt_utils.unique_combination_of_columns:
-        combination_of_columns:
-          - dim_crm_opportunity_id
-          - snapshot_id
-          - is_live
     latest_version: 1
     versions:
       - v: 2
-        description: remove is_live flag
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                combination_of_columns:
+                  - dim_crm_opportunity_id
+                  - snapshot_id
       - v: 1
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+              combination_of_columns:
+                - dim_crm_opportunity_id
+                - snapshot_id
+                - is_live
         columns:
           - name: next_steps
             description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.

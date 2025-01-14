@@ -22,7 +22,7 @@ calculations AS (
     -- Pull all fields from the source table
     {{ dbt_utils.star(
         from=ref('sfdc_opportunity_snapshots_source', v='2'), 
-        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'merged_opportunity_id', 'account_id', 'parent_opportunity_id', 'incremental_acv', 'net_incremental_acv', 'user_geo_stamped', 'user_region_stamped', 'user_area_stamped', 'user_business_unit_stamped', 'net_arr', 'opportunity_term', 'is_won']
+        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'merged_opportunity_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won']
       ) 
     }},
 
@@ -48,21 +48,21 @@ calculations AS (
     {{ get_date_id('source.sales_qualified_date') }}                                        AS sales_qualified_date_id,
     
     -- Opportunity fields
-    source.opportunity_id                                                                  AS dim_crm_opportunity_id,
-    {{ get_keyed_nulls('source.owner_id') }}                                               AS dim_crm_user_id,
-    source.merged_opportunity_id                                                           AS merged_crm_opportunity_id,
-    source.account_id                                                                      AS dim_crm_account_id,
-    source.parent_opportunity_id                                                           AS dim_parent_crm_opportunity_id,
-    source.incremental_acv                                                                 AS iacv,
-    source.net_incremental_acv                                                             AS net_iacv,
-    source.iacv_created_date                                                               AS arr_created_date,
-    source.user_geo_stamped                                                                AS crm_opp_owner_geo_stamped,
-    source.user_region_stamped                                                             AS crm_opp_owner_region_stamped,
-    source.user_area_stamped                                                               AS crm_opp_owner_area_stamped,
-    source.user_business_unit_stamped                                                      AS crm_opp_owner_business_unit_stamped,
-    source.net_arr                                                                         AS raw_net_arr,
-    source.order_type_stamped                                                              AS order_type,
-    source.opportunity_term                                                                AS opportunity_term_base,
+    source.opportunity_id                                                                   AS dim_crm_opportunity_id,
+    {{ get_keyed_nulls('source.owner_id') }}                                                AS dim_crm_user_id,
+    source.merged_opportunity_id                                                            AS merged_crm_opportunity_id,
+    source.account_id                                                                       AS dim_crm_account_id,
+    source.parent_opportunity_id                                                            AS dim_parent_crm_opportunity_id,
+    source.incremental_acv                                                                  AS iacv,
+    source.net_incremental_acv                                                              AS net_iacv,
+    source.iacv_created_date                                                                AS arr_created_date,
+    source.user_geo_stamped                                                                 AS crm_opp_owner_geo_stamped,
+    source.user_region_stamped                                                              AS crm_opp_owner_region_stamped,
+    source.user_area_stamped                                                                AS crm_opp_owner_area_stamped,
+    source.user_business_unit_stamped                                                       AS crm_opp_owner_business_unit_stamped,
+    source.net_arr                                                                          AS raw_net_arr,
+    source.order_type_stamped                                                               AS order_type,
+    source.opportunity_term                                                                 AS opportunity_term_base,
 
    
 

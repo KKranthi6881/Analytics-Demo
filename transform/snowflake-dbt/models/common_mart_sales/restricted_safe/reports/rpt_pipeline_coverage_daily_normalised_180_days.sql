@@ -206,7 +206,7 @@ final AS (
       'base.sales_qualified_source_grouped_live',
       'base.order_type_live',
       'base.order_type_grouped_live'])
-    }}                                                                      AS rpt_pipeline_coverage_daily_pk,
+    }}                                                                                                     AS rpt_pipeline_coverage_daily_pk,
 
     base.dim_crm_current_account_set_hierarchy_sk,
     base.close_fiscal_quarter_name,
@@ -218,20 +218,21 @@ final AS (
     base.snapshot_date_normalised_180_days,
     daily_actuals.snapshot_fiscal_quarter_name,
 
-    hierarchy.crm_user_role_name                                            AS report_role_name,
-    hierarchy.crm_user_role_level_1                                         AS report_role_level_1,
-    hierarchy.crm_user_role_level_2                                         AS report_role_level_2,
-    hierarchy.crm_user_role_level_3                                         AS report_role_level_3,
+    hierarchy.crm_user_role_name                                                                           AS report_role_name,
+    hierarchy.crm_user_role_level_1                                                                        AS report_role_level_1,
+    hierarchy.crm_user_role_level_2                                                                        AS report_role_level_2,
+    hierarchy.crm_user_role_level_3                                                                        AS report_role_level_3,
 
-    close_date.first_day_of_fiscal_quarter                                  AS first_day_of_close_fiscal_quarter,
+    close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
+    DATEDIFF('quarter', today_date.current_first_day_of_fiscal_quarter, first_day_of_close_fiscal_quarter) AS quarter_diff_current_and_close,
     
-    SUM(total_targets.net_arr_total_quarter_target)                         AS net_arr_total_quarter_target,
-    SUM(daily_actuals.booked_net_arr)                                       AS coverage_booked_net_arr,
-    SUM(daily_actuals.open_1plus_net_arr)                                   AS coverage_open_1plus_net_arr,
-    SUM(daily_actuals.open_3plus_net_arr)                                   AS coverage_open_3plus_net_arr,
-    SUM(daily_actuals.open_4plus_net_arr)                                   AS coverage_open_4plus_net_arr,
-    SUM(quarterly_actuals.quarterly_total_booked_net_arr)                   AS quarterly_total_booked_net_arr,
+    SUM(total_targets.net_arr_total_quarter_target)                                                        AS net_arr_total_quarter_target,
+    SUM(daily_actuals.booked_net_arr)                                                                      AS coverage_booked_net_arr,
+    SUM(daily_actuals.open_1plus_net_arr)                                                                  AS coverage_open_1plus_net_arr,
+    SUM(daily_actuals.open_3plus_net_arr)                                                                  AS coverage_open_3plus_net_arr,
+    SUM(daily_actuals.open_4plus_net_arr)                                                                  AS coverage_open_4plus_net_arr,
+    SUM(quarterly_actuals.quarterly_total_booked_net_arr)                                                  AS quarterly_total_booked_net_arr,
 
     /*
     Pipeline Coverage Calculation:
@@ -283,7 +284,7 @@ final AS (
     ON today_date.date_actual = current_date()  
   LEFT JOIN hierarchy
     ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk  
-  {{ dbt_utils.group_by(n=16) }}
+  {{ dbt_utils.group_by(n=17) }}
 
 )
 

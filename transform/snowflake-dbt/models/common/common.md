@@ -105,7 +105,7 @@ The grain of the table is the SalesForce Account and day, also referred to as `C
 A dimension table containing command plan fields from CRM opportunities. Command plans track key aspects of the sales 
 process including discovery, stakeholder information, decision criteria, and risk assessment. Each record maps to an 
 opportunity and captures the state of various sales methodology checkpoints, helping teams track deal progression and 
-health. The fields are primarily notes taken by sales team members in our CRM.
+health. The fields are primarily notes taken by sales team members in our CRM. See Handbook here https://handbook.gitlab.com/handbook/sales/command-of-the-message/command-plan/
 
 {% enddocs %}
 

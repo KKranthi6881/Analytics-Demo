@@ -222,8 +222,6 @@ final AS (
     hierarchy.crm_user_role_level_1                                         AS report_role_level_1,
     hierarchy.crm_user_role_level_2                                         AS report_role_level_2,
     hierarchy.crm_user_role_level_3                                         AS report_role_level_3,
-    hierarchy.crm_user_role_level_4                                         AS report_role_level_4,
-    hierarchy.crm_user_role_level_5                                         AS report_role_level_5,
 
     close_date.first_day_of_fiscal_quarter                                  AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,

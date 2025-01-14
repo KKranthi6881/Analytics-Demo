@@ -901,7 +901,7 @@ models:
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
     columns:
-      - name: iterable_campaign_sk
+      - name: iterable_campaign_id
         description: The unique ID of the iterable campaign
         data_tests:
           - not_null
@@ -922,7 +922,7 @@ models:
   - name: dim_iterable_channel
     description: Dimensional information on the Iterable Channel object
     columns:
-      - name: iterable_channel_sk
+      - name: iterable_channel_id
         description: The unique ID of the iterable channel
         data_tests:
           - not_null
@@ -976,7 +976,7 @@ models:
   - name: dim_iterable_event
     description: Dimensional information on the Iterable Event object
     columns:
-      - name: iterable_event_sk
+      - name: iterable_event_fivetran_id
         description: The iterable event's unique ID
         data_tests:
           - not_null
@@ -1000,21 +1000,6 @@ models:
       - name: iterable_event_additional_properties
         description: The iterable event's additional properties (array)
 
-  - name: dim_iterable_list
-    description: Dimensional information on the Iterable List object
-    columns:
-      - name: dim_iterable_list_sk
-        description: The Iterable List's unique ID
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_list_description
-        description: The Iterable List's description
-      - name: iterable_list_type
-        description: The Iterable List's type
-      - name: iterable_list_name
-        description: The Iterable List's name
-
   - name: dim_iterable_message_type
     description: Dimensional information on the Iterable Message Type object
     columns:
@@ -1029,41 +1014,6 @@ models:
         description: The Iterable Message's rate limit
       - name: iterable_message_subscription_policy
         description: The Iterable Message's subscription policy
-
-  - name: dim_iterable_user
-    description: Dimensional information on the Iterable User object
-    columns:
-      - name: dim_iterable_user_history_sk
-        description: The unique ID of the iterable user
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_user_email_hash
-        description: The Iterable User's hashed email
-      - name: iterable_user_first_name_hash
-        description: The Iterable User's hashed first name
-      - name: iterable_user_last_name_hash
-        description: The Iterable User's hashed last name
-      - name: iterable_user_phone_number_hash
-        description: The Iterable User's hashed phone number
-      - name: iterable_user_signup_source
-        description: The Iterable User's signup source
-      - name: iterable_user_email_list_id_array
-        description: An array of the list IDs the user is in
-      - name: iterable_user_phone_number_carrier
-        description: The Iterable User's phone carrier
-      - name: iterable_user_phone_number_country_code_iso
-        description: The Iterable User's phone country ISO code
-      - name: iterable_user_phone_number_line_type
-        description: The Iterable User's phone line type
-      - name: iterable_user_additional_properties
-        description: An array of the user's additional properties
-      - name: iterable_user_unsubscribed_channel_type
-        description: The Iterable User's unsubscribe channel type
-      - name: iterable_user_unsubscribed_channel_name
-        description: The Iterable User's unsubscribe channel name
-      - name: iterable_user_unsubscribed_channel_message_medium
-        description: The Iterable User's unsubscribe channel message medium
 
   - name: fct_iterable_campaign_metrics
     description: Iterable's Campaign Metrics
@@ -1182,13 +1132,15 @@ models:
       - name: iterable_campaign_unique_unsubscribe_rate
         description: The unique unsubscribe rate of the campaign
 
-  - name: fct_iterable_channel
+  - name: fct_iterable_channel_message_type
     description: ID and date information on the Iterable Channel object
     columns:
       - name: iterable_channel_sk
         description: The Iterable Channel's unique ID
         data_tests:
           - not_null
+      - name: iterable_channel_id
+        description: The Iterable channel ID for joining to dim.
       - name: iterable_message_type_sk
         description: The Iterable Message Type's unique ID
       - name: iterable_message_type_id
@@ -1234,37 +1186,6 @@ models:
         description: The date ID of the event's created date time
       - name: iterable_event_created_at
         description: The date/time the event was created at
-
-  - name: fct_iterable_list
-    description: ID and Date information on the Iterable List object
-    columns:
-      - name: dim_iterable_list_sk
-        description: The Iterable List's unique ID
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_list_id
-        description: The Iterable List's ID
-        data_tests:
-          - not_null
-      - name: iterable_list_user_fivetran_id
-        description: The Iterable List's User's fivetran ID
-      - name: iterable_list_created_at_id
-        description: The date ID of the List's created date time
-      - name: iterable_list_created_date_id
-        description: The date ID of the List's created date
-      - name: iterable_list_user_history_updated_at_id
-        description: The date ID of the List's user history update date time
-      - name: iterable_list_user_history_updated_date_id
-        description: The date ID of the List's user history update date
-      - name: iterable_list_created_at
-        description: The date/time the list was created
-      - name: iterable_list_created_date
-        description: The date the list was created
-      - name: iterable_list_user_history_updated_at
-        description: The date/time the list user history was updated
-      - name: iterable_list_user_history_updated_date
-        description: The date the list user history was updated
 
   - name: fct_iterable_template_history
     description: ID and Date information on the Iterable Email Template object

@@ -4,7 +4,7 @@
 
 final AS (
 
-  SELECT
+  SELECT DISTINCT
   -- Ids
     iterable_event_fivetran_id,
 

@@ -5,7 +5,7 @@
 
 final AS (
 
-  SELECT
+  SELECT DISTINCT
     iterable_channel_id,
     iterable_channel_type,
     iterable_channel_message_medium,

@@ -4,11 +4,7 @@
 
 ## Requestor Details:
 
-Name: [Your Full Name]
-
-Job Title: [Your Job Title]
-
-Email: [Your Company Email]
+GitLab handle: [Your GitLab handle]
 
 ## Access Details:
 

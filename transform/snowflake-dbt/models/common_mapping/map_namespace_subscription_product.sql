@@ -62,7 +62,7 @@ between the subscription_created_datetime (adjusted for the first version of a s
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily_latest.subscription_name = prep_subscription.subscription_name
-      AND prep_charge_mrr_daily_latest.date_actual BETWEEN prep_subscription.subscription_created_datetime_adjusted::DATE AND prep_subscription.next_subscription_created_datetime::DATE
+      AND prep_charge_mrr_daily_latest.date_actual BETWEEN prep_subscription.subscription_created_datetime_adjusted::DATE AND prep_subscription.next_subscription_created_datetime
   LEFT JOIN prep_date
     ON prep_charge_mrr_daily_latest.date_actual = prep_date.date_actual
   LEFT JOIN prep_product_detail

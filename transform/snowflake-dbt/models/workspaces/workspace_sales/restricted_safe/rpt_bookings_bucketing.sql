@@ -27,10 +27,12 @@ all_booked_accounts AS (
 
   SELECT
     close_fiscal_quarter_name,
-    dim_crm_opportunity_id,
-    dim_crm_account_id,
-    net_arr                                                                       AS bookings,
-    CONCAT(opportunity.dim_crm_account_id, opportunity.close_fiscal_quarter_name) AS concatenation
+      dim_crm_opportunity_id,
+      dim_crm_account_id,
+      net_arr                                                   AS bookings,
+      order_type,
+      opportunity_category,
+      CONCAT(o.dim_crm_account_id, o.close_fiscal_quarter_name) AS concatenation
   FROM {{ ref('mart_crm_opportunity') }} AS opportunity
   LEFT JOIN dim_date
     ON opportunity.close_date = dim_date.date_actual
@@ -45,12 +47,13 @@ final AS (
     all_accs.dim_crm_account_id,
     all_accs.close_fiscal_quarter_name,
     CASE
-      WHEN all_accs.concatenation IN (
-        SELECT DISTINCT concatenation FROM accounts_with_opps_boq
-      )
-        THEN 'Starting'
-      ELSE 'C&C'
-    END AS bucket,
+       WHEN all_accs.order_type LIKE ANY ('%4%', '%5%', '%6%') THEN 'Churn/Contraction'
+       WHEN all_accs.opportunity_category LIKE ANY ('%Decom%', '%Internal%') THEN 'Accounting'
+       WHEN all_accs.concatenation IN (
+           SELECT DISTINCT concatenation
+           FROM accounts_with_opps_boq
+       ) THEN 'Starting'
+       ELSE 'Created and Closed'
     all_accs.bookings
   FROM all_booked_accounts AS all_accs
   LEFT JOIN accounts_with_opps_boq AS starting

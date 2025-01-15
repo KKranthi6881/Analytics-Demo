@@ -441,6 +441,7 @@
     LEFT JOIN addon_license_billable_users
       ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_sm_metrics.ping_created_at)::DATE
       AND addon_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
+      AND is_trial = FALSE
 
 ), saas_paid_user_metrics AS (
 
@@ -728,6 +729,7 @@
     LEFT JOIN addon_license_billable_users
       ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_saas_metrics.ping_created_at)::DATE
       AND addon_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
+      AND is_trial = FALSE
 
 ), unioned AS (
 

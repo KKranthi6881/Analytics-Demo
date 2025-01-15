@@ -10,6 +10,7 @@
     ('zendesk_users_source','zendesk_users_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
+    ('company_person','company_person'),
     ('level_up_users_source','level_up_users_source'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
@@ -176,18 +177,27 @@
     SELECT
         'Qualtrics' AS source_system,
         contact_id AS qualtrics_person_id,
-        contact_email AS email
+        contact_email AS email,
+        contact_first_name AS first_name,
+        contact_last_name AS last_name,
+        contact_phone AS phone,
+        is_unsubscribed
     FROM qualtrics_mailing_contacts
 
 ), gainsight_person AS (
 
     SELECT
         'Gainsight' AS source_system,
-        gs_person_id AS gainsight_person_id,
-        created_date,
-        name,
-        email_id AS email
+        email_log_v2.gs_person_id AS gainsight_person_id,
+        email_log_v2.created_date,
+        email_log_v2.name,
+        email_log_v2.email_id AS email,
+        company_person.email_opt_out_gc AS is_opted_out,
+        company_person.sfdc_account_id AS dim_crm_account_id,
+        company_person.title
     FROM email_log_v2
+    LEFT JOIN company_person
+      ON email_log_v2.gs_company_person_id=company_person.person_id
 
 ), level_up_person AS (
 
@@ -273,11 +283,11 @@
 
     SELECT DISTINCT
         email_unioned.email,
-        COALESCE(crm_person.job_title,marketo_person.job_title,commonroom_person.job_title,gitlab_dotcom_person.job_title) AS job_title,
-        COALESCE(crm_person.first_name,marketo_person.first_name,iterable_person.first_name,gitlab_dotcom_person.first_name,zuora_person.first_name,customer_dot_person.first_name,level_up_person.first_name) AS first_name,
-        COALESCE(crm_person.last_name,marketo_person.last_name,iterable_person.last_name,gitlab_dotcom_person.last_name,zuora_person.last_name,customer_dot_person.last_name,level_up_person.last_name) AS last_name,
+        COALESCE(crm_person.job_title,marketo_person.job_title,commonroom_person.job_title,gitlab_dotcom_person.job_title,gainsight_person.title) AS job_title,
+        COALESCE(crm_person.first_name,marketo_person.first_name,iterable_person.first_name,gitlab_dotcom_person.first_name,zuora_person.first_name,customer_dot_person.first_name,level_up_person.first_name,qualtrics_person.first_name) AS first_name,
+        COALESCE(crm_person.last_name,marketo_person.last_name,iterable_person.last_name,gitlab_dotcom_person.last_name,zuora_person.last_name,customer_dot_person.last_name,level_up_person.last_name,qualtrics_person.last_name) AS last_name,
         COALESCE(zendesk_person.name,gainsight_person.name) AS full_name,
-        COALESCE(crm_person.dim_crm_account_id,marketo_person.dim_crm_account_id,customer_dot_person.dim_crm_account_id) AS dim_crm_account_id,
+        COALESCE(crm_person.dim_crm_account_id,marketo_person.dim_crm_account_id,customer_dot_person.dim_crm_account_id,gainsight_person.dim_crm_account_id) AS dim_crm_account_id,
         COALESCE(crm_person.created_date,marketo_person.created_date,iterable_person.created_date,commonroom_person.created_date,gitlab_dotcom_person.created_date,zuora_person.created_date,customer_dot_person.created_date,zendesk_person.created_date,gainsight_person.created_date,level_up_person.created_date) AS created_date,
         COALESCE(crm_person.street,marketo_person.street,zuora_person.street) AS street,
         COALESCE(crm_person.city,marketo_person.city,zuora_person.city,customer_dot_person.city) AS city,
@@ -285,8 +295,8 @@
         COALESCE(crm_person.country,marketo_person.country,zuora_person.country,customer_dot_person.country,level_up_person.country) AS country,
         COALESCE(crm_person.postal_code,marketo_person.postal_code,zuora_person.postal_code,level_up_person.postal_code) AS postal_code,
         COALESCE(prep_crm_account.crm_account_name,marketo_person.account_name,commonroom_person.account_name,customer_dot_person.company,level_up_person.company) AS account_name,
-        COALESCE(crm_person.phone,marketo_person.phone,iterable_person.phone,zuora_person.phone,customer_dot_person.phone,zendesk_person.phone) AS phone,
-        COALESCE(crm_person.is_opted_out,marketo_person.is_opted_out) AS is_opted_out,
+        COALESCE(crm_person.phone,marketo_person.phone,iterable_person.phone,zuora_person.phone,customer_dot_person.phone,zendesk_person.phone,qualtrics_person.phone) AS phone,
+        COALESCE(crm_person.is_opted_out,marketo_person.is_opted_out,gainsight_person.is_opted_out) AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,

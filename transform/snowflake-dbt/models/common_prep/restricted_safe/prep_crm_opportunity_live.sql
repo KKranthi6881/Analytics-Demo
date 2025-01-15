@@ -20,6 +20,7 @@ live_opp AS (
   SELECT
     dim_crm_opportunity_id,
     dim_crm_account_id,
+    dim_crm_user_id,
     sales_qualified_source              AS sales_qualified_source_live,
     sales_qualified_source_grouped      AS sales_qualified_source_grouped_live,
     is_edu_oss                          AS is_edu_oss_live,

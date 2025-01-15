@@ -16,8 +16,7 @@ final AS (
     iterable_event_status,
     iterable_event_unsubscribe_source,
     iterable_event_user_agent,
-    iterable_event_transactional_data,
-    iterable_event_additional_properties
+    iterable_event_transactional_data
   FROM iterable_event_source
 
 )

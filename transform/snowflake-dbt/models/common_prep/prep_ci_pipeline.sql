@@ -88,7 +88,7 @@ renamed AS (
   LEFT JOIN prep_date
     ON TO_DATE(gitlab_dotcom_ci_pipelines_source.created_at) = prep_date.date_day
   LEFT JOIN pipeline_metadata_internal_only
-    ON pipeline_metadata_internal_only.pipeline_id = gitlab_dotcom_ci_pipelines_source.ci_pipeline_id
+    ON pipeline_metadata_internal_only.ci_pipeline_id = gitlab_dotcom_ci_pipelines_source.ci_pipeline_id
   WHERE gitlab_dotcom_ci_pipelines_source.project_id IS NOT NULL
 
 )

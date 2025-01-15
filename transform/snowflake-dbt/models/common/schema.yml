@@ -1001,8 +1001,6 @@ models:
         description: The iterable event's user agent
       - name: iterable_event_transactional_data
         description: The iterable event's transactional data shared
-      - name: iterable_event_additional_properties
-        description: The iterable event's additional properties (array)
 
   - name: dim_iterable_message_type
     description: Dimensional information on the Iterable Message Type object

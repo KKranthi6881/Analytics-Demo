@@ -40,8 +40,6 @@
       is_outbound,
       is_sourced,
       sourcer_name,
-      candidate_recruiter,
-      candidate_coordinator,
       rejection_reason_name,
       rejection_reason_type,
       current_job_req_status,

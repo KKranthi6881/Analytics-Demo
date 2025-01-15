@@ -12,8 +12,7 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
-    ('sfdc_zqu_quote_source','sfdc_zqu_quote_source')
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
 ]) }},
 
 sfdc_opportunity AS (
@@ -133,6 +132,14 @@ opportunity_attribution_metrics AS (
   GROUP BY 1
 
 ),
+
+sfdc_zqu_quote_source AS (
+
+  SELECT *
+  FROM {{ ref('sfdc_zqu_quote_source') }}
+  WHERE is_deleted = FALSE
+
+), 
 
 quote AS (
 

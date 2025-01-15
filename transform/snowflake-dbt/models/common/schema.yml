@@ -999,8 +999,6 @@ models:
         description: The iterable event's unsubscribe source
       - name: iterable_event_user_agent
         description: The iterable event's user agent
-      - name: iterable_event_transactional_data
-        description: The iterable event's transactional data shared
 
   - name: dim_iterable_message_type
     description: Dimensional information on the Iterable Message Type object

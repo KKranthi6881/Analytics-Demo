@@ -15,8 +15,7 @@ final AS (
     iterable_event_recipient_state,
     iterable_event_status,
     iterable_event_unsubscribe_source,
-    iterable_event_user_agent,
-    iterable_event_transactional_data
+    iterable_event_user_agent
   FROM iterable_event_source
 
 )

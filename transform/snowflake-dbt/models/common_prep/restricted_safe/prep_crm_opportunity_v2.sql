@@ -496,16 +496,6 @@ final AS (
         THEN '4 - Jumbo (>100k)'
       ELSE 'Other'
     END                                                                                                                                             AS deal_size,
-
-    CASE
-      WHEN is_web_portal_purchase THEN 'Web Direct'
-      WHEN net_arr < 5000 THEN '<5K'
-      WHEN net_arr < 25000 THEN '5-25K'
-      WHEN net_arr < 100000 THEN '25-100K'
-      WHEN net_arr < 250000 THEN '100-250K'
-      WHEN net_arr > 250000 THEN '250K+'
-      ELSE 'Missing opportunity_deal_size'
-    END                                                                                                                                             AS opportunity_deal_size,
     CASE
       WHEN net_arr > 0 AND net_arr < 1000
         THEN '1. (0k -1k)'

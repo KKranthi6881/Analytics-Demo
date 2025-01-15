@@ -26,6 +26,17 @@ calculations AS (
       ) 
     }},
 
+
+
+    CASE
+      WHEN is_web_portal_purchase THEN 'Web Direct'
+      WHEN net_arr < 5000 THEN '<5K'
+      WHEN net_arr < 25000 THEN '5-25K'
+      WHEN net_arr < 100000 THEN '25-100K'
+      WHEN net_arr < 250000 THEN '100-250K'
+      WHEN net_arr > 250000 THEN '250K+'
+      ELSE 'Missing opportunity_deal_size'
+    END                                                                                     AS opportunity_deal_size,
     -- dates & date ids
     {{ get_date_id('source.iacv_created_date') }}                                           AS arr_created_date_id,
     {{ get_date_id('source.created_date') }}                                                AS created_date_id,
@@ -100,7 +111,7 @@ calculations AS (
       WHEN order_type_stamped IN ('7. PS / Other')
         THEN '3) Consumption / PS / Other'
       ELSE 'Missing order_type_name_grouped'
-    END                                                                              AS order_type_grouped,
+    END                                                                                    AS order_type_grouped,
     {{ growth_type('order_type_stamped', 'arr_basis') }}                                   AS growth_type,
 
     -- Hierarchy

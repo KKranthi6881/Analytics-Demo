@@ -19,6 +19,7 @@ live_opp AS (
   */
   SELECT
     dim_crm_opportunity_id,
+    dim_crm_account_id,
     sales_qualified_source              AS sales_qualified_source_live,
     sales_qualified_source_grouped      AS sales_qualified_source_grouped_live,
     is_edu_oss                          AS is_edu_oss_live,
@@ -105,11 +106,11 @@ final AS (
   LEFT JOIN live_opp
     ON source.dim_crm_opportunity_id = live_opp.dim_crm_opportunity_id
   LEFT JOIN live_account
-    ON source.dim_crm_account_id = live_account.dim_crm_account_id
+    ON live_opp.dim_crm_account_id = live_account.dim_crm_account_id
   LEFT JOIN live_user AS opportunity_owner
-    ON source.dim_crm_user_id = opportunity_owner.dim_crm_user_id
+    ON live_opp.dim_crm_user_id = opportunity_owner.dim_crm_user_id
   LEFT JOIN live_user AS account_owner
-    ON live_account.dim_crm_user_id = account_owner.dim_crm_user_id
+    ON live_opp.dim_crm_user_id = account_owner.dim_crm_user_id
 
 )
 

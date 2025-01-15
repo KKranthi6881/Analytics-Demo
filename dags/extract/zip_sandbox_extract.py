@@ -36,7 +36,6 @@ params = {
     )
 }
 
-# Define the default arguments for the DAG
 default_args = {
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
@@ -47,7 +46,6 @@ default_args = {
     "sla_miss_callback": slack_failed_task,
 }
 
-# Define the DAG
 dag = DAG(
     "el_zip_sandbox_extract",
     description="Extract data from Zip Sandbox API",
@@ -152,5 +150,6 @@ zip_sandbox_agreements_task = KubernetesPodOperator(
     dag=dag,
 )
 
-zip_sandbox_requests_task >> zip_sandbox_agreements_task
+zip_sandbox_requests_task
+zip_sandbox_agreements_task
 zip_sandbox_vendors_task

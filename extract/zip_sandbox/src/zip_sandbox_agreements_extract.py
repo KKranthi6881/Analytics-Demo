@@ -104,7 +104,7 @@ def zip_sandbox_agreements_extract() -> None:
     vendors_list = get_zip_vendor_id_from_requests(
         start_epoch=start_epoch, end_epoch=end_epoch, table_name="requests"
     )
-    # get requests from endpoint
+    # get agreements from endpoint
     extract_list = get_zip_agreements(table_name, vendors_list)
     # upload payload to snowflake
     upload_events_to_snowflake(extract_list, table_name)

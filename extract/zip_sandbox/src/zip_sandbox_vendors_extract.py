@@ -57,7 +57,7 @@ def zip_sandbox_vendors_extract() -> None:
     table_name = "vendors"
     # set start date and end date
     start_epoch, end_epoch = get_start_and_end_date()
-    # get requests from endpoint
+    # get vendors from endpoint
     extract_list = get_zip_vendors(start_epoch, end_epoch, table_name)
     # upload payload to snowflake
     upload_events_to_snowflake(extract_list, table_name)

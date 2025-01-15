@@ -91,3 +91,6 @@ sources:
     tables:
       - name: organization
       - name: organization_hierarchy_detail
+      - name: job_profile
+      - name: job_family_job_profile
+      - name: job_family

@@ -52,7 +52,7 @@ You will need access to several groups, applications, tools, and data sources fo
 | ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ |
 |  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Yes |Access Request |
 |  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Creator |Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
-|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md) |
+|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md). Additionally, for local db development, request `dbt_local_developer` role |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
 |  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |

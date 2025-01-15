@@ -3,8 +3,9 @@
     {{
         config(
           unique_key='id',
-          strategy='timestamp',
-          updated_at='systemmodstamp',
+          strategy='check',
+          check_cols='all',
+          invalidate_hard_deletes=True
         )
     }}
 

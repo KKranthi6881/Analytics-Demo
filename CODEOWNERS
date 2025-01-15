@@ -44,11 +44,11 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 [dbt]
 /transform/                                         @jjstark @paul_armstrong @vedprakash2021
 /transform/general/                                 @jjstark @paul_armstrong @vedprakash2021
-/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @iweeks @pempey @mdrussell @snalamaru
+/transform/snowflake-dbt/                           @jjstark @paul_armstrong @vedprakash2021 @iweeks @pempey @mdrussell @snalamaru @chrissharp
 /transform/snowflake-dbt/snowflake-dbt-ci.yml       @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/generate_dbt_schema.py     @jjstark @paul_armstrong @vedprakash2021
 
-/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @mdrussell @snalamaru
+/transform/snowflake-dbt/analysis/                  @jjstark @paul_armstrong @vedprakash2021 @pempey @mdrussell @snalamaru @chrissharp
 /transform/snowflake-dbt/docs/                      @jjstark @paul_armstrong @vedprakash2021
 /transform/snowflake-dbt/macros/                    @chrissharp @snalamaru @mdrussell @jeanpeguero @michellecooper @pempey @iweeks
 

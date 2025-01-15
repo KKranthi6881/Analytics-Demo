@@ -94,11 +94,10 @@ tables:
       , timeout
       , timeout_source
       , interruptible
-      , config_options
-      , config_variables
       , has_exposed_artifacts
       , id
       , exit_code
+      , build_id
       FROM p_ci_builds_metadata
     incremental_type: 'load_by_id'
   ci_secure_files:
@@ -1107,6 +1106,10 @@ tables:
         '202112-09-07 09:30:00+00'
         , '12023-07-06 20:09:00+00'
         , '12023-07-06 10:53:00+00'
+        , '2026-01-08 19:32:00+00 BC' 
+        , '2026-01-08 23:17:00+00 BC' 
+        , '2026-01-08 17:21:00+00 BC'
+        , '2026-01-05 17:13:00+00 BC' 
         )
     deletes_exempt: True
     is_incremental: True
@@ -1179,6 +1182,26 @@ tables:
       , updated_at
       , saml_provider_id
       FROM identities
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  import_source_users:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: import_source_users
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , placeholder_user_id
+      , reassign_to_user_id
+      , namespace_id
+      , created_at
+      , updated_at
+      , status
+      , import_type
+      FROM import_source_users
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   integrations:
@@ -1741,6 +1764,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   milestones:
+    additional_filtering: AND start_date NOT IN ('2026-01-02 BC')
     dbt_source_model: true
     deletes_exempt: True
     is_incremental: True

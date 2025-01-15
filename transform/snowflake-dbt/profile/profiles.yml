@@ -15,7 +15,7 @@ gitlab-snowflake:
       client_session_keep_alive: True
     prod:
       type: snowflake
-      threads: "{{ env_var('GITLAB_DBT_THREADS', 16) }}"
+      threads: "{{ env_var('GITLAB_DBT_THREADS', 32) }}"
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
       user: "{{ env_var('SNOWFLAKE_USER') }}"
       password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"

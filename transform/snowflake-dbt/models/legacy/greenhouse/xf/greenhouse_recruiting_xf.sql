@@ -121,6 +121,8 @@ WITH applications AS (
         greenhouse_sourcer.sourcer_name,
         candidates.candidate_recruiter,
         candidates.candidate_coordinator,
+        applications.application_recruiter,
+        applications.application_coordinator,
         IFF(greenhouse_sources.source_name ='LinkedIn (Prospecting)',True, False)       AS sourced_candidate,
         rejection_reasons.rejection_reason_name,
         rejection_reasons.rejection_reason_type,

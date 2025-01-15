@@ -121,6 +121,7 @@ WITH source AS (
         user_segment_o__c                                                                   AS user_segment,
         start_date__c::DATE                                                                 AS subscription_start_date,
         end_date__c::DATE                                                                   AS subscription_end_date,
+        subscription_renewal_date__c::DATE                                                  AS subscription_renewal_date,
         true_up_value__c                                                                    AS true_up_value,
         order_type_live__c                                                                  AS order_type_current,
         order_type_test__c                                                                  AS order_type_stamped,

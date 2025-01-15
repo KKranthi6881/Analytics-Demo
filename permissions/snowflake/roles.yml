@@ -20,6 +20,8 @@ databases:
       shared: false
   - zoominfo_inbound:
       shared: true
+  - zuora_snow_usw2_prod_001_zuora_inhevie:
+      shared: true
   - monte_carlo:
       shared: true
   - feature_store:
@@ -370,6 +372,7 @@ roles:
         - snapshots
         - snowflake_db
         - static
+        - tableau_backend
         - tableau_cloud
         - airflow_stitch
         - entitlement
@@ -693,6 +696,7 @@ roles:
         - transformer
         - snowflake_db
         - static_admin
+        - zuora_revenue_secure_share
         - zoominfo
       warehouses:
         - dev_l
@@ -1162,6 +1166,7 @@ roles:
         - dev_l
         - dev_xl
         - transforming_s
+        - transforming_m
         - transforming_l
         - transforming_xl
         - transforming_xs
@@ -1182,6 +1187,7 @@ roles:
         - snowflake_db
         - zoominfo
         - static_sensitive_readonly
+        - zuora_revenue_secure_share
       owns:
         schemas:
           - prod.common
@@ -2747,12 +2753,15 @@ roles:
       privileges:
         databases:
           read:
+            - prep
             - raw
         schemas:
           read:
+            - prep.tableau_fivetran
             - raw.tableau_fivetran
         tables:
           read:
+            - prep.tableau_fivetran.*
             - raw.tableau_fivetran.*
   - version_db:
       privileges:
@@ -3060,6 +3069,19 @@ roles:
           read:
             - raw.zuora_revenue.*
             - prep.zuora_revenue.*
+  - zuora_revenue_secure_share:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie
+        schemas:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie
+        tables:
+          read:
+            - zuora_snow_usw2_prod_001_zuora_inhevie.zuora_inhevie.*
   - clari:
       warehouses:
         - dev_xs
@@ -3112,7 +3134,6 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
-        - orgadmin
         - snowflake_analyst
         - snowflake_analyst_safe
         - salesforce_sandbox
@@ -3154,12 +3175,6 @@ roles:
   - aghosh:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ahan:
-      member_of:
-        - snowflake_analyst_safe
-        - salesforce
       warehouses:
         - dev_xs
   - akramer:
@@ -3708,6 +3723,7 @@ roles:
   - hselim:
       member_of:
         - adaptive
+        - entitlement
         - snowflake_analyst_safe
         - salesforce
         - xactly
@@ -4248,13 +4264,6 @@ roles:
   - kkarthikeyan:
       member_of: []
       warehouses: []
-  - ksu:
-      member_of:
-        - data_team_analyst
-        - analyst_core
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - lchilamakuru:
       member_of:
         - snowflake_analyst
@@ -4359,6 +4368,11 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - marin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - marntz:
       member_of:
         - analyst_sales
@@ -5145,6 +5159,12 @@ roles:
         - zuora_order
         - zuora_stitch_rest_api
         - sensitive_marketing
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
       owns:
@@ -5324,6 +5344,12 @@ roles:
         - zuora_query_api
         - zuora_revenue
         - zuora_stitch_rest_api
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
         - dev_m
@@ -5812,6 +5838,18 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - tlee:
+      member_of:
+        - analyst_core
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - abubakar:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -5950,6 +5988,23 @@ roles:
       warehouses:
         - dev_xs
   - ndular:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - bfulton:
+      member_of:
+        - analyst_sales
+        - dbt_local_developer
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - sbeckham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - kjamoralin:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6100,7 +6155,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - alasch:
@@ -6174,6 +6229,7 @@ roles:
         - zuora_query_api_sandbox
         - zuora_query_api
         - zuora_revenue
+        - zuora_revenue_secure_share
       warehouses:
         - dev_xs
   - kgeorgeson:
@@ -6195,7 +6251,7 @@ roles:
         - dev_xs
   - ahaider:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - plopez:
@@ -6256,6 +6312,12 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - zendesk
+        - level_up_sensitive
+        - gainsight
+        - gainsight_customer_success
+        - qualtrics_sensitive
+        - qualtrics
       warehouses:
         - dev_xs
   - vtatarintev:
@@ -6333,15 +6395,10 @@ users:
       can_login: true
       member_of:
         - abright
-        - accountadmin
   - aghosh:
       can_login: true
       member_of:
         - aghosh
-  - ahan:
-      can_login: true
-      member_of:
-        - ahan
   - akramer:
       can_login: false
       member_of: []
@@ -6590,10 +6647,6 @@ users:
   - kkarthikeyan:
       can_login: false
       member_of: []
-  - ksu:
-      can_login: true
-      member_of:
-        - ksu
   - lchilamakuru:
       can_login: true
       member_of:
@@ -6613,6 +6666,10 @@ users:
       can_login: true
       member_of:
         - lvinueza
+  - marin:
+      can_login: true
+      member_of:
+        - marin
   - marntz:
       can_login: true
       member_of:
@@ -6723,7 +6780,6 @@ users:
       can_login: true
       member_of:
         - parmstrong
-        - accountadmin
   - pempey:
       can_login: true
       member_of:
@@ -6758,8 +6814,6 @@ users:
       can_login: true
       member_of:
         - rdemiri
-        - accountadmin
-        - securityadmin
   - remy:
       can_login: true
       member_of:
@@ -7124,6 +7178,14 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - tlee:
+      can_login: true
+      member_of:
+        - tlee
+  - abubakar:
+      can_login: true
+      member_of:
+        - abubakar
   - jjanes:
       can_login: true
       member_of:
@@ -7144,6 +7206,14 @@ users:
       can_login: true
       member_of:
         - lionel
+  - bfulton:
+      can_login: true
+      member_of:
+        - bfulton
+  - sbeckham:
+      can_login: true
+      member_of:
+        - sbeckham
   - sgladchun:
       can_login: true
       member_of:
@@ -7188,6 +7258,10 @@ users:
       can_login: true
       member_of:
         - tgupta
+  - kjamoralin:
+      can_login: true
+      member_of:
+        - kjamoralin
 warehouses:
   - admin:
       size: x-small
@@ -7239,6 +7313,8 @@ warehouses:
       size: small
   - transforming_l:
       size: large
+  - transforming_m:
+      size: medium
   - transforming_xl:
       size: x-large
   - transforming_xs:

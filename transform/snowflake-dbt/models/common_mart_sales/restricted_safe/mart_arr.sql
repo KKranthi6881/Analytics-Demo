@@ -145,6 +145,7 @@ WITH dim_billing_account AS (
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
+      dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
       --charge info
@@ -219,7 +220,7 @@ WITH dim_billing_account AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@msendal",
-    updated_by="@chrissharp",
+    updated_by="@mdrussell",
     created_date="2020-09-04",
     updated_date="2024-12-17"
 ) }}

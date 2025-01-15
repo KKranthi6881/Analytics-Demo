@@ -83,7 +83,8 @@ WITH zuora_product AS (
       CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
+            OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
             OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
         THEN FALSE
         ELSE TRUE
@@ -105,11 +106,15 @@ WITH zuora_product AS (
         ELSE is_licensed_user
       END                                                                               AS is_licensed_user_base_product,
       CASE
+        WHEN is_licensed_user = TRUE AND is_licensed_user_base_product = FALSE THEN TRUE
+        ELSE FALSE
+      END                                                                               AS is_licensed_user_add_on,
+      CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
+            OR product_rate_plan_charge_name LIKE '%Administration%' 
+            OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,
@@ -170,7 +175,7 @@ WITH zuora_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@rakhireddy",
     created_date="2020-12-16",
-    updated_date="2024-09-20"
+    updated_date="2025-01-13"
 ) }}

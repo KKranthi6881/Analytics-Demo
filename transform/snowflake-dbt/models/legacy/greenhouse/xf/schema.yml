@@ -48,6 +48,8 @@ models:
         - name: sourcer_name
         - name: candidate_recruiter
         - name: candidate_coordinator
+        - name: application_recruiter
+        - name: application_coordinator
         - name: sourced_candidate
           description: Identifies if the source is LinkedIn(Prospecting)
         - name: time_to_offer

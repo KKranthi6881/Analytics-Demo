@@ -26,154 +26,6 @@ sfdc_opportunity AS (
 
 ),
 
-first_contact AS (
-
-  SELECT
-    opportunity_id,                                                             -- opportunity_id
-    contact_id                                                                  AS sfdc_contact_id,
-    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                      AS dim_crm_person_id
-  FROM {{ ref('sfdc_opportunity_contact_role_source')}}
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC) = 1
-
-),
-
-account_history_final AS (
-
-  SELECT
-    account_id_18                                                                 AS dim_crm_account_id,
-    owner_id                                                                      AS dim_crm_user_id,
-    ultimate_parent_id                                                            AS dim_crm_parent_account_id,
-    abm_tier_1_date,
-    abm_tier_2_date,
-    abm_tier,
-    CAST(MIN(dbt_valid_from) AS DATE)                                             AS valid_from,
-    CAST(MAX(dbt_valid_to) AS DATE)                                               AS valid_to
-  FROM sfdc_account_snapshots_source
-  WHERE abm_tier_1_date >= '2022-02-01'
-    OR abm_tier_2_date >= '2022-02-01'
-  {{ dbt_utils.group_by(n=6) }}
-
-),
-
-attribution_touchpoints AS (
-
-  SELECT *
-  FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-  WHERE is_deleted = 'FALSE'
-
-),
-
-opportunity_attribution_metrics AS (
-
-  --the number of attribution touches a given opp has in total
-  --linear attribution IACV of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
-  SELECT
-    opportunity_id                                                                AS dim_crm_opportunity_id,
-    COUNT(DISTINCT attribution_touchpoints.touchpoint_id)                         AS count_crm_attribution_touchpoints,
-    COUNT(DISTINCT attribution_touchpoints.campaign_id)                          AS count_campaigns
-  FROM attribution_touchpoints
-  GROUP BY 1
-
-),
-
-quote AS (
-
-  SELECT DISTINCT
-    sfdc_zqu_quote_source.zqu__opportunity                                       AS dim_crm_opportunity_id,
-    sfdc_zqu_quote_source.zqu_quote_id                                           AS dim_quote_id,
-    CAST(sfdc_zqu_quote_source.zqu__start_date AS DATE)                          AS quote_start_date
-  FROM sfdc_zqu_quote_source
-  INNER JOIN sfdc_opportunity
-    ON sfdc_zqu_quote_source.zqu__opportunity = sfdc_opportunity.dim_crm_opportunity_id
-  WHERE sfdc_opportunity.stage_name IN ('Closed Won', '8-Closed Lost')
-    AND sfdc_zqu_quote_source.zqu__primary = TRUE
-    AND NOT sfdc_zqu_quote_source.is_deleted
-  QUALIFY (ROW_NUMBER() OVER (PARTITION BY sfdc_zqu_quote_source.zqu__opportunity ORDER BY sfdc_zqu_quote_source.created_date DESC)) = 1
-
-),
-
-sao_base AS (
-  
-  SELECT
-   --IDs
-    sfdc_opportunity.dim_crm_opportunity_id,
-  
-  --Opp Data  
-
-    sfdc_opportunity.sales_accepted_date,
-    CASE 
-      WHEN sfdc_opportunity.is_edu_oss = 0
-          AND sfdc_opportunity.stage_name != '10-Duplicate'
-          AND sales_accepted_date BETWEEN valid_from AND valid_to
-        THEN TRUE
-      ELSE FALSE
-    END AS is_abm_tier_sao  
-  FROM sfdc_opportunity
-  LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
-  WHERE abm_tier IS NOT NULL
-  AND sales_accepted_date IS NOT NULL
-  AND sales_accepted_date >= '2022-02-01'
-  AND (abm_tier_1_date IS NOT NULL
-    OR abm_tier_2_date IS NOT NULL)
-  AND is_abm_tier_sao = TRUE
-
-), 
-
-cw_base AS (
-  
-  SELECT
-   --IDs
-    sfdc_opportunity.dim_crm_opportunity_id,
-  
-  --Opp Data  
-    sfdc_opportunity.close_date,
-    CASE 
-      WHEN stage_name = 'Closed Won'
-        AND close_date BETWEEN valid_from AND valid_to
-        THEN TRUE
-      ELSE FALSE
-    END AS is_abm_tier_closed_won 
-  FROM sfdc_opportunity
-  LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
-  WHERE abm_tier IS NOT NULL
-  AND close_date IS NOT NULL
-  AND close_date >= '2022-02-01'
-  AND (abm_tier_1_date IS NOT NULL
-    OR abm_tier_2_date IS NOT NULL)
-  AND is_abm_tier_closed_won = TRUE
-  
-), 
-
-abm_tier_id AS (
-
-    SELECT
-        dim_crm_opportunity_id
-    FROM sao_base
-
-    UNION
-
-    SELECT
-        dim_crm_opportunity_id
-    FROM cw_base
-
-), 
-
-abm_tier_unioned AS (
-  
-  SELECT DISTINCT
-    abm_tier_id.dim_crm_opportunity_id,
-    is_abm_tier_sao,
-    is_abm_tier_closed_won
-  FROM abm_tier_id
-  LEFT JOIN sao_base
-    ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
-  LEFT JOIN cw_base
-    ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
-
-),
-
 base AS (
 
   SELECT
@@ -229,6 +81,154 @@ base AS (
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id
+
+),
+
+first_contact AS (
+
+  SELECT
+    opportunity_id,                                                             -- opportunity_id
+    contact_id                                                                  AS sfdc_contact_id,
+    {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                      AS dim_crm_person_id
+  FROM {{ ref('sfdc_opportunity_contact_role_source')}}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC) = 1
+
+),
+
+account_history_final AS (
+
+  SELECT
+    account_id_18                                                                 AS dim_crm_account_id,
+    owner_id                                                                      AS dim_crm_user_id,
+    ultimate_parent_id                                                            AS dim_crm_parent_account_id,
+    abm_tier_1_date,
+    abm_tier_2_date,
+    abm_tier,
+    CAST(MIN(dbt_valid_from) AS DATE)                                             AS valid_from,
+    CAST(MAX(dbt_valid_to) AS DATE)                                               AS valid_to
+  FROM sfdc_account_snapshots_source
+  WHERE abm_tier_1_date >= '2022-02-01'
+    OR abm_tier_2_date >= '2022-02-01'
+  {{ dbt_utils.group_by(n=6) }}
+
+),
+
+attribution_touchpoints AS (
+
+  SELECT *
+  FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
+  WHERE is_deleted = 'FALSE'
+
+),
+
+opportunity_attribution_metrics AS (
+
+  --the number of attribution touches a given opp has in total
+  --linear attribution IACV of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
+  SELECT
+    opportunity_id                                                                AS dim_crm_opportunity_id,
+    COUNT(DISTINCT attribution_touchpoints.touchpoint_id)                         AS count_crm_attribution_touchpoints,
+    COUNT(DISTINCT attribution_touchpoints.campaign_id)                           AS count_campaigns
+  FROM attribution_touchpoints
+  GROUP BY 1
+
+),
+
+quote AS (
+
+  SELECT DISTINCT
+    sfdc_zqu_quote_source.zqu__opportunity                                       AS dim_crm_opportunity_id,
+    sfdc_zqu_quote_source.zqu_quote_id                                           AS dim_quote_id,
+    CAST(sfdc_zqu_quote_source.zqu__start_date AS DATE)                          AS quote_start_date
+  FROM sfdc_zqu_quote_source
+  INNER JOIN base
+    ON sfdc_zqu_quote_source.zqu__opportunity = base.dim_crm_opportunity_id
+  WHERE base.stage_name IN ('Closed Won', '8-Closed Lost')
+    AND sfdc_zqu_quote_source.zqu__primary = TRUE
+    AND NOT sfdc_zqu_quote_source.is_deleted
+  QUALIFY (ROW_NUMBER() OVER (PARTITION BY sfdc_zqu_quote_source.zqu__opportunity ORDER BY sfdc_zqu_quote_source.created_date DESC)) = 1
+
+),
+
+sao_base AS (
+  
+  SELECT
+   --IDs
+    base.dim_crm_opportunity_id,
+  
+  --Opp Data  
+
+    base.sales_accepted_date,
+    CASE 
+      WHEN base.is_edu_oss = 0
+          AND base.stage_name != '10-Duplicate'
+          AND sales_accepted_date BETWEEN valid_from AND valid_to
+        THEN TRUE
+      ELSE FALSE
+    END AS is_abm_tier_sao  
+  FROM base
+  LEFT JOIN account_history_final
+    ON base.dim_crm_account_id=account_history_final.dim_crm_account_id
+  WHERE abm_tier IS NOT NULL
+    AND sales_accepted_date IS NOT NULL
+      AND sales_accepted_date >= '2022-02-01'
+        AND (abm_tier_1_date IS NOT NULL
+            OR abm_tier_2_date IS NOT NULL)
+          AND is_abm_tier_sao = TRUE
+
+), 
+
+cw_base AS (
+  
+  SELECT
+   --IDs
+    base.dim_crm_opportunity_id,
+  
+  --Opp Data  
+    base.close_date,
+    CASE 
+      WHEN stage_name = 'Closed Won'
+        AND close_date BETWEEN valid_from AND valid_to
+        THEN TRUE
+      ELSE FALSE
+    END AS is_abm_tier_closed_won 
+  FROM base
+  LEFT JOIN account_history_final
+    ON base.dim_crm_account_id=account_history_final.dim_crm_account_id
+  WHERE abm_tier IS NOT NULL
+  AND close_date IS NOT NULL
+  AND close_date >= '2022-02-01'
+  AND (abm_tier_1_date IS NOT NULL
+    OR abm_tier_2_date IS NOT NULL)
+  AND is_abm_tier_closed_won = TRUE
+  
+), 
+
+abm_tier_id AS (
+
+    SELECT
+        dim_crm_opportunity_id
+    FROM sao_base
+
+    UNION
+
+    SELECT
+        dim_crm_opportunity_id
+    FROM cw_base
+
+), 
+
+abm_tier_unioned AS (
+  
+  SELECT DISTINCT
+    abm_tier_id.dim_crm_opportunity_id,
+    is_abm_tier_sao,
+    is_abm_tier_closed_won
+  FROM abm_tier_id
+  LEFT JOIN sao_base
+    ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
+  LEFT JOIN cw_base
+    ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
 
 ),
 
@@ -793,15 +793,15 @@ final AS (
           )
       WHEN close_fiscal_year_live = 2024 AND LOWER(base.crm_opp_owner_business_unit_stamped_live) = 'comm'
         THEN CONCAT(
-            UPPER(base.crm_opp_owner_business_unit_stamped),
+            UPPER(base.crm_opp_owner_business_unit_stamped_live),
             '-',
-            UPPER(base.crm_opp_owner_geo_stamped),
+            UPPER(base.crm_opp_owner_geo_stamped_live),
             '-',
-            UPPER(base.crm_opp_owner_sales_segment_stamped),
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
             '-',
-            UPPER(base.crm_opp_owner_region_stamped),
+            UPPER(base.crm_opp_owner_region_stamped_live),
             '-',
-            UPPER(base.crm_opp_owner_area_stamped),
+            UPPER(base.crm_opp_owner_area_stamped_live),
             '-',
             close_fiscal_year_live
           )

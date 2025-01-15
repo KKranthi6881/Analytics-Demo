@@ -4,7 +4,8 @@
 Please complete all items. Ask questions in the #data slack channel
 --->
 
-# Housekeeping
+## Housekeeping
+
 * [ ] Title the issue as "Week <Week Number> : Data Triage From <ISO date> To <ISO date>" where From is the first business day of the week and To is last business day of the week e.g. **Week 2 Data Triage From 2025-01-06 To 2025-01-10**. 
        Week Number can be found google calendar In the Month view: Look at the left sidebar Week numbers appear in small gray text next to each week. **Note:** One triage issue is opened per week, clearly stating the date range it is valid for; however, triaging tasks should still be done daily.
 * [ ] Assign this issue to the Data Analyst, Analytics Engineer, Data Engineer, and Data Scientist assigned to Triage
@@ -13,15 +14,18 @@ Please complete all items. Ask questions in the #data slack channel
 * [ ] Link the previous week triage issue to present week's triage issue.
 
 ## Data Analyst tasks
+
 All tasks below should be checked off at the end of each Triage week.
 
 ### Reply to slack channels
+
 * [ ] Review each slack message request in the **#data** channel
     - [ ] Reply to slack threads by pointing GitLab team member to the appropriate handbook page or visualization.
     - [ ] Direct GitLab team member to the channel description, which has the link to the Data team project, if the request requires more than 5 minutes of investigative effort from a Data team member.
     - [ ] Ping [Triage Group](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#enterprise-data-program-triage-instructions) who may know more about the topic. You can also ping the Slack Alias for the relevant Triage Group.
 
 ### Friends and family days
+
 * [ ] As we currently have a no-merge Friday rule if there is an upcoming family and friends day during your triage week which affects this please ensure this message (or similar) is shared #data channel by Tuesday at the latest:
 * ```:awesome-dog-pug: :siren-siren:  Hi everyone, just a small FYI / reminder that due to the family and friends day this week the last day to merge MR’s in to the analytics repo this week will be Wednesday. :awesome-dog-pug: :siren-siren:```
 
@@ -56,6 +60,7 @@ The focus area for the Analytics Engineer are the `DBT` models including the app
 * [ ] At the end of your triage day post EOD message to slack along with a link to this issue in **#analytics-pipelines** and **#data-triage** so that it is clear for the next triager what time to check for issues from.
 
 ### Prepare for Next Milestone
+
 * [ ] Refine Issues for Next Milestone: for issues that have missing or poor requirements, add comments in the issue asking questions to the Business DRI.
 * [ ] Update the planning issues for this milestone and the next milestone
 * [ ] Close/clean-up any irrelevant issues in your backlog.
@@ -100,90 +105,250 @@ Completed with x errors and x warnings:
 
 The focus area for the Data Engineer are the Data Pipelines and Data Infrastructure.
 
-<details>
-<summary>Monday</summary>
+<table>
+<tr>
+<th>Task</th>
+<th align="right">Monday</th>
+<th>Tuesday</th>
+<th>Wednesday</th>
+<th>Thursday</th>
+<th>Friday</th>
+</tr>
+<tr>
+<td>
 
-* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
-    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
-    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
-       * [ ] Notify Data Customers of any [data refresh SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
-* [ ] Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name[]=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames[]=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
-* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859)** end of day.
+Investigate and respond to each **active** failure and alert in **#data-pipelines** and #data-prom-alerts by:
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+[Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+[Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue%5Bissue_type%5D=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+Notify Data Customers of any [data refresh SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name%5B%5D=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames%5B%5D=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
+
+Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. \*\*All such incidents should be given the appropriate status and have an open issue on the \*\*[**DE - Triage Errors board**](https://gitlab.com/groups/gitlab-data/-/boards/1917859) end of day.
+</td>
+<td align="right">
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+<td>
+
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
 
 In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
+</td>
+<td align="right">
 
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
+* [ ] Done
+</td>
+<td>
 
-</details>
+* [ ] Done
+</td>
+<td>
 
-<details>
-<summary>Tuesday</summary>
+* [ ] Done
+</td>
+<td>
 
-* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
-    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
-    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#incidents) in order to avoid or rememdy a data outage.
-       * [ ] Notify Data Customers of any [data refresh SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
-* [ ] Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name[]=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames[]=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/#gitlabcom-databases-structure-changes).
-* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859)** end of day.
+* [ ] Done
+</td>
+<td>
 
-In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
+* [ ] Done
+</td>
+</tr>
+<tr>
+<td>
 
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
+At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines** so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or issue has been resolved.
+</td>
+<td align="right">
 
-</details>
+* [ ] Done
+</td>
+<td>
 
-<details>
-<summary>Wednesday</summary>
+* [ ] Done
+</td>
+<td>
 
-* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
-    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
-    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
-       * [ ] Notify Data Customers of any [data refresh SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
-* [ ] Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name[]=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames[]=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
-* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859)** end of day.
+* [ ] Done
+</td>
+<td>
 
-In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
+* [ ] Done
+</td>
+<td>
 
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
-
-</details>
-
-<details>
-<summary>Thursday</summary>
-
-* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
-    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
-    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
-       * [ ] Notify Data Customers of any [data refresh SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
-* [ ] Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name[]=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames[]=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
-* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859)** end of day.
-
-In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
-
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
-
-</details>
-
-<details>
-<summary>Friday</summary>
-
-* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
-    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
-    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
-       * [ ] Notify Data Customers of any [data refresh SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template
-* [ ] Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name[]=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames[]=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
-* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859)** end of day.
-
-In addition to these tasks, the Data Engineer on triage should be focused on resolving these issues, including the backlog found on the [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) as well as updating the [runbooks](https://gitlab.com/gitlab-data/runbooks) project where relevant.
-
-* [ ] At the end of your working day post EOD message to slack along with a link to this issue only in **#data-pipelines**  so that it is clear demarcation that all the alert until this point has either open issue in [DE - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or  issue has been resolved.
-
-</details>
+* [ ] Done
+</td>
+</tr>
+</table>
 
 ### Data Notification Templates
 
@@ -233,7 +398,6 @@ The DRI for this incident is `@username`.
 The link to the Data Team Incident issue is <link>
 
 </details>
-
 
 ## Sensitive Data Nullified Columns
 

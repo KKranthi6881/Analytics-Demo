@@ -57,6 +57,15 @@ WITH sfdc_campaign_info AS (
       last_modified_date,
       last_activity_date,
 
+      --planned values
+      planned_inquiry,
+      planned_mql,
+      planned_pipeline,
+      planned_sao,
+      planned_won,
+      planned_roi,
+      total_planned_mql,
+
       -- additive fields
       budgeted_cost,
       expected_response,
@@ -130,5 +139,5 @@ WITH sfdc_campaign_info AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-03-01",
-    updated_date="2024-10-28"
+    updated_date="2025-01-15"
 ) }}

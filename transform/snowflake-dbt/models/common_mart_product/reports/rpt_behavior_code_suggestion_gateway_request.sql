@@ -28,6 +28,7 @@ WITH gitlab_ai_gateway_request_events AS (
     prefix_length,
     suffix_length,
     is_direct_connection,
+    region,
 
     --attribution properties
     gitlab_global_user_id,

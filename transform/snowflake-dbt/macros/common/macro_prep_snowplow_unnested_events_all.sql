@@ -216,7 +216,8 @@ SELECT
   client_type                                                                                                       AS client_type,
   client_name                                                                                                       AS client_name,
   client_version                                                                                                    AS client_version,
-  feature_category                                                                                                  AS feature_category
+  feature_category                                                                                                  AS feature_category,
+  region
 FROM unioned_view
 
 {% endmacro %}

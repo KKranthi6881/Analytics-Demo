@@ -4,7 +4,7 @@ Utility methods for zip sandbox extract
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from logging import error, info
 from time import sleep
 from typing import Any, Dict, Tuple
@@ -33,7 +33,9 @@ def get_start_and_end_date() -> Tuple[int, int]:
     """
     is_full_refresh = os.environ["is_full_refresh"]
     if is_full_refresh.lower() == "true":
-        start_date = datetime(2023, 2, 1)  # This is the date when zip went live
+        start_date = datetime(
+            2023, 2, 1, tzinfo=timezone.utc
+        )  # This is the date when zip went live
     else:
         data_interval_start = os.environ["data_interval_start"]
         start_date = datetime.strptime(data_interval_start, "%Y-%m-%dT%H:%M:%S%z")

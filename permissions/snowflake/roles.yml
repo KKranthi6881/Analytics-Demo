@@ -6220,6 +6220,11 @@ roles:
           write:
             - dnel_prep.*.*
             - dnel_prod.*.*
+  - kkolpakova:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lvarathan:
       member_of:
         - snowflake_analyst_safe
@@ -7172,6 +7177,10 @@ users:
       can_login: true
       member_of:
         - bslee
+  - kkolpakova:
+      can_login: true
+      member_of:
+        - kkolpakova
   - julee:
       can_login: true
       member_of:

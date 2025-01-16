@@ -56,7 +56,7 @@ code_suggestion_context AS (
     fct_behavior_structured_event.output_tokens,
     fct_behavior_structured_event.context_tokens_sent,
     fct_behavior_structured_event.context_tokens_used,
-    fct_behavior_structured_event.debounce_interval
+    fct_behavior_structured_event.debounce_interval,
     fct_behavior_structured_event.region
 
   FROM fct_behavior_structured_event

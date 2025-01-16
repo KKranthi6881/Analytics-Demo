@@ -368,7 +368,7 @@
 ), mgp_base AS (
 
     SELECT DISTINCT
-      dim_crm_account_id,
+      dim_crm_opportunity_id,
       order_type,
       CASE
           WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
@@ -393,7 +393,7 @@
     LEFT JOIN linear_base 
       ON joined.dim_crm_opportunity_id = linear_base.dim_crm_opportunity_id
     LEFT JOIN mgp_base
-      ON joined.dim_crm_account_id=mgp_base.dim_crm_account_id
+      ON joined.dim_crm_opportunity_id=mgp_base.dim_crm_opportunity_id
     WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )

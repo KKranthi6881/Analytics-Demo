@@ -5707,6 +5707,7 @@ roles:
   - ekim:
       member_of:
         - analyst_finance
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs

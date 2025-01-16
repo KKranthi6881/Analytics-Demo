@@ -8,7 +8,8 @@
   ('prep_host', 'prep_host'),
   ('prep_ping_instance', 'prep_ping_instance'),
   ('prep_ping_instance_flattened', 'prep_ping_instance_flattened'),
-  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation')
+  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation'),
+  ('internal_installations', 'internal_gitlab_installations')
   ]
 
 )}},
@@ -128,10 +129,28 @@ joined AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@mpeychet_",
-    updated_by="@utkarsh060",
-    created_date="2021-05-20",
-    updated_date="2024-12-17"
-) }}
+SELECT
+  -- Primary Key
+  dim_installation_id,
+
+  -- Natural Keys
+  dim_instance_id,
+  dim_host_id,
+
+  -- Dimensional contexts
+  host_name,
+  installation_creation_date,
+  product_delivery_type,
+  product_deployment_type,
+  IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)  AS is_internal,
+  CASE
+    WHEN joined.host_name ILIKE 'staging.%' THEN TRUE
+    WHEN joined.host_name IN (
+      'staging.gitlab.com',
+      'dr.gitlab.com'
+    )  THEN TRUE
+    ELSE FALSE 
+  END                                                                       AS is_staging
+FROM joined
+LEFT JOIN internal_installations
+  ON joined.dim_installation_id = internal_installations.dim_installation_id

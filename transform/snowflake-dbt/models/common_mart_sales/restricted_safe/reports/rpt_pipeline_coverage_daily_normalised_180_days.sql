@@ -40,7 +40,7 @@ total_targets AS (
     targets.sales_qualified_source_name,
     targets.sales_qualified_source_grouped,
     targets.dim_crm_user_hierarchy_sk,
-    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target END)                                AS net_arr_total_quarter_target,
+    SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target END)                                AS net_arr_total_quarter_target
   FROM targets
   {{ dbt_utils.group_by(n=6) }}
 
@@ -225,7 +225,12 @@ final AS (
 
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
+    today_date.current_day_of_fiscal_quarter_normalised,                                           
     DATEDIFF('quarter', today_date.current_first_day_of_fiscal_quarter, first_day_of_close_fiscal_quarter) AS quarter_diff_current_and_close,
+    
+    -- This field facilitates the calculation of coverage for future quarters in Tableau
+    LAST_VALUE(base.snapshot_date_normalised_180_days) 
+      OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
     
     SUM(total_targets.net_arr_total_quarter_target)                                                        AS net_arr_total_quarter_target,
     SUM(daily_actuals.booked_net_arr)                                                                      AS coverage_booked_net_arr,
@@ -279,12 +284,12 @@ final AS (
   LEFT JOIN dim_date
     ON base.snapshot_date = dim_date.date_actual 
   LEFT JOIN dim_date_for_close_quarters AS close_date
-    ON base.close_fiscal_quarter_name = close_date.FISCAL_QUARTER_NAME_FY
+    ON base.close_fiscal_quarter_name = close_date.fiscal_quarter_name_fy
   INNER JOIN dim_date AS today_date
-    ON today_date.date_actual = current_date()  
+    ON today_date.date_actual = CURRENT_DATE()  
   LEFT JOIN hierarchy
     ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk  
-  {{ dbt_utils.group_by(n=17) }}
+  {{ dbt_utils.group_by(n=19) }}
 
 )
 

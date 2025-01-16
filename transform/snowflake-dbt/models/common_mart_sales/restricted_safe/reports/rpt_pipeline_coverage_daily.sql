@@ -6,12 +6,7 @@
     ])
 }},
 
-actuals AS (
-
-  SELECT *
-  FROM {{ ref('mart_crm_opportunity_daily_snapshot') }}
-
-), live_actuals AS (
+live_actuals AS (
 
   /* 
     Grab final numbers for the quarter from the live data to ensure

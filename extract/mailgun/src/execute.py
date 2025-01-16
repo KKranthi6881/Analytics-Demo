@@ -215,6 +215,19 @@ def get_paginated_response(page_token: str) -> requests.Response:
         )
 
 
+def prepare_data(data:dict, domain) -> dict:
+    """
+    Prepare data for loading
+    :param data:
+    :return:
+    """
+    flatten_data = [flatten_json(x) for x in data]
+    filtered_columns_data = [filter_columns(x) for x in flatten_data]
+    filtered_rows_data = [filter_rows(x) for x in filtered_columns_data]
+
+    return filtered_rows_data
+
+
 def extract_logs(
     event: str, start_date: datetime.datetime, end_date: datetime.datetime
 ) -> List[Dict]:
@@ -260,17 +273,14 @@ def extract_logs(
                 )
                 info(f"Processed data starting on {str_stamp}")
 
-                all_results.extend(items)
+                all_results.extend([enrich_json(x, ("domain", domain)) for x in items])
 
             if not page_token:
                 break
 
-    flatten_data = [flatten_json(x) for x in all_results]
-    filtered_columns_data = [filter_columns(x) for x in flatten_data]
-    filtered_rows_data = [filter_rows(x) for x in filtered_columns_data]
-    enriched_data = [enrich_json(x, ("domain", domain)) for x in filtered_rows_data]
-    
-    return enriched_data
+    prepared_data = prepare_data(all_results)
+
+    return prepared_data
 
 
 def check_response(mailgun_domains: list, event, start_date, end_date):

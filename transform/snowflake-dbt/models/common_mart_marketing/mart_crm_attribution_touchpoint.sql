@@ -94,7 +94,6 @@
       fct_crm_attribution_touchpoint.bizible_weight_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_weight_u_shaped,
       fct_crm_attribution_touchpoint.bizible_weight_w_shaped,
-      fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.gitlab_model_weight,
       fct_crm_attribution_touchpoint.time_decay_model_weight,
       fct_crm_attribution_touchpoint.data_driven_model_weight,
@@ -278,6 +277,7 @@
       fct_crm_opportunity.sales_accepted_date,
       fct_crm_opportunity.close_date                                       AS opportunity_close_date,
       fct_crm_opportunity.created_date                                     AS opportunity_created_date,
+      fct_crm_opportunity.arr_created_date                                 AS pipeline_created_date,
       dim_crm_opportunity.is_won,
       fct_crm_opportunity.is_net_arr_pipeline_created,
       fct_crm_opportunity.is_net_arr_closed_deal,
@@ -363,18 +363,37 @@
       COUNT(dim_crm_touchpoint_id) AS touchpoints_per_opportunity,
       net_arr/NULLIF(touchpoints_per_opportunity,0) AS weighted_linear_net_arr
     FROM  joined
-    GROUP BY 1,2
+    {{dbt_utils.group_by(n=2)}}
+
+), mgp_base AS (
+
+    SELECT DISTINCT
+      dim_crm_account_id,
+      order_type,
+      CASE
+          WHEN mart_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
+            THEN TRUE
+          WHEN mart_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
+            THEN TRUE
+          ELSE FALSE
+      END AS is_mgp_opportunity
+      FROM joined
+      WHERE bizible_touchpoint_date >= pipeline_created_date-365
+      {{dbt_utils.group_by(n=2)}}
 
 ), final AS (
 
     SELECT
       joined.*,
+      mgp_base.is_mgp_opportunity,
       linear_base.touchpoints_per_opportunity,
       (joined.opps_per_touchpoint / NULLIF(linear_base.touchpoints_per_opportunity,0)) AS l_weight,
       (joined.net_arr * l_weight) AS linear_net_arr
     FROM joined
     LEFT JOIN linear_base 
       ON joined.dim_crm_opportunity_id = linear_base.dim_crm_opportunity_id
+    LEFT JOIN mgp_base
+      ON joined.dim_crm_account_id=mgp_base.dim_crm_account_id
     WHERE joined.dim_crm_touchpoint_id IS NOT NULL
 
 )
@@ -385,5 +404,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2024-12-12"
+    updated_date="2025-01-16"
 ) }}

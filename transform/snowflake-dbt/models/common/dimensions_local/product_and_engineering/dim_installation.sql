@@ -131,17 +131,17 @@ joined AS (
 
 SELECT
   -- Primary Key
-  dim_installation_id,
+  joined.dim_installation_id,
 
   -- Natural Keys
-  dim_instance_id,
-  dim_host_id,
+  joined.dim_instance_id,
+  joined.dim_host_id,
 
   -- Dimensional contexts
-  host_name,
-  installation_creation_date,
-  product_delivery_type,
-  product_deployment_type,
+  joined.host_name,
+  joined.installation_creation_date,
+  joined.product_delivery_type,
+  joined.product_deployment_type,
   IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)  AS is_internal,
   CASE
     WHEN joined.host_name ILIKE 'staging.%' THEN TRUE

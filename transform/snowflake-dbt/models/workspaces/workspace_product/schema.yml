@@ -139,7 +139,7 @@ models:
     - name: latest_major_minor_version_num
       description: '{{ doc("major_minor_version_num") }}'
     - name: latest_is_internal_installation
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_ping_installation") }}'
     - name: latest_is_paid_subscription
       description: '{{ doc("is_paid_subscription") }}'
 

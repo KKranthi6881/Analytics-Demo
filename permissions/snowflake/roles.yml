@@ -4720,6 +4720,7 @@ roles:
         - analyst_growth
         - dbt_local_developer
         - snowflake_analyst_safe
+        - sensitive_marketing
       warehouses:
         - dev_xs
       owns:

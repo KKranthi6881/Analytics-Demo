@@ -5,11 +5,7 @@ models:
       description: This is the base table for bad event data sent to GitLab's infrastructure.
 
     - name: snowplow_unnested_events
-      description: This is the primary events table which is the union of the Fishtown and GitLab tables. All of the unstructured events are unpacked - [link click tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#39-link-click-tracking), [form tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#3101-enableformtracking), and [time tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#timing).
-      columns:
-          - name: uploaded_at
-            data_tests:
-                - not_null
+      description: Converted to a view as all filtering is moved to the snowplow_gitlab_events model, but maintained for downstream continuity.
 
     - name: snowplow_unnested_errors
       description: This is the bad events table which is the union of the Fishtown and GitLab tables.
@@ -18,6 +14,12 @@ models:
       description: This is a view that references the duplicated event ids across the entire data set and is used to remove them from downstream models.
       columns:
           - name: event_id
+
+    - name: snowplow_gitlab_events
+      description: >
+        This model contains cleaned and processed Snowplow events captured by GitLab's infrastructure. 
+        It includes various context data, flattened unstruct events, and derived fields. 
+        The model is materialized incrementally and uses a unique key of 'event_id'.  
 
     - name: snowplow_gitlab_events_context_flattened
       description: Expands custom `contexts` field in Snowplow events a wide, sparse table with all columns available for each event_id.

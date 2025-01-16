@@ -7,8 +7,6 @@
     merge_sum_columns = ['"EVENT_COUNT"'],
     on_schema_change = "sync_all_columns",
     tmp_relation_type = "table",
-    cluster_by = ["clean_event_id"],
-    automatic_clustering = true,
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 

@@ -5694,7 +5694,7 @@ models:
   - name: dim_crm_opportunity_v2
 
   - name: dim_crm_command_plan
-    description: The sales command plan for a given opportunity.
+    description: '{{ doc("dim_crm_command_plan") }}'
     columns:
       - name: dim_crm_command_plan_sk
         description: The unique identifier for a command plan

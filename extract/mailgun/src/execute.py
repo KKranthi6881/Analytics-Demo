@@ -113,6 +113,49 @@ def flatten_json(data: Dict) -> Dict:
     return flattened
 
 
+def filter_columns(data: Dict) -> Dict:
+    """
+    Filter only needed columns
+    :param data:
+    :return:
+    """
+    return data
+
+
+def filter_rows(data: Dict) -> Dict:
+    """
+    Filter only needed rows
+    :param data:
+    :return:
+    """
+    return data
+
+
+def enrich_json(data: dict, enrichment_data: tuple) -> dict:
+    """
+    Enriches JSON data with additional fields from enrichment data tuple.
+
+    Args:
+        data: Original dictionary to enrich
+        enrichment_data: Tuple containing key-value pair to add to the data
+            in format (field_name, field_value)
+
+    Returns:
+        Dictionary with added enrichment fields
+    """
+    if not isinstance(data, dict):
+        raise TypeError("Input data must be a dictionary")
+
+    if not isinstance(enrichment_data, tuple) or len(enrichment_data) != 2:
+        raise ValueError("Enrichment data must be a 2-element tuple")
+
+    enriched_data = data.copy()
+    field_name, field_value = enrichment_data
+    enriched_data[field_name] = field_value
+
+    return enriched_data
+
+
 def process_response(response: requests.Response) -> tuple:
     """
     Process API response and extract items and next page token
@@ -222,7 +265,12 @@ def extract_logs(
             if not page_token:
                 break
 
-    return [flatten_json(x) for x in all_results]
+    flatten_data = [flatten_json(x) for x in all_results]
+    filtered_columns_data = [filter_columns(x) for x in flatten_data]
+    filtered_rows_data = [filter_rows(x) for x in filtered_columns_data]
+    enriched_data = [enrich_json(x, ("domain", domain)) for x in filtered_rows_data]
+    
+    return enriched_data
 
 
 def check_response(mailgun_domains: list, event, start_date, end_date):

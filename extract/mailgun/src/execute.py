@@ -36,6 +36,8 @@ class Config:
     encoding: str
     schema_name: str = "mailgun"
     table_name: str = "events"
+    backfill_hours = 24
+    overlapping_hours = 2
 
     @classmethod
     def from_env(cls):
@@ -272,14 +274,14 @@ def load_event_logs(event: str, full_refresh: bool = False):
     """
 
     if full_refresh:
-        start_date = datetime.datetime(2021, 2, 1)
+        start_date = datetime.datetime(2025, 1, 1)
         end_date = datetime.datetime.now()
     else:
         # This extends the time window to handle late processing on the API.
         start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(
-            hours=2
+            hours=config.overlapping_hours
         )
-        end_date = start_date + datetime.timedelta(hours=13)
+        end_date = start_date + datetime.timedelta(hours=config.backfill_hours)
 
     info(
         f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"

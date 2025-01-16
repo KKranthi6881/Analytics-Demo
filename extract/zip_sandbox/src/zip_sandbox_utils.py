@@ -43,6 +43,8 @@ def get_start_and_end_date() -> Tuple[int, int]:
     data_interval_end = os.environ["data_interval_end"]
     end_date = datetime.strptime(data_interval_end, "%Y-%m-%dT%H:%M:%S%z")
 
+    info(f"Start date: {start_date}")
+    info(f"End date: {end_date}")
     return int(start_date.timestamp()), int(end_date.timestamp())
 
 
@@ -52,7 +54,7 @@ def upload_events_to_snowflake(events, table_name) -> None:
 
     schema_name = "zip_sandbox"
     stage_name = "zip_load_stage"
-    json_dump_filename = "zip_sandbox_requests.json"
+    json_dump_filename = f"zip_sandbox_{table_name}.json"
     upload_payload_to_snowflake(
         upload_dict, schema_name, stage_name, table_name, json_dump_filename
     )
@@ -63,7 +65,7 @@ def upload_payload_to_snowflake(
     schema_name: str,
     stage_name: str,
     table_name: str,
-    json_dump_filename: str = "to_upload.json",
+    json_dump_filename: str,
 ):
     """
     Upload payload to Snowflake using snowflake_stage_load_copy_remove()

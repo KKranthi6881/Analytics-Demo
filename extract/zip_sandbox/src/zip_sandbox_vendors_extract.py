@@ -20,8 +20,9 @@ PAGE_SIZE = 100
 
 def get_zip_vendors(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
-    Get reports from the Zip API.
+    Get vendors from the Zip API.
     """
+    info(f"Extracting vendors")
     reports_list = []
     page = 1
     params: Dict[str, Union[int, str]] = {

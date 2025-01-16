@@ -20,8 +20,9 @@ PAGE_SIZE = 100
 
 def get_zip_requests(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
-    Get reports from the Zip API.
+    Get requests from the Zip API.
     """
+    info(f"Extracting requests")
     reports_list = []
     page = 1
     params: Dict[str, Union[int, str]] = {

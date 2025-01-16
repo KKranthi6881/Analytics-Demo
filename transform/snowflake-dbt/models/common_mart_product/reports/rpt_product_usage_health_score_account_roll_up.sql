@@ -6,13 +6,7 @@
   )
 }}
 
-WITH production_instances AS (
-
-  SELECT *
-  FROM {{ ref('rpt_product_usage_health_score_account_calcs') }}
-  WHERE is_primary_instance_subscription = TRUE
-
-), final AS (
+WITH final AS (
 
   SELECT DISTINCT
     reporting_month,
@@ -64,7 +58,7 @@ WITH production_instances AS (
     SUM(duo_enterprise_billable_user_count)                                         AS account_level_duo_enterprise_billable_user_count,
     SUM(duo_pro_billable_user_count)/SUM(duo_pro_license_user_count)                AS account_level_duo_pro_license_utilization,
     SUM(duo_enterprise_billable_user_count)/SUM(duo_enterprise_license_user_count)  AS account_level_duo_enterprise_license_utilization
-  FROM production_instances
+  FROM {{ ref('rpt_product_usage_health_score_account_calcs') }}
   {{ dbt_utils.group_by(n=25) }}
 
 )

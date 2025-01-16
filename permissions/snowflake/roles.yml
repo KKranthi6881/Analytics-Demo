@@ -3258,6 +3258,7 @@ roles:
         - salesforce
         - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
       warehouses:

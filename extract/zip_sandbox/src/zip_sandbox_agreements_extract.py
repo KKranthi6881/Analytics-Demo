@@ -77,7 +77,7 @@ def get_zip_vendor_id_from_requests(
             response_list, next_page_token = extract_json_and_next_page_token(response)
 
             # Extract vendor IDs from the response
-            for response in response_list["list"]:
+            for response in response_list:
                 vendor_list.append(response["vendor"]["id"])
 
             if next_page_token is not None:

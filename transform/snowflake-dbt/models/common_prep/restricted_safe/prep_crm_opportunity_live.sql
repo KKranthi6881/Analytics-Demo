@@ -111,7 +111,7 @@ final AS (
   LEFT JOIN live_user AS opportunity_owner
     ON live_opp.dim_crm_user_id = opportunity_owner.dim_crm_user_id
   LEFT JOIN live_user AS account_owner
-    ON live_opp.dim_crm_user_id = account_owner.dim_crm_user_id
+    ON live_account.dim_crm_user_id = account_owner.dim_crm_user_id
 
 )
 

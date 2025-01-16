@@ -206,22 +206,24 @@ calculations AS (
     END                                                                                    AS sdr_or_bdr,
     COALESCE(source.reason_for_loss, source.downgrade_reason)                              AS reason_for_loss_staged,
     CASE
-      WHEN reason_for_loss_staged IN (
-          'Do Nothing', 'Other', 'Competitive Loss', 'Operational Silos'
-        ) OR reason_for_loss_staged IS NULL THEN 'Unknown'
-      WHEN reason_for_loss_staged IN (
-          'Missing Feature', 'Product value/gaps',
-          'Stayed with Community Edition', 'Budget/Value Unperceived'
-        ) THEN 'Product Value / Gaps'
-      WHEN reason_for_loss_staged IN (
-          'Lack of Engagement / Sponsor', 'Went Silent', 'Evangelist Left'
-        ) THEN 'Lack of Engagement / Sponsor'
-      WHEN reason_for_loss_staged IN ('Loss of Budget', 'No budget') THEN 'Loss of Budget'
-      WHEN reason_for_loss_staged = 'Merged into another opportunity' THEN 'Merged Opp'
-      WHEN reason_for_loss_staged = 'Stale Opportunity' THEN 'No Progression - Auto-close'
-      WHEN reason_for_loss_staged IN ('Product Quality / Availability') THEN 'Product Quality / Availability'
+      WHEN reason_for_loss_staged IN ('Do Nothing','Other','Competitive Loss','Operational Silos')
+        OR reason_for_loss_staged IS NULL
+        THEN 'Unknown'
+      WHEN reason_for_loss_staged IN ('Missing Feature','Product value/gaps','Product Value / Gaps',
+                                        'Stayed with Community Edition','Budget/Value Unperceived')
+        THEN 'Product Value / Gaps'
+      WHEN reason_for_loss_staged IN ('Lack of Engagement / Sponsor','Went Silent','Evangelist Left')
+        THEN 'Lack of Engagement / Sponsor'
+      WHEN reason_for_loss_staged IN ('Loss of Budget','No budget')
+        THEN 'Loss of Budget'
+      WHEN reason_for_loss_staged = 'Merged into another opportunity'
+        THEN 'Merged Opp'
+      WHEN reason_for_loss_staged = 'Stale Opportunity'
+        THEN 'No Progression - Auto-close'
+      WHEN reason_for_loss_staged IN ('Product Quality / Availability','Product quality/availability')
+        THEN 'Product Quality / Availability'
       ELSE reason_for_loss_staged
-    END                                                                                    AS reason_for_loss_calc,
+    END                                                                                   AS reason_for_loss_calc,
 
     -- Stage Name Calculations
     CASE

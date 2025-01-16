@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from email import utils
 from logging import basicConfig, error, getLogger, info
 from os import environ as env
-from typing import Dict, List
+from typing import Dict, List, Any
 
 import requests
 from dateutil import parser as date_parser
@@ -92,6 +92,22 @@ def get_logs(
         },
     )
 
+def flatten_json(data: Dict) -> Dict:
+    """Flatten nested JSON structure into a single level dictionary."""
+    flattened = {}
+
+    def flatten(x: Any, name: str = "") -> None:
+        if isinstance(x, dict):
+            for key in x:
+                flatten(x[key], f"{name}{key}_")
+        elif isinstance(x, list):
+            for i, item in enumerate(x):
+                flatten(item, f"{name}{i}_")
+        else:
+            flattened[name[:-1]] = x
+
+    flatten(data)
+    return flattened
 
 def process_response(response: requests.Response) -> tuple:
     """
@@ -202,7 +218,7 @@ def extract_logs(
             if not page_token:
                 break
 
-    return all_results
+    return [flatten_json(x) for x in all_results]
 
 
 def check_response(mailgun_domains: list, event, start_date, end_date):
@@ -239,61 +255,75 @@ def upload_to_snowflake(file: str, event: str) -> None:
 
     snowflake_stage_load_copy_remove(
         file=file,
-        stage=f"{config.schema_name}.mailgun_load", #_{event}",
+        stage=f"{config.schema_name}.mailgun_load",
         table_path=f"{config.schema_name}.{config.table_name}",
         engine=snowflake_engine,
         on_error="ABORT_STATEMENT",
     )
 
 
-def load_event_logs(event: str, full_refresh: bool = False):
+def get_date_range(full_refresh: bool) -> tuple[datetime.datetime, datetime.datetime]:
+    """
+    Determine the date range for log extraction based on refresh type
+
+    Args:
+        full_refresh: Whether to do a full historical refresh
+    Returns:
+        Tuple of start_date and end_date
+    """
+    if full_refresh:
+        return datetime.datetime(2021, 2, 1), datetime.datetime.now()
+
+    start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(hours=2)
+    end_date = start_date + datetime.timedelta(hours=13)
+    return start_date, end_date
+
+
+def process_and_upload_results(results: List[Dict], event: str) -> None:
+    """
+    Process results and upload to Snowflake in chunks
+
+    Args:
+        results: List of event log dictionaries
+        event: Type of event being processed
+    """
+    info(f"Results length: {len(results)}")
+
+    for file_count, group in enumerate(get_chunks(results, 5000), 1):
+        file_name = f"{event}_{file_count}.json"
+
+        with open(file_name, mode="w", encoding=config.encoding) as outfile:
+            json.dump(group, outfile)
+
+        upload_to_snowflake(file=file_name, event=event)
+
+
+def load_event_logs(event: str, full_refresh: bool = False) -> None:
     """
     CLI main function, starting point for setting up engine and processing data.
-    :param event:
-    :param full_refresh:
-    """
 
-    if full_refresh:
-        start_date = datetime.datetime(2021, 2, 1)
-        end_date = datetime.datetime.now()
-    else:
-        # This extends the time window to handle late processing on the API.
-        start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(
-            hours=2
-        )
-        end_date = start_date + datetime.timedelta(hours=13)
+    Args:
+        event: Type of event to process
+        full_refresh: Whether to do a full historical refresh
+    """
+    start_date, end_date = get_date_range(full_refresh)
 
     info(
-        f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"
+        f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} "
+        f"to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"
     )
 
-    is_bad_request = check_response(config.domains, event, start_date, end_date)
-
-    if is_bad_request:
+    if check_response(config.domains, event, start_date, end_date):
         sys.exit(1)
 
-    else:
-        info("Extracting logs")
-
-        results = extract_logs(event, start_date, end_date)
-
-        info(f"Results length: {len(results)}")
-
-        # Stay under snowflakes max column size.
-        file_count = 0
-        for group in get_chunks(results, 5000):
-            file_count = file_count + 1
-            file_name = f"{event}_{file_count}.json"
-
-            with open(file_name, mode="w", encoding=config.encoding) as outfile:
-                json.dump(group, outfile)
-
-            upload_to_snowflake(file=file_name, event=event)
+    info("Extracting logs")
+    results = extract_logs(event, start_date, end_date)
+    process_and_upload_results(results, event)
 
 
 if __name__ == "__main__":
     info("Start.")
     basicConfig(stream=sys.stdout, level=20)
-    getLogger("snowflake.connector.cursor").disabled = True
+    # getLogger("snowflake.connector.cursor").disabled = True
     Fire({"load_event_logs": load_event_logs})
     info("Complete.")

@@ -1,3 +1,7 @@
+"""
+Mailgun Extract
+
+"""
 import os
 from datetime import datetime, timedelta
 
@@ -7,19 +11,17 @@ from airflow_utils import (
     DATA_IMAGE,
     clone_and_setup_extraction_cmd,
     gitlab_defaults,
-    slack_failed_task,
     gitlab_pod_env_vars,
+    slack_failed_task,
 )
-
 from kube_secrets import (
+    MAILGUN_API_KEY,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
     SNOWFLAKE_LOAD_USER,
     SNOWFLAKE_LOAD_WAREHOUSE,
-    MAILGUN_API_KEY,
 )
-
 from kubernetes_helpers import get_affinity, get_toleration
 
 env = os.environ.copy()
@@ -56,6 +58,7 @@ events = [
 ]
 
 for e in events:
+    # Note:
     # don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
     mailgun_extract_command = (
         f"{clone_and_setup_extraction_cmd} && "

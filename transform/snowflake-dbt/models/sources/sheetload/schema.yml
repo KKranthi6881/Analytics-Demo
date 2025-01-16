@@ -671,3 +671,15 @@ models:
   description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
 - name: sheetload_team_health_data_source
   description: This contains results from the Team Health Check Survey for people managers
+  columns:
+      - name: Timestamp
+      - name: Email_Address
+      - name: Do_you_understand_what_results_your_team_needs_to_deliver?
+      - name: Does_each_member_on_your_team_understand_what_results_they_need_to_deliver?
+      - name: Do_the_members_of_your_team_have_the_right_skills_abilities_to_deliver_results?
+      - name: Does_your_team_have_the_right_resources_to_deliver_results?
+      - name: Is_your_team_able_to_pivot_and_maintain_results_during_time_off_(PTO,_Extended_Leave,_Position_Borrows,_unplanned_time_away,_etc.)?
+      - name: Does_your_team_have_a_shared_system_or_tool_used_to_monitor_and_communicate_status_updates?
+      - name: Does_your_team_demonstrate_open_and_collaborative_communication?
+      - name: Does_your_team_demonstrate_effective_cross-functional_collaboration?
+      - name: _UPDATED_AT

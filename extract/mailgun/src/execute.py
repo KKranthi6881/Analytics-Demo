@@ -92,6 +92,7 @@ def get_logs(
         },
     )
 
+
 def flatten_json(data: Dict) -> Dict:
     """Flatten nested JSON structure into a single level dictionary."""
     flattened = {}
@@ -108,6 +109,7 @@ def flatten_json(data: Dict) -> Dict:
 
     flatten(data)
     return flattened
+
 
 def process_response(response: requests.Response) -> tuple:
     """
@@ -255,8 +257,8 @@ def upload_to_snowflake(file: str, event: str) -> None:
 
     snowflake_stage_load_copy_remove(
         file=file,
-        stage=f"{config.schema_name}.mailgun_load", #_{event}",
-        table_path=f"{config.schema_name}.{config.table_name}",
+        stage=f"{config.schema_name}.mailgun_load_{event}",
+        table_path=f"{config.schema_name}.{config.table_name}_{event}",
         engine=snowflake_engine,
         on_error="ABORT_STATEMENT",
     )

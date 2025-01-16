@@ -1,23 +1,33 @@
 """
 Test unit for MailGun
 """
-import json
-from unittest.mock import patch
 import datetime
-from unittest import mock
+import json
 import os
 from os import environ as env
+from unittest import mock
+from unittest.mock import patch
+
 import pytest
 import requests
-from extract.mailgun.src.execute import Config, get_chunks, get_logs, get_date_range, config_dict, process_and_upload_results
+from extract.mailgun.src.execute import (
+    Config,
+    config_dict,
+    get_chunks,
+    get_date_range,
+    get_logs,
+    process_and_upload_results,
+)
+
 
 @pytest.fixture(autouse=True, name="set_env_variables")
 def mock_settings_env_vars():
     """
     Simulate OS env. variables
     """
-    with mock.patch.dict(os.environ, {'START_TIME': '2023-01-01T00:00:00Z'}):
+    with mock.patch.dict(os.environ, {"START_TIME": "2023-01-01T00:00:00Z"}):
         yield
+
 
 def test_config_initialization():
     """
@@ -161,10 +171,17 @@ def test_get_logs(mock_get):
     "full_refresh, expected_start, expected_end, time_delta",
     [
         (True, datetime.datetime(2021, 2, 1), None, None),  # Full refresh case
-        (False, None, None, datetime.timedelta(hours=13)),  # Regular case with 13 hour window
+        (
+            False,
+            None,
+            None,
+            datetime.timedelta(hours=13),
+        ),  # Regular case with 13 hour window
     ],
 )
-def test_get_date_range(full_refresh, expected_start, expected_end, time_delta, set_env_variables):
+def test_get_date_range(
+    full_refresh, expected_start, expected_end, time_delta, set_env_variables
+):
     """
     Test the get_date_range function for both full refresh and regular cases
 
@@ -185,15 +202,25 @@ def test_get_date_range(full_refresh, expected_start, expected_end, time_delta, 
     # Verify results
     if full_refresh:
         assert start_date == expected_start, "Full refresh start date mismatch"
-        assert isinstance(end_date, datetime.datetime), "End date should be datetime object"
+        assert isinstance(
+            end_date, datetime.datetime
+        ), "End date should be datetime object"
     else:
         # Verify date types
-        assert isinstance(start_date, datetime.datetime), "Start date should be datetime object"
-        assert isinstance(end_date, datetime.datetime), "End date should be datetime object"
+        assert isinstance(
+            start_date, datetime.datetime
+        ), "Start date should be datetime object"
+        assert isinstance(
+            end_date, datetime.datetime
+        ), "End date should be datetime object"
 
         # Verify time window
         actual_delta = end_date - start_date
-        assert actual_delta == time_delta, f"Expected time window of {time_delta}, got {actual_delta}"
+        assert (
+            actual_delta == time_delta
+        ), f"Expected time window of {time_delta}, got {actual_delta}"
 
     # Verify date range validity
-    assert end_date >= start_date, "End date must be greater than or equal to start date"
+    assert (
+        end_date >= start_date
+    ), "End date must be greater than or equal to start date"

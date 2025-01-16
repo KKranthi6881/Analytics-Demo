@@ -65,7 +65,7 @@ def upload_payload_to_snowflake(
     schema_name: str,
     stage_name: str,
     table_name: str,
-    json_dump_filename: str,
+    json_dump_filename: str = "to_upload.json",
 ):
     """
     Upload payload to Snowflake using snowflake_stage_load_copy_remove()

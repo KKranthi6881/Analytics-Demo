@@ -371,9 +371,9 @@
       dim_crm_account_id,
       order_type,
       CASE
-          WHEN mart_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
+          WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
             THEN TRUE
-          WHEN mart_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
+          WHEN order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
             THEN TRUE
           ELSE FALSE
       END AS is_mgp_opportunity

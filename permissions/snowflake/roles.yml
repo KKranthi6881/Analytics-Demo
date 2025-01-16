@@ -3215,6 +3215,7 @@ roles:
   - anelson:
       member_of:
         - analyst_core
+        - salesforce
         - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
@@ -4719,6 +4720,7 @@ roles:
         - analyst_growth
         - dbt_local_developer
         - snowflake_analyst_safe
+        - sensitive_marketing
       warehouses:
         - dev_xs
       owns:

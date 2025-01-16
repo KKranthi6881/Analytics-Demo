@@ -40,12 +40,6 @@ macros:
       - name: incremental_predicates
         type: list
         description: Additional predicates for the merge operation (optional)
-    config:
-      - name: merge_update_columns
-        description: Columns to be updated in the merge operation
-      - name: merge_exclude_columns
-        description: Columns to be excluded from the update in the merge operation
+    configuration:
       - name: merge_sum_columns
         description: Columns to be summed (added) during the update in the merge operation
-      - name: sql_header
-        description: Optional SQL statement to be prepended to the generated merge statement

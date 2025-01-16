@@ -1,0 +1,51 @@
+version: 2
+
+macros:
+  - name: merge_sum
+    description: >
+      A do-nothing macro for documentation and testing purposes.
+    arguments: []
+
+  - name: get_incremental_merge_sum_sql
+    description: >
+      A wrapper macro that calls the get_merge_sum_sql macro with the provided arguments.
+    arguments:
+      - name: arg_dict
+        type: dict
+        description: >
+          A dictionary containing the following keys:
+          - target_relation: The target table to merge into
+          - temp_relation: The source table (temporary table) to merge from
+          - unique_key: The column(s) that uniquely identify each row
+          - dest_columns: The columns to be merged
+          - incremental_predicates: Additional predicates for the merge operation
+
+  - name: get_merge_sum_sql
+    description: >
+      Generates a merge SQL statement for incremental models with support for summing specified columns.
+      This macro allows for updating existing rows and inserting new rows in the target table.
+    arguments:
+      - name: target
+        type: relation
+        description: The target table to merge into
+      - name: source
+        type: relation
+        description: The source table (temporary table) to merge from
+      - name: unique_key
+        type: string | list
+        description: The column(s) that uniquely identify each row
+      - name: dest_columns
+        type: list
+        description: The list of columns to be merged
+      - name: incremental_predicates
+        type: list
+        description: Additional predicates for the merge operation (optional)
+    config:
+      - name: merge_update_columns
+        description: Columns to be updated in the merge operation
+      - name: merge_exclude_columns
+        description: Columns to be excluded from the update in the merge operation
+      - name: merge_sum_columns
+        description: Columns to be summed (added) during the update in the merge operation
+      - name: sql_header
+        description: Optional SQL statement to be prepended to the generated merge statement

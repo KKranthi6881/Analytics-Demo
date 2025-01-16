@@ -5,41 +5,43 @@
     })
 }}
 
-WITH mart_ping_instance AS (
+{%- if is_incremental() %}
+    {%- set day_check_query %}
+        SELECT 
+            CASE 
+                WHEN date_part('day', current_date) = 2 THEN true  -- run on 2nd of month
+                WHEN date_part('day', current_date) > 2  -- If it didn't run in the 2nd of the month, it should run the next time the DAG runs
+                    AND date_part('month', current_date) <> (
+                        SELECT date_part('month', max(processed_date)) 
+                        FROM {{ this }}
+                    ) THEN true
+                ELSE false
+            END AS should_run
+    {%- endset %}
 
+    {%- set results = run_query(day_check_query) %}
+    {%- set should_run = results.columns[0].values()[0] %}
+{%- else %}
+    {%- set should_run = true %} -- If full_refresh, always run
+{%- endif %}
+
+{%- if should_run %} -- Run the query if the shoud_run condition is TRUE
+
+WITH mart_ping_instance AS (
     SELECT *
     FROM {{ ref('mart_ping_instance') }}
-    {% if is_incremental() %}
-    WHERE ping_product_tier = 'Free'
-        AND ping_deployment_type = 'Self-Managed'
-        AND is_last_ping_of_month = TRUE
-        AND ping_created_date_month >= '2022-01-01'
-        AND host_name IS NOT NULL
-        AND host_name <> 'gitlab.example.com'
-        AND umau_value > 0
-        AND
-        CASE
-            WHEN DATE_PART('day', CURRENT_DATE) = 2 -- Only run on the 2nd day of the month
-                THEN TRUE
-            WHEN DATE_PART('day', CURRENT_DATE) > 2 AND DATE_PART('month', CURRENT_DATE) <> DATE_PART('month', (SELECT MAX(processed_date) FROM {{this}}) ) -- If the run on the second day of the month got skipped, run it on the next day that it runs
-                THEN TRUE
-            ELSE FALSE
-        END
-    {% endif %}
-    
+
 ),
 
 dim_crm_account AS (
-    
     SELECT *
-    FROM {{ ref('dim_crm_account') }}
+    FROM {{ ref('dim_crm_account') }} 
 
-), 
+),
 
 sfdc_lead_source AS (
     SELECT *
     FROM {{ ref('sfdc_lead_source') }}
-
 ),
 
 sfdc_contact_source AS (
@@ -112,7 +114,14 @@ free_instances_int AS (
             ELSE EXTRACTED_NAME_ END extracted_name,
             MAX(ping_created_date_month) AS max_ping_created_date_month
     FROM mart_ping_instance
-    WHERE host_name_chopped != 'gitlab.com'
+    WHERE ping_product_tier = 'Free'
+        AND ping_deployment_type = 'Self-Managed'
+        AND is_last_ping_of_month = TRUE
+        AND ping_created_date_month >= '2022-01-01'
+        AND host_name IS NOT NULL
+        AND host_name <> 'gitlab.example.com'
+        AND umau_value > 0
+        AND host_name_chopped != 'gitlab.com'
     GROUP BY 1
 
 ), free_instances_agg AS (
@@ -422,3 +431,21 @@ SELECT DISTINCT
     
 FROM free_instances_with_accounts_final
 
+{%- else %}
+    -- Else return no rows
+    SELECT
+        NULL AS host_name,
+        NULL AS host_name_chopped, 
+        NULL AS extracted_name,
+        NULL AS extracted_name_cleaned,
+        NULL AS matched_dim_crm_account_id,
+        NULL AS matched_crm_account_name,
+        NULL AS match_count,
+        NULL AS match_quality,
+        NULL AS match,
+        NULL AS is_educational,
+        NULL AS is_ip,
+        NULL AS last_date_host_name_seen,
+        NULL AS processed_date
+    WHERE FALSE
+{%- endif %}

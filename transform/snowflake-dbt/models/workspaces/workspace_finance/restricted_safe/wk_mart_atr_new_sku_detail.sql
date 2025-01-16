@@ -194,15 +194,15 @@ sub_2.renewal_subscription_billing_account
 FROM sub_1
 INNER JOIN sub_2
 ON sub_1.zuora_renewal_subscription_name = sub_2.subscription_name
+AND sub_1.subscription_end_date = sub_2.subscription_start_date
+AND sub_1.subscription_billing_account = sub_2.renewal_subscription_billing_account
+AND sub_1.invoice_owner = sub_2.renewal_invoice_owner
 LEFT JOIN mart_crm_opportunity opp_1
 ON sub_1.dim_crm_opportunity_id = opp_1.dim_crm_opportunity_id
 LEFT JOIN dim_subscription
 ON dim_subscription.subscription_name = sub_1.zuora_renewal_subscription_name
 LEFT JOIN mart_crm_opportunity opp_2
 ON dim_subscription.dim_crm_opportunity_id = opp_2.dim_crm_opportunity_id
-WHERE sub_1.subscription_end_date = sub_2.subscription_start_date
-AND sub_1.subscription_billing_account = sub_2.renewal_subscription_billing_account
-AND sub_1.invoice_owner = sub_2.renewal_invoice_owner
 
 ),
 
@@ -210,7 +210,7 @@ unioned AS (
 
 -- union to get a list of all legacy ramp subscription names
 
-SELECT DISTINCT 
+SELECT
 subscription_name,
 subscription_billing_account,
 subscription_end_date
@@ -218,7 +218,7 @@ FROM all_ramps_with_multiple_subs
 
 UNION
 
-SELECT DISTINCT 
+SELECT
 sub_2_subscription_name AS subscription_name,
 renewal_subscription_billing_account AS subscription_billing_account,
 renewal_subscription_end_date AS subscription_end_date
@@ -234,7 +234,7 @@ SELECT
 dim_subscription_id,
 subscription_name,
 zuora_renewal_subscription_name
-FROM prod.common.dim_subscription
+FROM dim_subscription
 WHERE zuora_renewal_subscription_name != ''
 
 ),
@@ -301,12 +301,12 @@ renewal_month,
 fiscal_quarter_name_fy,
 (CASE WHEN dim_product_detail.product_rate_plan_name ILIKE '%12x5%' THEN '12x5'
 WHEN dim_product_detail.product_rate_plan_name ILIKE '%24x7%' THEN '24x7'
-WHEN dim_product_detail.product_rate_plan_category ILIKE '%duo%' THEN 'duo'
-WHEN dim_product_detail.product_rate_plan_category ILIKE '%enterprise agile planning%' THEN 'enterprise agile planning'
-WHEN dim_product_detail.product_rate_plan_category ILIKE '%dedicated%' THEN 'dedicated - ultimate'
-WHEN prep.product_tier_name ILIKE '%premium%' THEN 'premium'
-WHEN prep.product_tier_name ILIKE '%ultimate%' THEN 'ultimate'
-WHEN prep.product_tier_name ILIKE '%bronze%' OR prep.product_tier_name ILIKE '%starter%' THEN 'bronze/starter'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%duo%' THEN 'Duo'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%enterprise agile planning%' THEN 'Enterprise Agile Planning'
+WHEN dim_product_detail.product_rate_plan_category ILIKE '%dedicated%' THEN 'Dedicated - Ultimate'
+WHEN prep.product_tier_name ILIKE '%premium%' THEN 'Premium'
+WHEN prep.product_tier_name ILIKE '%ultimate%' THEN 'Ultimate'
+WHEN prep.product_tier_name ILIKE '%bronze%' OR prep.product_tier_name ILIKE '%starter%' THEN 'Bronze/Starter'
 ELSE prep.product_tier_name END ) AS product_name,
 prep.product_tier_name,
 prep.product_delivery_type,

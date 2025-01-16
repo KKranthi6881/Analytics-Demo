@@ -7,6 +7,8 @@
     "materialized":"incremental",
     "unique_key":"event_id",
     "on_schema_change":"sync_all_columns",
+    "cluster_by": ['event', 'derived_tstamp::DATE'],
+    "automatic_clustering": true,
     "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL')
   })
@@ -19,7 +21,16 @@
 {% set track_timing = ['category','variable','timing','label'] %}
 
 
-WITH filtered_source as (
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+
+filtered_source as (
 
     SELECT
       app_id,
@@ -154,7 +165,7 @@ WITH filtered_source as (
       v_tracker,
       uploaded_at,
       'GitLab' AS infra_source
-    {% if target.name not in ("prod") -%}
+    {% if target.name not in ("prod","dev_xl") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
 
@@ -164,7 +175,8 @@ WITH filtered_source as (
 
     {%- endif %}
 
-    WHERE app_id IS NOT NULL
+    WHERE event_id IN (SELECT clean_event_id FROM clean_events )
+      AND app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
       AND derived_tstamp >= '{{ start_date }}'
       AND derived_tstamp < '{{ end_date }}'
@@ -205,7 +217,7 @@ WITH filtered_source as (
             , TRUE)
     {% if is_incremental() %}
 
-      AND TRY_TO_TIMESTAMP(derived_tstamp) > (SELECT MAX(derived_tstamp) FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{this}})
 
     {% endif %}
 

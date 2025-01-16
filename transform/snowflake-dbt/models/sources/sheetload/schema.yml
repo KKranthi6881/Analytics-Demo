@@ -674,6 +674,8 @@ models:
   columns:
       - name: Timestamp
       - name: Email_Address
+        meta:
+          sensitive: true
       - name: Do_you_understand_what_results_your_team_needs_to_deliver?
       - name: Does_each_member_on_your_team_understand_what_results_they_need_to_deliver?
       - name: Do_the_members_of_your_team_have_the_right_skills_abilities_to_deliver_results?

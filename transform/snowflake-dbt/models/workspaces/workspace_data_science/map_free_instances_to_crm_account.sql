@@ -12,18 +12,16 @@ WITH mart_ping_instance AS (
     {% if is_incremental() %}
     WHERE ping_product_tier = 'Free'
         AND ping_deployment_type = 'Self-Managed'
-        AND is_last_ping_of_month = TRUE --somewhat redundant with QUALIFY, but will limit the number of records
+        AND is_last_ping_of_month = TRUE
         AND ping_created_date_month >= '2022-01-01'
         AND host_name IS NOT NULL
         AND host_name <> 'gitlab.example.com'
-        AND UMAU_VALUE > 0
+        AND umau_value > 0
         AND
         CASE
             WHEN DATE_PART('day', CURRENT_DATE) = 2 -- Only run on the 2nd day of the month
                 THEN TRUE
             WHEN DATE_PART('day', CURRENT_DATE) > 2 AND DATE_PART('month', CURRENT_DATE) <> DATE_PART('month', (SELECT MAX(processed_date) FROM {{this}}) ) -- If the run on the second day of the month got skipped, run it on the next day that it runs
-                THEN TRUE
-            WHEN host_name NOT IN (SELECT host_name FROM {{this}}) -- Before and after the second day of the month, only run if the host_name is not in the table
                 THEN TRUE
             ELSE FALSE
         END
@@ -35,29 +33,20 @@ dim_crm_account AS (
     
     SELECT *
     FROM {{ ref('dim_crm_account') }}
-    {% if is_incremental() %}
-    WHERE
-        CASE WHEN DATE_PART('day', CURRENT_DATE) = 2 THEN TRUE ELSE FALSE END
-    {% endif %}
 
 ), 
 
 sfdc_lead_source AS (
     SELECT *
     FROM {{ ref('sfdc_lead_source') }}
-    {% if is_incremental() %}
-    WHERE
-        CASE WHEN DATE_PART('day', CURRENT_DATE) = 2 THEN TRUE ELSE FALSE END
-    {% endif %}
+
 ),
 
 sfdc_contact_source AS (
+
     SELECT *
     FROM {{ ref('sfdc_contact_source') }}
-    {% if is_incremental() %}
-    WHERE
-        CASE WHEN DATE_PART('day', CURRENT_DATE) = 2 THEN TRUE ELSE FALSE END
-    {% endif %}
+
 ),
 
 free_instances_int AS (
@@ -415,6 +404,7 @@ SELECT DISTINCT
     host_name,
     host_name_chopped, 
     extracted_name,
+    extracted_name_cleaned,
     matched_dim_crm_account_id,
     matched_crm_account_name,
     match_count,
@@ -424,12 +414,10 @@ SELECT DISTINCT
         WHEN match_count IN (4) THEN 'Low'
     END AS match_quality,
     match,
-    extracted_name_cleaned, 
-    matched_crm_account_employee_count,
     is_educational,
     is_ip,
 
-    max_ping_created_date_month,
+    max_ping_created_date_month AS last_date_host_name_seen,
     CURRENT_DATE AS processed_date
     
 FROM free_instances_with_accounts_final

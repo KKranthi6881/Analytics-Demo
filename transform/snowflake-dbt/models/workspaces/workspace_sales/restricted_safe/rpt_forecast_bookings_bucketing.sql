@@ -26,13 +26,19 @@ accounts_with_opps_boq AS (
 all_booked_accounts AS (
 
   SELECT
-    close_fiscal_quarter_name,
-      dim_crm_opportunity_id,
-      dim_crm_account_id,
-      net_arr                                                   AS bookings,
-      order_type,
-      opportunity_category,
-      CONCAT(o.dim_crm_account_id, o.close_fiscal_quarter_name) AS concatenation
+    SELECT
+       close_fiscal_quarter_name,
+       close_fiscal_quarter_date,
+       dim_crm_opportunity_id,
+       dim_crm_account_id,
+       net_arr                                                                                                                                    AS bookings,
+       order_type,
+       opportunity_category,
+       close_date,
+       CONCAT(o.dim_crm_account_id, o.close_fiscal_quarter_name)                                                                                  AS concatenation,
+       COALESCE(stage_name = 'Closed Won'
+       AND (LOWER(opportunity_name) LIKE '%bad debt%' OR LOWER(opportunity_name) LIKE '% bd %' OR LOWER(opportunity_name) LIKE '% bdd %'), FALSE) AS bad_debt_flag,
+       COALESCE (c.first_day_of_fiscal_quarter = o.close_fiscal_quarter_date AND c.day_of_fiscal_quarter_normalised <= 4, FALSE)                  AS already_booked_flag
   FROM {{ ref('mart_crm_opportunity') }} AS opportunity
   LEFT JOIN dim_date
     ON opportunity.close_date = dim_date.date_actual
@@ -46,14 +52,22 @@ final AS (
     all_accs.dim_crm_opportunity_id,
     all_accs.dim_crm_account_id,
     all_accs.close_fiscal_quarter_name,
+    all_accs.close_fiscal_quarter_date,
     CASE
+       WHEN all_accs.bad_debt_flag = TRUE THEN 'Bad Debt'
        WHEN all_accs.order_type LIKE ANY ('%4%', '%5%', '%6%') THEN 'Churn/Contraction'
        WHEN all_accs.opportunity_category LIKE ANY ('%Decom%', '%Internal%') THEN 'Accounting'
+       WHEN all_accs.already_booked_flag = TRUE THEN 'Already Booked'
        WHEN all_accs.concatenation IN (
            SELECT DISTINCT concatenation
            FROM accounts_with_opps_boq
        ) THEN 'Starting'
+       WHEN all_accs.concatenation IN (
+           SELECT DISTINCT concatenation
+           FROM accounts_with_future_opps
+       ) THEN 'Pulled Forward'
        ELSE 'Created and Closed'
+   END AS bucket,
     all_accs.bookings
   FROM all_booked_accounts AS all_accs
   LEFT JOIN accounts_with_opps_boq AS starting

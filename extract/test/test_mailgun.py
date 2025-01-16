@@ -14,7 +14,7 @@ from extract.mailgun.src.execute import (
     flatten_json,
     get_chunks,
     get_logs,
-    prepare_data
+    prepare_data,
 )
 
 
@@ -237,3 +237,54 @@ def test_enrich_json_invalid_inputs(invalid_input, invalid_enrichment):
         enrich_json(invalid_input, invalid_enrichment)
 
 
+@pytest.mark.parametrize(
+    "input_data, expected_output",
+    [
+        (
+            [
+                {"event": "delivered", "recipient": {"email": "user@example.com"}},
+                {"event": "opened", "message": {"headers": {"subject": "Test"}}},
+            ],
+            [
+                {"event": "delivered", "recipient_email": "user@example.com"},
+                {"event": "opened", "message_headers_subject": "Test"},
+            ],
+        ),
+        (
+            [
+                {"event": "clicked", "url": "https://example.com", "ip": "192.168.1.1"},
+                {
+                    "event": "complained",
+                    "domain": "example.com",
+                    "timestamp": 1234567890,
+                },
+            ],
+            [
+                {"event": "clicked", "url": "https://example.com", "ip": "192.168.1.1"},
+                {
+                    "event": "complained",
+                    "domain": "example.com",
+                    "timestamp": 1234567890,
+                },
+            ],
+        ),
+        ([], []),  # Test with empty input
+    ],
+)
+def test_prepare_data(input_data, expected_output):
+    """
+    Test the prepare_data function with various input scenarios:
+    - Normal case with nested structures
+    - Case with flat structures
+    - Empty input
+    """
+    result = prepare_data(input_data)
+    assert result == expected_output
+
+    # Verify that the output is a list of dictionaries
+    assert isinstance(result, list)
+    assert all(isinstance(item, dict) for item in result)
+
+    # Verify that all nested structures are flattened
+    for item in result:
+        assert all(not isinstance(value, (dict, list)) for value in item.values())

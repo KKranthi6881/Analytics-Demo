@@ -215,7 +215,7 @@ def get_paginated_response(page_token: str) -> requests.Response:
         )
 
 
-def prepare_data(data:dict, domain) -> dict:
+def prepare_data(data: List[Dict]) -> List[Dict]:
     """
     Prepare data for loading
     :param data:
@@ -273,12 +273,13 @@ def extract_logs(
                 )
                 info(f"Processed data starting on {str_stamp}")
 
-                all_results.extend([enrich_json(x, ("domain", domain)) for x in items])
+                enriched_items = [enrich_json(x, ("domain", domain)) for x in items]
+                all_results.extend(enriched_items)
 
             if not page_token:
                 break
 
-    prepared_data = prepare_data(all_results)
+    prepared_data = prepare_data(data=all_results)
 
     return prepared_data
 

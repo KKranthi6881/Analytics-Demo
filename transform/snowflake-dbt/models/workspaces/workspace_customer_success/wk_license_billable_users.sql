@@ -371,19 +371,37 @@ SELECT
       FROM sm_dedicated_duo_trials
       WHERE sm_dedicated_duo_trials.dim_installation_id = joined.dim_installation_id
         AND joined.reporting_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-        AND ((joined.duo_pro_license_users_coalesced > 0 AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro')
-          OR (joined.duo_enterprise_license_users_coalesced > 0 AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'))
-    ) THEN TRUE
-    WHEN EXISTS (
+        AND joined.duo_pro_license_users_coalesced > 0 
+        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro'
+    ) OR EXISTS (
       SELECT 1
       FROM dotcom_duo_trials
       WHERE dotcom_duo_trials.dim_namespace_id = joined.dim_namespace_id
         AND joined.reporting_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-        AND ((joined.duo_pro_license_users_coalesced > 0 AND dotcom_duo_trials.product_category = 'GitLab Duo Pro')
-          OR (joined.duo_enterprise_license_users_coalesced > 0 AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'))
+        AND joined.duo_pro_license_users_coalesced > 0 
+        AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
     ) THEN TRUE
     ELSE FALSE
-  END AS is_trial,
+  END AS is_duo_pro_trial,
+
+  CASE
+    WHEN EXISTS (
+      SELECT 1
+      FROM sm_dedicated_duo_trials
+      WHERE sm_dedicated_duo_trials.dim_installation_id = joined.dim_installation_id
+        AND joined.reporting_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
+        AND joined.duo_enterprise_license_users_coalesced > 0 
+        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'
+    ) OR EXISTS (
+      SELECT 1
+      FROM dotcom_duo_trials
+      WHERE dotcom_duo_trials.dim_namespace_id = joined.dim_namespace_id
+        AND joined.reporting_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
+        AND joined.duo_enterprise_license_users_coalesced > 0 
+        AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
+    ) THEN TRUE
+    ELSE FALSE
+  END AS is_duo_enterprise_trial,
 
   joined.duo_pro_license_users_coalesced,
   joined.duo_pro_license_users_zuora,

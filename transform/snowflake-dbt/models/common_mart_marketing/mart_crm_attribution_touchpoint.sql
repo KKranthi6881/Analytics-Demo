@@ -378,7 +378,7 @@
           ELSE FALSE
       END AS is_mgp_opportunity
       FROM joined
-      WHERE bizible_touchpoint_date >= pipeline_created_date-365
+      WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')
       {{dbt_utils.group_by(n=2)}}
 
 ), final AS (

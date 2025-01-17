@@ -81,7 +81,7 @@ SELECT
   prep_iterable_campaign_metrics.iterable_campaign_unique_unsubscribe_rate
 FROM prep_iterable_campaign_metrics
 LEFT JOIN iterable_campaign_history_source
-  ON prep_iterable_campaign_metrics.iterable_campaign_sk = {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }}
+  ON prep_iterable_campaign_metrics.iterable_campaign_id = iterable_campaign_history_source.iterable_campaign_id
 LEFT JOIN iterable_campaign_list_history_source
     ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_list_history_source.iterable_campaign_id
       AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_list_history_source.iterable_campaign_list_updated_date

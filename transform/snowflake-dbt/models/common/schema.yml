@@ -5511,6 +5511,15 @@ models:
       - name: compensation_target_account
         description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
       
+  - name: dim_crm_command_plan
+    description: '{{ doc("dim_crm_command_plan") }}'
+    columns:
+      - name: dim_crm_command_plan_sk
+        description: The unique identifier for a command plan
+        data_tests:
+        - not_null
+        - unique
+
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
     columns:
@@ -5692,21 +5701,13 @@ models:
 
 
   - name: dim_crm_opportunity_deal
-  - name: dim_crm_opportunity_owner_stamped_at_sao
-  - name: dim_crm_opportunity_source
-
-
-
-  - name: dim_crm_command_plan
-    description: '{{ doc("dim_crm_command_plan") }}'
+    description: '{{ doc("dim_crm_opportunity_deal") }}'
     columns:
-      - name: dim_crm_command_plan_sk
-        description: The unique identifier for a command plan
-        data_tests:
-        - not_null
+    - name: dim_crm_opportunity_deal_sk
+      tests:
         - unique
-
-
+        - not_null
+        
   - name: dim_crm_opportunity_flags
     description: '{{ doc("dim_crm_opportunity_flags") }}'
     columns:
@@ -5714,6 +5715,23 @@ models:
       tests:
         - unique
         - not_null
+
+  - name: dim_crm_opportunity_owner_stamped_at_sao
+    description: '{{ doc("dim_crm_opportunity_owner_stamped_at_sao") }}'
+    columns:
+    - name: dim_crm_opportunity_owner_stamped_at_sao_sk
+      tests:
+        - unique
+        - not_null
+
+  - name: dim_crm_opportunity_source_and_path
+    description: '{{ doc("dim_crm_opportunity_source_and_path") }}'
+    columns:
+    - name: dim_crm_opportunity_source_and_path_sk
+      tests:
+        - unique
+        - not_null
+
 
 
   - name: fct_charge

@@ -119,6 +119,13 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 {% enddocs %}
 
+
+
+{% docs dim_crm_opportunity_deal %}
+Contains information on sales opportunities related to deal size and category.
+
+{% enddocs %}
+
 {% docs dim_crm_opportunity_flags %}
 
 A junk dimension containing boolean flags related to CRM opportunities. This dimension consolidates various opportunity 
@@ -127,6 +134,16 @@ reduce the number of columns in the fact table. The model takes distinct combina
 prep_crm_opportunity and assigns a surrogate key to each unique combination.
 
 This table serves as a reference for opportunity attributes to provide additional context and filtering capabilities.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_owner_stamped_at_sao %}
+Contains columns for opportunities indicating who the opportunity owner was along with their role and geography at the time when the opportunity became a Sales Accepted Opportunity.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_source_and_path %}
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
 
 {% enddocs %}
 

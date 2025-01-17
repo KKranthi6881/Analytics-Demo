@@ -44,8 +44,6 @@ accounts_with_future_opps AS (
 
 
 all_booked_accounts AS (
-
-  SELECT
     SELECT
        close_fiscal_quarter_name,
        close_fiscal_quarter_date,

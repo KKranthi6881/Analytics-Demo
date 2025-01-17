@@ -1020,7 +1020,7 @@ models:
   - name: fct_iterable_campaign_metrics
     description: Iterable's Campaign Metrics
     columns:
-      - name: iterable_campaign_sk
+      - name: iterable_campaign_metric_sk
         description: The unique ID of the iterable campaign
         data_tests:
           - not_null

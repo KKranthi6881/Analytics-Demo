@@ -7,6 +7,8 @@ WITH dim_date AS (
 accounts_with_opps_boq AS (
 
   SELECT DISTINCT 
+    snap.snapshot_fiscal_quarter_name                               AS snap_quarter,
+    snapshot_date,
     CONCAT(snap.dim_crm_account_id, snap.close_fiscal_quarter_name) AS concatenation
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
   LEFT JOIN dim_date
@@ -89,7 +91,9 @@ final AS (
     all_accs.bookings
   FROM all_booked_accounts AS all_accs
   LEFT JOIN accounts_with_opps_boq AS starting
-    ON all_accs.concatenation = starting.concatenation
+   ON all_accs.concatenation = starting.concatenation
+  LEFT JOIN accounts_with_future_opps AS pulled_f
+   ON all_accs.dim_crm_account_id = pulled_f.dim_crm_account_id AND all_accs.close_fiscal_quarter_name = pulled_f.snap_quarter
 
 )
 

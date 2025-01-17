@@ -55,7 +55,7 @@ all_booked_accounts AS (
        order_type,
        opportunity_category,
        close_date,
-       CONCAT(o.dim_crm_account_id, o.close_fiscal_quarter_name)                                                                                  AS concatenation,
+       CONCAT(dim_crm_account_id, close_fiscal_quarter_name)                                                                                  AS concatenation,
        COALESCE(stage_name = 'Closed Won'
        AND (LOWER(opportunity_name) LIKE '%bad debt%' OR LOWER(opportunity_name) LIKE '% bd %' OR LOWER(opportunity_name) LIKE '% bdd %'), FALSE) AS bad_debt_flag,
        COALESCE (c.first_day_of_fiscal_quarter = o.close_fiscal_quarter_date AND c.day_of_fiscal_quarter_normalised <= 4, FALSE)                  AS already_booked_flag

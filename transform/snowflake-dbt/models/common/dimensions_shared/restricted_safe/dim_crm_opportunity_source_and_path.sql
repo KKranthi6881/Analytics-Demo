@@ -2,14 +2,10 @@
     tags=["six_hourly"]
 ) }}
 
-{{ simple_cte([
-      ('prep_crm_opportunity', 'prep_crm_opportunity')
-]) }}
-
-, sfdc_opportunity AS (
+WITH prep_crm_opportunity AS (
 
     SELECT *
-    FROM prep_crm_opportunity
+    FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
 
 ), final AS (
@@ -34,7 +30,7 @@
       iqm_submitted_by_role,
       sdr_pipeline_contribution
 
-    FROM sfdc_opportunity
+    FROM prep_crm_opportunity
 
 )
 SELECT *

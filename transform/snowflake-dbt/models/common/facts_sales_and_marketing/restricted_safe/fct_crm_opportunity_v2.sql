@@ -2,14 +2,11 @@
     tags=["six_hourly"]
 ) }}
 
-{{ simple_cte([
-      ('prep_crm_opportunity', 'prep_crm_opportunity')
-]) }}
 
-, sfdc_opportunity AS (
+WITH prep_crm_opportunity AS (
 
     SELECT *
-    FROM prep_crm_opportunity
+    FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
 
 ), final AS (
@@ -243,7 +240,7 @@
     arr_basis_for_clari,
     override_arr_basis_clari  
 
-  FROM sfdc_opportunity
+  FROM prep_crm_opportunity
 
 )
 SELECT *

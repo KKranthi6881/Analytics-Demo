@@ -1,7 +1,8 @@
 
 {{ config({
     "materialized": "incremental",
-    "unique_key": "host_name"
+    "unique_key": "host_name",
+    "tags"=["mnpi_exception"]
     })
 }}
 
@@ -9,8 +10,8 @@
     {%- set day_check_query %}
         SELECT 
             CASE 
-                WHEN date_part('day', current_date) = 2 THEN true  -- run on 2nd of month
-                WHEN date_part('day', current_date) > 2  -- If it didn't run in the 2nd of the month, it should run the next time the DAG runs
+                WHEN date_part('day', current_date) = {{ var('MODEL_RUN_DAY', 2) }} THEN true  -- run on 2nd of month. Or the date provided to the variable MODEL_RUN_DAY
+                WHEN date_part('day', current_date) > {{ var('MODEL_RUN_DAY', 2) }}  -- If it didn't run in the 2nd of the month, it should run the next time the DAG runs
                     AND date_part('month', current_date) <> (
                         SELECT date_part('month', max(processed_date)) 
                         FROM {{ this }}

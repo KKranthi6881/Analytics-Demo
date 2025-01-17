@@ -7,8 +7,7 @@
 {{ simple_cte([
     ('dim_date', 'dim_date'),
     ('prep_ping_instance', 'prep_ping_instance'),
-    ('current_flags', 'prep_ping_instance_date_flags'),
-    ('dim_installation', 'dim_installation')
+    ('current_flags', 'prep_ping_instance_date_flags')
     ])
 
 }},
@@ -89,8 +88,8 @@ usage_data_w_date AS (
     prep_ping_instance.is_saas_dedicated                                                                          AS is_saas_dedicated,
     prep_ping_instance.ping_delivery_type                                                                         AS ping_delivery_type,
     prep_ping_instance.ping_deployment_type                                                                       AS ping_deployment_type,
-    dim_installation.is_internal                                                                                  AS is_internal,
-    dim_installation.is_staging                                                                                   AS is_staging,
+    prep_ping_instance.is_internal                                                                                AS is_internal,
+    prep_ping_instance.is_staging                                                                                 AS is_staging,
     -- date flags
 
     current_flags.last_ping_of_month_flag,
@@ -119,8 +118,6 @@ usage_data_w_date AS (
     ON {{ get_date_id('prep_ping_instance.ping_created_at') }} = dim_date.date_id
   LEFT JOIN current_flags
     ON current_flags.dim_ping_instance_id = prep_ping_instance.dim_ping_instance_id
-  LEFT JOIN dim_installation
-    ON dim_installation.dim_installation_id = prep_ping_instance.dim_installation_id
 
 )
 

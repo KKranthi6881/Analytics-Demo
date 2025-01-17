@@ -66,7 +66,9 @@ service_ping_installations AS (
     prep_host.host_name,
     installation_agg.installation_creation_date,
     most_recent_ping.ping_delivery_type   AS product_delivery_type,
-    most_recent_ping.ping_deployment_type AS product_deployment_type 
+    most_recent_ping.ping_deployment_type AS product_deployment_type,
+    prep_ping_instance.is_internal,
+    prep_ping_instance.is_staging
 
   FROM prep_ping_instance
   INNER JOIN prep_host 
@@ -100,14 +102,23 @@ seat_link_installations AS (
       NULL,
       prep_latest_seat_link_installation.product_deployment_type
       )                                                                                           AS product_deployment_type,
+    IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)                      AS is_internal,
+    CASE
+      WHEN prep_latest_seat_link_installation.host_name ILIKE 'staging.%' THEN TRUE
+      WHEN prep_latest_seat_link_installation.host_name IN (
+        'staging.gitlab.com',
+        'dr.gitlab.com'
+      )  THEN TRUE
+      ELSE FALSE 
+    END                                                                                           AS is_staging
   FROM prep_latest_seat_link_installation
   INNER JOIN prep_host
     ON prep_latest_seat_link_installation.dim_host_id = prep_host.dim_host_id
+  LEFT JOIN internal_installations
+    ON internal_installations.dim_installation_id = prep_latest_seat_link_installation.dim_installation_id
   WHERE prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
 
-),
-
-joined AS (
+)
 
   SELECT DISTINCT
     -- Primary Key
@@ -121,36 +132,10 @@ joined AS (
     COALESCE(service_ping_installations.host_name, seat_link_installations.host_name)                                     AS host_name,
     COALESCE(service_ping_installations.installation_creation_date, seat_link_installations.installation_creation_date)   AS installation_creation_date,
     COALESCE(service_ping_installations.product_delivery_type, seat_link_installations.product_delivery_type)             AS product_delivery_type,
-    COALESCE(service_ping_installations.product_deployment_type, seat_link_installations.product_deployment_type)         AS product_deployment_type
-
+    COALESCE(service_ping_installations.product_deployment_type, seat_link_installations.product_deployment_type)         AS product_deployment_type,
+    COALESCE(service_ping_installations.is_internal, seat_link_installations.is_internal)                                 AS is_internal,
+    COALESCE(service_ping_installations.is_staging, seat_link_installations.is_staging)                                   AS is_staging
+    
   FROM service_ping_installations
   FULL OUTER JOIN seat_link_installations
     ON service_ping_installations.dim_installation_id = seat_link_installations.dim_installation_id
-
-)
-
-SELECT
-  -- Primary Key
-  joined.dim_installation_id,
-
-  -- Natural Keys
-  joined.dim_instance_id,
-  joined.dim_host_id,
-
-  -- Dimensional contexts
-  joined.host_name,
-  joined.installation_creation_date,
-  joined.product_delivery_type,
-  joined.product_deployment_type,
-  IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)  AS is_internal,
-  CASE
-    WHEN joined.host_name ILIKE 'staging.%' THEN TRUE
-    WHEN joined.host_name IN (
-      'staging.gitlab.com',
-      'dr.gitlab.com'
-    )  THEN TRUE
-    ELSE FALSE 
-  END                                                                       AS is_staging
-FROM joined
-LEFT JOIN internal_installations
-  ON joined.dim_installation_id = internal_installations.dim_installation_id

@@ -310,10 +310,6 @@ models:
           data_tests:
             - not_null
             - unique
-        - name: candidate_recruiter_id
-        - name: candidate_coordinator_id
-        - name: candidate_recruiter
-        - name: candidate_coordinator
         - name: candidate_company
         - name: candidate_title
         - name: candidate_created_at

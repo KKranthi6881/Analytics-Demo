@@ -3134,7 +3134,6 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
-        - orgadmin
         - snowflake_analyst
         - snowflake_analyst_safe
         - salesforce_sandbox
@@ -3216,6 +3215,7 @@ roles:
   - anelson:
       member_of:
         - analyst_core
+        - salesforce
         - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
@@ -3258,6 +3258,7 @@ roles:
         - salesforce
         - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
       warehouses:
@@ -4720,6 +4721,7 @@ roles:
         - analyst_growth
         - dbt_local_developer
         - snowflake_analyst_safe
+        - sensitive_marketing
       warehouses:
         - dev_xs
       owns:
@@ -5706,6 +5708,7 @@ roles:
   - ekim:
       member_of:
         - analyst_finance
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6219,6 +6222,11 @@ roles:
           write:
             - dnel_prep.*.*
             - dnel_prod.*.*
+  - kkolpakova:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lvarathan:
       member_of:
         - snowflake_analyst_safe
@@ -6396,7 +6404,6 @@ users:
       can_login: true
       member_of:
         - abright
-        - accountadmin
   - aghosh:
       can_login: true
       member_of:
@@ -6782,7 +6789,6 @@ users:
       can_login: true
       member_of:
         - parmstrong
-        - accountadmin
   - pempey:
       can_login: true
       member_of:
@@ -6817,8 +6823,6 @@ users:
       can_login: true
       member_of:
         - rdemiri
-        - accountadmin
-        - securityadmin
   - remy:
       can_login: true
       member_of:
@@ -7175,6 +7179,10 @@ users:
       can_login: true
       member_of:
         - bslee
+  - kkolpakova:
+      can_login: true
+      member_of:
+        - kkolpakova
   - julee:
       can_login: true
       member_of:

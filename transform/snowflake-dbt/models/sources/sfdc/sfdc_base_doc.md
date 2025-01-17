@@ -260,6 +260,12 @@ Source model for SFDC Account Share object. For a given account, the user or gro
   
 {% enddocs %}
 
+{% docs sfdc_account_team_member_source %}
+
+Source model for SFDC Account Team Member object. Represents a User who is a member of an Account team.
+  
+{% enddocs %}
+
 {% docs sfdc_opportunity_share_source %}
 
 Source model for SFDC Opportunity Share object. For a given opportunity, the user or group that has access based on the opportunity id.

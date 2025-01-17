@@ -211,8 +211,8 @@
 
     SELECT DISTINCT
         dim_crm_account_id,
-        COUNT(DISTINCT task_id) AS sa_task_count
-        -- task_date
+        COUNT(DISTINCT task_id) AS sa_task_count,
+        MAX(task_date)::DATE AS last_account_task_date
     FROM mart_crm_task
     WHERE sa_activity_type IS NOT NULL
     GROUP BY 1
@@ -286,8 +286,8 @@
         product_usage_data.source_code_pushes_all_time_event,
         product_usage_data.successful_deployments_28_days_event,
         trial_final.is_engaged_during_trial,
-        sa_task_count
-        -- MAX(mart_crm_task.task_date)::DATE AS last_account_task_date
+        mart_crm_task.sa_task_count,
+        mart_crm_task.last_account_task_date
     FROM rpt_lead_to_revenue
     LEFT JOIN trial_final
         ON rpt_lead_to_revenue.dim_crm_account_id=trial_final.dim_crm_account_id

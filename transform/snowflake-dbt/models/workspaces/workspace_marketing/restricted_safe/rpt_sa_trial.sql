@@ -207,7 +207,7 @@
         successful_deployments_28_days_event
     FROM mart_product_usage_free_user_metrics_monthly
 
-), mart_crm_task AS (
+), task_base AS (
 
     SELECT DISTINCT
         dim_crm_account_id,
@@ -286,13 +286,13 @@
         product_usage_data.source_code_pushes_all_time_event,
         product_usage_data.successful_deployments_28_days_event,
         trial_final.is_engaged_during_trial,
-        mart_crm_task.sa_task_count,
-        mart_crm_task.last_account_task_date
+        task_base.sa_task_count,
+        task_base.last_account_task_date
     FROM rpt_lead_to_revenue
     LEFT JOIN trial_final
         ON rpt_lead_to_revenue.dim_crm_account_id=trial_final.dim_crm_account_id
-    LEFT JOIN mart_crm_task
-        ON rpt_lead_to_revenue.dim_crm_account_id=mart_crm_task.dim_crm_account_id
+    LEFT JOIN task_base
+        ON rpt_lead_to_revenue.dim_crm_account_id=task_base.dim_crm_account_id
     LEFT JOIN product_usage_data
         ON rpt_lead_to_revenue.dim_crm_account_id=product_usage_data.dim_crm_account_id
     LEFT JOIN mart_crm_account

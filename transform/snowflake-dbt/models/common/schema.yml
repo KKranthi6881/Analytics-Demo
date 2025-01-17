@@ -5691,7 +5691,11 @@ models:
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
 
 
-  - name: dim_crm_opportunity_v2
+  - name: dim_crm_opportunity_deal
+  - name: dim_crm_opportunity_owner_stamped_at_sao
+  - name: dim_crm_opportunity_source
+
+
 
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'

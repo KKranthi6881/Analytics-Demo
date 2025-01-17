@@ -1,4 +1,4 @@
-{%- macro integrated_budget_holder(budget_holder,utm_budget,bizible_ad_campaign_name,utm_medium,campaign_rep_user_role_name) -%}
+{%- macro integrated_budget_holder(budget_holder,utm_budget,utm_campaign,utm_medium,campaign_rep_user_role_name) -%}
 
 
     CASE 
@@ -30,21 +30,21 @@
         THEN 'Developer Relations Team'
       WHEN LOWER({{ utm_budget }})LIKE '%ptnr%' OR LOWER({{ utm_budget }}) LIKE '%chnl%' 
         THEN 'Partner Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }}) LIKE '%abm%' 
+      WHEN LOWER({{ utm_campaign }}) LIKE '%abm%' 
         THEN 'Account Based Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }})  LIKE '%pmg%' 
+      WHEN LOWER({{ utm_campaign }})  LIKE '%pmg%' 
         THEN 'Digital Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }})  LIKE '%fmm%' 
+      WHEN LOWER({{ utm_campaign }})  LIKE '%fmm%' 
         THEN 'Field Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }})  LIKE '%dmp%' 
+      WHEN LOWER({{ utm_campaign }})  LIKE '%dmp%' 
         THEN 'Digital Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }})  LIKE '%partner%' 
+      WHEN LOWER({{ utm_campaign }})  LIKE '%partner%' 
         THEN 'Partner Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }})  LIKE '%mdf%' 
+      WHEN LOWER({{ utm_campaign }})  LIKE '%mdf%' 
         THEN 'Partner Marketing'
       WHEN LOWER({{ utm_medium }})  IN ('paidsocial','cpc') 
         THEN 'Digital Marketing'
-      WHEN LOWER({{ bizible_ad_campaign_name }}) LIKE '%devopsgtm_' 
+      WHEN LOWER({{ utm_campaign }}) LIKE '%devopsgtm_' 
         THEN 'Digital Marketing'
       WHEN LOWER({{ campaign_rep_user_role_name }}) LIKE '%field marketing%' 
         THEN 'Field Marketing'

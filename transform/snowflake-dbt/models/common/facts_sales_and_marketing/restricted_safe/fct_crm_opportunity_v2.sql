@@ -11,7 +11,6 @@
     SELECT *
     FROM prep_crm_opportunity
     WHERE is_live = 1
-    limit 100
 
 ), final AS (
 

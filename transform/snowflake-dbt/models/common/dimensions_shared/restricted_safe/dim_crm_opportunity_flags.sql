@@ -9,7 +9,6 @@ WITH prep_crm_opportunity AS (
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
-    limit 1000
 
 ), final AS (
 

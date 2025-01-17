@@ -8,11 +8,7 @@ from unittest.mock import patch
 
 import pytest
 import requests
-from extract.mailgun.src.execute import (
-    get_chunks,
-    get_logs,
-    prepare_data,
-)
+from extract.mailgun.src.execute import get_chunks, get_logs, prepare_data
 from extract.mailgun.src.mailgun_utils import Config
 
 
@@ -23,7 +19,6 @@ def mock_settings_env_vars():
     """
     with mock.patch.dict(os.environ, {"START_TIME": "2023-01-01T00:00:00Z"}):
         yield
-
 
 
 @pytest.mark.parametrize(
@@ -106,15 +101,6 @@ def test_get_logs(mock_get):
     }
 
     mock_get.assert_called_once_with(**expected_params)
-
-
-
-
-
-
-
-
-
 
 
 @pytest.mark.parametrize(

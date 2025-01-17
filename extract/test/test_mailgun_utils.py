@@ -1,13 +1,20 @@
-import pytest
-from extract.mailgun.src.mailgun_utils import Config, JsonUtils
+"""
+Test the MailgunUtils class
+"""
+
 from unittest.mock import patch
 
+import pytest
+from extract.mailgun.src.mailgun_utils import Config, JsonUtils
+
+
 @pytest.fixture(autouse=True, name="json_utils")
-def json_utils():
+def get_json_utils():
     """
     object of the class JsonUtils
     """
     return JsonUtils
+
 
 def test_config_initialization():
     """
@@ -24,6 +31,7 @@ def test_config_initialization():
     assert config.domains == ["test.com"]
     assert config.base_url == "https://test.com"
     assert config.request_timeout == 60
+
 
 @pytest.mark.parametrize(
     "env_api_key, expected_api_key",
@@ -64,7 +72,7 @@ def test_config_from_env(env_api_key, expected_api_key):
         ({}, {}),
     ],
 )
-def test_flatten_json(input_data, expected_output,json_utils):
+def test_flatten_json(input_data, expected_output, json_utils):
     """
     Test the flatten_json function with various input scenarios:
     - Nested dictionary
@@ -74,6 +82,7 @@ def test_flatten_json(input_data, expected_output,json_utils):
     """
     result = json_utils.flatten_json(input_data)
     assert result == expected_output
+
 
 @pytest.mark.parametrize(
     "input_data, enrichment_data, expected_output",

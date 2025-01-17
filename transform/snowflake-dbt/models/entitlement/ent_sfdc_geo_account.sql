@@ -320,7 +320,7 @@ combined AS (
 
 )
 
-geo_account_entitlement AS (
+, geo_account_entitlement AS (
   SELECT DISTINCT
     account.account_id,
     account_team_members.user_id,
@@ -349,3 +349,6 @@ FROM combined
 LEFT JOIN geo_account_entitlement
   ON combined.user_email = gae.user_email
 GROUP BY 1, 2, 4
+
+
+transform/snowflake-dbt/models/entitlement/ent_sfdc_geo_account.sql

@@ -255,7 +255,7 @@ crm_user_override AS (
   WHERE sfdc_filtered.has_crm_user_override = TRUE
 ),
 
-combined AS (
+combined_entitlement AS (
   SELECT 
     crm_geo,
     user_email,
@@ -320,32 +320,63 @@ combined AS (
 
 )
 
-, geo_account_entitlement AS (
-  SELECT DISTINCT
-    account.account_id,
-    account_team_members.user_id,
-    account.account_geo,
-    IFF(is_split_hierarchy AND account_geo != user_geo, TRUE, FALSE) AS is_split_geo,
-    IFF(is_split_geo = FALSE, ACCOUNT_GEO, account.ACCOUNT_ID) AS geo_account_key,
+-- no changes until here. Add a cte with just the split hierarchy accounts, as all others use the geo model
+, upa_accounts AS (
+  SELECT
     account.ultimate_parent_account_id,
-    users.USER_ID as user_user_id,
-    users.USER_GEO,
-    users.EMAIL as user_email
-  FROM PREP.sfdc.SFDC_ACCOUNT_SOURCE account
-  LEFT JOIN PREP.sfdc.SFDC_ACCOUNT_TEAM_MEMBER_SOURCE account_team_members
-    ON account.ACCOUNT_ID = account_team_members.ACCOUNT_ID
-  LEFT JOIN PREP.SFDC.SFDC_USERS_SOURCE users
-    ON account_team_members.user_id = users.user_id
-  WHERE IS_SPLIT_HIERARCHY = TRUE
-    AND account_team_members.user_id IS NOT NULL
+    account.account_geo AS original_account_geo
+  FROM {{ ref('sfdc_account_source') }} AS account
+  WHERE account.is_split_hierarchy = TRUE
+)
+
+, split_geo_account_users AS (
+  SELECT
+    upa_accounts.ultimate_parent_account_id,
+    users.user_email,
+    -- again, we only need to include UPAs when there is a difference in the (child) account geo and user's geo. Otherwise, we defer to the existing geo model
+    IFF(upa_accounts.original_account_geo != users.crm_user_geo, TRUE, FALSE) AS is_split_geo,
+    -- troubleshooting fields, may be usful to keep for later
+    account_team_members.user_id,
+    users.crm_user_geo,
+    upa_accounts.original_account_geo,
+    parent_account.account_geo as parent_account_geo
+  FROM upa_accounts
+  -- account information for the UPA's (for geo)
+  LEFT JOIN {{ ref('sfdc_account_source') }} AS parent_account
+    ON upa_accounts.ultimate_parent_account_id = account.account_id
+  -- upa account team members will also include all child account users
+  LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
+    ON upa_accounts.ultimate_parent_account_id = account_team_members.account_id
+  LEFT JOIN {{ ref('dim_crm_user') }} AS users
+    ON account_team_members.user_id = users.dim_crm_user_id
+  WHERE is_split_geo = TRUE
+)
+
+, combined_geo_upa AS (
+  SELECT 
+    combined_entitlement.user_email,
+    combined_entitlement.crm_geo, 
+    combined_entitlement.crm_geo AS geo_upa_account_key
+  FROM combined_entitlement
+
+  UNION ALL 
+
+  SELECT 
+    split_geo_account_users.user_email,
+    combined_entitlement.crm_geo, 
+    -- union in all of the records with the upa account ids
+    split_geo_account_users.ultimate_parent_account_id AS geo_upa_account_key
+  FROM combined_entitlement
+  LEFT JOIN split_geo_account_users
+    ON combined_entitlement.user_email = split_geo_account_users.user_email
 )
 
 SELECT 
-    combined.user_email,
-    combined.crm_geo, 
-    LISTAGG(combined.entitlement_basis,', ') AS entitlement_basis,
-    geo_account_entitlement.geo_account_key
-FROM combined
-LEFT JOIN geo_account_entitlement
-  ON combined.user_email = gae.user_email
-GROUP BY 1, 2, 4;
+  combined_geo_upa.user_email,
+  combined_geo_upa.crm_geo,
+  combined_geo_upa.geo_upa_account_key,
+  LISTAGG(combined_entitlement.entitlement_basis,', ') AS entitlement_basis
+FROM combined_geo_upa
+LEFT JOIN combined_entitlement
+  ON combined_geo_upa.user_email = combined_entitlement.user_email
+GROUP BY 1, 2, 3

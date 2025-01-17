@@ -5511,7 +5511,6 @@ models:
       - name: compensation_target_account
         description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
       
-
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
     columns:
@@ -5699,7 +5698,7 @@ models:
         data_tests:
         - not_null
         - unique
-        
+
   - name: dim_crm_opportunity_deal
     description: '{{ doc("dim_crm_opportunity_deal") }}'
     columns:

@@ -5,7 +5,6 @@ import datetime
 import json
 import sys
 import time
-from dataclasses import dataclass
 from email import utils
 from logging import basicConfig, error, getLogger, info
 from os import environ as env
@@ -18,52 +17,17 @@ from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
+from mailgun_utils import Config, JsonUtils
 from requests.exceptions import SSLError
 
 config_dict = env.copy()
-
-
-@dataclass
-class Config:
-    """
-    Configuration class
-    """
-
-    api_key: str
-    domains: List[str]
-    base_url: str
-    request_timeout: int
-    encoding: str
-    schema_name: str = "mailgun"
-    table_name: str = "events"
-    backfill_hours = 24
-    overlapping_hours = 2
-
-    @classmethod
-    def from_env(cls):
-        """
-        Get the values
-        """
-        return cls(
-            api_key=env.get("MAILGUN_API_KEY"),
-            domains=[
-                "customers.gitlab.com",
-                "mg.release.gitlab.net",
-                "gitlab.io",
-                "users.noreply.gitlab.com",
-            ],
-            base_url="https://api.mailgun.net/v3",
-            request_timeout=120,
-            encoding="utf-8",
-        )
-
-
 config = Config.from_env()
+json_utils = JsonUtils()
 
 
 def get_chunks(seq: List, size: int):
     """
-
+    Splits a list into chunks of a given size.
     :param seq:
     :param size:
     :return:
@@ -93,67 +57,6 @@ def get_logs(
             "event": event,
         },
     )
-
-
-def flatten_json(data: Dict) -> Dict:
-    """Flatten nested JSON structure into a single level dictionary."""
-    flattened = {}
-
-    def flatten(x, name: str = "") -> None:
-        if isinstance(x, dict):
-            for key in x:
-                flatten(x[key], f"{name}{key}_")
-        elif isinstance(x, list):
-            for i, item in enumerate(x):
-                flatten(item, f"{name}{i}_")
-        else:
-            flattened[name[:-1]] = x
-
-    flatten(data)
-    return flattened
-
-
-def filter_columns(data: Dict) -> Dict:
-    """
-    Filter only needed columns
-    :param data:
-    :return:
-    """
-    return data
-
-
-def filter_rows(data: Dict) -> Dict:
-    """
-    Filter only needed rows
-    :param data:
-    :return:
-    """
-    return data
-
-
-def enrich_json(data: dict, enrichment_data: tuple) -> dict:
-    """
-    Enriches JSON data with additional fields from enrichment data tuple.
-
-    Args:
-        data: Original dictionary to enrich
-        enrichment_data: Tuple containing key-value pair to add to the data
-            in format (field_name, field_value)
-
-    Returns:
-        Dictionary with added enrichment fields
-    """
-    if not isinstance(data, dict):
-        raise TypeError("Input data must be a dictionary")
-
-    if not isinstance(enrichment_data, tuple) or len(enrichment_data) != 2:
-        raise ValueError("Enrichment data must be a 2-element tuple")
-
-    enriched_data = data.copy()
-    field_name, field_value = enrichment_data
-    enriched_data[field_name] = field_value
-
-    return enriched_data
 
 
 def process_response(response: requests.Response) -> tuple:
@@ -221,9 +124,9 @@ def prepare_data(data: List[Dict]) -> List[Dict]:
     :param data:
     :return:
     """
-    flatten_data = [flatten_json(x) for x in data]
-    filtered_columns_data = [filter_columns(x) for x in flatten_data]
-    filtered_rows_data = [filter_rows(x) for x in filtered_columns_data]
+    flatten_data = [json_utils.flatten_json(x) for x in data]
+    filtered_columns_data = [json_utils.filter_columns(x) for x in flatten_data]
+    filtered_rows_data = [json_utils.filter_rows(x) for x in filtered_columns_data]
 
     return filtered_rows_data
 
@@ -273,7 +176,9 @@ def extract_logs(
                 )
                 info(f"Processed data starting on {str_stamp}")
 
-                enriched_items = [enrich_json(x, ("domain", domain)) for x in items]
+                enriched_items = [
+                    json_utils.enrich_json(x, ("domain", domain)) for x in items
+                ]
                 all_results.extend(enriched_items)
 
             if not page_token:

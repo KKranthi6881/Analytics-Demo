@@ -23,6 +23,26 @@ accounts_with_opps_boq AS (
 
 ),
 
+accounts_with_future_opps AS (
+   SELECT DISTINCT
+   snapshot_fiscal_quarter_name                                       AS snap_quarter,
+   dim_crm_account_id,
+   CONCAT(snap.dim_crm_account_id, snap.snapshot_fiscal_quarter_name) AS concatenation
+   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
+   LEFT JOIN dim_date
+       ON snap.snapshot_date = dim_date.date_actual
+   WHERE dim_date.day_of_fiscal_quarter_normalised = 4
+       AND close_fiscal_quarter_date > snapshot_fiscal_quarter_date
+       AND snap.is_open = TRUE
+       AND snap.is_edu_oss = FALSE
+       AND snap.is_jihu_account = FALSE
+       AND LOWER(snap.order_type_grouped) LIKE ANY ('%growth%', '%new%')
+       AND snap.is_stage_1_plus = TRUE
+       AND snap.forecast_category_name != 'Omitted'
+),
+
+
+
 all_booked_accounts AS (
 
   SELECT

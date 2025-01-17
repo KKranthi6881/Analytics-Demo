@@ -1,6 +1,8 @@
 {{ config(
-  materialized='table'
+  materialized='table',
+  tags=["mnpi_exception"]
   ) }}
+
 
 WITH target_geos AS (
   -- This table is the target subset of the assigned user geo values in Salesforce

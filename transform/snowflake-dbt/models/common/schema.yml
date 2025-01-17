@@ -1021,7 +1021,7 @@ models:
     description: Iterable's Campaign Metrics
     columns:
       - name: iterable_campaign_metric_sk
-        description: The unique ID of the iterable campaign
+        description: The unique ID of the iterable campaign/metric combo.
         data_tests:
           - not_null
           - unique

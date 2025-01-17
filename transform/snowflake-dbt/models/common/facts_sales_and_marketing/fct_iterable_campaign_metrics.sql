@@ -9,8 +9,7 @@
 SELECT
 
 -- Ids
-  {{ dbt_utils.generate_surrogate_key(['iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_template_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_metric_sk,
-
+  {{ dbt_utils.generate_surrogate_key(['prep_iterable_campaign_metrics.iterable_campaign_sk','iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_template_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_metric_sk,
   iterable_campaign_history_source.iterable_campaign_id,
   {{ get_date_id('iterable_campaign_history_source.iterable_campaign_updated_date') }} AS iterable_campaign_updated_date_id,
   iterable_campaign_history_source.iterable_campaign_template_id,

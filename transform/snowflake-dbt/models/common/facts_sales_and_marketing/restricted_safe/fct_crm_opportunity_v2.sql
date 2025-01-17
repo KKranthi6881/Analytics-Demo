@@ -52,7 +52,6 @@
     sdr_pipeline_contribution,
     stage_name,
     sa_tech_evaluation_close_status,
-    deal_path
     next_steps,
     competitors,
     product_category,
@@ -60,7 +59,6 @@
     products_purchased,
     intended_product_tier,
     downgrade_details,
-    critical_deal_flag,
     forecast_category_name,
     invoice_number,
     probability,
@@ -90,23 +88,23 @@
     opportunity_term,
     primary_solution_architect,
     growth_type,
-    opportunity_deal_size,
     deployment_preference,
     stage_name_3plus,
     stage_name_4plus,
     stage_category,
+    deal_path,
+    opportunity_deal_size,
     deal_category,
     deal_group,
     deal_size,
     calculated_deal_size,
     deal_path_engagement,
+    critical_deal_flag,
     sqs_bucket_engagement,
     sa_tech_evaluation_end_date,
     sa_tech_evaluation_start_date,
     calculated_partner_track,
     quote_start_date,
-    subscription_start_date,
-    subscription_end_date,
     resale_partner_name,
     record_type_name,
     next_steps,
@@ -120,7 +118,7 @@
     renewal_forecast_health,
     startup_type,
 
-    -- Source & Deal Path information
+    -- Source & Path information
     generated_source,
     lead_source,
     net_new_source_categories,
@@ -128,15 +126,13 @@
     sales_type,
     subscription_type,
     source_buckets,
-
     opportunity_development_representative,
     sdr_or_bdr,
     iqm_submitted_by_role,
     sdr_pipeline_contribution,
     stage_name,
     sa_tech_evaluation_close_status,
-    deal_path,
-
+ 
     -- Key Process Dates
     created_date_id,
     sales_accepted_date_id,
@@ -172,7 +168,7 @@
     days_in_stage,
     cycle_time_in_days,
 
-    -- stamped fields
+    -- Stamped fields
     crm_opp_owner_stamped_name,
     crm_account_owner_stamped_name,
     sao_crm_opp_owner_sales_segment_stamped,

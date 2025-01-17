@@ -343,7 +343,7 @@ combined_entitlement AS (
   FROM upa_accounts
   -- account information for the UPA's (for geo)
   LEFT JOIN {{ ref('sfdc_account_source') }} AS parent_account
-    ON upa_accounts.ultimate_parent_account_id = account.account_id
+    ON upa_accounts.ultimate_parent_account_id = parent_account.account_id
   -- upa account team members will also include all child account users
   LEFT JOIN {{ ref('sfdc_account_team_member_source') }} AS account_team_members
     ON upa_accounts.ultimate_parent_account_id = account_team_members.account_id

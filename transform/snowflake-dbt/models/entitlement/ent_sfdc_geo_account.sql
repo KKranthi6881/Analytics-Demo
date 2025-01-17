@@ -348,7 +348,4 @@ SELECT
 FROM combined
 LEFT JOIN geo_account_entitlement
   ON combined.user_email = gae.user_email
-GROUP BY 1, 2, 4
-
-
-transform/snowflake-dbt/models/entitlement/ent_sfdc_geo_account.sql
+GROUP BY 1, 2, 4;

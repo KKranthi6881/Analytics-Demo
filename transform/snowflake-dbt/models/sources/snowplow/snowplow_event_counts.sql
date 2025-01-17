@@ -16,7 +16,7 @@ WITH gitlab AS (
     IFF(REGEXP_LIKE(event_id, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'), event_id, NULL) AS clean_event_id,
   FROM {{ ref('snowplow_gitlab_good_events_source') }}
   WHERE clean_event_id IS NOT NULL
-  AND derived_tstamp =< CURRENT_TIMESTAMP::VARCHAR
+  AND derived_tstamp <= CURRENT_TIMESTAMP::VARCHAR
   {% if is_incremental() %}
     AND derived_tstamp > (SELECT MAX(last_checked)::VARCHAR FROM {{ this }})
   {% endif %}

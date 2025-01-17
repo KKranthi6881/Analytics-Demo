@@ -1,7 +1,7 @@
-{% set year_value = var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) | int %}
+{#% set year_value = var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) | int %}
 {% set month_value = var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) | int %}
 {% set start_date = modules.datetime.datetime(year_value, month_value, 1) %}
-{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %}
+{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %#}
 
 {{config({
     "materialized":"incremental",
@@ -13,13 +13,21 @@
   })
 }}
 
-WITH filtered_source as (
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+filtered_source as (
 
     SELECT
         event_id,
         derived_tstamp::DATE AS derived_tstamp_date,
         contexts
-    {% if target.name not in ("prod") -%}
+    {% if target.name in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
 
@@ -28,21 +36,22 @@ WITH filtered_source as (
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
 
     {%- endif %}
-
+    INNER JOIN clean_events
+      ON event_id = clean_events.clean_event_id
     WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ start_date }}'
-      AND derived_tstamp < '{{ end_date }}'
+      AND derived_tstamp >= '{{ get_start_date() }}'  
+      AND derived_tstamp < '{{ get_end_date() }}'
       AND uploaded_at < '{{ run_started_at }}'
     {% if is_incremental() %}
 
-      AND TRY_TO_TIMESTAMP(derived_tstamp) > (SELECT MAX(derived_tstamp_date) FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{ this }})
 
     {% endif %}
 )
 
 , base AS (
 
-    SELECT DISTINCT *
+    SELECT *
     FROM filtered_source
 
 )

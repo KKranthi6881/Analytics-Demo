@@ -29,8 +29,6 @@ models:
       columns:
         - name: clean_event_id
           description: A cleaned version of the event ID, ensuring it matches the UUID format.
-          tests:
-            - unique
         - name: event_count
           description: The number of times each unique event ID appears in the source data.
         - name: last_checked

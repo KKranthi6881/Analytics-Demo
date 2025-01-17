@@ -190,7 +190,7 @@
 ), final AS (
 
     SELECT
-      *,
+      combined_ping.*,
       raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users,
       TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
       (raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,

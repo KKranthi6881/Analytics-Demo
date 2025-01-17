@@ -287,7 +287,18 @@
         product_usage_data.successful_deployments_28_days_event,
         trial_final.is_engaged_during_trial,
         task_base.sa_task_count,
-        task_base.last_account_task_date
+        task_base.last_account_task_date,
+        CASE
+            WHEN trial_final.trial_start_date <= CURRENT_DATE
+                AND trial_final.trial_end_date > CURRENT_DATE
+            THEN TRUE
+            ELSE FALSE
+        END AS is_still_in_trial,
+        CASE
+            WHEN trial_final.trial_end_date <= CURRENT_DATE
+            THEN TRUE
+            ELSE FALSE
+        END AS is_finished_trial
     FROM rpt_lead_to_revenue
     LEFT JOIN trial_final
         ON rpt_lead_to_revenue.dim_crm_account_id=trial_final.dim_crm_account_id

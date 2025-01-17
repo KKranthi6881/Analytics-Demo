@@ -218,7 +218,7 @@
 
 )
 
-    SELECT DISTINCT
+    SELECT
         CONCAT('https://gitlab.lightning.force.com/lightning/r/Account/',rpt_lead_to_revenue.dim_crm_account_id,'/view') AS sfdc_account_url,
         product_usage_data.dim_namespace_id,
         product_usage_data.ping_created_at,

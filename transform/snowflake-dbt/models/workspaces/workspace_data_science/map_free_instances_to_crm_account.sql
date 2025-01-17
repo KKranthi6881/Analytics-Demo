@@ -2,7 +2,7 @@
 {{ config({
     "materialized": "incremental",
     "unique_key": "host_name",
-    "tags"=["mnpi_exception"]
+    "tags": ["mnpi_exception"]
     })
 }}
 

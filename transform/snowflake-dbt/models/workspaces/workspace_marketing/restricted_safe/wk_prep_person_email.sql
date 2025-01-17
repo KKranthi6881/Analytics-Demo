@@ -147,7 +147,7 @@
 ), customer_dot_person AS (
 
     SELECT
-        'Customerdot' AS source_system,
+        'CustomersDot' AS source_system,
         customer_first_name AS first_name,
         company,
         customer_id AS customer_dot_person_id,

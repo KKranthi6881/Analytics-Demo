@@ -47,3 +47,4 @@ SELECT DISTINCT
 FROM split_geo_account_users
 LEFT JOIN geo_table
   ON split_geo_account_users.user_email = geo_table.user_email
+  

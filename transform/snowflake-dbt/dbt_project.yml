@@ -460,6 +460,10 @@ models:
         +schema: zengrc
         +materialized: view
 
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
+
       zoominfo:
         +schema: zoominfo
         +materialized: table

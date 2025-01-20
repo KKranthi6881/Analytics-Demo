@@ -6356,6 +6356,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - dpoosarla:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - swiskow:
       member_of:
         - snowflake_analyst
@@ -7159,6 +7164,10 @@ users:
       can_login: true
       member_of:
         - stejacks
+  - dpoosarla:
+      can_login: true
+      member_of:
+        - dpoosarla
   - mvanremmerden:
       can_login: true
       member_of:

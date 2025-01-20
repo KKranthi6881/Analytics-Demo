@@ -27,8 +27,8 @@ renamed AS (
     isclosed::BOOLEAN                                        AS is_closed,
     iswon::BOOLEAN                                           AS is_won,
     valid_deal_count__c::FLOAT                               AS valid_deal_count,
-    closedate::TIMESTAMP_TZ                                  AS close_date,
-    createddate::TIMESTAMP_TZ                                AS created_date,
+    closedate::TIMESTAMP_NTZ                                  AS close_date,
+    createddate::TIMESTAMP_NTZ                                AS created_date,
     deployment_preference__c::VARCHAR                        AS deployment_preference,
     sql_source__c::VARCHAR                                   AS generated_source,
     leadsource::VARCHAR                                      AS lead_source,
@@ -43,9 +43,9 @@ renamed AS (
     business_development_representative__c::VARCHAR          AS crm_business_dev_rep_id,
     bdr_lu__c::VARCHAR                                       AS crm_business_dev_rep_id_lookup,
     bdr_sdr__c::VARCHAR                                      AS opportunity_development_representative,
-    sales_accepted_date__c::TIMESTAMP_TZ                     AS sales_accepted_date,
+    sales_accepted_date__c::TIMESTAMP_NTZ                     AS sales_accepted_date,
     engagement_type__c::VARCHAR                              AS sales_path,
-    sales_qualified_date__c::TIMESTAMP_TZ                    AS sales_qualified_date,
+    sales_qualified_date__c::TIMESTAMP_NTZ                    AS sales_qualified_date,
     iqm_submitted_by_role__c::VARCHAR                        AS iqm_submitted_by_role,
     type::VARCHAR                                            AS sales_type,
     -- MR: https://gitlab.com/gitlab-data/analytics/-/merge_requests/11214
@@ -59,7 +59,7 @@ renamed AS (
     critical_deal_flag__c::VARCHAR                           AS critical_deal_flag,
     forecastcategoryname::VARCHAR                            AS forecast_category_name,
     incremental_acv_2__c::FLOAT                              AS forecasted_iacv,
-    iacv_created_date__c::TIMESTAMP_TZ                       AS iacv_created_date,
+    iacv_created_date__c::TIMESTAMP_NTZ                       AS iacv_created_date,
     incremental_acv__c::FLOAT                                AS incremental_acv,
     invoice_number__c::VARCHAR                               AS invoice_number,
     is_refund_opportunity__c::FLOAT                          AS is_refund,
@@ -82,7 +82,7 @@ renamed AS (
     renewal_amount__c::FLOAT                                 AS renewal_amount,
     sdr_pipeline_contribution__c::FLOAT                      AS sdr_pipeline_contribution,
     solutions_to_be_replaced__c::VARCHAR                     AS solutions_to_be_replaced,
-    x3_technical_evaluation_date__c::TIMESTAMP_TZ            AS technical_evaluation_date,
+    x3_technical_evaluation_date__c::TIMESTAMP_NTZ            AS technical_evaluation_date,
     amount::FLOAT                                            AS total_contract_value,
     recurring_amount__c::FLOAT                               AS recurring_amount,
     true_up_amount__c::FLOAT                                 AS true_up_amount,
@@ -154,15 +154,15 @@ renamed AS (
     days_in_3_technical_evaluation__c::FLOAT                 AS days_in_3_technical_evaluation,
     days_in_4_proposal__c::FLOAT                             AS days_in_4_proposal,
     days_in_5_negotiating__c::FLOAT                          AS days_in_5_negotiating,
-    x0_pending_acceptance_date__c::TIMESTAMP_TZ              AS stage_0_pending_acceptance_date,
-    x1_discovery_date__c::TIMESTAMP_TZ                       AS stage_1_discovery_date,
-    x2_scoping_date__c::TIMESTAMP_TZ                         AS stage_2_scoping_date,
-    x3_technical_evaluation_date__c::TIMESTAMP_TZ            AS stage_3_technical_evaluation_date,
-    x4_proposal_date__c::TIMESTAMP_TZ                        AS stage_4_proposal_date,
-    x5_negotiating_date__c::TIMESTAMP_TZ                     AS stage_5_negotiating_date,
-    x6_awaiting_signature_date__c::TIMESTAMP_TZ              AS stage_6_awaiting_signature_date,
-    x6_closed_won_date__c::TIMESTAMP_TZ                      AS stage_6_closed_won_date,
-    x7_closed_lost_date__c::TIMESTAMP_TZ                     AS stage_6_closed_lost_date,
+    x0_pending_acceptance_date__c::TIMESTAMP_NTZ              AS stage_0_pending_acceptance_date,
+    x1_discovery_date__c::TIMESTAMP_NTZ                       AS stage_1_discovery_date,
+    x2_scoping_date__c::TIMESTAMP_NTZ                         AS stage_2_scoping_date,
+    x3_technical_evaluation_date__c::TIMESTAMP_NTZ            AS stage_3_technical_evaluation_date,
+    x4_proposal_date__c::TIMESTAMP_NTZ                        AS stage_4_proposal_date,
+    x5_negotiating_date__c::TIMESTAMP_NTZ                     AS stage_5_negotiating_date,
+    x6_awaiting_signature_date__c::TIMESTAMP_NTZ              AS stage_6_awaiting_signature_date,
+    x6_closed_won_date__c::TIMESTAMP_NTZ                      AS stage_6_closed_won_date,
+    x7_closed_lost_date__c::TIMESTAMP_NTZ                     AS stage_6_closed_lost_date,
 
     -- channel reporting
     -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6072
@@ -210,8 +210,8 @@ renamed AS (
 
     -- original issue: https://gitlab.com/gitlab-data/analytics/-/issues/6577
     sa_validated_tech_evaluation_close_statu__c::VARCHAR     AS sa_tech_evaluation_close_status,
-    sa_validated_tech_evaluation_end_date__c::TIMESTAMP_TZ   AS sa_tech_evaluation_end_date,
-    sa_validated_tech_evaluation_start_date__c::TIMESTAMP_TZ AS sa_tech_evaluation_start_date,
+    sa_validated_tech_evaluation_end_date__c::TIMESTAMP_NTZ   AS sa_tech_evaluation_end_date,
+    sa_validated_tech_evaluation_start_date__c::TIMESTAMP_NTZ AS sa_tech_evaluation_start_date,
 
     -- flag to identify eligible booking deals, excluding jihu - issue: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
     fp_a_master_bookings_flag__c::BOOLEAN                    AS fpa_master_bookings_flag,
@@ -222,10 +222,10 @@ renamed AS (
     -- vsa data - issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2399
     vsa_readout__c::VARCHAR                                  AS vsa_readout,
     vsa_start_date_net_arr__c::FLOAT                         AS vsa_start_date_net_arr,
-    vsa_start_date__c::TIMESTAMP_TZ                          AS vsa_start_date,
+    vsa_start_date__c::TIMESTAMP_NTZ                          AS vsa_start_date,
     vsa_url__c::VARCHAR                                      AS vsa_url,
     vsa_status__c::VARCHAR                                   AS vsa_status,
-    vsa_end_date__c::TIMESTAMP_TZ                            AS vsa_end_date,
+    vsa_end_date__c::TIMESTAMP_NTZ                            AS vsa_end_date,
 
     -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
     downgrade_details__c::VARCHAR                            AS downgrade_details,
@@ -244,17 +244,17 @@ renamed AS (
 
     -- metadata
     isdeleted::BOOLEAN                                       AS is_deleted,
-    lastactivitydate::TIMESTAMP_TZ                           AS last_activity_date,
-    sales_last_activity_date__c::TIMESTAMP_TZ                AS sales_last_activity_date,
+    lastactivitydate::TIMESTAMP_NTZ                           AS last_activity_date,
+    sales_last_activity_date__c::TIMESTAMP_NTZ                AS sales_last_activity_date,
     recordtypeid::VARCHAR                                    AS record_type_id,
     dbt_scd_id::VARCHAR                                      AS dbt_scd_id,
-    dbt_updated_at::TIMESTAMP_LTZ                            AS dbt_updated_at,
-    dbt_valid_from::TIMESTAMP_TZ                             AS dbt_valid_from,
-    dbt_valid_to::TIMESTAMP_TZ                               AS dbt_valid_to,
-    _sdc_received_at::TIMESTAMP_TZ                           AS sdc_received_at,
+    dbt_updated_at::TIMESTAMP_NTZ                            AS dbt_updated_at,
+    dbt_valid_from::TIMESTAMP_NTZ                             AS dbt_valid_from,
+    dbt_valid_to::TIMESTAMP_NTZ                               AS dbt_valid_to,
+    _sdc_received_at::TIMESTAMP_NTZ                           AS sdc_received_at,
     _sdc_sequence::NUMBER                                    AS sdc_sequence,
-    _sdc_batched_at::TIMESTAMP_TZ                            AS sdc_batched_at,
-    _sdc_extracted_at::TIMESTAMP_TZ                          AS sdc_extracted_at
+    _sdc_batched_at::TIMESTAMP_NTZ                            AS sdc_batched_at,
+    _sdc_extracted_at::TIMESTAMP_NTZ                          AS sdc_extracted_at
   FROM source
 )
 

@@ -19,6 +19,12 @@
     {%- set update_columns = get_merge_update_columns(merge_update_columns, merge_exclude_columns, dest_columns) -%}
     {%- set sql_header = config.get('sql_header', none) -%}
 
+    {% set formatted_merge_sum_columns = [] %}
+    {% for column in merge_sum_columns %}
+      {% set formatted_column = '"' ~ column.strip().upper() ~ '"' %}
+      {% do formatted_merge_sum_columns.append(formatted_column) %}
+    {% endfor %}
+
     {% if unique_key %}
         {% if unique_key is sequence and unique_key is not mapping and unique_key is not string %}
             {% for key in unique_key %}
@@ -42,11 +48,10 @@
     merge into {{ target }} as DBT_INTERNAL_DEST
         using {{ source }} as DBT_INTERNAL_SOURCE
         on {{"(" ~ predicates | join(") and (") ~ ")"}}
-    
     {% if unique_key %}
     when matched then update set
         {% for column_name in update_columns -%}
-            {{ column_name }} = DBT_INTERNAL_SOURCE.{{ column_name }} {%- if column_name in merge_sum_columns %} + DBT_INTERNAL_DEST.{{ column_name }} {%- endif %}
+            {{ column_name }} = DBT_INTERNAL_SOURCE.{{ column_name }} {%- if column_name in formatted_merge_sum_columns %} + DBT_INTERNAL_DEST.{{ column_name }} {%- endif %}
             {%- if not loop.last %}, {%- endif %}
         {%- endfor %}
     {% endif %}

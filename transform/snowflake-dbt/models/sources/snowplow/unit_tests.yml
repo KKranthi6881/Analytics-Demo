@@ -12,7 +12,7 @@ unit_tests:
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00'}
       - input: this
         rows:
-          - {last_checked: '2023-04-30 23:59:59'}
+          - {last_checked_at: '2023-04-30 23:59:59'}
 
     expect:
       rows:
@@ -31,7 +31,7 @@ unit_tests:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:30:00'}
       - input: this
         rows:
-          - {last_checked: '2023-04-30 23:59:59'}
+          - {last_checked_at: '2023-04-30 23:59:59'}
 
     expect:
       rows:

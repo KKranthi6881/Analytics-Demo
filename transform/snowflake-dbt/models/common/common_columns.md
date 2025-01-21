@@ -564,7 +564,7 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% docs is_internal_installation %}
 
-Boolean flag set to True if the installation meets our "internal" criteria, which is defined in `dim_installation`.
+Boolean flag set to True if the installation is listed in the `internal_gitlab_installations.csv` seed file. This identification is implemented through a left join with the seed file. Currently, these are manually identified and added to the seed file.
 
 {% enddocs %}
 

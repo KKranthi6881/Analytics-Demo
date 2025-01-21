@@ -201,11 +201,8 @@
       raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
       IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
       CASE
-        WHEN combined_ping.hostname ILIKE 'staging.%' THEN TRUE
-        WHEN combined_ping.hostname IN (
-          'staging.gitlab.com',
-          'dr.gitlab.com'
-        )  THEN TRUE
+        WHEN combined_ping.hostname ILIKE 'staging.%'
+          OR WHEN combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
         ELSE FALSE 
       END                                                                              AS is_staging
 

@@ -104,11 +104,8 @@ seat_link_installations AS (
       )                                                                                           AS product_deployment_type,
     IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)                      AS is_internal,
     CASE
-      WHEN prep_latest_seat_link_installation.host_name ILIKE 'staging.%' THEN TRUE
-      WHEN prep_latest_seat_link_installation.host_name IN (
-        'staging.gitlab.com',
-        'dr.gitlab.com'
-      )  THEN TRUE
+      WHEN prep_latest_seat_link_installation.host_name ILIKE 'staging.%'
+        OR prep_latest_seat_link_installation.host_name = 'dr.gitlab.com' THEN TRUE
       ELSE FALSE 
     END                                                                                           AS is_staging
   FROM prep_latest_seat_link_installation

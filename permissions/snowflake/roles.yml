@@ -457,9 +457,7 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -536,10 +534,8 @@ roles:
         - dbt_analytics_sensitive
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -565,8 +561,6 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -1067,7 +1061,6 @@ roles:
         - bamboohr_analytics
         - boneyard
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - sheetload
         - snapshots

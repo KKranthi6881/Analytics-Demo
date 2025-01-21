@@ -6266,6 +6266,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - karmstrong:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - nisong:
       member_of:
         - analyst_growth
@@ -7213,6 +7218,10 @@ users:
       can_login: true
       member_of:
         - lvarathan
+  - karmstrong:
+      can_login: true
+      member_of:
+        - karmstrong
   - dgonzalez:
       can_login: true
       member_of:

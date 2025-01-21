@@ -8,8 +8,12 @@ WITH actuals AS (
   SELECT * 
   FROM {{ ref('fct_crm_opportunity_daily_snapshot') }}
   
+  WHERE 
+    -- Temporarily exclude Opportunities with invalid Net ARR until upstream fix
+    dim_crm_opportunity_id NOT IN ('006PL00000DbFIMYA3', '006PL000007PcFmYAK', '0068X00001GNxnNQAT')
+
   {% if is_incremental() %}
-    WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+    AND snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
   {% endif %}
 
 ),

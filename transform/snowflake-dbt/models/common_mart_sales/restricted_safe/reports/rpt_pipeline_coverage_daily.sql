@@ -63,6 +63,8 @@ daily_actuals AS (
     SUM(open_3plus_net_arr_in_snapshot_quarter) AS open_3plus_net_arr_in_snapshot_quarter,
     SUM(open_4plus_net_arr_in_snapshot_quarter) AS open_4plus_net_arr_in_snapshot_quarter
   FROM actuals
+  -- Temporarily exclude Opportunities with invalid Net ARR until upstream fix
+  WHERE dim_crm_opportunity_id NOT IN ('006PL00000DbFIMYA3', '006PL000007PcFmYAK', '0068X00001GNxnNQAT')
   {{ dbt_utils.group_by(n=7) }}
 ),
 

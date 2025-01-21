@@ -23,6 +23,8 @@ final AS (
       WHEN source != 'targets_actuals' AND snapshot_date < CURRENT_DATE() THEN snapshot_date 
       ELSE NULL 
     END) OVER ()                                                        AS max_snapshot_date, -- We want to ensure we have the max_snapshot_date that comes from the actuals in every row but excluding the future dates we have in the targets data 
+
+    -- to be cleaned up
     FLOOR((DATEDIFF(day, current_first_day_of_fiscal_quarter, max_snapshot_date) / 7)) 
                                                                         AS most_recent_snapshot_week
   FROM unioned 
@@ -33,6 +35,9 @@ final AS (
     OR open_1plus_deal_count_in_snapshot_quarter IS NOT NULL
     OR closed_deals_in_snapshot_quarter IS NOT NULL
     OR created_arr_in_snapshot_quarter IS NOT NULL)
+
+  -- Temporarily exclude Opportunities with invalid Net ARR until upstream fix
+  AND dim_crm_opportunity_id NOT IN ('006PL00000DbFIMYA3', '006PL000007PcFmYAK', '0068X00001GNxnNQAT')
 
 )
 

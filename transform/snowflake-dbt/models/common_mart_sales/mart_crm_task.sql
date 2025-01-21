@@ -144,6 +144,7 @@
     dim_crm_task.is_opportunity_followup_email_task,
     dim_crm_task.is_opportunity_initiation_call_task,
     dim_crm_task.is_opportunity_followup_call_task,
+    dim_crm_task.is_created_by_groove,
     fct_crm_task.hours_waiting_before_task,
     fct_crm_task.hours_waiting_before_email_task,
     fct_crm_task.call_task_duration_in_seconds,
@@ -170,7 +171,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rkohnke",
+    updated_by="@chrissharp",
     created_date="2022-12-05",
-    updated_date="2024-07-31"
+    updated_date="2025-01-15"
 ) }}

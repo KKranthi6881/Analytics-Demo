@@ -202,7 +202,7 @@
       IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
       CASE
         WHEN combined_ping.hostname ILIKE 'staging.%'
-          OR WHEN combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
+          OR combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
         ELSE FALSE 
       END                                                                              AS is_staging
 

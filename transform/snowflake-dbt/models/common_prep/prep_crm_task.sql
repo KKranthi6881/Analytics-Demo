@@ -49,6 +49,7 @@ WITH source AS (
       source.outreach_meeting_type,
       source.customer_interaction_sentiment,
       source.task_owner_role,
+      source.is_created_by_groove,
 
       -- Activity infromation
       source.activity_disposition,

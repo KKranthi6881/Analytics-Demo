@@ -73,7 +73,7 @@ tables:
       SELECT id
       , updated_at
       , name
-      , stage
+      , NULL as stage
       , ref
       , description
       , project_id
@@ -1106,11 +1106,7 @@ tables:
         '202112-09-07 09:30:00+00'
         , '12023-07-06 20:09:00+00'
         , '12023-07-06 10:53:00+00'
-        , '2026-01-08 19:32:00+00 BC' 
-        , '2026-01-08 23:17:00+00 BC' 
-        , '2026-01-08 17:21:00+00 BC'
-        , '2026-01-05 17:13:00+00 BC' 
-        )
+        ) AND occurred_at::VARCHAR NOT LIKE '%BC%'
     deletes_exempt: True
     is_incremental: True
     database_type: main

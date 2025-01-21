@@ -4125,3 +4125,9 @@ Indicates if the user is NULL (does not exist).
 The latest event_date_timestamp for that grain. Used in downstream fct_event_namespace_monthly model to calculate the plan.
 
 {% enddocs %}
+
+{% docs pipeline_name_internal_only %}
+
+Name of the pipeline. Populated only for internal pipelines.
+
+{% enddocs %}

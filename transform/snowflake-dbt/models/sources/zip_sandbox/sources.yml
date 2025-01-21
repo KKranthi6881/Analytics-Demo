@@ -10,3 +10,4 @@ sources:
  
    tables:
      - name: requests
+     - name: vendors

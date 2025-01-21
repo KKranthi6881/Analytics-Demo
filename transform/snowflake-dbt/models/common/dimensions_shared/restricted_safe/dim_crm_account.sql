@@ -117,6 +117,8 @@ final AS (
     prep_crm_account.demandbase_trending_offsite_intent,
     prep_crm_account.demandbase_trending_onsite_engagement,
     prep_crm_account.account_domains,
+    prep_crm_account.account_domain_1,
+    prep_crm_account.account_domain_2,
     prep_crm_account.is_locally_managed_account,
     prep_crm_account.is_strategic_account,
     prep_crm_account.partner_track,

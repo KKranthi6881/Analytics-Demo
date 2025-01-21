@@ -73,7 +73,7 @@ tables:
       SELECT id
       , updated_at
       , name
-      , stage
+      , NULL as stage
       , ref
       , description
       , project_id

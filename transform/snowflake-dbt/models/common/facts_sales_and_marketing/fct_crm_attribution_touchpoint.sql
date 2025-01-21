@@ -119,7 +119,7 @@ WITH bizible_attribution_touchpoints AS (
             THEN TRUE
           ELSE FALSE
       END AS is_mgp_opportunity
-      FROM FROM bizible_attribution_touchpoints
+      FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
       WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')

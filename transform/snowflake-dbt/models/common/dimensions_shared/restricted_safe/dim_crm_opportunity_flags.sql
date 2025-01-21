@@ -66,7 +66,7 @@ limit 1
       is_eligible_open_pipeline,
       is_eligible_asp_analysis,
       is_eligible_age_analysis,
-      is_eligible_churn_contraction
+      is_eligible_churn_contraction,
 
       -- Competitor Flags
       competitors_other_flag,

@@ -25,9 +25,6 @@ calculations AS (
         except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees'],
       ) 
     }},
-
-
-
     CASE
       WHEN is_web_portal_purchase THEN 'Web Direct'
       WHEN net_arr < 5000 THEN '<5K'
@@ -36,7 +33,7 @@ calculations AS (
       WHEN net_arr < 250000 THEN '100-250K'
       WHEN net_arr > 250000 THEN '250K+'
       ELSE 'Missing opportunity_deal_size'
-    END                                                                                     AS opportunity_deal_size,
+    END                                                                                    AS opportunity_deal_size,
     -- dates & date ids
     {{ get_date_id('source.iacv_created_date') }}                                           AS arr_created_date_id,
     {{ get_date_id('source.created_date') }}                                                AS created_date_id,
@@ -57,22 +54,20 @@ calculations AS (
     {{ get_date_id('source.subscription_start_date') }}                                     AS subscription_start_date_id,
     {{ get_date_id('source.subscription_end_date') }}                                       AS subscription_end_date_id,
     {{ get_date_id('source.sales_qualified_date') }}                                        AS sales_qualified_date_id,
-    
-    -- Opportunity fields
-    source.opportunity_id                                                                   AS dim_crm_opportunity_id,
-    {{ get_keyed_nulls('source.owner_id') }}                                                AS dim_crm_user_id,
-    source.account_id                                                                       AS dim_crm_account_id,
-    source.parent_opportunity_id                                                            AS dim_parent_crm_opportunity_id,
-    source.iacv_created_date                                                                AS arr_created_date,
-    source.user_geo_stamped                                                                 AS crm_opp_owner_geo_stamped,
-    source.user_region_stamped                                                              AS crm_opp_owner_region_stamped,
-    source.user_area_stamped                                                                AS crm_opp_owner_area_stamped,
-    source.user_business_unit_stamped                                                       AS crm_opp_owner_business_unit_stamped,
-    source.net_arr                                                                          AS raw_net_arr,
-    source.order_type_stamped                                                               AS order_type,
-    source.opportunity_term                                                                 AS opportunity_term_base,
 
-   
+    -- Opportunity fields
+    source.opportunity_id                                                                  AS dim_crm_opportunity_id,
+    {{ get_keyed_nulls('source.owner_id') }}                                               AS dim_crm_user_id,
+    source.account_id                                                                      AS dim_crm_account_id,
+    source.parent_opportunity_id                                                           AS dim_parent_crm_opportunity_id,
+    source.iacv_created_date                                                               AS arr_created_date,
+    source.user_geo_stamped                                                                AS crm_opp_owner_geo_stamped,
+    source.user_region_stamped                                                             AS crm_opp_owner_region_stamped,
+    source.user_area_stamped                                                               AS crm_opp_owner_area_stamped,
+    source.user_business_unit_stamped                                                      AS crm_opp_owner_business_unit_stamped,
+    source.net_arr                                                                         AS raw_net_arr,
+    source.order_type_stamped                                                              AS order_type,
+    source.opportunity_term                                                                AS opportunity_term_base,
 
     -- Timestamp and Dates
     DATEDIFF(DAYS, last_activity_date::DATE, CURRENT_DATE)                                 AS days_since_last_activity,
@@ -87,7 +82,7 @@ calculations AS (
       WHEN stage_name = '4-Proposal' THEN DATEDIFF(DAYS, stage_4_proposal_date::DATE, CURRENT_DATE::DATE) + 1
       WHEN stage_name = '5-Negotiating' THEN DATEDIFF(DAYS, stage_5_negotiating_date::DATE, CURRENT_DATE::DATE) + 1
       WHEN stage_name = '6-Awaiting Signature' THEN DATEDIFF(DAYS, stage_6_awaiting_signature_date::DATE, CURRENT_DATE::DATE) + 1
-    END AS days_in_stage,
+    END                                                                                    AS days_in_stage,
     -- The fiscal year has to be created from scratch instead of joining to the date model because of sales practices which put close dates out 100+ years in the future
     CASE
       WHEN DATE_PART('month', source.close_date) < 2
@@ -117,7 +112,7 @@ calculations AS (
     -- Hierarchy
     {{ sales_hierarchy_sales_segment_cleaning('user_segment') }}                           AS user_segment_stamped,
     {{ sales_segment_region_grouped('user_segment_stamped', 'user_geo_stamped', 'user_region_stamped') }}
-                                                                                           AS user_segment_region_stamped_grouped,
+      AS user_segment_region_stamped_grouped,
     CONCAT(
       user_segment_stamped,
       '-',
@@ -146,13 +141,11 @@ calculations AS (
       ELSE sao_crm_opp_owner_sales_segment_stamped
     END                                                                                    AS sao_crm_opp_owner_sales_segment_stamped_grouped,
     {{ sales_segment_region_grouped('sao_crm_opp_owner_sales_segment_stamped', 'sao_crm_opp_owner_geo_stamped', 'sao_crm_opp_owner_region_stamped') }}
-                                                                                           AS sao_crm_opp_owner_segment_region_stamped_grouped,
+      AS sao_crm_opp_owner_segment_region_stamped_grouped,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS sales_segment,
     {{ sales_segment_cleaning('ultimate_parent_sales_segment_emp') }}                      AS parent_segment,
     COALESCE({{ sales_segment_cleaning('sales_segmentation_employees') }}, 'Unknown')      AS division_sales_segment_stamped,
     {{ channel_type('sqs_bucket_engagement', 'order_type_stamped') }}                      AS channel_type,
-
-
     CASE
       WHEN stage_name IN (
           '8-Closed Lost', 'Closed Lost', '9-Unqualified',
@@ -206,24 +199,26 @@ calculations AS (
     END                                                                                    AS sdr_or_bdr,
     COALESCE(source.reason_for_loss, source.downgrade_reason)                              AS reason_for_loss_staged,
     CASE
-      WHEN reason_for_loss_staged IN ('Do Nothing','Other','Competitive Loss','Operational Silos')
+      WHEN reason_for_loss_staged IN ('Do Nothing', 'Other', 'Competitive Loss', 'Operational Silos')
         OR reason_for_loss_staged IS NULL
         THEN 'Unknown'
-      WHEN reason_for_loss_staged IN ('Missing Feature','Product value/gaps','Product Value / Gaps',
-                                        'Stayed with Community Edition','Budget/Value Unperceived')
+      WHEN reason_for_loss_staged IN (
+          'Missing Feature', 'Product value/gaps', 'Product Value / Gaps',
+          'Stayed with Community Edition', 'Budget/Value Unperceived'
+        )
         THEN 'Product Value / Gaps'
-      WHEN reason_for_loss_staged IN ('Lack of Engagement / Sponsor','Went Silent','Evangelist Left')
+      WHEN reason_for_loss_staged IN ('Lack of Engagement / Sponsor', 'Went Silent', 'Evangelist Left')
         THEN 'Lack of Engagement / Sponsor'
-      WHEN reason_for_loss_staged IN ('Loss of Budget','No budget')
+      WHEN reason_for_loss_staged IN ('Loss of Budget', 'No budget')
         THEN 'Loss of Budget'
       WHEN reason_for_loss_staged = 'Merged into another opportunity'
         THEN 'Merged Opp'
       WHEN reason_for_loss_staged = 'Stale Opportunity'
         THEN 'No Progression - Auto-close'
-      WHEN reason_for_loss_staged IN ('Product Quality / Availability','Product quality/availability')
+      WHEN reason_for_loss_staged IN ('Product Quality / Availability', 'Product quality/availability')
         THEN 'Product Quality / Availability'
       ELSE reason_for_loss_staged
-    END                                                                                   AS reason_for_loss_calc,
+    END                                                                                    AS reason_for_loss_calc,
 
     -- Stage Name Calculations
     CASE

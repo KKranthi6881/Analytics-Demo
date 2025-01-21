@@ -428,8 +428,6 @@ unioned_legacy_ramps AS (
     FROM ramp_non_1_all_versions
 ),
 
-
-
 -- Identify the start and end date of the ramp
 
 all_legacy_ramps_term AS (
@@ -593,3 +591,11 @@ UNION
 SELECT *
 FROM new_ramps_final
 )
+
+{{ dbt_audit(
+cte_ref="final",
+created_by="@apiaseczna",
+updated_by="@apiaseczna",
+created_date="2025-01-21",
+updated_date="2025-01-21"
+) }}

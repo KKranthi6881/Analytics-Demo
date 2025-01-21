@@ -981,3 +981,9 @@ This order exemplifies perfectly what is happening in the table `customers_db_or
 A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
 
 {% enddocs %}
+
+{% docs prep_ramp_subscription %}
+
+A table to show the ramps booked - union of the legacy and new ramp structure.
+
+{% enddocs %}

@@ -831,6 +831,29 @@ models:
           - not_null
       - name: valid_to
 
+  - name: prep_ramp_subscription
+    description: '{{ doc("prep_ramp_subscription") }}'
+    columns:
+      - name: dim_subscription_id
+        description: single subscription version
+        data_tests:
+          - not_null
+          - unique
+      - name: ramp_interval_start_date
+        description: start date of the single ramp interval
+      - name: ramp_interval_end_date
+        description: end date of the single ramp interval
+      - name: ramp_start_date
+        description: start date of the whole ramp term
+      - name: ramp_end_date
+        description: end date of the whole ramp term
+      - name: ramp_interval_count
+        description: count of ramp intervals within the ramp term
+      - name: ramp_interval_term
+        description: single interval term
+      - name: full_ramp_termm
+        description: the full term of the ramp
+
   - name: prep_sales_qualified_source
     description: '{{ doc("prep_sales_qualified_source") }}'
     columns:

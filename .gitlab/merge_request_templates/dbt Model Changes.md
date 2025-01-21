@@ -4,7 +4,7 @@
 --->
 
 
-Please see the [dbt change workflow](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/dbt-change-workflow/) handbook page for details on these sections.
+Please see the [dbt change workflow](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/dbt-change-workflow/) handbook page for details on these sections.
 
 ## Plan
 

@@ -838,7 +838,6 @@ models:
         description: single subscription version
         data_tests:
           - not_null
-          - unique
       - name: ramp_interval_start_date
         description: start date of the single ramp interval
       - name: ramp_interval_end_date

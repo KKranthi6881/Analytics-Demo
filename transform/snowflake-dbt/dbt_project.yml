@@ -258,7 +258,10 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
       discourse:
         +materialized: table
         +schema: discourse

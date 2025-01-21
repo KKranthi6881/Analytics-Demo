@@ -290,6 +290,7 @@
       dim_crm_opportunity.stage_name,
       dim_crm_opportunity.reason_for_loss,
       fct_crm_opportunity.is_sao,
+      fct_crm_attribution_touchpoint.is_mgp_opportunity,
       dim_crm_opportunity.deal_path AS deal_path_name,
       dim_crm_opportunity.order_type,
       dim_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,
@@ -365,27 +366,10 @@
     FROM  joined
     {{dbt_utils.group_by(n=2)}}
 
-), mgp_base AS (
-
-    SELECT DISTINCT
-      dim_crm_opportunity_id,
-      order_type,
-      CASE
-          WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
-            THEN TRUE
-          WHEN order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
-            THEN TRUE
-          ELSE FALSE
-      END AS is_mgp_opportunity
-      FROM joined
-      WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')
-      {{dbt_utils.group_by(n=2)}}
-
 ), final AS (
 
     SELECT
       joined.*,
-      mgp_base.is_mgp_opportunity,
       linear_base.touchpoints_per_opportunity,
       (joined.opps_per_touchpoint / NULLIF(linear_base.touchpoints_per_opportunity,0)) AS l_weight,
       (joined.net_arr * l_weight) AS linear_net_arr
@@ -404,5 +388,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-02-18",
-    updated_date="2025-01-16"
+    updated_date="2025-01-21"
 ) }}

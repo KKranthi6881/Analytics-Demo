@@ -107,6 +107,24 @@ WITH bizible_attribution_touchpoints AS (
     normalised_data_driven_weight AS data_driven_model_weight
   FROM data_driven_weight_calculation_base
 
+), mgp_base AS (
+
+    SELECT DISTINCT
+      dim_crm_opportunity_id,
+      order_type,
+      CASE
+          WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
+            THEN TRUE
+          WHEN order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
+            THEN TRUE
+          ELSE FALSE
+      END AS is_mgp_opportunity
+      FROM FROM bizible_attribution_touchpoints
+      LEFT JOIN prep_crm_opportunity
+        ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
+      WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')
+      {{dbt_utils.group_by(n=2)}}
+
 ), campaigns_per_opp AS (
 
     SELECT
@@ -175,8 +193,8 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_revenue_lead_conversion,
       bizible_attribution_touchpoints.bizible_revenue_u_shaped,
       bizible_attribution_touchpoints.bizible_revenue_w_shaped,
-      bizible_attribution_touchpoints.bizible_created_date
-
+      bizible_attribution_touchpoints.bizible_created_date,
+      mgp_base.is_mgp_opportunity
     FROM bizible_attribution_touchpoints
     LEFT JOIN crm_person
       ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
@@ -186,6 +204,8 @@ WITH bizible_attribution_touchpoints AS (
       ON bizible_attribution_touchpoints.opportunity_id =  campaigns_per_opp.opportunity_id
     LEFT JOIN opps_per_touchpoint
       ON bizible_attribution_touchpoints.touchpoint_id = opps_per_touchpoint.touchpoint_id
+    LEFT JOIN mgp_base
+      ON opporunity_dimensions.dim_crm_opportunity_id=mgp_base.dim_crm_opportunity_id
     LEFT JOIN data_driven_weight_calculation_final
       ON bizible_attribution_touchpoints.touchpoint_id = data_driven_weight_calculation_final.dim_crm_touchpoint_id
 
@@ -196,5 +216,5 @@ WITH bizible_attribution_touchpoints AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2025-01-16"
+    updated_date="2025-01-21"
 ) }}

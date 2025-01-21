@@ -414,6 +414,4 @@ models:
       - name: is_duo_pro_trial
         description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
       - name: is_duo_enterprise_trial
-        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.
-      - name: namespace_is_internal
-        description: '{{ doc("namespace_is_internal") }}'
+        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.      

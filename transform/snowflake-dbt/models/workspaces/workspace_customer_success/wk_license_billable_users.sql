@@ -34,7 +34,6 @@ zuora_base AS (
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS reporting_date,
 
     map_namespace_subscription_product.dim_namespace_id::INT                                                                                           AS dim_namespace_id,
-    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                                                                             AS namespace_is_internal,
     map_installation_subscription_product.dim_installation_id::VARCHAR                                                                                 AS dim_installation_id,
 
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
@@ -50,8 +49,6 @@ zuora_base AS (
     ON prep_charge_mrr_daily.date_actual = map_installation_subscription_product.date_actual
       AND prep_charge_mrr_daily.dim_subscription_id = map_installation_subscription_product.dim_subscription_id
       AND prep_charge_mrr_daily.dim_product_detail_id = map_installation_subscription_product.dim_product_detail_id
-  LEFT JOIN prep_namespace
-    ON map_namespace_subscription_product.dim_namespace_id = prep_namespace.dim_namespace_id
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
   WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
@@ -110,28 +107,24 @@ dotcom_add_on_purchases AS (
   SELECT 
     purchases_snapshot.id,
     purchases_snapshot.namespace_id,
-    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE) AS namespace_is_internal,
     purchases_snapshot.subscription_add_on_id,
     purchases_snapshot.quantity,
     purchases_snapshot.corrected_purchase_date,
     purchases_snapshot.corrected_expires_on_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
-  LEFT JOIN prep_namespace
-    ON purchases_snapshot.namespace_id = prep_namespace.dim_namespace_id
-  WHERE
-    -- Include all purchases where purchase_xid doesn't contain 'gitlab' or 'team'.
-    purchase_xid NOT LIKE '%gitlab%' AND purchase_xid NOT LIKE '%team%'
-    OR
-    ( -- For purchases where purchase_xid does contain 'gitlab' or 'team', include them if the namespace is internal (namespace_is_internal = TRUE).
-      (purchase_xid LIKE '%gitlab%' OR purchase_xid LIKE '%team%')
-      AND prep_namespace.namespace_is_internal = TRUE
-    )
-  -- get the most recent record for each namespace/subscription combination.
+  -- To get only valid rows. gitlab_dotcom_susbcription_add_on_purchases has some invalid charges. More details here https://gitlab.com/gitlab-data/product-analytics/-/merge_requests/153#note_2033854134
+  INNER JOIN mart_charge -- Can't join in the gitlab_dotcom_subscription_add_on_purchases_snapshots_base table because the grain of the model changes without aggregating or using a QUALIFY statement.
+    ON purchases_snapshot.purchase_xid = mart_charge.subscription_name
+    AND purchases_snapshot.namespace_id = mart_charge.ultimate_parent_namespace_id
+    AND mart_charge.product_rate_plan_name LIKE '%Duo%'
+  WHERE purchase_xid NOT LIKE '%trial%'
+    AND purchase_xid NOT LIKE '%gitlab%'
+    AND purchase_xid NOT LIKE '%team%'
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
-      purchases_snapshot.namespace_id,
-      purchases_snapshot.subscription_add_on_id
-    ORDER BY purchases_snapshot.valid_from DESC
+      namespace_id,
+      subscription_add_on_id
+    ORDER BY valid_from DESC
   ) = 1
 
 ),
@@ -182,7 +175,6 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
   SELECT
     -- Use COALESCE to handle cases where assignments might be NULL
     COALESCE(dotcom_add_on_assignments.namespace_id, purchases_snapshot.namespace_id)   AS namespace_id,
-    purchases_snapshot.namespace_is_internal,
     dim_date.date_day,
     purchases_snapshot.subscription_add_on_id,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of namespace, date, and subscription add-on
@@ -227,7 +219,6 @@ dotcom_assignment_base AS (
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
     date_day::DATE                                                    AS reporting_date,
     namespace_id::INT                                                 AS dim_namespace_id,
-    namespace_is_internal::BOOLEAN                                    AS namespace_is_internal,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
     MAX(IFF(subscription_add_on_id = 1000002, purchased_seats, NULL)) AS duo_pro_license_users_assignment_table,
     MAX(IFF(subscription_add_on_id = 1000035, purchased_seats, NULL)) AS duo_enterprise_license_users_assignment_table,
@@ -306,11 +297,6 @@ joined AS (
       dotcom_assignment_base.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
-    COALESCE(
-      zuora_base.namespace_is_internal,
-      dotcom_assignment_base.namespace_is_internal
-    )::BOOLEAN                                                                 AS namespace_is_internal,
-
     -- Duo Pro License Users
     COALESCE(
       zuora_base.duo_pro_license_users_zuora,
@@ -380,8 +366,6 @@ SELECT
   joined.reporting_date,
   joined.dim_installation_id,
   joined.dim_namespace_id,
-
-  joined.namespace_is_internal,
 
   CASE
     WHEN EXISTS (

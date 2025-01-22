@@ -7,8 +7,10 @@ Please complete all items. Ask questions in the #data slack channel
 ## Housekeeping
 
 * [ ] Title the issue as "Week <Week Number> : Data Triage From <ISO date> To <ISO date>" where From is the first business day of the week and To is last business day of the week e.g. **Week 2 Data Triage From 2025-01-06 To 2025-01-10**. 
-       Week Number can be found google calendar In the Month view: Look at the left sidebar Week numbers appear in small gray text next to each week. **Note:** One triage issue is opened per week, clearly stating the date range it is valid for; however, triaging tasks should still be done daily.
-* [ ] Assign this issue to the Data Analyst, Analytics Engineer, Data Engineer, and Data Scientist assigned to Triage
+       Week Number can be found google calendar In the Month view: Look at the left sidebar Week numbers appear in small gray text next to each week.
+       If you cannot see it, go to Google Calendar - Settings, click Settings in the drop down, search View Options and check the "Show week numbers" checkbox
+  **Note:** One triage issue is opened per week, clearly stating the date range it is valid for; however, triaging tasks should still be done daily.
+* [ ] Assign this issue to the Data Analyst and Data Engineer assigned to Triage (you can find this information checking the Triage calendar, part of the Data Program calendar)
 * [ ] [Add a weight to the issue](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing)
 * [ ] Link any issues opened as a result of Data Triage to this `parent` issue.
 * [ ] Link the previous week triage issue to present week's triage issue.

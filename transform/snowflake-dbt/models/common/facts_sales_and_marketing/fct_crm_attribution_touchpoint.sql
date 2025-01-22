@@ -43,8 +43,7 @@ WITH bizible_attribution_touchpoints AS (
     LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN sheetload_gitlab_data_driven_attribution_weights_source
-        ON bizible_attribution_touchpoints.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
-           AND bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
+        ON bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
     WHERE prep_crm_opportunity.is_live = 1 
       AND touchpoint_to_arr_days BETWEEN 0 AND 365
 

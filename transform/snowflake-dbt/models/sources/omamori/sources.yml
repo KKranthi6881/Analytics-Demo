@@ -25,6 +25,15 @@ sources:
             - name: date_part
               data_type: date
               expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
+      - name: gitlab_deleted_projects_external
+        external:
+          location: '@raw.omamori.omamori_load_parquet/gitlab_deleted_projects'
+          file_format: "( type = parquet )"
+          auto_refresh: false
+          partitions:
+            - name: date_part
+              data_type: date
+              expression: to_date(split_part(metadata$filename, '/', 2),'YYYYMMDD')
       - name: mitigation_plan_entity_data_external
         external:
           location: '@raw.omamori.omamori_load_parquet/mitigation_plan_entity_data'

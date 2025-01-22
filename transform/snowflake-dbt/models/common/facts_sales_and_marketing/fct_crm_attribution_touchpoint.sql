@@ -216,5 +216,5 @@ WITH bizible_attribution_touchpoints AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2025-01-21"
+    updated_date="2025-01-22"
 ) }}

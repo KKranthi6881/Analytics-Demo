@@ -975,6 +975,7 @@ roles:
             - prod.common
             - prod.common_prep
             - prod.common_mapping
+            - prod.common_mart
             - prod.legacy
             - prod.specific
             - prod.common_mart_product
@@ -1013,6 +1014,7 @@ roles:
             - prod.common.*
             - prod.common_prep.*
             - prod.common_mapping.*
+            - prod.common_mart.*
             - prod.legacy.*
             - prod.specific.*
             - prod.common_mart_product.*

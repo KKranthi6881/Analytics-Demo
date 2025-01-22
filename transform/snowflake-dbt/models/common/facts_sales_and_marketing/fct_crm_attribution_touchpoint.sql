@@ -205,7 +205,7 @@ WITH bizible_attribution_touchpoints AS (
     LEFT JOIN opps_per_touchpoint
       ON bizible_attribution_touchpoints.touchpoint_id = opps_per_touchpoint.touchpoint_id
     LEFT JOIN mgp_base
-      ON opporunity_dimensions.dim_crm_opportunity_id=mgp_base.dim_crm_opportunity_id
+      ON bizible_attribution_touchpoints.opportunity_id=mgp_base.dim_crm_opportunity_id
     LEFT JOIN data_driven_weight_calculation_final
       ON bizible_attribution_touchpoints.touchpoint_id = data_driven_weight_calculation_final.dim_crm_touchpoint_id
 

@@ -1,9 +1,3 @@
-{#% set offset_date = modules.datetime.strptime('{{ run_started_at }}', "%Y-%m-%d %H:%M:%S")  - modules.datetime.timedelta(1) %}
-{% set year_value = var('year', ('2024-05-01').strftime('%Y')) | int %}
-{% set month_value = var('month', ('2024-05-01').strftime('%m')) | int %}
-{% set start_date = modules.datetime.datetime(year_value, month_value, 1) %}
-{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %#}
-
 {{config({
     "materialized":"incremental",
     "unique_key":"event_id",

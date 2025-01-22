@@ -109,19 +109,20 @@ WITH bizible_attribution_touchpoints AS (
 ), mgp_base AS (
 
     SELECT DISTINCT
-      dim_crm_opportunity_id,
-      order_type,
+      bizible_attribution_touchpoints.dim_crm_opportunity_id,
+      prep_crm_opportunity.order_type,
       CASE
-          WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
+          WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
             THEN TRUE
-          WHEN order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
+          WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE
           ELSE FALSE
       END AS is_mgp_opportunity
       FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
-      WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')
+      WHERE bizible_touchpoint_date >= (prep_crm_opportunity.pipeline_created_date - INTERVAL '365 Days') 
+        AND prep_crm_opportunity.is_live = 1 
       {{dbt_utils.group_by(n=2)}}
 
 ), campaigns_per_opp AS (

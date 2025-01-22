@@ -5,7 +5,7 @@
 , add_col AS (
 
   SELECT 
-    *
+    *,
     COALESCE(repository_size, 0) / POW(1024, 3)  AS repo_size_gb_test,
   FROM gitlab_dotcom_project_statistic_daily_snapshot
 

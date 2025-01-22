@@ -6,7 +6,7 @@
 , add_col AS (
 
   SELECT 
-    *
+    *,
     COALESCE(container_registry_size, 0) / POW(1024, 3)    AS container_registry_gb_test,
   FROM gitlab_dotcom_project_statistic_daily_snapshot
 

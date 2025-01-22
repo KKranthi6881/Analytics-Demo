@@ -109,7 +109,7 @@ WITH bizible_attribution_touchpoints AS (
 ), mgp_base AS (
 
     SELECT DISTINCT
-      bizible_attribution_touchpoints.dim_crm_opportunity_id,
+      bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       prep_crm_opportunity.order_type,
       CASE
           WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2

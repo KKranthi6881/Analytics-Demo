@@ -15,9 +15,10 @@
 
   SELECT
     snapshot_day,
-    COALESCE(finance_pl_category, 'internal')                                 AS finance_pl,
-    SUM(build_artifacts_gb_test)                                              AS build_artifacts_gb,
-    RATIO_TO_REPORT(SUM(build_artifacts_gb)) OVER (PARTITION BY snapshot_day) AS percent_build_artifacts_size
+    COALESCE(finance_pl_category, 'internal')  AS finance_pl,
+    SUM(build_artifacts_gb_test)               AS build_artifacts_gb,
+    RATIO_TO_REPORT(SUM(build_artifacts_gb)) 
+      OVER (PARTITION BY snapshot_day)         AS percent_build_artifacts_size
   FROM add_col
   GROUP BY
     1, 2

@@ -108,5 +108,38 @@ models:
         description: Forecasted number of days remaining until close-won bucketed
       - name: forecast_insights
         description: Top insights about how the model arrived at its forecast for that opportunity
-
-
+  - name: map_free_instances_to_crm_account
+    description: >-
+      Maps Free Self-Managed instances to CRM accounts.
+      It does so in a 3 stage process:
+        1. Tries to join the host_name of the instance to the account domain registered in SFDC.
+        2. If above does not work, tries to extract the company name from the host_name and join it to the company name in SFDC
+        3. If above does not work, joins the host_name to the email address domain of leads associated to accounts.
+      This model runs in the second of every month. If the run is skipped, will try to run on the next day.
+    columns:
+      - name: host_name
+        description: host_name of the Free Self-Managed instance
+      - name: host_name_chopped
+        description: Removes unwanted prefixes of the host_name, like 'gitlab', 'git.lab.', ...
+      - name: extracted_name
+        description: Company name inferred from the host_name
+      - name: extracted_name_cleaned
+        description: extracted_name with only numerical and alphabetic characters.
+      - name: matched_dim_crm_account_id
+        description: dim_crm_account_id associated with the host_name
+      - name: matched_crm_account_name
+        description: CRM account name associated with the host_name
+      - name: match_count
+        description: Number from 1 to 4 indentifying when the match was found. 1 for account domain matches, 2 for company name matches, 3 for company name matches while only leaving numerical and alphabetic characters and 4 for email domain address matches.
+      - name: match_quality
+        description: Describe the estimated quality of the match. High for match_count of 1 (account domain), Medium for match counts of 2 and 3 (company name), and Low for match count of 4 (email domain).
+      - name: match
+        description: String that made the match between host_name and the CRM account. Mainly used for debugging/explanatory purposes.
+      - name: is_educational
+        description: Whether the host_name is estimated to be an educational installation (for example, an university)
+      - name: is_ip
+        description: Whether the host_name is an ip address.
+      - name: last_date_host_name_seen
+        description: Last date the host_name has been seen.
+      - name: processed_date
+        description: Last time the host_name has been processed for matching.

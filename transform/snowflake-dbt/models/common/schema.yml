@@ -2984,6 +2984,8 @@ models:
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
         description: '{{ doc("is_deleted_updated_at") }}'
+      - name: pipeline_name_internal_only
+        description: '{{ doc("pipeline_name_internal_only") }}'
 
   - name: dim_user
     description: '{{ doc("dim_user") }}'
@@ -6694,6 +6696,8 @@ models:
         description: A non-pii field with the type of subject.
       - name: products_positioned
         description: A multi-select field for SA Activity Capture purposes
+      - name: is_created_by_groove
+        description: A boolean field indicating whether a task was created by the Groove integration.
 
   - name: dim_sales_dev_user_hierarchy
     description: A snapshotted history of sales dev user hierarchy from SFDC.

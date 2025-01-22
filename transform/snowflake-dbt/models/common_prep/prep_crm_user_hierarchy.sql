@@ -390,7 +390,7 @@ fy24_hierarchy AS (
 
 ),
 
-fy25_hierarchy AS (
+fy25_and_beyond_hierarchy AS (
 
 /*
   In FY25, we switched to a role based hierarchy.
@@ -412,40 +412,18 @@ fy25_hierarchy AS (
     MIN(UPPER(user_role_level_4))             AS user_role_level_4, -- hopefully the MIN function can be removed before merging to production.
     MIN(UPPER(user_role_level_5))             AS user_role_level_5
   FROM unioned
-  WHERE fiscal_year = 2025
+  WHERE fiscal_year >= 2025
   GROUP BY fiscal_year, dim_crm_user_hierarchy_sk
 
 ),
 
-fy26_and_beyond_hierarchy_prep AS (
+fy25_and_beyond_hierarchy_cleanup AS (
 
 /*
   In FY26, we agreed to add additional logic to clean up user_role_level fields to simplify joins with downstream models.
-  This prep CTE first accommodates necessary filtering and grouping.  
   */
 
 
-  SELECT DISTINCT
-    fiscal_year,
-    MIN(UPPER(user_segment))                  AS user_segment,
-    COALESCE(MIN(UPPER(user_geo)), 'UNKNOWN') AS user_geo,
-    MIN(UPPER(user_region))                   AS user_region,
-    MIN(UPPER(user_area))                     AS user_area,
-    MIN(UPPER(user_business_unit))            AS user_business_unit,
-    dim_crm_user_hierarchy_sk,
-    MIN(UPPER(user_role_name))                AS user_role_name,
-    MIN(UPPER(user_role_level_1))             AS user_role_level_1,
-    MIN(UPPER(user_role_level_2))             AS user_role_level_2,
-    MIN(UPPER(user_role_level_3))             AS user_role_level_3, -- workaround linked to https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5181
-    MIN(UPPER(user_role_level_4))             AS user_role_level_4, -- hopefully the MIN function can be removed before merging to production.
-    MIN(UPPER(user_role_level_5))             AS user_role_level_5
-  FROM unioned
-  WHERE fiscal_year >= 2026
-  GROUP BY fiscal_year, dim_crm_user_hierarchy_sk
-
-),
-
-fy26_and_beyond_hierarchy AS (
   SELECT
     fiscal_year,
     user_segment,
@@ -456,27 +434,38 @@ fy26_and_beyond_hierarchy AS (
     dim_crm_user_hierarchy_sk,
     user_role_name,
     user_role_level_1,
-    IFF(
-      user_role_level_1 = 'SMB',
-      'SMB',
-      IFF(user_role_level_2 IS NULL, user_role_level_1, user_role_level_2)
-    )                                                                         AS user_role_level_2,
-    IFF(
-        user_role_level_1 = 'SMB',
-        'SMB',
-        IFF(
-            user_role_level_3 IS NULL,
-            IFF(user_role_level_1 = 'SMB', 'SMB',
-                IFF(user_role_level_2 IS NULL, user_role_level_1, user_role_level_2)
-            ),
-            user_role_level_3
-        )
-    )                                                                         AS user_role_level_3,
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_2
+      WHEN fiscal_year >= 2026 THEN
+        CASE
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_2 IS NULL THEN user_role_level_1
+          ELSE user_role_level_2
+        END
+      ELSE user_role_level_2
+    END AS user_role_level_2,
+
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_3
+      WHEN fiscal_year >= 2026 THEN
+        CASE 
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_3 IS NULL THEN
+            CASE
+              WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+              WHEN user_role_level_2 IS NULL THEN user_role_level_1
+              ELSE user_role_level_2
+            END
+          ELSE user_role_level_3
+        END
+      ELSE user_role_level_3
+    END AS user_role_level_3,
     user_role_level_4,
     user_role_level_5
-  FROM fy26_and_beyond_hierarchy_prep
+  FROM fy25_and_beyond_hierarchy
 
 ),
+
 
 final_unioned AS (
 
@@ -492,12 +481,7 @@ final_unioned AS (
   UNION ALL
 
   SELECT *
-  FROM fy25_hierarchy
-
-  UNION ALL
-
-  SELECT *
-  FROM fy26_and_beyond_hierarchy
+  FROM fy25_and_beyond_hierarchy_cleanup
 
 ),
 
@@ -551,7 +535,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2021-01-05",
-    updated_date="2024-04-23"
+    updated_date="2025-01-22"
 ) }}

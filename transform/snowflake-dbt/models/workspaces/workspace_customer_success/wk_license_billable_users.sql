@@ -268,7 +268,7 @@ sm_dedicated_duo_trials AS (
   LEFT JOIN prep_subscription
     ON customers_db_trials.subscription_name = prep_subscription.subscription_name
      AND prep_subscription.subscription_version = 1
-  LEFT JOIN map_installation_subscription_product
+  INNER JOIN map_installation_subscription_product
     ON prep_subscription.dim_subscription_id_original = map_installation_subscription_product.dim_subscription_id_original
       AND map_installation_subscription_product.date_actual BETWEEN customers_db_trials.start_date AND customers_db_trials.end_date
   WHERE prep_product_detail.product_rate_plan_name ILIKE '%duo%'

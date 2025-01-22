@@ -72,6 +72,8 @@ It combines daily targets, daily actuals along with the total quarterly targets 
 come from the live data. This is because there are many deals are closed on the last day of the quarter but are not settled until a few days into the new quarter.
 This model includes both the numerator and denominator for calculating coverage throughout a quarter.
 
+{% enddocs %}
+
 {% docs rpt_targets_actuals_multi_grain_daily %}
 
 WIP

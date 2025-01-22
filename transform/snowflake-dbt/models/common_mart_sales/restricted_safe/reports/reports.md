@@ -76,6 +76,6 @@ This model includes both the numerator and denominator for calculating coverage 
 
 {% docs rpt_targets_actuals_multi_grain_daily %}
 
-WIP
+This report table is an updated version of rpt_targets_actuals_multi_grain, supporting daily data updates for the Pipeline, Coverage, and Bookings Dashboard in Tableau instead of weekly (7-day interval) reporting.
 
 {% enddocs %}

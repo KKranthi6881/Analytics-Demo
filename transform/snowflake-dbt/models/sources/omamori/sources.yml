@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: omamori
-    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    database: RAW
     schema: omamori
     loader: Airflow
     loaded_at_field: uploaded_at

@@ -122,7 +122,7 @@ WITH bizible_attribution_touchpoints AS (
       FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
-      WHERE bizible_touchpoint_date >= (pipeline_created_date - INTERVAL '365 Days')
+      WHERE bizible_touchpoint_date >= (arr_created_date - INTERVAL '365 Days')
       {{dbt_utils.group_by(n=2)}}
 
 ), campaigns_per_opp AS (

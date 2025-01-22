@@ -106,7 +106,7 @@ Integration testing should be sufficient to be confident of the effect and impac
 - The `custom_invocation` job can be used to capture anything not covered by the `build_changes` job.
 - [dbt CI Jobs](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#-dbt-run)
 
-**Which pipeline job do I run?** See the crosswalk our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#build_changes) on our CI jobs to better understand which job to run base on what changes are being made.
+**Which pipeline job do I run?** See the crosswalk our [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#build_changes) on our CI jobs to better understand which job to run base on what changes are being made.
 
 **What to do for failed pipelines** See our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#what-to-do-if-a-pipeline-fails) 
 

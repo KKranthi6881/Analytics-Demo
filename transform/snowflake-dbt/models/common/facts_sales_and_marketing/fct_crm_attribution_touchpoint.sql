@@ -43,8 +43,7 @@ WITH bizible_attribution_touchpoints AS (
     LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN sheetload_gitlab_data_driven_attribution_weights_source
-        ON bizible_attribution_touchpoints.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
-           AND bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
+        ON bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
     WHERE prep_crm_opportunity.is_live = 1 
       AND touchpoint_to_arr_days BETWEEN 0 AND 365
 
@@ -110,19 +109,20 @@ WITH bizible_attribution_touchpoints AS (
 ), mgp_base AS (
 
     SELECT DISTINCT
-      dim_crm_opportunity_id,
-      order_type,
+      bizible_attribution_touchpoints.dim_crm_opportunity_id,
+      prep_crm_opportunity.order_type,
       CASE
-          WHEN order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_marketing_channel)>=2
+          WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
             THEN TRUE
-          WHEN order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_marketing_channel)>=3
+          WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE
           ELSE FALSE
       END AS is_mgp_opportunity
       FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
-      WHERE bizible_touchpoint_date >= (arr_created_date - INTERVAL '365 Days')
+      WHERE bizible_touchpoint_date >= (prep_crm_opportunity.arr_created_date - INTERVAL '365 Days') 
+        AND prep_crm_opportunity.is_live = 1 
       {{dbt_utils.group_by(n=2)}}
 
 ), campaigns_per_opp AS (

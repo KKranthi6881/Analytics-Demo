@@ -27,6 +27,9 @@ resource_rules:
             @missing_labels << 'champion::' if champion_labels.empty?
             @missing_labels << 'workflow::' if workflow_labels.empty?
 
+            # Store the formatted message for missing labels
+            @missing_labels_message = @missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n")
+
             # Flag if any category is missing a label
             !@missing_labels.empty?
         actions:
@@ -34,9 +37,7 @@ resource_rules:
             This issue has been open for over 3 days and is missing the following required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
 
             Missing labels:
-            <% @missing_labels.each do |label| %>
-            - At least one `<%= label %>` label
-            <% end %>
+            #{@missing_labels_message}
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
           labels:
@@ -69,15 +70,16 @@ resource_rules:
             @missing_labels << 'champion::' if champion_labels.empty?
             @missing_labels << 'workflow::' if workflow_labels.empty?
 
+            # Store the formatted message for missing labels
+            @missing_labels_message = @missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n")
+
             !@missing_labels.empty?
         actions:
           comment: |
             This issue has been opened for over 14 days and is still missing the following required labels:
 
             Missing labels:
-            <% @missing_labels.each do |label| %>
-            - At least one `<%= label %>` label
-            <% end %>
+            #{@missing_labels_message}
 
             If no action is taken, this issue may be automatically closed after 14 days.
 
@@ -108,15 +110,16 @@ resource_rules:
             @missing_labels << 'champion::' if champion_labels.empty?
             @missing_labels << 'workflow::' if workflow_labels.empty?
 
+            # Store the formatted message for missing labels
+            @missing_labels_message = @missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n")
+
             !@missing_labels.empty?
         actions:
           comment: |
             This issue has been automatically closed because it has been open for 30 days without the following required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
 
             Missing labels:
-            <% @missing_labels.each do |label| %>
-            - At least one `<%= label %>` label
-            <% end %>
+            #{@missing_labels_message}
 
             Please add the missing labels before reopening the issue.
           labels:
@@ -170,6 +173,9 @@ resource_rules:
             @missing_labels << 'champion::' if champion_labels.empty?
             @missing_labels << 'workflow::' if workflow_labels.empty?
 
+            # Store the formatted message for missing labels
+            @missing_labels_message = @missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n")
+
             !@missing_labels.empty?
         actions:
           remove_labels:
@@ -180,8 +186,6 @@ resource_rules:
             This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
 
             Missing labels:
-            <% @missing_labels.each do |label| %>
-            - At least one `<%= label %>` label
-            <% end %>
+            #{@missing_labels_message}
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.

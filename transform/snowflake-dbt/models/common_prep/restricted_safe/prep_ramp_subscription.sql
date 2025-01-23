@@ -2,7 +2,7 @@
 -- Sources and data quality layer
 
 {{ simple_cte([
-    ('prep_crm_opportunity', 'prep_crm_opportunity')
+    ('prep_crm_opportunity', 'prep_crm_opportunity'),
     ('prep_subscription', 'prep_subscription'),
     ('zuora_query_api_ramp_interval_source', 'zuora_query_api_ramp_interval_source')
 ]) }},

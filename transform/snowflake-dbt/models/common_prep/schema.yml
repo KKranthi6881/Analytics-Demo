@@ -833,6 +833,13 @@ models:
 
   - name: prep_ramp_subscription
     description: '{{ doc("prep_ramp_subscription") }}'
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - subscription_name
+            - subscription_version
+            - ramp_interval_start_date
+            - ramp_type
     columns:
       - name: dim_subscription_id
         description: single subscription version

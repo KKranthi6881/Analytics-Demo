@@ -11,28 +11,31 @@ resource_rules:
             interval_type: days
             interval: 3
           ruby: |
-            # Define required labels for each category
-            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
-            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
-            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
-
-            # Normalize issue labels for comparison
+            # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
 
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+            workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
+
             # Check for missing labels
-            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
-            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
-            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
+            missing_team = team_labels.empty?
+            missing_priority = priority_labels.empty?
+            missing_champion = champion_labels.empty?
+            missing_workflow = workflow_labels.empty?
 
             # Flag if any category is missing a label
-            missing_team || missing_priority || missing_champion
+            missing_team || missing_priority || missing_champion || missing_workflow
         actions:
           comment: |
             This issue has been open for over 3 days and is missing one or more required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
             Please ensure the following labels are applied:
             - At least one `team::` label 
             - At least one `priority::` label 
-            - At least one `champion::` label  
+            - At least one `champion::` label
+            - At least one `workflow::` label  
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
           labels:
@@ -54,7 +57,8 @@ resource_rules:
             This issue has been opened for over 14 days. Please ensure the required labels are added to complete the triage process:
             - At least one `team::` label 
             - At least one `priority::` label 
-            - At least one `champion::` label  
+            - At least one `champion::` label
+            - At least one `workflow::` label  
 
             If no action is taken, this issue may be automatically closed after 14 days.
 
@@ -70,16 +74,20 @@ resource_rules:
           labels:
             - clean-up::warning  # Ensures a clean-up label exists before closure
           ruby: |
-            # Same validation logic as the 3-day rule
-            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
-            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
-            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
-
+            # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
-            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
-            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
-            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
 
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+
+            # Check for missing labels
+            missing_team = team_labels.empty?
+            missing_priority = priority_labels.empty?
+            missing_champion = champion_labels.empty?
+
+            # Flag if any category is missing a label
             missing_team || missing_priority || missing_champion
         actions:
           comment: |
@@ -87,7 +95,8 @@ resource_rules:
             Please ensure all missing labels are added before reopening the issue:
             - At least one `team::` label 
             - At least one `priority::` label 
-            - At least one `champion::` label  
+            - At least one `champion::` label
+            - At least one `workflow::` label  
           labels:
             - clean-up::close
           close: true
@@ -98,21 +107,22 @@ resource_rules:
           labels:
             - clean-up::warning
           ruby: |
-            # Define required label categories
-            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
-            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
-            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
-
-            # Normalize issue labels for comparison
+            # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
 
-            # Check if all required labels are present
-            has_team_label = issue_labels.any? { |label| team_labels.include?(label) }
-            has_priority_label = issue_labels.any? { |label| priority_labels.include?(label) }
-            has_champion_label = issue_labels.any? { |label| champion_labels.include?(label) }
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+
+            # Check if any labels are present for each category
+            has_team_label = !team_labels.empty?
+            has_priority_label = !priority_labels.empty?
+            has_champion_label = !champion_labels.empty?
+            has_workflow_label = !workflow_labels.empty?
 
             # Remove clean-up::warning only if all required labels are present
-            has_team_label && has_priority_label && has_champion_label
+            has_team_label && has_priority_label && has_champion_label && has_workflow_label
         actions:
           remove_labels:
             - clean-up::warning
@@ -122,19 +132,19 @@ resource_rules:
           state: opened
           labels:
             - clean-up::close  # Check for issues that still have the "close" label but are reopened
-        ruby: |
-            # Define required labels for each category
-            team_labels = ['team::analytics engineering', 'team::bi', 'team::pdi', 'team::data science', 'team::data platform', 'team::data governance']
-            priority_labels = ['priority::1-ops', 'priority::2-okrs', 'priority::3-other']
-            champion_labels = ['champion::people analytics', 'champion::business insights', 'champion::engineering analytics', 'champion::product data insights', 'champion::ss&a', 'champion::security', 'champion::data team', 'champion::online sales', 'champion::sales finance', 'champion::mktganalytics', 'champion::customer success', 'champion::corporate finance']
-
-            # Normalize issue labels for comparison
+          ruby: |
+            # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
 
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+
             # Check for missing labels
-            missing_team = issue_labels.none? { |label| team_labels.include?(label) }
-            missing_priority = issue_labels.none? { |label| priority_labels.include?(label) }
-            missing_champion = issue_labels.none? { |label| champion_labels.include?(label) }
+            missing_team = team_labels.empty?
+            missing_priority = priority_labels.empty?
+            missing_champion = champion_labels.empty?
 
             # Flag if any category is missing a label
             missing_team || missing_priority || missing_champion
@@ -148,6 +158,7 @@ resource_rules:
             Please ensure the following labels are applied:
             - At least one `team::` label 
             - At least one `priority::` label 
-            - At least one `champion::` label  
+            - At least one `champion::` label
+            - At least one `workflow::` label  
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.

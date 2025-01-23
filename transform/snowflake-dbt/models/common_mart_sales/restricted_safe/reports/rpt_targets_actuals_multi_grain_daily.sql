@@ -29,15 +29,17 @@ final AS (
                                                                         AS most_recent_snapshot_week
   FROM unioned 
   WHERE snapshot_fiscal_quarter_date >= DATEADD(QUARTER, -9, CURRENT_DATE())
+
+  -- Temporarily exclude Opportunities with invalid Net ARR until upstream fix
+  AND NOT (source = 'granular' 
+    AND dim_crm_opportunity_id IN ('006PL00000DbFIMYA3', '006PL000007PcFmYAK', '0068X00001GNxnNQAT'))
+
   -- filter out unneeded opps
   AND (source IN ('final_bookings','targets_actuals')
     OR created_deals_in_snapshot_quarter IS NOT NULL
     OR open_1plus_deal_count_in_snapshot_quarter IS NOT NULL
     OR closed_deals_in_snapshot_quarter IS NOT NULL
     OR created_arr_in_snapshot_quarter IS NOT NULL)
-
-  -- Temporarily exclude Opportunities with invalid Net ARR until upstream fix
-  AND dim_crm_opportunity_id NOT IN ('006PL00000DbFIMYA3', '006PL000007PcFmYAK', '0068X00001GNxnNQAT')
 
 )
 

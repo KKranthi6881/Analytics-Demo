@@ -6250,7 +6250,13 @@ roles:
         - dev_xl
   - vli:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
   - nscoville:

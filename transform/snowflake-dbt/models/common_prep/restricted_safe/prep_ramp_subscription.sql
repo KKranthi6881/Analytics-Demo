@@ -145,9 +145,9 @@ last_version_non_cancelled AS (
     FROM sub_version
     LEFT JOIN cancelled_per_start_date
         ON sub_version.subscription_name = cancelled_per_start_date.subscription_name
-    INNER JOIN prep_crm_opportunity
-        ON sub_version.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
-        AND prep_crm_opportunity.record_type_name = 'Standard'
+    INNER JOIN prep_crm_opportunity_prep
+        ON sub_version.dim_crm_opportunity_id = prep_crm_opportunity_prep.dim_crm_opportunity_id
+        AND prep_crm_opportunity_prep.record_type_name = 'Standard'
     WHERE cancelled_per_start_date.subscription_name IS NULL
         AND sub_version.row_num = 1
 ),
@@ -213,11 +213,11 @@ all_ramps_with_multiple_subs AS (
         AND sub_1.subscription_end_date = sub_2.subscription_start_date
         AND sub_1.subscription_billing_account = sub_2.renewal_subscription_billing_account
         AND sub_1.invoice_owner = sub_2.renewal_invoice_owner
-    LEFT JOIN prep_crm_opportunity opp_1
+    LEFT JOIN prep_crm_opportunity_prep opp_1
         ON sub_1.dim_crm_opportunity_id = opp_1.dim_crm_opportunity_id
     LEFT JOIN prep_subscription_prep
         ON prep_subscription_prep.subscription_name = sub_1.zuora_renewal_subscription_name
-    LEFT JOIN prep_crm_opportunity opp_2
+    LEFT JOIN prep_crm_opportunity_prep opp_2
         ON prep_subscription_prep.dim_crm_opportunity_id = opp_2.dim_crm_opportunity_id
 ),
 
@@ -274,15 +274,15 @@ non_ramp_renewal AS (
             ELSE FALSE
         END AS is_last_in_lineage,
         prep_subscription_prep.dim_crm_opportunity_id,
-        prep_crm_opportunity.opportunity_category,
-        prep_crm_opportunity.sales_type,
-        prep_crm_opportunity.opportunity_term
+        prep_crm_opportunity_prep.opportunity_category,
+        prep_crm_opportunity_prep.sales_type,
+        prep_crm_opportunity_prep.opportunity_term
     FROM ramp_order
     LEFT JOIN prep_subscription_prep
         ON prep_subscription_prep.subscription_name = ramp_order.subscription_name
         AND prep_subscription_prep.subscription_version = 1
-    LEFT JOIN prep_crm_opportunity
-        ON prep_crm_opportunity.dim_crm_opportunity_id = prep_subscription_prep.dim_crm_opportunity_id
+    LEFT JOIN prep_crm_opportunity_prep
+        ON prep_crm_opportunity_prep.dim_crm_opportunity_id = prep_subscription_prep.dim_crm_opportunity_id
         
 ),
 
@@ -517,14 +517,14 @@ legacy_ramps_final AS (
         unioned_legacy_ramps.is_last_in_lineage,
         unioned_legacy_ramps.ramp_order,
         unioned_legacy_ramps.dim_crm_opportunity_id,
-        prep_crm_opportunity.opportunity_term,
-        prep_crm_opportunity.opportunity_category,
-        prep_crm_opportunity.sales_type
+        prep_crm_opportunity_prep.opportunity_term,
+        prep_crm_opportunity_prep.opportunity_category,
+        prep_crm_opportunity_prep.sales_type
     FROM unioned_legacy_ramps
     LEFT JOIN all_legacy_ramps_term_one_line_account
         ON all_legacy_ramps_term_one_line_account.dim_billing_account_id = unioned_legacy_ramps.dim_billing_account_id
-    LEFT JOIN prep_crm_opportunity
-        ON unioned_legacy_ramps.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
+    LEFT JOIN prep_crm_opportunity_prep
+        ON unioned_legacy_ramps.dim_crm_opportunity_id = prep_crm_opportunity_prep.dim_crm_opportunity_id
     LEFT JOIN term_calculation
         ON term_calculation.subscription_name = unioned_legacy_ramps.subscription_name
 ),
@@ -574,12 +574,12 @@ new_ramps_final AS (
         TRUE AS is_last_in_lineage,
         REPLACE(zuora_query_api_ramp_interval_source.name, 'Interval ', '')::FLOAT AS ramp_order,
         prep_subscription_prep.dim_crm_opportunity_id,
-        prep_crm_opportunity.opportunity_term,
-        prep_crm_opportunity.opportunity_category,
-        prep_crm_opportunity.sales_type
+        prep_crm_opportunity_prep.opportunity_term,
+        prep_crm_opportunity_prep.opportunity_category,
+        prep_crm_opportunity_prep.sales_type
     FROM prep_subscription_prep
-    LEFT JOIN prep_crm_opportunity
-        ON prep_subscription_prep.dim_crm_opportunity_id = prep_crm_opportunity.dim_crm_opportunity_id
+    LEFT JOIN prep_crm_opportunity_prep
+        ON prep_subscription_prep.dim_crm_opportunity_id = prep_crm_opportunity_prep.dim_crm_opportunity_id
     LEFT JOIN zuora_query_api_ramp_interval_source
         ON zuora_query_api_ramp_interval_source.ramp_id = prep_subscription_prep.ramp_id
     LEFT JOIN ramp_sorting

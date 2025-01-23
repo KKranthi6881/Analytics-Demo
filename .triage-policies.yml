@@ -1,8 +1,7 @@
 resource_rules:
   issues:
     rules:
-      # 3-Day Notification for Missing Scoped Labels
-      - name: Notify issues missing scoped labels (3-day warning)
+      - name: "Notify issues missing scoped labels (3-day warning)"
         conditions:
           state: opened
           date:
@@ -43,14 +42,14 @@ resource_rules:
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
           labels:
-            - Needs Triage
-            - clean-up::warning
+            - "Needs Triage"
+            - "clean-up::warning"
       
-      - name: Notify issues flagged for review after 14 days
+      - name: "Notify issues flagged for review after 14 days"
         conditions:
           state: opened
           labels:
-            - clean-up::warning
+            - "clean-up::warning"
           date:
             attribute: created_at
             condition: older_than
@@ -87,8 +86,7 @@ resource_rules:
 
             If no action is taken, this issue may be automatically closed after 14 days.
 
-      # Auto-Close Issues After 30 Days Without Labels
-      - name: Auto-close issues after 30 days with clean-up label
+      - name: "Auto-close issues after 30 days with clean-up label"
         conditions:
           state: opened
           date:
@@ -97,7 +95,7 @@ resource_rules:
             interval_type: days
             interval: 30
           labels:
-            - clean-up::warning
+            - "clean-up::warning"
           ruby: |
             issue_labels = resource[:labels].map(&:downcase)
 
@@ -129,7 +127,71 @@ resource_rules:
 
             Please add the missing labels before reopening the issue.
           labels:
-            - clean-up::close
+            - "clean-up::close"
           close: true
 
-      [... rest of the rules with similar updates ...]
+      - name: "Remove warnings from properly labeled issues"
+        conditions:
+          state: opened
+          labels:
+            - "clean-up::warning"
+          ruby: |
+            issue_labels = resource[:labels].map(&:downcase)
+
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+            workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
+
+            # Check if any labels are present for each category
+            has_team_label = !team_labels.empty?
+            has_priority_label = !priority_labels.empty?
+            has_champion_label = !champion_labels.empty?
+            has_workflow_label = !workflow_labels.empty?
+
+            # Remove clean-up::warning only if all required labels are present
+            has_team_label && has_priority_label && has_champion_label && has_workflow_label
+        actions:
+          remove_labels:
+            - "clean-up::warning"
+
+      - name: "Reapply warning to reopened issues"
+        conditions:
+          state: opened
+          labels:
+            - "clean-up::close"
+          ruby: |
+            issue_labels = resource[:labels].map(&:downcase)
+
+            # Dynamically find all scoped labels
+            team_labels = issue_labels.select { |label| label.start_with?('team::') }
+            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+            workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
+
+            # Check for missing labels
+            missing_labels = []
+            missing_labels << 'team::' if team_labels.empty?
+            missing_labels << 'priority::' if priority_labels.empty?
+            missing_labels << 'champion::' if champion_labels.empty?
+            missing_labels << 'workflow::' if workflow_labels.empty?
+
+            # Format the missing labels message
+            resource[:missing_labels_text] = missing_labels.map { |label| 
+              "- At least one `#{label}` label"
+            }.join("\n")
+
+            !missing_labels.empty?
+        actions:
+          remove_labels:
+            - "clean-up::close"
+          labels:
+            - "clean-up::warning"
+          comment: >
+            This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+
+            Missing labels:
+            %{missing_labels_text}
+
+            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added

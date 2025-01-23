@@ -113,6 +113,7 @@
       sfdc_opportunity_snapshots_source.order_type_stamped                                                          AS order_type,
       sfdc_opportunity_snapshots_source.opportunity_term                                                            AS opportunity_term_base,
       {{ sales_qualified_source_cleaning('sfdc_opportunity_snapshots_source.sales_qualified_source') }}             AS sales_qualified_source,
+
       sfdc_opportunity_snapshots_source.user_segment_stamped                                                        AS crm_opp_owner_sales_segment_stamped,
       sfdc_opportunity_snapshots_source.user_geo_stamped                                                            AS crm_opp_owner_geo_stamped,
       sfdc_opportunity_snapshots_source.user_region_stamped                                                         AS crm_opp_owner_region_stamped,
@@ -456,6 +457,11 @@ LEFT JOIN cw_base
 
       sfdc_opportunity_live.sales_qualified_source                                                AS sales_qualified_source_live,
       sfdc_opportunity_live.sales_qualified_source_grouped                                        AS sales_qualified_source_grouped_live,
+      CASE
+        WHEN close_fiscal_year >= 2026 AND sales_qualified_source_live != 'SDR Generated'
+            THEN 'non-SDR Generated'
+        ELSE sales_qualified_source_live 
+      END                                                                                         AS sales_qualified_source_live_modified,
       sfdc_opportunity_live.is_edu_oss                                                            AS is_edu_oss_live,
       sfdc_opportunity_live.opportunity_category                                                  AS opportunity_category_live,
       sfdc_opportunity_live.is_jihu_account                                                       AS is_jihu_account_live,

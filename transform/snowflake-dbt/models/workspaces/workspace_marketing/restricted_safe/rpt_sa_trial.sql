@@ -208,7 +208,7 @@
         source_code_pushes_all_time_event,
         successful_deployments_28_days_event
     FROM mart_product_usage_free_user_metrics_monthly
-    WHERE ping_created_at >= '2024-02-01'
+    WHERE ping_date >= '2024-02-01'
 
 ), task_base AS (
 

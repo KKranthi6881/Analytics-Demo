@@ -26,21 +26,15 @@ resource_rules:
             missing_labels << 'champion::' if champion_labels.empty?
             missing_labels << 'workflow::' if workflow_labels.empty?
 
-            # Format the missing labels message
-            resource[:missing_labels_text] = missing_labels.map { |label| 
-              "- At least one `#{label}` label"
-            }.join("\n")
+            # Store missing labels in resource for use in comment
+            resource[:comment] = "This issue has been open for over 3 days and is missing the following required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  \n\nMissing labels:\n" + 
+              missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n") +
+              "\n\nIf you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added."
 
             # Return true if any labels are missing
             !missing_labels.empty?
         actions:
-          comment: >
-            This issue has been open for over 3 days and is missing the following required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-
-            Missing labels:
-            %{missing_labels_text}
-
-            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
+          comment: "%{comment}"
           labels:
             - "Needs Triage"
             - "clean-up::warning"
@@ -58,33 +52,24 @@ resource_rules:
           ruby: |
             issue_labels = resource[:labels].map(&:downcase)
             
-            # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
             priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check for missing labels
             missing_labels = []
             missing_labels << 'team::' if team_labels.empty?
             missing_labels << 'priority::' if priority_labels.empty?
             missing_labels << 'champion::' if champion_labels.empty?
             missing_labels << 'workflow::' if workflow_labels.empty?
 
-            # Format the missing labels message
-            resource[:missing_labels_text] = missing_labels.map { |label| 
-              "- At least one `#{label}` label"
-            }.join("\n")
+            resource[:comment] = "This issue has been opened for over 14 days and is still missing the following required labels:\n\nMissing labels:\n" +
+              missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n") +
+              "\n\nIf no action is taken, this issue may be automatically closed after 14 days."
 
             !missing_labels.empty?
         actions:
-          comment: >
-            This issue has been opened for over 14 days and is still missing the following required labels:
-
-            Missing labels:
-            %{missing_labels_text}
-
-            If no action is taken, this issue may be automatically closed after 14 days.
+          comment: "%{comment}"
 
       - name: "Auto-close issues after 30 days with clean-up label"
         conditions:
@@ -99,33 +84,24 @@ resource_rules:
           ruby: |
             issue_labels = resource[:labels].map(&:downcase)
 
-            # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
             priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check for missing labels
             missing_labels = []
             missing_labels << 'team::' if team_labels.empty?
             missing_labels << 'priority::' if priority_labels.empty?
             missing_labels << 'champion::' if champion_labels.empty?
             missing_labels << 'workflow::' if workflow_labels.empty?
 
-            # Format the missing labels message
-            resource[:missing_labels_text] = missing_labels.map { |label| 
-              "- At least one `#{label}` label"
-            }.join("\n")
+            resource[:comment] = "This issue has been automatically closed because it has been open for 30 days without the following required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  \n\nMissing labels:\n" +
+              missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n") +
+              "\n\nPlease add the missing labels before reopening the issue."
 
             !missing_labels.empty?
         actions:
-          comment: >
-            This issue has been automatically closed because it has been open for 30 days without the following required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-
-            Missing labels:
-            %{missing_labels_text}
-
-            Please add the missing labels before reopening the issue.
+          comment: "%{comment}"
           labels:
             - "clean-up::close"
           close: true
@@ -138,19 +114,16 @@ resource_rules:
           ruby: |
             issue_labels = resource[:labels].map(&:downcase)
 
-            # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
             priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check if any labels are present for each category
             has_team_label = !team_labels.empty?
             has_priority_label = !priority_labels.empty?
             has_champion_label = !champion_labels.empty?
             has_workflow_label = !workflow_labels.empty?
 
-            # Remove clean-up::warning only if all required labels are present
             has_team_label && has_priority_label && has_champion_label && has_workflow_label
         actions:
           remove_labels:
@@ -164,23 +137,20 @@ resource_rules:
           ruby: |
             issue_labels = resource[:labels].map(&:downcase)
 
-            # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
             priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check for missing labels
             missing_labels = []
             missing_labels << 'team::' if team_labels.empty?
             missing_labels << 'priority::' if priority_labels.empty?
             missing_labels << 'champion::' if champion_labels.empty?
             missing_labels << 'workflow::' if workflow_labels.empty?
 
-            # Format the missing labels message
-            resource[:missing_labels_text] = missing_labels.map { |label| 
-              "- At least one `#{label}` label"
-            }.join("\n")
+            resource[:comment] = "This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  \n\nMissing labels:\n" +
+              missing_labels.map { |label| "- At least one `#{label}` label" }.join("\n") +
+              "\n\nIf you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added."
 
             !missing_labels.empty?
         actions:
@@ -188,10 +158,4 @@ resource_rules:
             - "clean-up::close"
           labels:
             - "clean-up::warning"
-          comment: >
-            This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-
-            Missing labels:
-            %{missing_labels_text}
-
-            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added
+          comment: "%{comment}"

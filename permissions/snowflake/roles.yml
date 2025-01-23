@@ -6248,6 +6248,11 @@ roles:
         - dev_xs
         - dev_l
         - dev_xl
+  - vli:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - nscoville:
       member_of:
         - atlan_user
@@ -7176,6 +7181,10 @@ users:
       can_login: true
       member_of:
         - mvanremmerden
+  - vli:
+      can_login: true
+      member_of:
+        - vli
   - lmcandrew:
       can_login: true
       member_of:

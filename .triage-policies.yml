@@ -51,68 +51,68 @@ resource_rules:
             - Needs Triage
             - clean-up::warning
       
-      - name: Notify issues flagged for review after 14 days
-        conditions:
-          state: opened
-          <<: *excluded_labels
-          labels:
-            - clean-up::warning
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 14
-        actions:
-          comment: |
-            This issue has been opened for over 14 days. Please ensure the required labels are added to complete the triage process:
-            - At least one `team::` label 
-            - At least one `priority::` label 
-            - At least one `champion::` label
-            - At least one `workflow::` label  
+      # - name: Notify issues flagged for review after 14 days
+      #   conditions:
+      #     state: opened
+      #     <<: *excluded_labels
+      #     labels:
+      #       - clean-up::warning
+      #     date:
+      #       attribute: created_at
+      #       condition: older_than
+      #       interval_type: days
+      #       interval: 14
+      #   actions:
+      #     comment: |
+      #       This issue has been opened for over 14 days. Please ensure the required labels are added to complete the triage process:
+      #       - At least one `team::` label 
+      #       - At least one `priority::` label 
+      #       - At least one `champion::` label
+      #       - At least one `workflow::` label  
 
-            If no action is taken, this issue may be automatically closed after 14 days.
+      #       If no action is taken, this issue may be automatically closed after 14 days.
 
-      # Auto-Close Issues After 30 Days Without Labels
-      - name: Auto-close issues after 30 days with clean-up label
-        conditions:
-          state: opened
-          <<: *excluded_labels
-          date:
-            attribute: created_at
-            condition: older_than
-            interval_type: days
-            interval: 30
-          labels:
-            - clean-up::warning
-          ruby: |
-            # Get all labels from the issue
-            issue_labels = resource[:labels].map(&:downcase)
+      # # Auto-Close Issues After 30 Days Without Labels
+      # - name: Auto-close issues after 30 days with clean-up label
+      #   conditions:
+      #     state: opened
+      #     <<: *excluded_labels
+      #     date:
+      #       attribute: created_at
+      #       condition: older_than
+      #       interval_type: days
+      #       interval: 30
+      #     labels:
+      #       - clean-up::warning
+      #     ruby: |
+      #       # Get all labels from the issue
+      #       issue_labels = resource[:labels].map(&:downcase)
 
-            # Dynamically find all scoped labels
-            team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
-            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
-            workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
+      #       # Dynamically find all scoped labels
+      #       team_labels = issue_labels.select { |label| label.start_with?('team::') }
+      #       priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+      #       champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+      #       workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check for missing labels
-            missing_team = team_labels.empty?
-            missing_priority = priority_labels.empty?
-            missing_champion = champion_labels.empty?
-            missing_workflow = workflow_labels.empty?
+      #       # Check for missing labels
+      #       missing_team = team_labels.empty?
+      #       missing_priority = priority_labels.empty?
+      #       missing_champion = champion_labels.empty?
+      #       missing_workflow = workflow_labels.empty?
 
-            # Flag if any category is missing a label
-            missing_team || missing_priority || missing_champion || missing_workflow
-        actions:
-          comment: |
-            This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-            Please ensure all missing labels are added before reopening the issue:
-            - At least one `team::` label 
-            - At least one `priority::` label 
-            - At least one `champion::` label
-            - At least one `workflow::` label  
-          labels:
-            - clean-up::close
-          close: true
+      #       # Flag if any category is missing a label
+      #       missing_team || missing_priority || missing_champion || missing_workflow
+      #   actions:
+      #     comment: |
+      #       This issue has been automatically closed because it has been open for 30 days without the required scoped labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+      #       Please ensure all missing labels are added before reopening the issue:
+      #       - At least one `team::` label 
+      #       - At least one `priority::` label 
+      #       - At least one `champion::` label
+      #       - At least one `workflow::` label  
+      #     labels:
+      #       - clean-up::close
+      #     close: true
 
       - name: Remove warnings from properly labeled issues
         conditions:
@@ -142,41 +142,41 @@ resource_rules:
           remove_labels:
             - clean-up::warning
 
-      - name: Reapply warning to reopened issues
-        conditions:
-          state: opened
-          <<: *excluded_labels
-          labels:
-            - clean-up::close
-          ruby: |
-            # Get all labels from the issue
-            issue_labels = resource[:labels].map(&:downcase)
+      # - name: Reapply warning to reopened issues
+      #   conditions:
+      #     state: opened
+      #     <<: *excluded_labels
+      #     labels:
+      #       - clean-up::close
+      #     ruby: |
+      #       # Get all labels from the issue
+      #       issue_labels = resource[:labels].map(&:downcase)
 
-            # Dynamically find all scoped labels
-            team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
-            champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
-            workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
+      #       # Dynamically find all scoped labels
+      #       team_labels = issue_labels.select { |label| label.start_with?('team::') }
+      #       priority_labels = issue_labels.select { |label| label.start_with?('priority::') }
+      #       champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
+      #       workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
-            # Check for missing labels
-            missing_team = team_labels.empty?
-            missing_priority = priority_labels.empty?
-            missing_champion = champion_labels.empty?
-            missing_workflow = workflow_labels.empty?
+      #       # Check for missing labels
+      #       missing_team = team_labels.empty?
+      #       missing_priority = priority_labels.empty?
+      #       missing_champion = champion_labels.empty?
+      #       missing_workflow = workflow_labels.empty?
 
-            # Flag if any category is missing a label
-            missing_team || missing_priority || missing_champion || missing_workflow
-        actions:
-          remove_labels:
-            - clean-up::close
-          labels:
-            - clean-up::warning
-          comment: |
-            This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
-            Please ensure the following labels are applied:
-            - At least one `team::` label 
-            - At least one `priority::` label 
-            - At least one `champion::` label
-            - At least one `workflow::` label  
+      #       # Flag if any category is missing a label
+      #       missing_team || missing_priority || missing_champion || missing_workflow
+      #   actions:
+      #     remove_labels:
+      #       - clean-up::close
+      #     labels:
+      #       - clean-up::warning
+      #     comment: |
+      #       This issue has been reopened and is missing one or more required labels: https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-labeling  
+      #       Please ensure the following labels are applied:
+      #       - At least one `team::` label 
+      #       - At least one `priority::` label 
+      #       - At least one `champion::` label
+      #       - At least one `workflow::` label  
 
-            If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
+      #       If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.

@@ -36,6 +36,7 @@
             AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
     LEFT JOIN mart_event_namespace_daily
         ON prep_namespace_order_trial.dim_namespace_id=mart_event_namespace_daily.dim_ultimate_parent_namespace_id
+    WHERE fct_trial.trial_start_date >= '2024-02-01'
     {{dbt_utils.group_by(n=7)}}
 
 ), trial_final AS (
@@ -148,6 +149,7 @@
         source_code_pushes_all_time_event,
         successful_deployments_28_days_event
     FROM mart_product_usage_paid_user_metrics_monthly
+    WHERE ping_created_at >= '2024-02-01'
     UNION ALL
     SELECT
         'Free' AS product_user_type,
@@ -206,6 +208,7 @@
         source_code_pushes_all_time_event,
         successful_deployments_28_days_event
     FROM mart_product_usage_free_user_metrics_monthly
+    WHERE ping_created_at >= '2024-02-01'
 
 ), task_base AS (
 
@@ -215,6 +218,7 @@
         MAX(task_date)::DATE AS last_account_task_date
     FROM mart_crm_task
     WHERE sa_activity_type IS NOT NULL
+      AND task_date >= '2024-02-01'
     GROUP BY 1
 
 )

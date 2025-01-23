@@ -857,7 +857,7 @@ models:
         description: count of ramp intervals within the ramp term
       - name: ramp_interval_term
         description: single interval term
-      - name: full_ramp_termm
+      - name: full_ramp_term
         description: the full term of the ramp
 
   - name: prep_sales_qualified_source

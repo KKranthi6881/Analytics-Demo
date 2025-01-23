@@ -1,7 +1,5 @@
 {{ config(
-    tags=["six_hourly"],
-    materialized='incremental',
-    unique_key='dim_crm_opportunity_flags_sk'
+    tags=["six_hourly"]
 ) }}
 
 WITH prep_crm_opportunity AS (

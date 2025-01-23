@@ -1,7 +1,5 @@
 {{ config(
-    tags=["six_hourly"],
-    materialized='incremental',
-    unique_key='dim_crm_command_plan_sk'
+    tags=["six_hourly"]
 ) }}
 
 

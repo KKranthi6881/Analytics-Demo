@@ -4,6 +4,7 @@ definitions:
     forbidden_labels:
       - Documentation
       - "Iteration Planning"
+      - Discussion
 
 resource_rules:
   issues:

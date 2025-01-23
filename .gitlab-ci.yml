@@ -458,7 +458,7 @@ pages:
       - $DEPLOY_DBT_PAGES
 
 dry-run:triage:
-    image: ruby:3.1  # Updated Ruby version
+    image: ruby:3.1
     stage: triage
     script:
       - gem install gitlab-triage
@@ -469,7 +469,7 @@ dry-run:triage:
       - schedules
 
 policy:run-triage:
-    image: ruby:3.1  # Updated Ruby version
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage
@@ -482,7 +482,7 @@ policy:run-triage:
       - schedules
 
 schedule:run-triage:
-    image: ruby:3.1  # Updated Ruby version
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage

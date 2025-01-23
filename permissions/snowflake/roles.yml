@@ -6245,10 +6245,11 @@ roles:
         - dev_xl
   - nscoville:
       member_of:
-        - snowflake_analyst_safe
-        - data_team_analyst
-        - tableau_backend
         - atlan_user
+        - data_team_analyst
+        - salesforce
+        - snowflake_analyst_safe
+        - tableau_backend
       warehouses:
         - dev_xs
   - ahaider:

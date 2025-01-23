@@ -6,7 +6,7 @@
 ]) }}
 
 
-SELECT DISTINCT
+SELECT
 
 -- Ids
   {{ dbt_utils.generate_surrogate_key(['prep_iterable_campaign_metrics.iterable_campaign_sk','iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_template_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_metric_sk,
@@ -81,9 +81,3 @@ SELECT DISTINCT
 FROM prep_iterable_campaign_metrics
 LEFT JOIN iterable_campaign_history_source
   ON prep_iterable_campaign_metrics.iterable_campaign_id = iterable_campaign_history_source.iterable_campaign_id
-LEFT JOIN iterable_campaign_list_history_source
-    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_list_history_source.iterable_campaign_id
-      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_list_history_source.iterable_campaign_list_updated_date
-  LEFT JOIN iterable_campaign_suppression_list_history_source
-    ON iterable_campaign_history_source.iterable_campaign_id = iterable_campaign_suppression_list_history_source.iterable_campaign_id
-      AND iterable_campaign_history_source.iterable_campaign_updated_date = iterable_campaign_suppression_list_history_source.iterable_campaign_list_updated_date

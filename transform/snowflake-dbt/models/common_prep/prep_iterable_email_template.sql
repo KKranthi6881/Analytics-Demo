@@ -43,14 +43,16 @@ final AS (
     iterable_email_link_param_history_source.iterable_email_link_param_updated_date,
     {{ get_date_id('iterable_email_link_param_history_source.iterable_email_link_param_updated_date') }} AS iterable_email_link_param_updated_date_id,
     iterable_email_link_param_history_source.iterable_email_link_param_value,
-    MAX(iterable_template_history_source.iterable_template_updated_at)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           AS iterable_template_updated_at_last
+    iterable_template_history_source.iterable_template_updated_at                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        AS iterable_template_updated_at_last
   FROM iterable_email_template_history_source
   LEFT JOIN iterable_template_history_source
     ON iterable_email_template_history_source.iterable_email_template_id = iterable_template_history_source.iterable_template_id
       AND iterable_email_template_history_source.iterable_email_template_updated_date = iterable_template_history_source.iterable_template_updated_date
   LEFT JOIN iterable_email_link_param_history_source
     ON iterable_email_template_history_source.iterable_email_template_id = iterable_email_link_param_history_source.iterable_email_template_id
-  {{ dbt_utils.group_by(n=36) }}
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY iterable_email_template_history_source.iterable_email_template_id 
+    ORDER BY iterable_template_history_source.iterable_template_updated_at DESC ) = 1
 
 )
 

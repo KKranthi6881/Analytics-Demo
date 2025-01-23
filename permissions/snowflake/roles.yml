@@ -4203,7 +4203,7 @@ roles:
           read:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
-            - raw.data_science
+            - raw.data_science.ptpf_self_managed_scores
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*

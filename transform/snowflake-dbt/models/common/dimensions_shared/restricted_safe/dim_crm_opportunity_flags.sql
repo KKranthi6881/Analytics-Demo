@@ -9,7 +9,7 @@ WITH prep_crm_opportunity AS (
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = 1
-limit 1
+
 ), final AS (
 
     SELECT DISTINCT -- note that we get the distinct combinations of flags to prevent fanning when this table is joined upon

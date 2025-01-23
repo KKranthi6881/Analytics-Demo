@@ -4195,7 +4195,7 @@ roles:
           read:
             - kgliksman_prep.*
             - kgliksman_prod.*
-            - raw.data_science.*
+            - raw.data_science
           write:
             - kgliksman_prep.*
             - kgliksman_prod.*

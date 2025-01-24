@@ -4132,6 +4132,12 @@ The latest event_date_timestamp for that grain. Used in downstream fct_event_nam
 
 {% enddocs %}
 
+{% docs pipeline_name_internal_only %}
+
+Name of the pipeline. Populated only for internal pipelines.
+
+{% enddocs %}
+
 {% docs finance_pl_category %}
 
 Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.

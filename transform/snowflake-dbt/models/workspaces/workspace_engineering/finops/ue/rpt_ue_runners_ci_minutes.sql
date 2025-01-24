@@ -7,7 +7,7 @@ WITH cost_data AS (
 
 gitlab_data_ AS (
 
-  SELECT * FROM {{ ref('ci_runners_pl_daily') }}
+  SELECT * FROM {{ ref('prep_ci_runner_ratio_daily') }}
 
 ),
 

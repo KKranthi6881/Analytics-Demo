@@ -4135,3 +4135,9 @@ Indicates if the user is NULL (does not exist).
 The latest event_date_timestamp for that grain. Used in downstream fct_event_namespace_monthly model to calculate the plan.
 
 {% enddocs %}
+
+{% docs finance_pl_category %}
+
+Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
+
+{% enddocs %}

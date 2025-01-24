@@ -6278,6 +6278,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jconrad:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - devo:
       member_of:
         - snowflake_db
@@ -7219,6 +7224,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - jconrad:
+      can_login: true
+      member_of:
+        - jconrad
   - tlee:
       can_login: true
       member_of:

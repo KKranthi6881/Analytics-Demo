@@ -2,7 +2,11 @@ WITH final AS (
 
     SELECT
         marketo_lead_id AS dim_marketo_person_id,
-        {{ dbt_utils.generate_surrogate_key(['sfdc_contact_id', 'sfdc_lead_id']) }} AS dim_crm_person_id,
+        CASE
+          WHEN sfdc_contact_id IS NOT NULL
+            THEN {{ dbt_utils.generate_surrogate_key(['sfdc_contact_id']) }}
+            ELSE {{ dbt_utils.generate_surrogate_key(['sfdc_lead_id']) }}
+          END AS dim_crm_person_id,
         email_hash,
         sfdc_lead_id,
         sfdc_contact_id,
@@ -102,5 +106,5 @@ WITH final AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-03-25",
-    updated_date="2024-03-25"
+    updated_date="2025-01-14"
 ) }}

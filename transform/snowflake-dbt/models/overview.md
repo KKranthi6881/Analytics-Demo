@@ -4,8 +4,8 @@
 
 All other documentation is in our handbook in the following links:
 
-* [Data Team Handbook](https://about.gitlab.com/handbook/business-technology/data-team/platform/)
-* [dbt Guide](https://about.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/)
-* [SQL Style Guide](https://about.gitlab.com/handbook/business-technology/data-team/platform/sql-style-guide/)
+* [Data Team Handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/)
+* [dbt Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/)
+* [SQL Style Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/sql-style-guide/)
 
 {% enddocs %}

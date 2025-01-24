@@ -116,6 +116,7 @@ renamed AS (
     user_segment_o__c                                                                AS user_segment,
     start_date__c::DATE                                                              AS subscription_start_date,
     end_date__c::DATE                                                                AS subscription_end_date,
+    subscription_renewal_date__c::DATE                                               AS subscription_renewal_date,
     NULL                                                                             AS true_up_value,
     order_type_live__c                                                               AS order_type_current,
     order_type_test__c                                                               AS order_type_stamped,

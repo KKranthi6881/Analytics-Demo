@@ -73,7 +73,7 @@ tables:
       SELECT id
       , updated_at
       , name
-      , stage
+      , NULL as stage
       , ref
       , description
       , project_id
@@ -1106,9 +1106,7 @@ tables:
         '202112-09-07 09:30:00+00'
         , '12023-07-06 20:09:00+00'
         , '12023-07-06 10:53:00+00'
-        , '2026-01-08 19:32:00+00 BC' 
-        , '2026-01-08 23:17:00+00 BC' 
-        )
+        ) AND occurred_at::VARCHAR NOT LIKE '%BC%'
     deletes_exempt: True
     is_incremental: True
     database_type: main
@@ -1762,7 +1760,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   milestones:
-    additional_filtering: AND start_date NOT IN ('2026-01-03 BC')
+    additional_filtering: AND start_date NOT IN ('2026-01-02 BC')
     dbt_source_model: true
     deletes_exempt: True
     is_incremental: True

@@ -1,4 +1,4 @@
-Please see [handbook](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/#clari) for details on this extraction.
+Please see [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#clari) for details on this extraction.
 
 Below are instructions to set-up the proper Snowflake environment.
 

@@ -951,6 +951,15 @@ models:
           - not_null
           - unique
 
+  - name: sfdc_account_team_member_source
+    description: '{{ doc("sfdc_account_team_member_source") }}'
+    columns:
+      - name: account_team_member_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
+          - unique
+
   - name: sfdc_opportunity_share_source
     description: '{{ doc("sfdc_opportunity_share_source") }}'
     columns:

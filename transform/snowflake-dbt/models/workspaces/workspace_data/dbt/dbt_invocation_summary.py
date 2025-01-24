@@ -35,13 +35,37 @@ def create_graph_from_rows(rows: List[Dict]) -> nx.DiGraph:
                     G.add_edge(
                         parent,
                         row["NODE_ID"],
-                        weight=G.nodes[parent]["build_time"]
-                        + row["TOTAL_NODE_RUNTIME"],
                     )
         return G
 
     # Create graph using function composition
     return reduce(lambda g, row: add_edges(add_node(g, row), row), rows, nx.DiGraph())
+
+
+def calculate_critical_path(G: nx.DiGraph) -> Dict[str, Any]:
+    # Find all simple paths in the graph
+    start_nodes = [node for node, in_degree in G.in_degree() if in_degree == 0]
+    end_nodes = [node for node, out_degree in G.out_degree() if out_degree == 0]
+    if start_nodes == end_nodes:
+        all_paths = [start_nodes[i : i + 1] for i in range(0, len(start_nodes))]
+    else:
+        all_paths = []
+        for node in start_nodes:
+            paths = nx.all_simple_paths(G, node, end_nodes)
+            all_paths.extend(paths)
+
+    path_lengths = []
+    for path in all_paths:
+        length = sum(G.nodes[path[i]]["build_time"] for i in range(len(path) - 1))
+        path_lengths.append(
+            {
+                "critical_path": path,
+                "path_length": length,
+            }
+        )
+
+    # Sort paths by length in descending order and get the top path
+    return sorted(path_lengths, key=lambda x: x.get("path_length"), reverse=True)[0]
 
 
 def format_mermaid_gantt(path_data: List[tuple]) -> str:
@@ -89,13 +113,16 @@ def process_invocations(df) -> List[Dict[str, Any]]:
     def process_group(inv_id: str, group_data: Dict) -> Dict[str, Any]:
         # Create DAG and calculate critical path
         dag = create_graph_from_rows(group_data["rows"])
-        critical_path = nx.dag_longest_path(dag, weight="weight")
-        path_data = [(node, dag.nodes[node]["build_time"]) for node in critical_path]
+        critical_path_info = calculate_critical_path(dag)
+        path_data = [
+            (node, dag.nodes[node]["build_time"])
+            for node in critical_path_info["critical_path"]
+        ]
 
         return {
             "invocation_id": inv_id,
             "run_started_at": group_data["run_started_at"],
-            "critical_path_node_ids": critical_path,
+            "critical_path_node_ids": critical_path_info["critical_path"],
             "critical_path_mermaid": format_mermaid_gantt(path_data),
         }
 

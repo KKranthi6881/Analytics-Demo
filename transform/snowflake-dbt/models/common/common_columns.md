@@ -3085,6 +3085,12 @@ Number of milliseconds we wait between last keystroke and API request for Code S
 
 {% enddocs %}
 
+{% docs code_suggestions_region%}
+
+GCP location where the code suggestions request was processed
+
+{% enddocs %}
+
 {% docs ide_extension_version_context %}
 
 IDE extension version fields added to Snowplow as defined by GitLab in the [schema](https://gitlab.com/gitlab-org/iglu/-/tree/master/public/schemas/com.gitlab/ide_extension_version/jsonschema).

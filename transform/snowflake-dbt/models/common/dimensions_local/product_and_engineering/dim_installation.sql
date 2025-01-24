@@ -8,7 +8,8 @@
   ('prep_host', 'prep_host'),
   ('prep_ping_instance', 'prep_ping_instance'),
   ('prep_ping_instance_flattened', 'prep_ping_instance_flattened'),
-  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation')
+  ('prep_latest_seat_link_installation', 'prep_latest_seat_link_installation'),
+  ('internal_installations', 'internal_gitlab_installations')
   ]
 
 )}},
@@ -41,11 +42,13 @@ most_recent_ping AS (
 
 -- Accounting for installation that change from one delivery/deployment type to another.
 -- Typically, this is a Self-Managed installation that converts to Dedicated.
+-- Additionally, an installation can change its hostname, causing different is_staging values at different times.
 
   SELECT
     dim_installation_id,
     ping_delivery_type,
-    ping_deployment_type
+    ping_deployment_type,
+    is_staging
   FROM prep_ping_instance
   QUALIFY ROW_NUMBER() OVER(PARTITION BY dim_installation_id ORDER BY ping_created_at DESC) = 1
 
@@ -65,7 +68,9 @@ service_ping_installations AS (
     prep_host.host_name,
     installation_agg.installation_creation_date,
     most_recent_ping.ping_delivery_type   AS product_delivery_type,
-    most_recent_ping.ping_deployment_type AS product_deployment_type 
+    most_recent_ping.ping_deployment_type AS product_deployment_type,
+    prep_ping_instance.is_internal,
+    most_recent_ping.is_staging
 
   FROM prep_ping_instance
   INNER JOIN prep_host 
@@ -99,14 +104,20 @@ seat_link_installations AS (
       NULL,
       prep_latest_seat_link_installation.product_deployment_type
       )                                                                                           AS product_deployment_type,
+    IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)                      AS is_internal,
+    CASE
+      WHEN prep_latest_seat_link_installation.host_name ILIKE 'staging.%'
+        OR prep_latest_seat_link_installation.host_name = 'dr.gitlab.com' THEN TRUE
+      ELSE FALSE 
+    END                                                                                           AS is_staging
   FROM prep_latest_seat_link_installation
   INNER JOIN prep_host
     ON prep_latest_seat_link_installation.dim_host_id = prep_host.dim_host_id
+  LEFT JOIN internal_installations
+    ON internal_installations.dim_installation_id = prep_latest_seat_link_installation.dim_installation_id
   WHERE prep_latest_seat_link_installation.dim_instance_id IS NOT NULL
 
-),
-
-joined AS (
+)
 
   SELECT DISTINCT
     -- Primary Key
@@ -120,18 +131,10 @@ joined AS (
     COALESCE(service_ping_installations.host_name, seat_link_installations.host_name)                                     AS host_name,
     COALESCE(service_ping_installations.installation_creation_date, seat_link_installations.installation_creation_date)   AS installation_creation_date,
     COALESCE(service_ping_installations.product_delivery_type, seat_link_installations.product_delivery_type)             AS product_delivery_type,
-    COALESCE(service_ping_installations.product_deployment_type, seat_link_installations.product_deployment_type)         AS product_deployment_type
-
+    COALESCE(service_ping_installations.product_deployment_type, seat_link_installations.product_deployment_type)         AS product_deployment_type,
+    COALESCE(service_ping_installations.is_internal, seat_link_installations.is_internal)                                 AS is_internal,
+    COALESCE(service_ping_installations.is_staging, seat_link_installations.is_staging)                                   AS is_staging
+    
   FROM service_ping_installations
   FULL OUTER JOIN seat_link_installations
     ON service_ping_installations.dim_installation_id = seat_link_installations.dim_installation_id
-
-)
-
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@mpeychet_",
-    updated_by="@utkarsh060",
-    created_date="2021-05-20",
-    updated_date="2024-12-17"
-) }}

@@ -897,6 +897,10 @@ models:
         description: Delivery type of GitLab; either SaaS or Self-Managed. In this model it is a Type 1 SCD, meaning that we show the most recent Delivery Type when an installation has multiple values.
       - name: product_deployment_type
         description: Deployment type of GitLab; either GitLab.com, Dedicated, or Self-Managed. In this model it is a Type 1 SCD, meaning that we show the most recent Deployment Type when an installation has multiple values.
+      - name: is_internal
+        description: '{{ doc("is_internal_installation") }}'
+      - name: is_staging
+        description: '{{ doc("is_staging_installation") }}'
 
   - name: dim_invoice
     description: '{{ doc("dim_invoice") }}'
@@ -1681,8 +1685,6 @@ models:
           3. the touchpoint that converted that prospect to an opportunity - `Opportunity Creation`
       - name: bizible_count_custom_model
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
-      - name: is_mgp_opportunity
-        description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
       - name: gitlab_model_weight
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
@@ -2984,6 +2986,8 @@ models:
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
         description: '{{ doc("is_deleted_updated_at") }}'
+      - name: pipeline_name_internal_only
+        description: '{{ doc("pipeline_name_internal_only") }}'
 
   - name: dim_user
     description: '{{ doc("dim_user") }}'
@@ -3468,9 +3472,9 @@ models:
       - name: is_saas_dedicated
         description: '{{ doc("is_saas_dedicated") }}'
       - name: is_internal
-        description: '{{ doc("is_internal_ping_model") }}'
+        description: '{{ doc("is_internal_installation") }}'
       - name: is_staging
-        description: '{{ doc("is_staging_ping_model") }}'
+        description: '{{ doc("is_staging_installation") }}'
       - name: is_last_ping_of_month
         description: '{{ doc("is_last_ping_of_month") }}'
       - name: is_last_ping_of_week
@@ -6694,6 +6698,8 @@ models:
         description: A non-pii field with the type of subject.
       - name: products_positioned
         description: A multi-select field for SA Activity Capture purposes
+      - name: is_created_by_groove
+        description: A boolean field indicating whether a task was created by the Groove integration.
 
   - name: dim_sales_dev_user_hierarchy
     description: A snapshotted history of sales dev user hierarchy from SFDC.
@@ -7292,6 +7298,8 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7579,6 +7587,8 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7866,6 +7876,8 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -7972,17 +7984,21 @@ models:
       - name: has_subscription_auto_renew_context
         description: '{{ doc("has_subscription_auto_renew_context") }}'
       - name: experiment_name
-        data_tests:
-          - not_null:
-              config:
-                error_if: ">5784"
         description: '{{ doc("experiment_name") }}'
-      - name: experiment_variant
         data_tests:
           - not_null:
               config:
+                severity: error
                 error_if: ">5784"
+                warn_if: ">5784"
+      - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
+        data_tests:
+          - not_null:
+              config:
+                severity: error
+                error_if: ">5784"
+                warn_if: ">5784"
       - name: experiment_context_key
         description: '{{ doc("experiment_context_key") }}'
       - name: experiment_migration_keys
@@ -8250,6 +8266,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -8513,6 +8531,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -8777,6 +8797,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: region
+        description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
@@ -10360,6 +10382,8 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'
@@ -10505,3 +10529,25 @@ models:
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: fct_ping_namespace_metric
+    description: '{{ doc("fct_ping_namespace_metric") }}'
+    columns:
+      - name: ping_namespace_metric_pk
+        data_tests:
+          - unique:
+              config:
+                where: "ping_created_at >= DATEADD('day', -7, CURRENT_DATE())"
+          - not_null
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: ping_metric_id
+        description: '{{ doc("ping_metric_id") }}'
+      - name: dim_ping_date_id
+        description: '{{ doc("dim_ping_date_id") }}'
+      - name: ping_created_at
+        description: '{{ doc("ping_created_at") }}'
+      - name: metrics_path
+        description: '{{ doc("metrics_path") }}'
+      - name: metric_value
+        description: '{{ doc("metric_value") }}'

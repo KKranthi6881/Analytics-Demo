@@ -113,7 +113,6 @@
       sfdc_opportunity_snapshots_source.order_type_stamped                                                          AS order_type,
       sfdc_opportunity_snapshots_source.opportunity_term                                                            AS opportunity_term_base,
       {{ sales_qualified_source_cleaning('sfdc_opportunity_snapshots_source.sales_qualified_source') }}             AS sales_qualified_source,
-
       sfdc_opportunity_snapshots_source.user_segment_stamped                                                        AS crm_opp_owner_sales_segment_stamped,
       sfdc_opportunity_snapshots_source.user_geo_stamped                                                            AS crm_opp_owner_geo_stamped,
       sfdc_opportunity_snapshots_source.user_region_stamped                                                         AS crm_opp_owner_region_stamped,
@@ -388,7 +387,7 @@
 
 ), abm_tier_unioned AS (
   
-SELECT
+SELECT DISTINCT
   abm_tier_id.dim_crm_opportunity_id,
   is_abm_tier_sao,
   is_abm_tier_closed_won
@@ -400,7 +399,7 @@ LEFT JOIN cw_base
 
 ), final AS (
 
-    SELECT DISTINCT
+    SELECT
       -- opportunity information
       sfdc_opportunity.*,
       sfdc_opportunity.crm_opportunity_snapshot_id||'-'||sfdc_opportunity.is_live                  AS primary_key,

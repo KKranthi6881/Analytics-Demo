@@ -11,14 +11,14 @@ Closes
 #### Code Quality
 
 * [ ] Passed all Python CI checks?
-* [ ] Function signatures contain [type hints](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#type-hints)?
-* [ ] Imports follow PEP8 [rules for ordering](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#import-order) and there are no extra imports
-* [ ] [Docstrings](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#docstrings) are found in every single function
-* [ ] Was a [unit test](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#unit-testing) added for any complex in-code logic?
+* [ ] Function signatures contain [type hints](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#type-hints)?
+* [ ] Imports follow PEP8 [rules for ordering](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#import-order) and there are no extra imports
+* [ ] [Docstrings](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#docstrings) are found in every single function
+* [ ] Was a [unit test](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#unit-testing) added for any complex in-code logic?
   - [ ] Yes
   - [ ] No: <!--explain why-->
-* [ ] Are [exceptions and errors](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#exception-handling) handled correctly?
-* [ ] Is there any data manipulation that [should be done in SQL instead](https://about.gitlab.com/handbook/business-technology/data-team/platform/python-guide/#when-not-to-use-python)?
+* [ ] Are [exceptions and errors](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#exception-handling) handled correctly?
+* [ ] Is there any data manipulation that [should be done in SQL instead](https://handbook.gitlab.com/handbook/enterprise-data/platform/python-guide/#when-not-to-use-python)?
 
 #### Security Merge Request Review
 

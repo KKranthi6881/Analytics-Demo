@@ -562,23 +562,13 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% enddocs %}
 
-{% docs is_internal_ping_model %}
+{% docs is_internal_installation %}
 
-Boolean flag set to True if the installation meets our defined "internal" criteria. However, this field seems to also capture some Self-Managed customers, so the best way to identify a gitlab.com installation is using `ping_deployment_type = 'GitLab.com'`. `is_internal` is defined as
-
-``` sql
-CASE
-  WHEN ping_deployment_type = 'GitLab.com'          THEN TRUE
-  WHEN installation_type = 'gitlab-development-kit' THEN TRUE
-  WHEN hostname = 'gitlab.com'                      THEN TRUE
-  WHEN hostname ILIKE '%.gitlab.com'                THEN TRUE
-  ELSE FALSE
-END AS is_internal
-```
+Boolean flag set to True if the installation is listed in the `internal_gitlab_installations.csv` seed file. This identification is implemented through a left join with the seed file. Currently, these are manually identified and added to the seed file.
 
 {% enddocs %}
 
-{% docs is_staging_ping_model %}
+{% docs is_staging_installation %}
 
 Boolean flag which is set to True if the installations meets our defined "staging" criteria (i.e., `staging` is in the host name). This is a directional identification and is not exhaustive of all staging installations. `is_staging` is defined as
 

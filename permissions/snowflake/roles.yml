@@ -975,6 +975,7 @@ roles:
             - prod.common
             - prod.common_prep
             - prod.common_mapping
+            - prod.common_mart
             - prod.legacy
             - prod.specific
             - prod.common_mart_product
@@ -1013,6 +1014,7 @@ roles:
             - prod.common.*
             - prod.common_prep.*
             - prod.common_mapping.*
+            - prod.common_mart.*
             - prod.legacy.*
             - prod.specific.*
             - prod.common_mart_product.*
@@ -4185,6 +4187,7 @@ roles:
           read:
             - kgliksman_prep
             - kgliksman_prod
+            - raw
           write:
             - kgliksman_prep
             - kgliksman_prod
@@ -4192,6 +4195,7 @@ roles:
           read:
             - kgliksman_prep.*
             - kgliksman_prod.*
+            - raw.data_science
           write:
             - kgliksman_prep.*
             - kgliksman_prod.*
@@ -4199,6 +4203,7 @@ roles:
           read:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
+            - raw.data_science.ptpf_self_managed_scores
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
@@ -6243,12 +6248,24 @@ roles:
         - dev_xs
         - dev_l
         - dev_xl
+  - vli:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
   - nscoville:
       member_of:
-        - snowflake_analyst_safe
-        - data_team_analyst
-        - tableau_backend
         - atlan_user
+        - data_team_analyst
+        - salesforce
+        - snowflake_analyst_safe
+        - tableau_backend
       warehouses:
         - dev_xs
   - ahaider:
@@ -6257,6 +6274,11 @@ roles:
       warehouses:
         - dev_xs
   - plopez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jconrad:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -7170,6 +7192,10 @@ users:
       can_login: true
       member_of:
         - mvanremmerden
+  - vli:
+      can_login: true
+      member_of:
+        - vli
   - lmcandrew:
       can_login: true
       member_of:
@@ -7198,6 +7224,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - jconrad:
+      can_login: true
+      member_of:
+        - jconrad
   - tlee:
       can_login: true
       member_of:

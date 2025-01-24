@@ -11,7 +11,8 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
-| @rbacovic (optional) |  |  |
+| @lisvinueza |  |  |
+| @juwong (optional) |  |  |
 
 # Capacity
 
@@ -22,6 +23,7 @@ How many points do you expect to complete next iteration? Use the above section 
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
+| @lisvinueza |  |  |
 
 # Planned work
 
@@ -50,6 +52,7 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
+| @lisvinueza |  |  |
 
 Please leave any questions, comments, or concerns in the comments.
 

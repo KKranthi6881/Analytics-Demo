@@ -3,7 +3,7 @@
 
 Google Sheets and CSVs can be loaded into the data warehouse using `extract/sheetload/sheetload.py`. CSVs stored in GCS or S3 can be uploaded. A Google Sheet or S3-stored CSV will only be loaded if there has been a change between the current and existing data in the warehouse (unless otherwise specified). CSV files stored in GCS will always force a full reload.
 
-If you are unsure what SheetLoad is or are requesting the inclusion of a data source into Snowflake/Periscope, please see the handbook page [Using SheetLoad](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/#sheetload) and the corresponding [Issue Template](https://gitlab.com/gitlab-data/analytics/blob/master/.gitlab/issue_templates/CSV%20or%20GSheets%20Data%20Upload.md).
+If you are unsure what SheetLoad is or are requesting the inclusion of a data source into Snowflake/Periscope, please see the handbook page [Using SheetLoad](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#sheetload) and the corresponding [Issue Template](https://gitlab.com/gitlab-data/analytics/blob/master/.gitlab/issue_templates/CSV%20or%20GSheets%20Data%20Upload.md).
 
 ##### All commands should be run from within a `data-image` container. Run `make data-image` from the top-level of the `analytics` repo to use one.
 
@@ -13,7 +13,7 @@ Loading a Google Sheet:
 	  - As of 11/22/2022, the service account is automatically granted access, so you just need to double-check
   - Save the file in either the [Sheetload or Boneyard folders](https://drive.google.com/open?id=1F5jKClNEsQstngbrh3UYVzoHAqPTf-l0). 
 	  - Use `Sheetload` folder if  the data needs to be modeled downstream and/or regularly loaded.
-	  - Use `Boneyard` folder for direct ad-hoc accesss, more info in [handbook](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/#boneyard).
+	  - Use `Boneyard` folder for direct ad-hoc accesss, more info in [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#boneyard).
   - Naming conventions
 	  - The filename should start with either `sheetload.<remaining_file_name>` or `boneyard.<remaining_file_name>`, i.e 'sheetload.data_certifications'
 		  - Note: the file will be located and loaded based on its name. Sheets will be either uploaded `raw.sheetload` schema or `analytics.boneyard`.

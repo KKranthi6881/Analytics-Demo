@@ -56,7 +56,8 @@ code_suggestion_context AS (
     fct_behavior_structured_event.output_tokens,
     fct_behavior_structured_event.context_tokens_sent,
     fct_behavior_structured_event.context_tokens_used,
-    fct_behavior_structured_event.debounce_interval
+    fct_behavior_structured_event.debounce_interval,
+    fct_behavior_structured_event.region
 
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023

@@ -61,7 +61,7 @@
 
     SELECT
       fct_ping_namespace_metric.dim_namespace_id,
-      fct_ping_namespace_metric.ping_date,
+      fct_ping_namespace_metric.ping_created_at AS ping_date,
       fct_ping_namespace_metric.ping_name,
       fct_ping_namespace_metric.counter_value,
       dim_date.first_day_of_month                           AS reporting_month,
@@ -79,7 +79,7 @@
     LEFT JOIN instance_types_ordering
       ON fct_ping_namespace_metric.dim_namespace_id = instance_types_ordering.namespace_id
     INNER JOIN dim_date
-      ON fct_ping_namespace_metric.ping_date = dim_date.date_day
+      ON fct_ping_namespace_metric.ping_created_at = dim_date.date_day
     LEFT JOIN namespace_subscription_monthly_distinct
       ON fct_ping_namespace_metric.dim_namespace_id = namespace_subscription_monthly_distinct.dim_namespace_id
       AND dim_date.first_day_of_month = namespace_subscription_monthly_distinct.snapshot_month
@@ -99,7 +99,7 @@
         fct_ping_namespace_metric.dim_namespace_id,
         fct_ping_namespace_metric.ping_name
       ORDER BY
-        fct_ping_namespace_metric.ping_date DESC,
+        fct_ping_namespace_metric.ping_created_at DESC,
         instance_types_ordering.instance_type_ordering_field ASC, --prioritizing Production instances
         instance_types_ordering.health_score_ordering_field ASC,
         COALESCE(

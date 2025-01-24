@@ -62,8 +62,8 @@
     SELECT
       fct_ping_namespace_metric.dim_namespace_id,
       fct_ping_namespace_metric.ping_created_at AS ping_date,
-      fct_ping_namespace_metric.ping_name,
-      fct_ping_namespace_metric.counter_value,
+      fct_ping_namespace_metric.metrics_path AS ping_name,
+      fct_ping_namespace_metric.metric_value AS counter_value,
       dim_date.first_day_of_month                           AS reporting_month,
       COALESCE(
         map_subscription_namespace_month.dim_subscription_id,
@@ -77,16 +77,16 @@
       instance_types_ordering.included_in_health_measures_str
     FROM fct_ping_namespace_metric
     LEFT JOIN instance_types_ordering
-      ON fct_ping_namespace_metric.dim_namespace_id = instance_types_ordering.namespace_id
+      ON fct_ping_namespace_metric.dim_namespace_id = instance_types_ordering.namespace_id::VARCHAR
     INNER JOIN dim_date
       ON fct_ping_namespace_metric.ping_created_at = dim_date.date_day
     LEFT JOIN namespace_subscription_monthly_distinct
-      ON fct_ping_namespace_metric.dim_namespace_id = namespace_subscription_monthly_distinct.dim_namespace_id
+      ON fct_ping_namespace_metric.dim_namespace_id = namespace_subscription_monthly_distinct.dim_namespace_id::VARCHAR
       AND dim_date.first_day_of_month = namespace_subscription_monthly_distinct.snapshot_month
     INNER JOIN health_score_metrics
-      ON fct_ping_namespace_metric.ping_name = health_score_metrics.metrics_path
+      ON fct_ping_namespace_metric.metrics_path = health_score_metrics.metrics_path
     LEFT JOIN map_subscription_namespace_month
-      ON fct_ping_namespace_metric.dim_namespace_id = map_subscription_namespace_month.dim_namespace_id
+      ON fct_ping_namespace_metric.dim_namespace_id = map_subscription_namespace_month.dim_namespace_id::VARCHAR
       AND dim_date.first_day_of_month = map_subscription_namespace_month.date_month
     WHERE COALESCE(
         map_subscription_namespace_month.dim_subscription_id,
@@ -97,7 +97,7 @@
         dim_date.first_day_of_month,
         map_subscription_namespace_month.dim_subscription_id_original,
         fct_ping_namespace_metric.dim_namespace_id,
-        fct_ping_namespace_metric.ping_name
+        fct_ping_namespace_metric.metrics_path
       ORDER BY
         fct_ping_namespace_metric.ping_created_at DESC,
         instance_types_ordering.instance_type_ordering_field ASC, --prioritizing Production instances

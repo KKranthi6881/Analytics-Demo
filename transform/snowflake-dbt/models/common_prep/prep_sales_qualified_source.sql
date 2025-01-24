@@ -12,11 +12,7 @@ WITH source_data AS (
 ), sheetload AS (
 
     SELECT DISTINCT
-      CASE -- clean text input
-        WHEN TRIM(REGEXP_REPLACE(LOWER(sales_qualified_source), '\\s+', ' ')) = 'non-sdr generated'
-          THEN 'non-SDR Generated'
-        ELSE sales_qualified_source
-      END                                                                          AS sales_qualified_source,
+      sales_qualified_source,
       {{ sales_qualified_source_grouped('sales_qualified_source') }}               AS sales_qualified_source_grouped,
       {{ sqs_bucket_engagement('sales_qualified_source') }}                        AS sqs_bucket_engagement
     FROM {{ref('sheetload_sales_targets_source')}}
@@ -47,8 +43,6 @@ WITH source_data AS (
       'Missing sales_qualified_source_name'                                        AS sales_qualified_source_name,
       'Web Direct Generated'                                                       AS sales_qualified_source_grouped,
       'Co-sell'                                                                    AS sqs_bucket_engagement
-
-
 
 )
 

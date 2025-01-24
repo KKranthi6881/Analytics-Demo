@@ -72,7 +72,7 @@ joined AS (
       WHEN c.mapping = '6 - private internal runners' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (1 / 2) -- cost factor none, 2 cores
       WHEN c.mapping = '1 - shared gitlab org runners' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (1 / 2) -- cost factor none, 2 cores
     END                                                  AS compute_efficiency,
-    c.net_cost / (g.total_ci_minutes / 1000)             AS dollar_efficency_cost_for_1000_ci_minutes
+    c.net_cost / NULLIFZERO((g.total_ci_minutes / 1000))             AS dollar_efficency_cost_for_1000_ci_minutes
   FROM cloud_data AS c
   LEFT JOIN gitlab_data AS g
     ON c.date_day = g.date_day

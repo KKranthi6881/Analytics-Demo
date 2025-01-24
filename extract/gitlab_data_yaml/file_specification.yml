@@ -1,8 +1,10 @@
 cloud_connector:
   files:
-    cloud_connector: generate_catalog_json
+    cloud_connector: generate_cloud_connector_yml
+    cloud_connector_unit_primitives: generate_catalog_json
   URL:
-    cloud_connector: https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config/catalog.json?job=
+    cloud_connector: https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config/cloud_connector.yml?job=
+    cloud_connector_unit_primitives: https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config/catalog.json?job=
   streaming: False
 comp_calc:
   files:

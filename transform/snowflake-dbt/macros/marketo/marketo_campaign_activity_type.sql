@@ -157,7 +157,7 @@
     END AS activity_type,
     IFF(activity_type IN ('Conference','Conference: Visited Booth','Content Syndication','Event Follow Up Requested','Event: Registered','Exec Roundtable','Form - SaaS Trial','Gated Content: Analyst Report','Gated Content: Other','Inbound Request: High','Inbound Request: Medium','Inbound Request: Offline - PQL','Owned Event','PF: Content','Self Service Virtual Event','Speaking Session','Sponsored Webcast','Survey: High','Survey: Low','Vendor Meeting','Web Chat (Drift)','Web Chat (Qualified)','Webcast','Webcast: Tech Demo','Workshop'),
     TRUE,
-    FALSE) AS in_current_scoring_model
+    FALSE) AS in_current_scoring_model 
   
 
 {%- endmacro -%}

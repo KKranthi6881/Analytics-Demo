@@ -497,7 +497,7 @@
       monthly_saas_metrics.projects_jira_dvcs_server_active_28_days_user,
       monthly_saas_metrics.merge_requests_with_required_code_owners_28_days_user,
       monthly_saas_metrics.analytics_value_stream_28_days_event,
-      monthly_saas_metrics.AS code_review_user_approve_mr_28_days_user,
+      monthly_saas_metrics.code_review_user_approve_mr_28_days_user,
       monthly_saas_metrics.epics_usage_28_days_user,
       monthly_saas_metrics.project_management_issue_milestone_changed_28_days_user,
       monthly_saas_metrics.project_management_issue_iteration_changed_28_days_user,

@@ -313,4 +313,3 @@
     LEFT JOIN mart_crm_account
         ON rpt_lead_to_revenue.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE trial_final.trial_start_date IS NOT NULL
-    -- {{dbt_utils.group_by(n=66)}}

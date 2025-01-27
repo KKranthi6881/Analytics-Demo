@@ -132,7 +132,7 @@
             THEN 'Bronze Plan - aka Starter for GitLab.com'
           ELSE 'Not Grouped'
         END AS trial_type_2
-    FROM trial_base
+    FROM trial_base 
 
 ), product_usage_data AS (
 

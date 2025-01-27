@@ -982,6 +982,12 @@ A table to calculate the window functions over all of the `prep_ping_instance` d
 
 {% enddocs %}
 
+{% docs prep_ramp_subscription %}
+
+A table to show the ramps booked - union of the legacy and new ramp structure.
+
+{% enddocs %}
+
 {% docs prep_repo_storage_ratio_daily %}
 
 **prep_repo_storage_ratio_daily**

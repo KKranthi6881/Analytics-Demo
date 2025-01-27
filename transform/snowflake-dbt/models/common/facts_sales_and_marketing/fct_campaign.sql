@@ -59,10 +59,5 @@ WITH sfdc_campaigns AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final_campaigns",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-11-19",
-    updated_date="2025-01-15"
-) }}
+SELECT *
+FROM final_campaigns

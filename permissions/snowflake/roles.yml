@@ -5464,12 +5464,6 @@ roles:
             - raw.salesforce_v2_stitch.*
             - raw.stitch_google_sheets.*
             - raw.zuora_stitch.*
-  - stseng:
-      member_of:
-        - salesforce
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - svistas:
       member_of:
         - snowflake_analyst
@@ -6273,6 +6267,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - mwortschack:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -6913,10 +6912,6 @@ users:
       can_login: true
       member_of:
         - stitch
-  - stseng:
-      can_login: true
-      member_of:
-        - stseng
   - svistas:
       can_login: true
       member_of:
@@ -7268,6 +7263,10 @@ users:
       can_login: true
       member_of:
         - sbeckham
+  - mwortschack:
+      can_login: true
+      member_of:
+        - mwortschack
   - sgladchun:
       can_login: true
       member_of:

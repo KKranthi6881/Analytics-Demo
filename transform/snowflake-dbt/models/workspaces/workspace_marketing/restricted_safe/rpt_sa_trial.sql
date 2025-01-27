@@ -87,7 +87,51 @@
                 WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0ff5a840412015aa3cde86f2ba6%'
                     THEN 'Bronze Plan - aka Starter for GitLab.com'
                     ELSE 'Not Grouped'
-            END AS trial_type_2
+        CASE
+        WHEN ARRAY_CONTAINS('free-plan-id'::VARCHAR, product_rate_plan_id_array)
+          THEN CASE
+              WHEN ARRAY_CONTAINS('ultimate-saas-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+              THEN 'Free Ultimate SaaS'
+              WHEN ARRAY_CONTAINS('saas-gitlab-duo-pro-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+              THEN 'Free Duo Pro'
+              WHEN ARRAY_CONTAINS('saas-gitlab-duo-enterprise-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+              THEN 'Free Duo Enterprise'
+              WHEN ARRAY_CONTAINS('premium-saas-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+              THEN 'Free SaaS'
+              WHEN ARRAY_CONTAINS('ultimate-saas-trial-w-duo-enterprise-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+              THEN 'Free SaaS With Duo'
+              ELSE 'Free Something'
+              END
+          WHEN ARRAY_CONTAINS('ultimate-saas-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Ultimate'
+          WHEN ARRAY_CONTAINS('saas-gitlab-duo-pro-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Duo'
+          WHEN ARRAY_CONTAINS('saas-gitlab-duo-enterprise-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Duo Enterprise'
+          WHEN ARRAY_CONTAINS('premium-saas-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Premium'
+          WHEN ARRAY_CONTAINS('ultimate-saas-trial-paid-customer-w-duo-enterprise-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Ultimate with Duo Enterprise Paid'
+          WHEN ARRAY_CONTAINS('ultimate-saas-trial-paid-customer-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Ultimate Paid'
+          WHEN ARRAY_CONTAINS('ultimate-saas-trial-w-duo-enterprise-trial-plan-id'::VARCHAR, product_rate_plan_id_array)
+            THEN 'SaaS Ultimate with Duo Enterprise'
+          WHEN ARRAY_CONTAINS('2c92a0fe6145beb901614f137a0f1685'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Ultimate Self-Managed'
+          WHEN ARRAY_CONTAINS('2c92a0ff6145d07001614f0ca2796525'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Premium Self-Managed'
+          WHEN ARRAY_CONTAINS('2c92a0ff76f0d5250176f2f8c86f305a'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Ultimate SaaS'
+          WHEN ARRAY_CONTAINS('2c92a00d76f0d5060176f2fb0a5029ff'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Premium SaaS'
+          WHEN ARRAY_CONTAINS('2c92a0fc5a83f01d015aa6db83c45aac'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Gold Plan - aka Ultimate for GitLab.com'
+          WHEN ARRAY_CONTAINS('2c92a0fd5a840403015aa6d9ea2c46d6'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Silver Plan - aka Premium for GitLab.com'
+          WHEN ARRAY_CONTAINS('2c92a0ff5a840412015aa3cde86f2ba6'::VARCHAR, product_rate_plan_id_array)
+            THEN 'Bronze Plan - aka Starter for GitLab.com'
+          ELSE 'Not Grouped'
+        END AS trial_type_2
     FROM trial_base
 
 ), product_usage_data AS (

@@ -75,6 +75,7 @@ class JsonUtils:
         :return:
         """
         column_filter: List[str] = [
+            "domain",
             "id",
             "envelope_sender",
             "envelope_targets",

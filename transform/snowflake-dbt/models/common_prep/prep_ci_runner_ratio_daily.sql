@@ -4,16 +4,14 @@ WITH ci_minutes AS (
     DATE_TRUNC('day', prep_ci_build.started_at)::DATE AS reporting_day,
 
     CASE
-      WHEN plan_name_modified LIKE '%trial%'
-        OR plan_name_modified = 'default'
-        OR plan_title IN ('Open Source Program', 'Free') 
-        THEN 'free'
-      WHEN plan_name_modified = 'premium'
-        OR plan_title = 'Bronze'
-        OR (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = FALSE)
-        THEN 'paid'
-      WHEN (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = TRUE) 
-        THEN 'internal'
+      WHEN plan_name_modified LIKE '%trial%' THEN 'free'
+      WHEN (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = FALSE) THEN 'paid'
+      WHEN (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = TRUE) THEN 'internal'
+      WHEN plan_name_modified = 'premium' THEN 'paid'
+      WHEN plan_name_modified = 'default' THEN 'free'
+      WHEN plan_title = 'Bronze' THEN 'paid'
+      WHEN plan_title = 'Open Source Program' THEN 'free'
+      WHEN plan_title = 'Free' THEN 'free'
       ELSE plan_title
     END                                                                                       AS finance_pl_category,
     CASE

@@ -223,6 +223,15 @@
       fct_campaign.count_won_opportunities,
       fct_campaign.count_sent,
 
+      --planned values
+      fct_campaign.planned_inquiry,
+      fct_campaign.planned_mql,
+      fct_campaign.planned_pipeline,
+      fct_campaign.planned_sao,
+      fct_campaign.planned_won,
+      fct_campaign.planned_roi,
+      fct_campaign.total_planned_mql,
+
       -- campaign owner info
       campaign_owner.user_name                             AS campaign_rep_name,
       campaign_owner.title                                 AS campaign_rep_title,
@@ -380,11 +389,5 @@
 
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-02-18",
-    updated_date="2025-01-22"
-) }}
+SELECT *
+FROM final

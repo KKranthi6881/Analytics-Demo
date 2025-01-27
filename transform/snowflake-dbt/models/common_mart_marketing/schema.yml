@@ -104,6 +104,16 @@ models:
           description: The asset type portion of the new utm_content structure.
         - name: utm_content_industry
           description: The industry portion of the new utm_content structure.
+        - name: keystone_content_name
+          description: The name of the content associated with the TP
+        - name: keystone_gitlab_epic
+          description: The marketing epic for the content associated with the TP 
+        - name: keystone_gtm
+          description: The Go to Market motion of the content associated with the TP
+        - name: keystone_url_slug
+          description: The URL slug used with the content associated with the TP
+        - name: keystone_type
+          description: The type of content associated with the TP
         - name: is_mgp_opportunity
           description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         - name: gitlab_model_weight
@@ -202,6 +212,16 @@ models:
           description: The asset type portion of the new utm_content structure.
         - name: utm_content_industry
           description: The industry portion of the new utm_content structure.
+        - name: keystone_content_name
+          description: The name of the content associated with the TP
+        - name: keystone_gitlab_epic
+          description: The marketing epic for the content associated with the TP 
+        - name: keystone_gtm
+          description: The Go to Market motion of the content associated with the TP
+        - name: keystone_url_slug
+          description: The URL slug used with the content associated with the TP
+        - name: keystone_type
+          description: The type of content associated with the TP
 
     - name: mart_crm_person
       description: Model with person and MQL business logic.

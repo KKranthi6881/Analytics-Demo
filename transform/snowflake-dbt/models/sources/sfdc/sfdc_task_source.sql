@@ -46,6 +46,7 @@ WITH source AS (
       outreach_meeting_type__c                  AS outreach_meeting_type,
       customer_interaction_sentiment__c         AS customer_interaction_sentiment,
       assigned_to_role__c                       AS task_owner_role,
+      dascoopcomposer__is_created_by_groove__c  AS is_created_by_groove,
 
       -- Activity infromation
       activity_disposition__c                   AS activity_disposition,

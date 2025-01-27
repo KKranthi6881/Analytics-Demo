@@ -252,6 +252,10 @@ models:
       - name: job_post_id
       - name: applied_at
       - name: application_status
+      - name: application_recruiter,
+      - name: application_recruiter_id,
+      - name: application_coordinator,
+      - name: application_coordinator_id,  
       - name: source_name
       - name: source_type
       - name: prospect
@@ -271,12 +275,6 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
-      - name: candidate_recruiter_id
-      - name: candidate_coordinator_id
-      - name: candidate_recruiter
-      - name: recruiter_id
-      - name: coordinator_id
-      - name: canddidate_coordinator
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at

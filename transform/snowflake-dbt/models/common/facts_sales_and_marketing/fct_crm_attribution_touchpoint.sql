@@ -37,21 +37,13 @@ WITH bizible_attribution_touchpoints AS (
         bizible_attribution_touchpoints.bizible_touchpoint_date AS bizible_touchpoint_datetime,
         prep_crm_opportunity.order_type,
         prep_crm_opportunity.arr_created_date,
-        CASE
-          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 2 AND prep_crm_opportunity.order_type = '1. New - First Order' 
-            THEN TRUE
-          WHEN COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel) OVER (PARTITION BY bizible_attribution_touchpoints.opportunity_id) >= 3 
-            THEN TRUE
-          ELSE FALSE
-        END AS is_mgp_opportunity,
         DATEDIFF(DAY,bizible_touchpoint_datetime,prep_crm_opportunity.arr_created_date) AS touchpoint_to_arr_days,
         IFNULL(sheetload_gitlab_data_driven_attribution_weights_source.weight,0) AS data_driven_model_weight
     FROM bizible_attribution_touchpoints
     LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN sheetload_gitlab_data_driven_attribution_weights_source
-        ON bizible_attribution_touchpoints.bizible_marketing_channel = sheetload_gitlab_data_driven_attribution_weights_source.channel
-           AND bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
+        ON bizible_attribution_touchpoints.touchpoint_offer_type = sheetload_gitlab_data_driven_attribution_weights_source.offer_type
     WHERE prep_crm_opportunity.is_live = 1 
       AND touchpoint_to_arr_days BETWEEN 0 AND 365
 
@@ -80,7 +72,6 @@ WITH bizible_attribution_touchpoints AS (
   SELECT 
     dim_crm_touchpoint_id,
     dim_crm_opportunity_id,
-    is_mgp_opportunity,
     bizible_marketing_channel,
     touchpoint_offer_type,
     bizible_touchpoint_datetime,
@@ -107,7 +98,6 @@ WITH bizible_attribution_touchpoints AS (
   SELECT 
     dim_crm_touchpoint_id,
     dim_crm_opportunity_id,
-    is_mgp_opportunity,
     bizible_marketing_channel,
     touchpoint_offer_type,
     SUM(gitlab_model_weight) OVER (PARTITION BY dim_crm_opportunity_id) AS total_opp_gitlab_model_weight,
@@ -115,6 +105,25 @@ WITH bizible_attribution_touchpoints AS (
     time_decay_model_weight,
     normalised_data_driven_weight AS data_driven_model_weight
   FROM data_driven_weight_calculation_base
+
+), mgp_base AS (
+
+    SELECT DISTINCT
+      bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
+      prep_crm_opportunity.order_type,
+      CASE
+          WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
+            THEN TRUE
+          WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
+            THEN TRUE
+          ELSE FALSE
+      END AS is_mgp_opportunity
+      FROM bizible_attribution_touchpoints
+      LEFT JOIN prep_crm_opportunity
+        ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
+      WHERE bizible_touchpoint_date >= (prep_crm_opportunity.arr_created_date - INTERVAL '365 Days') 
+        AND prep_crm_opportunity.is_live = 1 
+      {{dbt_utils.group_by(n=2)}}
 
 ), campaigns_per_opp AS (
 
@@ -173,7 +182,6 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_weight_lead_conversion,
       bizible_attribution_touchpoints.bizible_weight_u_shaped,
       bizible_attribution_touchpoints.bizible_weight_w_shaped,
-      data_driven_weight_calculation_final.is_mgp_opportunity,
       IFNULL(data_driven_weight_calculation_final.gitlab_model_weight,0)      AS gitlab_model_weight,
       IFNULL(data_driven_weight_calculation_final.time_decay_model_weight,0)  AS time_decay_model_weight,
       IFNULL(data_driven_weight_calculation_final.data_driven_model_weight,0) AS data_driven_model_weight,
@@ -185,8 +193,8 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_revenue_lead_conversion,
       bizible_attribution_touchpoints.bizible_revenue_u_shaped,
       bizible_attribution_touchpoints.bizible_revenue_w_shaped,
-      bizible_attribution_touchpoints.bizible_created_date
-
+      bizible_attribution_touchpoints.bizible_created_date,
+      mgp_base.is_mgp_opportunity
     FROM bizible_attribution_touchpoints
     LEFT JOIN crm_person
       ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
@@ -196,6 +204,8 @@ WITH bizible_attribution_touchpoints AS (
       ON bizible_attribution_touchpoints.opportunity_id =  campaigns_per_opp.opportunity_id
     LEFT JOIN opps_per_touchpoint
       ON bizible_attribution_touchpoints.touchpoint_id = opps_per_touchpoint.touchpoint_id
+    LEFT JOIN mgp_base
+      ON bizible_attribution_touchpoints.opportunity_id=mgp_base.dim_crm_opportunity_id
     LEFT JOIN data_driven_weight_calculation_final
       ON bizible_attribution_touchpoints.touchpoint_id = data_driven_weight_calculation_final.dim_crm_touchpoint_id
 
@@ -206,5 +216,5 @@ WITH bizible_attribution_touchpoints AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2024-12-11"
+    updated_date="2025-01-22"
 ) }}

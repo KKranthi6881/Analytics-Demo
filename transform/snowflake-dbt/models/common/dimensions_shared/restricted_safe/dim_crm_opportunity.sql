@@ -110,6 +110,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.quote_start_date,
       prep_crm_opportunity.subscription_start_date,
       prep_crm_opportunity.subscription_end_date,
+      prep_crm_opportunity.subscription_renewal_date,
       prep_crm_opportunity.resale_partner_name,
       prep_crm_opportunity.record_type_name,
       prep_crm_opportunity.next_steps,

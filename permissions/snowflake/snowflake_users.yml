@@ -9,6 +9,7 @@
 - atlan_user
 - bslee
 - ddavison
+- bfulton
 - jkim
 - jlouw
 - judume-ext
@@ -16,7 +17,6 @@
 - trea
 - dgonzalez
 - aghosh
-- ahan
 - alpcohen
 - alu
 - aluis
@@ -44,6 +44,7 @@
 - dfrey
 - dmicovic
 - dpeterson
+- dpoosarla
 - dtang
 - dnel
 - dvanrooijen
@@ -68,6 +69,7 @@
 - jahye
 - jblevins
 - jcaine
+- jconrad
 - jdleon
 - jen-shin
 - jhackamack
@@ -85,16 +87,18 @@
 - juwong
 - jgdoyon
 - julee
+- karmstrong
 - kdietz
 - kgliksman
+- kjamoralin
 - kkloss
 - kmagda
 - kmckern
-- ksu
 - kushal
 - kvasireddy
 - krichardson
 - kgeorgeson
+- kkolpakova
 - lchilamakuru-ext
 - lkozloff
 - lsalmas
@@ -105,6 +109,7 @@
 - lionel
 - lvarathan
 - mailgun
+- marin
 - marntz
 - mconteanu
 - mdrussell
@@ -151,6 +156,7 @@
 - rnealon
 - rnienaber
 - rohara
+- sbeckham
 - schaturvedi
 - sdevries
 - sguyon
@@ -169,6 +175,8 @@
 - syasonik
 - swiskow
 - testtableau
+- tlee
+- abubakar
 - tganga
 - tgupta
 - tjayaramaraju
@@ -177,6 +185,7 @@
 - usinghal
 - vagrawal
 - vlu
+- vli
 - vmairet
 - vnagy
 - vmaheshwari

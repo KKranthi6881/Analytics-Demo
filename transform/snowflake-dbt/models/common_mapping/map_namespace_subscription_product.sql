@@ -6,7 +6,8 @@
 {{ simple_cte([
     ('prep_subscription', 'prep_subscription'),
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
-    ('prep_date', 'prep_date')
+    ('prep_date', 'prep_date'),
+    ('prep_product_detail', 'prep_product_detail')
 ]) }}
 
 , prep_charge_mrr_daily_latest AS (
@@ -59,11 +60,19 @@ between the subscription_created_datetime (adjusted for the first version of a s
     }}                                        AS primary_key,
     prep_date.is_current_date
   FROM prep_charge_mrr_daily_latest
+  LEFT JOIN prep_charge_mrr_daily
+    ON prep_charge_mrr_daily_latest.dim_subscription_id_original = prep_charge_mrr_daily.dim_subscription_id_original
+      AND prep_charge_mrr_daily_latest.date_actual = prep_charge_mrr_daily.date_actual
+        AND prep_charge_mrr_daily_latest.dim_product_detail_id = prep_charge_mrr_daily.dim_product_detail_id
   LEFT JOIN prep_subscription
-    ON prep_charge_mrr_daily_latest.subscription_name = prep_subscription.subscription_name
-      AND prep_charge_mrr_daily_latest.date_actual BETWEEN prep_subscription.subscription_created_datetime_adjusted AND prep_subscription.next_subscription_created_datetime
+     ON prep_charge_mrr_daily.subscription_name = prep_subscription.subscription_name
+      AND prep_charge_mrr_daily_latest.date_actual >= prep_subscription.subscription_created_datetime_adjusted::DATE
+      AND prep_charge_mrr_daily_latest.date_actual < prep_subscription.next_subscription_created_datetime::DATE
   LEFT JOIN prep_date
     ON prep_charge_mrr_daily_latest.date_actual = prep_date.date_actual
+  LEFT JOIN prep_product_detail
+    ON prep_charge_mrr_daily_latest.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  WHERE prep_product_detail.product_deployment_type = 'GitLab.com'
 
 )
 

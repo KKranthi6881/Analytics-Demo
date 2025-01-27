@@ -114,4 +114,6 @@ models:
     description: Workspace model of the source data (deduplicated).
   - name: gitlab_dotcom_zoekt_indices
     description: Workspace model of the source data (deduplicated).
+  - name: gitlab_dotcom_ci_builds_metadata
+    description: Workspace model of the source data (deduplicated).
 

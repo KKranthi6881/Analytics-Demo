@@ -1,4 +1,4 @@
-More information on this extraction is in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/#level-up--thought-industries-extract)
+More information on this extraction is in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#level-up--thought-industries-extract)
 
 
 ### One-time Setup of Snowflake Database Environment

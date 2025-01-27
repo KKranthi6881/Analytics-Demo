@@ -13,7 +13,10 @@
     ('mart_behavior_structured_event', 'mart_behavior_structured_event'),
     ('mart_ping_instance_metric_28_day', 'mart_ping_instance_metric_28_day'),
     ('mart_behavior_structured_event_code_suggestion', 'mart_behavior_structured_event_code_suggestion'),
-    ('dim_product_detail', 'dim_product_detail')
+    ('dim_product_detail', 'dim_product_detail'),
+    ('map_installation_subscription_product', 'map_installation_subscription_product'),
+    ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
+    ('dim_crm_account', 'dim_crm_account')
 
     ])
 }},
@@ -37,7 +40,14 @@ SELECT
   SUM(arr)
     AS duo_arr,
   IFF(duo_arr > 0, TRUE, FALSE)
-    AS is_duo_subscription_paid
+    AS is_duo_subscription_paid,
+  turn_on_cloud_licensing,
+  CASE WHEN turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
+       WHEN turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
+       WHEN turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
+       WHEN turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
+       ELSE 'error' END
+  AS license_type
 FROM mart_arr_all
 WHERE arr_month BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
   AND LOWER(product_rate_plan_name) LIKE '%duo%'
@@ -59,7 +69,7 @@ LEFT JOIN mart_arr_all AS tier -- joining to get tier occuring within same month
   ON duo.reporting_month = tier.arr_month
   AND duo.dim_crm_account_id = tier.dim_crm_account_id
   AND duo.dim_subscription_id = tier.dim_subscription_id -- add on will be on the same subscription as the tier
-  AND tier.product_category = 'Base Products' --tiers only - not add ons or other charges
+  AND tier.is_licensed_user_base_product = TRUE
 LEFT JOIN dim_product_detail AS detail
   ON detail.dim_product_detail_id = tier.dim_product_detail_id
 GROUP BY ALL
@@ -70,20 +80,23 @@ sm_dedicated_duo_monthly_seats AS ( -- duo pro monthly seats associated entities
 
   SELECT DISTINCT
     duo.*,
-    m.dim_installation_id
+    s.dim_installation_id
       AS product_entity_id,
     'dim_installation_id'
       AS product_entity_type,
-    IFF(m.dim_installation_id IS NOT NULL, TRUE, FALSE)
+    IFF(s.dim_installation_id IS NOT NULL, TRUE, FALSE)
       AS is_product_entity_associated_w_subscription,
     MAX(m.major_minor_version_id)
       AS major_minor_version_id, --max major minor version within month
     MAX(duo.d_seats)
       AS duo_seats -- max because left join can result in duplicate records
   FROM duo_and_paired_tier AS duo
-  LEFT JOIN mart_ping_instance AS m -- joining to get installation id because that identifier is not in mart_arr
-    ON duo.dim_subscription_id = m.latest_subscription_id
-    AND m.ping_created_date_month = reporting_month
+  LEFT JOIN map_installation_subscription_product AS s
+    ON s.dim_subscription_id = duo.dim_subscription_id
+    AND DATE_TRUNC(month, s.date_actual) = duo.reporting_month
+  LEFT JOIN mart_ping_instance AS m 
+    ON m.dim_installation_id = s.dim_installation_id
+    AND m.ping_created_date_month = DATE_TRUNC(month, s.date_actual)
     AND m.is_last_ping_of_month = TRUE
   WHERE duo.product_deployment IN ('Self-Managed', 'Dedicated')
     AND reporting_month BETWEEN '2024-02-01' AND DATE_TRUNC(MONTH, DATEADD(MONTH, -1, CURRENT_DATE))
@@ -307,7 +320,14 @@ final AS (
     IFF(pct_assignment_seat_utilization > 1, 1,  pct_assignment_seat_utilization)
       AS standard_pct_assignment_seat_utilization,
     COALESCE(a.is_oss_or_edu_rate_plan, FALSE) 
-      AS is_oss_or_edu_rate_plan
+      AS is_oss_or_edu_rate_plan,
+    acct.account_owner,
+    acct.parent_crm_account_geo,
+    acct.parent_crm_account_sales_segment,
+    acct.parent_crm_account_industry, 
+    acct.technical_account_manager,
+    a.turn_on_cloud_licensing,
+    a.license_type
   FROM all_monthly_duo_seats AS a
   LEFT JOIN unit_primitive_group_product_usage AS u
     ON a.reporting_month = u.reporting_month
@@ -317,6 +337,8 @@ final AS (
     ON TO_CHAR(s.namespace_id) = TO_CHAR(a.product_entity_id)
       AND a.product_entity_type = 'ultimate_parent_namespace_id'
       AND a.subscription_name = s.purchase_xid -- # .com seats assigned associated with a subscription
+  LEFT JOIN dim_crm_account acct
+    ON acct.dim_crm_account_id = a.dim_crm_account_id
   GROUP BY ALL
 
 )
@@ -327,5 +349,5 @@ final AS (
     created_by="@eneuberger",
     updated_by="@eneuberger",
     created_date="2024-05-07",
-    updated_date="2024-09-19"
+    updated_date="2024-01-06"
 ) }}

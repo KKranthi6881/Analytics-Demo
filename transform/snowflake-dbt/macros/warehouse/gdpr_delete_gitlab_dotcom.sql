@@ -70,7 +70,7 @@
         
             SELECT 
                 LOWER(table_catalog)||'.'||LOWER(table_schema)||'."'||UPPER(table_name)||'"' AS fqd_name,
-                '"' || LISTAGG(column_name,'","') || '"' AS email_column_names
+                LISTAGG(column_name,',') AS email_column_names
             FROM "RAW"."INFORMATION_SCHEMA"."COLUMNS"
             WHERE LOWER(column_name) LIKE '%email%'
                 AND table_schema IN ('SNAPSHOTS')
@@ -83,7 +83,7 @@
 
             SELECT 
               LOWER(table_catalog)||'.'||LOWER(table_schema)||'."'||UPPER(table_name)||'"' AS fqd_name,
-              '"' || LISTAGG(column_name,'","') || '"' AS non_email_column_names
+              LISTAGG(column_name,',') AS non_email_column_names
             FROM "RAW"."INFORMATION_SCHEMA"."COLUMNS" AS a
             WHERE LOWER(column_name) NOT LIKE '%email%'
               AND table_schema IN ('SNAPSHOTS')

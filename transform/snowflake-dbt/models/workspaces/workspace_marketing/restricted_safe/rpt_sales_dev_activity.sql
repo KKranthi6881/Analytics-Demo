@@ -273,6 +273,7 @@
     mql_date_first.date_day AS first_mql_date,
     mart_crm_person.inquiry_date_pt,
     mart_crm_person.true_inquiry_date,
+    mart_crm_person.high_priority_datetime,
     dim_inquiry_date.day_of_fiscal_quarter AS inquiry_day_of_fiscal_quarter,
     dim_inquiry_date.fiscal_quarter_name_fy AS inquiry_fiscal_quarter_name,
     mart_crm_person.account_demographics_sales_segment AS person_sales_segment,
@@ -507,6 +508,7 @@
     NULL AS first_mql_date,
     NULL AS inquiry_date_pt,
     NULL AS true_inquiry_date,
+    NULL AS high_priority_datetime,
     NULL AS inquiry_day_of_fiscal_quarter,
     NULL AS inquiry_fiscal_quarter_name,
     NULL AS person_sales_segment,
@@ -698,7 +700,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@rkohnke",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2023-09-06",
-    updated_date="2024-11-25",
+    updated_date="2024-12-31",
   ) }}

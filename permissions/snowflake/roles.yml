@@ -2301,11 +2301,11 @@ roles:
                   - raw
           schemas:
               read:
-                  - prep.mailgun
+                  - prep.sensitive
                   - raw.mailgun
           tables:
               read:
-                  - prep.mailgun.*
+                  - prep.sensitive.*
                   - raw.mailgun.*
   - marketo:
       privileges:

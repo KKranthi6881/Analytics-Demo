@@ -1,23 +1,24 @@
 version: 2
 
 sources:
-  - name: linkedin_ads
+  - name: mailgun
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
-    schema: linkedin_ads
-    loaded_at_field: _fivetran_synced
-    loader: fivetran
-    description: Linkedin Ads data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/15160)
+    schema: mailgun
+    loaded_at_field: uploaded_at
+    loader: custom
+    description: Mailgun data (loaded by custom connector)
 
     quoting:
       database: true
       schema: false
       identifier: false
 
-    freshness:
-      warn_after: {count: 24, period: hour}
-      error_after: {count: 48, period: hour}
 
     tables:
-      - name: campaign_history
-      - name: creative_history
-      - name: ad_analytics_by_creative
+      - name: events_rejected
+      - name: events_delivered
+      - name: events_failed
+      - name: events_opened
+      - name: events_clicked
+      - name: events_unsubscribed
+      - name: events_complained

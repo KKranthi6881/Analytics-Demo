@@ -4494,6 +4494,7 @@ models:
       - name: ping_instance_id
         data_tests:
           - not_null
+          - unique
         description: The unique composite ID for the fct_ping_instance model consisting of dim_ping_instance_id
       - name: dim_ping_instance_id
         description: '{{ doc("dim_ping_instance_id") }}'

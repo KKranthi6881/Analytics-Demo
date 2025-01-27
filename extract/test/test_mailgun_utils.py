@@ -189,28 +189,30 @@ def test_filter_columns(input_data, expected_output, json_utils):
     "input_data, expected_output",
     [
         (
-                {"message_headers_subject": "Managing users in your subscription"},
-                True,  # Should filter out this message
+            {"message_headers_subject": "Managing users in your subscription"},
+            True,  # Should filter out this message
         ),
         (
-                {"message_headers_subject": "Additional charges for your GitLab subscription"},
-                True,  # Should filter out this message
+            {
+                "message_headers_subject": "Additional charges for your GitLab subscription"
+            },
+            True,  # Should filter out this message
         ),
         (
-                {"message_headers_subject": "Your GitLab subscription has been reconciled"},
-                True,  # Should filter out this message
+            {"message_headers_subject": "Your GitLab subscription has been reconciled"},
+            True,  # Should filter out this message
         ),
         (
-                {"message_headers_subject": "Different subject line"},
-                False,  # Should not filter out this message
+            {"message_headers_subject": "Different subject line"},
+            False,  # Should not filter out this message
         ),
         (
-                {"message_headers_subject": None},
-                False,  # Should not filter when subject is None
+            {"message_headers_subject": None},
+            False,  # Should not filter when subject is None
         ),
         (
-                {},  # Empty dictionary
-                False,  # Should not filter when subject field is missing
+            {},  # Empty dictionary
+            False,  # Should not filter when subject field is missing
         ),
     ],
 )
@@ -221,5 +223,5 @@ def test_filter_rows(input_data, expected_output, json_utils):
     - Messages that should not be filtered
     - Edge cases with missing or None values
     """
-    result = json_utils.filter_rows(input_data)
+    result = json_utils.filter_rows_per_subject(input_data)
     assert result == expected_output

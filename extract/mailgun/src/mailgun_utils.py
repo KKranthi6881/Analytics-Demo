@@ -107,7 +107,7 @@ class JsonUtils:
         return {k: v for k, v in data.items() if k in column_filter}
 
     @staticmethod
-    def filter_rows(data: dict) -> bool:
+    def filter_rows_per_subject(data: dict) -> bool:
         """
         Filter only needed rows
         :param data:

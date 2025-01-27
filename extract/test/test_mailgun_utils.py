@@ -130,3 +130,96 @@ def test_enrich_json_invalid_inputs(invalid_input, invalid_enrichment, json_util
     """
     with pytest.raises((TypeError, ValueError)):
         json_utils.enrich_json(invalid_input, invalid_enrichment)
+
+
+@pytest.mark.parametrize(
+    "input_data, expected_output",
+    [
+        (
+            {
+                "id": "123",
+                "envelope_sender": "sender@test.com",
+                "message_headers_from": "from@test.com",
+                "event": "delivered",
+                "timestamp": 1234567890,
+                "extra_field": "should_be_filtered",
+            },
+            {
+                "id": "123",
+                "envelope_sender": "sender@test.com",
+                "message_headers_from": "from@test.com",
+                "event": "delivered",
+                "timestamp": 1234567890,
+            },
+        ),
+        (
+            {
+                "delivery-status_code": 200,
+                "delivery-status_mx-host": "mx.test.com",
+                "geolocation_country": "US",
+                "non_existing_field": "value",
+            },
+            {
+                "delivery-status_code": 200,
+                "delivery-status_mx-host": "mx.test.com",
+                "geolocation_country": "US",
+            },
+        ),
+        ({}, {}),  # Test with empty dictionary
+        (
+            {"unknown_field": "value", "another_field": "test"},
+            {},  # Should return empty dict when no fields match filter
+        ),
+    ],
+)
+def test_filter_columns(input_data, expected_output, json_utils):
+    """
+    Test the filter_columns function with various input scenarios:
+    - Dictionary with mix of allowed and filtered fields
+    - Dictionary with delivery status and geolocation fields
+    - Empty dictionary
+    - Dictionary with no matching fields
+    """
+    result = json_utils.filter_columns(input_data)
+    assert result == expected_output
+
+
+# create test case for jsonutils function filter_rows
+@pytest.mark.parametrize(
+    "input_data, expected_output",
+    [
+        (
+                {"message_headers_subject": "Managing users in your subscription"},
+                True,  # Should filter out this message
+        ),
+        (
+                {"message_headers_subject": "Additional charges for your GitLab subscription"},
+                True,  # Should filter out this message
+        ),
+        (
+                {"message_headers_subject": "Your GitLab subscription has been reconciled"},
+                True,  # Should filter out this message
+        ),
+        (
+                {"message_headers_subject": "Different subject line"},
+                False,  # Should not filter out this message
+        ),
+        (
+                {"message_headers_subject": None},
+                False,  # Should not filter when subject is None
+        ),
+        (
+                {},  # Empty dictionary
+                False,  # Should not filter when subject field is missing
+        ),
+    ],
+)
+def test_filter_rows(input_data, expected_output, json_utils):
+    """
+    Test the filter_rows function with various input scenarios:
+    - Messages that should be filtered out
+    - Messages that should not be filtered
+    - Edge cases with missing or None values
+    """
+    result = json_utils.filter_rows(input_data)
+    assert result == expected_output

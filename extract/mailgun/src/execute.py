@@ -126,7 +126,7 @@ def prepare_data(data: List[Dict]) -> List[Dict]:
     """
     flatten_data = [json_utils.flatten_json(x) for x in data]
     filtered_columns_data = [json_utils.filter_columns(x) for x in flatten_data]
-    filtered_rows_data = [json_utils.filter_rows(x) for x in filtered_columns_data]
+    filtered_rows_data = [x for x in filtered_columns_data if not json_utils.filter_rows(x)]
 
     return filtered_rows_data
 

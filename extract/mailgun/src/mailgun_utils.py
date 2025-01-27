@@ -74,16 +74,51 @@ class JsonUtils:
         :param data:
         :return:
         """
-        return data
+        column_filter: List[str] = [
+            "id",
+            "envelope_sender",
+            "envelope_targets",
+            "primary-dkim",
+            "message_headers_from",
+            "message_headers_message-id",
+            "message_headers_to",
+            "event",
+            "recipient-domain",
+            "recipient-provider",
+            "log-level",
+            "recipient",
+            "delivery-status_code",
+            "delivery-status_mx-host",
+            "delivery-status_description",
+            "delivery-status_attempt-no",
+            "delivery-status_message",
+            "timestamp",
+            "campaigns",
+            "reason",
+            "delivery-status_bounce-code",
+            "delivery-status_bounce-type",
+            "geolocation_region",
+            "geolocation_city",
+            "geolocation_timezone",
+            "geolocation_country",
+        ]
+
+        return {k: v for k, v in data.items() if k in column_filter}
 
     @staticmethod
-    def filter_rows(data: Dict) -> Dict:
+    def filter_rows(data: dict) -> bool:
         """
         Filter only needed rows
         :param data:
         :return:
         """
-        return data
+        exclude_message_headers_subject = {
+            "Managing users in your subscription",
+            "Additional charges for your GitLab subscription",
+            "Your GitLab subscription has been reconciled",
+        }
+
+        return data.get("message_headers_subject") in exclude_message_headers_subject
 
     @staticmethod
     def enrich_json(data: dict, enrichment_data: tuple) -> dict:

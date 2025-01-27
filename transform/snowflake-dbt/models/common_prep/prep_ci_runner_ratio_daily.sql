@@ -5,11 +5,12 @@ WITH ci_minutes AS (
 
     CASE
       WHEN plan_name_modified LIKE '%trial%'
-        OR plan_name_modified IN ('default', 'Open Source Program', 'Free') 
+        OR plan_name_modified = 'default'
+        OR plan_title IN ('Open Source Program', 'Free') 
         THEN 'free'
-      WHEN plan_name_modified IN ('premium', 'Bronze') 
-        THEN 'paid'
-      WHEN (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = FALSE) 
+      WHEN plan_name_modified = 'premium'
+        OR plan_title = 'Bronze'
+        OR (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = FALSE)
         THEN 'paid'
       WHEN (plan_name_modified = 'ultimate' AND prep_namespace.namespace_is_internal = TRUE) 
         THEN 'internal'

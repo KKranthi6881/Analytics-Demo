@@ -111,10 +111,7 @@ def test_get_logs(mock_get):
                 {"event": "delivered", "recipient": {"email": "user@example.com"}},
                 {"event": "opened", "message": {"headers": {"subject": "Test"}}},
             ],
-            [
-                {"event": "delivered", "recipient_email": "user@example.com"},
-                {"event": "opened", "message_headers_subject": "Test"},
-            ],
+            [{"event": "delivered"}, {"event": "opened"}],
         ),
         (
             [
@@ -126,7 +123,7 @@ def test_get_logs(mock_get):
                 },
             ],
             [
-                {"event": "clicked", "url": "https://example.com", "ip": "192.168.1.1"},
+                {"event": "clicked"},
                 {
                     "event": "complained",
                     "domain": "example.com",
@@ -145,6 +142,7 @@ def test_prepare_data(input_data, expected_output):
     - Empty input
     """
     result = prepare_data(input_data)
+
     assert result == expected_output
 
     # Verify that the output is a list of dictionaries

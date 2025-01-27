@@ -6,7 +6,7 @@ WITH prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity',v=2)}}
-    WHERE dbt_valid_to IS NULL -- most recent snapshot 
+    WHERE dbt_valid_to IS NULL 
 
 ), distinct_values AS (
 

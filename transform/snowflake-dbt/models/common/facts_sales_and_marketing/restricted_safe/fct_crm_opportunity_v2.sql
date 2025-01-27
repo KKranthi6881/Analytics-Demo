@@ -7,14 +7,16 @@ WITH prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity',v=2)}}
-    WHERE dbt_valid_to IS NULL -- most recent snapshot 
+    WHERE dbt_valid_to IS NULL
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_id DESC) = 1 -- most recent snapshot per dim_crm_opportunity_id
 
 ), final AS (
 
   SELECT 
 
-    -- Primary Key
+    -- Primary Key & snapshot ID
     crm_opportunity_snapshot_id,
+    snapshot_id,
 
     -- Foreign Keys
     dim_crm_opportunity_id,    

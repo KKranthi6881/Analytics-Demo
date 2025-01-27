@@ -14,9 +14,10 @@ WITH prep_crm_opportunity AS (
   SELECT 
 
     -- Primary Key
-    dim_crm_opportunity_id,    
+    crm_opportunity_snapshot_id,
 
     -- Foreign Keys
+    dim_crm_opportunity_id,    
     merged_opportunity_id                    AS merged_crm_opportunity_id,
     dim_parent_crm_opportunity_id,
     duplicate_opportunity_id,

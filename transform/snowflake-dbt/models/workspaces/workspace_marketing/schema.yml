@@ -121,3 +121,5 @@ models:
   - name: wk_rpt_l2r_cohort_model
     description: The basis of marketing/sales cohort analyses built from L2R, with pre-defined conversion dates at a per-record granularity. 
 
+  - name: rpt_product_usage_marketing
+    description: Product usage, Trial, and Namespace data combined together.

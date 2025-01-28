@@ -21,7 +21,6 @@
     SELECT
         prep_namespace_order_trial.dim_namespace_id,
         mart_event_namespace_daily.dim_crm_account_id,
-        prep_namespace_order_trial.trial_type,
         prep_namespace_order_trial.trial_type_name,
         fct_trial.user_id,
         fct_trial.trial_start_date,
@@ -83,7 +82,7 @@
                 WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0ff5a840412015aa3cde86f2ba6%'
                     THEN 'Bronze Plan - aka Starter for GitLab.com'
                     ELSE 'Not Grouped'
-            END AS trial_type_2,
+            END AS trial_type,
             sfdc_account_snapshots_source.account_type,
             'Trial' AS event_name
     FROM trial_base
@@ -203,7 +202,7 @@
     FROM prep_event_all
     WHERE event_name = 'other_ci_build_creation'
 
-), final AS (
+), combined AS (
 
   SELECT
       trial_final.event_name,
@@ -280,6 +279,21 @@
       ON prep_namespace.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
   LEFT JOIN mart_crm_account
       ON namespace_segmentation_scores.dim_crm_account_id=mart_crm_account.dim_crm_account_id
+
+), final AS (
+
+  SELECT
+    event_name,
+    dim_namespace_id::INTEGER AS dim_namespace_id,
+    namespace_type,
+    dim_user_id,
+    dim_crm_account_id,
+    crm_account_type,
+    event_created_at::DATE AS event_date,
+    trial_end_date,
+    trial_type_name,
+    trial_type
+  FROM combined
 
 )
 

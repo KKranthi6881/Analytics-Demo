@@ -6375,6 +6375,7 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+        - dev_l
   - dpoosarla:
       member_of:
         - snowflake_analyst

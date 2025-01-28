@@ -214,8 +214,7 @@
       trial_final.trial_start_date AS event_date,
       trial_final.trial_end_date,
       trial_final.trial_type,
-      trial_final.trial_type_name,
-      trial_final.trial_type_2
+      trial_final.trial_type_name
   FROM trial_final
   LEFT JOIN prep_namespace
       ON trial_final.dim_namespace_id=prep_namespace.dim_namespace_id
@@ -230,8 +229,7 @@
       namespace_invites.created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name,
-      NULL AS trial_type_2
+      NULL AS trial_type_name
   FROM namespace_invites
   LEFT JOIN namespace_segmentation_scores
       ON namespace_invites.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
@@ -248,8 +246,7 @@
       second_member_added.event_created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name,
-      NULL AS trial_type_2
+      NULL AS trial_type_name
   FROM second_member_added
   LEFT JOIN prep_namespace
       ON second_member_added.parent_id=prep_namespace.ultimate_parent_namespace_id
@@ -269,8 +266,7 @@
       product_usage_metrics.event_created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name,
-      NULL AS trial_type_2
+      NULL AS trial_type_name
   FROM product_usage_metrics
   LEFT JOIN prep_namespace
       ON product_usage_metrics.parent_id=prep_namespace.ultimate_parent_namespace_id

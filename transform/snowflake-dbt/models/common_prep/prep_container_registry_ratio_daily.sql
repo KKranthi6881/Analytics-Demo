@@ -2,7 +2,7 @@ WITH gitlab_dotcom_project_statistic_daily_snapshot AS (
 
 
   SELECT 
-    * EXCLUDE(build_artifacts_gb),
+    * EXCLUDE(container_registry_gb),
     COALESCE(container_registry_size, 0) / POW(1024, 3)   AS container_registry_gb
   FROM {{ ref('gitlab_dotcom_project_statistic_daily_snapshot') }}
 

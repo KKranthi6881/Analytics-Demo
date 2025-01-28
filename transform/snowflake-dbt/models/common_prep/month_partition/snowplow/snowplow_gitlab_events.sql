@@ -171,12 +171,12 @@ filtered_source as (
     {%- endif %}
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
+      AND uploaded_at = clean_events.last_uploaded_at
     WHERE TRUE
       AND app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
       AND derived_tstamp >= '{{ get_start_date() }}'  
       AND derived_tstamp < '{{ get_end_date() }}'
-      AND uploaded_at < '{{ run_started_at }}'
       AND
         (
           (
@@ -221,25 +221,12 @@ filtered_source as (
 
 , base AS (
     SELECT *, derived_tstamp::DATE AS derived_tstamp_date FROM filtered_source
-    /*SELECT
-      *,
-      derived_tstamp::DATE AS derived_tstamp_date
-    FROM filtered_source fe1
-    WHERE NOT EXISTS (
-      SELECT 1
-      FROM filtered_source fe2
-      WHERE fe1.event_id = fe2.event_id
-      GROUP BY event_id
-      HAVING COUNT(*) > 1
-    )*/
+
 
 ), events_with_flattened_context AS (
 
     SELECT *
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
-    --INNER JOIN {{ ref('snowplow_event_counts') }} AS clean_events
-      --ON event_id = clean_events.clean_event_id
-      --AND clean_events.event_count = 1
     WHERE TRUE
     {% if is_incremental() %}
 
@@ -489,14 +476,7 @@ filtered_source as (
     LEFT JOIN events_with_flattened_context
       ON base.event_id = events_with_flattened_context.event_id
         AND base.derived_tstamp_date = events_with_flattened_context.derived_tstamp_date
-    /*WHERE NOT EXISTS (
-      SELECT event_id
-      FROM events_with_flattened_context web_page_events
-      WHERE events_with_flattened_context.web_page_id IS NOT NULL
-        AND events_with_flattened_context.event_id = web_page_events.event_id
-      GROUP BY event_id HAVING COUNT(1) > 1
 
-    )*/
 
 ), unnested_unstruct as (
 

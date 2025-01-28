@@ -213,8 +213,8 @@
         mart_charge.charge_created_date::DATE AS event_date,
         prep_order.user_id AS dim_user_id,
         mart_charge.product_rate_plan_name    
-    FROM restricted_safe_common_mart_sales.mart_charge
-    LEFT JOIN common_prep.prep_order
+    FROM mart_charge
+    LEFT JOIN prep_order
         ON mart_charge.dim_subscription_id=prep_order.dim_subscription_id
             AND mart_charge.dim_namespace_id=prep_order.dim_namespace_id
     WHERE LOWER(product_rate_plan_name) LIKE '%duo%'

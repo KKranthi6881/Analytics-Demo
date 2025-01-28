@@ -8,6 +8,13 @@ seeds:
       description: ''
     - name: namespace_id
       description: ''
+  - name: internal_gitlab_installations
+    description: '{{ doc("internal_gitlab_installations") }}'
+    columns:
+    - name: dim_installation_id
+      description: '{{ doc("dim_installation_id") }}'
+    - name: host_name
+      description: Host name of the installation. Not used for joining; added to the seed file to make it easier for a human to identify the installation being excluded.
   - name: internal_gitlab_projects
     description: ''
     columns:

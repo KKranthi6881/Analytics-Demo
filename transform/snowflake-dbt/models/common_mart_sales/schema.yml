@@ -199,7 +199,7 @@ models:
         description: The Sales Dev Rep's Full Name
 
   - name: rpt_scaffold_sales_funnel
-    description: Scaffold table that provides a foundational structure between fct_sales_funnel_actual and fct_sales_funnel_target_daily to support the visualization layer. Link to handbook documentation on [scaffold tables](https://about.gitlab.com/handbook/business-technology/data-team/platform/edw/#scaffold-tables)
+    description: Scaffold table that provides a foundational structure between fct_sales_funnel_actual and fct_sales_funnel_target_daily to support the visualization layer. Link to handbook documentation on [scaffold tables](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/#scaffold-tables)
     columns:
       - name: CONCAT(date_id, dim_sales_funnel_kpi_sk, dim_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id)
         data_tests:

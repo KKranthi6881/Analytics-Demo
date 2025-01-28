@@ -43,7 +43,7 @@ The focus area for the Analytics Engineer are the `DBT` models including the app
 * [ ] Investigate and respond to each **active** failure and alert in **#analytics-pipelines** by:
     * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
     * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20AE) for each failure or relevant alert or reference the failure or alert in a related DBT Model Run failure issue. Use the AE issue template to resolve the Monte Carlo failure and alert.
-    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or rememdy a data outage.
+    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue[issue_type]=incident) when the failure requires [immediate action](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#incidents) in order to avoid or rememdy a data outage.
         * [ ] Link to all resulting incidents/issues and MRs in Slack
 
 *Occasionally you we encounter connection errors, in which case [re-running the Airflow task](https://airflow.apache.org/docs/apache-airflow/1.10.15/dag-run.html#re-run-tasks) may be more appropriate than creating an issue. If the connection error persists then create an issue and escalate to the triage Data Engineer.*
@@ -155,9 +155,9 @@ Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack 
 <tr>
 <td>
 
-[Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue%5Bissue_type%5D=incident) when the failure requires [immediate action](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#incidents) in order to avoid or remedy a data outage.
+[Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue%5Bissue_type%5D=incident) when the failure requires [immediate action](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#incidents) in order to avoid or remedy a data outage.
 
-* Notify Data Customers of any [data refresh SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template.
+* Notify Data Customers of any [data refresh SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template.
 </td>
 <td>
 
@@ -178,7 +178,7 @@ Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack 
 <tr>
 <td>
 
-Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name%5B%5D=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames%5B%5D=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#gitlabcom-databases-structure-changes).
+Investigate the `Data Warehouse::Impact Check` [MR list](https://gitlab.com/groups/gitlab-org/-/merge_requests?scope=all&state=all&label_name%5B%5D=Data%20Warehouse%3A%3AImpact%20Check&draft=no&approved_by_usernames%5B%5D=Any) for any schema changes to the gitlab/customers database. More detail in the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/#gitlabcom-databases-structure-changes).
 </td>
 <td>
 

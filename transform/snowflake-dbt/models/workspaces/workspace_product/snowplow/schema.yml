@@ -111,3 +111,5 @@ models:
         description: The add on trial product associated with the namespace that enabled this event.
       - name: enabled_by_oss_or_edu_rate_plan_at_event_time
         description: Flag to indicate if this event was enabled by an EDU/OSS rate plan at the time of the event.
+      - name: gsc_is_gitlab_team_member
+        description: ' {{ doc("gsc_is_gitlab_team_member") }}'

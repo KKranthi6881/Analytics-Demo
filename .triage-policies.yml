@@ -1,10 +1,9 @@
 # Define common conditions at the top
 definitions:
   excluded: &excluded_labels
-    forbidden_labels:
-      - Documentation
-      - "Iteration Planning"
-      - Discussion
+    - Documentation
+    - "Iteration Planning"
+    - Discussion
 
 resource_rules:
   issues:
@@ -13,10 +12,10 @@ resource_rules:
       - name: Notify issues missing scoped labels (3-day warning)
         conditions:
           state: opened
-          <<: *excluded_labels
           forbidden_labels:
             - clean-up::warning
             - clean-up::14day_warning
+            <<: [*excluded_labels]
           date:
             attribute: created_at
             condition: older_than
@@ -57,9 +56,9 @@ resource_rules:
       # - name: Notify issues flagged for review after 14 days
       #   conditions:
       #     state: opened
-      #     <<: *excluded_labels
       #     forbidden_labels:
       #       - clean-up::14day_warning
+      #       <<: [*excluded_labels]
       #     labels:
       #       - clean-up::warning
       #     date:
@@ -83,9 +82,9 @@ resource_rules:
       # - name: Auto-close issues after 30 days with clean-up label
       #   conditions:
       #     state: opened
-      #     <<: *excluded_labels
       #     forbidden_labels:
       #       - clean-up::close
+      #       <<: [*excluded_labels]
       #     date:
       #       attribute: created_at
       #       condition: older_than
@@ -126,9 +125,11 @@ resource_rules:
       - name: Remove warnings from properly labeled issues
         conditions:
           state: opened
-          <<: *excluded_labels
+          forbidden_labels:
+            <<: [*excluded_labels]
           labels:
             - clean-up::warning
+            - Needs Triage
           ruby: |
             # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
@@ -151,16 +152,15 @@ resource_rules:
           remove_labels:
             - clean-up::warning
             - clean-up::14day_warning
-            - clean-up::close
             - Needs Triage
 
       # - name: Reapply warning to reopened issues
       #   conditions:
       #     state: opened
-      #     <<: *excluded_labels
       #     forbidden_labels:
       #       - clean-up::warning
       #       - clean-up::14day_warning
+      #       <<: [*excluded_labels]
       #     labels:
       #       - clean-up::close
       #     ruby: |

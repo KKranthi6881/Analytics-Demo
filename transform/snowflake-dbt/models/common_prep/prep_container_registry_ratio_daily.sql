@@ -1,9 +1,12 @@
-{{ simple_cte([
-    ('gitlab_dotcom_project_statistic_daily_snapshot', 'gitlab_dotcom_project_statistic_daily_snapshot')
-])}}
+WITH gitlab_dotcom_project_statistic_daily_snapshot AS (
 
 
-, final AS (
+  SELECT 
+    * EXCLUDE(build_artifacts_gb),
+    COALESCE(container_registry_size, 0) / POW(1024, 3)   AS container_registry_gb
+  FROM {{ ref('gitlab_dotcom_project_statistic_daily_snapshot') }}
+
+), final AS (
 
   SELECT
     gitlab_dotcom_project_statistic_daily_snapshot.snapshot_day,

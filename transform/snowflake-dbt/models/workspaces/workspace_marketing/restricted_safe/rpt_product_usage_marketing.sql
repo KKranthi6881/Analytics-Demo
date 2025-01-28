@@ -16,7 +16,13 @@
     ('mart_event_namespace_daily', 'mart_event_namespace_daily')
 ]) }}
 
-, trial_base AS (
+, prep_event_all_base AS (
+
+  SELECT *
+  FROM prep_event_all
+  WHERE event_created_at <= DATEADD('days',14,namespace_created_at)
+
+), trial_base AS (
 
     SELECT
         prep_namespace_order_trial.dim_namespace_id,
@@ -113,7 +119,7 @@
         event_id,
         dim_user_id,
         ROW_NUMBER() OVER (PARTITION BY parent_id ORDER BY event_created_at) AS user_count_row
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'accept_invite'
     GROUP BY 1,2,3,4,5
 
@@ -139,7 +145,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'epic_notes'
     UNION ALL
     SELECT DISTINCT
@@ -149,7 +155,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'merge_request_creation'
     UNION ALL
     SELECT DISTINCT
@@ -159,7 +165,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'merge_request_note_creation'
     UNION ALL
     SELECT DISTINCT
@@ -169,7 +175,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'issue_note_creation'
     UNION ALL
     SELECT DISTINCT
@@ -179,7 +185,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'todos'
     UNION ALL
     SELECT DISTINCT
@@ -189,7 +195,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'successful_ci_pipeline_creation'
     UNION ALL
     SELECT DISTINCT
@@ -199,7 +205,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all
+    FROM prep_event_all_base
     WHERE event_name = 'other_ci_build_creation'
 
 ), combined AS (

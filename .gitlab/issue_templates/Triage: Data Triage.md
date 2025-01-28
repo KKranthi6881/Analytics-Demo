@@ -15,24 +15,13 @@ Please complete all items. Ask questions in the #data slack channel
 * [ ] Link any issues opened as a result of Data Triage to this `parent` issue.
 * [ ] Link the previous week triage issue to present week's triage issue.
 
-## Data Analyst tasks
-
-All tasks below should be checked off at the end of each Triage week.
-
-### Reply to slack channels
-
-* [ ] Review each slack message request in the **#data** channel
-    - [ ] Reply to slack threads by pointing GitLab team member to the appropriate handbook page or visualization.
-    - [ ] Direct GitLab team member to the channel description, which has the link to the Data team project, if the request requires more than 5 minutes of investigative effort from a Data team member.
-    - [ ] Ping [Triage Group](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#enterprise-data-program-triage-instructions) who may know more about the topic. You can also ping the Slack Alias for the relevant Triage Group.
-
 ### Friends and family days
 
 * [ ] As we currently have a no-merge Friday rule if there is an upcoming family and friends day during your triage week which affects this please ensure this message (or similar) is shared #data channel by Tuesday at the latest:
 * ```:awesome-dog-pug: :siren-siren:  Hi everyone, just a small FYI / reminder that due to the family and friends day this week the last day to merge MR’s in to the analytics repo this week will be Wednesday. :awesome-dog-pug: :siren-siren:```
 
-## Analytics Engineer tasks
 
+<details><summary>Analytics Engineer tasks</summary>
 The focus area for the Analytics Engineer are the `DBT` models including the applied tests. The source for the tasks below are the Airflow logs posted in **#analytics-pipelines** .
 
 * [ ] Review each slack message in the **#data-triage** channel, which will inform the triager of what issues have been opened in the data team project that week.  Because this channel can sometimes be difficult to keep track of, you **should** also look at [issues with the ~"Needs Triage" label](https://gitlab.com/gitlab-data/analytics/-/issues?label_name%5B%5D=Needs+Triage&scope=all&state=opened), as this label is added every hour to issues that may have been missed.
@@ -101,10 +90,10 @@ Completed with x errors and x warnings:
      4. Removes empty lines
 
 </details>
+</details>
 
 
-## Data Engineer tasks
-
+<details><summary>Data Engineer tasks</summary>
 The focus area for the Data Engineer are the Data Pipelines and Data Infrastructure.
 
 <table>
@@ -301,11 +290,13 @@ The DRI for this incident is `@username`.
 The link to the Data Team Incident issue is <link>
 
 </details>
+</details>
 
 ## Sensitive Data Nullified Columns
 
 Several columns were nullified or removed entirely from Snowflake, due to work being done to remove all red / sensitive data from Snowflake.
 You can find details on those columns in the [Sensitive Data Handbook entry](https://internal.gitlab.com/handbook/enterprise-data/platform/sensitive-data/) and use it as a quick check, whenever some clarification request comes over via Slack, where team members are wondering why some data is suddenly missing.
+
 
 /label ~"workflow::In dev" ~"Housekeeping" ~"Data Team" ~"Documentation" ~"Triage" ~"Priority::1-Ops"
 

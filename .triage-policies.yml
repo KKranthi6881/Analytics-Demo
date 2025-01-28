@@ -1,10 +1,3 @@
-# Define common conditions at the top
-definitions:
-  excluded: &excluded_labels
-    - Documentation
-    - "Iteration Planning"
-    - Discussion
-
 resource_rules:
   issues:
     rules:
@@ -13,9 +6,11 @@ resource_rules:
         conditions:
           state: opened
           forbidden_labels:
+            - Documentation
+            - "Iteration Planning"
+            - Discussion
             - clean-up::warning
             - clean-up::14day_warning
-            <<: [*excluded_labels]
           date:
             attribute: created_at
             condition: older_than
@@ -57,8 +52,10 @@ resource_rules:
       #   conditions:
       #     state: opened
       #     forbidden_labels:
+      #       - Documentation
+      #       - "Iteration Planning"
+      #       - Discussion
       #       - clean-up::14day_warning
-      #       <<: [*excluded_labels]
       #     labels:
       #       - clean-up::warning
       #     date:
@@ -75,16 +72,18 @@ resource_rules:
       #       - At least one `workflow::` label  
 
       #       If no action is taken, this issue may be automatically closed after 14 days.
-      #   labels:
-      #     - clean-up::14day_warning
+      #     labels:
+      #       - clean-up::14day_warning
 
       # # Auto-Close Issues After 30 Days Without Labels
       # - name: Auto-close issues after 30 days with clean-up label
       #   conditions:
       #     state: opened
       #     forbidden_labels:
+      #       - Documentation
+      #       - "Iteration Planning"
+      #       - Discussion
       #       - clean-up::close
-      #       <<: [*excluded_labels]
       #     date:
       #       attribute: created_at
       #       condition: older_than
@@ -126,7 +125,9 @@ resource_rules:
         conditions:
           state: opened
           forbidden_labels:
-            <<: [*excluded_labels]
+            - Documentation
+            - "Iteration Planning"
+            - Discussion
           labels:
             - clean-up::warning
             - Needs Triage
@@ -158,9 +159,11 @@ resource_rules:
       #   conditions:
       #     state: opened
       #     forbidden_labels:
+      #       - Documentation
+      #       - "Iteration Planning"
+      #       - Discussion
       #       - clean-up::warning
       #       - clean-up::14day_warning
-      #       <<: [*excluded_labels]
       #     labels:
       #       - clean-up::close
       #     ruby: |

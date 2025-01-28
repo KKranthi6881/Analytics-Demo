@@ -210,7 +210,7 @@
       prep_namespace.namespace_type,
       trial_final.user_id AS dim_user_id,
       trial_final.dim_crm_account_id,
-      trial_final.account_type,
+      trial_final.account_type AS crm_account_type,
       trial_final.trial_start_date AS event_date,
       trial_final.trial_end_date,
       trial_final.trial_type,

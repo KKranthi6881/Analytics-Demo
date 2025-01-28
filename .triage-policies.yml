@@ -129,7 +129,6 @@ resource_rules:
           <<: *excluded_labels
           labels:
             - clean-up::warning
-            - Needs Triage
           ruby: |
             # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)

@@ -208,7 +208,7 @@
       trial_final.event_name,
       trial_final.dim_namespace_id,
       prep_namespace.namespace_type,
-      trial_final.user_id,
+      trial_final.user_id AS dim_user_id,
       trial_final.dim_crm_account_id,
       trial_final.account_type,
       trial_final.trial_start_date AS event_date,

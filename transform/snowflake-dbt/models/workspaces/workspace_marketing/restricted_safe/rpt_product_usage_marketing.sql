@@ -13,7 +13,16 @@
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('prep_member_accepted_invites', 'prep_member_accepted_invites'),
     ('dim_namespace_hist', 'dim_namespace_hist'),
-    ('mart_event_namespace_daily', 'mart_event_namespace_daily')
+    ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
+    ('dim_user', 'dim_user'),
+    ('prep_action', 'prep_action'),
+    ('prep_subscription', 'prep_subscription'),
+    ('mart_product_usage_health_score', 'mart_product_usage_health_score'),
+    ('rpt_behavior_code_suggestion_outcome', 'rpt_behavior_code_suggestion_outcome'),
+    ('prep_ci_pipeline', 'prep_ci_pipeline'),
+    ('mart_charge', 'mart_charge'),
+    ('prep_order', 'prep_order'),
+    ('dim_integration', 'dim_integration')
 ]) }}
 
 , prep_event_all_base AS (
@@ -135,6 +144,109 @@
     FROM second_member_added_base
     WHERE user_count_row = '2'
         
+), valuable_signup AS (
+
+    SELECT
+        'Valuable Signup' AS event_name,
+        dim_user.dim_user_id,
+        prep_action.dim_namespace_id,
+        prep_subscription.dim_crm_account_id,
+        created_at::DATE AS event_date
+    FROM dim_user
+    LEFT JOIN prep_action
+        ON dim_user.dim_user_id=prep_action.dim_user_id
+    LEFT JOIN prep_subscription
+        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+    WHERE dim_user.is_valuable_signup = TRUE
+
+), scm_score AS (
+
+    SELECT
+        'SCM Score' AS event_name,
+        dim_namespace_id,
+        dim_crm_account_id,
+        scm_score,
+        ping_created_at::DATE AS event_date
+    FROM mart_product_usage_health_score
+    WHERE scm_score IS NOT NULL
+
+), was_rejected AS (
+
+    SELECT
+        'Rejected Outcome' AS event_name,
+        rpt_behavior_code_suggestion_outcome.gitlab_global_user_id AS dim_user_id,
+        rpt_behavior_code_suggestion_outcome.rejected_at::DATE AS event_date,
+        prep_action.dim_namespace_id,
+        prep_subscription.dim_crm_account_id
+    FROM rpt_behavior_code_suggestion_outcome
+    LEFT JOIN prep_action
+        ON rpt_behavior_code_suggestion_outcome.gitlab_global_user_id=prep_action.dim_user_id
+    LEFT JOIN prep_subscription
+        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+    WHERE rpt_behavior_code_suggestion_outcome.rejected_at IS NOT NULL
+
+), cicd_pipeline_failure AS (
+
+    SELECT
+        'CI/CD Pipe Failure' AS event_name,
+        dim_namespace_id,
+        dim_user_id,
+        updated_at::DATE AS event_date,
+        prep_subscription.dim_crm_account_id
+    FROM prep_ci_pipeline
+    LEFT JOIN prep_subscription
+        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+    WHERE status = 'failed'
+
+-- ), latest_verify_event AS (
+
+--     SELECT
+
+--     FROM 
+
+), duo_license AS (
+
+    SELECT
+        'Duo License' AS event_name,
+        mart_charge.dim_namespace_id,
+        mart_charge.dim_crm_account_id,
+        mart_charge.charge_created_date::DATE AS event_date,
+        prep_order.user_id AS dim_user_id,
+        mart_charge.product_rate_plan_name    
+    FROM restricted_safe_common_mart_sales.mart_charge
+    LEFT JOIN common_prep.prep_order
+        ON mart_charge.dim_subscription_id=prep_order.dim_subscription_id
+            AND mart_charge.dim_namespace_id=prep_order.dim_namespace_id
+    WHERE LOWER(product_rate_plan_name) LIKE '%duo%'
+
+), last_login AS (
+
+    SELECT
+        'Last Login' AS event_name,
+        dim_user.last_sign_in_at::DATE AS event_date,
+        prep_action.dim_namespace_id,
+        dim_user.dim_user_id,
+        prep_subscription.dim_crm_account_id
+    FROM dim_user
+    LEFT JOIN prep_action
+        ON dim_user.dim_user_id=prep_action.dim_user_id
+    LEFT JOIN prep_subscription
+        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+
+), integration_base AS (
+
+    SELECT DISTINCT
+        'Integration' AS event_name,
+        dim_integration.integration_type,
+        dim_integration.created_at::DATE AS event_date,
+        prep_namespace.namespace_id AS dim_namespace_id,
+        prep_subscription.dim_crm_account_id
+    FROM dim_integration
+    LEFT JOIN prep_namespace
+        ON dim_integration.ultimate_parent_namespace_id=prep_namespace.namespace_id
+    LEFT JOIN prep_subscription
+        ON prep_namespace.namespace_id=prep_subscription.dim_namespace_id
+    WHERE is_active = TRUE
     
 ), product_usage_metrics AS (
 
@@ -213,89 +325,200 @@
   SELECT
       trial_final.event_name,
       trial_final.dim_namespace_id,
-      prep_namespace.namespace_type,
       trial_final.user_id AS dim_user_id,
       trial_final.dim_crm_account_id,
       trial_final.account_type AS crm_account_type,
       trial_final.trial_start_date AS event_date,
       trial_final.trial_end_date,
       trial_final.trial_type,
-      trial_final.trial_type_name
+      trial_final.trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
   FROM trial_final
-  LEFT JOIN prep_namespace
-      ON trial_final.dim_namespace_id=prep_namespace.dim_namespace_id
   UNION ALL
   SELECT
       namespace_invites.event_name,
       namespace_invites.dim_namespace_id,
-      namespace_invites.namespace_type,
       namespace_invites.dim_user_id,
       namespace_segmentation_scores.dim_crm_account_id,
-      mart_crm_account.crm_account_type,
+      NULL AS crm_account_type,
       namespace_invites.created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      namespace_invites.namespace_type
   FROM namespace_invites
   LEFT JOIN namespace_segmentation_scores
       ON namespace_invites.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
-  LEFT JOIN mart_crm_account
-      ON namespace_segmentation_scores.dim_crm_account_id=mart_crm_account.dim_crm_account_id
   UNION ALL
   SELECT
       second_member_added.event_name,
       prep_namespace.dim_namespace_id,
-      prep_namespace.namespace_type,
       second_member_added.dim_user_id,
       namespace_segmentation_scores.dim_crm_account_id,
-      mart_crm_account.crm_account_type,
+      NULL AS crm_account_type,
       second_member_added.event_created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
   FROM second_member_added
   LEFT JOIN prep_namespace
       ON second_member_added.parent_id=prep_namespace.ultimate_parent_namespace_id
           AND second_member_added.namespace_created_at=prep_namespace.created_at
   LEFT JOIN namespace_segmentation_scores
       ON prep_namespace.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
-  LEFT JOIN mart_crm_account
-      ON namespace_segmentation_scores.dim_crm_account_id=mart_crm_account.dim_crm_account_id
   UNION ALL
   SELECT
       product_usage_metrics.event_name,
       prep_namespace.dim_namespace_id,
-      prep_namespace.namespace_type,
       product_usage_metrics.dim_user_id,
       namespace_segmentation_scores.dim_crm_account_id,
-      mart_crm_account.crm_account_type,
+      NULL AS crm_account_type,
       product_usage_metrics.event_created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
-      NULL AS trial_type_name
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
   FROM product_usage_metrics
   LEFT JOIN prep_namespace
       ON product_usage_metrics.parent_id=prep_namespace.ultimate_parent_namespace_id
           AND product_usage_metrics.namespace_created_at=prep_namespace.created_at
   LEFT JOIN namespace_segmentation_scores
       ON prep_namespace.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
-  LEFT JOIN mart_crm_account
-      ON namespace_segmentation_scores.dim_crm_account_id=mart_crm_account.dim_crm_account_id
+  UNION ALL
+  SELECT
+      valuable_signup.event_name,
+      valuable_signup.dim_namespace_id,
+      valuable_signup.dim_user_id,
+      valuable_signup.dim_crm_account_id,
+      NULL AS crm_account_type,
+      valuable_signup.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM valuable_signup
+  UNION ALL
+  SELECT
+      scm_score.event_name,
+      scm_score.dim_namespace_id,
+      NULL AS dim_user_id,
+      scm_score.dim_crm_account_id,
+      NULL AS crm_account_type,
+      scm_score.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM scm_score
+  UNION ALL
+  SELECT
+      was_rejected.event_name,
+      was_rejected.dim_namespace_id,
+      was_rejected.dim_user_id,
+      was_rejected.dim_crm_account_id,
+      NULL AS crm_account_type,
+      was_rejected.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM was_rejected
+  UNION ALL
+  SELECT
+      cicd_pipeline_failure.event_name,
+      cicd_pipeline_failure.dim_namespace_id,
+      cicd_pipeline_failure.dim_user_id,
+      cicd_pipeline_failure.dim_crm_account_id,
+      NULL AS crm_account_type,
+      cicd_pipeline_failure.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM cicd_pipeline_failure
+  UNION ALL
+  SELECT
+      duo_license.event_name,
+      duo_license.dim_namespace_id,
+      duo_license.dim_user_id,
+      duo_license.dim_crm_account_id,
+      NULL AS crm_account_type,
+      duo_license.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      duo_license.product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM duo_license
+  UNION ALL
+  SELECT
+      last_login.event_name,
+      last_login.dim_namespace_id,
+      last_login.dim_user_id,
+      last_login.dim_crm_account_id,
+      NULL AS crm_account_type,
+      last_login.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      NULL AS integration_base,
+      NULL AS namespace_type
+  FROM last_login
+  UNION ALL
+  SELECT
+      integration_base.event_name,
+      integration_base.dim_namespace_id,
+      NULL AS dim_user_id,
+      integration_base.dim_crm_account_id,
+      NULL AS crm_account_type,
+      integration_base.event_date,
+      NULL AS trial_end_date,
+      NULL AS trial_type,
+      NULL AS trial_type_name,
+      NULL AS product_rate_plan_name,
+      integration_base.integration_type,
+      NULL AS namespace_type
+  FROM integration_base
 
 ), final AS (
 
   SELECT
-    event_name,
-    dim_namespace_id::INTEGER AS dim_namespace_id,
-    namespace_type,
-    dim_user_id,
-    dim_crm_account_id,
-    crm_account_type,
-    event_date::DATE AS event_date,
-    trial_end_date,
-    trial_type_name,
-    trial_type
+    combined.event_name,
+    combined.dim_namespace_id::INTEGER AS dim_namespace_id,
+    COALESCE(combined.namespace_type,prep_namespace.namespace_type) AS namespace_type,
+    combined.dim_user_id,
+    combined.dim_crm_account_id,
+    COALESCE(combined.crm_account_type,mart_crm_account.crm_account_type) AS crm_account_type,
+    combined.event_date::DATE AS event_date,
+    combined.trial_end_date,
+    combined.trial_type_name,
+    combined.trial_type,
+    combined.product_rate_plan_name,
+    combined.integration_type
   FROM combined
+  LEFT JOIN mart_crm_account
+      ON combined.dim_crm_account_id=mart_crm_account.dim_crm_account_id
+  LEFT JOIN prep_namespace
+        ON combined.dim_namespace_id=prep_namespace.dim_namespace_id
 
 )
 

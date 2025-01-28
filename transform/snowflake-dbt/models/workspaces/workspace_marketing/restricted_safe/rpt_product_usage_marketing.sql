@@ -285,7 +285,7 @@
     dim_user_id,
     dim_crm_account_id,
     crm_account_type,
-    event_created_at::DATE AS event_date,
+    event_date::DATE AS event_date,
     trial_end_date,
     trial_type_name,
     trial_type

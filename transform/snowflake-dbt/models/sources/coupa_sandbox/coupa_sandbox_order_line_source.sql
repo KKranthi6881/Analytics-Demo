@@ -1,7 +1,7 @@
  WITH source AS(
  SELECT *
-  FROM {{ source('workday','job_profiles') }}
-  WHERE NOT _fivetran_deleted
+  FROM {{ source('coupa_sandbox', 'order_line') }}
+  WHERE NOT _fivetran_deleted --means it was deleted in source system and fivetran can't see it anymore
 
 
 ),
@@ -9,13 +9,17 @@
 renamed AS (
 
   SELECT
-    job_code::VARCHAR                       AS job_code,
-    job_profile::VARCHAR                    AS job_profile,
-    job_family::VARCHAR                     AS job_family,
-    management_level::VARCHAR               AS management_level,
-    job_level::VARCHAR                      AS job_level,
-    IFF(inactive::BOOLEAN = 0, TRUE, FALSE) AS is_job_profile_active,
-    job_workday_id::VARCHAR                 AS job_workday_id
+    id::INT                                                          AS line_id,
+    line_num::INT AS line_num,
+    order_header_id::INT                                             AS order_header_id,
+    order_header_number::INT                                         AS order_header_number,
+    description::VARCHAR                                             AS line_description,
+    NULLIF(line.custom_fields['amort-start-date'], '')::DATE         AS line_start_date,
+    NULLIF(line.custom_fields['amort-end-date'], '')::DATE           AS line_end_date,
+    commodity_id::VARCHAR                                            AS commodity_id,
+    account_id::VARCHAR                                              AS account_id,
+    account_total_currency_id::INT                                   AS account_total_currency_id,
+    reporting_total::FLOAT                                           AS line_usd_price 
   FROM source
 
 )

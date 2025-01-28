@@ -31,6 +31,15 @@ WITH sfdc_campaigns AS (
       region,
       sub_region,
 
+      --planned values
+      planned_inquiry,
+      planned_mql,
+      planned_pipeline,
+      planned_sao,
+      planned_won,
+      planned_roi,
+      total_planned_mql,
+
       -- additive fields
       budgeted_cost,
       expected_response,
@@ -50,10 +59,5 @@ WITH sfdc_campaigns AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final_campaigns",
-    created_by="@mcooperDD",
-    updated_by="@mcooperDD",
-    created_date="2020-11-19",
-    updated_date="2021-03-01"
-) }}
+SELECT *
+FROM final_campaigns

@@ -221,7 +221,7 @@ SELECT *,
 task_data_prep_final as (
   SELECT * FROM task_data_prep
   WHERE meeting_rank = 1
-)
+),
 
 
 task_data AS (

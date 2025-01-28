@@ -31,7 +31,7 @@ sfdc_opportunity AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
   {% if is_incremental() %}
-  WHERE _sdc_extracted_at > (SELECT MAX(_sdc_extracted_at) FROM {{ this }})
+  WHERE sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
   {% endif %}
 
 ),
@@ -973,7 +973,7 @@ final AS (
       AND base.is_deleted = FALSE
         THEN TRUE
       ELSE FALSE 
-    END AS is_live, 
+    END AS is_live
   FROM base
   INNER JOIN sfdc_opportunity_stage
     ON base.stage_name = sfdc_opportunity_stage.primary_label

@@ -120,7 +120,7 @@
 ), second_member_added AS (
 
     SELECT
-        '2nd Useer Added' AS event_name,
+        '2nd User Added' AS event_name,
         parent_id,
         event_created_at,
         namespace_created_at,

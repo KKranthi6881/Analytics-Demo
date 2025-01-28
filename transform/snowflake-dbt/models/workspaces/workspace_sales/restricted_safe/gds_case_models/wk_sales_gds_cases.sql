@@ -45,81 +45,188 @@ case_data AS (
 -- and (sfdc_case.reason not like '%Spam%' or reason is null)
 ),
 
-task_data_prep AS (
-  SELECT
-    task.task_id,
-    task.task_status,
-    IFF(task.dim_crm_account_id LIKE '6bb%', NULL, task.dim_crm_account_id)              AS dim_crm_account_id,
-    task.dim_crm_user_id,
-    task.dim_crm_person_id,
-    task.task_subject,
-    CASE WHEN LOWER(task.task_subject) LIKE '%email%' THEN 'Email'
-      WHEN LOWER(task.task_subject) LIKE '%call%' THEN 'Call'
-      WHEN LOWER(task.task_subject) LIKE '%linkedin%' THEN 'LinkedIn'
-      WHEN LOWER(task.task_subject) LIKE '%inmail%' THEN 'LinkedIn'
-      WHEN LOWER(task.task_subject) LIKE '%sales navigator%' THEN 'LinkedIn'
-      WHEN LOWER(task.task_subject) LIKE '%drift%' THEN 'Chat'
-      WHEN LOWER(task.task_subject) LIKE '%chat%' THEN 'Chat'
-      ELSE
-        task.task_type
-    END                                                                                  AS type,
-    CASE WHEN task.task_subject LIKE '%Outreach%' AND task.task_subject NOT LIKE '%Advanced Outreach%' THEN 'Outreach'
-      WHEN task.task_subject LIKE '%Clari%' THEN 'Clari'
-      WHEN task.task_subject LIKE '%Conversica%' THEN 'Conversica'
-      ELSE 'Other'
-    END                                                                                  AS outreach_clari_flag,
-    task.task_created_date,
-    task.task_created_by_id,
+task_data_base AS (
+  SELECT *
+  FROM (
+    SELECT
+      task_id,
+      task_status,
+      task.dim_crm_account_id,
+      task.dim_crm_user_id,
+      task.dim_crm_person_id,
+      task_type,
+      task_subject,
+      CASE
+        WHEN task_subject LIKE '%Outreach%' AND task_subject NOT LIKE '%Advanced Outreach%' THEN 'Outreach'
+        WHEN task_subject LIKE '%Clari%' THEN 'Clari'
+        WHEN task_subject LIKE '%Conversica%' THEN 'Conversica'
+        ELSE 'Other'
+      END AS outreach_clari_flag,
+      CASE
+        WHEN (contains(lower(task_subject), '[inbox]') or contains(lower(task_subject), '[flow]')) 
+          AND outreach_clari_flag = 'Other' then TRUE 
+        else FALSE 
+      end as groove_flag,
+      CASE
+        WHEN groove_flag = True and task_type = 'Call' then 'Groove Call'
+        WHEN groove_flag = True and task_type = 'Email' and contains(task_subject, '[Flow]') then 'Groove Flow Email'
+        WHEN groove_flag = True and task_type = 'Email' and contains(task_subject, '[Inbox]') then 'Groove Inbox Email'
+        WHEN groove_flag = True and task_type = 'Call' and contains(task_subject, 'Flow') then 'Groove Flow Call'
+      END as Groove_Task_Category,
+      CASE
+        WHEN groove_flag = TRUE and contains(lower(task_subject), '<<') then 'Inbound' 
+        WHEN groove_flag = True and contains(lower(task_subject), '>>') then 'Outbound'
+        ELSE 'Other' 
+      END as groove_inbound_outbound_flag,
+      CASE 
+        WHEN contains(lower(task_subject), 'gong') and outreach_clari_flag = 'Other' then TRUE 
+        ELSE FALSE 
+      END as gong_flag,
+      CASE
+        WHEN gong_flag = True and task_type = 'Meeting' then TRUE 
+        WHEN contains(lower(task_subject), '(ii)') then TRUE
+        WHEN contains(lower(task_subject), '#meeting') then TRUE 
+        WHEN task_type = 'Meeting' then TRUE
+        ELSE False 
+      END as meeting_flag,
+      task_created_date,
+      task_created_by_id,
+      CASE
+        WHEN outreach_clari_flag = 'Outreach' AND (task_subject LIKE '%[Out]%' OR task_subject LIKE '%utbound%')
+          THEN 'Outbound'
+        WHEN outreach_clari_flag = 'Outreach' AND (task_subject LIKE '%[In]%' OR task_subject LIKE '%nbound%')
+          THEN 'Inbound'
+        WHEN outreach_clari_flag = 'Clari' and contains(lower(task_subject), '[email received') then 'Inbound'
+        WHEN outreach_clari_flag = 'Clari' and contains(lower(task_subject), '[email sent') then 'Outbound'
+        WHEN groove_inbound_outbound_flag = 'Inbound' then 'Inbound'
+        WHEN groove_inbound_outbound_flag = 'Outbound' then 'Outbound'
+        ELSE 'Other'
+      END AS inbound_outbound_flag,
+      COALESCE(
+        (
+          inbound_outbound_flag = 'Outbound' 
+          AND task_subject LIKE '%Answered%'
+          AND task_subject NOT LIKE '%Not Answer%'
+          AND task_subject NOT LIKE '%No Answer%'
+        )
+        OR (
+          LOWER(task_subject) LIKE '%call%' 
+          AND task_subject NOT LIKE '%Outreach%' 
+          AND task_status = 'Completed'
+        ), 
+        FALSE
+      ) AS outbound_answered_flag,
+      task_date,
+      user.user_name AS task_user_name,
+      CASE
+        WHEN user.department LIKE '%arketin%' THEN 'Marketing'
+        ELSE user.department
+      END AS department,
+      user.is_active,
+      user.crm_user_sales_segment,
+      user.crm_user_geo,
+      user.crm_user_region,
+      user.crm_user_area,
+      user.crm_user_business_unit,
+      user.user_role_name
+    FROM {{ source('common_mart_sales', 'mart_crm_task') }} AS task
+    INNER JOIN {{ ref('dim_crm_user') }} AS user
+      ON task.dim_crm_user_id = user.dim_crm_user_id
+    WHERE task.dim_crm_user_id IS NOT NULL
+      AND is_deleted = FALSE
+      AND task_date >= '2024-02-01'
+      AND task_status = 'Completed'
 
-    --This is looking for either inbound emails (indicating they are from a customer) or completed phone calls
+    UNION ALL
 
-    CASE WHEN outreach_clari_flag = 'Outreach' AND (task.task_subject LIKE '%[Out]%' OR task.task_subject LIKE '%utbound%') THEN 'Outbound'
-      WHEN outreach_clari_flag = 'Outreach' AND (task.task_subject LIKE '%[In]%' OR task.task_subject LIKE '%nbound%') THEN 'Inbound'
-      ELSE 'Other'
-    END                                                                                  AS inbound_outbound_flag,
-    COALESCE ((
-      inbound_outbound_flag = 'Outbound' AND task.task_subject LIKE '%Answered%' AND task.task_subject NOT LIKE '%Not Answer%'
-      AND task.task_subject NOT LIKE '%No Answer%'
-    ) OR (LOWER(task.task_subject) LIKE '%call%' AND task.task_subject NOT LIKE '%Outreach%' AND task.task_status = 'Completed'
-    ), FALSE)                                                                            AS outbound_answered_flag,
-    task.task_date,
-    CASE WHEN task.task_created_by_id LIKE '0054M000003Tqub%' THEN 'Outreach'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%GitLab Transactions%' THEN 'Post-Purchase'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Was Sent Email%' THEN 'SFDC Marketing Email Send'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Your GitLab License%' THEN 'Post-Purchase'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Advanced Outreach%' THEN 'Gainsight Marketing Email Send'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Filled Out Form%' THEN 'Marketo Form Fill'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Conversation in Drift%' THEN 'Drift'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Opened Email%' THEN 'Marketing Email Opened'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Sales Navigator%' THEN 'Sales Navigator'
-      WHEN task.task_created_by_id NOT LIKE '0054M000003Tqub%' AND task.task_subject LIKE '%Clari - Email%' THEN 'Clari Email'
-      ELSE
-        'Other'
-    END                                                                                  AS task_type,
-
-    user.user_name                                                                       AS task_user_name,
-    CASE WHEN user.department LIKE '%arketin%' THEN 'Marketing' ELSE user.department END AS department,
-    user.is_active,
-    user.crm_user_sales_segment,
-    user.crm_user_geo,
-    user.crm_user_region,
-    user.crm_user_area,
-    user.crm_user_business_unit,
-    user.user_role_name
-  FROM
-    mart_crm_task AS task
-  INNER JOIN dim_crm_user AS user ON task.dim_crm_user_id = user.dim_crm_user_id
-  WHERE
-    task.dim_crm_user_id IS NOT NULL
-    AND
-    task.is_deleted = FALSE
-    AND task.task_date >= '2024-02-01'
-    AND task.task_status = 'Completed'
+    SELECT 
+      event_id as task_id,
+      'Completed' as task_status,
+      dim_crm_account_id,
+      task.dim_crm_user_id,
+      dim_crm_person_id,
+      event_type as task_type,
+      event_subject as task_subject,
+      'Other' AS outreach_clari_flag,
+      FALSE as groove_flag,
+      'Non-Groove - Event' as Groove_Task_Category,
+      'Other' as groove_inbound_outbound_flag,
+      FALSE as gong_flag,
+      TRUE as meeting_flag,
+      event_created_date as task_created_date,
+      event_created_by_id as task_created_by_id,
+      'Other' AS inbound_outbound_flag,
+      COALESCE(
+        (
+          inbound_outbound_flag = 'Outbound' 
+          AND task_subject LIKE '%Answered%'
+          AND task_subject NOT LIKE '%Not Answer%'
+          AND task_subject NOT LIKE '%No Answer%'
+        )
+        OR (
+          LOWER(task_subject) LIKE '%call%' 
+          AND task_subject NOT LIKE '%Outreach%' 
+          AND task_status = 'Completed'
+        ), 
+        FALSE
+      ) AS outbound_answered_flag,
+      event_date as task_date,
+      user.user_name AS task_user_name,
+      CASE
+        WHEN user.department LIKE '%arketin%' THEN 'Marketing'
+        ELSE user.department
+      END AS department,
+      user.is_active,
+      user.crm_user_sales_segment,
+      user.crm_user_geo,
+      user.crm_user_region,
+      user.crm_user_area,
+      user.crm_user_business_unit,
+      user.user_role_name
+    FROM {{ source('common_mart_sales', 'mart_crm_event') }} task
+    INNER JOIN {{ ref('dim_crm_user') }} AS user
+      ON task.dim_crm_user_id = user.dim_crm_user_id 
+    WHERE (
+      lower(event_subject) like '%#meeting' 
+      OR lower(event_subject) like '%#meeting%' 
+      OR lower(event_subject) like '#meeting%'
+      OR lower(event_subject) like '%(ii)%'
+    )
+    AND event_date >= '2024-02-01'
+  )
+  WHERE (
+    user_role_name LIKE ANY ('%AE%', '%SDR%', '%BDR%', '%Advocate%')
+    OR crm_user_sales_segment = 'SMB'
+  )
 ),
+
+task_data_prep as (
+SELECT *,
+    CASE 
+      WHEN meeting_flag = TRUE THEN
+        ROW_NUMBER() OVER (
+          PARTITION BY dim_crm_account_id, task_date
+          ORDER BY 
+            task_created_date ASC,
+            CASE 
+              WHEN task_type = 'Meeting' THEN 1
+              ELSE 2 
+            END
+        )
+      ELSE 1
+    END as meeting_rank
+  FROM task_data_base,
+),
+
+task_data_prep_final as (
+  SELECT * FROM task_data_prep
+  WHERE meeting_rank = 1
+)
+
 
 task_data AS (
   SELECT * FROM
-    task_data_prep
+    task_data_prep_final
 
 
   WHERE --(outreach_clari_flag = 'Outreach' or task_created_by_id = dim_crm_user_id)

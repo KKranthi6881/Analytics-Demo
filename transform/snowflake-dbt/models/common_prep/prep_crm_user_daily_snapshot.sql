@@ -1,7 +1,7 @@
 {{ config({
         "materialized": "incremental",
         "unique_key": "crm_user_snapshot_id",
-        "tags": ["user_snapshots"],
+        "tags": ["user_snapshots", "six_hourly"],
     })
 }}
 

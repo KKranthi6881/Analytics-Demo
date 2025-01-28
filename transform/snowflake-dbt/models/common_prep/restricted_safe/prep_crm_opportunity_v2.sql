@@ -5,6 +5,17 @@
     on_schema_change="sync_all_columns"
 ) }}
 
+{% if is_incremental() %}
+  {% set max_date_query %}
+    SELECT MAX(snapshot_date) FROM {{ this }}
+  {% endset %}
+  {% if run_started_at.date() > run_query(max_date_query).columns[0][0] %}
+  {{ config(
+      pre_hook="DELETE FROM {{ this }} WHERE snapshot_date >= DATEADD('day', -1, DATE_TRUNC('day', CURRENT_DATE()))"
+  ) }}
+  {% endif %}
+{% endif %}
+
 {{ simple_cte([
     ('net_iacv_to_net_arr_ratio', 'net_iacv_to_net_arr_ratio'),
     ('dim_date', 'dim_date'),
@@ -20,7 +31,7 @@ sfdc_opportunity AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
   {% if is_incremental() %}
-    WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{ this }})
+  WHERE _sdc_extracted_at > (SELECT MAX(_sdc_extracted_at) FROM {{ this }})
   {% endif %}
 
 ),
@@ -810,149 +821,159 @@ final AS (
         AND is_eligible_age_analysis = 1
         THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
     END                                                                                               AS cycle_time_in_days,
--- Snapshot Quarter Metrics
--- This code calculates sales metrics for each snapshot quarter
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
-        AND is_net_arr_pipeline_created = 1
-    THEN net_arr
-    ELSE NULL 
-  END                                                                                                  AS created_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-       AND is_closed_won = TRUE 
-       AND is_win_rate_calc = TRUE
-    THEN calculated_deal_count
-    ELSE NULL 
-  END                                                                                                  AS closed_won_opps_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+  -- Snapshot Quarter Metrics
+  -- This code calculates sales metrics for each snapshot quarter
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS created_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+        AND is_closed_won = TRUE 
         AND is_win_rate_calc = TRUE
-    THEN calculated_deal_count
-    ELSE NULL 
-  END                                                                                                  AS closed_opps_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_booked_net_arr = TRUE
-    THEN net_arr
-    ELSE NULL 
-  END                                                                                                  AS booked_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
-        AND is_net_arr_pipeline_created = 1
-    THEN calculated_deal_count
-    ELSE NULL 
-  END                                                                                                  AS created_deals_in_snapshot_quarter,
-  CASE
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-      AND base.is_renewal = 1
-      AND is_eligible_age_analysis = 1
-      THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-      AND base.is_renewal = 0
-      AND is_eligible_age_analysis = 1
-      THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
-  END                                                                                                  AS cycle_time_in_days_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_booked_net_arr = TRUE 
-    THEN calculated_deal_count 
-    ELSE NULL 
-  END                                                                                                   AS booked_deal_count_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                    AS open_1plus_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS closed_won_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_win_rate_calc = TRUE
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS booked_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
+          AND is_net_arr_pipeline_created = 1
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS created_deals_in_snapshot_quarter,
+    CASE
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+        AND base.is_renewal = 1
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+        AND base.is_renewal = 0
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
+    END                                                                                                  AS cycle_time_in_days_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                   AS booked_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_1plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_3plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_4plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_1plus_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
         AND is_eligible_open_pipeline = 1 
         AND base.is_stage_3_plus = 1 
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                    AS open_3plus_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-        AND base.is_stage_4_plus = 1 
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                    AS open_4plus_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-    THEN calculated_deal_count 
-    ELSE NULL 
-  END                                                                                                    AS open_1plus_deal_count_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-      AND is_eligible_open_pipeline = 1 
-      AND base.is_stage_3_plus = 1 
-    THEN calculated_deal_count 
-    ELSE NULL 
-  END                                                                                                    AS open_3plus_deal_count_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-        AND base.is_stage_4_plus = 1 
-    THEN calculated_deal_count 
-    ELSE NULL 
-  END                                                                                                    AS open_4plus_deal_count_in_snapshot_quarter,
-  -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_booked_net_arr = TRUE 
-        AND net_arr > 0 
-    THEN 1 
-    ELSE NULL 
-  END                                                                                                    AS positive_booked_deal_count_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_booked_net_arr = TRUE 
-        AND net_arr > 0 
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                    AS positive_booked_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-        AND net_arr > 0 
-    THEN 1 
-    ELSE NULL 
-  END                                                                                                    AS positive_open_deal_count_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1 
-        AND net_arr > 0 
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                    AS positive_open_net_arr_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND base.is_closed = 'TRUE'
-    THEN calculated_deal_count 
-    ELSE NULL 
-  END                                                                                                   AS closed_deals_in_snapshot_quarter,
-  CASE 
-    WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND base.is_closed = 'TRUE'
-    THEN net_arr 
-    ELSE NULL 
-  END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_3plus_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_4plus_deal_count_in_snapshot_quarter,
+    -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+          AND net_arr > 0 
+      THEN 1 
+      ELSE NULL 
+    END                                                                                                    AS positive_booked_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+          AND net_arr > 0 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS positive_booked_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND net_arr > 0 
+      THEN 1 
+      ELSE NULL 
+    END                                                                                                    AS positive_open_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND net_arr > 0 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS positive_open_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND base.is_closed = 'TRUE'
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                   AS closed_deals_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND base.is_closed = 'TRUE'
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
 
-  -- This code calculates sales metrics without specific quarter alignment
-  IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,
-  IFF(is_closed_won = TRUE AND is_win_rate_calc = TRUE, calculated_deal_count, NULL)                   AS closed_won_opps,
-  IFF(is_win_rate_calc = TRUE, calculated_deal_count, NULL)                                            AS closed_opps,
-  IFF(is_net_arr_pipeline_created = 1, calculated_deal_count, NULL)                                    AS created_deals,
-  -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
-  IFF(is_booked_net_arr = TRUE AND net_arr > 0, 1, NULL)                                               AS positive_booked_deal_count,
-  IFF(is_booked_net_arr = TRUE AND net_arr > 0, net_arr, NULL)                                         AS positive_booked_net_arr,
-  IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, 1, NULL)                                          AS positive_open_deal_count,
-  IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
-  IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
-  IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr
+    -- This code calculates sales metrics without specific quarter alignment
+    IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,
+    IFF(is_closed_won = TRUE AND is_win_rate_calc = TRUE, calculated_deal_count, NULL)                   AS closed_won_opps,
+    IFF(is_win_rate_calc = TRUE, calculated_deal_count, NULL)                                            AS closed_opps,
+    IFF(is_net_arr_pipeline_created = 1, calculated_deal_count, NULL)                                    AS created_deals,
+    -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
+    IFF(is_booked_net_arr = TRUE AND net_arr > 0, 1, NULL)                                               AS positive_booked_deal_count,
+    IFF(is_booked_net_arr = TRUE AND net_arr > 0, net_arr, NULL)                                         AS positive_booked_net_arr,
+    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, 1, NULL)                                          AS positive_open_deal_count,
+    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
+    IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
+    IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
+    -- Updated is_live flag using window function, exclude deleted opportunities
+    CASE 
+      WHEN ROW_NUMBER() OVER (
+          PARTITION BY base.dim_crm_opportunity_id 
+          ORDER BY base.snapshot_date DESC
+      ) = 1 
+      AND base.is_deleted = FALSE
+        THEN TRUE
+      ELSE FALSE 
+    END AS is_live, 
   FROM base
   INNER JOIN sfdc_opportunity_stage
     ON base.stage_name = sfdc_opportunity_stage.primary_label
@@ -983,3 +1004,4 @@ final AS (
 
 SELECT *
 FROM final
+WHERE NOT is_deleted

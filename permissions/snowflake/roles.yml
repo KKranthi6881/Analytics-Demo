@@ -499,7 +499,6 @@ roles:
         - google_analytics_4
         - google_search_console
         - netsuite
-        - mailgun
         - marketo
         - snowflake_db
         - zendesk
@@ -2294,20 +2293,6 @@ roles:
             - prep.maxmind.*
             - raw.sheetload.maxmind_countries
             - raw.sheetload.maxmind_ranges
-  - mailgun:
-      privileges:
-          databases:
-              read:
-                  - prep
-                  - raw
-          schemas:
-              read:
-                  - prep.sensitive
-                  - raw.mailgun
-          tables:
-              read:
-                  - prep.sensitive.*
-                  - raw.mailgun.*
   - marketo:
       privileges:
         databases:

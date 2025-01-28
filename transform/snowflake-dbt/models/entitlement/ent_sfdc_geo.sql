@@ -1,6 +1,6 @@
 {{ config(
   materialized='table'
-  ) }}
+  ) }} 
 
 WITH target_geos AS (
   -- This table is the target subset of the assigned user geo values in Salesforce

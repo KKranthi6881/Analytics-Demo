@@ -11,7 +11,8 @@ We have to manually parse the Subject field to get the Trigger Type, hopefully t
     ('prep_crm_case', 'prep_crm_case'),
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
-    ('mart_crm_task', 'mart_crm_task')
+    ('mart_crm_task', 'mart_crm_task'),
+    ('mart_crm_event', 'mart_crm_event')
     ])
 
 }},

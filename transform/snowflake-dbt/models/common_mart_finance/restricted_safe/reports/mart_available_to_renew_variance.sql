@@ -20,7 +20,7 @@ fiscal_quarter_name_fy,
 dim_crm_account_id, 
 SUM(arr) AS available_to_renew
 FROM fct_available_to_renew
-GROUP BY {{ dbt_utils.group_by(n=2) }}
+{{ dbt_utils.group_by(n=2) }}
 ORDER BY fiscal_quarter_name_fy
 
 ), 
@@ -39,7 +39,7 @@ FROM mart_crm_opportunity
 WHERE sales_type = 'Renewal' 
 AND stage_name !='10-Duplicate'
 AND is_jihu_account != 'TRUE'
-GROUP BY {{ dbt_utils.group_by(n=2) }}
+{{ dbt_utils.group_by(n=2) }}
 
 ), 
 
@@ -56,7 +56,7 @@ LEFT JOIN dim_date
 ON opportunity_information.subscription_renewal_date = dim_date.date_day
 WHERE opportunity_information.arr_basis_for_clari <> 0.0 
 AND opportunity_information.arr_basis_for_clari != 0
-GROUP BY {{ dbt_utils.group_by(n=2) }}
+{{ dbt_utils.group_by(n=2) }}
 ORDER BY fiscal_quarter_name_fy ASC
 
 ), 

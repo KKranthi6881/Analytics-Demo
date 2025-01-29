@@ -333,7 +333,7 @@
       trial_final.trial_type,
       trial_final.trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM trial_final
   UNION ALL
@@ -348,7 +348,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       namespace_invites.namespace_type
   FROM namespace_invites
   LEFT JOIN namespace_segmentation_scores
@@ -365,7 +365,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM second_member_added
   LEFT JOIN prep_namespace
@@ -385,7 +385,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM product_usage_metrics
   LEFT JOIN prep_namespace
@@ -405,7 +405,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM valuable_signup
   UNION ALL
@@ -420,7 +420,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM scm_score
   UNION ALL
@@ -435,7 +435,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM was_rejected
   UNION ALL
@@ -450,7 +450,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM cicd_pipeline_failure
   UNION ALL
@@ -465,7 +465,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       duo_license.product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM duo_license
   UNION ALL
@@ -480,7 +480,7 @@
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
-      NULL AS integration_base,
+      NULL AS integration_type,
       NULL AS namespace_type
   FROM last_login
   UNION ALL

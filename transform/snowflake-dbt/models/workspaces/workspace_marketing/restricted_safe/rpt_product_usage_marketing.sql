@@ -47,7 +47,7 @@
             AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
     LEFT JOIN mart_event_namespace_daily
         ON prep_namespace_order_trial.dim_namespace_id=mart_event_namespace_daily.dim_ultimate_parent_namespace_id
-    GROUP BY ALL
+    {{dbt_utils.group_by(n=6)}}
 
 ), trial_final AS (
 
@@ -130,7 +130,7 @@
         ROW_NUMBER() OVER (PARTITION BY parent_id ORDER BY event_created_at) AS user_count_row
     FROM prep_event_all_base
     WHERE event_name = 'accept_invite'
-    GROUP BY 1,2,3,4,5
+    {{dbt_utils.group_by(n=5)}}
 
 ), second_member_added AS (
 
@@ -503,7 +503,7 @@
 
   SELECT
     combined.event_name,
-    combined.dim_namespace_id::INTEGER AS dim_namespace_id,
+    combined.dim_namespace_id,
     COALESCE(combined.namespace_type,prep_namespace.namespace_type) AS namespace_type,
     combined.dim_user_id,
     combined.dim_crm_account_id,

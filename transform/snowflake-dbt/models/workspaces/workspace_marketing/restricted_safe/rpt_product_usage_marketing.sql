@@ -151,7 +151,7 @@
         dim_user.dim_user_id,
         prep_action.dim_namespace_id,
         prep_subscription.dim_crm_account_id,
-        created_at::DATE AS event_date
+        dim_user.created_at::DATE AS event_date
     FROM dim_user
     LEFT JOIN prep_action
         ON dim_user.dim_user_id=prep_action.dim_user_id

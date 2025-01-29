@@ -22,7 +22,7 @@ def get_zip_requests(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
     Get requests from the Zip API.
     """
-    info(f"Extracting requests")
+    info("Extracting requests")
     reports_list = []
     page = 1
     params: Dict[str, Union[int, str]] = {

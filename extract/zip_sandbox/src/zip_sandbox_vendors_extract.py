@@ -22,7 +22,7 @@ def get_zip_vendors(start_epoch: int, end_epoch: int, table_name: str) -> list:
     """
     Get vendors from the Zip API.
     """
-    info(f"Extracting vendors")
+    info("Extracting vendors")
     reports_list = []
     page = 1
     params: Dict[str, Union[int, str]] = {

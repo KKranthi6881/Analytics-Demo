@@ -21,7 +21,7 @@ sfdc_opportunity AS (
   FROM {{ ref('prep_crm_opportunity_daily') }}
   {% if is_incremental() %}
   WHERE 
-    -- First run in a new day: get everything since last successful run + the day of the last successful run
+    -- First run in a new day: get everything since last successful run, including the day of the last successful run
     -- in order to update the is_live flag
     (
       DATE_TRUNC('day', CURRENT_DATE()) > (SELECT MAX(snapshot_date) FROM {{ this }})

@@ -10,6 +10,7 @@
     ('mart_product_usage_free_user_metrics_monthly', 'mart_product_usage_free_user_metrics_monthly'),
     ('mart_crm_task','mart_crm_task'),
     ('rpt_lead_to_revenue', 'rpt_lead_to_revenue'),
+    ('dim_subscription', 'dim_subscription'),
     ('mart_crm_account','mart_crm_account')
 ]) }}
 
@@ -225,7 +226,9 @@
 
     SELECT
         CONCAT('https://gitlab.lightning.force.com/lightning/r/Account/',rpt_lead_to_revenue.dim_crm_account_id,'/view') AS sfdc_account_url,
+        rpt_lead_to_revenue.dim_crm_account_id,
         product_usage_data.dim_namespace_id,
+        dim_subscription.dim_crm_opportunity_id,
         product_usage_data.ping_created_at,
         mart_crm_account.crm_account_owner,
         mart_crm_account.crm_account_owner_area,
@@ -312,4 +315,7 @@
         ON rpt_lead_to_revenue.dim_crm_account_id=product_usage_data.dim_crm_account_id
     LEFT JOIN mart_crm_account
         ON rpt_lead_to_revenue.dim_crm_account_id=mart_crm_account.dim_crm_account_id
+    LEFT JOIN dim_subscription
+      ON trial_final.dim_crm_account_id=dim_subscription.dim_crm_account_id
+        AND trial_final.dim_namespace_id=dim_subscription.namespace_id
     WHERE trial_final.trial_start_date IS NOT NULL

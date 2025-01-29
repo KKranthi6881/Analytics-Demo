@@ -27,7 +27,8 @@ def mock_env():
     }
 
 
-def test_get_start_and_end_date():
+# pylint: disable=redefined-outer-name
+def test_get_start_and_end_date(mock_env):
     """
     Test get_start_and_end_date function.
     """
@@ -37,7 +38,6 @@ def test_get_start_and_end_date():
         assert end == int(datetime(2023, 2, 2, tzinfo=timezone.utc).timestamp())
 
 
-# pylint: disable=redefined-outer-name
 def test_get_start_and_end_date_full_refresh(mock_env):
     """
     Test get_start_and_end_date function.

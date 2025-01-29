@@ -189,13 +189,13 @@
 
     SELECT
         'CI/CD Pipe Failure' AS event_name,
-        dim_namespace_id,
-        dim_user_id,
-        updated_at::DATE AS event_date,
+        prep_ci_pipeline.dim_namespace_id,
+        prep_ci_pipeline.dim_user_id,
+        prep_ci_pipeline.updated_at::DATE AS event_date,
         prep_subscription.dim_crm_account_id
     FROM prep_ci_pipeline
     LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
+        ON prep_ci_pipeline.dim_namespace_id=prep_subscription.namespace_id
     WHERE status = 'failed'
 
 -- ), latest_verify_event AS (

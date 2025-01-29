@@ -16,7 +16,11 @@ rates AS (
 include_rates AS (
 
   SELECT
+    source.table_id,
     source.full_table_name,
+    source.database_name,
+    source.schema_name,
+    source.table_name,
     source.clustering_start_at,
     source.clustering_end_at,
     source.bytes_reclustered,

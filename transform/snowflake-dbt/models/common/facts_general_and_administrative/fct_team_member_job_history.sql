@@ -28,7 +28,7 @@ WITH prep_team_member_job_history AS (
     is_last_employment_record,
     is_active_team_member
   FROM {{ ref('prep_team_member_job_history') }}
-),
+)
 
 SELECT *
 FROM prep_team_member_job_history

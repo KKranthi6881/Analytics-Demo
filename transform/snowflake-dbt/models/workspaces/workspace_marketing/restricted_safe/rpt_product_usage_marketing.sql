@@ -156,7 +156,7 @@
     LEFT JOIN prep_action
         ON dim_user.dim_user_id=prep_action.dim_user_id
     LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
     WHERE dim_user.is_valuable_signup = TRUE
 
 ), scm_score AS (
@@ -182,7 +182,7 @@
     LEFT JOIN prep_action
         ON rpt_behavior_code_suggestion_outcome.gitlab_global_user_id=prep_action.dim_user_id
     LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
     WHERE rpt_behavior_code_suggestion_outcome.rejected_at IS NOT NULL
 
 ), cicd_pipeline_failure AS (
@@ -195,7 +195,7 @@
         prep_subscription.dim_crm_account_id
     FROM prep_ci_pipeline
     LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
     WHERE status = 'failed'
 
 -- ), latest_verify_event AS (
@@ -231,7 +231,7 @@
     LEFT JOIN prep_action
         ON dim_user.dim_user_id=prep_action.dim_user_id
     LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.dim_namespace_id
+        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
 
 ), integration_base AS (
 
@@ -245,7 +245,7 @@
     LEFT JOIN prep_namespace
         ON dim_integration.ultimate_parent_namespace_id=prep_namespace.namespace_id
     LEFT JOIN prep_subscription
-        ON prep_namespace.namespace_id=prep_subscription.dim_namespace_id
+        ON prep_namespace.namespace_id=prep_subscription.namespace_id
     WHERE is_active = TRUE
     
 ), product_usage_metrics AS (

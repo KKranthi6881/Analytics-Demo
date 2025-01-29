@@ -10585,3 +10585,29 @@ models:
         description: '{{ doc("metric_value") }}'
 
   - name: fct_team_member_job_history
+    columns:
+      - name: team_member_job_pk
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+      - name: employee_id
+      - name: job_profile_workday_id
+      - name: valid_from
+      - name: valid_to
+      - name: hire_rank
+      - name: job_combination_id
+      - name: job_code
+      - name: job_family
+      - name: job_title
+      - name: business_title
+      - name: job_role
+      - name: job_grade
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_specialty_single
+      - name: job_specialty_multi
+      - name: job_start_date
+      - name: job_end_date
+      - name: is_last_record
+      - name: is_last_employment_record
+      - name: is_active_team_member

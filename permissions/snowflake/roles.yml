@@ -6272,6 +6272,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - mbruemmer:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -7200,6 +7205,10 @@ users:
       can_login: true
       member_of:
         - sdevries
+  - mbruemmer:
+      can_login: true
+      member_of:
+        - mbruemmer
   - jgdoyon:
       can_login: true
       member_of:

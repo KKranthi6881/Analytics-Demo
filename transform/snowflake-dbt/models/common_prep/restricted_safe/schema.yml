@@ -1677,13 +1677,6 @@ models:
         data_tests:
           - not_null
 
-  - name: prep_sales_funnel_partner_alliance_target
-    description: Prep model for sales funnel partner targets
-    columns:
-      - name: dim_crm_user_hierarchy_sk
-        data_tests:
-          - not_null
-
   - name: prep_renewal_fiscal_years
     description: This model is used in mart_available_to_renew to calculate which years are to be processed.
 

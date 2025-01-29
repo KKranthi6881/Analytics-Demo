@@ -451,16 +451,16 @@ LEFT JOIN cw_base
 
       COALESCE(net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr,0)                             AS segment_order_type_iacv_to_net_arr_ratio,
 
+      CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
+        WHEN close_fiscal_year >= 2026 AND sfdc_opportunity.sales_qualified_source != 'SDR Generated'
+            THEN 'non-SDR Generated'
+        ELSE sfdc_opportunity.sales_qualified_source 
+      END                                                                                         AS sales_qualified_source_modified,
 
       -- live fields
 
       sfdc_opportunity_live.sales_qualified_source                                                AS sales_qualified_source_live,
       sfdc_opportunity_live.sales_qualified_source_grouped                                        AS sales_qualified_source_grouped_live,
-      CASE
-        WHEN close_fiscal_year >= 2026 AND sales_qualified_source_live != 'SDR Generated'
-            THEN 'non-SDR Generated'
-        ELSE sales_qualified_source_live 
-      END                                                                                         AS sales_qualified_source_live_modified,
       sfdc_opportunity_live.is_edu_oss                                                            AS is_edu_oss_live,
       sfdc_opportunity_live.opportunity_category                                                  AS opportunity_category_live,
       sfdc_opportunity_live.is_jihu_account                                                       AS is_jihu_account_live,

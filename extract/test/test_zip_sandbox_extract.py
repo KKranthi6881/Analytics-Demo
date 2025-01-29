@@ -27,7 +27,7 @@ def mock_env():
     }
 
 
-def test_get_start_and_end_date(mock_env):
+def test_get_start_and_end_date():
     """
     Test get_start_and_end_date function.
     """
@@ -37,6 +37,7 @@ def test_get_start_and_end_date(mock_env):
         assert end == int(datetime(2023, 2, 2, tzinfo=timezone.utc).timestamp())
 
 
+# pylint: disable=redefined-outer-name
 def test_get_start_and_end_date_full_refresh(mock_env):
     """
     Test get_start_and_end_date function.
@@ -46,6 +47,9 @@ def test_get_start_and_end_date_full_refresh(mock_env):
         start, end = get_start_and_end_date()
         assert start == int(datetime(2023, 2, 1, tzinfo=timezone.utc).timestamp())
         assert end == int(datetime(2023, 2, 2, tzinfo=timezone.utc).timestamp())
+
+
+# pylint: enable=redefined-outer-name
 
 
 @patch("zip_sandbox_utils.upload_payload_to_snowflake")
@@ -104,6 +108,7 @@ def test_extract_json_and_next_page_token():
     assert next_page_token == "next_token"
 
 
+# pylint: disable=redefined-outer-name
 def test_get_start_and_end_date_invalid_date_format(mock_env):
     """
     Test get_start_and_end_date function.
@@ -112,3 +117,6 @@ def test_get_start_and_end_date_invalid_date_format(mock_env):
     with patch.dict(os.environ, mock_env):
         with pytest.raises(ValueError):
             get_start_and_end_date()
+
+
+# pylint: enable=redefined-outer-name

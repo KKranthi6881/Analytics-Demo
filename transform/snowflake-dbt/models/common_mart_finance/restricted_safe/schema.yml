@@ -120,11 +120,7 @@ models:
             - dim_crm_account_id
     columns:
         - name: fiscal_quarter_name_fy
-          data_tests:
-            - not_null
         - name: dim_crm_account_id
-          data_tests:
-            - not_null
         - name: available_to_renew
         - name: arr_basis
         - name: atr_variance

@@ -81,23 +81,23 @@ opportunity_data AS (
     CASE
       WHEN mart_crm_opportunity.order_type LIKE '7%' AND qsr_flag = FALSE THEN 'PS/CI/CD'
       WHEN mart_crm_opportunity.order_type LIKE '1%' AND mart_crm_opportunity.net_arr > 0 THEN 'First Order'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = FALSE THEN 'Growth - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%', '7%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         AND qsr_flag = TRUE THEN 'QSR - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr > 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Uplift'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Contraction'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type != 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type != 'Renewal'
         THEN 'Non-Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr = 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Flat'
-      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.sales_type = 'Renewal'
+      WHEN mart_crm_opportunity.order_type LIKE ANY ('2.%', '3.%', '4.%') AND mart_crm_opportunity.net_arr < 0 AND mart_crm_opportunity.subscription_type = 'Renewal'
         THEN 'Renewal - Contraction'
       WHEN mart_crm_opportunity.order_type LIKE ANY ('5.%', '6.%') THEN 'Churn'
       ELSE 'Other'
@@ -116,7 +116,7 @@ opportunity_data AS (
     --and (opportunity_category is null or opportunity_category not like 'Decom%')
     AND partial_churn_0_narr_flag = FALSE
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 )
 
@@ -263,9 +263,9 @@ eoa_cohorts_prep AS (
     mart_arr.product_rate_plan_name,
     mart_arr.arr,
     --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
-    (mart_arr.arr / mart_arr.quantity)                                                                               AS arr_per_user,
+    (mart_arr.arr / NULLIFZERO(mart_arr.quantity))                                                                   AS arr_per_user,
     arr_per_user / 12                                                                                                AS monthly_price_per_user,
-    mart_arr.mrr / mart_arr.quantity                                                                                 AS mrr_check
+    mart_arr.mrr / NULLIFZERO(mart_arr.quantity)                                                                     AS mrr_check
   FROM mart_arr
 -- LEFT JOIN RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_ACCOUNT
 --     ON mart_arr.DIM_CRM_ACCOUNT_ID = MART_CRM_ACCOUNT.DIM_CRM_ACCOUNT_ID
@@ -460,7 +460,7 @@ opps_for_upgrades AS (
     AND (opportunity_category IS NULL OR opportunity_category NOT LIKE 'Decom%')
 --and partial_churn_0_narr_flag = false
 --and fiscal_year >= 2023
---and (is_won or (stage_name = '8-Closed Lost' and sales_type = 'Renewal') or is_closed = False)
+--and (is_won or (stage_name = '8-Closed Lost' and subscription_type = 'Renewal') or is_closed = False)
 
 ),
 
@@ -886,7 +886,7 @@ full_base_data AS (
         OR (
           opportunity_data.report_segment IS NULL
           AND (
-            opportunity_data.sales_type = 'New Business' OR account_base.crm_account_owner LIKE '%SMB Sales%'
+            opportunity_data.subscription_type = 'New Business' OR account_base.crm_account_owner LIKE '%SMB Sales%'
             OR account_base.owner_role LIKE 'Advocate%'
           )
           AND account_base.carr_account_family <= 30000
@@ -1092,7 +1092,7 @@ renewal_forecast_base_data AS (
   FROM full_base_data
   WHERE close_date >= DATEADD('month', -12, DATE_TRUNC('month', CURRENT_DATE))
     AND ((is_closed AND close_month < DATE_TRUNC('month', CURRENT_DATE)))
-    AND sales_type = 'Renewal'
+    AND subscription_type = 'Renewal'
     AND team != 'Other'
     AND (parent_crm_account_sales_segment = 'SMB' OR close_date < '2024-02-01')
     AND gds_oppty_flag
@@ -1184,9 +1184,9 @@ renewal_arr_predictions AS (
     ON full_base_data.team = limited_renewal_forecast_rates.team
       AND full_base_data.calculated_tier = limited_renewal_forecast_rates.calculated_tier
   --and month(full_base_data.close_month = renewal_forecast_rates.close_month
-  WHERE full_base_data.sales_type = 'Renewal'
+  WHERE full_base_data.subscription_type = 'Renewal'
     AND full_base_data.gds_oppty_flag
-    AND full_base_data.sales_type = 'Renewal'
+    AND full_base_data.subscription_type = 'Renewal'
     --and full_base_data.is_closed = false
     AND full_base_data.fiscal_year = 2025
 )
@@ -1582,7 +1582,7 @@ actual_data AS (
     END                                    AS forecast_type,
     SUM(net_arr)                           AS total_net_arr,
     SUM(CASE
-      WHEN is_won OR (is_closed AND sales_type = 'Renewal') THEN net_arr
+      WHEN is_won OR (is_closed AND subscription_type = 'Renewal') THEN net_arr
       ELSE 0
     END)                                   AS closed_net_arr,
     COUNT(DISTINCT dim_crm_opportunity_id) AS total_trx,
@@ -1590,11 +1590,11 @@ actual_data AS (
       WHEN is_won THEN dim_crm_opportunity_id
     END)                                   AS won_trx,
     SUM(CASE
-      WHEN sales_type = 'Renewal' THEN atr
+      WHEN subscription_type = 'Renewal' THEN atr
       ELSE 0
     END)                                   AS total_atr,
     SUM(CASE
-      WHEN is_closed AND sales_type = 'Renewal' THEN atr
+      WHEN is_closed AND subscription_type = 'Renewal' THEN atr
       ELSE 0
     END)                                   AS closed_total_atr,
     SUM(CASE
@@ -1614,7 +1614,7 @@ actual_data AS (
       ELSE 0
     END)                                   AS closed_renewal_arr,
     SUM(CASE
-      WHEN (is_won OR (is_closed AND sales_type = 'Renewal')) AND trx_type_grouping != 'First Order'
+      WHEN (is_won OR (is_closed AND subscription_type = 'Renewal')) AND trx_type_grouping != 'First Order'
         AND report_segment != 'SMB' THEN net_arr
       ELSE 0
     END)                                   AS non_gds_account_arr

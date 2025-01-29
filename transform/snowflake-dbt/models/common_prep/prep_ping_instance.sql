@@ -2,7 +2,8 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     on_schema_change='sync_all_columns',
-    unique_key = "dim_ping_instance_id"
+    unique_key = "dim_ping_instance_id",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
@@ -75,7 +76,7 @@
       IFF(is_dedicated_metric = TRUE OR is_dedicated_hostname = TRUE, TRUE, FALSE)                                                                AS is_saas_dedicated,
       CASE
         WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS'
-        WHEN is_saas_dedicated = TRUE THEN 'SaaS' 
+        WHEN is_saas_dedicated = TRUE THEN 'SaaS'
         ELSE 'Self-Managed'
       END                                                                                                                                         AS ping_delivery_type,
       CASE
@@ -177,7 +178,7 @@
     FROM automated_instance_service_ping
     WHERE created_at >= '2023-02-19' --start using the automated SaaS Service Ping as of 2023-02-19
 
-), final AS (
+), combined_ping AS (
 
     SELECT * FROM joined_ping
 
@@ -185,12 +186,27 @@
 
     SELECT * FROM automated_service_ping
 
+), final AS (
+
+    SELECT
+      *,
+      raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users,
+      TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
+      (raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
+      raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER     AS umau_value,
+      raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                           AS duo_pro_purchased_seats,
+      raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats,
+      raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
+      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
+
+    FROM combined_ping
+
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@mdrussell",
+    updated_by="@utkarsh060",
     created_date="2022-03-17",
-    updated_date="2024-09-04"
+    updated_date="2024-10-04"
 ) }}

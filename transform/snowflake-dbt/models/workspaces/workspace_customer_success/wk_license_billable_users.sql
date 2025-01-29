@@ -7,26 +7,304 @@
 
 {{ simple_cte([
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
+    ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
+    ('map_installation_subscription_product','map_installation_subscription_product'),
     ('prep_product_detail', 'prep_product_detail'),
-    ('mart_arr', 'mart_arr')
-])}}
+    ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
+    ('fct_ping_instance', 'fct_ping_instance'),
+    ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
+    ('mart_charge', 'mart_charge'),
+    ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
+    ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
+    ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
+    ('dim_date', 'dim_date')
+
+])}},
+
+zuora_base AS (
+
+-- Only licence users are avaiable from zuora
+
+  SELECT
+    prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS reporting_date,
+
+    map_namespace_subscription_product.dim_namespace_id::INT                                                                                           AS dim_namespace_id,
+    map_installation_subscription_product.dim_installation_id::VARCHAR                                                                                 AS dim_installation_id,
+
+    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
+    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Enterprise', prep_charge_mrr_daily.quantity, NULL))     AS duo_enterprise_license_users_zuora,
+    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'Enterprise Agile Planning', prep_charge_mrr_daily.quantity, NULL)) AS enterprise_agile_planning_license_users_zuora
+
+  FROM prep_charge_mrr_daily
+  LEFT JOIN map_namespace_subscription_product
+    ON prep_charge_mrr_daily.date_actual = map_namespace_subscription_product.date_actual
+      AND prep_charge_mrr_daily.dim_subscription_id = map_namespace_subscription_product.dim_subscription_id
+      AND prep_charge_mrr_daily.dim_product_detail_id = map_namespace_subscription_product.dim_product_detail_id
+  LEFT JOIN map_installation_subscription_product
+    ON prep_charge_mrr_daily.date_actual = map_installation_subscription_product.date_actual
+      AND prep_charge_mrr_daily.dim_subscription_id = map_installation_subscription_product.dim_subscription_id
+      AND prep_charge_mrr_daily.dim_product_detail_id = map_installation_subscription_product.dim_product_detail_id
+  INNER JOIN prep_product_detail
+    ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
+    AND prep_product_detail.is_licensed_user = TRUE
+    AND prep_product_detail.product_category = 'Add On Services'
+    AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
+    AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
+    AND (map_namespace_subscription_product.dim_namespace_id IS NOT NULL OR map_installation_subscription_product.dim_installation_id IS NOT NULL) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
+  GROUP BY ALL
+
+),
+
+seat_link_base AS (
+
+  SELECT
+    report_date,
+    dim_installation_id,
+    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL))        AS duo_pro_license_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL))         AS duo_pro_billable_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL)) AS duo_enterprise_license_users_seat_link,
+    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL))  AS duo_enterprise_billable_users_seat_link
+  FROM prep_seat_link_installation_daily
+  WHERE dim_installation_id IS NOT NULL
+  GROUP BY report_date, dim_installation_id
+
+),
+
+service_ping_base AS (
+
+  SELECT
+    ping_created_at::DATE                    AS reporting_date,
+    dim_installation_id,
+    duo_pro_purchased_seats                  AS duo_pro_license_users_service_ping,
+    duo_pro_assigned_seats                   AS duo_pro_billable_users_service_ping,
+    duo_enterprise_purchased_seats           AS duo_enterprise_license_users_service_ping,
+    duo_enterprise_assigned_seats            AS duo_enterprise_billable_users_service_ping
+  FROM fct_ping_instance
+  WHERE dim_installation_id IS NOT NULL
+    AND (
+      duo_pro_purchased_seats IS NOT NULL
+      OR duo_pro_assigned_seats IS NOT NULL
+      OR duo_enterprise_purchased_seats IS NOT NULL
+      OR duo_enterprise_assigned_seats IS NOT NULL
+    )
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY
+      ping_created_at::DATE,
+      dim_installation_id
+    ORDER BY ping_created_at DESC
+  ) = 1
+
+),
+
+dotcom_add_on_purchases AS (
+
+  SELECT 
+    purchases_snapshot.id,
+    purchases_snapshot.namespace_id,
+    purchases_snapshot.subscription_add_on_id,
+    purchases_snapshot.quantity,
+    purchases_snapshot.corrected_purchase_date,
+    purchases_snapshot.corrected_expires_on_date
+  FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
+  -- To get only valid rows. gitlab_dotcom_susbcription_add_on_purchases has some invalid charges. More details here https://gitlab.com/gitlab-data/product-analytics/-/merge_requests/153#note_2033854134
+  INNER JOIN mart_charge -- Can't join in the gitlab_dotcom_subscription_add_on_purchases_snapshots_base table because the grain of the model changes without aggregating or using a QUALIFY statement.
+    ON purchases_snapshot.purchase_xid = mart_charge.subscription_name
+    AND purchases_snapshot.namespace_id = mart_charge.ultimate_parent_namespace_id
+    AND mart_charge.product_rate_plan_name LIKE '%Duo%'
+  WHERE purchase_xid NOT LIKE '%trial%'
+    AND purchase_xid NOT LIKE '%gitlab%'
+    AND purchase_xid NOT LIKE '%team%'
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY
+      namespace_id,
+      subscription_add_on_id
+    ORDER BY valid_from DESC
+  ) = 1
+
+),
+
+dotcom_add_on_deleted_assignments AS (
+
+  SELECT
+    item_id,
+    user_id,
+    created_at AS deleted_at
+  FROM gitlab_dotcom_subscription_user_add_on_assignment_versions
+  WHERE event = 'destroy'
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY 
+      item_id
+    ORDER BY uploaded_at DESC
+  ) = 1
+),
+
+dotcom_add_on_assignments AS (
+
+  SELECT
+    DISTINCT -- Unique assignments per namespace_id
+    memebership.namespace_id,
+    assignments.add_on_purchase_id,
+    assignments.user_id,
+    assignments.created_at,
+    CASE
+        WHEN deleted_assignments.deleted_at IS NOT NULL THEN deleted_assignments.deleted_at::DATE
+        WHEN assignments.pgp_is_deleted = TRUE THEN NULL
+        ELSE CURRENT_DATE()
+    END as effective_end_date
+  FROM gitlab_dotcom_subscription_user_add_on_assignments AS assignments
+  INNER JOIN dotcom_add_on_purchases AS purchases
+    ON assignments.add_on_purchase_id = purchases.id
+  INNER JOIN gitlab_dotcom_memberships AS memebership
+    ON memebership.user_id = assignments.user_id
+    AND memebership.namespace_id = purchases.namespace_id
+  -- Track deleted assignments, we can only track the exact deleted_at date for the records after 2024-11-08, before that date the deleted assignments are simply exluded from the calculation
+  -- Related issue: https://gitlab.com/gitlab-org/gitlab/-/issues/508335
+  LEFT JOIN dotcom_add_on_deleted_assignments AS deleted_assignments
+    ON assignments.id = deleted_assignments.item_id
+    AND assignments.user_id = deleted_assignments.user_id
+),
+
+dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigned seats per namespace ID
+                                               -- Seat count updates daily to reflect new assignments and unassignments
+  SELECT
+    -- Use COALESCE to handle cases where assignments might be NULL
+    COALESCE(dotcom_add_on_assignments.namespace_id, purchases_snapshot.namespace_id)   AS namespace_id,
+    dim_date.date_day,
+    purchases_snapshot.subscription_add_on_id,
+    -- Use MAX as a selector to pick the single quantity value for each unique combination of namespace, date, and subscription add-on
+    MAX(purchases_snapshot.quantity)                                                    AS purchased_seats,
+    -- If effective_end_date IS NULL (PaperTrial has no deletion record but the pgp_is_deleted is TRUE), it doesn't count the user_id
+    -- For namespaces that have no assignments, the assigned seats should be NULL rather than 0.
+    NULLIF(COUNT(DISTINCT IFF(dotcom_add_on_assignments.effective_end_date IS NOT NULL,
+                          dotcom_add_on_assignments.user_id,
+                          NULL)), 0)                                                    AS assigned_seats
+  FROM dotcom_add_on_purchases AS purchases_snapshot
+  -- LEFT OUTER JOIN to include namespaces that have no assignments
+  LEFT OUTER JOIN dotcom_add_on_assignments
+    ON dotcom_add_on_assignments.namespace_id = purchases_snapshot.namespace_id
+    AND dotcom_add_on_assignments.add_on_purchase_id = purchases_snapshot.id
+  CROSS JOIN dim_date
+  WHERE 
+    -- Main date range: from purchase date to expiration date (or current date if no expiration)
+    dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) 
+                             AND COALESCE(purchases_snapshot.corrected_expires_on_date, CURRENT_DATE())
+    AND (
+      -- Include purchases without assignments
+      dotcom_add_on_assignments.namespace_id IS NULL
+      OR
+      (
+        -- For purchases with assignments: Include dates within the assignment period
+        dotcom_add_on_assignments.namespace_id IS NOT NULL
+        -- Only count from when the assignment was created
+        AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
+        -- If the effective_end_date is NULL (indicating a deleted assignment without a known deletion date),
+        -- we include all dates up to the current date in order to include those purchases
+        AND (dotcom_add_on_assignments.effective_end_date IS NULL 
+             OR dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date)
+      )
+    )
+  GROUP BY ALL
+
+),
+
+dotcom_assignment_base AS (
+
+  SELECT
+    -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
+    date_day::DATE                                                    AS reporting_date,
+    namespace_id::INT                                                 AS dim_namespace_id,
+    -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
+    MAX(IFF(subscription_add_on_id = 1000002, purchased_seats, NULL)) AS duo_pro_license_users_assignment_table,
+    MAX(IFF(subscription_add_on_id = 1000035, purchased_seats, NULL)) AS duo_enterprise_license_users_assignment_table,
+    MAX(IFF(subscription_add_on_id = 1000002, assigned_seats, NULL))  AS duo_pro_billable_users_assignment_table,
+    MAX(IFF(subscription_add_on_id = 1000035, assigned_seats, NULL))  AS duo_enterprise_billable_users_assignment_table
+  FROM dotcom_add_on_daily_purchases_assignments
+  -- Exclude assignment records where subscription_add_on_id is null because either the associated purchase got filtered in the dotcom_add_on_purchases CTE due to the purchase_xid criteria but dotcom_add_on_assignments has data because the ID for the other purchase was same 
+  -- OR the subscription was upgraded, but no new assignment record was created after the upgrade date. This prevents attributing old assignments to a new subscription type.
+  WHERE subscription_add_on_id IS NOT NULL
+  GROUP BY ALL
+
+)
 
 SELECT
-  prep_charge_mrr_daily.date_actual                                    AS reporting_date,
+  COALESCE(
+    zuora_base.reporting_date,
+    dotcom_assignment_base.reporting_date,
+    seat_link_base.report_date,
+    service_ping_base.reporting_date
+  )::DATE                                                                    AS reporting_date,
 
-  prep_charge_mrr_daily.dim_subscription_id,
-  prep_charge_mrr_daily.dim_crm_account_id,
- 
-  prep_product_detail.product_deployment_type,
-  SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) AS add_on_name,
+  COALESCE(
+    zuora_base.dim_installation_id,
+    seat_link_base.dim_installation_id,
+    service_ping_base.dim_installation_id
+  )::VARCHAR                                                                 AS dim_installation_id,
 
-  SUM(prep_charge_mrr_daily.quantity)                                  AS license_user_count_zuora
-FROM prep_charge_mrr_daily
-INNER JOIN prep_product_detail
-  ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
-WHERE prep_charge_mrr_daily.subscription_status IN ('Active', 'Cancelled')
-  AND prep_product_detail.is_licensed_user = TRUE
-  AND prep_product_detail.product_category = 'Add On Services'
-  AND add_on_name IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
-  AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
-GROUP BY ALL
+  COALESCE(
+    zuora_base.dim_namespace_id,
+    dotcom_assignment_base.dim_namespace_id
+  )::INT                                                                     AS dim_namespace_id,
+
+  -- Duo Pro License Users
+  COALESCE(
+    zuora_base.duo_pro_license_users_zuora,
+    dotcom_assignment_base.duo_pro_license_users_assignment_table,
+    service_ping_base.duo_pro_license_users_service_ping,
+    seat_link_base.duo_pro_license_users_seat_link
+  )::INT                                                                     AS duo_pro_license_users_coalesced,
+
+  zuora_base.duo_pro_license_users_zuora::INT                                AS duo_pro_license_users_zuora,
+  dotcom_assignment_base.duo_pro_license_users_assignment_table::INT         AS duo_pro_license_users_assignment_table,
+  seat_link_base.duo_pro_license_users_seat_link::INT                        AS duo_pro_license_users_seat_link,
+  service_ping_base.duo_pro_license_users_service_ping::INT                  AS duo_pro_license_users_service_ping,
+
+  -- Duo Enterprise License Users
+  COALESCE(
+    zuora_base.duo_enterprise_license_users_zuora,
+    dotcom_assignment_base.duo_enterprise_license_users_assignment_table,
+    service_ping_base.duo_enterprise_license_users_service_ping,
+    seat_link_base.duo_enterprise_license_users_seat_link
+  )::INT                                                                     AS duo_enterprise_license_users_coalesced,
+
+  dotcom_assignment_base.duo_enterprise_license_users_assignment_table::INT  AS duo_enterprise_license_users_assignment_table,
+  zuora_base.duo_enterprise_license_users_zuora::INT                         AS duo_enterprise_license_users_zuora,
+  seat_link_base.duo_enterprise_license_users_seat_link::INT                 AS duo_enterprise_license_users_seat_link,
+  service_ping_base.duo_enterprise_license_users_service_ping::INT           AS duo_enterprise_license_users_service_ping,
+
+  -- Enterprise Agile Planning License Users
+  zuora_base.enterprise_agile_planning_license_users_zuora::INT              AS enterprise_agile_planning_license_users_zuora,
+
+  -- Duo Pro Billable Users
+  COALESCE(
+    dotcom_assignment_base.duo_pro_billable_users_assignment_table,
+    service_ping_base.duo_pro_billable_users_service_ping,
+    seat_link_base.duo_pro_billable_users_seat_link
+  )::INT                                                                     AS duo_pro_billable_users_coalesced,
+
+  dotcom_assignment_base.duo_pro_billable_users_assignment_table::INT        AS duo_pro_billable_users_assignment_table,
+  seat_link_base.duo_pro_billable_users_seat_link::INT                       AS duo_pro_billable_users_seat_link,
+  service_ping_base.duo_pro_billable_users_service_ping::INT                 AS duo_pro_billable_users_service_ping,
+
+  -- Duo Enterprise Billable Users
+
+  COALESCE(
+    dotcom_assignment_base.duo_enterprise_billable_users_assignment_table,
+    service_ping_base.duo_enterprise_billable_users_service_ping,
+    seat_link_base.duo_enterprise_billable_users_seat_link
+  )::INT                                                                     AS duo_enterprise_billable_users_coalesced,
+
+  dotcom_assignment_base.duo_enterprise_billable_users_assignment_table::INT AS duo_enterprise_billable_users_assignment_table,
+  seat_link_base.duo_enterprise_billable_users_seat_link::INT                AS duo_enterprise_billable_users_seat_link,
+  service_ping_base.duo_enterprise_billable_users_service_ping::INT          AS duo_enterprise_billable_users_service_ping
+
+FROM zuora_base
+FULL OUTER JOIN seat_link_base
+  ON zuora_base.reporting_date = seat_link_base.report_date
+    AND zuora_base.dim_installation_id = seat_link_base.dim_installation_id
+FULL OUTER JOIN service_ping_base
+  ON COALESCE(zuora_base.reporting_date, seat_link_base.report_date) = service_ping_base.reporting_date
+    AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id
+FULL OUTER JOIN dotcom_assignment_base
+  ON zuora_base.reporting_date = dotcom_assignment_base.reporting_date
+    AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id

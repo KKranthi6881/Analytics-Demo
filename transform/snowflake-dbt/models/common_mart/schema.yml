@@ -495,6 +495,14 @@ models:
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
       description: '{{ doc("umau_value") }}'
+    - name: duo_pro_purchased_seats
+      description: '{{ doc("duo_pro_purchased_seats") }}'
+    - name: duo_pro_assigned_seats
+      description: '{{ doc("duo_pro_assigned_seats") }}'
+    - name: duo_enterprise_purchased_seats
+      description: '{{ doc("duo_enterprise_purchased_seats") }}'
+    - name: duo_enterprise_assigned_seats
+      description: '{{ doc("duo_enterprise_assigned_seats") }}'
     - name: instance_user_count
       description: '{{ doc("instance_user_count") }}'
     - name: collected_data_categories
@@ -1466,6 +1474,16 @@ models:
       description: '{{ doc("product_delivery_type") }}'
     - name: gsc_correlation_id
       description: ' { doc("gsc_correlation_id") } '
+    - name: interface
+      description: ' {{ doc("interface") }}'
+    - name: client_type
+      description: ' {{ doc("client_type") }}'
+    - name: client_name
+      description: ' {{ doc("client_name") }}'
+    - name: client_version
+      description: ' {{ doc("client_version") }}'
+    - name: feature_category
+      description: ' {{ doc("feature_category") }}'
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'

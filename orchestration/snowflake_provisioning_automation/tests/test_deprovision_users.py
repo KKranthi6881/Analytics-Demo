@@ -4,7 +4,15 @@ from argparse import Namespace
 from unittest.mock import patch
 
 import pytest
-from deprovision_users import process_args, flatten_list_of_tuples, compare_users
+from deprovision_users import (
+    process_args,
+    flatten_list_of_tuples,
+    compare_users,
+    validate_users_and_roles,
+)
+
+KEY_ROLES = ["sysadmin", "accountadmin", "securityadmin"]
+ROLE_MULTIPLER = 1000
 
 
 @patch("deprovision_users.parse_arguments")
@@ -56,3 +64,34 @@ def test_compare_users(users_roles_yaml, users_snowflake, missing_users_in_roles
         3. Two users in roles.yml, none in snowflake, return nothing
     """
     assert compare_users(users_roles_yaml, users_snowflake) == missing_users_in_roles
+
+
+@pytest.mark.parametrize(
+    "users_and_roles, expected_outcome, error_message",
+    [
+        (
+            KEY_ROLES + ["some_role"] * ROLE_MULTIPLER,
+            "success",
+            None,
+        ),  # 1. valid: includes KEY_ROLES and expected len
+        (
+            KEY_ROLES + ["some_role"],
+            "failure",
+            "Length of users_and_roles suspiciously small",
+        ),  # 2. fails: has key roles, but not expected len
+        (
+            ["some_role"] * ROLE_MULTIPLER,
+            "failure",
+            "Not all key roles were found in roles.yml",
+        ),  # 3. fails: no key roles, has expected len
+    ],
+)
+def test_validate_users_and_roles(users_and_roles, expected_outcome, error_message):
+    """Test validate_users_and_roles with various scenarios."""
+    if expected_outcome == "success":
+        # Should not raise any exception
+        validate_users_and_roles(users_and_roles)
+    else:
+        # Should raise an AssertionError with the specific error message
+        with pytest.raises(AssertionError, match=error_message):
+            validate_users_and_roles(users_and_roles)

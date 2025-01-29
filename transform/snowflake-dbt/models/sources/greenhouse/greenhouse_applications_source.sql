@@ -29,11 +29,14 @@ WITH source AS (
 		    event_id,
 		    rejection_reason_id,
 		    converted_prospect_application_id,
+        	recruiter_id          AS application_recruiter_id,
+        	coordinator_id        AS application_coordinator_id,
 
 		    --info
 		    status 					        AS application_status,
 		    prospect,
-
+        	recruiter               AS application_recruiter,
+        	coordinator             AS application_coordinator,
 		    pipeline_percent,
 		    migrated,
 		    rejected_by,

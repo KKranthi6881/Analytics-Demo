@@ -54,6 +54,9 @@ sources:
       - name: executive_business_review
         identifier: executive_business_review__c
         description: '{{ doc("sfdc_execbus_source") }}'
+      - name: hg_insights_technographics
+        identifier: HG_Insights__HGTechnographic__c
+        description: 'Raw HG Insight Data'
       - name: lead
         description: '{{ doc("sfdc_lead_source") }}'
       - name: lead_history
@@ -79,6 +82,9 @@ sources:
       - name: opportunity_contact_role
         identifier: opportunitycontactrole
         description: '{{ doc("sfdc_contact_role_source")}}'
+      - name: opportunity_product
+        identifier: opportunitylineitem
+        description: '{{ doc("sfdc_opportunity_product_source")}}'
       - name: opportunity_history
         identifier: opportunityhistory
         description: '{{ doc("sfdc_opphistory_source") }}'
@@ -96,6 +102,9 @@ sources:
         description: '{{ doc("sfdc_professional_services_engagement_source") }}'
       - name: task
         description: '{{ doc("sfdc_task_source") }}'
+      - name: traction_history_log
+        identifier: tracrtc__history_log__c
+        description: SFDC's Traction history log source table.
       - name: user_role
         identifier: userrole
         description: '{{ doc("sfdc_userrole_source") }}'
@@ -113,6 +122,8 @@ sources:
       - name: zoom_webinar_registrant
         identifier: zoom_app__zoom_webinar_registrant__c
         description: '{{ doc("sfdc_zoom_source") }}'
+      - name: zqu_quote_history
+        identifier: zqu__quote__history
       - name: zqu_quote
         identifier: zqu__quote__c
       - name: zqu_quote_amendment

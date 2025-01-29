@@ -281,16 +281,17 @@
 
 **Filters Applied to Model:**
 - Exclude non-production SaaS installations (ex: `staging.gitlab.com`)
-- Exclude metrics with non-numeric or negative values (`TRY_TO_DECIMAL(metric_value::TEXT) >= 0`)
+- Exclude metrics with non-numeric or negative values (`TRY_TO_DECIMAL(monthly_metric_value::TEXT) >= 0`)
 - `Inherited` - Exclude metrics that timed out during ping generation
 - `Inherited` - Include 28-day and all-time metrics (`time_frame IN ('28d', 'all')`)
 - `Inherited` - Include metrics from the 'Last Ping of the Month' pings
+- Include only Self-Managed and Dedicated deployments, or the GitLab.com production installation (i.e., exclude any GitLab.com staging installations)
 
 **Business Logic in this Model:**
 - License / Subscription Logic:
   - `latest_subscription_id` reflects the most recent available subscription_id `WHERE subscription_status IN ('Active','Cancelled')`. This is not necessarily the subscription_id at the time of ping generation
   - `is_program_subscription` = TRUE `WHERE product_rate_plan_name LIKE ('%edu%' or '%oss%')`
-  - `ping_deployment_type IN ('Self-Managed', 'SaaS')`
+  - `ping_deployment_type IN ('Self-Managed', 'Dedicated')`
   - `product_rate_plan_name NOT IN ('Premium - 1 Year - Eval')`
   - `charge_type = 'Recurring'`
 - The installation's subscription information reflects the plan at time of ping generation

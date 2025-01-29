@@ -345,6 +345,8 @@ class TestPostgresUtils:
         expected_id_query = (
             "SELECT COALESCE(min(ID), 0) as ID FROM alerts WHERE true AND id = 50;"
         )
+        # min_id = get_min_or_max_id(primary_key, engine, table, min_or_max)
+        # expected_id_query = "SELECT COALESCE(min(ID), 0) as ID FROM alerts;"
 
         mock_query_results.assert_called_once_with(expected_id_query, engine)
         assert min_id == 1

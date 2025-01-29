@@ -66,7 +66,7 @@ with open(
 dag = DAG(
     "zuora_revenue_load_snow",
     default_args=default_args,
-    schedule_interval="0 17 * * *",
+    schedule_interval="0 22 * * *",
     concurrency=1,
     catchup=False,
 )
@@ -95,7 +95,10 @@ for table_name in table_name_list:
             SNOWFLAKE_LOAD_WAREHOUSE,
             SNOWFLAKE_LOAD_PASSWORD,
         ],
-        env_vars=pod_env_vars,
+        env_vars={
+            **pod_env_vars,
+            "LOAD_DAY": "{{ data_interval_end.format('DD-MM-YYYY') }}",
+        },
         affinity=get_affinity("extraction"),
         tolerations=get_toleration("extraction"),
         arguments=[container_cmd_load],

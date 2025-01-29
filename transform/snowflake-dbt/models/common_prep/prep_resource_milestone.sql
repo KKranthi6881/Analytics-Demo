@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -16,9 +17,9 @@
 ]) }}
 
 , resource_milestone_events AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_resource_milestone_events_source') }} 
+    FROM {{ ref('gitlab_dotcom_resource_milestone_events_source') }}
     {% if is_incremental() %}
 
     WHERE created_at > (SELECT MAX(created_at) FROM {{this}})
@@ -45,7 +46,7 @@
       ON resource_milestone_events.issue_id = prep_issue.issue_id
     LEFT JOIN prep_merge_request
       ON resource_milestone_events.merge_request_id = prep_merge_request.merge_request_id
-    LEFT JOIN dim_date 
+    LEFT JOIN dim_date
       ON TO_DATE(resource_milestone_events.created_at) = dim_date.date_day
     LEFT JOIN prep_project issue_project
       ON prep_issue.dim_project_sk = issue_project.dim_project_sk

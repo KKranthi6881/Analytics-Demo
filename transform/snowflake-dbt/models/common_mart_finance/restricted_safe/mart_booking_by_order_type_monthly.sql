@@ -16,14 +16,15 @@ basis AS (
   SELECT
     DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
     dim_crm_opportunity.sales_type                            AS sales_type,
+    dim_crm_opportunity.subscription_type                     AS subscription_type,
     SUM(fct_crm_opportunity.amount)                           AS opportunity_amount,
     COUNT(fct_crm_opportunity.amount)                         AS opportunity_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity 
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   WHERE dim_crm_opportunity.is_won = TRUE
-  {{ dbt_utils.group_by(n=2)}}
-  ORDER BY period, dim_crm_opportunity.sales_type
+  {{ dbt_utils.group_by(n=3)}}
+  ORDER BY period, dim_crm_opportunity.subscription_type
 
 ),
 
@@ -41,6 +42,7 @@ final AS (
 
     --Additive fields
     basis.sales_type                AS sales_type,
+    basis.subscription_type         AS subscription_type,
 
     --Amounts
     basis.opportunity_amount        AS opportunity_amount,

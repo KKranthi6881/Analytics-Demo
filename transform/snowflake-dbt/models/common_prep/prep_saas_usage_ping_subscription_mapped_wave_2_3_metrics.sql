@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{
@@ -58,12 +59,12 @@
 
 , joined AS (
 
-    SELECT 
+    SELECT
       prep_saas_usage_ping_namespace.dim_namespace_id,
       prep_saas_usage_ping_namespace.ping_date,
       prep_saas_usage_ping_namespace.ping_name,
       prep_saas_usage_ping_namespace.counter_value,
-      dim_date.first_day_of_month                           AS reporting_month, 
+      dim_date.first_day_of_month                           AS reporting_month,
       COALESCE(
         map_subscription_namespace_month.dim_subscription_id,
         namespace_subscription_monthly_distinct.dim_subscription_id
@@ -88,7 +89,7 @@
         namespace_subscription_monthly_distinct.dim_subscription_id
       ) IS NOT NULL
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         dim_date.first_day_of_month,
         COALESCE(
           map_subscription_namespace_month.dim_subscription_id,
@@ -96,7 +97,7 @@
         ),
         prep_saas_usage_ping_namespace.dim_namespace_id,
         prep_saas_usage_ping_namespace.ping_name
-        ORDER BY 
+        ORDER BY
           prep_saas_usage_ping_namespace.ping_date DESC,
           instance_types_ordering.instance_type_ordering_field ASC, --prioritizing Production instances
           instance_types_ordering.health_score_ordering_field ASC

@@ -1,7 +1,8 @@
-
 WITH source AS (
+
   SELECT *
   FROM {{ source('linkedin_ads','creative_history') }}
+
 ),
 
 renamed AS (
@@ -18,6 +19,7 @@ renamed AS (
 	campaign_id::NUMBER AS campaign_id,
 	_fivetran_synced::TIMESTAMP AS _fivetran_synced
   FROM source
+  
 )
 
 SELECT *

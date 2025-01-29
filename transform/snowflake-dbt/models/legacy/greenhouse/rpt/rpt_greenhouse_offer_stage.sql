@@ -23,7 +23,7 @@ WITH recruiting_xf AS (
 
     SELECT 
       greenhouse_candidate_id, 
-      IFF(region = 'JAPAC','Asia Pacific', region) AS region
+      IFF(region = 'JAPAC','APJ', region) AS region
     FROM  {{ref('bamboohr_id_employee_number_mapping')}} 
 
 ), location_cleaned AS (
@@ -72,7 +72,7 @@ WITH recruiting_xf AS (
       COUNT(offer_id)                                           AS candidates_estimated_to_start,
       SUM(IFF(offer_status = 'accepted',1,0))                   AS accepted_offers_to_start
     FROM data_set
-    WHERE geographic_region IN ('North America', 'South America', 'EMEA','Asia Pacific', 'Americas')
+    WHERE geographic_region IN ('North America', 'South America', 'EMEA','APJ', 'Americas')
     GROUP BY 1,2
     ORDER BY 1 DESC
 

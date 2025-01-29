@@ -121,6 +121,14 @@ models:
         description: '{{ doc("license_user_count") }}'
       - name: license_user_count_source
         description: The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
+      - name: duo_pro_license_user_count
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_user_count
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_user_count
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_user_count
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
       - name: license_utilization_score
         description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
       - name: license_utilization_color
@@ -335,29 +343,71 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - snapshot_month
-            - dim_subscription_id_original
+            - dim_subscription_id
             - uuid
             - hostname
             - dim_namespace_id
 
   - name: wk_license_billable_users
-    description: Workspace model for reporting on add-ons user count.
+    description: '{{ doc("wk_license_billable_users") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - reporting_date
-            - dim_subscription_id
-            - add_on_name
+            - dim_namespace_id
+            - dim_installation_id
     columns:
       - name: reporting_date
-        description: Date of reported license/billable user count associated with Duo Pro, Duo Enterprise and EAP.
-      - name: dim_subscription_id
-        description: '{{ doc("dim_subscription_id") }}'
-      - name: dim_crm_account_id
-        description: '{{ doc("dim_crm_account_id") }}'
-      - name: product_deployment_type
-        description: '{{ doc("product_deployment_type") }}'
-      - name: add_on_name
-        description: Duo Pro, Duo Enterprise or EAP.
-      - name: license_user_count
-        description: '{{ doc("license_user_count") }}'
+        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
+      - name: dim_installation_id
+        description: Unique identifier for Self-Managed/Dedicated installations.
+      - name: dim_namespace_id
+        description: Unique identifier for GitLab.com namespaces.
+      - name: duo_pro_license_users_zuora
+        description: Number of GitLab Duo Pro license users reported in Zuora.
+      - name: duo_pro_license_users_seat_link
+        description: Number of GitLab Duo Pro license users reported by Seat Link.
+      - name: duo_pro_license_users_service_ping
+        description: Number of GitLab Duo Pro license users reported by Service Ping.
+      - name: duo_enterprise_license_users_zuora
+        description: Number of GitLab Duo Enterprise license users reported in Zuora.
+      - name: duo_enterprise_license_users_seat_link
+        description: Number of GitLab Duo Enterprise license users reported by Seat Link.
+      - name: duo_enterprise_license_users_service_ping
+        description: Number of GitLab Duo Enterprise license users reported by Service Ping.
+      - name: duo_pro_billable_users_seat_link
+        description: Number of GitLab Duo Pro billable users reported by Seat Link.
+      - name: duo_pro_billable_users_service_ping
+        description: Number of GitLab Duo Pro billable users reported by Service Ping.
+      - name: duo_enterprise_billable_users_seat_link
+        description: Number of GitLab Duo Enterprise billable users reported by Seat Link.
+      - name: duo_enterprise_billable_users_service_ping
+        description: Number of GitLab Duo Enterprise billable users reported by Service Ping.
+      - name: duo_pro_license_users_assignment_table
+        description: >
+          The number of license users assigned to GitLab.com Duo Pro add-on for the namespace on the reporting date.
+          This is based on the Postgres Assignment tables and represents the cumulative count of assigned seats.
+
+      - name: duo_pro_billable_users_assignment_table
+        description: >
+          The number of billable users for GitLab.com Duo Pro add-on for the namespace on the reporting date.
+          This count is derived from the Postgres Assignment tables and represents active assignments.
+
+      - name: duo_enterprise_license_users_assignment_table
+        description: >
+          The number of license users assigned to GitLab.com Duo Enterprise add-on for the namespace on the reporting date.
+          This is based on the Postgres Assignment tables and represents the cumulative count of assigned seats.
+
+      - name: duo_enterprise_billable_users_assignment_table
+        description: >
+          The number of billable users for GitLab.com Duo Enterprise add-on for the namespace on the reporting date.
+          This count is derived from the Postgres Assignment tables and represents active assignments.
+
+      - name: duo_pro_license_users_coalesced
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_users_coalesced
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_users_coalesced
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_users_coalesced
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'

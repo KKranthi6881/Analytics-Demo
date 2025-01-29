@@ -1,5 +1,5 @@
 {{ config(
-    tags=["mnpi", "six_hourly"]
+    tags=["mnpi"]
 ) }}
 
 /*
@@ -52,9 +52,9 @@ renamed AS (
     opportunity_owner__c                                                             AS opportunity_owner,
     manager_current__c                                                               AS opportunity_owner_manager,
     sales_market__c                                                                  AS opportunity_owner_department,
-    sdr_lu__c                                                                        AS opportunity_sales_development_representative,
-    business_development_representative__c                                           AS opportunity_business_development_representative,
-    NULL                                                                             AS opportunity_business_development_representative_lookup,
+    sdr_lu__c                                                                        AS crm_sales_dev_rep_id,
+    business_development_representative__c                                           AS crm_business_dev_rep_id,
+    NULL                                                                             AS crm_business_dev_rep_id_lookup,
     NULL                                                                             AS opportunity_development_representative,
     sales_accepted_date__c                                                           AS sales_accepted_date,
     engagement_type__c                                                               AS sales_path,
@@ -62,9 +62,10 @@ renamed AS (
     iqm_submitted_by_role__c                                                         AS iqm_submitted_by_role,
 
     type                                                                             AS sales_type,
+    type                                                                             AS subscription_type,
     {{ sfdc_source_buckets('leadsource') }}
     stagename                                                                        AS stage_name,
-    {{ deal_path_cleaning('deal_path__c') }}                                                                                  AS deal_path,
+    {{ deal_path_cleaning('deal_path__c') }}                                         AS deal_path,
 
     -- opportunity information
     acv_2__c                                                                         AS acv,
@@ -115,6 +116,7 @@ renamed AS (
     user_segment_o__c                                                                AS user_segment,
     start_date__c::DATE                                                              AS subscription_start_date,
     end_date__c::DATE                                                                AS subscription_end_date,
+    subscription_renewal_date__c::DATE                                               AS subscription_renewal_date,
     NULL                                                                             AS true_up_value,
     order_type_live__c                                                               AS order_type_current,
     order_type_test__c                                                               AS order_type_stamped,

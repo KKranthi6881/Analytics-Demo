@@ -3,7 +3,8 @@
     materialized='incremental',
     unique_key='ping_instance_metric_id',
     on_schema_change='sync_all_columns',
-    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}"]        
+    pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
+    post_hook=["{{ rolling_window_delete('ping_created_date','month',13) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
 ) }}
 
 {{ simple_cte([
@@ -15,8 +16,8 @@
 fct_ping_instance_metric AS (
 
   SELECT
-    {{ 
-      dbt_utils.star(from=ref('fct_ping_instance_metric'), 
+    {{
+      dbt_utils.star(from=ref('fct_ping_instance_metric'),
       except=[
         'CREATED_BY',
         'UPDATED_BY',
@@ -24,7 +25,7 @@ fct_ping_instance_metric AS (
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
     }}
   FROM {{ ref('fct_ping_instance_metric') }}
   WHERE DATE_TRUNC(MONTH, ping_created_date) >= DATEADD(MONTH, -13, DATE_TRUNC(MONTH, CURRENT_DATE))

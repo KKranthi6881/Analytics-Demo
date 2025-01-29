@@ -29,6 +29,13 @@ models:
     - name: invoice_period
       data_tests:
         - not_null
+- name: sheetload_gitlab_data_driven_attribution_weights_source
+  description: Data Driven Attribution Model Weights, developed by the GitLab Marketing Analytics team. Reach out to `#mktg-analytics` if you have any questions.
+  data_tests:
+    - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - channel
+            - offer_type
 - name: sheetload_bizible_to_pathfactory_mapping_source
   description: Mapping file for bizible URLs to PathFactory content types. 
 - name: sheetload_abm_key_account_list_source
@@ -53,8 +60,6 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
-
-- name: sheetload_data_team_csat_survey_fy2021_q4_source
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:
@@ -660,3 +665,5 @@ models:
         - not_null
 - name: sheetload_license_md5_to_subscription_mapping_source
   description: Manual mapping for licenses that did not have a subscription mapping
+- name: sheetload_multiple_delivery_types_per_month_charge_ids_source
+  description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month

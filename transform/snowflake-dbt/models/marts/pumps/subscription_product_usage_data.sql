@@ -1,7 +1,8 @@
 {{
   config(
     tags=["product", "mnpi_exception"],
-    schema="legacy"
+    schema="legacy",
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
@@ -18,7 +19,7 @@ WITH customers_db_license_seat_links AS (
 ), gitlab_dotcom_gitlab_subscriptions AS (
 
     SELECT *
-    FROM {{ ref('gitlab_dotcom_gitlab_subscriptions') }}  
+    FROM {{ ref('gitlab_dotcom_gitlab_subscriptions') }}
 
 ), gitlab_dotcom_memberships AS (
 
@@ -42,7 +43,7 @@ WITH customers_db_license_seat_links AS (
       ARRAY_AGG(DISTINCT delivery) AS delivery
     FROM zuora_rate_plan
     WHERE amendement_type != 'RemoveProduct'
-    GROUP BY 1  
+    GROUP BY 1
 
 ), subscriptions AS (
 
@@ -55,7 +56,7 @@ WITH customers_db_license_seat_links AS (
       subscription_end_date::DATE   AS subscription_end_date
     FROM zuora_subscription
     WHERE original_id IS NOT NULL
-      AND subscription_status IN ('Active', 'Cancelled')  
+      AND subscription_status IN ('Active', 'Cancelled')
 
 ), zuora AS (
 
@@ -71,19 +72,19 @@ WITH customers_db_license_seat_links AS (
       ON subscriptions.subscription_id = rate_plans.subscription_id
 
 ), zuora_minus_exceptions AS (
-  
+
     SELECT *
     FROM zuora
     QUALIFY COUNT(*) OVER (PARTITION BY subscription_name) = 1
-  
+
 ), seat_link AS (
-  
+
     SELECT *
     FROM customers_db_license_seat_links
     QUALIFY ROW_NUMBER() OVER (PARTITION BY subscription_name ORDER BY report_date DESC) = 1
-  
+
 ), self_managed AS (
-  
+
     SELECT
       zuora_minus_exceptions.subscription_name,
       zuora_minus_exceptions.original_id,
@@ -97,9 +98,9 @@ WITH customers_db_license_seat_links AS (
     LEFT JOIN seat_link
       ON zuora_minus_exceptions.subscription_name = seat_link.subscription_name
     WHERE zuora_minus_exceptions.delivery_group = 'Self-Managed'
-  
+
 ), orders AS (
-  
+
     SELECT
       subscription_name,
       dim_subscription_id,
@@ -112,7 +113,7 @@ WITH customers_db_license_seat_links AS (
     WHERE dim_namespace_id IS NOT NULL
       AND is_order_trial = FALSE
       AND order_end_date > CURRENT_DATE
-  
+
 ), latest_order_per_subscription_name AS (
 
     SELECT *
@@ -123,40 +124,40 @@ WITH customers_db_license_seat_links AS (
     ) = 1
 
 ), customers AS (
-  
-    SELECT 
+
+    SELECT
       zuora_minus_exceptions.*,
       latest_order_per_subscription_name.dim_namespace_id
     FROM zuora_minus_exceptions
     LEFT JOIN latest_order_per_subscription_name
       ON zuora_minus_exceptions.subscription_name = latest_order_per_subscription_name.subscription_name
     WHERE delivery_group = 'SaaS'
-    
+
 ), customers_minus_exceptions AS (
-  
+
     SELECT *
     FROM customers
     QUALIFY COUNT(*) OVER (PARTITION BY subscription_id) = 1
-  
+
 ), gitlab_subscriptions AS (
-  
+
     SELECT
       namespace_id,
       max_seats_used AS max_historical_user_count,
       seats          AS license_user_count
     FROM gitlab_dotcom_gitlab_subscriptions
     WHERE is_currently_valid = TRUE
-  
+
 ), membership AS (
-  
+
     SELECT
       ultimate_parent_id                                            AS namespace_id,
       COUNT(DISTINCT CASE WHEN is_billable = TRUE THEN user_id END) AS active_user_count
     FROM gitlab_dotcom_memberships
     GROUP BY 1
-  
+
 ), saas_seats AS (
-  
+
     SELECT
       gitlab_subscriptions.namespace_id,
       gitlab_subscriptions.max_historical_user_count,
@@ -165,9 +166,9 @@ WITH customers_db_license_seat_links AS (
     FROM gitlab_subscriptions
     LEFT JOIN membership
       ON gitlab_subscriptions.namespace_id = membership.namespace_id
-  
+
 ), saas AS (
-  
+
     SELECT
       customers_minus_exceptions.subscription_name,
       customers_minus_exceptions.original_id,
@@ -180,21 +181,21 @@ WITH customers_db_license_seat_links AS (
     FROM customers_minus_exceptions
     LEFT JOIN saas_seats
       ON customers_minus_exceptions.dim_namespace_id = saas_seats.namespace_id
-  
+
 ), final AS (
-  
+
     SELECT
       'Self-Managed' AS delivery_group,
       self_managed.*
     FROM self_managed
-  
+
     UNION
-  
+
     SELECT
       'SaaS' AS delivery_group,
       saas.*
     FROM saas
-  
+
 )
 
 SELECT *

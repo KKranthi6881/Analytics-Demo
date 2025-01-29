@@ -141,6 +141,7 @@ WITH edm_opty AS (
     edm_opty.primary_campaign_source_id            AS primary_campaign_source_id,
     edm_opty.sales_path                            AS sales_path,
     edm_opty.sales_type                            AS sales_type,
+    edm_opty.subscription_type                     AS subscription_type,
     edm_opty.stage_name                            AS stage_name,
     edm_opty.order_type                            AS order_type_stamped,
     edm_opty.order_type_current                    AS order_type_current,
@@ -185,8 +186,8 @@ WITH edm_opty AS (
     ----------------------------------------------------------
     ----------------------------------------------------------
     -- Support Team Members
-    edm_opty.opportunity_business_development_representative,
-    edm_opty.opportunity_sales_development_representative,
+    edm_opty.crm_business_dev_rep_id,
+    edm_opty.crm_sales_dev_rep_id,
     edm_opty.opportunity_development_representative,
     -- Missing ISR & TAM
 
@@ -399,10 +400,10 @@ WITH edm_opty AS (
 
     -- check if renewal was closed on time or not
     CASE
-    WHEN LOWER(edm_opty.sales_type) like '%renewal%'
+    WHEN LOWER(edm_opty.subscription_type) like '%renewal%'
         AND start_date.first_day_of_fiscal_quarter   >= edm_opty.close_fiscal_quarter_date
         THEN 'On-Time'
-    WHEN LOWER(edm_opty.sales_type) like '%renewal%'
+    WHEN LOWER(edm_opty.subscription_type) like '%renewal%'
         AND start_date.first_day_of_fiscal_quarter   < edm_opty.close_fiscal_quarter_date
         THEN 'Late'
     END                                                            AS renewal_timing_status,

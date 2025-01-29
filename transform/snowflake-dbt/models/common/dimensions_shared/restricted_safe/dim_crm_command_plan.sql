@@ -1,0 +1,51 @@
+{{ config(
+    tags=["six_hourly"]
+) }}
+
+
+WITH prep_crm_opportunity AS (
+
+    SELECT *
+    FROM {{ref('prep_crm_opportunity',v=2)}}
+    WHERE dbt_valid_to IS NULL 
+
+), distinct_values AS (
+
+  SELECT DISTINCT
+    -- Discovery and Qualification
+    cp_why_do_anything_at_all,
+    cp_why_now,
+    cp_identify_pain,
+    cp_metrics,
+    cp_value_driver,
+    cp_why_gitlab,
+
+    -- Stakeholder Analysis
+    cp_champion,
+    cp_economic_buyer,
+    cp_partner,
+
+    -- Decision Making Process
+    cp_decision_process,
+    cp_decision_criteria,
+    cp_paper_process,
+
+    -- Use Cases & Assistance
+    cp_use_cases,
+    cp_help,
+
+    -- Deal Execution
+    cp_close_plan,
+    cp_review_notes,
+
+    -- Risk and Overall Assessment  
+    cp_risks,
+    cp_score
+
+  FROM prep_crm_opportunity
+
+)
+SELECT    
+  {{ dbt_utils.generate_surrogate_key([ 'cp_partner','cp_paper_process','cp_help','cp_review_notes','cp_use_cases','cp_champion','cp_close_plan','cp_decision_criteria','cp_decision_process','cp_economic_buyer','cp_identify_pain','cp_metrics','cp_risks','cp_value_driver','cp_why_do_anything_at_all','cp_why_gitlab','cp_why_now','cp_score']) }} AS dim_crm_command_plan_sk,
+  * 
+FROM distinct_values

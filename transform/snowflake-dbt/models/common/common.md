@@ -101,6 +101,14 @@ The grain of the table is the SalesForce Account and day, also referred to as `C
 
 {% enddocs %}
 
+{% docs dim_crm_command_plan %}
+A dimension table containing command plan fields from CRM opportunities. Command plans track key aspects of the sales 
+process including discovery, stakeholder information, decision criteria, and risk assessment. Each record maps to an 
+opportunity and captures the state of various sales methodology checkpoints, helping teams track deal progression and 
+health. The fields are primarily notes taken by sales team members in our CRM. See Handbook here https://handbook.gitlab.com/handbook/sales/command-of-the-message/command-plan/
+
+{% enddocs %}
+
 {% docs dim_crm_touchpoint %}
 Descriptive fields for both attribution and non-attribution Bizible touchpoints.
 
@@ -108,6 +116,34 @@ Descriptive fields for both attribution and non-attribution Bizible touchpoints.
 
 {% docs dim_crm_opportunity %}
 Model for all dimensional opportunity columns from salesforce opportunity object. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG.
+
+{% enddocs %}
+
+
+
+{% docs dim_crm_opportunity_deal %}
+Contains information on sales opportunities related to deal size and category.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_flags %}
+
+A junk dimension containing boolean flags related to CRM opportunities. This dimension consolidates various opportunity 
+attributes including status, deal classification, pipeline metrics, and eligibility criteria into a single table to 
+reduce the number of columns in the fact table. The model takes distinct combinations of these flags from 
+prep_crm_opportunity and assigns a surrogate key to each unique combination.
+
+This table serves as a reference for opportunity attributes to provide additional context and filtering capabilities.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_owner_stamped_at_sao %}
+Contains columns for opportunities indicating who the opportunity owner was along with their role and geography at the time when the opportunity became a Sales Accepted Opportunity.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_source_and_path %}
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
 
 {% enddocs %}
 
@@ -315,6 +351,12 @@ Fact table for non-attribution Bizible touchpoints with shared dimension keys re
 {% docs fct_crm_opportunity %}
 
 A fact table for salesforce opportunities with keys to connect opportunities to shared dimensions through the attributes of the crm account. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG.
+
+{% enddocs %}
+
+{% docs fct_crm_opportunity_v2 %}
+
+The second version of the opportunity fact table. This fact table for salesforce opportunities has keys to connect opportunities to shared dimensions through the attributes of the crm account. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG. 
 
 {% enddocs %}
 
@@ -577,7 +619,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 {% docs fct_event_valid %}
 
 **Description:** Atomic level GitLab.com usage event data with only valid events
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_pk
@@ -604,7 +646,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 {% docs fct_event %}
 
 **Description:** Atomic level GitLab.com usage event data
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 - Atomic (lowest grain) data
 
 **Data Grain:**
@@ -617,7 +659,7 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 - None - this model does not contain any business logic
 
 **Other Comments:**
-- The `fct_event` table is built directly from the [prep_event lineage](https://gitlab-data.gitlab.io/analytics/#!/model/model.gitlab_snowflake.prep_event) which brings all of the different types of events together. A handbook page on this table can be found [here](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-product-events-data/) .
+- The `fct_event` table is built directly from the [prep_event lineage](https://gitlab-data.gitlab.io/analytics/#!/model/model.gitlab_snowflake.prep_event) which brings all of the different types of events together. A handbook page on this table can be found [here](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-product-events-data/) .
 - Note about the `action` event: This "event" captures everything from the [Events API](https://docs.gitlab.com/ee/api/events.html) - issue comments, MRs created, etc. While the `action` event is mapped to the Manage stage, the events included actually span multiple stages (plan, create, etc), which is why this is used for UMAU. Be mindful of the impact of including `action` during stage adoption analysis.
 
 {% enddocs %}
@@ -641,7 +683,7 @@ This table has the exact same grain as the `fct_event_user_daily` table, but it 
 {% docs fct_event_user_daily %}
 
 **Description:** GitLab.com usage event data for valid events, grouped by date, user, ultimate parent namespace, and event name
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_date
@@ -671,7 +713,7 @@ This table has the exact same grain as the `fct_event_user_daily` table, but it 
 {% docs fct_event_namespace_daily %}
 
 **Description:** GitLab.com usage event data for valid events, grouped by date, event name, and ultimate parent namespace
-- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
+- [Targets and Actions](https://docs.gitlab.com/ee/api/events.html) activity by Users and [Namespaces](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/namespace/) within the GitLab.com application are captured and refreshed periodically throughout the day.  Targets are objects ie. issue, milestone, merge_request and Actions have effect on Targets, ie. approved, closed, commented, created, etc.
 
 **Data Grain:**
 - event_date
@@ -1096,7 +1138,7 @@ The grain of the table is the `dim_locality_id` and the `valid_from` date filed.
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1147,7 +1189,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 | 2022-05-01 | 3000 |
 
 **Other Comments:**
-- More information on how to set these values on the [Product Manager Toolkit handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/product-manager-toolkit.html#how-to-show-dynamic-targets-from-pi-yaml-files)
+- More information on how to set these values on the [Product Manager Toolkit handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/product-manager-toolkit.html#how-to-show-dynamic-targets-from-pi-yaml-files)
 
 {% enddocs %}
 
@@ -1181,7 +1223,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1219,7 +1261,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1257,7 +1299,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1290,7 +1332,7 @@ Example: `pi_monthly_estimated_targets`: `{"2022-02-28":1000,"2022-03-31":2000,"
 - `dim_installation_id` is the unique identifier for the actual installation. It is a combination of `dim_instance_id` and `dim_host_id`. `dim_host_id` is required because there can be multiple installations that share the same `dim_instance_id` (ex: gitlab.com has several installations sharing the same dim_instance_id: gitlab.com, staging.gitlab.com, etc)
 - Multiple Instances can be hosted on each Implementation. Multiple Installations can be included within each Instance which is determined by Host_id. (Instance_id || Host_id = Installation_id)
 - Service Ping data is captured at a particular point in time with `all-time, 7_day and 28_day` metrics.  The metrics are only pertinent to the Ping Date and Time and can not be aggregated across Ping Dates. Service Pings are normally compared WoW, MoM, YoY,  etc.
-- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here with the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping), [GitLab Hosted Implementation](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [GitLab Dedicated Implementation](https://docs.gitlab.com/ee/subscriptions/gitlab_dedicated/#gitlab-dedicated) service pings will function similar to Self-Managed Implementations.
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
@@ -1502,13 +1544,13 @@ Information on the Enterprise Dimensional Model can be found in the [handbook](h
 
 {% docs fct_mrr_snapshot_model %}
 
-Daily [snapshot](https://about.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#snapshots) model of the [fct_mrr](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.fct_mrr) model
+Daily [snapshot](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/#snapshots) model of the [fct_mrr](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.fct_mrr) model
 
 {% enddocs %}
 
 {% docs dim_subscription_snapshot_model %}
 
-Daily [snapshot](https://about.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#snapshots) model of the [dim_subscription](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.dim_subscription) model
+Daily [snapshot](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/#snapshots) model of the [dim_subscription](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.dim_subscription) model
 
 {% enddocs %}
 

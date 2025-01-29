@@ -39,6 +39,7 @@ gitlab-org/gitlab,278964
 gitlab-org/gitlab-build-images,1075790, @twk3
 gitlab-org/gitlab_emoji,36743
 gitlab-org/ruby/gems/gitlab_kramdown,5647182
+gitlab-org/ruby/gems/gitlab-glfm-markdown,44743843,@digitalmoksha
 gitlab-org/gitlab-compose-kit,4534254
 gitlab-org/gitlab-development-kit,74823, @kwiebers
 gitlab-org/gitlab-docs,1794617

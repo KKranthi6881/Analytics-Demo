@@ -457,9 +457,7 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -536,10 +534,8 @@ roles:
         - dbt_analytics_sensitive
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - netsuite
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -565,8 +561,6 @@ roles:
         - dbt_analytics
         - driveload
         - gitlab_data_yaml
-        - gitlab_dotcom
-        - postgres_pipeline
         - salesforce
         - sheetload
         - snapshots
@@ -981,6 +975,7 @@ roles:
             - prod.common
             - prod.common_prep
             - prod.common_mapping
+            - prod.common_mart
             - prod.legacy
             - prod.specific
             - prod.common_mart_product
@@ -1019,6 +1014,7 @@ roles:
             - prod.common.*
             - prod.common_prep.*
             - prod.common_mapping.*
+            - prod.common_mart.*
             - prod.legacy.*
             - prod.specific.*
             - prod.common_mart_product.*
@@ -1067,7 +1063,6 @@ roles:
         - bamboohr_analytics
         - boneyard
         - gitlab_data_yaml
-        - gitlab_dotcom
         - greenhouse
         - sheetload
         - snapshots
@@ -3215,6 +3210,7 @@ roles:
   - anelson:
       member_of:
         - analyst_core
+        - salesforce
         - dbt_local_developer
         - snowflake_analyst_safe
       warehouses:
@@ -3257,6 +3253,7 @@ roles:
         - salesforce
         - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
       warehouses:
@@ -4190,6 +4187,7 @@ roles:
           read:
             - kgliksman_prep
             - kgliksman_prod
+            - raw
           write:
             - kgliksman_prep
             - kgliksman_prod
@@ -4197,6 +4195,7 @@ roles:
           read:
             - kgliksman_prep.*
             - kgliksman_prod.*
+            - raw.data_science
           write:
             - kgliksman_prep.*
             - kgliksman_prod.*
@@ -4204,6 +4203,7 @@ roles:
           read:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
+            - raw.data_science.ptpf_self_managed_scores
           write:
             - kgliksman_prep.*.*
             - kgliksman_prod.*.*
@@ -4719,6 +4719,7 @@ roles:
         - analyst_growth
         - dbt_local_developer
         - snowflake_analyst_safe
+        - sensitive_marketing
       warehouses:
         - dev_xs
       owns:
@@ -5463,12 +5464,6 @@ roles:
             - raw.salesforce_v2_stitch.*
             - raw.stitch_google_sheets.*
             - raw.zuora_stitch.*
-  - stseng:
-      member_of:
-        - salesforce
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - svistas:
       member_of:
         - snowflake_analyst
@@ -5705,6 +5700,7 @@ roles:
   - ekim:
       member_of:
         - analyst_finance
+        - salesforce
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6218,6 +6214,11 @@ roles:
           write:
             - dnel_prep.*.*
             - dnel_prod.*.*
+  - kkolpakova:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lvarathan:
       member_of:
         - snowflake_analyst_safe
@@ -6241,12 +6242,24 @@ roles:
         - dev_xs
         - dev_l
         - dev_xl
+  - vli:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
   - nscoville:
       member_of:
-        - snowflake_analyst_safe
-        - data_team_analyst
-        - tableau_backend
         - atlan_user
+        - data_team_analyst
+        - salesforce
+        - snowflake_analyst_safe
+        - tableau_backend
       warehouses:
         - dev_xs
   - ahaider:
@@ -6254,7 +6267,17 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - mwortschack:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jconrad:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6264,6 +6287,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - karmstrong:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - nisong:
       member_of:
         - analyst_growth
@@ -6345,6 +6373,12 @@ roles:
       member_of:
         - entitlement
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+        - dev_l
+  - dpoosarla:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - swiskow:
@@ -6879,10 +6913,6 @@ users:
       can_login: true
       member_of:
         - stitch
-  - stseng:
-      can_login: true
-      member_of:
-        - stseng
   - svistas:
       can_login: true
       member_of:
@@ -7150,10 +7180,18 @@ users:
       can_login: true
       member_of:
         - stejacks
+  - dpoosarla:
+      can_login: true
+      member_of:
+        - dpoosarla
   - mvanremmerden:
       can_login: true
       member_of:
         - mvanremmerden
+  - vli:
+      can_login: true
+      member_of:
+        - vli
   - lmcandrew:
       can_login: true
       member_of:
@@ -7170,6 +7208,10 @@ users:
       can_login: true
       member_of:
         - bslee
+  - kkolpakova:
+      can_login: true
+      member_of:
+        - kkolpakova
   - julee:
       can_login: true
       member_of:
@@ -7178,6 +7220,10 @@ users:
       can_login: true
       member_of:
         - krichardson
+  - jconrad:
+      can_login: true
+      member_of:
+        - jconrad
   - tlee:
       can_login: true
       member_of:
@@ -7198,6 +7244,10 @@ users:
       can_login: true
       member_of:
         - lvarathan
+  - karmstrong:
+      can_login: true
+      member_of:
+        - karmstrong
   - dgonzalez:
       can_login: true
       member_of:
@@ -7214,6 +7264,10 @@ users:
       can_login: true
       member_of:
         - sbeckham
+  - mwortschack:
+      can_login: true
+      member_of:
+        - mwortschack
   - sgladchun:
       can_login: true
       member_of:

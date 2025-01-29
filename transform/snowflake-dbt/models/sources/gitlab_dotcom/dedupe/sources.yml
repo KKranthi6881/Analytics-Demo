@@ -537,3 +537,5 @@ sources:
         identifier: gitlab_db_issues_internal_only
       - name: sprints_internal_only
         identifier: gitlab_db_sprints_internal_only
+      - name: ci_pipeline_metadata_internal_only
+        identifier: gitlab_db_ci_pipeline_metadata_internal_only

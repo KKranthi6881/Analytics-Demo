@@ -39,6 +39,7 @@ final AS (
     finished_at,
     ci_pipeline_duration_in_s,
 
+    pipeline_name_internal_only,
     status,
     ref,
     has_tag,
@@ -62,7 +63,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mpeychet_",
-    updated_by="@lisvinueza",
+    updated_by="@mdrussell",
     created_date="2021-06-10",
-    updated_date="2024-08-21"
+    updated_date="2025-01-14"
 ) }}

@@ -5,17 +5,6 @@
     on_schema_change="sync_all_columns"
 ) }}
 
-{% if is_incremental() %}
-  {% set max_date_query %}
-    SELECT MAX(snapshot_date) FROM {{ this }}
-  {% endset %}
-  {% if run_started_at.date() > run_query(max_date_query).columns[0][0] %}
-  {{ config(
-      pre_hook="DELETE FROM {{ this }} WHERE snapshot_date >= DATEADD('day', -1, DATE_TRUNC('day', CURRENT_DATE()))"
-  ) }}
-  {% endif %}
-{% endif %}
-
 {{ simple_cte([
     ('net_iacv_to_net_arr_ratio', 'net_iacv_to_net_arr_ratio'),
     ('dim_date', 'dim_date'),
@@ -31,7 +20,15 @@ sfdc_opportunity AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
   {% if is_incremental() %}
-  WHERE sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
+  WHERE 
+    -- First run in a new day: get everything since last successful run + the day of the last successful run
+    -- in order to update the is_live flag
+    (
+      DATE_TRUNC('day', CURRENT_DATE()) > (SELECT MAX(snapshot_date) FROM {{ this }})
+      AND snapshot_date >= (SELECT MAX(snapshot_date) FROM {{ this }})
+    )
+    -- for subsequent runs in same day: only get records that have been extracted since the last run
+    OR sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
   {% endif %}
 
 ),
@@ -973,7 +970,7 @@ final AS (
       AND base.is_deleted = FALSE
         THEN TRUE
       ELSE FALSE 
-    END AS is_live
+    END                                                                                                  AS is_live
   FROM base
   INNER JOIN sfdc_opportunity_stage
     ON base.stage_name = sfdc_opportunity_stage.primary_label

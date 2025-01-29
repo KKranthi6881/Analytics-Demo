@@ -101,6 +101,14 @@ The grain of the table is the SalesForce Account and day, also referred to as `C
 
 {% enddocs %}
 
+{% docs dim_crm_command_plan %}
+A dimension table containing command plan fields from CRM opportunities. Command plans track key aspects of the sales 
+process including discovery, stakeholder information, decision criteria, and risk assessment. Each record maps to an 
+opportunity and captures the state of various sales methodology checkpoints, helping teams track deal progression and 
+health. The fields are primarily notes taken by sales team members in our CRM. See Handbook here https://handbook.gitlab.com/handbook/sales/command-of-the-message/command-plan/
+
+{% enddocs %}
+
 {% docs dim_crm_touchpoint %}
 Descriptive fields for both attribution and non-attribution Bizible touchpoints.
 
@@ -108,6 +116,34 @@ Descriptive fields for both attribution and non-attribution Bizible touchpoints.
 
 {% docs dim_crm_opportunity %}
 Model for all dimensional opportunity columns from salesforce opportunity object. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG.
+
+{% enddocs %}
+
+
+
+{% docs dim_crm_opportunity_deal %}
+Contains information on sales opportunities related to deal size and category.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_flags %}
+
+A junk dimension containing boolean flags related to CRM opportunities. This dimension consolidates various opportunity 
+attributes including status, deal classification, pipeline metrics, and eligibility criteria into a single table to 
+reduce the number of columns in the fact table. The model takes distinct combinations of these flags from 
+prep_crm_opportunity and assigns a surrogate key to each unique combination.
+
+This table serves as a reference for opportunity attributes to provide additional context and filtering capabilities.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_owner_stamped_at_sao %}
+Contains columns for opportunities indicating who the opportunity owner was along with their role and geography at the time when the opportunity became a Sales Accepted Opportunity.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_source_and_path %}
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
 
 {% enddocs %}
 
@@ -315,6 +351,12 @@ Fact table for non-attribution Bizible touchpoints with shared dimension keys re
 {% docs fct_crm_opportunity %}
 
 A fact table for salesforce opportunities with keys to connect opportunities to shared dimensions through the attributes of the crm account. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG.
+
+{% enddocs %}
+
+{% docs fct_crm_opportunity_v2 %}
+
+The second version of the opportunity fact table. This fact table for salesforce opportunities has keys to connect opportunities to shared dimensions through the attributes of the crm account. This model is refreshed on a six hourly schedule using the `dbt_six_hourly` airflow DAG. 
 
 {% enddocs %}
 

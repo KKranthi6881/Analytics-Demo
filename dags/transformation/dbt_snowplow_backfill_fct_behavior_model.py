@@ -100,9 +100,13 @@ def generate_dbt_command(vars_dict):
     json_dict = json.dumps(vars_dict)
     json_load = json.loads(json_dict)
     json_date = json_load["year"] + "-" + json_load["month"] + "-01"
-    var_yaml = "{'incremental_backfill_date': '''" + json_date + "'''}"
+    var_yaml = (
+        "{'incremental_backfill_date': '''"
+        + json_date
+        + "''','is_backfill': '''TRUE'''}"
+    )
 
-    dbt_generate_command = f""" 
+    dbt_generate_command = f"""
         {dbt_install_deps_nosha_cmd} &&
         export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_4XL" &&
         dbt run --profiles-dir profile --target {target} --models {snowplow_model_to_full_refresh} --vars "{var_yaml}"; ret=$?;

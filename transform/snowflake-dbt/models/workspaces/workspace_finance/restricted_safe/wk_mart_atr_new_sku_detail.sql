@@ -12,7 +12,7 @@
 
 ]) }},
 
--- Day 5 ATR Detail (New SKU) with new MYB/ATR model refined for legacy ramps only (no contract resets or change of entity)
+-- Day 5 ATR Detail (New SKU) with the last_in_lineage field showing the latest subscription in lineage (including legacy ramps, change of entity, contract resets, late renewal, debook and rebook)
 
 -- PART 1 of the new mart - identifying the standalone subscriptions that have been renewed based on the zuora_renewal_subscription_name
 

@@ -92,7 +92,6 @@
       {{ get_keyed_nulls('alliance_type_current.dim_alliance_type_id') }}                                                         AS dim_alliance_type_current_id,
       {{ get_keyed_nulls('channel_type.dim_channel_type_id') }}                                                                   AS dim_channel_type_id,
       {{ get_keyed_nulls('sales_qualified_source.dim_sales_qualified_source_id') }}                                               AS dim_sales_qualified_source_id,
-      {{ get_keyed_nulls('sales_qualified_source_modified.dim_sales_qualified_source_id') }}                                      AS dim_sales_qualified_source_id_modified,
       {{ get_keyed_nulls('deal_path.dim_deal_path_id') }}                                                                         AS dim_deal_path_id,
       {{ get_keyed_nulls('crm_account_dimensions.dim_parent_sales_segment_id,sales_segment.dim_sales_segment_id') }}              AS dim_parent_sales_segment_id,
       crm_account_dimensions.dim_parent_sales_territory_id,
@@ -335,9 +334,7 @@
     LEFT JOIN prep_crm_account
       ON sfdc_opportunity.dim_crm_account_id = prep_crm_account.dim_crm_account_id
     LEFT JOIN sales_qualified_source
-      ON sfdc_opportunity.sales_qualified_source = sales_qualified_source.sales_qualified_source_name
-    LEFT JOIN sales_qualified_source AS sales_qualified_source_modified
-      ON sfdc_opportunity.sales_qualified_source_live_modified = sales_qualified_source_modified.sales_qualified_source_name
+      ON sfdc_opportunity.sales_qualified_source_modified = sales_qualified_source.sales_qualified_source_name
     LEFT JOIN order_type
       ON sfdc_opportunity.order_type = order_type.order_type_name
     LEFT JOIN order_type AS order_type_current

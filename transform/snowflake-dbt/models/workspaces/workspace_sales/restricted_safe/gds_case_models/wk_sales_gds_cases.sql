@@ -129,8 +129,8 @@ task_data_base AS (
       user.crm_user_area,
       user.crm_user_business_unit,
       user.user_role_name
-    FROM {{ source('common_mart_sales', 'mart_crm_task') }} AS task
-    INNER JOIN {{ ref('dim_crm_user') }} AS user
+    FROM mart_crm_task AS task
+    INNER JOIN dim_crm_user AS user
       ON task.dim_crm_user_id = user.dim_crm_user_id
     WHERE task.dim_crm_user_id IS NOT NULL
       AND is_deleted = FALSE
@@ -183,8 +183,8 @@ task_data_base AS (
       user.crm_user_area,
       user.crm_user_business_unit,
       user.user_role_name
-    FROM {{ source('common_mart_sales', 'mart_crm_event') }} task
-    INNER JOIN {{ ref('dim_crm_user') }} AS user
+    FROM mart_crm_event AS task
+    INNER JOIN dim_crm_user AS user
       ON task.dim_crm_user_id = user.dim_crm_user_id 
     WHERE (
       lower(event_subject) like '%#meeting' 

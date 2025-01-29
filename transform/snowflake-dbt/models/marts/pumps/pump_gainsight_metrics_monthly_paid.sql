@@ -170,10 +170,14 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'Service Ping')                                                            AS license_user_count_source,
-      addon_license_billable_users.duo_pro_license_users_coalesced                 AS duo_pro_license_user_count,
-      addon_license_billable_users.duo_pro_billable_users_coalesced                AS duo_pro_billable_user_count,
-      addon_license_billable_users.duo_enterprise_license_users_coalesced          AS duo_enterprise_license_user_count,
-      addon_license_billable_users.duo_enterprise_billable_users_coalesced         AS duo_enterprise_billable_user_count,
+      IFF(addon_license_billable_users.is_duo_pro_trial = FALSE, 
+          addon_license_billable_users.duo_pro_license_users_coalesced, NULL)      AS duo_pro_license_user_count,
+      IFF(addon_license_billable_users.is_duo_pro_trial = FALSE, 
+          addon_license_billable_users.duo_pro_billable_users_coalesced, NULL)     AS duo_pro_billable_user_count,
+      IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
+          addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL)  AS duo_enterprise_license_user_count,
+      IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
+          addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -363,6 +367,7 @@
     LEFT JOIN addon_license_billable_users
       ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_sm_metrics.ping_created_at)::DATE
       AND addon_license_billable_users.dim_installation_id = monthly_sm_metrics.dim_installation_id
+      AND (addon_license_billable_users.is_duo_pro_trial = FALSE OR addon_license_billable_users.is_duo_enterprise_trial = FALSE)
 
 ), saas_paid_user_metrics AS (
 
@@ -414,10 +419,14 @@
         zuora_licenses_per_subscription.license_user_count IS NOT NULL,
         'Zuora',
         'gitlabdotcom')                                                             AS license_user_count_source,
-      addon_license_billable_users.duo_pro_license_users_coalesced                  AS duo_pro_license_user_count,
-      addon_license_billable_users.duo_pro_billable_users_coalesced                 AS duo_pro_billable_user_count,
-      addon_license_billable_users.duo_enterprise_license_users_coalesced           AS duo_enterprise_license_user_count,
-      addon_license_billable_users.duo_enterprise_billable_users_coalesced          AS duo_enterprise_billable_user_count,
+      IFF(addon_license_billable_users.is_duo_pro_trial = FALSE, 
+          addon_license_billable_users.duo_pro_license_users_coalesced, NULL)       AS duo_pro_license_user_count,
+      IFF(addon_license_billable_users.is_duo_pro_trial = FALSE, 
+          addon_license_billable_users.duo_pro_billable_users_coalesced, NULL)      AS duo_pro_billable_user_count,
+      IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
+          addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
+      IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
+          addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(monthly_saas_metrics.action_monthly_active_users_project_repo_28_days_user, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,
@@ -617,6 +626,7 @@
     LEFT JOIN addon_license_billable_users
       ON addon_license_billable_users.reporting_date = DATE_TRUNC('day', monthly_saas_metrics.ping_created_at)::DATE
       AND addon_license_billable_users.dim_namespace_id = monthly_saas_metrics.dim_namespace_id
+      AND (addon_license_billable_users.is_duo_pro_trial = FALSE OR addon_license_billable_users.is_duo_enterprise_trial = FALSE)
 
 ), unioned AS (
 
@@ -660,7 +670,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@mdrussell",
+    updated_by="@utkarsh060",
     created_date="2022-10-12",
-    updated_date="2024-12-10"
+    updated_date="2025-01-21"
 ) }}

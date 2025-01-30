@@ -38,6 +38,9 @@ models:
   - name: gitlab_dotcom_subscription_user_add_on_assignments
     description: Workspace model of the source data (one to one copy).
 
+  - name: gitlab_dotcom_banned_users
+    description: Workspace model of the source data (one to one copy).
+
   - name: gitlab_dotcom_ml_candidates
     description: Workspace model of the GitLab.com ml_candidates table (deduplicated).
     columns:

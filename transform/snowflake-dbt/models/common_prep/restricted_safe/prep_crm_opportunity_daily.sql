@@ -11,6 +11,20 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('prep_crm_opportunity_live') }}
+  {% if is_incremental() %}
+    WHERE 
+      (
+        -- First run of the day: Include all opportunities 
+        CURRENT_DATE() > (SELECT MAX(snapshot_date) FROM {{ this }})
+      )
+      OR 
+      (
+        -- Subsequent runs in the same day: Only include updated opportunities
+        CURRENT_DATE() = (SELECT MAX(snapshot_date) FROM {{ this }})
+        AND sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
+      )
+  {% endif %}
+
 
 ),
 

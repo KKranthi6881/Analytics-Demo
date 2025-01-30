@@ -20,15 +20,15 @@ sfdc_opportunity AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_daily') }}
   {% if is_incremental() %}
-  WHERE 
-    -- First run in a new day: get everything since last successful run, including the day of the last successful run
-    -- in order to update the is_live flag
-    (
-      DATE_TRUNC('day', CURRENT_DATE()) > (SELECT MAX(snapshot_date) FROM {{ this }})
-      AND snapshot_date >= (SELECT MAX(snapshot_date) FROM {{ this }})
-    )
-    -- for subsequent runs in same day: only get records that have been extracted since the last run
-    OR sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
+    WHERE 
+      -- First run in a new day: Get all data since the last successful run, 
+      -- including the last successful run's data to update the is_live flag.
+      (
+        CURRENT_DATE() > (SELECT MAX(snapshot_date) FROM {{ this }})
+        AND snapshot_date >= (SELECT MAX(snapshot_date) FROM {{ this }})
+      )
+      -- Subsequent runs on the same day: Only get new/updated records since the last run.
+      OR sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
   {% endif %}
 
 ),

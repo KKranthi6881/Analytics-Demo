@@ -1447,6 +1447,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa
+        tables:
+          read:
+            - raw.coupa.*
   - coupa_sandbox:
       privileges:
         databases:
@@ -4955,6 +4966,7 @@ roles:
         - analyst_sales
         - bamboohr
         - coupa_sandbox
+        - coupa
         - fivetran_log
         - prometheus
         - pto
@@ -6116,6 +6128,7 @@ roles:
         - snowflake_analyst
         - netsuite
         - coupa_sandbox
+        - coupa
       warehouses:
         - dev_xs
   - testtableau:
@@ -6375,6 +6388,7 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+        - dev_l
   - dpoosarla:
       member_of:
         - snowflake_analyst

@@ -16,6 +16,7 @@ models:
       - name: customer_last_name
         meta:
           sensitive: true
+      - name: customer_phone_number
       - name: customer_email
         meta:
           sensitive: true

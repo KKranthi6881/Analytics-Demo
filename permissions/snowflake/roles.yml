@@ -5342,6 +5342,7 @@ roles:
         - analytics_engineer_core
         - analyst_engineering
         - analyst_growth
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - gitlab_dotcom

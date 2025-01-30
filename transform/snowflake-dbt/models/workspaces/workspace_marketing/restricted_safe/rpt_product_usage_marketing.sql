@@ -106,7 +106,7 @@
 
 ), namespace_invites AS (
 
-    SELECT DISTINCT
+    SELECT
         'Namespace Invite' AS event_name,
         prep_member_accepted_invites.dim_member_id,
         prep_member_accepted_invites.dim_namespace_id,
@@ -118,18 +118,6 @@
         ON prep_member_accepted_invites.dim_namespace_id=dim_namespace_hist.dim_namespace_id
             AND prep_member_accepted_invites.created_at BETWEEN dim_namespace_hist.valid_from AND dim_namespace_hist.valid_to
 
-), second_member_added_base AS (
-
-    SELECT
-        parent_id,
-        event_created_at,
-        namespace_created_at,
-        event_id,
-        dim_user_id,
-        ROW_NUMBER() OVER (PARTITION BY parent_id ORDER BY event_created_at) AS user_count_row
-    FROM fct_event_base
-    WHERE event_name = 'accept_invite'
-
 ), second_member_added AS (
 
     SELECT
@@ -139,8 +127,9 @@
         namespace_created_at,
         event_id,
         dim_user_id
-    FROM second_member_added_base
-    WHERE user_count_row = '2'
+    FROM fct_event_base
+    WHERE event_name = 'accept_invite'
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY parent_id ORDER BY event_created_at) = 2
         
 ), valuable_signup AS (
 
@@ -225,9 +214,9 @@
         ON prep_namespace.namespace_id=dim_subscription.namespace_id
     WHERE is_active = TRUE
     
-), product_usage_metrics AS (
+), events_unioned AS (
 
-    SELECT DISTINCT
+    SELECT
         'Epic Note Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -237,7 +226,7 @@
     FROM fct_event_base
     WHERE event_name = 'epic_notes'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'MR Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -247,7 +236,7 @@
     FROM fct_event_base
     WHERE event_name = 'merge_request_creation'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'MR Note Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -257,7 +246,7 @@
     FROM fct_event_base
     WHERE event_name = 'merge_request_note_creation'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'Issue Note Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -267,7 +256,7 @@
     FROM fct_event_base
     WHERE event_name = 'issue_note_creation'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'To Do Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -277,7 +266,7 @@
     FROM fct_event_base
     WHERE event_name = 'todos'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'CI Pipe Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -287,7 +276,7 @@
     FROM fct_event_base
     WHERE event_name = 'successful_ci_pipeline_creation'
     UNION ALL
-    SELECT DISTINCT
+    SELECT
         'Other CI Build Creation' AS event_name,
         event_created_at,
         namespace_created_at,
@@ -352,22 +341,22 @@
       ON prep_namespace.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
   UNION ALL
   SELECT
-      product_usage_metrics.event_name,
+      events_unioned.event_name,
       prep_namespace.dim_namespace_id,
-      product_usage_metrics.dim_user_id,
+      events_unioned.dim_user_id,
       namespace_segmentation_scores.dim_crm_account_id,
       NULL AS crm_account_type,
-      product_usage_metrics.event_created_at,
+      events_unioned.event_created_at,
       NULL AS trial_end_date,
       NULL AS trial_type,
       NULL AS trial_type_name,
       NULL AS product_rate_plan_name,
       NULL AS integration_type,
       NULL AS namespace_type
-  FROM product_usage_metrics
+  FROM events_unioned
   LEFT JOIN prep_namespace
-      ON product_usage_metrics.parent_id=prep_namespace.ultimate_parent_namespace_id
-          AND product_usage_metrics.namespace_created_at=prep_namespace.created_at
+      ON events_unioned.parent_id=prep_namespace.ultimate_parent_namespace_id
+          AND events_unioned.namespace_created_at=prep_namespace.created_at
   LEFT JOIN namespace_segmentation_scores
       ON prep_namespace.dim_namespace_id=namespace_segmentation_scores.dim_namespace_id
   UNION ALL
@@ -470,7 +459,7 @@
     combined.dim_user_id,
     combined.dim_crm_account_id,
     COALESCE(combined.crm_account_type,mart_crm_account.crm_account_type) AS crm_account_type,
-    combined.event_date::DATE AS event_date,
+    combined.event_date,
     combined.trial_end_date,
     combined.trial_type_name,
     combined.trial_type,

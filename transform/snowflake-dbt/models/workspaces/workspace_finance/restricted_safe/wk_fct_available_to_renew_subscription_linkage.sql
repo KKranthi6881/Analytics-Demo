@@ -148,7 +148,7 @@ LEFT JOIN prep_ramp_subscription
 ORDER BY 3,1 ASC )
 
 {{ dbt_audit(
-cte_ref="renewal_linkage",
+cte_ref="final",
 created_by="@snalamaru",
 updated_by="@apiaseczna",
 created_date="2024-04-01",

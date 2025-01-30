@@ -5342,6 +5342,7 @@ roles:
         - analytics_engineer_core
         - analyst_engineering
         - analyst_growth
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - gitlab_dotcom
@@ -6007,6 +6008,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - kinsingh:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - sbeckham:
       member_of:
         - snowflake_analyst
@@ -6345,6 +6351,7 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - data_team_analyst
@@ -7309,6 +7316,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - kinsingh:
+      can_login: true
+      member_of:
+        - kinsingh
   - lsalmas:
       can_login: true
       member_of:

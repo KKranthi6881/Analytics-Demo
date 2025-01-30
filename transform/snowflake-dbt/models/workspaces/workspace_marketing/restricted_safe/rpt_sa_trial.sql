@@ -225,7 +225,9 @@
 
     SELECT
         CONCAT('https://gitlab.lightning.force.com/lightning/r/Account/',rpt_lead_to_revenue.dim_crm_account_id,'/view') AS sfdc_account_url,
+        rpt_lead_to_revenue.dim_crm_account_id,
         product_usage_data.dim_namespace_id,
+        rpt_lead_to_revenue.dim_crm_opportunity_id,
         product_usage_data.ping_created_at,
         mart_crm_account.crm_account_owner,
         mart_crm_account.crm_account_owner_area,

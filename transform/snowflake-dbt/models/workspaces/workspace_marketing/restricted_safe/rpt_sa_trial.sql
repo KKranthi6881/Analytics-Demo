@@ -10,7 +10,6 @@
     ('mart_product_usage_free_user_metrics_monthly', 'mart_product_usage_free_user_metrics_monthly'),
     ('mart_crm_task','mart_crm_task'),
     ('rpt_lead_to_revenue', 'rpt_lead_to_revenue'),
-    ('dim_subscription', 'dim_subscription'),
     ('mart_crm_account','mart_crm_account')
 ]) }}
 

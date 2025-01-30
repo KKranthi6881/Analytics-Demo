@@ -596,7 +596,7 @@ tables:
         AND '{END_TIMESTAMP}'::timestamp
   banned_users:
     dbt_source_model: true
-    deletes_exempt: True
+    deletes_exempt: False
     is_incremental: True
     database_type: main
     export_schema: 'gitlab_com'

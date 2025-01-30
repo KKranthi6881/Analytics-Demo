@@ -144,7 +144,7 @@ LEFT JOIN first_version_non_cancelled
   ON first_version_non_cancelled.subscription_name = renewal_linkage.renewal_subscription_name
 LEFT JOIN prep_ramp_subscription
   ON prep_ramp_subscription.dim_subscription_id = renewal_linkage.dim_subscription_id
-{{ dbt_utils.group_by(24) }}
+{{ dbt_utils.group_by(22) }}
 ORDER BY 3,1 ASC )
 
 {{ dbt_audit(

@@ -341,7 +341,6 @@ combined AS (
 SELECT 
     user_email,
     crm_geo, 
-    CASE 
     IFF(crm_geo = 'AMER' AND crn_user_sales_segment = 'PUBSEC', 'AMER-PUBSEC', crm_geo) AS geo_segment,
     LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined

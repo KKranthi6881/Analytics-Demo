@@ -1226,8 +1226,3 @@ models:
     description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
     columns:
       - name: arr
-
-  - name: wk_mart_atr_subscription
-    description: This is workspace model for testing 'Day 5 ATR Detail (Subscription)' used by the FP&A team
-    columns:
-      - name: arr

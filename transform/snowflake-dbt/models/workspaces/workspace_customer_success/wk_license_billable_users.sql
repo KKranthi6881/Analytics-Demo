@@ -13,7 +13,6 @@
     ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
     ('fct_ping_instance', 'fct_ping_instance'),
     ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
-    ('mart_charge', 'mart_charge'),
     ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),

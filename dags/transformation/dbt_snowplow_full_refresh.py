@@ -84,7 +84,12 @@ dag = DAG(
 
 
 def generate_dbt_command(vars_dict):
-    json_dict = json.dumps(vars_dict)
+    json_load = json.loads(vars_dict)
+    backfill_var = {"is_backfill": "TRUE"}
+    force_full_refresh_var = {"full_refresh_force": "true"}
+    json_var_backfill = json_load.update(backfill_var)
+    json_var_backfill_force_full_refresh = json_var_backfill.update(force_full_refresh_var)
+    json_dict = json.dumps(json_var_backfill_force_full_refresh)
 
     dbt_generate_command = f"""
         {dbt_install_deps_nosha_cmd} &&

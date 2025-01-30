@@ -6350,6 +6350,7 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - data_team_analyst

@@ -170,21 +170,6 @@
     FROM mart_product_usage_health_score
     WHERE scm_score IS NOT NULL
 
-), was_rejected AS (
-
-    SELECT
-        'Rejected Outcome' AS event_name,
-        rpt_behavior_code_suggestion_outcome.gitlab_global_user_id AS dim_user_id,
-        rpt_behavior_code_suggestion_outcome.rejected_at::DATE AS event_date,
-        prep_action.dim_namespace_id,
-        prep_subscription.dim_crm_account_id
-    FROM rpt_behavior_code_suggestion_outcome
-    LEFT JOIN prep_action
-        ON rpt_behavior_code_suggestion_outcome.gitlab_global_user_id=prep_action.dim_user_id
-    LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
-    WHERE rpt_behavior_code_suggestion_outcome.rejected_at IS NOT NULL
-
 ), cicd_pipeline_failure AS (
 
     SELECT
@@ -423,21 +408,6 @@
       NULL AS integration_type,
       NULL AS namespace_type
   FROM scm_score
-  UNION ALL
-  SELECT
-      was_rejected.event_name,
-      was_rejected.dim_namespace_id,
-      was_rejected.dim_user_id,
-      was_rejected.dim_crm_account_id,
-      NULL AS crm_account_type,
-      was_rejected.event_date,
-      NULL AS trial_end_date,
-      NULL AS trial_type,
-      NULL AS trial_type_name,
-      NULL AS product_rate_plan_name,
-      NULL AS integration_type,
-      NULL AS namespace_type
-  FROM was_rejected
   UNION ALL
   SELECT
       cicd_pipeline_failure.event_name,

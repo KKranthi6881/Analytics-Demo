@@ -3,7 +3,6 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_event_all','prep_event_all'),
     ('prep_namespace','prep_namespace'),
     ('namespace_segmentation_scores', 'namespace_segmentation_scores'), 
     ('mart_crm_account','mart_crm_account'),
@@ -16,19 +15,19 @@
     ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
     ('dim_user', 'dim_user'),
     ('prep_action', 'prep_action'),
-    ('prep_subscription', 'prep_subscription'),
+    ('dim_subscription', 'dim_subscription'),
     ('mart_product_usage_health_score', 'mart_product_usage_health_score'),
     ('rpt_behavior_code_suggestion_outcome', 'rpt_behavior_code_suggestion_outcome'),
-    ('prep_ci_pipeline', 'prep_ci_pipeline'),
+    ('dim_ci_pipeline', 'dim_ci_pipeline'),
     ('mart_charge', 'mart_charge'),
     ('prep_order', 'prep_order'),
     ('dim_integration', 'dim_integration')
 ]) }}
 
-, prep_event_all_base AS (
+, fct_event_base AS (
 
   SELECT *
-  FROM prep_event_all
+  FROM {{ ref('fct_event') }}
   WHERE event_created_at <= DATEADD('days',14,namespace_created_at)
 
 ), trial_base AS (
@@ -54,49 +53,49 @@
     SELECT
         trial_base.*,
         CASE
-            WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%free-plan-id%'
-                THEN CASE
-                    WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-plan-id%'
-                        THEN 'Free Ultimate SaaS'
-                    WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%saas-gitlab-duo-pro-trial-plan-id%'
-                        THEN 'Free Duo Pro'
-                    WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%saas-gitlab-duo-enterprise-trial-plan-id%'
-                        THEN 'Free Duo Enterprise'
-                    WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%premium-saas-trial-plan-id%'
-                        THEN 'Free SaaS'
-                    WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-w-duo-enterprise-trial-plan-id%'
-                        THEN 'Free SaaS With Duo'
-                        ELSE 'Free Something'
-                        END
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-plan-id%'
-                    THEN 'SaaS Ultimate'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%saas-gitlab-duo-pro-trial-plan-id%'
-                    THEN 'SaaS Duo'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%saas-gitlab-duo-enterprise-trial-plan-id%'
-                    THEN 'SaaS Duo Enterprise'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%premium-saas-trial-plan-id%'
-                    THEN 'SaaS Premium'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-paid-customer-w-duo-enterprise-trial-plan-id%'
-                    THEN 'SaaS Ultimate with Duo Enterprise Paid'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-paid-customer-plan-id%'
-                    THEN 'SaaS Ultimate Paid'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%ultimate-saas-trial-w-duo-enterprise-trial-plan-id%'
-                    THEN 'SaaS Ultimate with Duo Enterprise'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0fe6145beb901614f137a0f1685%'
-                    THEN 'Ultimate Self-Managed'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0ff6145d07001614f0ca2796525%'
-                    THEN 'Premium Self-Managed'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0ff76f0d5250176f2f8c86f305a%'
-                    THEN 'Ultimate SaaS'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a00d76f0d5060176f2fb0a5029ff%'
-                    THEN 'Premium SaaS'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0fc5a83f01d015aa6db83c45aac%'
-                    THEN 'Gold Plan - aka Ultimate for GitLab.com'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0fd5a840403015aa6d9ea2c46d6%'
-                    THEN 'Silver Plan - aka Premium for GitLab.com'
-                WHEN ARRAY_TO_STRING(product_rate_plan_id_array,',') LIKE '%2c92a0ff5a840412015aa3cde86f2ba6%'
-                    THEN 'Bronze Plan - aka Starter for GitLab.com'
-                    ELSE 'Not Grouped'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'free-plan-id')
+            THEN CASE
+                WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-plan-id')
+                THEN 'Free Ultimate SaaS'
+                WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'saas-gitlab-duo-pro-trial-plan-id')
+                THEN 'Free Duo Pro'
+                WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'saas-gitlab-duo-enterprise-trial-plan-id')
+                THEN 'Free Duo Enterprise'
+                WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'premium-saas-trial-plan-id')
+                THEN 'Free SaaS'
+                WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-w-duo-enterprise-trial-plan-id')
+                THEN 'Free SaaS With Duo'
+                ELSE 'Free Something'
+                END
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-plan-id')
+              THEN 'SaaS Ultimate'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'saas-gitlab-duo-pro-trial-plan-id')
+              THEN 'SaaS Duo'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'saas-gitlab-duo-enterprise-trial-plan-id')
+              THEN 'SaaS Duo Enterprise'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'premium-saas-trial-plan-id')
+              THEN 'SaaS Premium'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-paid-customer-w-duo-enterprise-trial-plan-id')
+              THEN 'SaaS Ultimate with Duo Enterprise Paid'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-paid-customer-plan-id')
+              THEN 'SaaS Ultimate Paid'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'ultimate-saas-trial-w-duo-enterprise-trial-plan-id')
+              THEN 'SaaS Ultimate with Duo Enterprise'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0fe6145beb901614f137a0f1685')
+              THEN 'Ultimate Self-Managed'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0ff6145d07001614f0ca2796525')
+              THEN 'Premium Self-Managed'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0ff76f0d5250176f2f8c86f305a')
+              THEN 'Ultimate SaaS'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a00d76f0d5060176f2fb0a5029ff')
+              THEN 'Premium SaaS'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0fc5a83f01d015aa6db83c45aac')
+              THEN 'Gold Plan - aka Ultimate for GitLab.com'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0fd5a840403015aa6d9ea2c46d6')
+              THEN 'Silver Plan - aka Premium for GitLab.com'
+            WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0ff5a840412015aa3cde86f2ba6')
+              THEN 'Bronze Plan - aka Starter for GitLab.com'
+            ELSE 'Not Grouped'
             END AS trial_type,
             sfdc_account_snapshots_source.account_type,
             'Trial' AS event_name
@@ -128,9 +127,8 @@
         event_id,
         dim_user_id,
         ROW_NUMBER() OVER (PARTITION BY parent_id ORDER BY event_created_at) AS user_count_row
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'accept_invite'
-    {{dbt_utils.group_by(n=5)}}
 
 ), second_member_added AS (
 
@@ -150,13 +148,13 @@
         'Valuable Signup' AS event_name,
         dim_user.dim_user_id,
         prep_action.dim_namespace_id,
-        prep_subscription.dim_crm_account_id,
+        dim_subscription.dim_crm_account_id,
         dim_user.created_at::DATE AS event_date
     FROM dim_user
     LEFT JOIN prep_action
         ON dim_user.dim_user_id=prep_action.dim_user_id
-    LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
+    LEFT JOIN dim_subscription
+        ON prep_action.dim_namespace_id=dim_subscription.namespace_id
     WHERE dim_user.is_valuable_signup = TRUE
 
 ), scm_score AS (
@@ -174,20 +172,14 @@
 
     SELECT
         'CI/CD Pipe Failure' AS event_name,
-        prep_ci_pipeline.dim_namespace_id,
-        prep_ci_pipeline.dim_user_id,
-        prep_ci_pipeline.updated_at::DATE AS event_date,
-        prep_subscription.dim_crm_account_id
-    FROM prep_ci_pipeline
-    LEFT JOIN prep_subscription
-        ON prep_ci_pipeline.dim_namespace_id=prep_subscription.namespace_id
+        dim_ci_pipeline.dim_namespace_id,
+        dim_ci_pipeline.dim_user_id,
+        dim_ci_pipeline.updated_at::DATE AS event_date,
+        dim_subscription.dim_crm_account_id
+    FROM dim_ci_pipeline
+    LEFT JOIN dim_subscription
+        ON dim_ci_pipeline.dim_namespace_id=dim_subscription.namespace_id
     WHERE status = 'failed'
-
--- ), latest_verify_event AS (
-
---     SELECT
-
---     FROM 
 
 ), duo_license AS (
 
@@ -211,12 +203,12 @@
         dim_user.last_sign_in_at::DATE AS event_date,
         prep_action.dim_namespace_id,
         dim_user.dim_user_id,
-        prep_subscription.dim_crm_account_id
+        dim_subscription.dim_crm_account_id
     FROM dim_user
     LEFT JOIN prep_action
         ON dim_user.dim_user_id=prep_action.dim_user_id
-    LEFT JOIN prep_subscription
-        ON prep_action.dim_namespace_id=prep_subscription.namespace_id
+    LEFT JOIN dim_subscription
+        ON prep_action.dim_namespace_id=dim_subscription.namespace_id
 
 ), integration_base AS (
 
@@ -225,12 +217,12 @@
         dim_integration.integration_type,
         dim_integration.created_at::DATE AS event_date,
         prep_namespace.namespace_id AS dim_namespace_id,
-        prep_subscription.dim_crm_account_id
+        dim_subscription.dim_crm_account_id
     FROM dim_integration
     LEFT JOIN prep_namespace
         ON dim_integration.ultimate_parent_namespace_id=prep_namespace.namespace_id
-    LEFT JOIN prep_subscription
-        ON prep_namespace.namespace_id=prep_subscription.namespace_id
+    LEFT JOIN dim_subscription
+        ON prep_namespace.namespace_id=dim_subscription.namespace_id
     WHERE is_active = TRUE
     
 ), product_usage_metrics AS (
@@ -242,7 +234,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'epic_notes'
     UNION ALL
     SELECT DISTINCT
@@ -252,7 +244,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'merge_request_creation'
     UNION ALL
     SELECT DISTINCT
@@ -262,7 +254,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'merge_request_note_creation'
     UNION ALL
     SELECT DISTINCT
@@ -272,7 +264,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'issue_note_creation'
     UNION ALL
     SELECT DISTINCT
@@ -282,7 +274,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'todos'
     UNION ALL
     SELECT DISTINCT
@@ -292,7 +284,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'successful_ci_pipeline_creation'
     UNION ALL
     SELECT DISTINCT
@@ -302,7 +294,7 @@
         parent_id,
         event_id,
         dim_user_id
-    FROM prep_event_all_base
+    FROM fct_event_base
     WHERE event_name = 'other_ci_build_creation'
 
 ), combined AS (

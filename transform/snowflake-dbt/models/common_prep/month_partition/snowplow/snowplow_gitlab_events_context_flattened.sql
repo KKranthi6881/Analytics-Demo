@@ -160,7 +160,8 @@ filtered_source as (
             {'field':'output_tokens', 'data_type':'int'},
             {'field':'context_tokens_sent', 'data_type':'int'},
             {'field':'context_tokens_used', 'data_type':'int'},
-            {'field':'debounce_interval', 'data_type':'int'}
+            {'field':'debounce_interval', 'data_type':'int'},
+            {'field':'region'}
             ]
         )
       }},

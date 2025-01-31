@@ -275,12 +275,6 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
-      - name: candidate_recruiter_id
-      - name: candidate_coordinator_id
-      - name: candidate_recruiter
-      - name: recruiter_id
-      - name: coordinator_id
-      - name: canddidate_coordinator
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at
@@ -325,4 +319,11 @@ models:
       - name: cost_center
       - name: office_id
       - name: office_name
+  - name: sheetload_team_health_data
+    columns:
+      - name: timestamp
+      - name: email_address
+      - name: question
+      - name: rating_description
+      - name: rating_value
       

@@ -171,7 +171,7 @@ clone_stop:
   stage: 🛑🐍 Python Critical
   image: registry.gitlab.com/gitlab-data/ci-python-image:v0.0.4
   before_script:
-    - CHANGED_FILES=$(git diff --name-only ${CI_COMMIT_SHA} origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} | grep '\.py\|\.ipynb'$)
+    - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$)
   tags:
     - analytics
   only:
@@ -458,7 +458,7 @@ pages:
       - $DEPLOY_DBT_PAGES
 
 dry-run:triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage
     script:
       - gem install gitlab-triage
@@ -469,7 +469,7 @@ dry-run:triage:
       - schedules
 
 policy:run-triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage
@@ -482,7 +482,7 @@ policy:run-triage:
       - schedules
 
 schedule:run-triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage

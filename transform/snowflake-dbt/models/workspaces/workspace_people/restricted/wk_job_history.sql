@@ -187,7 +187,7 @@ eda AS (
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
       WHEN 'JAPAC' THEN 'APJ'
-    ELSE COALESCE(staff_hist.region_current, region_modified)
+      ELSE COALESCE(staff_hist.region_current, region_modified)
     END                                                                                                             AS region,
     location_factor,
     is_hire_date,
@@ -197,7 +197,16 @@ eda AS (
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     staff_hist.employee_type_current                                                                                AS employee_type,
     cost_center,
-    job_title,
+    CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' THEN staff_hist.job_title_current
+      ELSE eda_stage.job_title
+    END                                                                                                             AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' THEN staff_hist.business_title_current
+      ELSE eda_stage.job_title
+    END                                                                                                             AS business_title,
     jobtitle_speciality,
     staff_hist.job_workday_id_current                                                                               AS job_id,
     job_profiles.job_family                                                                                         AS job_family,
@@ -277,7 +286,7 @@ eda AS (
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
       WHEN 'JAPAC' THEN 'APJ'
-    ELSE COALESCE(staff_hist.region_current, region_modified)
+      ELSE COALESCE(staff_hist.region_current, region_modified)
     END                                                                                                             AS region,
     location_factor,
     is_hire_date,
@@ -287,7 +296,16 @@ eda AS (
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     staff_hist.employee_type_current                                                                                AS employee_type,
     cost_center,
-    job_title,
+    CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' THEN staff_hist.job_title_current
+      ELSE eda_stage.job_title
+    END                                                                                                             AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' THEN staff_hist.business_title_current
+      ELSE eda_stage.job_title
+    END                                                                                                             AS business_title,
     jobtitle_speciality,
     staff_hist.job_workday_id_current                                                                               AS job_id,
     job_profiles.job_family                                                                                         AS job_family,

@@ -249,6 +249,8 @@ dotcom_duo_trials AS (
   INNER JOIN prep_namespace
     ON prep_namespace_order_trial.dim_namespace_id = prep_namespace.dim_namespace_id
   WHERE prep_namespace_order_trial.trial_type IN (2,3,5,6)
+  AND prep_namespace.namespace_creator_is_blocked = FALSE 
+  AND prep_namespace.namespace_is_ultimate_parent = TRUE
   GROUP BY ALL
 
 ),

@@ -4,24 +4,26 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
 
     given:
       - input: ref('snowplow_gitlab_good_events_source')
         rows: 
-          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:05:00'}
-          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:30:00', uploaded_at: '2023-05-01 12:05:00'}
-          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 12:05:00'}
+          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production"}}]}'}
+          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:30:00', uploaded_at: '2023-05-01 12:35:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production"}}]}'}
+          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 13:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production"}}]}'}
+          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 13:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production"}}]}'}
+          - {app_id: 'gitlab', v_tracker: 'py-0.1.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 14:35:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production"}}]}'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 2}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 2, last_uploaded_at: '2023-05-01 12:35:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
+          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
       - input: ref('snowplow_gitlab_events_context_flattened')
         rows:
+          - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
           - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp_date: '2023-05-01'}
-
       - input: this
         rows:
           - {derived_tstamp: '2023-04-30 23:59:59'}
@@ -29,27 +31,27 @@ unit_tests:
     expect:
       rows:
         - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00'}
+        - {event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 12:00:00'}
 
   - name: test_snowplow_gitlab_events_staging_flag
     model: snowplow_gitlab_events
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
     
     given:
       - input: ref('snowplow_gitlab_good_events_source')
         rows:
-          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:05:00', page_url: 'https://gitlab.com/'}
-          - {app_id: 'gitlab-staging', v_tracker: 'js-3.4.0', event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 12:05:00', page_url: 'https://staging.gitlab.com/'}
-          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 14:00:00', uploaded_at: '2023-05-01 12:05:00', page_url: 'https://customers.stg.gitlab.com/'}
+          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:35:00', page_url: 'https://gitlab.com/'}
+          - {app_id: 'gitlab-staging', v_tracker: 'js-3.4.0', event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 13:05:00', page_url: 'https://staging.gitlab.com/'}
+          - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 14:00:00', uploaded_at: '2023-05-01 13:05:00', page_url: 'https://customers.stg.gitlab.com/'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
-          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:35:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
+          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1, last_uploaded_at: '2023-05-01 13:05:00'}
       - input: ref('snowplow_gitlab_events_context_flattened')
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
@@ -69,7 +71,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
     given:
@@ -82,11 +83,11 @@ unit_tests:
           - {app_id: 'gitlab', v_tracker: 'other-0.1.0', event_id: '523e4567-e89b-12d3-a456-426614174004', derived_tstamp: '2023-05-01 16:00:00', uploaded_at: '2023-05-01 12:05:00'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
-          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1}
-          - {clean_event_id: '423e4567-e89b-12d3-a456-426614174003', event_count: 1}
-          - {clean_event_id: '523e4567-e89b-12d3-a456-426614174004', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '423e4567-e89b-12d3-a456-426614174003', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '523e4567-e89b-12d3-a456-426614174004', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
       - input: ref('snowplow_gitlab_events_context_flattened')
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
@@ -108,7 +109,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
     given:
@@ -119,9 +119,9 @@ unit_tests:
           - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '323e4567-e89b-12d3-a456-426614174002', derived_tstamp: '2023-05-01 14:00:00', uploaded_at: '2023-05-01 12:05:00', page_url: 'https://gitlab.com/', page_urlquery: 'param1=value1'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
-          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
       - input: ref('snowplow_gitlab_events_context_flattened')
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01'}
@@ -142,7 +142,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
     given:
@@ -154,10 +153,10 @@ unit_tests:
           - {app_id: 'gitlab', v_tracker: 'js-3.4.0', event_id: '423e4567-e89b-12d3-a456-426614174003', derived_tstamp: '2023-05-01 15:00:00', uploaded_at: '2023-05-01 12:05:00'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
-          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 2}
-          - {clean_event_id: '423e4567-e89b-12d3-a456-426614174003', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '323e4567-e89b-12d3-a456-426614174002', event_count: 2, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '423e4567-e89b-12d3-a456-426614174003', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
       - input: ref('snowplow_gitlab_events_context_flattened')
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp_date: '2023-05-01', web_page_id: 'page1'}
@@ -179,7 +178,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
 
@@ -187,11 +185,11 @@ unit_tests:
       - input: ref('snowplow_gitlab_good_events_source')
         rows:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production","extra":{"plan":"free"},"namespace_id":1,"project_id":2,"user_id":"user123","source":"web","is_gitlab_team_member":"False"}},{"schema":"iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0","data":{"id":"page1"}},{"schema":"iglu:com.gitlab/gitlab_experiment/jsonschema/1-0-0","data":{"experiment":"test_exp","key":"exp_key","variant":"control"}}]}'}
-          - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 13:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"staging","extra":{"plan":"premium"},"namespace_id":3,"project_id":4,"user_id":"user456","source":"mobile","is_gitlab_team_member":"True"}},{"schema":"iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0","data":{"id":"page2"}},{"schema":"iglu:com.gitlab/code_suggestions_context/jsonschema/1-0-0","data":{"model_engine":"gpt-3.5-turbo","model_name":"codex","prefix_length":10,"suffix_length":5,"language":"python","gitlab_realm":"SaaS","is_streaming":true}}]}'}
+          - {event_id: '223e4567-e89b-12d3-a456-426614174001', derived_tstamp: '2023-05-01 13:00:00', uploaded_at: '2023-05-01 12:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"staging","extra":{"plan":"premium"},"namespace_id":3,"project_id":4,"user_id":"user456","source":"mobile","is_gitlab_team_member":"True"}},{"schema":"iglu:com.snowplowanalytics.snowplow/web_page/jsonschema/1-0-0","data":{"id":"page2"}},{"schema":"iglu:com.gitlab/code_suggestions_context/jsonschema/1-0-0","data":{"model_engine":"gpt-3.5-turbo","model_name":"codex","prefix_length":10,"suffix_length":5,"language":"python","gitlab_realm":"SaaS","is_streaming":true}}]}'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
-          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
+          - {clean_event_id: '223e4567-e89b-12d3-a456-426614174001', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
       - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}
@@ -206,7 +204,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-01 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
 
@@ -217,7 +214,7 @@ unit_tests:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:10:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production","namespace_id":1,"project_id":2,"user_id":"user123"}}]}'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000',last_checked_at: '2023-05-01 12:00:00', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 11:05:00'}
       - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}
@@ -231,7 +228,6 @@ unit_tests:
     overrides:
       macros:
         is_incremental: true
-        run_started_at: '2023-05-02 12:00:00'
         get_start_date: '2023-05-01 00:00:00'
         get_end_date: '2023-06-01'
 
@@ -241,7 +237,7 @@ unit_tests:
           - {event_id: '123e4567-e89b-12d3-a456-426614174000', derived_tstamp: '2023-05-01 12:00:00', uploaded_at: '2023-05-01 12:05:00', contexts: '{"data":[{"schema":"iglu:com.gitlab/gitlab_standard/jsonschema/1-0-0","data":{"environment":"production","namespace_id":"1","project_id":"2","user_id":"user123","is_gitlab_team_member":"False"}},{"schema":"iglu:com.gitlab/code_suggestions_context/jsonschema/1-0-0","data":{"prefix_length":"10","suffix_length":"5","is_streaming":"true","api_status_code":"200"}}]}'}
       - input: ref('snowplow_event_counts')
         rows:
-          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1}
+          - {clean_event_id: '123e4567-e89b-12d3-a456-426614174000', event_count: 1, last_uploaded_at: '2023-05-01 12:05:00'}
       - input: this
         rows:
           - {derived_tstamp_date: '2023-04-30'}

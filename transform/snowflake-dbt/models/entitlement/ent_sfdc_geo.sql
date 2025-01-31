@@ -143,8 +143,8 @@ tableau_safe_users AS (
 
 geo_list AS (
   SELECT DISTINCT 
-    crm_user_geo,
-    crm_sales_segment
+    sfdc_filtered.crm_user_geo,
+    sfdc_filtered.crm_sales_segment
   FROM sfdc_filtered
   WHERE crm_user_geo IS NOT NULL
     AND has_user_geo = TRUE 
@@ -153,9 +153,9 @@ geo_list AS (
 geo_users AS (
   -- This CTE if for filtering to a list of Salesforce users that have an assigned geo.
   SELECT
-    dim_crm_user_id,
-    crm_user_geo AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.dim_crm_user_id,
+    sfdc_filtered.crm_user_geo AS crm_geo,
+    sfdc_filtered.crm_sales_segment,
     user_email,
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
@@ -168,7 +168,7 @@ all_accounts AS (
   -- have SAFE access and one of the target Salesforce user roles
   SELECT
     geo_list.crm_user_geo AS crm_geo,
-    crm_sales_segment,
+    geo_list.crm_sales_segment,
     sfdc_filtered.user_email,
     'tableau_safe_and_sfdc_role' AS entitlement_basis
   FROM sfdc_filtered
@@ -188,7 +188,7 @@ non_pubsec AS (
   -- have SAFE access, one of the target Salesforce user roles, but do not ave access the PUBSEC geo
   SELECT
     geo_list.crm_user_geo AS crm_geo,
-    crm_sales_segment,
+    geo_list.crm_sales_segment,
     sfdc_filtered.user_email,
     'tableau_safe_and_sfdc_role_less_pubsec' AS entitlement_basis
   FROM sfdc_filtered
@@ -208,7 +208,7 @@ channel_sfdc_users AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.crm_sales_segment,
     'all_sfdc_users' AS entitlement_basis
   FROM sfdc_filtered
   LEFT JOIN target_geos
@@ -221,7 +221,7 @@ non_sfdc_safe AS (
   -- but not Salesforce access.
   SELECT
     target_geos.target_geos AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.crm_sales_segment,
     tableau_safe_users.user_email,
     'tableau_safe' AS entitlement_basis
   FROM tableau_safe_users
@@ -235,7 +235,7 @@ pubsec_override AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.crm_sales_segment,
     'pubsec_override' AS entitlement_basis
   FROM sfdc_filtered
   LEFT JOIN target_geos
@@ -247,7 +247,7 @@ pubsec_user_group_override AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.crm_sales_segment,
     'pubsec_user_group_override' AS entitlement_basis
   FROM sfdc_filtered
   LEFT JOIN target_geos
@@ -259,7 +259,7 @@ crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
     target_geos.target_geos AS crm_geo,
-    crm_sales_segment,
+    sfdc_filtered.crm_sales_segment,
     'crm_user_override'     AS entitlement_basis
   FROM sfdc_filtered
   CROSS JOIN target_geos
@@ -296,7 +296,7 @@ combined AS (
 
   SELECT DISTINCT
     channel_sfdc_users.crm_geo,
-    crm_sales_segment,
+    channel_sfdc_users.crm_sales_segment,
     channel_sfdc_users.user_email,
     entitlement_basis
   FROM channel_sfdc_users
@@ -305,7 +305,7 @@ combined AS (
 
   SELECT DISTINCT
     non_sfdc_safe.crm_geo,
-    crm_sales_segment,
+    non_sfdc_safe.crm_sales_segment,
     non_sfdc_safe.user_email,
     entitlement_basis
   FROM non_sfdc_safe
@@ -314,7 +314,7 @@ combined AS (
 
   SELECT DISTINCT
     pubsec_override.crm_geo,
-    crm_sales_segment,
+    pubsec_override.crm_sales_segment,
     pubsec_override.user_email,
     entitlement_basis
   FROM pubsec_override
@@ -323,7 +323,7 @@ combined AS (
 
   SELECT DISTINCT
     pubsec_user_group_override.crm_geo,
-    crm_sales_segment,
+    pubsec_user_group_override.crm_sales_segment,
     pubsec_user_group_override.user_email,
     entitlement_basis
   FROM pubsec_user_group_override
@@ -332,7 +332,7 @@ combined AS (
 
   SELECT DISTINCT
     crm_user_override.crm_geo,
-    crm_sales_segment,
+    crm_user_override.crm_sales_segment,
     crm_user_override.user_email,
     entitlement_basis
   FROM crm_user_override
@@ -341,7 +341,7 @@ combined AS (
 SELECT 
     user_email,
     crm_geo, 
-    IFF(crm_geo = 'AMER' AND crn_user_sales_segment = 'PUBSEC', 'AMER-PUBSEC', crm_geo) AS geo_segment,
+    IFF(crm_geo = 'AMER' AND crm_sales_segment = 'PUBSEC', 'AMER-PUBSEC', crm_geo) AS geo_segment,
     LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined
 GROUP BY 1,2

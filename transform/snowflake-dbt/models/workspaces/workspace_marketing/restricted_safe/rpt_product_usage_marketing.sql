@@ -12,7 +12,6 @@
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('prep_member_accepted_invites', 'prep_member_accepted_invites'),
     ('dim_namespace_hist', 'dim_namespace_hist'),
-    ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
     ('dim_user', 'dim_user'),
     ('prep_action', 'prep_action'),
     ('dim_subscription', 'dim_subscription'),

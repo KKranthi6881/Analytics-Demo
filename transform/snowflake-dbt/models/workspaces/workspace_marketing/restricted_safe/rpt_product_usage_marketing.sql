@@ -27,7 +27,7 @@
 , fct_event_base AS (
 
   SELECT *
-  FROM {{ ref('fct_event') }}
+  FROM {{ ref('fct_event_valid') }}
   WHERE event_created_at <= DATEADD('days',14,namespace_created_at)
 
 ), trial_base AS (

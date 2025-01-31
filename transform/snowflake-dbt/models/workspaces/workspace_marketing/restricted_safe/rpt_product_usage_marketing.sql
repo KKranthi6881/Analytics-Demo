@@ -232,74 +232,28 @@
 ), events_unioned AS (
 
     SELECT
-        'Epic Note Creation' AS event_name,
+        CASE
+          WHEN event_name = 'epic_notes'
+            THEN 'Epic Note Creation'
+          WHEN event_name = 'merge_request_creation'
+            THEN 'MR Creation'
+          WHEN event_name = 'merge_request_note_creation'
+            THEN 'MR Note Creation'
+          WHEN event_name = 'issue_note_creation'
+            THEN 'Issue Note Creation'
+          WHEN event_name = 'todos'
+            THEN 'To Do Creation'
+          WHEN event_name = 'successful_ci_pipeline_creation'
+            THEN 'CI Pipe Creation'
+          WHEN event_name = 'other_ci_build_creation'
+            THEN 'Other CI Build Creation'
+        END AS event_name,
         event_created_at,
         namespace_created_at,
         parent_id,
         event_id,
         dim_user_id
     FROM fct_event_base
-    WHERE event_name = 'epic_notes'
-    UNION ALL
-    SELECT
-        'MR Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'merge_request_creation'
-    UNION ALL
-    SELECT
-        'MR Note Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'merge_request_note_creation'
-    UNION ALL
-    SELECT
-        'Issue Note Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'issue_note_creation'
-    UNION ALL
-    SELECT
-        'To Do Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'todos'
-    UNION ALL
-    SELECT
-        'CI Pipe Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'successful_ci_pipeline_creation'
-    UNION ALL
-    SELECT
-        'Other CI Build Creation' AS event_name,
-        event_created_at,
-        namespace_created_at,
-        parent_id,
-        event_id,
-        dim_user_id
-    FROM fct_event_base
-    WHERE event_name = 'other_ci_build_creation'
 
 ), combined AS (
 

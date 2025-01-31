@@ -9,22 +9,20 @@
     ('iterable_campaign_history_source', 'iterable_campaign_history_source')
 ]) }}
 
-, prep_iterable_campaign_metrics_incremental as (
+, prep_iterable_campaign_metrics_incremental AS (
 
 SELECT *
 FROM prep_iterable_campaign_metrics
 
-{% IF is_incremental() %}
+{% if is_incremental() %}
 
 WHERE iterable_campaign_date >= (SELECT COALESCE(MAX(iterable_campaign_date),'1900-01-01') FROM {{ THIS }} )
 
-{% ENDIF %}
+{% endif %}
+
 )
 
-
-
 SELECT
-
 -- Ids
   {{ dbt_utils.generate_surrogate_key(['prep_iterable_campaign_metrics_incremental.iterable_campaign_sk','iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_template_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }} AS iterable_campaign_metric_sk,
   iterable_campaign_history_source.iterable_campaign_id,

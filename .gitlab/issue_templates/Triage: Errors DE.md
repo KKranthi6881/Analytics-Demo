@@ -27,4 +27,4 @@ Downstream Airflow tasks or dbt models that were skipped: <!-- None -->
 
 
 
-/label ~Triage ~"Team::Data Platform" ~Break-Fix ~"Priority::1-Ops" ~"workflow::1 - triage"
+/label ~Triage ~"Team::Data Platform" ~Break-Fix ~"Priority::1-Ops" ~"workflow::1 - triage" ~"Champion::Data Team" 

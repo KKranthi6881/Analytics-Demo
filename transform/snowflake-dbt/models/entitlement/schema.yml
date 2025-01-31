@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: ent_sfdc_geo
-    description: A user entitlement table based on user's Geo segment in Salesforce. It is used for row level security in Tableau. 
+    description: A user entitlement table based on user's Geo segment in Salesforce. It is used for row level security in Tableau. We have created a new geo_segment column to align with the FY26 launch which brings the PubSec geo into Amer - the addition of this column will allow analysts to use it as the join key - subsequently allowing PubSec access to only people with a geo of Amer and a sales segment of PubSec.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:

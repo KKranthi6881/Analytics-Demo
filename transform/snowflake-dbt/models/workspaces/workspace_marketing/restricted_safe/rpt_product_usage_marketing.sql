@@ -35,6 +35,16 @@
     event_name
   FROM {{ ref('fct_event_valid') }}
   WHERE event_created_at <= DATEADD('days',14,namespace_created_at)
+    AND event_name IN (
+    'accept_invite',
+    'epic_notes',
+    'merge_request_creation',
+    'merge_request_note_creation',
+    'issue_note_creation',
+    'todos',
+    'successful_ci_pipeline_creation',
+    'other_ci_build_creation'
+    )
 
 ), trial_base AS (
 

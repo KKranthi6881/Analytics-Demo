@@ -86,6 +86,7 @@ def generate_dbt_command(vars_dict):
     """
     Generate dbt command to load historical data for prep_event
     """
+    vars_dict.update({"full_refresh_force": True})
     json_dict = json.dumps(vars_dict)
 
     dbt_generate_command = f"""

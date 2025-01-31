@@ -28,7 +28,7 @@ sfdc_opportunity AS (
         AND snapshot_date >= (SELECT MAX(snapshot_date) FROM {{ this }})
       )
       -- Subsequent runs on the same day: Only get new/updated records since the last run.
-      OR sdc_extracted_at > (SELECT MAX(sdc_extracted_at) FROM {{ this }})
+      OR dbt_valid_from > (SELECT MAX(dbt_valid_from) FROM {{ this }})
   {% endif %}
 
 ),

@@ -26,7 +26,13 @@
 
 , fct_event_base AS (
 
-  SELECT *
+  SELECT
+    parent_id,
+    event_created_at,
+    namespace_created_at,
+    event_id,
+    dim_user_id,
+    event_name
   FROM {{ ref('fct_event_valid') }}
   WHERE event_created_at <= DATEADD('days',14,namespace_created_at)
 

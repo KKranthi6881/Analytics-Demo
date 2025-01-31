@@ -1,6 +1,7 @@
 {{
     config(
-        materialized='incremental'
+        materialized='incremental',
+        unique_key = "{{ dbt_utils.generate_surrogate_key(['prep_iterable_campaign_metrics_incremental.iterable_campaign_sk','iterable_campaign_history_source.iterable_campaign_id','iterable_campaign_history_source.iterable_campaign_template_id','iterable_campaign_history_source.iterable_campaign_updated_at']) }}"
     )
 }}
 

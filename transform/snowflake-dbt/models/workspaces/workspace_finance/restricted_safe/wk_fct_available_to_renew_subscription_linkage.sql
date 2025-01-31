@@ -83,7 +83,7 @@ AND sub_version.subscription_version = 1
 ),
 
  
--- ATR Calculation for all Quarters along with Renewal Linkage Subscriptions
+-- Available to Renew (ATR) Calculation for all Quarters along with Renewal Linkage Subscriptions
 
 renewal_linkage AS ( 
 
@@ -100,8 +100,8 @@ renewal_linkage AS (
       dim_billing_account_id,
       dim_parent_crm_account_id,
       parent_crm_account_name,
-      ATR_term_start_date,
-      ATR_term_end_date,
+      atr_term_start_date,
+      atr_term_end_date,
       dim_crm_user_id,
       user_name,
       crm_user_sales_segment,
@@ -129,8 +129,8 @@ SELECT
       renewal_linkage.dim_billing_account_id,
       renewal_linkage.dim_parent_crm_account_id,
       renewal_linkage.parent_crm_account_name,
-      renewal_linkage.ATR_term_start_date,
-      renewal_linkage.ATR_term_end_date,
+      renewal_linkage.atr_term_start_date,
+      renewal_linkage.atr_term_end_date,
       renewal_linkage.dim_crm_user_id,
       renewal_linkage.user_name,
       renewal_linkage.crm_user_sales_segment,

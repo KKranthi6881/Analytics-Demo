@@ -8,7 +8,7 @@ WITH source as (
   SELECT
     {{ dbt_utils.star(from=source('gitlab_snowplow', 'events'), except=['geo_zipcode', 'geo_latitude', 'geo_longitude', 'user_ipaddress']) }}
   FROM {{ source('gitlab_snowplow', 'events') }}
-  WHERE uploaded_at != (SELECT UPLOADED_AT FROM {{ source('gitlab_snowplow', 'events') }} ORDER BY uploaded_at DESC LIMIT 1)
+  WHERE uploaded_at < (SELECT UPLOADED_AT FROM {{ source('gitlab_snowplow', 'events') }} ORDER BY uploaded_at DESC LIMIT 1)
 
 )
 

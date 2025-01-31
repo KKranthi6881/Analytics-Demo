@@ -186,11 +186,15 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
     purchases_snapshot.subscription_add_on_id,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of namespace, date, and subscription add-on
     MAX(purchases_snapshot.quantity)                                                    AS purchased_seats,
-    -- If effective_end_date IS NULL (PaperTrial has no deletion record but the pgp_is_deleted is TRUE), it doesn't count the user_id
-    -- For namespaces that have no assignments, the assigned seats should be NULL rather than 0.
-    NULLIF(COUNT(DISTINCT IFF(dotcom_add_on_assignments.effective_end_date IS NOT NULL,
-                          dotcom_add_on_assignments.user_id,
-                          NULL)), 0)                                                    AS assigned_seats
+    -- If effective_end_date IS NULL (PaperTrial has no deletion record but the pgp_is_deleted is TRUE), it doesn't count the assignments but still include those purchases
+    -- For namespaces that have no assignments, the assigned seats should be 0 rather than NULL.
+    -- For namespaces with assignments: Include dates within the assignment period
+    COUNT(DISTINCT IFF(dotcom_add_on_assignments.effective_end_date IS NOT NULL
+                        -- Only count from when the assignment was created till the end date
+                        AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
+                        AND dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date,
+                        dotcom_add_on_assignments.user_id,
+                        NULL))                                                          AS assigned_seats
   FROM dotcom_add_on_purchases AS purchases_snapshot
   -- LEFT OUTER JOIN to include namespaces that have no assignments
   LEFT OUTER JOIN dotcom_add_on_assignments
@@ -201,21 +205,6 @@ dotcom_add_on_daily_purchases_assignments AS ( -- CTE to calculate daily assigne
     -- Main date range: from purchase date to expiration date (or current date if no expiration)
     dim_date.date_actual BETWEEN DATE(purchases_snapshot.corrected_purchase_date) 
                              AND COALESCE(purchases_snapshot.corrected_expires_on_date, CURRENT_DATE())
-    AND (
-      -- Include purchases without assignments
-      dotcom_add_on_assignments.namespace_id IS NULL
-      OR
-      (
-        -- For purchases with assignments: Include dates within the assignment period
-        dotcom_add_on_assignments.namespace_id IS NOT NULL
-        -- Only count from when the assignment was created
-        AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
-        -- If the effective_end_date is NULL (indicating a deleted assignment without a known deletion date),
-        -- we include all dates up to the current date in order to include those purchases
-        AND (dotcom_add_on_assignments.effective_end_date IS NULL 
-             OR dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date)
-      )
-    )
   GROUP BY ALL
 
 ),

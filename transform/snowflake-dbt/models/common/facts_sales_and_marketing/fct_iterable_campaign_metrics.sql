@@ -16,7 +16,7 @@ FROM prep_iterable_campaign_metrics
 
 {% if is_incremental() %}
 
-WHERE iterable_campaign_date >= (SELECT COALESCE(MAX(iterable_campaign_date),'1900-01-01') FROM {{ THIS }} )
+WHERE iterable_campaign_date >= (SELECT COALESCE(MAX(iterable_campaign_date),'1900-01-01') FROM {{ this }} )
 
 {% endif %}
 

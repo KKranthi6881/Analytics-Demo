@@ -328,7 +328,7 @@ clone_stop:
 
 .snowflake_provisioning_automation: &snowflake_provisioning_automation
   stage: 🐍 Python
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.7
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:pandas-1.5.3v4
   tags:
     - analytics
   before_script:

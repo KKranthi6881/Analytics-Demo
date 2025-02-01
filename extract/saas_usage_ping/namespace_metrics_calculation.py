@@ -17,6 +17,7 @@ from fire import Fire
 from engine_factory import EngineFactory
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
+from gitlabdata.orchestration_utils import execute_query_str
 
 
 class NamespaceMetricsCalculation:
@@ -209,7 +210,7 @@ class NamespaceMetricsCalculation:
         )
 
         try:
-            conn.execute(f"{sql_ready}")
+            execute_query_str(conn, sql_ready)
         except Exception as programming_error:
             error_message = self.error_message(input_error=str(programming_error))
 
@@ -224,7 +225,7 @@ class NamespaceMetricsCalculation:
                 metric_sql_select=sql_select,
                 error_text=error_message,
             )
-            conn.execute(insert_error_record)
+            execute_query_str(conn, insert_error_record)
 
     def chunks(self, namespace_size: int) -> tuple:
         """

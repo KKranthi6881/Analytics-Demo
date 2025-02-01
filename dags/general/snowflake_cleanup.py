@@ -56,7 +56,7 @@ drop_clones_cmd = f"""
 """
 purge_clones = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="purge-clones",
     name="purge-clones",
     secrets=[
@@ -80,7 +80,7 @@ drop_dev_cmd = f"""
 """
 purge_dev_schemas = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="purge-dev-schemas",
     name="purge-dev-schemas",
     secrets=[
@@ -106,7 +106,7 @@ deprovision_users_cmd = f"""
 """
 purge_dev_schemas = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE_3_10,
+    image=DATA_IMAGE,
     task_id="deprovision_users",
     name="deprovision_users",
     secrets=[

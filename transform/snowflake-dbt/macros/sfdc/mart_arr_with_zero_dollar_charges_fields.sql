@@ -1,10 +1,14 @@
 {% macro mart_arr_with_zero_dollar_charges_fields(fct_table) %}
 
-{{ config({
+/*{{ config({
         "materialized": "table",
         "transient": false,
     })
-}}
+}} */
+{{ config(
+    materialized="incremental",
+    unique_key="primary_key"
+) }}
 
 {{ simple_cte([
     ('fct_mrr', fct_table),

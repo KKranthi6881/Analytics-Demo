@@ -14,6 +14,7 @@
     SELECT
       {{ dbt_utils.generate_surrogate_key(['dim_date.date_id','prep_charge.dim_charge_id']) }}       AS mrr_id,
       dim_date.date_id                                                                      AS dim_date_id,
+      dim_date.date_actual,
       prep_charge.dim_charge_id,
       prep_charge.dim_product_detail_id,
       prep_charge.dim_subscription_id,
@@ -38,7 +39,7 @@
 {{ dbt_audit(
     cte_ref="mrr",
     created_by="@iweeks",
-    updated_by="@iweeks",
+    updated_by="@rakhireddy",
     created_date="2022-04-04",
-    updated_date="2022-04-04",
+    updated_date="2025-01-31",
 ) }}

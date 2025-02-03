@@ -853,15 +853,13 @@
   utm_content_name: []
   sfdc_campaigns:
   - 701PL00000KnMALYA3
-- name: Guide To Software Supply Chain Security
+- name: Guide to Software Supply Chain Security
   type: ebook
   gitlab_epic: ''
   url_slug: guide-software-supply-chain-security-ko-kr
   language: Korean
   form_urls:
-  - page.gitlab.com/resources-ebook-software-supply-chain-security.html
   landing_page_urls:
-  - page.gitlab.com/resources-ebook-software-supply-chain-security.html
   utm_campaign_name: []
   utm_content_name:
   - ebook-softwaresupplychain-ko-kr
@@ -892,9 +890,7 @@
   url_slug: guide-software-supply-chain-security-ja-jp
   language: Japanese
   form_urls:
-  - page.gitlab.com/resources-ebook-software-supply-chain-security.html
   landing_page_urls:
-  - page.gitlab.com/resources-ebook-software-supply-chain-security.html
   utm_campaign_name: []
   utm_content_name:
   - ebook-softwaresupplychain-ja-jp

@@ -344,4 +344,4 @@ SELECT
     IFF(crm_geo = 'AMER' AND crm_sales_segment = 'PUBSEC', 'AMER-PUBSEC', crm_geo) AS geo_segment,
     LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined
-GROUP BY 1,2
+GROUP BY 1,2,3

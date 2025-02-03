@@ -993,9 +993,7 @@
   url_slug: achieve-devsecops-cicd-ja-jp
   language: Japanese
   form_urls:
-  - page.gitlab.com/achieve-devsecops-cicd-ebook.html
   landing_page_urls:
-  - page.gitlab.com/achieve-devsecops-cicd-ebook.html
   utm_campaign_name: []
   utm_content_name: []
   sfdc_campaigns: []
@@ -1045,19 +1043,6 @@
   utm_content_name: []
   sfdc_campaigns:
   - 7014M000001vcMeQAI
-- name: How to achieve DevSecOps with GitLab CI/CD
-  type: ebook
-  gitlab_epic: ''
-  url_slug: ebook-achieve-devsec
-  language: English
-  form_urls:
-  - page.gitlab.com/achieve-devsecops-cicd-ebook.html
-  landing_page_urls:
-  - page.gitlab.com/achieve-devsecops-cicd-ebook.html
-  utm_campaign_name: []
-  utm_content_name:
-  - devsecopscicdpubsec
-  sfdc_campaigns: []
 - name: How to convince leadership to adopt CI/CD
   type: ebook
   gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/inbound-marketing/-/epics/189

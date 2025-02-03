@@ -71,10 +71,10 @@ repo_storage_pl_daily AS ( -- gitaly costs in production project
     NULL                                       AS env_label,
     NULL                                       AS runner_label,
     NULL                                       AS full_path,
-    LOWER(repo_storage_pl_daily.finance_pl)    AS pl_category,
-    repo_storage_pl_daily.percent_repo_size_gb AS pl_percent,
+    LOWER(prep_repo_storage_ratio_daily.finance_pl_category)    AS pl_category,
+    prep_repo_storage_ratio_daily.percent_repo_size_gb AS pl_percent,
     'repo_storage_pl_daily'                    AS from_mapping
-  FROM {{ ref ('repo_storage_pl_daily') }}
+  FROM {{ ref ('prep_repo_storage_ratio_daily') }}
 ),
 
 repo_storage_pl_daily_ext AS ( -- gitaly costs in gitlab-gitaly-gprd-* projects
@@ -88,10 +88,10 @@ repo_storage_pl_daily_ext AS ( -- gitaly costs in gitlab-gitaly-gprd-* projects
     NULL                                       AS env_label,
     NULL                                       AS runner_label,
     NULL                                       AS full_path,
-    LOWER(repo_storage_pl_daily.finance_pl)    AS pl_category,
-    repo_storage_pl_daily.percent_repo_size_gb AS pl_percent,
+    LOWER(prep_repo_storage_ratio_daily.finance_pl_category)    AS pl_category,
+    prep_repo_storage_ratio_daily.percent_repo_size_gb AS pl_percent,
     'repo_storage_pl_daily'                    AS from_mapping
-  FROM {{ ref ('repo_storage_pl_daily') }}
+  FROM {{ ref ('prep_repo_storage_ratio_daily') }}
 
 ),
 
@@ -115,10 +115,10 @@ repo_storage_pl_daily_cdn AS ( --apply gitaly repository storage split to cdn sk
     NULL                                       AS env_label,
     NULL                                       AS runner_label,
     NULL                                       AS full_path,
-    LOWER(repo_storage_pl_daily.finance_pl)    AS pl_category,
-    repo_storage_pl_daily.percent_repo_size_gb AS pl_percent,
+    LOWER(prep_repo_storage_ratio_daily.finance_pl_category)    AS pl_category,
+    prep_repo_storage_ratio_daily.percent_repo_size_gb AS pl_percent,
     'repo_storage_pl_daily'                    AS from_mapping
-  FROM {{ ref ('repo_storage_pl_daily') }}
+  FROM {{ ref ('prep_repo_storage_ratio_daily') }}
   CROSS JOIN sku_list
 
 ),
@@ -134,10 +134,10 @@ container_registry_pl_daily AS (
     NULL                                                        AS env_label,
     NULL                                                        AS runner_label,
     NULL                                                        AS full_path,
-    LOWER(container_registry_pl_daily.finance_pl)               AS pl_category,
-    container_registry_pl_daily.percent_container_registry_size AS pl_percent,
+    LOWER(prep_container_registry_ratio_daily.finance_pl_category)               AS pl_category,
+    prep_container_registry_ratio_daily.percent_container_registry_size AS pl_percent,
     'container_registry_pl_daily'                               AS from_mapping
-  FROM {{ ref ('container_registry_pl_daily') }}
+  FROM {{ ref ('prep_container_registry_ratio_daily') }}
   WHERE snapshot_day > '2022-06-10'
 
 ),
@@ -153,10 +153,10 @@ container_registry_pl_daily_ext AS (
     NULL                                                        AS env_label,
     NULL                                                        AS runner_label,
     NULL                                                        AS full_path,
-    LOWER(container_registry_pl_daily.finance_pl)               AS pl_category,
-    container_registry_pl_daily.percent_container_registry_size AS pl_percent,
+    LOWER(prep_container_registry_ratio_daily.finance_pl_category)               AS pl_category,
+    prep_container_registry_ratio_daily.percent_container_registry_size AS pl_percent,
     'container_registry_pl_daily'                               AS from_mapping
-  FROM {{ ref ('container_registry_pl_daily') }}
+  FROM {{ ref ('prep_container_registry_ratio_daily') }}
   WHERE snapshot_day > '2022-06-10'
 
 ),
@@ -172,10 +172,10 @@ build_artifacts_pl_daily AS (
     NULL                                                  AS env_label,
     NULL                                                  AS runner_label,
     NULL                                                  AS full_path,
-    LOWER(build_artifacts_pl_daily.finance_pl)            AS pl_category,
-    build_artifacts_pl_daily.percent_build_artifacts_size AS pl_percent,
+    LOWER(prep_ci_build_artifact_ratio_daily.finance_pl_category)            AS pl_category,
+    prep_ci_build_artifact_ratio_daily.percent_build_artifacts_size AS pl_percent,
     'build_artifacts_pl_daily'                            AS from_mapping
-  FROM {{ ref ('build_artifacts_pl_daily') }}
+  FROM {{ ref ('prep_ci_build_artifact_ratio_daily') }}
 
 ),
 
@@ -193,7 +193,7 @@ build_artifacts_pl_dev_daily AS (
     'internal'                     AS pl_category,
     1                              AS pl_percent,
     'build_artifacts_pl_dev_daily' AS from_mapping
-  FROM {{ ref ('build_artifacts_pl_daily') }}
+  FROM {{ ref ('prep_ci_build_artifact_ratio_daily') }}
 
 ),
 
@@ -208,10 +208,10 @@ runner_shared_gitlab_org AS (
     NULL                               AS env_label,
     '1 - shared gitlab org runners'    AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 1'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '1 - shared gitlab org runners'
 
 ),
@@ -227,10 +227,10 @@ runner_saas_small AS (
     NULL                               AS env_label,
     '2 - shared saas runners - small'  AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 2'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '2 - shared saas runners - small'
 
 ),
@@ -252,10 +252,10 @@ runner_saas_small_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 2'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   CROSS JOIN small_projects
   WHERE mapping = '2 - shared saas runners - small'
 
@@ -272,10 +272,10 @@ runner_saas_medium AS (
     NULL                               AS env_label,
     '3 - shared saas runners - medium' AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 3'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '3 - shared saas runners - medium'
 
 ),
@@ -291,10 +291,10 @@ runner_saas_medium_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 3'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '3 - shared saas runners - medium'
 
 ),
@@ -310,10 +310,10 @@ runner_saas_large AS (
     NULL                               AS env_label,
     '4 - shared saas runners - large'  AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 4'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '4 - shared saas runners - large'
 
 ),
@@ -329,10 +329,10 @@ runner_saas_large_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 4'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '4 - shared saas runners - large'
 
 ),
@@ -348,10 +348,10 @@ runner_saas_xlarge AS (
     NULL                                AS env_label,
     '10 - shared saas runners - xlarge' AS runner_label,
     NULL                                AS full_path,
-    ci_runners_pl_daily.pl              AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes  AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category              AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes  AS pl_percent,
     'ci_runner_pl_daily - 10'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '10 - shared saas runners - xlarge'
 
 ),
@@ -367,10 +367,10 @@ runner_saas_xlarge_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 10'          AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '10 - shared saas runners - xlarge'
 
 ),
@@ -386,10 +386,10 @@ runner_saas_2xlarge AS (
     NULL                                AS env_label,
     '11 - shared saas runners - 2xlarge' AS runner_label,
     NULL                                AS full_path,
-    ci_runners_pl_daily.pl              AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes  AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category              AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes  AS pl_percent,
     'ci_runner_pl_daily - 11'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '11 - shared saas runners - 2xlarge'
 
 ),
@@ -405,10 +405,10 @@ runner_saas_2xlarge_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 11'          AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '11 - shared saas runners - 2xlarge'
 
 ),
@@ -424,10 +424,10 @@ runner_saas_medium_gpu AS (
     NULL                                   AS env_label,
     '8 - shared saas runners gpu - medium' AS runner_label,
     NULL                                   AS full_path,
-    ci_runners_pl_daily.pl                 AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes     AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category                 AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes     AS pl_percent,
     'ci_runner_pl_daily - 8'               AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '8 - shared saas runners gpu - medium'
 
 ),
@@ -443,10 +443,10 @@ runner_saas_medium_ext_gpu AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 8'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '8 - shared saas runners gpu - medium'
 
 ),
@@ -462,10 +462,10 @@ runner_saas_large_gpu AS (
     NULL                                  AS env_label,
     '9 - shared saas runners gpu - large' AS runner_label,
     NULL                                  AS full_path,
-    ci_runners_pl_daily.pl                AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes    AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category                AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes    AS pl_percent,
     'ci_runner_pl_daily - 9'              AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '8 - shared saas runners gpu - medium' --to apply historic medium pl to large
     AND reporting_day <= '2023-06-22'
 
@@ -480,10 +480,10 @@ runner_saas_large_gpu AS (
     NULL                                  AS env_label,
     '9 - shared saas runners gpu - large' AS runner_label,
     NULL                                  AS full_path,
-    ci_runners_pl_daily.pl                AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes    AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category                AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes    AS pl_percent,
     'ci_runner_pl_daily - 9'              AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '9 - shared saas runners gpu - large'
 
 ),
@@ -499,10 +499,10 @@ runner_saas_large_ext_gpu AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 9'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '8 - shared saas runners gpu - medium' --to apply historic medium pl to large
     AND reporting_day <= '2023-06-22'
 
@@ -517,10 +517,10 @@ runner_saas_large_ext_gpu AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 9'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '9 - shared saas runners gpu - large'
 
 ),
@@ -536,10 +536,10 @@ runner_saas_macos AS (
     NULL                               AS env_label,
     '5 - shared saas macos runners'    AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 5'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '5 - shared saas macos runners'
 
 ),
@@ -555,10 +555,10 @@ runner_saas_private AS (
     NULL                               AS env_label,
     '6 - private internal runners'     AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 6'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '6 - private internal runners'
 
 ),
@@ -574,10 +574,10 @@ runner_saas_private_ext AS (
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    ci_runners_pl_daily.pl             AS pl_category,
-    ci_runners_pl_daily.pct_ci_minutes AS pl_percent,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
     'ci_runner_pl_daily - 6'           AS from_mapping
-  FROM {{ ref ('ci_runners_pl_daily') }}
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
   WHERE mapping = '6 - private internal runners'
 
 ),

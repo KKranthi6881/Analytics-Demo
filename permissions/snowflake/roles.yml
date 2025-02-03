@@ -1447,6 +1447,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa
+        tables:
+          read:
+            - raw.coupa.*
   - coupa_sandbox:
       privileges:
         databases:
@@ -4955,6 +4966,7 @@ roles:
         - analyst_sales
         - bamboohr
         - coupa_sandbox
+        - coupa
         - fivetran_log
         - prometheus
         - pto
@@ -5330,6 +5342,7 @@ roles:
         - analytics_engineer_core
         - analyst_engineering
         - analyst_growth
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - gitlab_dotcom
@@ -5995,6 +6008,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - kinsingh:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - sbeckham:
       member_of:
         - snowflake_analyst
@@ -6116,6 +6134,7 @@ roles:
         - snowflake_analyst
         - netsuite
         - coupa_sandbox
+        - coupa
       warehouses:
         - dev_xs
   - testtableau:
@@ -6272,6 +6291,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - mbruemmer:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -6332,6 +6356,7 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - data_team_analyst
@@ -7200,6 +7225,10 @@ users:
       can_login: true
       member_of:
         - sdevries
+  - mbruemmer:
+      can_login: true
+      member_of:
+        - mbruemmer
   - jgdoyon:
       can_login: true
       member_of:
@@ -7296,6 +7325,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - kinsingh:
+      can_login: true
+      member_of:
+        - kinsingh
   - lsalmas:
       can_login: true
       member_of:

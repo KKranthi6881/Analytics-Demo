@@ -142,16 +142,26 @@ models:
         description: The Person's Street Address. 
       - name: city
         description: The Person's Addresses' City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: state
         description: The Person's Addresses' State.
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: country
         description: The Person's Addresses' Country.
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: postal_code
         description: The Person's Addresses' Postal Code. 
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: account_name
         description: The Person's Account/Company Name. 
       - name: phone
         description: The Person's Phone number. 
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: is_opted_out
         description: Boolean - Is the Person opted out of email communication. 
       - name: is_gldc_opted_in

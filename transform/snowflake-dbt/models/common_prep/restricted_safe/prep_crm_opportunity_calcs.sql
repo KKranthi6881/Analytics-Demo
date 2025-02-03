@@ -27,13 +27,13 @@ updated_source_with_net_arr_logic AS (
       PARTITION BY opportunity_id
       ORDER BY dbt_valid_from ASC)                                                                                  AS net_arr_lag_logic,
     CASE
-        WHEN net_arr >= 30000000 THEN
-          CASE
-            WHEN net_arr_lag_logic < 30000000 THEN net_arr_lag_logic
-            ELSE NULL
-          END
-        ELSE net_arr
-    END                                                                                                             AS net_arr_updated
+      WHEN net_arr >= 30000000 
+        AND net_arr_lag_logic < 30000000 
+          THEN net_arr_lag_logic
+      WHEN net_arr >= 30000000 
+        THEN NULL
+      ELSE net_arr
+    END AS net_arr_updated
   FROM source
 
 ),

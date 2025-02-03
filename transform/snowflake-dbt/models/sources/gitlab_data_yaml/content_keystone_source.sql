@@ -7,3 +7,4 @@ SELECT DISTINCT
       flattened_keystone.value                      AS full_value
 FROM {{ source('gitlab_data_yaml', 'content_keystone') }},
     LATERAL FLATTEN(input => PARSE_JSON(content_keystone.jsontext)) AS flattened_keystone
+QUALIFY MAX(uploaded_at) OVER() = uploaded_at

@@ -12,7 +12,7 @@ For every new category breakout, a new cte is created to join with the previous 
 join_product_component AS (
 
   SELECT
-    *,
+    * EXCLUDE pl_category,
     CASE
       WHEN from_mapping LIKE '%ci_runner_pl_daily%'
         OR from_mapping LIKE 'build_artifacts%'
@@ -28,7 +28,12 @@ join_product_component AS (
         CASE WHEN gcp_project_id != 'gitlab-production' THEN 'WIP: Unallocated costs'
           WHEN gcp_project_id = 'gitlab-production' THEN 'WIP: Unallocated Production costs' END
       ELSE CONCAT(infra_label, '-', from_mapping)
-    END AS product_component
+    END AS product_component,
+    CASE
+      WHEN pl_category LIKE '%haproxy%'
+        THEN NULL
+      ELSE pl_category
+    END AS pl_category
   FROM pl_day
   
 

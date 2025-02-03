@@ -341,7 +341,7 @@ combined AS (
 SELECT 
     user_email,
     crm_geo, 
-    IFF(crm_sales_segment = 'PUBSEC', CONCAT(crm_geo,crm_sales_segment), crm_geo) AS geo_segment,
+    CONCAT(crm_geo,crm_sales_segment), crm_geo) AS geo_segment,
     LISTAGG(entitlement_basis,', ') AS entitlement_basis
 FROM combined
 GROUP BY 1,2,3

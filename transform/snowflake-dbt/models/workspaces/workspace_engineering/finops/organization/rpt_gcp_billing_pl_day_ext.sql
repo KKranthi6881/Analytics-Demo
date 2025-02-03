@@ -30,7 +30,7 @@ join_product_component AS (
       ELSE CONCAT(infra_label, '-', from_mapping)
     END AS product_component,
     CASE
-      WHEN pl_category LIKE '%haproxy%'
+      WHEN from_mapping LIKE '%haproxy%'
         THEN NULL
       ELSE pl_category
     END AS pl_category

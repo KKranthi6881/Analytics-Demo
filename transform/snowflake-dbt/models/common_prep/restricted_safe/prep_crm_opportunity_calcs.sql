@@ -49,11 +49,11 @@ calculations AS (
     }},
     CASE
       WHEN is_web_portal_purchase THEN 'Web Direct'
-      WHEN net_arr < 5000 THEN '<5K'
-      WHEN net_arr < 25000 THEN '5-25K'
-      WHEN net_arr < 100000 THEN '25-100K'
-      WHEN net_arr < 250000 THEN '100-250K'
-      WHEN net_arr > 250000 THEN '250K+'
+      WHEN net_arr_updated < 5000 THEN '<5K'
+      WHEN net_arr_updated < 25000 THEN '5-25K'
+      WHEN net_arr_updated < 100000 THEN '25-100K'
+      WHEN net_arr_updated < 250000 THEN '100-250K'
+      WHEN net_arr_updated > 250000 THEN '250K+'
       ELSE 'Missing opportunity_deal_size'
     END                                                                                                             AS opportunity_deal_size,
     -- dates & date ids

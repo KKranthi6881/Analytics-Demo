@@ -202,3 +202,6 @@ models:
         description: Boolean - Is the person in LevelUp.
       - name: source_system_array
         description: An Array of all Source Systems this Person is in. 
+
+  - name: rpt_product_usage_marketing
+    description: Product usage, Trial, and Namespace data combined together.

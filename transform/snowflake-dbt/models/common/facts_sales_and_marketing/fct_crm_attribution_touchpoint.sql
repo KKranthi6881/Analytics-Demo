@@ -109,7 +109,13 @@ WITH bizible_attribution_touchpoints AS (
           WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE
           ELSE FALSE
-      END AS is_mgp_opportunity
+      END AS is_mgp_channel_based,
+      CASE
+        WHEN is_mgp_channel_based = TRUE
+          AND sales_qualified_source = 'SDR Generated'
+          THEN TRUE
+          ELSE FALSE
+        END AS is_mgp_opportunity
       FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
@@ -186,7 +192,8 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_revenue_u_shaped,
       bizible_attribution_touchpoints.bizible_revenue_w_shaped,
       bizible_attribution_touchpoints.bizible_created_date,
-      mgp_base.is_mgp_opportunity
+      mgp_base.is_mgp_opportunity,
+      mgp_base.is_mgp_channel_based
     FROM bizible_attribution_touchpoints
     LEFT JOIN crm_person
       ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id

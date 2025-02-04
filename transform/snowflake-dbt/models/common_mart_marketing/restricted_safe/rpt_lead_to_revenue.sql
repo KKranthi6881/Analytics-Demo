@@ -286,6 +286,11 @@
       mart_crm_attribution_touchpoint.pipe_name,
       mart_crm_attribution_touchpoint.is_dg_influenced,
       mart_crm_attribution_touchpoint.is_dg_sourced,
+      mart_crm_attribution_touchpoint.is_mgp_channel_based,
+      mart_crm_attribution_touchpoint.is_mgp_opportunity,
+      mart_crm_attribution_touchpoint.gitlab_model_weight,
+      mart_crm_attribution_touchpoint.time_decay_model_weight,
+      mart_crm_attribution_touchpoint.data_driven_model_weight,
       mart_crm_attribution_touchpoint.bizible_count_first_touch,
       mart_crm_attribution_touchpoint.bizible_count_lead_creation_touch,
       mart_crm_attribution_touchpoint.bizible_count_u_shaped,
@@ -445,7 +450,7 @@
       ON mart_crm_opportunity.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE mart_crm_opportunity.created_date >= '2021-02-01'
       OR mart_crm_opportunity.created_date IS NULL
-    {{dbt_utils.group_by(n=123)}}
+    {{dbt_utils.group_by(n=128)}}
     
 ), cohort_base_combined AS (
   
@@ -613,7 +618,12 @@
       COALESCE(mart_crm_person_with_tp.gtm_motion,opp_base_with_batp.gtm_motion) AS gtm_motion, 
       COALESCE(mart_crm_person_with_tp.pipe_name,opp_base_with_batp.pipe_name) AS pipe_name, 
       COALESCE(mart_crm_person_with_tp.is_dg_influenced,opp_base_with_batp.is_dg_influenced) AS is_dg_influenced, 
-      COALESCE(mart_crm_person_with_tp.is_dg_sourced,opp_base_with_batp.is_dg_sourced) AS is_dg_sourced, 
+      COALESCE(mart_crm_person_with_tp.is_dg_sourced,opp_base_with_batp.is_dg_sourced) AS is_dg_sourced,
+      opp_base_with_batp.is_mgp_channel_based,
+      opp_base_with_batp.is_mgp_opportunity,
+      opp_base_with_batp.gitlab_model_weight,
+      opp_base_with_batp.time_decay_model_weight,
+      opp_base_with_batp.data_driven_model_weight,
       COALESCE(mart_crm_person_with_tp.bizible_count_first_touch,opp_base_with_batp.bizible_count_first_touch) AS bizible_count_first_touch, 
       COALESCE(mart_crm_person_with_tp.bizible_count_lead_creation_touch,opp_base_with_batp.bizible_count_lead_creation_touch) AS bizible_count_lead_creation_touch, 
       COALESCE(mart_crm_person_with_tp.bizible_count_u_shaped,opp_base_with_batp.bizible_count_u_shaped) AS bizible_count_u_shaped, 
@@ -774,17 +784,7 @@
   WHERE cohort_base_combined.dim_crm_person_id IS NOT NULL
     OR cohort_base_combined.dim_crm_opportunity_id IS NOT NULL
 
-), final AS (
-
-    SELECT *
-    FROM intermediate
-
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2022-10-05",
-    updated_date="2024-12-02",
-  ) }}
+SELECT *
+FROM intermediate

@@ -12,6 +12,8 @@ from extract.mailgun.src.execute import (
     extract_mailgun_events,
     get_logs,
     get_mailgun_chunk_size,
+    mailgun_config,
+    prepare_upload_file,
 )
 from extract.mailgun.src.mailgun_utils import Config
 
@@ -156,3 +158,52 @@ def test_prepare_data(input_data, expected_output):
     # Verify that all nested structures are flattened
     for item in result:
         assert all(not isinstance(value, (dict, list)) for value in item.values())
+
+
+# create test case for funciton prepare_upload_file
+@patch("json.dump")
+@patch("builtins.open")
+@patch("extract.mailgun.src.execute.upload_to_snowflake")
+def test_prepare_upload_file(mock_upload, mock_open, mock_dump):
+    """
+    Test the prepare_upload_file function with various scenarios:
+    - Test with multiple chunks of data
+    - Verify file operations
+    - Verify upload calls
+    """
+    # Test data
+    test_data = [
+        {"event": "delivered", "id": "1"},
+        {"event": "opened", "id": "2"},
+        {"event": "clicked", "id": "3"},
+    ]
+    test_event = "test_event"
+
+    # Execute function
+    prepare_upload_file(content=test_data, event_to_upload=test_event)
+
+    # Verify file operations
+    mock_open.assert_called_once_with(
+        f"{test_event}_1.json", mode="w", encoding=mailgun_config.encoding
+    )
+
+    # Verify json dump was called with correct data
+    mock_dump.assert_called_once_with(test_data, mock_open().__enter__())
+
+    # Verify upload was called with correct parameters
+    mock_upload.assert_called_once_with(
+        file=f"{test_event}_1.json",
+        event=test_event,
+    )
+
+    # Test with empty data
+    mock_open.reset_mock()
+    mock_dump.reset_mock()
+    mock_upload.reset_mock()
+
+    prepare_upload_file(content=[], event_to_upload=test_event)
+
+    # Verify no operations were performed with empty data
+    mock_open.assert_not_called()
+    mock_dump.assert_not_called()
+    mock_upload.assert_not_called()

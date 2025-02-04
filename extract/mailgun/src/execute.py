@@ -252,7 +252,7 @@ def upload_to_snowflake(file: str, event: str) -> None:
     )
 
 
-def prepare_upload_file(content: list[dict], event_to_upload: str) -> None:
+def prepare_upload_file(content: list, event_to_upload: str) -> None:
     """
     Prepare file for upload and upload it to Snowflake
     :param content:

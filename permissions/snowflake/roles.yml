@@ -6603,6 +6603,10 @@ users:
       member_of:
         - gitlab_ci
         - sysadmin
+  - gitlab_analytics_admin:
+      can_login: true
+      member_of:
+        - accountadmin
   - sales_systems_api_user:
       can_login: true
       member_of:

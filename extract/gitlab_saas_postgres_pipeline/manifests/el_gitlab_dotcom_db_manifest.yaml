@@ -2199,7 +2199,7 @@ tables:
     export_table_primary_key: user_id
     import_db: GITLAB_DB
     import_query: |-
-      SELECT user_id bigint NOT NULL,
+      SELECT user_id
       , created_at
       , updated_at
       , initial_email_sent_at

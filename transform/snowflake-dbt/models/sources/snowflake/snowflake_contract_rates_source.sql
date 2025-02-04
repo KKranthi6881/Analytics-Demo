@@ -9,7 +9,7 @@ renamed AS (
 
   SELECT
     effective_date::DATE                    AS contract_rate_effective_date,
-    rate::NUMBER                            AS contract_rate
+    rate::FLOAT                            AS contract_rate
   FROM source
 
 )

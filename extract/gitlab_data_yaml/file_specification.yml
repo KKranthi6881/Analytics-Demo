@@ -58,5 +58,5 @@ usage_ping_metrics:
 marketing_strategy_performance:
   files:
     content_keystone: content_keystone.yaml
-  URL: https://gitlab.com/gitlab-data/analytics/-/raw/master/extract/gitlab_data_yaml/
+  URL: https://gitlab.com/gitlab-data/analytics/-/raw/{branch}/extract/gitlab_data_yaml/
   streaming: False

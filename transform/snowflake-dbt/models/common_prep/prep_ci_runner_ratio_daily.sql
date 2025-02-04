@@ -86,7 +86,7 @@ ORDER BY 1, mapping DESC
 SELECT 
 reporting_day,
 mapping,
-pl,
+pl AS finance_pl_category,
     CASE
     WHEN mapping = '1 - shared gitlab org runners' THEN SUM(ci_build_minutes) 
     WHEN mapping = '2 - shared saas runners - small' THEN SUM(ci_build_minutes) 

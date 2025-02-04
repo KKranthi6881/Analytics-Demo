@@ -85,6 +85,7 @@ WITH zuora_product AS (
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
             OR product_rate_plan_charge_name LIKE '%Storage%'
             OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
             OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
         THEN FALSE
         ELSE TRUE
@@ -115,6 +116,7 @@ WITH zuora_product AS (
             OR product_rate_plan_charge_name LIKE '%Administration%' 
             OR product_rate_plan_charge_name LIKE '%Storage%'
             OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,

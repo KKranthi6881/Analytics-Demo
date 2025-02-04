@@ -38,6 +38,11 @@ models:
             - offer_type
 - name: sheetload_bizible_to_pathfactory_mapping_source
   description: Mapping file for bizible URLs to PathFactory content types. 
+  columns:
+    - name: bizible_url
+      data_tests:
+        - not_null
+        - unique
 - name: sheetload_abm_key_account_list_source
   description: Mapping file for quarterly ABM key account lists to enable historical reporting.
 - name: sheetload_books_source
@@ -503,15 +508,6 @@ models:
     - name: month
       data_tests:
       - not_null
-- name: sheetload_sales_funnel_partner_alliance_targets_matrix_source
-  description: Sales funnel matrix source data for partner and alliances targets
-  columns:
-    - name: kpi_name
-      data_tests:
-      - not_null
-    - name: month
-      data_tests:
-      - not_null
 - name: sheetload_rfs_support_requests_source
   description: This contains data for the pipe risk and security metrics - https://gitlab.com/gitlab-data/analytics/-/issues/6995
   columns:
@@ -667,3 +663,11 @@ models:
   description: Manual mapping for licenses that did not have a subscription mapping
 - name: sheetload_multiple_delivery_types_per_month_charge_ids_source
   description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+- name: sheetload_team_health_data_source
+  description: This contains results from the Team Health Check Survey for people managers
+  columns:
+    - name: timestamp
+    - name: email_address
+    - name: question
+    - name: rating_description
+    - name: rating_value

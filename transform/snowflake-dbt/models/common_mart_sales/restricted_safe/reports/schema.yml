@@ -59,3 +59,6 @@ models:
 
   - name: rpt_pipeline_coverage
     description: '{{ doc("rpt_pipeline_coverage") }}'
+
+  - name: rpt_targets_actuals_multi_grain_daily
+    description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'

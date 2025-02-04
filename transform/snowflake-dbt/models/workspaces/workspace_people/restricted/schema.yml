@@ -199,7 +199,6 @@ models:
       - name: job_closed_at
       - name: job_updated_at
       - name: hiring_plan
-      - name: requisition_title
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type
@@ -319,4 +318,11 @@ models:
       - name: cost_center
       - name: office_id
       - name: office_name
+  - name: sheetload_team_health_data
+    columns:
+      - name: timestamp
+      - name: email_address
+      - name: question
+      - name: rating_description
+      - name: rating_value
       

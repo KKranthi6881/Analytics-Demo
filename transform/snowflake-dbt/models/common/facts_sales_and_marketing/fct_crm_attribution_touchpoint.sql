@@ -57,14 +57,7 @@ WITH bizible_attribution_touchpoints AS (
       MAX(bizible_touchpoint_datetime) OVER (PARTITION BY dim_crm_opportunity_id) AS last_touchpoint_datetime,
       DATEDIFF(DAY,first_touchpoint_datetime,bizible_touchpoint_datetime) AS touchpoint_days_since_first,
       DATEDIFF(DAY,bizible_touchpoint_datetime, last_touchpoint_datetime) AS touchpoint_days_from_last,
-      COUNT(DISTINCT bizible_marketing_channel) OVER (PARTITION BY dim_crm_opportunity_id) AS opportunity_channel_count,
-      CASE
-        WHEN COUNT(DISTINCT bizible_marketing_channel) OVER (PARTITION BY dim_crm_opportunity_id) >= 2 AND order_type = '1. New - First Order' 
-          THEN TRUE
-        WHEN COUNT(DISTINCT bizible_marketing_channel) OVER (PARTITION BY dim_crm_opportunity_id) >= 3 
-          THEN TRUE
-        ELSE FALSE
-      END AS is_mgp_eligible_opportunity
+      COUNT(DISTINCT bizible_marketing_channel) OVER (PARTITION BY dim_crm_opportunity_id) AS opportunity_channel_count
   FROM data_driven_weight_base
 
 ), data_driven_weight_calculation_base AS (
@@ -80,7 +73,6 @@ WITH bizible_attribution_touchpoints AS (
     last_touchpoint_datetime,
     touchpoint_days_since_first,
     touchpoint_days_from_last,
-    is_mgp_eligible_opportunity,
     total_opp_data_driven_weight,
     normalised_data_driven_weight,
     (1- LEAST(1, touchpoint_days_from_last/180)) AS last_touch_weight,
@@ -211,10 +203,5 @@ WITH bizible_attribution_touchpoints AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final_attribution_touchpoint",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2021-01-21",
-    updated_date="2025-01-22"
-) }}
+SELECT *
+FROM final_attribution_touchpoint

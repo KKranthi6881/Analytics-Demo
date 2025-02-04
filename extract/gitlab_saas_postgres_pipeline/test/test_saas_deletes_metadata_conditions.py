@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 from sqlalchemy.engine.base import Engine
 from unittest.mock import MagicMock, patch
 
+from gitlabdata.orchestration_utils import execute_query_str
+
 from postgres_pipeline_table import PostgresPipelineTable
 from postgres_utils import (
     DELETE_METADATA_TABLE,
@@ -34,7 +36,7 @@ def insert_into_metadata_db(metadata_engine, full_table_path, metadata):
     print(f"\ninsert_query: {insert_query}")
     # Test when table is inserted into metadata
     with metadata_engine.connect() as connection:
-        connection.execute(insert_query)
+        execute_query_str(connection, insert_query)
 
 
 def setup_table(metadata_engine, metadata_schema, metadata_table):
@@ -51,9 +53,9 @@ def setup_table(metadata_engine, metadata_schema, metadata_table):
     """
 
     with metadata_engine.connect() as connection:
-        connection.execute(drop_query)
+        execute_query_str(connection, drop_query)
         print(f"\ncreate_table_query: {create_table_query}")
-        connection.execute(create_table_query)
+        execute_query_str(connection, create_table_query)
     return test_metadata_deletes_table, test_metadata_deletes_table_full_path
 
 
@@ -101,7 +103,7 @@ class TestCheckDeletes:
             drop_query = f""" drop table if exists {table}"""
 
             with self.metadata_engine.connect() as connection:
-                connection.execute(drop_query)
+                execute_query_str(connection, drop_query)
 
     def test_check_deletes_hanging_deletes_continue(self):
         initial_load_start_date = datetime(2023, 1, 2)

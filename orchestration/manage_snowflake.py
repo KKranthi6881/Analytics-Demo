@@ -12,7 +12,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.exc import ProgrammingError
 from yaml import load, safe_load, YAMLError
 
-from gitlabdata.orchestration_utils import query_executor
+from gitlabdata.orchestration_utils import query_executor, execute_query_str
 
 
 # Set logging defaults
@@ -131,7 +131,7 @@ class SnowflakeManager:
                 try:
                     logging.info("Executing Query: {}".format(query))
                     connection = self.engine.connect()
-                    [result] = connection.execute(query).fetchone()
+                    [result] = execute_query_str(connection, query).fetchone()
                     logging.info("Query Result: {}".format(result))
                 finally:
                     connection.close()
@@ -147,7 +147,7 @@ class SnowflakeManager:
                 try:
                     logging.info("Executing Query: {}".format(query))
                     connection = self.engine.connect()
-                    [result] = connection.execute(query).fetchone()
+                    [result] = execute_query_str(connection, query).fetchone()
                     logging.info("Query Result: {}".format(result))
                 finally:
                     connection.close()
@@ -369,7 +369,7 @@ class SnowflakeManager:
             try:
                 logging.info("Executing Query: {}".format(query))
                 connection = self.engine.connect()
-                [result] = connection.execute(query).fetchone()
+                [result] = execute_query_str(connection, query).fetchone()
                 logging.info("Query Result: {}".format(result))
             finally:
                 connection.close()
@@ -421,7 +421,7 @@ class SnowflakeManager:
         try:
             for q in queries:
                 logging.info("Executing Query: {}".format(q))
-                [result] = connection.execute(q).fetchone()
+                [result] = execute_query_str(connection, q).fetchone()
                 logging.info("Query Result: {}".format(result))
         finally:
             connection.close()
@@ -439,8 +439,8 @@ class SnowflakeManager:
         :return:
         """
         table_query = f"""
-                     select COUNT(*) as table_count 
-                     from "{database}".information_schema.tables 
+                     select COUNT(*) as table_count
+                     from "{database}".information_schema.tables
                      where table_schema = '{schema.upper()}'
                      and table_name = '{table_name.upper()}'
                      """
@@ -519,7 +519,7 @@ class SnowflakeManager:
             try:
                 logging.info("Checking if DB exists...")
                 connection = self.engine.connect()
-                connection.execute(check_db_exists_query)
+                execute_query_str(connection, check_db_exists_query)
                 logging.info("DBs exist...")
                 db_exists = True
             except:
@@ -548,12 +548,12 @@ class SnowflakeManager:
             force=False,
         )
 
-        schema_query = f""" 
-                        SELECT DISTINCT table_schema AS table_schema  
-                        FROM {database}.INFORMATION_SCHEMA.TABLES 
+        schema_query = f"""
+                        SELECT DISTINCT table_schema AS table_schema
+                        FROM {database}.INFORMATION_SCHEMA.TABLES
                         WHERE TABLE_SCHEMA NOT IN ('INFORMATION_SCHEMA', 'PUBLIC')
-                        {' AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)' 
-                        if db_exists else ''} 
+                        {' AND TABLE_SCHEMA NOT IN ( SELECT DISTINCT table_schema FROM "{create_db}".INFORMATION_SCHEMA.TABLES)'
+                        if db_exists else ''}
                         """
 
         try:

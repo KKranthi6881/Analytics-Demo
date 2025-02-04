@@ -121,3 +121,87 @@ models:
   - name: wk_rpt_l2r_cohort_model
     description: The basis of marketing/sales cohort analyses built from L2R, with pre-defined conversion dates at a per-record granularity. 
 
+  - name: wk_prep_person_email
+    description: The SSoT model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses. 
+    columns:
+      - name: email
+        description: The Person's email address. 
+      - name: job_title
+        description: The Person's Job Title. 
+      - name: first_name
+        description: The Person's First Name.
+      - name: last_name
+        description: The Person's Last Name. 
+      - name: full_name
+        description: The Person's Full Name.
+      - name: dim_crm_account_id
+        description: The Person's SFDC Account ID.
+      - name: created_date
+        description: The Person's Creation Date. 
+      - name: street
+        description: The Person's Street Address. 
+      - name: city
+        description: The Person's Addresses' City
+      - name: state
+        description: The Person's Addresses' State.
+      - name: country
+        description: The Person's Addresses' Country.
+      - name: postal_code
+        description: The Person's Addresses' Postal Code. 
+      - name: account_name
+        description: The Person's Account/Company Name. 
+      - name: phone
+        description: The Person's Phone number. 
+      - name: is_opted_out
+        description: Boolean - Is the Person opted out of email communication. 
+      - name: is_gldc_opted_in
+        description: Boolean - Is the person opted in in GitLab Dot Com. 
+      - name: sfdc_record_id
+        description: The Person's SFDC Person ID. 
+      - name: is_in_sfdc
+        description: Boolean - Is the person in SFDC.
+      - name: dim_marketo_person_id
+        description: The Person's Marketo person ID.
+      - name: is_in_marketo
+        description: Boolean - Is the person in Marketo.
+      - name: iterable_user_fivetran_id
+        description: The Person's Iterable Person ID. 
+      - name: is_in_iterable
+        description: Boolean - Is the person in Iterable.
+      - name: commonroom_id
+        description: The Person's CommonRoom Person ID. 
+      - name: is_in_commonroom
+        description: Boolean - Is the person in CommonRoom.
+      - name: dim_user_id
+        description: The Person's GitLab DotCom Person ID. 
+      - name: is_in_gitlabdotcom
+        description: Boolean - Is the person in GitLab Dot Com.
+      - name: zuora_contact_id
+        description: The Person's Zuora Person ID. 
+      - name: is_in_zuora
+        description: Boolean - Is the person in Zuora.
+      - name: customer_dot_person_id
+        description: The Person's Customer Dot Person ID. 
+      - name: is_in_customerdot
+        description: Boolean - Is the person in Customer Dot. 
+      - name: zendesk_person_id
+        description: The Person's Zendesk Person ID. 
+      - name: is_in_zendesk
+        description: Boolean - Is the person in Zendesk.
+      - name: qualtrics_person_id
+        description: The Person's Qualtrics Person ID. 
+      - name: is_in_qualtrics
+        description: Boolean - Is the person in Qualtrics.
+      - name: gainsight_person_id
+        description: The Person's Gainsight Person ID. 
+      - name: is_in_gainsight
+        description: Boolean - Is the person in Gainsight.
+      - name: levelup_person_id
+        description: The Person's LevelUp Person ID. 
+      - name: is_in_levelup
+        description: Boolean - Is the person in LevelUp.
+      - name: source_system_array
+        description: An Array of all Source Systems this Person is in. 
+
+  - name: rpt_product_usage_marketing
+    description: Product usage, Trial, and Namespace data combined together.

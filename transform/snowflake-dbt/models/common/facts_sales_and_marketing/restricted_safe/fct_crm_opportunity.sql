@@ -334,7 +334,7 @@
     LEFT JOIN prep_crm_account
       ON sfdc_opportunity.dim_crm_account_id = prep_crm_account.dim_crm_account_id
     LEFT JOIN sales_qualified_source
-      ON sfdc_opportunity.sales_qualified_source_modified = sales_qualified_source.sales_qualified_source_name
+      ON sfdc_opportunity.sales_qualified_source_targets = sales_qualified_source.sales_qualified_source_name
     LEFT JOIN order_type
       ON sfdc_opportunity.order_type = order_type.order_type_name
     LEFT JOIN order_type AS order_type_current

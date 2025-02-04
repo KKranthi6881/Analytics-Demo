@@ -455,7 +455,7 @@ LEFT JOIN cw_base
         WHEN close_fiscal_year >= 2026 AND sfdc_opportunity.sales_qualified_source != 'SDR Generated'
             THEN 'non-SDR Generated'
         ELSE sfdc_opportunity.sales_qualified_source 
-      END                                                                                         AS sales_qualified_source_modified,
+      END                                                                                         AS sales_qualified_source_targets,
 
       -- live fields
 

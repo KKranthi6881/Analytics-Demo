@@ -602,7 +602,7 @@ final AS (
       WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
         THEN 'non-SDR Generated'
       ELSE base.sales_qualified_source 
-    END                                                                                               AS sales_qualified_source_modified,
+    END                                                                                               AS sales_qualified_source_targets,
 
     -- counts and arr totals by pipeline stage
     CASE

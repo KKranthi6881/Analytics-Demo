@@ -3,8 +3,7 @@
     materialized='incremental',
     unique_key='ping_instance_metric_id',
     on_schema_change='sync_all_columns',
-    snowflake_warehouse=generate_warehouse_name('XL'),
-    post_hook=["{{ rolling_window_delete('ping_created_date','month',6) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 WITH fct_ping_instance_metric_rolling_6_months AS (

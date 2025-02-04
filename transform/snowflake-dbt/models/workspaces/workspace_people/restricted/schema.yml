@@ -199,7 +199,6 @@ models:
       - name: job_closed_at
       - name: job_updated_at
       - name: hiring_plan
-      - name: requisition_title
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type

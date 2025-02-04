@@ -338,7 +338,7 @@ combined AS (
   FROM crm_user_override
 
 )
-SELECT 
+SELECT DISTINCT
     user_email,
     crm_geo, 
     CONCAT(crm_geo,crm_sales_segment) AS geo_segment,

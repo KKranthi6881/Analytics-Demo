@@ -166,7 +166,8 @@ WITH filtered_source as (
             {'field':'context_tokens_sent', 'data_type':'int'},
             {'field':'context_tokens_used', 'data_type':'int'},
             {'field':'debounce_interval', 'data_type':'int'},
-            {'field':'region'}
+            {'field':'region'},
+            {'field': 'context_items', 'formula':"f.value['data']['context_items'][0]:resolution_strategy", 'alias': 'resolution_strategy'}
             ]
         )
       }},
@@ -328,6 +329,7 @@ SELECT
   MAX(column_selection.context_tokens_used)                   AS context_tokens_used,
   MAX(column_selection.debounce_interval)                     AS debounce_interval,
   MAX(column_selection.region)                                AS region,
+  MAX(column_selection.resolution_strategy)                   AS resolution_strategy,
 
   MAX(column_selection.ide_extension_version_context)         AS ide_extension_version_context,
   MAX(column_selection.ide_extension_version_context_schema)  AS ide_extension_version_context_schema,

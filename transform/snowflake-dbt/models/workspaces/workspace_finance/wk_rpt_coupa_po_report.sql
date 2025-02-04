@@ -9,13 +9,12 @@ line AS (
 ),
 account AS (
     SELECT 
-        *,
-        SPLIT_PART(account.name,'-',2) AS department
-    FROM {{ source('coupa', 'account')}}
+        *
+    FROM {{ ref('account')}}
 ),
 commodity AS (
     SELECT *
-    FROM {{ source('coupa', 'commodity')}}
+    FROM {{ ref('commodity')}}
 ),
 supplier AS (
     SELECT *
@@ -24,7 +23,7 @@ supplier AS (
 
 SELECT header.po_number AS po_number,
     supplier.supplier_name AS vendor,
-    account.department,
+    account.account_department AS department,
     commodity.commodity_name AS commodity,
     LISTAGG(line.line_description, '| ') AS description,
     MIN(line.line_start_date) AS po_start_date,
@@ -38,6 +37,6 @@ FROM header
     LEFT JOIN commodity
     ON line.commodity_id = commodity.commodity_id
     LEFT JOIN account
-    ON line.account_id = account.id
+    ON line.account_id = account.account_id
 WHERE po_end_date >= CURRENT_DATE()
 GROUP BY 1, 2, 3, 4

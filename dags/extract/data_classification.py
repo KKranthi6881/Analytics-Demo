@@ -8,7 +8,7 @@ from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.models import Variable
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     DBT_IMAGE,
     clone_repo_cmd,
     dbt_install_deps_nosha_cmd,
@@ -139,7 +139,7 @@ def get_task(target_database: str):
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=secrets,

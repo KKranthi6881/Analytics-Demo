@@ -598,6 +598,12 @@ final AS (
         THEN 'Partner Co-Sell'
     END                                                                                               AS deal_path_engagement,
 
+    CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
+      WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
+        THEN 'non-SDR Generated'
+      ELSE base.sales_qualified_source 
+    END                                                                                               AS sales_qualified_source_modified,
+
     -- counts and arr totals by pipeline stage
     CASE
       WHEN is_decommissed = 1

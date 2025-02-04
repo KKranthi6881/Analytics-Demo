@@ -105,6 +105,8 @@ renamed AS (
     bdr_account_strategy__c                                                           AS bdr_account_strategy,
     account_bdr_assigned_user_role__c                                                 AS account_bdr_assigned_user_role,
     domains__c                                                                        AS account_domains,
+    dascoopcomposer__domain_1__c                                                      AS account_domain_1,
+    dascoopcomposer__domain_2__c                                                      AS account_domain_2,
     fy22_new_logo_target_list__c                                                      AS compensation_target_account,
     split_hierarchy__c                                                                AS is_split_hierarchy,
 

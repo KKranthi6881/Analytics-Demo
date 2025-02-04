@@ -110,3 +110,35 @@ models:
         - name: query_end_at
         - name: total_attributed_credits
           description: The aggregation of attributed credits from `snowflake_query_spend_attribution`
+
+    - name: snowflake_clustering_spend
+      description: This model calculates the spend associated with Snowflake's automatic clustering feature, including both credit usage and dollar amounts.
+      tests:
+        - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - table_id
+              - clustering_start_at
+
+      columns:
+        - name: table_id
+          description: Internal/system-generated identifier for the table
+        - name: full_table_name
+          description: The full name of the table that underwent clustering
+        - name: database_name
+          description: The name of the database containing the clustered table
+        - name: schema_name
+          description: The name of the schema containing the clustered table
+        - name: table_name
+          description: The name of the table that underwent clustering
+        - name: clustering_start_at
+          description: The timestamp when the clustering operation started
+        - name: clustering_end_at
+          description: The timestamp when the clustering operation ended
+        - name: bytes_reclustered
+          description: The number of bytes that were reclustered during the operation
+        - name: rows_reclustered
+          description: The number of rows that were reclustered during the operation
+        - name: credits_used
+          description: The number of Snowflake credits used for the clustering operation
+        - name: dollars_used
+          description: The cost in dollars for the clustering operation, calculated by multiplying credits_used by the applicable contract rate

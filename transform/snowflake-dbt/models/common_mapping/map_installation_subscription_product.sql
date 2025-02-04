@@ -89,9 +89,13 @@ Assumptions:
     seat_link.dim_installation_id,
     seat_link.dim_subscription_id
   FROM seat_link
+  LEFT JOIN prep_subscription
+    ON seat_link.dim_subscription_id = prep_subscription.dim_subscription_id
   INNER JOIN prep_date
     ON seat_link.report_date <= prep_date.date_actual
     AND COALESCE(seat_link.next_report_date, DATEADD('day', 1, seat_link.report_date)) > prep_date.date_actual
+  -- take the last subscription version per day for each installation to reflect the lastest subscription in Zuora
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY prep_date.date_actual, seat_link.dim_installation_id ORDER BY prep_subscription.subscription_version DESC) = 1
 
 ), joined AS (
 

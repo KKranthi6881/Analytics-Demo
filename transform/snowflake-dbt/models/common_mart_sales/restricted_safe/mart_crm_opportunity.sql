@@ -407,6 +407,7 @@ final AS (
     fct_crm_opportunity.days_in_sao,
     fct_crm_opportunity.calculated_age_in_days,
     fct_crm_opportunity.days_since_last_activity,
+    dim_crm_opportunity.subscription_renewal_date,
 
     --additive fields
     fct_crm_opportunity.arr_basis,

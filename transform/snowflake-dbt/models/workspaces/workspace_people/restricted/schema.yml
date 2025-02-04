@@ -319,4 +319,11 @@ models:
       - name: cost_center
       - name: office_id
       - name: office_name
+  - name: sheetload_team_health_data
+    columns:
+      - name: timestamp
+      - name: email_address
+      - name: question
+      - name: rating_description
+      - name: rating_value
       

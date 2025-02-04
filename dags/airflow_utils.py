@@ -1,7 +1,6 @@
 """ This file contains common operators/functions to be used across multiple DAGs """
 
 import os
-import pathlib
 import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Dict, List
@@ -30,7 +29,7 @@ else:
 SSH_REPO = "git@gitlab.com:gitlab-data/analytics.git"
 HTTP_REPO = "https://gitlab.com/gitlab-data/analytics.git"
 DATA_IMAGE = "registry.gitlab.com/gitlab-data/data-image/data-image:v1.0.31"
-DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
+DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.11"
 DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
 
@@ -474,7 +473,7 @@ def generate_namespace_task(
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,
@@ -575,7 +574,7 @@ def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> N
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,

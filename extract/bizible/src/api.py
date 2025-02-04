@@ -11,6 +11,7 @@ from gitlabdata.orchestration_utils import (
     snowflake_stage_load_copy_remove,
     snowflake_engine_factory,
     bizible_snowflake_engine_factory,
+    execute_query_str,
 )
 
 
@@ -35,7 +36,7 @@ class BizibleSnowFlakeExtractor:
         :return:
         """
         connection = engine.connect()
-        results = connection.execute(query)
+        results = execute_query_str(connection, query)
         columns = results.keys()
         fetched_rows = results.fetchall()
         f = open(file_name, "w")
@@ -100,7 +101,7 @@ class BizibleSnowFlakeExtractor:
             query_end_date = dt + timedelta(minutes=time_increments)
 
             query = f"""SELECT *, SYSDATE() as uploaded_at FROM BIZIBLE_ROI_V3.GITLAB.{table_name}
-                WHERE {date_column} >= '{query_start_date}' 
+                WHERE {date_column} >= '{query_start_date}'
                 AND {date_column} < '{query_end_date}'"""
 
             file_name = f"{table_name}_{str(dt.year)}-{str(dt.month)}-{str(dt.day)}-{str(dt.hour)}-{str(dt.minute)}.csv"

@@ -18,6 +18,7 @@ WITH source AS (
       last_sign_in_at::TIMESTAMP       AS last_sign_in_at,
       --current_sign_in_ip,
       --last_sign_in_ip,
+      phone_number::VARCHAR            AS customer_phone_number,
       provider::VARCHAR                AS customer_provider,
       NULLIF(uid, '')::VARCHAR         AS customer_provider_user_id,
       country::VARCHAR                 AS country,

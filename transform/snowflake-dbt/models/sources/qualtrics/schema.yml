@@ -43,6 +43,9 @@ models:
         - name: contact_id
           data_tests:
             - not_null
+        - name: contact_phone
+        - name: contact_first_name
+        - name: contact_last_name
         - name: is_unsubscribed
           data_tests:
             - not_null

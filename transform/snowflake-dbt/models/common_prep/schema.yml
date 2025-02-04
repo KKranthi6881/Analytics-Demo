@@ -3643,6 +3643,10 @@ models:
         description: The date when the Order was created
       - name: order_updated_at
         description: The date when the Order was updated
+      - name: trial_type
+        description: '{{ doc("trial_type") }}'
+      - name: trial_type_name
+        description: '{{ doc("trial_type_name") }}'
       - name: trial_start_date
         description: The date when the trial period begins for a product rate plan
       - name: trial_end_date

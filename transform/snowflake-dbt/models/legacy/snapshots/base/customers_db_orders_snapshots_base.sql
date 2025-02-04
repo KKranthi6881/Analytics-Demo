@@ -28,6 +28,15 @@ WITH source AS (
       NULLIF(gl_namespace_name, '')::VARCHAR                  AS gitlab_namespace_name,
       amendment_type::VARCHAR                                 AS amendment_type,
       trial::BOOLEAN                                          AS order_is_trial,
+      trial_type::INTEGER                                     AS trial_type,
+      CASE
+        WHEN trial_type::INTEGER = 1
+          THEN 'Ultimate/Premium'
+        WHEN trial_type::INTEGER = 2
+          THEN 'DuoPro'
+        WHEN trial_type::INTEGER IN (3,5,6)
+          THEN 'Duo Enterprise'
+      END                                                     AS trial_type_name,
       last_extra_ci_minutes_sync_at::TIMESTAMP                AS last_extra_ci_minutes_sync_at,
       "DBT_VALID_FROM"::TIMESTAMP                             AS valid_from,
       "DBT_VALID_TO"::TIMESTAMP                               AS valid_to

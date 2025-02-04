@@ -14,9 +14,11 @@
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
     ('dim_crm_account', 'dim_crm_account'),
     ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
-]) }}
+	
+    ])
+}},
 
-WITH all_duo_weekly_seats AS (
+all_duo_weekly_seats AS (
 
   SELECT 
     arr.arr_week

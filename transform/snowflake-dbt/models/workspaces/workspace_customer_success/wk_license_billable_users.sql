@@ -117,14 +117,6 @@ dotcom_add_on_purchases AS (
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base AS purchases_snapshot
   LEFT JOIN prep_namespace
     ON purchases_snapshot.namespace_id = prep_namespace.dim_namespace_id
-  WHERE
-    -- Include all purchases where purchase_xid doesn't contain 'gitlab' or 'team'.
-    purchase_xid NOT LIKE '%gitlab%' AND purchase_xid NOT LIKE '%team%'
-    OR
-    ( -- For purchases where purchase_xid does contain 'gitlab' or 'team', include them if the namespace is internal (namespace_is_internal = TRUE).
-      (purchase_xid LIKE '%gitlab%' OR purchase_xid LIKE '%team%')
-      AND prep_namespace.namespace_is_internal = TRUE
-    )
   -- get the most recent record for each namespace/subscription combination.
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY

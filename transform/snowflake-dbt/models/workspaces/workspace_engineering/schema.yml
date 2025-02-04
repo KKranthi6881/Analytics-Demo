@@ -942,5 +942,5 @@ models:
   - name: hackerone
     description: A model containing data from HackerOne bug bounty program
 
-  - name: demo_labs
+  - name: demo_architecture_portal
     description: A model containing data from demo labs

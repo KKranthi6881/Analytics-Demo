@@ -262,6 +262,7 @@ models:
       demo_architecture_portal:
         +materialized: view
         +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse

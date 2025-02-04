@@ -100,6 +100,5 @@ WHERE iterable_campaign_date >= (SELECT COALESCE(MAX(iterable_campaign_date),'19
 
 )
 
-SELECT DISTINCT
-  final.*
+SELECT *
 FROM final

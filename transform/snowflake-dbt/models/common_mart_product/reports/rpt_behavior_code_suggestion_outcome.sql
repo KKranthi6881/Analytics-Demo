@@ -171,6 +171,7 @@ suggestion_level AS (
     requested.context_items_count,
     requested.debounce_interval,
     requested.region,
+    requested.resolution_strategy
 
     --Fields that are not available on requested event. If not limited to a single possible event type, default to loaded event, fall back to others to maximize coverage
     accepted.accepted_option,

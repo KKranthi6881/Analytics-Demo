@@ -70,8 +70,7 @@ final AS (
     COALESCE(available_to_renew.fiscal_quarter_name_fy, dates.fiscal_quarter_name_fy)    AS fiscal_quarter_name_fy,
     COALESCE(available_to_renew.dim_crm_account_id, dates.dim_crm_account_id)            AS dim_crm_account_id,
     available_to_renew.available_to_renew,
-    dates.arr_basis,
-    ABS(ZEROIFNULL(available_to_renew.available_to_renew) - ZEROIFNULL(dates.arr_basis)) AS atr_variance
+    dates.arr_basis
   FROM available_to_renew
   FULL OUTER JOIN dates
     ON available_to_renew.dim_crm_account_id = dates.dim_crm_account_id

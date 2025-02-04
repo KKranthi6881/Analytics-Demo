@@ -8,7 +8,11 @@ from unittest.mock import patch
 
 import pytest
 import requests
-from extract.mailgun.src.execute import get_chunks, get_logs, prepare_data
+from extract.mailgun.src.execute import (
+    extract_mailgun_events,
+    get_logs,
+    get_mailgun_chunk_size,
+)
 from extract.mailgun.src.mailgun_utils import Config
 
 
@@ -34,15 +38,15 @@ def mock_settings_env_vars():
         (list(range(10)), 10, [list(range(10))]),
     ],
 )
-def test_get_chunks(input_list, chunk_size, expected_chunks):
+def test_get_mailgun_chunk_size(input_list, chunk_size, expected_chunks):
     """
-    Test the get_chunks function with various input scenarios:
+    Test the get_mailgun_chunk_size function with various input scenarios:
     - Normal case with multiple chunks
     - Empty input list
     - Chunk size larger than list length
     - Chunk size equal to list length
     """
-    chunks = list(get_chunks(input_list, chunk_size))
+    chunks = list(get_mailgun_chunk_size(input_list, chunk_size))
     assert chunks == expected_chunks
 
 
@@ -141,7 +145,7 @@ def test_prepare_data(input_data, expected_output):
     - Case with flat structures
     - Empty input
     """
-    result = prepare_data(input_data)
+    result = extract_mailgun_events(input_data)
 
     assert result == expected_output
 

@@ -124,7 +124,7 @@ def get_paginated_response(page_token: str) -> requests.Response:
         )
 
 
-def extract_mailgun_events(data: List[Dict]) -> List[Dict]:
+def prepare_data(data: List[Dict]) -> List[Dict]:
     """
     Prepare data for loading
     :param data:
@@ -139,7 +139,7 @@ def extract_mailgun_events(data: List[Dict]) -> List[Dict]:
     return filtered_rows_data
 
 
-def extract_logs(
+def extract_mailgun_events(
     event: str, start_date: datetime.datetime, end_date: datetime.datetime
 ) -> List[Dict]:
     """
@@ -192,7 +192,7 @@ def extract_logs(
             if not page_token:
                 break
 
-    prepared_data = extract_mailgun_events(data=all_results)
+    prepared_data = prepare_data(data=all_results)
 
     return prepared_data
 
@@ -297,7 +297,7 @@ def load_event_logs(event: str, full_refresh: bool = False):
     else:
         info("Extracting logs")
 
-        results = extract_logs(event, start_date, end_date)
+        results = extract_mailgun_events(event, start_date, end_date)
 
         info(f"Results length: {len(results)}")
 

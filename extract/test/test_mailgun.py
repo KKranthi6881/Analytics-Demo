@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 import requests
 from extract.mailgun.src.execute import (
-    extract_mailgun_events,
+    prepare_data,
     get_logs,
     get_mailgun_chunk_size,
     mailgun_config,
@@ -147,7 +147,7 @@ def test_prepare_data(input_data, expected_output):
     - Case with flat structures
     - Empty input
     """
-    result = extract_mailgun_events(input_data)
+    result = prepare_data(input_data)
 
     assert result == expected_output
 

@@ -40,10 +40,10 @@ all_duo_monthly_seats AS (
     IFF(duo_arr > 0, TRUE, FALSE)
       AS is_duo_subscription_paid,
     sub.turn_on_cloud_licensing,
-    CASE WHEN sub.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
-         WHEN sub.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
-         WHEN sub.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
-         WHEN sub.turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
+    CASE WHEN arr.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
+         WHEN arr.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
+         WHEN arr.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
+         WHEN arr.turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
          ELSE 'error' END
     AS license_type,
     acct.account_owner,
@@ -52,8 +52,6 @@ all_duo_monthly_seats AS (
     acct.parent_crm_account_industry, 
     acct.technical_account_manager
   FROM mart_arr_all AS arr
-  LEFT JOIN dim_subscription AS sub
-    ON arr.dim_subscription_id = sub.dim_subscription_id
   LEFT JOIN dim_crm_account AS acct
     ON acct.dim_crm_account_id = arr.dim_crm_account_id
   WHERE arr_month BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
@@ -67,12 +65,12 @@ duo_and_paired_tier AS ( --tier occurring concurrently with paid duo pro subscri
   SELECT 
     duo.*,
     detail.is_oss_or_edu_rate_plan,
-    ARRAY_TO_STRING(ARRAY_AGG(DISTINCT SPLIT_PART(tier.product_tier_name, ' - ', 2)), ', ') -- multiple product tiers can show up within the same ARR reporting week
+    ARRAY_TO_STRING(ARRAY_AGG(DISTINCT SPLIT_PART(tier.product_tier_name, ' - ', 2)), ', ') -- multiple product tiers can show up within the same ARR reporting month
       AS paired_tier,
     IFF(paired_tier IN ('Premium, Ultimate', 'Ultimate, Premium'), 'Premium & Ultimate', paired_tier)
       AS clean_paired_tier -- not able to sort within group while using SPLIT_PART function - using this method for standard results
   FROM all_duo_monthly_seats AS duo
-  LEFT JOIN mart_arr_all AS tier -- joining to get tier occuring within same week as add on
+  LEFT JOIN mart_arr_all AS tier -- joining to get tier occurring within same month as add on
     ON duo.reporting_month = tier.arr_month
     AND duo.dim_crm_account_id = tier.dim_crm_account_id
     AND duo.dim_subscription_id = tier.dim_subscription_id -- add on will be on the same subscription as the tier
@@ -92,7 +90,7 @@ sm_dedicated_duo_product_info AS ( --CTE purpose is to get product info about sm
     IFF(s.dim_installation_id IS NOT NULL, TRUE, FALSE)
       AS is_product_entity_associated_w_subscription,
     MAX(m.major_minor_version_id)
-      AS major_minor_version_id, --max major minor version within week
+      AS major_minor_version_id, --max major minor version within month
     MAX(duo.d_seats)
       AS duo_seats -- max because left join can result in duplicate records
   FROM duo_and_paired_tier AS duo
@@ -117,7 +115,7 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
     IFF(s.namespace_id IS NOT NULL, TRUE, FALSE)
       AS is_product_entity_associated_w_subscription,
     MAX(m.major_minor_version_id)
-      AS major_minor_version_id, --max major minor version within week
+      AS major_minor_version_id, --max major minor version within month
     MAX(duo.d_seats)
       AS duo_seats -- max because left join can result in duplicate records
   FROM duo_and_paired_tier AS duo

@@ -103,6 +103,5 @@ fiscal_quarter_name_fy
 dim_crm_account_id
 available_to_renew - Zuora subscriptions reflecting the amount available to renew in a given quarter
 arr_basis - SFDC opportunity amounts reflecting the amount available to renew in a given quarter
-atr_variance - variance in ATR between Zuora and SFDC
 
 {% enddocs %}

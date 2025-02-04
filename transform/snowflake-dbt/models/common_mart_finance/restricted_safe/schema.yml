@@ -123,7 +123,6 @@ models:
         - name: dim_crm_account_id
         - name: available_to_renew
         - name: arr_basis
-        - name: atr_variance
 
 
   - name: mart_processed_refunds_monthly

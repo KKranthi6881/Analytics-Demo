@@ -137,8 +137,9 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% enddocs %}
 
-{% docs dim_crm_opportunity_owner_stamped_at_sao %}
-Contains columns for opportunities indicating who the opportunity owner was along with their role and geography at the time when the opportunity became a Sales Accepted Opportunity.
+{% docs dim_crm_opportunity_partner %}
+
+Contains information about partners that assisted in either bringing in or closing an opportunity.
 
 {% enddocs %}
 

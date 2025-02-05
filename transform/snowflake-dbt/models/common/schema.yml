@@ -5704,6 +5704,14 @@ models:
         - not_null
         - unique
 
+  - name: dim_crm_opportunity_v2
+    description: '{{ doc("dim_crm_opportunity") }}'
+    columns:
+    - name: dim_crm_opportunity_id
+      tests:
+        - unique
+        - not_null
+
   - name: dim_crm_opportunity_deal
     description: '{{ doc("dim_crm_opportunity_deal") }}'
     columns:
@@ -5720,10 +5728,10 @@ models:
         - unique
         - not_null
 
-  - name: dim_crm_opportunity_owner_stamped_at_sao
-    description: '{{ doc("dim_crm_opportunity_owner_stamped_at_sao") }}'
+  - name: dim_crm_opportunity_partner
+    description: '{{ doc("dim_crm_opportunity_partner") }}'
     columns:
-    - name: dim_crm_opportunity_owner_stamped_at_sao_sk
+    - name: dim_crm_opportunity_partner_sk
       tests:
         - unique
         - not_null

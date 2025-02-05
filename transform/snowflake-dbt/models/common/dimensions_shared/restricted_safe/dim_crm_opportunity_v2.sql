@@ -40,7 +40,7 @@ WITH prep_crm_opportunity AS (
     edu_services_value,
     investment_services_value,
 
-    -- Potential columns for a opportunity_product_category dimension, to be distinguished from line items
+    -- Product info, to be distinguished from line items
     product_category,
     product_details,
     products_purchased,

@@ -39,7 +39,7 @@ all_duo_monthly_seats AS (
       AS duo_arr,
     IFF(duo_arr > 0, TRUE, FALSE)
       AS is_duo_subscription_paid,
-    sub.turn_on_cloud_licensing,
+    arr.turn_on_cloud_licensing,
     CASE WHEN arr.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
          WHEN arr.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
          WHEN arr.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'

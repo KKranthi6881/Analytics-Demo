@@ -306,7 +306,7 @@
 - name: Beginner's Guide to Building Secure Software
   type: ebook
   gitlab_epic: ''
-  url_slug: ''
+  url_slug: 'ebook-beginners-guide-secure-software'
   language: English
   form_urls: []
   landing_page_urls: []
@@ -315,7 +315,6 @@
   utm_content_name:
   - buildsecuresoftware
   sfdc_campaigns:
-  - 701PL00000KnMALYA3
   - 701PL00000MKiDLYA1
   - 701PL00000MKiDPYA1
   - 701PL00000MKiDTYA1
@@ -442,7 +441,7 @@
   utm_campaign_name: []
   utm_content_name: []
   sfdc_campaigns: []
-- name: Beginners Guide to DevOps
+- name: Beginner's Guide to DevOps
   type: ebook
   gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/2620
   url_slug: guide-to-devops
@@ -458,11 +457,8 @@
   - 701PL000002Aj2nYAC
   - 701PL000002Aj2uYAC
   - 701PL000002Aj30YAC
-  - 701PL000003SEj7YAG
-  - 701PL000003SEjCYAW
   - 701PL000008zO5DYAU
   - 701PL000008zX0KYAU
-  - 701PL00000IgIm9YAF
   - 701PL00000IgImLYAV
   - 701PL00000IgImVYAV
   - 701PL00000IgImfYAF
@@ -842,17 +838,6 @@
   - 7018X000001fJukQAE
   - 7018X000001fJuxQAE
   - 7018X000001fJvCQAU
-- name: Guide To Building Secure Software
-  type: ebook
-  gitlab_epic: ''
-  url_slug: ebook-beginners-guide-secure-software-ja-jp
-  language: Japanese
-  form_urls: []
-  landing_page_urls: []
-  utm_campaign_name: []
-  utm_content_name: []
-  sfdc_campaigns:
-  - 701PL00000KnMALYA3
 - name: Guide to Software Supply Chain Security
   type: ebook
   gitlab_epic: ''
@@ -921,7 +906,7 @@
   - 701PL000003SEjAYAW
   - 701PL000003SEjFYAW
   - 701PL00000IgImCYAV
-- name: How Automated Software Delivery makes DevOps faster and easier
+- name: How Automated Software Delivery Makes DevOps Faster and Easier
   type: ebook
   gitlab_epic: ''
   url_slug: auto-sd_aws-alliance
@@ -936,10 +921,7 @@
   - 7018X000001fJufQAE
   - 7018X000001fJusQAE
   - 7018X000001fJv6QAE
-  - 701PL000003SEjAYAW
-  - 701PL000003SEjFYAW
   - 701PL00000B8pa5YAB
-  - 701PL00000IgImCYAV
 - name: How To Improve Your Team's Productivity by Automating Software Delivery
   type: ebook
   gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/3658
@@ -1228,7 +1210,7 @@
   utm_content_name: []
   sfdc_campaigns:
   - 701PL00000Ul40ZYAR
-- name: Real-world guide to building secure software faster with DevSecOps
+- name: A Real World Guide To Building Secure Software Faster With DevSecOps
   type: ebook
   gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/4942
   url_slug: ebook-security-case-study-package
@@ -1243,7 +1225,6 @@
   - seccspackage_ebook
   sfdc_campaigns:
   - 701PL00000AzvcmYAB
-  - 701PL00000KnMALYA3
 - name: SCM For Enterprise
   type: ebook
   gitlab_epic: ''

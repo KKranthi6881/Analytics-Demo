@@ -37,6 +37,7 @@
     LEFT JOIN mart_event_namespace_daily
         ON prep_namespace_order_trial.dim_namespace_id=mart_event_namespace_daily.dim_ultimate_parent_namespace_id
     WHERE fct_trial.trial_start_date >= '2024-02-01'
+      OR fct_trial.trial_start_date IS NULL
     {{dbt_utils.group_by(n=7)}}
 
 ), trial_final AS (

@@ -5,7 +5,7 @@ from yaml import safe_load, YAMLError
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_repo_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -79,7 +79,7 @@ for pump_model in pumps:
 
     run_pumps = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_identifier,
         name=task_identifier,
         secrets=[

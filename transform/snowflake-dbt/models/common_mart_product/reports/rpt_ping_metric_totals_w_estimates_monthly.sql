@@ -32,7 +32,11 @@
       is_umau                           AS is_umau,
       SUM(monthly_metric_value)         AS recorded_usage
     FROM mart_ping_instance_metric_monthly
-        WHERE time_frame IN ('28d', 'all')
+    WHERE time_frame IN ('28d', 'all')
+      AND (
+        is_internal = FALSE
+        OR dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' --GitLab.com production installation
+      )
     {{ dbt_utils.group_by(n=14)}}
 
 --Join in adoption percentages to determine what to estimate for self managed

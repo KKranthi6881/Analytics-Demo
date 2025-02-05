@@ -139,6 +139,7 @@ fct_event_w_flags AS (
     fct_event_valid.dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be deprecated in a future MR.
     fct_event_valid.is_null_user,
     fct_event_valid.event_created_at,
+    fct_event_valid.namespace_created_at,
     fct_event_valid.event_date,
     fct_event_valid.group_name,
     fct_event_valid.section_name,
@@ -191,6 +192,7 @@ gitlab_dotcom_fact AS (
     --Time attributes
     event_created_at,
     event_date,
+    namespace_created_at,
 
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     is_null_user,
@@ -217,7 +219,7 @@ gitlab_dotcom_fact AS (
 {{ dbt_audit(
     cte_ref="gitlab_dotcom_fact",
     created_by="@iweeks",
-    updated_by="@pempey",
+    updated_by="@rkohnke",
     created_date="2022-04-09",
-    updated_date="2024-09-17"
+    updated_date="2025-01-31"
 ) }}

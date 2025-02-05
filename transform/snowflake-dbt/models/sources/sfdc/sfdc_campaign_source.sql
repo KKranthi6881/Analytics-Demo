@@ -47,6 +47,15 @@ WITH source AS (
         registration_goal__c                                                AS registration_goal,
         attendance_goal__c                                                  AS attendance_goal,
 
+        --planned results
+        planned_inquiry__c                                                  AS planned_inquiry,
+        planned_mql__c                                                      AS planned_mql,
+        planned_pipeline__c                                                 AS planned_pipeline,
+        planned_sao__c                                                      AS planned_sao,
+        planned_won__c                                                      AS planned_won,
+        total_planned_mql__c                                                AS total_planned_mql,
+        pipeline_roi__c                                                     AS planned_roi,
+        
         --results
         actualcost                                                          AS actual_cost,
         amountallopportunities                                              AS amount_all_opportunities,

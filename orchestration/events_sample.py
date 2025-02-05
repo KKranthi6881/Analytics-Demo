@@ -3,7 +3,7 @@
 import logging
 from os import environ as env
 
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 from sqlalchemy.engine import Engine
 
 
@@ -42,7 +42,7 @@ def main(engine: Engine) -> None:
         try:
             logging.info("Executing Query: {}".format(query))
             connection = engine.connect()
-            connection.execute(query)
+            execute_query_str(connection, query)
         except:
             logging.info(f"Failed to create table.")
         finally:

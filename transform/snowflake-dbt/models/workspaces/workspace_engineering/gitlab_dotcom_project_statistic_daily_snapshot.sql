@@ -72,7 +72,9 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
       project_snapshots.wiki_size,
       project_snapshots.shared_runners_seconds,
       project_snapshots.last_update_started_at,
-      COALESCE(project_snapshots.build_artifacts_size, 0) / POW(1024, 3)                                              AS build_artifacts_gb
+      COALESCE(project_snapshots.build_artifacts_size, 0) / POW(1024, 3)                                              AS build_artifacts_gb,
+      COALESCE(project_snapshots.repository_size, 0) / POW(1024, 3)                                                   AS repo_size_gb,
+      COALESCE(project_snapshots.container_registry_size, 0) / POW(1024, 3)                                           AS container_registry_gb
     FROM project_snapshots
     INNER JOIN date_details
       ON date_details.date_actual >= project_snapshots.valid_from::DATE

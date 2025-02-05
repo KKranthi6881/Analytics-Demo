@@ -7,7 +7,6 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - user_email
-            - crm_geo
             - geo_segment
     columns:
       - name: user_email

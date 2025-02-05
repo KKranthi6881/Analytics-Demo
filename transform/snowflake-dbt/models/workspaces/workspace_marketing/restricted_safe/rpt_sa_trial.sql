@@ -308,6 +308,7 @@
         END AS is_still_in_trial,
         CASE
             WHEN trial_final.trial_end_date <= CURRENT_DATE
+              AND trial_final.trial_start_date IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_finished_trial

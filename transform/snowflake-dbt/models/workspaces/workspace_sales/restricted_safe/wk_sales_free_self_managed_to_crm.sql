@@ -2,15 +2,8 @@ WITH mart_ping_instance_metric_monthly AS (
 
   SELECT * FROM {{ ref('mart_ping_instance_metric_monthly') }}
 
-),
-
--- date_range CTE
--- Purpose: Establishes the time window for analysis
--- Sets up a 3-month lookback period from current date
--- Used as a base filter throughout other CTEs to ensure consistent time range analysis
-date_range AS (
-
-  SELECT DATE_TRUNC('month', CURRENT_DATE - INTERVAL '3 months')::DATE AS start_date
+-- Sets up a 3-month lookback period from current date for analysis
+  WHERE dim_ping_date_id >= TO_CHAR(CURRENT_DATE - INTERVAL '3 months', 'YYYYMMDD')::INT
 
 ),
 
@@ -33,7 +26,6 @@ instance_mau AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY ALL
 
 ),
@@ -58,7 +50,6 @@ core_dev AS (
     MAX(CASE WHEN metrics_path = 'redis_hll_counters.ide_edit.g_edit_by_web_ide_monthly' THEN monthly_metric_value ELSE 0 END)               AS monthly_active_web_ide_users
   FROM mart_ping_instance_metric_monthly
   WHERE ping_product_tier = 'Free'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -83,7 +74,6 @@ devops AS (
     MAX(CASE WHEN metrics_path = 'redis_hll_counters.environments.users_visiting_environments_pages_monthly' THEN monthly_metric_value ELSE 0 END) AS monthly_active_environment_users
   FROM mart_ping_instance_metric_monthly
   WHERE ping_product_tier = 'Free'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -112,7 +102,6 @@ security AS (
     MAX(CASE WHEN metrics_path = 'redis_hll_counters.secure.user_secret_detection_jobs' THEN monthly_metric_value ELSE 0 END)    AS monthly_active_secret_scan_users
   FROM mart_ping_instance_metric_monthly
   WHERE ping_product_tier = 'Free'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -138,7 +127,6 @@ collab AS (
     MAX(CASE WHEN metrics_path = 'counts_monthly.aggregated_metrics.code_review_category_monthly_active_users' THEN monthly_metric_value ELSE 0 END) AS monthly_code_review_users
   FROM mart_ping_instance_metric_monthly
   WHERE ping_product_tier = 'Free'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -628,7 +616,6 @@ security_metrics_for_use_summary AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -763,7 +750,6 @@ pipeline_metrics_for_use_summary AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -906,7 +892,6 @@ collaboration_input_for_use_summary AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -1060,7 +1045,6 @@ availability_metrics_for_use_summary AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),
@@ -1254,7 +1238,6 @@ integration_metrics_for_use_summary AS (
   WHERE ping_product_tier = 'Free'
     AND ping_deployment_type = 'Self-Managed'
     AND host_name <> 'gitlab.example.com'
-    AND dim_ping_date_id >= TO_CHAR((SELECT start_date FROM date_range), 'YYYYMMDD')::INT
   GROUP BY dim_installation_id
 
 ),

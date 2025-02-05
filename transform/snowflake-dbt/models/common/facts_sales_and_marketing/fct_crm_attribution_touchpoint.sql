@@ -190,7 +190,7 @@ WITH bizible_attribution_touchpoints AS (
       mgp_base.is_mgp_channel_based,
       CASE
         WHEN mgp_base.is_mgp_channel_based = TRUE
-          AND mgp_base.sales_qualified_source = 'SDR Generated'
+          OR mgp_base.sales_qualified_source = 'SDR Generated'
           THEN TRUE
           ELSE FALSE
         END AS is_mgp_opportunity

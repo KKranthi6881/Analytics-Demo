@@ -1,4 +1,7 @@
-{{ config(materialized='table') }}
+{{ config(
+    materialized="table"
+) }}
+
 {{ simple_cte([
     ('marketo_lead_source','marketo_lead_source'),
     ('iterable_user_history_source','iterable_user_history_source'), 

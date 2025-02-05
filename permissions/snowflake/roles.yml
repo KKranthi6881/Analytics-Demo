@@ -4975,6 +4975,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5041,6 +5042,7 @@ roles:
         - workday
         - prod_reporting_safe
         - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5184,6 +5186,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5370,6 +5373,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5883,6 +5887,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -6377,6 +6382,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
   - vtatarintev:

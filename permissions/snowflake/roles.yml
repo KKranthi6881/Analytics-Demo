@@ -5036,7 +5036,11 @@ roles:
         - bamboohr_analytics
         - commonroom_sensitive
         - gainsight
+        - gainsight_customer_success
+        - gitlab_dotcom
+        - iterable
         - level_up_sensitive
+        - marketo
         - pto
         - qualtrics
         - rally

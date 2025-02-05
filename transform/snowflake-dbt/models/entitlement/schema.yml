@@ -7,7 +7,7 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - user_email
-            - geo_segment
+            - geo_pubsec_segment
     columns:
       - name: user_email
         data_tests: 

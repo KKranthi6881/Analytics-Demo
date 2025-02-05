@@ -490,8 +490,6 @@ models:
           description: The Sales Qualified Source field on the Opportunity object in Salesforce. 
         - name: deal_path_name
           description: The Deal Path field on the Opportunity object in Salesforce. 
-        - name: sales_type
-          description: The Type field on the Opportunity object in Salesforce. 
         - name: subscription_type
           description: The Type field on the Opportunity object in Salesforce. 
         - name: sales_accepted_date
@@ -1107,8 +1105,6 @@ models:
           description: The Salesforce Opportunity Order Type. 
         - name: sales_qualified_source_name
           description: The Salesforce Sales Qualified Source field. 
-        - name: sales_type
-          description: The Salesforce Opportunity Type.
         - name: subscription_type
           description: The Salesforce Opportunity Type. 
         - name: opp_account_demographics_sales_segment

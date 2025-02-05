@@ -11,11 +11,10 @@
 
 basis AS (
 
-/* Booking amount and count by sales type */
+/* Booking amount and count by subscription type */
 
   SELECT
     DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
-    dim_crm_opportunity.sales_type                            AS sales_type,
     dim_crm_opportunity.subscription_type                     AS subscription_type,
     SUM(fct_crm_opportunity.amount)                           AS opportunity_amount,
     COUNT(fct_crm_opportunity.amount)                         AS opportunity_count
@@ -41,7 +40,6 @@ final AS (
     dim_date.fiscal_quarter_name_fy AS fiscal_quarter,
 
     --Additive fields
-    basis.sales_type                AS sales_type,
     basis.subscription_type         AS subscription_type,
 
     --Amounts

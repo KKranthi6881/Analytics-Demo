@@ -75,7 +75,6 @@ WITH sfdc_opportunity AS (
       sfdc_opportunity.sales_accepted_date,
       sfdc_opportunity.sales_path,
       sfdc_opportunity.sales_qualified_date,
-      sfdc_opportunity.sales_type,
       sfdc_opportunity.subscription_type,
       sfdc_opportunity.sdr_pipeline_contribution,
       sfdc_opportunity.source_buckets,

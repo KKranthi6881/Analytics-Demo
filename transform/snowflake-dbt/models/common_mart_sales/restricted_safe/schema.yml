@@ -1014,7 +1014,6 @@ models:
       - name: product_tier_name
       - name: rate_plan_charge_description
       - name: deal_path_name
-      - name: sales_type
       - name: subscription_type
       - name: order_type
       - name: seats_bucket

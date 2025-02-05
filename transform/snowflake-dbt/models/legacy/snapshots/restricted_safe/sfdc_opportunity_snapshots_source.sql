@@ -67,7 +67,6 @@ WITH source AS (
         sales_qualified_date__c                                                             AS sales_qualified_date,
         iqm_submitted_by_role__c                                                            AS iqm_submitted_by_role,
 
-        type                                                                                AS sales_type,
         type                                                                                AS subscription_type,
         {{  sfdc_source_buckets('leadsource') }}
         stagename                                                                           AS stage_name,

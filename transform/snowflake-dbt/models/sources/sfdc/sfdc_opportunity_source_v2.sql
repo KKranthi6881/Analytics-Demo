@@ -42,7 +42,7 @@ renamed AS (
     sales_path,
     sales_qualified_date,
     iqm_submitted_by_role,
-    sales_type,
+    subscription_type,
     stage_name,
 
     -- opportunity information

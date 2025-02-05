@@ -47,7 +47,7 @@ renamed AS (
     engagement_type__c::VARCHAR                               AS sales_path,
     sales_qualified_date__c::TIMESTAMP_NTZ                    AS sales_qualified_date,
     iqm_submitted_by_role__c::VARCHAR                         AS iqm_submitted_by_role,
-    type::VARCHAR                                             AS sales_type,
+    type::VARCHAR                                             AS subscription_type,
     -- MR: https://gitlab.com/gitlab-data/analytics/-/merge_requests/11214
     type::VARCHAR                                             AS subscription_type,
     stagename::VARCHAR                                        AS stage_name,

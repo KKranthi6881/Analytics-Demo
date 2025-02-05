@@ -70,7 +70,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
 
 /transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru
+/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza
 /transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @michellecooper @iweeks @snalamaru
 /transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
 /transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza

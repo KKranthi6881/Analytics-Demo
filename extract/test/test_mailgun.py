@@ -10,7 +10,7 @@ import pytest
 import requests
 from extract.mailgun.src.execute import (
     prepare_data,
-    get_logs,
+    get_mailgun_events,
     get_mailgun_chunk_size,
     mailgun_config,
     prepare_upload_file,
@@ -83,7 +83,7 @@ def test_get_logs(mock_get):
     }
 
     # Execute function
-    response = get_logs(**test_params)
+    response = get_mailgun_events(**test_params)
     response_data = response.json()
 
     # Verify response structure and content

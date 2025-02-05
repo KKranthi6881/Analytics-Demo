@@ -35,7 +35,7 @@ def get_mailgun_chunk_size(seq: List, size: int) -> Iterator[List]:
     return (seq[pos : pos + size] for pos in range(0, len(seq), size))
 
 
-def get_logs(
+def get_mailgun_events(
     domain: str, event: str, formatted_start_date: str, formatted_end_date: str
 ) -> requests.Response:
     """
@@ -163,7 +163,7 @@ def extract_mailgun_events(
             if page_token:
                 response = get_paginated_response(page_token)
             else:
-                response = get_logs(
+                response = get_mailgun_events(
                     domain, event, formatted_start_date, formatted_end_date
                 )
 
@@ -219,7 +219,7 @@ def check_response(
     formatted_end_date = utils.format_datetime(end_date)
 
     for domain in mailgun_domains:
-        response = get_logs(
+        response = get_mailgun_events(
             domain=domain,
             event=event,
             formatted_start_date=formatted_start_date,

@@ -3,7 +3,7 @@ WITH mart_ping_instance_metric_monthly AS (
   SELECT * FROM {{ ref('mart_ping_instance_metric_monthly') }}
 
 -- Sets up a 3-month lookback period from current date for analysis
-  WHERE dim_ping_date_id >= TO_CHAR(CURRENT_DATE - INTERVAL '3 months', 'YYYYMMDD')::INT
+  WHERE dim_ping_date_id >= TO_CHAR(DATE_TRUNC('month', CURRENT_DATE - INTERVAL '3 months'), 'YYYYMMDD')::INT
 
 ),
 

@@ -3310,6 +3310,7 @@ roles:
   - bbutterfield:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -4387,6 +4388,7 @@ roles:
   - marntz:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -6336,6 +6338,7 @@ roles:
   - dgonzalez:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:

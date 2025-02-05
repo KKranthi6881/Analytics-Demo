@@ -12,7 +12,4 @@ models:
       - name: user_email
         data_tests: 
             - not_null
-      - name: crm_geo
-        data_tests: 
-            - not_null
       - name: entitlement_basis

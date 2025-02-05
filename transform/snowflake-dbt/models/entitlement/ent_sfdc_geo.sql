@@ -136,7 +136,7 @@ tableau_safe_users AS (
 ),
 
 geo_users AS (
-  -- This CTE if for filtering to a list of Salesforce users that have an assigned geo.
+  -- This CTE is for filtering to a list of Salesforce users that have an assigned geo.
   SELECT
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
@@ -150,7 +150,8 @@ geo_users AS (
 ),
 
 all_accounts AS (
-  -- Regular access for all geos
+  -- This CTE is for filtering to a list of Salesforce users that have no assigned geo but 
+  -- have SAFE access and one of the target Salesforce user roles
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -232,7 +233,8 @@ channel_sfdc_users AS (
 ),
 
 non_sfdc_safe AS (
-  -- Regular access for non-AMER geos
+  -- This CTE if for filtering to a list of Tableau that have SAFE access 
+  -- but not Salesforce access.
   SELECT
     target_geos.target_geos AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,

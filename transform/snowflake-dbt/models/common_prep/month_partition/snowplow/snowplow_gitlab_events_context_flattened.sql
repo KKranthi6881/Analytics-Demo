@@ -167,7 +167,7 @@ WITH filtered_source as (
             {'field':'context_tokens_used', 'data_type':'int'},
             {'field':'debounce_interval', 'data_type':'int'},
             {'field':'region'},
-            {'field': 'context_items', 'formula':"f.value['data']['context_items'][0]:resolution_strategy", 'alias': 'resolution_strategy'}
+            {'field': 'context_items', 'formula':"context_items[0]:resolution_strategy", 'alias': 'resolution_strategy'}
             ]
         )
       }},

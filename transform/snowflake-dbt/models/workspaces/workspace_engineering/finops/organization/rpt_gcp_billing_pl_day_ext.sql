@@ -32,7 +32,7 @@ join_product_component AS (
     CASE
       WHEN from_mapping LIKE '%haproxy%'
         THEN NULL
-      ELSE pl_category
+      ELSE pl_category -- removing P&L Category for all data coming from Mimir, per this issue: https://gitlab.com/gitlab-data/analytics/-/issues/22826
     END AS pl_category
   FROM pl_day
   

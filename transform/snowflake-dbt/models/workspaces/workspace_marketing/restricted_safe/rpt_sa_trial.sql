@@ -296,6 +296,11 @@
         task_base.sa_task_count,
         task_base.last_account_task_date,
         CASE
+            WHEN trial_final.trial_start_date IS NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS has_not_started_trial,
+        CASE
             WHEN trial_final.trial_start_date <= CURRENT_DATE
                 AND trial_final.trial_end_date > CURRENT_DATE
             THEN TRUE

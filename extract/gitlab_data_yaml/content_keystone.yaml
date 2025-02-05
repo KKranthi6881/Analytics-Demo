@@ -86,7 +86,7 @@
 - name: '2024 Global DevSecOps Report: Application security in the digital age'
   type: research report
   gitlab_epic: ''
-  url_slug: 2024-devsecops-report
+  url_slug: 2024-devsecops-report-security-compliance
   language: English
   form_urls: []
   landing_page_urls: []
@@ -266,7 +266,6 @@
   form_urls: []
   landing_page_urls: []
   utm_campaign_name:
-  - booksecuritycasestudypackage
   utm_content_name:
   - x_personanurturebuyersfrench_email
   sfdc_campaigns: []
@@ -849,26 +848,6 @@
   utm_content_name:
   - ebook-softwaresupplychain-ko-kr
   sfdc_campaigns: []
-- name: Guide to Getting Started in DevOps (Beginner's Guide to DevOps)
-  type: ebook
-  gitlab_epic: ''
-  url_slug: guide-to-getting-devops-ko-kr
-  language: Korean
-  form_urls: []
-  landing_page_urls: []
-  utm_campaign_name: []
-  utm_content_name: []
-  sfdc_campaigns: []
-- name: Guide to Getting Started in DevOps (Beginner's Guide to DevOps)
-  type: ebook
-  gitlab_epic: https://gitlab.com/groups/gitlab-com/marketing/-/epics/2603
-  url_slug: beginners-guide-devops-it
-  language: Italian
-  form_urls: []
-  landing_page_urls: []
-  utm_campaign_name: []
-  utm_content_name: []
-  sfdc_campaigns: []
 - name: Guide to Software Supply Chain Security
   type: ebook
   gitlab_epic: ''
@@ -993,7 +972,6 @@
   - 7018X000001fJudQAE
   - 7018X000001fJuqQAE
   - 7018X000001fJv3QAE
-  - 7018X000001fJv4QAE
   - 701PL000008z8GgYAI
   - 701PL000008zbyvYAA
   - 701PL00000IgImTYAV
@@ -1034,17 +1012,6 @@
   utm_content_name: []
   sfdc_campaigns:
   - 7014M000001dnYwQAI
-- name: How to convince leadership to adopt CI/CD
-  type: ebook
-  gitlab_epic: ''
-  url_slug: ''
-  language: Japanese
-  form_urls: []
-  landing_page_urls: []
-  utm_campaign_name: []
-  utm_content_name: []
-  sfdc_campaigns:
-  - 7014M000001vevbQAA
 - name: How to drive business success with DevSecOps
   type: ebook
   gitlab_epic: ''
@@ -1291,18 +1258,6 @@
   - speedtomission
   sfdc_campaigns: []
 - name: Taking Complexity Out Of Compliance
-  type: ebook
-  gitlab_epic: ''
-  url_slug: taking_complexity_ou
-  language: English
-  form_urls: []
-  landing_page_urls: []
-  utm_campaign_name:
-  - complexcomp
-  utm_content_name: []
-  sfdc_campaigns:
-  - 701PL00000SqrzOYAR
-- name: Taking the complexity out of compliance frameworks
   type: ebook
   gitlab_epic: ''
   url_slug: taking_complexity_ou

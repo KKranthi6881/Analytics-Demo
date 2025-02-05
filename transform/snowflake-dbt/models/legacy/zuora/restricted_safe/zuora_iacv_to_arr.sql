@@ -155,7 +155,7 @@ WITH sfdc_opportunity_xf AS (
     INNER JOIN true_mrr_periods
       ON filtered_charges.charge_number = true_mrr_periods.charge_number
       AND filtered_charges.charge_segment = true_mrr_periods.charge_segment  
-    {{ dbt_utils.group_by(n=26) }}      
+    {{ dbt_utils.group_by(n=25) }}      
 
 )
 

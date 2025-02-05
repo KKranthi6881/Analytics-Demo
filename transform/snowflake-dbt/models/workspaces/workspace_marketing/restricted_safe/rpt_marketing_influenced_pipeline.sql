@@ -12,32 +12,29 @@
     ('dim_date','dim_date')
 ]) }}
 
-, snapshot_dates AS (
+,  snapshot_dates AS (
+--Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
   SELECT
     date_day,
     LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
     LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM
-  dim_date 
-  WHERE day_of_fiscal_quarter = 4 
-    AND date_day >= '2023-01-31'
+  FROM dim_date 
+  WHERE (day_of_fiscal_quarter = 4 OR (current_day_of_fiscal_quarter-1 < 4 AND fiscal_quarters_ago = 0))
+    AND date_day BETWEEN '2023-01-31' AND current_date-1
+  QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
   
   UNION 
-  
---latest snapshot for current quarter
+--Latest snapshot for current quarter
   SELECT DISTINCT
   date_day,
   fiscal_year,
   fiscal_quarter,
   fiscal_quarter_name_fy
-  FROM 
-  dim_date 
-  WHERE day_of_fiscal_quarter <> 4 AND date_day = CURRENT_DATE-2 
-
+  FROM dim_date 
+  WHERE day_of_fiscal_quarter > 4 
+    AND date_day = CURRENT_DATE-1
   ORDER BY 1 DESC
-
-
 ),  attribution_touchpoint_snapshot_base AS (
     SELECT DISTINCT
     snapshot_dates.date_day AS touchpoint_snapshot_date,

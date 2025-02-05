@@ -2189,6 +2189,24 @@ tables:
       FROM packages_packages
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  pipl_users:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'pipl_users'
+    export_table_primary_key: user_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT user_id
+      , created_at
+      , updated_at
+      , initial_email_sent_at
+      , last_access_from_pipl_country_at
+      FROM pipl_users
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   project_auto_devops:
     dbt_source_model: true
     deletes_exempt: True

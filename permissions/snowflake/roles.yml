@@ -5032,9 +5032,15 @@ roles:
         - analyst_people
         - bamboohr
         - bamboohr_analytics
+        - commonroom_sensitive
+        - gainsight
+        - level_up_sensitive
         - pto
+        - qualtrics
+        - rally
         - workday
         - prod_reporting_safe
+        - zendesk
       warehouses:
         - dev_xs
       owns:

@@ -53,7 +53,7 @@ def test_get_mailgun_chunk_size(input_list, chunk_size, expected_chunks):
 
 
 @patch("requests.get")
-def test_get_logs(mock_get):
+def test_get_mailgun_events(mock_get):
     """
     Test the get_logs function with mocked API response
     """

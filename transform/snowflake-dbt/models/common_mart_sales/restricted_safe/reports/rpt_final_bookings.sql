@@ -93,7 +93,7 @@ booked_arr AS (
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN live_actuals.booked_net_arr ELSE NULL END) AS total_positive_booked_net_arr,
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN 1 ELSE NULL END) AS total_positive_booked_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=21) }}
+  {{ dbt_utils.group_by(n=20) }}
 
 ),
 
@@ -123,7 +123,7 @@ created_arr AS (
     SUM(live_actuals.created_arr) AS total_created_arr,
     SUM(live_actuals.created_deals) AS total_created_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=21) }}
+  {{ dbt_utils.group_by(n=20) }}
 
 ),
 

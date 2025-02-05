@@ -22,7 +22,7 @@ basis AS (
   LEFT JOIN dim_crm_opportunity 
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   WHERE dim_crm_opportunity.is_won = TRUE
-  {{ dbt_utils.group_by(n=3)}}
+  {{ dbt_utils.group_by(n=2)}}
   ORDER BY period, dim_crm_opportunity.subscription_type
 
 ),

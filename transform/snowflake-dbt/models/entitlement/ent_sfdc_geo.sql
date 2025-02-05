@@ -108,10 +108,7 @@ sfdc_filtered AS (
     sfdc_user_source.user_role_id,
     IFF(target_geos.target_geos IS NOT NULL, TRUE, FALSE)        AS has_user_geo,
     IFF(target_user_roles.target_roles IS NOT NULL, TRUE, FALSE) AS has_global,
-    IFF(
-      target_user_roles.target_roles IS NOT NULL
-      AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE
-    )                                                            AS has_pubsec,
+    IFF(target_user_roles.target_roles IS NOT NULL AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE) AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
     IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
@@ -144,11 +141,7 @@ geo_users AS (
     dim_crm_user_id,
     crm_user_geo AS crm_geo,
     crm_user_sales_segment,
-    CASE 
-      WHEN LOWER(crm_user_sales_segment) = 'pubsec'
-      THEN CONCAT(crm_user_geo, '-', UPPER(crm_user_sales_segment))
-      ELSE crm_user_geo
-    END AS geo_segment,
+    IFF(LOWER(crm_user_sales_segment) = 'pubsec', CONCAT(crm_user_geo, '-', UPPER(crm_user_sales_segment)), crm_user_geo) AS geo_segment,
     user_email,
     'sfdc_user_geo' AS entitlement_basis
   FROM sfdc_filtered
@@ -307,15 +300,9 @@ pubsec_user_group_override AS (
 crm_user_override AS (
   SELECT
     sfdc_filtered.user_email,
-    CASE
-      WHEN target_geos.target_geos = 'PUBSEC' THEN 'AMER'
-      ELSE target_geos.target_geos
-    END AS crm_geo,
+    IFF(target_geos.target_geos = 'PUBSEC', 'AMER', target_geos.target_geos) AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
-    CASE 
-      WHEN target_geos.target_geos = 'PUBSEC' THEN 'AMER-PUBSEC'
-      ELSE target_geos.target_geos
-    END AS geo_segment,
+    IFF(target_geos.target_geos = 'PUBSEC', 'AMER-PUBSEC', target_geos.target_geos) AS geo_segment,
     'crm_user_override' AS entitlement_basis
   FROM sfdc_filtered
   CROSS JOIN target_geos

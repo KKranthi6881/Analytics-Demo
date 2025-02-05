@@ -7,9 +7,16 @@ models:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
             - user_email
+            - crm_geo
             - geo_pubsec_segment
     columns:
       - name: user_email
+        data_tests: 
+            - not_null
+      - name: crm_geo
+        data_tests: 
+            - not_null
+      - name: geo_pubsec_segment
         data_tests: 
             - not_null
       - name: entitlement_basis

@@ -3144,6 +3144,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:

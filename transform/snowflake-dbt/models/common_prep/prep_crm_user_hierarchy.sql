@@ -251,7 +251,7 @@ user_geo_hierarchy_stamped_opportunity AS (
     NULL                                                        AS user_role_level_4,
     NULL                                                        AS user_role_level_5
   FROM prep_crm_opportunity
-  WHERE is_live = 1
+  WHERE is_live = True
     AND prep_crm_opportunity.close_fiscal_year < 2025
 
 ),
@@ -279,7 +279,7 @@ user_role_hierarchy_stamped_opportunity AS (
   FROM prep_crm_opportunity
   INNER JOIN prep_crm_user_roles
     ON prep_crm_opportunity.opportunity_owner_role = prep_crm_user_roles.user_role_name
-  WHERE is_live = 1
+  WHERE is_live = True
     AND (
       prep_crm_user_roles.user_role_level_1 IS NOT NULL
       OR LOWER(prep_crm_opportunity.opportunity_owner_role) IN ('executive', 'channel manager-programs')

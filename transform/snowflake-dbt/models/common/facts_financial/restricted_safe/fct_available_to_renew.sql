@@ -60,7 +60,7 @@ POINT TO NOTE: A mix of point 3 and 1 are being currently booked with the majori
     SELECT 
       *
     FROM {{ref('prep_crm_opportunity')}}
-    WHERE is_live = 1
+    WHERE is_live = True
 
 
 --Identifying Ramp Deals from SFDC by using Opportunity_category
@@ -73,7 +73,7 @@ POINT TO NOTE: A mix of point 3 and 1 are being currently booked with the majori
       opportunity_term	
     FROM prep_crm_opportunity					
     WHERE ssp_id IS NOT NULL 
-     AND  is_live = 1
+     AND  is_live = True
      AND opportunity_category LIKE '%Ramp Deal%'
 
 

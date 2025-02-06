@@ -5518,6 +5518,11 @@ models:
       
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
+    versions:
+      - v: 1
+        defined_in: dim_crm_opportunity.sql
+      - v: 2
+    latest_version: 1
     columns:
       - name: dim_crm_opportunity_id
         description: primary key for Salesforce Opportunities
@@ -5704,14 +5709,6 @@ models:
         - not_null
         - unique
 
-  - name: dim_crm_opportunity_v2
-    description: '{{ doc("dim_crm_opportunity") }}'
-    columns:
-    - name: dim_crm_opportunity_id
-      tests:
-        - unique
-        - not_null
-
   - name: dim_crm_opportunity_deal
     description: '{{ doc("dim_crm_opportunity_deal") }}'
     columns:
@@ -5797,6 +5794,11 @@ models:
 
   - name: fct_crm_opportunity
     description: '{{ doc("fct_crm_opportunity") }}'
+    versions:
+      - v: 1
+        defined_in: fct_crm_opportunity.sql
+      - v: 2
+    latest_version: 1
     columns:
       - name: dim_crm_opportunity_id
         description: A dbt generated surrogate key combining the sfdc_record_id and the sales_accepted_date.
@@ -6065,15 +6067,6 @@ models:
         description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
       - name: aggregate_partner
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-
-  - name: fct_crm_opportunity_v2
-    description: '{{ doc("fct_crm_opportunity_v2") }}'
-    columns:
-      - name: dim_crm_opportunity_id
-        description: The ID of each opportunity related to this fact table.
-        data_tests:
-          - not_null
-          - unique
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'

@@ -7,11 +7,10 @@ WITH prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity',v=2)}}
-    WHERE is_live = TRUE
 
-), final AS (
+), distinct_values AS (
 
-  SELECT 
+  SELECT DISTINCT
 
     -- Primary Key
     dim_crm_opportunity_id,  
@@ -99,4 +98,4 @@ WITH prep_crm_opportunity AS (
 
 )
 SELECT *
-FROM final
+FROM distinct_values

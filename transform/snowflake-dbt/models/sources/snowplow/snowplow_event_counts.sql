@@ -7,7 +7,7 @@
     merge_sum_columns = ['event_count'],
     on_schema_change = "sync_all_columns",
     tmp_relation_type = "table",
-    cluster_by = ['SUBSTRING(clean_event_id, 1, 4)', 'last_uploaded_at'],
+    cluster_by = ['SUBSTRING(clean_event_id, 1, 4)', 'last_uploaded_at::DATE'],
     automatic_clustering = true,
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
@@ -19,6 +19,8 @@ WITH gitlab AS (
     uploaded_at
   FROM {{ ref('snowplow_gitlab_good_events_source') }}
   WHERE clean_event_id IS NOT NULL
+    AND TRY_TO_TIMESTAMP(derived_tstamp) is NOT NULL
+    AND app_id is NOT NULL
   {% if is_incremental() %}
     AND uploaded_at > (SELECT MAX(last_uploaded_at) FROM {{ this }})
   {% endif %}

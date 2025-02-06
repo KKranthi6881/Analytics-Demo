@@ -15,7 +15,7 @@ WITH source AS (
     delivery::VARCHAR                 AS delivery.
     opp::VARCHAR                      AS opp,
     covered_topics::VARCHAR           AS covered_topics,
-    host_users::VARCHAR               AS  host_users, 
+    host_users::VARCHAR               AS host_users, 
     managers::VARCHAR                 AS managers,
     url::VARCHAR                      AS url
 

@@ -24,7 +24,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@chrissharp",
+    updated_by="@jonglee1218",
     created_date="2020-11-20",
-    updated_date="2023-05-04"
+    updated_date="2025-02-05"
 ) }}

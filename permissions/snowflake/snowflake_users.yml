@@ -9,6 +9,7 @@
 - atlan_user
 - bslee
 - ddavison
+- bfulton
 - jkim
 - jlouw
 - judume-ext
@@ -16,7 +17,6 @@
 - trea
 - dgonzalez
 - aghosh
-- ahan
 - alpcohen
 - alu
 - aluis
@@ -44,12 +44,14 @@
 - dfrey
 - dmicovic
 - dpeterson
+- dpoosarla
 - dtang
 - dnel
 - dvanrooijen
 - ekim
 - eludaway
 - gholtz
+- gitlab_analytics_admin
 - mshaw
 - ebajao
 - dkim
@@ -68,6 +70,7 @@
 - jahye
 - jblevins
 - jcaine
+- jconrad
 - jdleon
 - jen-shin
 - jhackamack
@@ -85,16 +88,19 @@
 - juwong
 - jgdoyon
 - julee
+- karmstrong
 - kdietz
 - kgliksman
+- kjamoralin
 - kkloss
 - kmagda
 - kmckern
-- ksu
 - kushal
 - kvasireddy
 - krichardson
 - kgeorgeson
+- kkolpakova
+- kinsingh
 - lchilamakuru-ext
 - lkozloff
 - lsalmas
@@ -104,7 +110,9 @@
 - lzhao
 - lionel
 - lvarathan
+- marin
 - marntz
+- mbruemmer
 - mconteanu
 - mdrussell
 - mdunleavy
@@ -119,6 +127,7 @@
 - mvanremmerden
 - mvilain
 - mwielich
+- mwortschack
 - mxiao-ext
 - nbelokolodov
 - nbilgrami
@@ -150,6 +159,7 @@
 - rnealon
 - rnienaber
 - rohara
+- sbeckham
 - schaturvedi
 - sdevries
 - sguyon
@@ -163,11 +173,12 @@
 - ssuman
 - stejacks
 - stkerr
-- stseng
 - svistas
 - syasonik
 - swiskow
 - testtableau
+- tlee
+- abubakar
 - tganga
 - tgupta
 - tjayaramaraju
@@ -176,6 +187,7 @@
 - usinghal
 - vagrawal
 - vlu
+- vli
 - vmairet
 - vnagy
 - vmaheshwari

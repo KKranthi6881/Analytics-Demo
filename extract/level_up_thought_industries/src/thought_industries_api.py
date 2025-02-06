@@ -18,9 +18,9 @@ from datetime import datetime
 from logging import info
 from typing import Dict, List, Tuple
 
-from gitlabdata.orchestration_utils import make_request
+from gitlabdata.orchestration_utils import make_request, execute_query_str
 from sqlalchemy.engine.base import Engine
-from sqlalchemy.sql import text, quoted_name
+from sqlalchemy.sql import quoted_name
 from thought_industries_api_helpers import (
     is_invalid_ms_timestamp,
     iso8601_to_epoch_ts_ms,
@@ -130,19 +130,17 @@ class CursorEndpoint(ThoughtIndustries):
         """
         safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
 
-        query = text(
-            f"""
+        query = f"""
         SELECT cursor_id
         FROM {safe_schema}.cursor_state
         WHERE endpoint = :endpoint
         ORDER BY uploaded_at DESC
         LIMIT 1;
         """
-        )
 
         query_params = {"endpoint": self.name}
         with metadata_engine.connect() as connection:
-            results = connection.execute(query, query_params).fetchall()
+            results = execute_query_str(connection, query, query_params).fetchall()
         cursor = results[0][0] if results else ""
         info(f"Cursor starting position: {cursor}")
         return cursor
@@ -155,12 +153,11 @@ class CursorEndpoint(ThoughtIndustries):
         """
         safe_schema = quoted_name(self.METADATA_SCHEMA, quote=True)
 
-        query = text(
-            f"""
+        query = f"""
             INSERT INTO {safe_schema}.cursor_state (endpoint, cursor_id, uploaded_at)
             VALUES (:endpoint, :cursor_id, :uploaded_at);
             """
-        )
+
         query_params = {
             "endpoint": self.name,
             "cursor_id": cursor,
@@ -168,7 +165,7 @@ class CursorEndpoint(ThoughtIndustries):
         }
 
         with metadata_engine.connect() as connection:
-            connection.execute(query, query_params)
+            execute_query_str(connection, query, query_params)
         info(f"Wrote cursor {cursor} to cursor_state table")
 
     def fetch_from_endpoint(

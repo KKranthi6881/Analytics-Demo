@@ -22,6 +22,7 @@ renamed AS (
                 THEN email
             ELSE md5(email)
                 END                                     AS email, --masking folks who are submitting tickets! We don't need to surface that.
+        phone,
         restricted_agent                                AS is_restricted_agent,
         role,
         suspended                                       AS is_suspended,

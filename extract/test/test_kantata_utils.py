@@ -10,6 +10,7 @@ from kantata_utils import (
     have_columns_changed,
 )
 from pytest import raises
+from sqlalchemy import text
 
 
 def test_convert_timezone():

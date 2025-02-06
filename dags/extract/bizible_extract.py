@@ -6,7 +6,7 @@ from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from kubernetes_helpers import get_affinity, get_toleration
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_and_setup_extraction_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -77,7 +77,7 @@ for table_name in tables:
     # having both xcom flag flavors since we're in an airflow version where one is being deprecated
     bizible_extract = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_identifier,
         name=task_identifier,
         secrets=[

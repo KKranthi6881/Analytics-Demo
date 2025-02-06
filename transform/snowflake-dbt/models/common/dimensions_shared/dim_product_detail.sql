@@ -40,6 +40,7 @@ WITH base AS (
       annual_billing_list_price        AS annual_billing_list_price,
       is_licensed_user                 AS is_licensed_user,
       is_licensed_user_base_product    AS is_licensed_user_base_product,
+      is_licensed_user_add_on          AS is_licensed_user_add_on,
       is_arpu                          AS is_arpu
     FROM base
 )

@@ -9,7 +9,8 @@
 
 {{ simple_cte([
     ('raw_usage_data', 'version_raw_usage_data_source'),
-    ('automated_instance_service_ping', 'instance_combined_metrics')
+    ('automated_instance_service_ping', 'instance_combined_metrics'),
+    ('internal_installations', 'internal_gitlab_installations')
     ])
 
 }}
@@ -189,7 +190,7 @@
 ), final AS (
 
     SELECT
-      *,
+      combined_ping.*,
       raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users,
       TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
       (raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
@@ -198,8 +199,16 @@
       raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats,
       raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
       raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
+      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
+      CASE
+        WHEN combined_ping.hostname ILIKE 'staging.%'
+          OR combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
+        ELSE FALSE 
+      END                                                                              AS is_staging
 
     FROM combined_ping
+    LEFT JOIN internal_installations
+      ON combined_ping.dim_installation_id = internal_installations.dim_installation_id
 
 )
 

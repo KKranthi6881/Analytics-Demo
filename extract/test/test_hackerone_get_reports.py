@@ -71,26 +71,31 @@ class TestHackerOneGetReports(unittest.TestCase):
 
     def test_nullify_vulnerability_information(self):
         "Test nullify_vulnerability_information"
-        report_data = {
-            "bounties": [
-                {
-                    "relationships": {
-                        "report": {
-                            "data": {
-                                "attributes": {
-                                    "vulnerability_information": "sensitive info"
+        report_data = [
+            {
+                "bounties": [
+                    {
+                        "relationships": {
+                            "report": {
+                                "data": {
+                                    "attributes": {
+                                        "vulnerability_information": "some sensitive vulnerability information"
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            ]
-        }
+                ],
+                "created_at": "0001-01-01T00:00:00.000Z",
+                "id": "1",
+                "state": "resolved",
+            },
+        ]
 
         nullified_data = nullify_vulnerability_information(report_data)
 
         self.assertEqual(
-            nullified_data["bounties"][0]["relationships"]["report"]["data"][
+            nullified_data[0]["bounties"][0]["relationships"]["report"]["data"][
                 "attributes"
             ]["vulnerability_information"],
             "None",

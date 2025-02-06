@@ -12,32 +12,29 @@
     ('dim_date','dim_date')
 ]) }}
 
-, snapshot_dates AS (
+,  snapshot_dates AS (
+--Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
   SELECT
     date_day,
     LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
     LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM
-  dim_date 
-  WHERE day_of_fiscal_quarter = 4 
-    AND date_day >= '2023-01-31'
+  FROM dim_date 
+  WHERE (day_of_fiscal_quarter = 4 OR (current_day_of_fiscal_quarter-1 < 4 AND fiscal_quarters_ago = 0))
+    AND date_day BETWEEN '2023-01-31' AND current_date-1
+  QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
   
   UNION 
-  
---latest snapshot for current quarter
+--Latest snapshot for current quarter
   SELECT DISTINCT
   date_day,
   fiscal_year,
   fiscal_quarter,
   fiscal_quarter_name_fy
-  FROM 
-  dim_date 
-  WHERE day_of_fiscal_quarter <> 4 AND date_day = CURRENT_DATE-2 
-
+  FROM dim_date 
+  WHERE day_of_fiscal_quarter > 4 
+    AND date_day = CURRENT_DATE-1
   ORDER BY 1 DESC
-
-
 ),  attribution_touchpoint_snapshot_base AS (
     SELECT DISTINCT
     snapshot_dates.date_day AS touchpoint_snapshot_date,
@@ -76,6 +73,11 @@
     mart_crm_attribution_touchpoint.account_demographics_sales_segment AS person_sales_segment,
     mart_crm_attribution_touchpoint.touchpoint_offer_type,
     mart_crm_attribution_touchpoint.touchpoint_offer_type_grouped,
+    mart_crm_attribution_touchpoint.keystone_content_name,
+    mart_crm_attribution_touchpoint.keystone_gitlab_epic,
+    mart_crm_attribution_touchpoint.keystone_gtm,
+    mart_crm_attribution_touchpoint.keystone_url_slug,
+    mart_crm_attribution_touchpoint.keystone_type,
     dim_campaign.series_campaign_id,
     dim_campaign.series_campaign_name,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model/100 AS bizible_count_custom_model,
@@ -290,6 +292,11 @@ combined_models AS (
     attribution_touchpoint_snapshot_base.campaign_sub_region,
     attribution_touchpoint_snapshot_base.budgeted_cost,
     attribution_touchpoint_snapshot_base.actual_cost,
+    attribution_touchpoint_snapshot_base.keystone_content_name,
+    attribution_touchpoint_snapshot_base.keystone_gitlab_epic,
+    attribution_touchpoint_snapshot_base.keystone_gtm,
+    attribution_touchpoint_snapshot_base.keystone_url_slug,
+    attribution_touchpoint_snapshot_base.keystone_type,
     attribution_touchpoint_snapshot_base.utm_campaign,
     attribution_touchpoint_snapshot_base.utm_source,
     attribution_touchpoint_snapshot_base.utm_medium,
@@ -429,6 +436,11 @@ combined_models AS (
     NULL AS campaign_sub_region,
     NULL AS budgeted_cost,
     NULL AS actual_cost,
+    NULL AS keystone_content_name,
+    NULL AS keystone_gitlab_epic,
+    NULL AS keystone_gtm,
+    NULL AS keystone_url_slug,
+    NULL AS keystone_type,
     NULL AS utm_campaign,
     NULL AS utm_source,
     NULL AS utm_medium,
@@ -491,5 +503,5 @@ combined_models AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2023-04-11",
-    updated_date="2024-10-31",
+    updated_date="2024-12-19",
   ) }}

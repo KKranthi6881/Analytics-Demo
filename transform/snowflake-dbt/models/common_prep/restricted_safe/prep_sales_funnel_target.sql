@@ -6,7 +6,6 @@
 , fiscal_months AS (
 
     SELECT DISTINCT
-      fiscal_month_name_fy,
       fiscal_year,
       first_day_of_month
     FROM dim_date
@@ -27,6 +26,7 @@
       sheetload_sales_targets_source.allocated_target,
       sheetload_sales_targets_source.user_segment,
       sheetload_sales_targets_source.user_geo,
+      IFF(LOWER(sheetload_sales_targets_source.user_geo) = LOWER('pubsec'),CONCAT(sheetload_sales_targets_source.user_geo, '-', UPPER(sheetload_sales_targets_source.user_segment)), sheetload_sales_targets_source.user_geo) AS user_geo_pubsec_segment,
       sheetload_sales_targets_source.user_region,
       sheetload_sales_targets_source.user_area,
       sheetload_sales_targets_source.user_business_unit,
@@ -113,7 +113,7 @@
         fiscal_months.first_day_of_month
     FROM sheetload_sales_targets_source
     INNER JOIN fiscal_months
-      ON {{ sales_funnel_text_slugify("sheetload_sales_targets_source.month") }} = {{ sales_funnel_text_slugify("fiscal_months.fiscal_month_name_fy") }}
+      ON sheetload_sales_targets_source.month = fiscal_months.first_day_of_month
 
 )
 

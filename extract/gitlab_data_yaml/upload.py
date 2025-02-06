@@ -154,10 +154,11 @@ def manifest_reader(file_path: str):
     Read a yaml manifest file into a dictionary and return it.
     """
 
+    # for URL's in the analytics/ repo, have the option to use the current branch, if templated
+    branch = config_dict.get("GIT_BRANCH", "master")
     with open(file=file_path, mode="r", encoding="utf8") as file:
-        manifest_dict = yaml.load(file, Loader=yaml.FullLoader)
-
-    return manifest_dict
+        content = file.read().format(branch=branch)
+        return yaml.safe_load(content)
 
 
 def get_base_url(url_specification, table_name: str) -> str:

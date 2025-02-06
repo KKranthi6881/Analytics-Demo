@@ -97,6 +97,7 @@ dag = DAG(
 
 
 def generate_dbt_command(vars_dict):
+    vars_dict.update({"is_backfill": True, "full_refresh_force": True})
     json_dict = json.dumps(vars_dict)
 
     dbt_generate_command = f""" 

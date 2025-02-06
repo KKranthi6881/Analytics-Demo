@@ -489,4 +489,3 @@ final AS (
     created_date="2021-01-05",
     updated_date="2024-04-23"
 ) }}
-

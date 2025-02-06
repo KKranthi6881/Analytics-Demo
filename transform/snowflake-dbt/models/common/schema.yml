@@ -3542,6 +3542,10 @@ models:
         description: '{{ doc("is_umau") }}'
       - name: is_health_score_metric
         description: '{{ doc("is_health_score_metric") }}'
+      - name: is_lighthouse_metric
+        description: '{{ doc("is_lighthouse_metric") }}'
+      - name: is_leading_indicator_metric
+        description: '{{ doc("is_leading_indicator_metric") }}'
       - name: snapshot_date
         description: '{{ doc("snapshot_date_ping_metric") }}'
       - name: uploaded_at

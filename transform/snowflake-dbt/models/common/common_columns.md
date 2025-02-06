@@ -2524,6 +2524,18 @@ Number of days since created date of opportunity till its closure. For renewal o
 
 {% enddocs %}
 
+{% docs is_lighthouse_metric %}
+
+ Boolean flag set to True if the metric is a [Lightouse Metric](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
+{% docs is_leading_indicator_metric %}
+
+ Boolean flag set to True if the metric is a [Leading Indicator](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
 {% docs report_target_date %}
 
 Target_Date + 1. This is used in Sisense when comparing QTD targets vs actuals for the current date.

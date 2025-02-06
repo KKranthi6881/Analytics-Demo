@@ -96,7 +96,7 @@
       sfdc_users.user_segment_grouped                                                                                                 AS crm_user_sales_segment_grouped,
       {{ dbt_utils.generate_surrogate_key(['sfdc_users.user_geo']) }}                                                                 AS dim_crm_user_geo_id,
       sfdc_users.user_geo                                                                                                             AS crm_user_geo,
-      IFF(LOWER(sfdc_users.user_geo) = LOWER('pubsec'), CONCAT(sfdc_users.user_geo, '-', UPPER(sfdc_users.user_segment), sfdc_users.user_geo) AS crm_user_geo_pubsec_segment,                                                                                            AS crm_user_geo_pubsec_segment,
+      IFF(LOWER(sfdc_users.user_geo) = LOWER('pubsec'), CONCAT(sfdc_users.user_geo, '-', UPPER(sfdc_users.user_segment)), sfdc_users.user_geo) AS crm_user_geo_pubsec_segment,                                                                                            AS crm_user_geo_pubsec_segment,
       {{ dbt_utils.generate_surrogate_key(['sfdc_users.user_region']) }}                                                              AS dim_crm_user_region_id,
       sfdc_users.user_region                                                                                                          AS crm_user_region,
       {{ dbt_utils.generate_surrogate_key(['sfdc_users.user_area']) }}                                                                AS dim_crm_user_area_id,

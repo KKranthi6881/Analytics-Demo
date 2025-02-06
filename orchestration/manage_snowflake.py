@@ -345,7 +345,6 @@ class SnowflakeManager:
                 logging.info(
                     f"🚨🚨 No objects found in clone: {clone}. Have you built the database objects for {clone} yet?🚨🚨"
                 )
-                raise
 
         finally:
             logging.info("done")

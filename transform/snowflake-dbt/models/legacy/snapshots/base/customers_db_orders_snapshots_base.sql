@@ -28,14 +28,37 @@ WITH source AS (
       NULLIF(gl_namespace_name, '')::VARCHAR                  AS gitlab_namespace_name,
       amendment_type::VARCHAR                                 AS amendment_type,
       trial::BOOLEAN                                          AS order_is_trial,
-      trial_type::INTEGER                                     AS trial_type,
+
+      -- Map trial types for all trials, including historical data per this mapping: https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
+      -- Context:
+        -- 1. trial_type column was added to the customer_db_orders table on 
+        -- 2. Engineering team performed a backfill for the trial_type column, but snapshot records still require manual mapping to map subsquent changes to the trial_type column
+        -- 3. For ex - Free trials (product_rate_plan_id = 'free-plan-id') initially had NULL trial_type
+        -- 4. When these trials converted to paid plans, the trial_type remained NULL in the snapshot
+        -- 5. This manual mapping ensures consistency across all historical and current data, addressing gaps left by the backfill process
+
+      CASE 
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-plan-id' THEN 1
+        WHEN product_rate_plan_id = 'saas-gitlab-duo-pro-trial-plan-id' THEN 2
+        WHEN product_rate_plan_id = 'saas-gitlab-duo-enterprise-trial-plan-id' THEN 3
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-paid-customer-plan-id' THEN 4
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-w-duo-enterprise-trial-plan-id' THEN 5
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-paid-customer-w-duo-enterprise-trial-plan-id' THEN 6
+        WHEN product_rate_plan_id = 'premium-saas-trial-plan-id' THEN 7
+        WHEN trial_type IS NOT NULL THEN trial_type  -- Preserve existing non-NULL trial_types
+        ELSE NULL  -- Handle any other scenarios
+      END::INTEGER                                            AS trial_type_modified,
+
+      trial_type_modified                                     AS trial_type,
+
       CASE
-        WHEN trial_type::INTEGER = 1
-          THEN 'Ultimate/Premium'
-        WHEN trial_type::INTEGER = 2
-          THEN 'DuoPro'
-        WHEN trial_type::INTEGER IN (3,5,6)
-          THEN 'Duo Enterprise'
+        -- Account for the transition of trial_type 1 from representing both Ultimate and Premium trials to exclusively Ultimate trials.
+        WHEN trial_type_modified = 1 AND (order_start_date)::DATE >= DATE('2024-10-17') THEN 'Ultimate'
+        WHEN trial_type_modified = 1 AND (order_start_date)::DATE < DATE('2024-10-17') THEN 'Ultimate/Premium'
+        WHEN trial_type_modified = 2 THEN 'DuoPro'
+        WHEN trial_type_modified IN (3,5,6) THEN 'Duo Enterprise'
+        WHEN trial_type_modified = 4 THEN 'Ultimate on Premium'
+        WHEN trial_type_modified = 7 THEN 'Premium'
       END                                                     AS trial_type_name,
       last_extra_ci_minutes_sync_at::TIMESTAMP                AS last_extra_ci_minutes_sync_at,
       "DBT_VALID_FROM"::TIMESTAMP                             AS valid_from,
@@ -44,5 +67,5 @@ WITH source AS (
 
 )
 
-SELECT *
+SELECT * EXCLUDE (trial_type_modified)
 FROM renamed

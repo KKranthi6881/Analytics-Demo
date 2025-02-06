@@ -7,12 +7,12 @@ WITH source AS (
 
   SELECT
     id::NUMBER                        AS id,
-    date::VARCHAR                     AS date,
+    date::VARCHAR                     AS lab_date,
     attendance::VARCHAR               AS attendance,
     region::VARCHAR                   AS region,
     topic::VARCHAR                    AS topic,
     sfdc_id::VARCHAR                  AS sfdc_id,
-    delivery::VARCHAR                 AS delivery.
+    delivery::VARCHAR                 AS delivery,
     opp::VARCHAR                      AS opp,
     covered_topics::VARCHAR           AS covered_topics,
     host_users::VARCHAR               AS host_users, 

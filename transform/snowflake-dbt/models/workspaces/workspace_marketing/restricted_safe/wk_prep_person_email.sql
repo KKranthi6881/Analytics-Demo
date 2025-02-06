@@ -49,6 +49,8 @@
         city,
         created_at::DATE AS created_date
     FROM marketo_lead_source
+    WHERE email IS NOT NULL 
+      AND created_at IS NOT NULL
 
 ), iterable_person AS (
 
@@ -61,6 +63,7 @@
         iterable_user_fivetran_id AS iterable_user_fivetran_id,
         iterable_user_email AS email
     FROM iterable_user_history_source
+    WHERE iterable_user_email IS NOT NULL 
 
 ), crm_person AS (
 
@@ -83,6 +86,7 @@
         has_opted_out_email AS is_opted_out
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
+      AND contact_email IS NOT NULL 
     UNION ALL
     SELECT
         'SFDC' AS source_system,
@@ -104,6 +108,7 @@
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
+        AND lead_email IS NOT NULL 
 
 ), commonroom_person AS (
 
@@ -116,6 +121,7 @@
         first_activity_date AS created_date,
         organization_name AS account_name
     FROM commonroom_community_members_source
+    WHERE primary_email IS NOT NULL 
 
 ), gitlab_dotcom_person AS (
 
@@ -129,6 +135,7 @@
         role AS job_title,
         is_email_opted_in AS is_opted_in
     FROM gitlab_dotcom_users_source
+    WHERE email IS NOT NULL 
 
 ), zuora_person AS (
 
@@ -147,6 +154,7 @@
         state,
         postal_code
     FROM zuora_contact_source
+    WHERE work_email IS NOT NULL 
 
 ), customer_dot_person AS (
 
@@ -164,6 +172,7 @@
         customer_last_name AS last_name,
         customer_email AS email
     FROM customers_db_customers_source
+    WHERE customer_email IS NOT NULL
 
 ), zendesk_person AS (
 
@@ -175,6 +184,7 @@
         name,
         phone
     FROM zendesk_users_source
+    WHERE email IS NOT NULL
 
 ), qualtrics_person AS (
 
@@ -187,6 +197,7 @@
         contact_phone AS phone,
         is_unsubscribed
     FROM qualtrics_mailing_contacts
+    WHERE contact_email IS NOT NULL
 
 ), gainsight_person AS (
 
@@ -202,6 +213,7 @@
     FROM email_log_v2
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
+    WHERE email_log_v2.email_id IS NOT NULL
 
 ), level_up_person AS (
 
@@ -217,6 +229,7 @@
         zip_code AS postal_code,
         username AS email
     FROM level_up_users_source
+    WHERE username IS NOT NULL
 
     
 ), email_unioned_base AS (

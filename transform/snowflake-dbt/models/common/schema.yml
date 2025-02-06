@@ -5522,182 +5522,193 @@ models:
       
   - name: dim_crm_opportunity
     description: '{{ doc("dim_crm_opportunity") }}'
-    columns:
-      - name: dim_crm_opportunity_id
-        description: primary key for Salesforce Opportunities
-        data_tests:
-          - unique
-          - not_null
-        tags: ["tdf", "common", "sales_funnel"]
-      - name: dim_crm_account_id
-        description: Key for joining on dim_crm_account, which is the primary key for Salesforce Accounts
-      - name: opportunity_name
-      - name: dim_crm_user_id
-        description: Sourced from the opportunity owner_id this key is for joining to dim_crm_user
-        data_tests:
-          - relationships:
-              to: ref('dim_crm_user')
-              field: dim_crm_user_id
-        tags: ["tdf", "opportunity", "common", "sales_funnel"]
-      - name: lead_source
-      - name: merged_crm_opportunity_id
-        description: If the closed lost reason is that the Opp was merged into another opportunity than this field will be the id for that opportunity record.
-      - name: net_new_source_categories
-      - name: primary_campaign_source_id
-      - name: sales_accepted_date
-      - name: sales_path
-      - name: subscription_type
-      - name: source_buckets
-      - name: stage_name
-      - name: technical_evaluation_date
-      - name: deal_path
-      - name: competitors
-      - name: critical_deal_flag
-      - name: forecast_category_name
-      - name: invoice_number
-      - name: is_refund
-      - name: is_downgrade
-      - name: is_risky
-        description: risk assessment based on a case statement (See SQL)
-      - name: is_swing_deal
-      - name: is_edu_oss
-      - name: is_won
-        description: Salesforce standard field which will be true if an opportunity is in any 'won' stage_is_active
-      - name: probability
-      - name: reason_for_loss
-      - name: reason_for_loss_details
-      - name: sales_qualified_source
-        description: sourced from salesforce with 'BDR' being replaced by 'SDR' for this table
-      - name: solutions_to_be_replaced
-      - name: is_web_portal_purchase
-      - name: partner_initiated_opportunity
-      - name: user_segment
-      - name: order_type
-        description: from order_type_stamped
-      - name: opportunity_health
-      - name: risk_type
-      - name: risk_reasons
-      - name: tam_notes
-      - name: calculated_deal_size
-        description: Banded groupings of net ARR.
-      - name: competitors_amazon_code_commit_flag
-        description: One of the listed competitors is Amazon Code Commit.
-      - name: competitors_atlassian_flag
-        description: One of the listed competitors is Atlassian.
-      - name: competitors_aws_flag
-        description: one of the listed competitors is AWS.
-      - name: competitors_azure_devops_flag
-        description: One of the listed competitors is Azure DevOps.
-      - name: competitors_azure_flag
-        description: One of the listed competitors is Azure.
-      - name: competitors_bamboo_flag
-        description: One of the listed competitors is Bamboo.
-      - name: competitors_bitbucket_flag
-        description: One of the listed competitors is Bitbucket.org.
-      - name: competitors_bitbucket_server_flag
-        description: One of the listed competitors is Bitbucket Server.
-      - name: competitors_circleci_flag
-        description: One of the listed competitors is GircleCI.
-      - name: competitors_github_enterprise_flag
-        description: One of the listed competitors is Github Gnterprise.
-      - name: competitors_github_flag
-        description: One of the listed competitors is Github.com.
-      - name: competitors_gitlab_core_flag
-        description: One of the listed competitors is Gitlab Core.
-      - name: competitors_gitlab_flag
-        description: One of the listed competitors is Gitlab.com.
-      - name: competitors_jenkins_flag
-        description: One of the listed competitors is Jenkins.
-      - name: competitors_none_flag
-        description: One of the listed competitors is none.
-      - name: competitors_other_flag
-        description: One of the listed competitors is Other.
-      - name: competitors_perforce_flag
-        description: One of the listed competitors is Perforce.
-      - name: competitors_svn_flag
-        description: One of the listed competitors is SVN.
-      - name: competitors_unknown_flag
-        description: One of the listed competitors is Unknown.
-      - name: competitors_visual_studio_flag
-        description: One of the listed competitors is Visual Studio Team Services.
-      - name: reason_for_loss_calc
-        description: Grouping of reason for loss and reason for downgrade to broader categories.
-      - name: reason_for_loss_staged
-        description: Combination of reason for loss and reason for downgrade.
-      - name: report_segment
-        description: Stamped user segment.
-      - name: report_geo
-        description: Stamped user geo.
-      - name: report_region
-        description: Stamped user region.
-      - name: report_area
-        description: Stamped user area.
-      - name: report_role_name
-        description: User role name.
-      - name: report_role_level_1
-        description: User role level 1.
-      - name: report_role_level_2
-        description: User role level 2.
-      - name: report_role_level_3
-        description: User role level 3.
-      - name: report_role_level_4
-        description: User role level 4.
-      - name: report_role_level_5
-        description: User role level 5.
-      - name: stage_name_3plus
-        description: Grouping of stage names where all stages with numbers <=2 are in Pipeline and all above are +3 Pipeline.
-      - name: stage_name_4plus
-        description: Grouping of stage names where all stages with numbers <=3 are in Pipeline and all above are +4 Pipeline.
-      - name: order_type
-        description: '{{ doc("order_type") }}'
-      - name: order_type_current
-        description: '{{ doc("order_type_current") }}'
-      - name: vsa_readout
-        description: '{{ doc("vsa_readout") }}'
-      - name: vsa_start_date
-        description: '{{ doc("vsa_start_date") }}'
-      - name: vsa_url
-        description: '{{ doc("vsa_url") }}'
-      - name: vsa_status
-        description: '{{ doc("vsa_status") }}'
-      - name: vsa_end_date
-        description: '{{ doc("vsa_end_date") }}'
-      - name: downgrade_details
-        description: '{{ doc("downgrade_details") }}'
-      - name: intended_product_tier
-        description: '{{ doc("intended_product_tier") }}'
-      - name: dim_parent_crm_opportunity_id
-        description: '{{ doc("dim_parent_crm_opportunity_id") }}'
-      - name: next_steps
-        description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
-      - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
-      - name: qsr_notes
-        description: '{{ doc("qsr_notes") }}'
-      - name: qsr_status  
-        description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
-      - name: manager_confidence
-      - name: renewal_risk_category
-        description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
-      - name: renewal_swing_arr
-        description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
-      - name: renewal_manager
-        description:  Renewals Manager supporting this Opportunity
-      - name: renewal_forecast_health
-        description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: ptc_predicted_arr
-        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
-      - name: ptc_predicted_renewal_risk_category
-        description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
-      - name: startup_type
-        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-
+    versions:
+      - v: 1
+        defined_in: dim_crm_opportunity.sql
+        columns:
+          - name: dim_crm_opportunity_id
+            description: primary key for Salesforce Opportunities
+            data_tests:
+              - unique
+              - not_null
+            tags: ["tdf", "common", "sales_funnel"]
+          - name: dim_crm_account_id
+            description: Key for joining on dim_crm_account, which is the primary key for Salesforce Accounts
+          - name: opportunity_name
+          - name: dim_crm_user_id
+            description: Sourced from the opportunity owner_id this key is for joining to dim_crm_user
+            data_tests:
+              - relationships:
+                  to: ref('dim_crm_user')
+                  field: dim_crm_user_id
+            tags: ["tdf", "opportunity", "common", "sales_funnel"]
+          - name: lead_source
+          - name: merged_crm_opportunity_id
+            description: If the closed lost reason is that the Opp was merged into another opportunity than this field will be the id for that opportunity record.
+          - name: net_new_source_categories
+          - name: primary_campaign_source_id
+          - name: sales_accepted_date
+          - name: sales_path
+          - name: subscription_type
+          - name: source_buckets
+          - name: stage_name
+          - name: technical_evaluation_date
+          - name: deal_path
+          - name: competitors
+          - name: critical_deal_flag
+          - name: forecast_category_name
+          - name: invoice_number
+          - name: is_refund
+          - name: is_downgrade
+          - name: is_risky
+            description: risk assessment based on a case statement (See SQL)
+          - name: is_swing_deal
+          - name: is_edu_oss
+          - name: is_won
+            description: Salesforce standard field which will be true if an opportunity is in any 'won' stage_is_active
+          - name: probability
+          - name: reason_for_loss
+          - name: reason_for_loss_details
+          - name: sales_qualified_source
+            description: sourced from salesforce with 'BDR' being replaced by 'SDR' for this table
+          - name: solutions_to_be_replaced
+          - name: is_web_portal_purchase
+          - name: partner_initiated_opportunity
+          - name: user_segment
+          - name: order_type
+            description: from order_type_stamped
+          - name: opportunity_health
+          - name: risk_type
+          - name: risk_reasons
+          - name: tam_notes
+          - name: calculated_deal_size
+            description: Banded groupings of net ARR.
+          - name: competitors_amazon_code_commit_flag
+            description: One of the listed competitors is Amazon Code Commit.
+          - name: competitors_atlassian_flag
+            description: One of the listed competitors is Atlassian.
+          - name: competitors_aws_flag
+            description: one of the listed competitors is AWS.
+          - name: competitors_azure_devops_flag
+            description: One of the listed competitors is Azure DevOps.
+          - name: competitors_azure_flag
+            description: One of the listed competitors is Azure.
+          - name: competitors_bamboo_flag
+            description: One of the listed competitors is Bamboo.
+          - name: competitors_bitbucket_flag
+            description: One of the listed competitors is Bitbucket.org.
+          - name: competitors_bitbucket_server_flag
+            description: One of the listed competitors is Bitbucket Server.
+          - name: competitors_circleci_flag
+            description: One of the listed competitors is GircleCI.
+          - name: competitors_github_enterprise_flag
+            description: One of the listed competitors is Github Gnterprise.
+          - name: competitors_github_flag
+            description: One of the listed competitors is Github.com.
+          - name: competitors_gitlab_core_flag
+            description: One of the listed competitors is Gitlab Core.
+          - name: competitors_gitlab_flag
+            description: One of the listed competitors is Gitlab.com.
+          - name: competitors_jenkins_flag
+            description: One of the listed competitors is Jenkins.
+          - name: competitors_none_flag
+            description: One of the listed competitors is none.
+          - name: competitors_other_flag
+            description: One of the listed competitors is Other.
+          - name: competitors_perforce_flag
+            description: One of the listed competitors is Perforce.
+          - name: competitors_svn_flag
+            description: One of the listed competitors is SVN.
+          - name: competitors_unknown_flag
+            description: One of the listed competitors is Unknown.
+          - name: competitors_visual_studio_flag
+            description: One of the listed competitors is Visual Studio Team Services.
+          - name: reason_for_loss_calc
+            description: Grouping of reason for loss and reason for downgrade to broader categories.
+          - name: reason_for_loss_staged
+            description: Combination of reason for loss and reason for downgrade.
+          - name: report_segment
+            description: Stamped user segment.
+          - name: report_geo
+            description: Stamped user geo.
+          - name: report_region
+            description: Stamped user region.
+          - name: report_area
+            description: Stamped user area.
+          - name: report_role_name
+            description: User role name.
+          - name: report_role_level_1
+            description: User role level 1.
+          - name: report_role_level_2
+            description: User role level 2.
+          - name: report_role_level_3
+            description: User role level 3.
+          - name: report_role_level_4
+            description: User role level 4.
+          - name: report_role_level_5
+            description: User role level 5.
+          - name: stage_name_3plus
+            description: Grouping of stage names where all stages with numbers <=2 are in Pipeline and all above are +3 Pipeline.
+          - name: stage_name_4plus
+            description: Grouping of stage names where all stages with numbers <=3 are in Pipeline and all above are +4 Pipeline.
+          - name: order_type
+            description: '{{ doc("order_type") }}'
+          - name: order_type_current
+            description: '{{ doc("order_type_current") }}'
+          - name: vsa_readout
+            description: '{{ doc("vsa_readout") }}'
+          - name: vsa_start_date
+            description: '{{ doc("vsa_start_date") }}'
+          - name: vsa_url
+            description: '{{ doc("vsa_url") }}'
+          - name: vsa_status
+            description: '{{ doc("vsa_status") }}'
+          - name: vsa_end_date
+            description: '{{ doc("vsa_end_date") }}'
+          - name: downgrade_details
+            description: '{{ doc("downgrade_details") }}'
+          - name: intended_product_tier
+            description: '{{ doc("intended_product_tier") }}'
+          - name: dim_parent_crm_opportunity_id
+            description: '{{ doc("dim_parent_crm_opportunity_id") }}'
+          - name: next_steps
+            description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+          - name: auto_renewal_status
+            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+          - name: qsr_notes
+            description: '{{ doc("qsr_notes") }}'
+          - name: qsr_status  
+            description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
+          - name: manager_confidence
+          - name: renewal_risk_category
+            description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+          - name: renewal_swing_arr
+            description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+          - name: renewal_manager
+            description:  Renewals Manager supporting this Opportunity
+          - name: renewal_forecast_health
+            description: Red, Yellow, Green health rating based on the Net ARR field
+          - name: ptc_predicted_arr
+            description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+          - name: ptc_predicted_renewal_risk_category
+            description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+          - name: professional_services_value
+            description: Amount on an opportunity that is from Professional Services only
+          - name: edu_services_value
+            description: Amount on an opportunity that is from Educational Services only
+          - name: investment_services_value
+            description: Amount on an opportunity that is from Investment Services only
+          - name: startup_type
+            description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - v: 2
+        columns:
+        - name: dim_crm_opportunity_id
+          description: Unique identifier per fact table row for opportunities, combining their snapshot date and dim_crm_opportunity_id.
+          data_tests:
+            - unique
+            - not_null
+    latest_version: 1
+    
   - name: dim_crm_command_plan
     description: '{{ doc("dim_crm_command_plan") }}'
     columns:

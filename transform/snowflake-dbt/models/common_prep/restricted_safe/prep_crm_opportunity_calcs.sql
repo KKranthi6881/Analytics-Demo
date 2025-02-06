@@ -13,7 +13,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ ref('sfdc_opportunity_snapshots_source', v='2') }}
+  FROM {{ ref('sfdc_opportunity_snapshots_source') }}
 
 ),
 
@@ -42,7 +42,7 @@ calculations AS (
   SELECT
     -- Pull all fields from the source table
     {{ dbt_utils.star(
-        from=ref('sfdc_opportunity_snapshots_source', v='2'), 
+        from=ref('sfdc_opportunity_snapshots_source'), 
         except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees'],
       ) 
     }},

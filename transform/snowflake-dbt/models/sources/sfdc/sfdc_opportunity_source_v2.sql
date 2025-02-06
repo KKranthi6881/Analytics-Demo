@@ -5,7 +5,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ref('sfdc_opportunity_snapshots_source', v='2')}}
+  FROM {{ref('sfdc_opportunity_snapshots_source')}}
   WHERE dbt_valid_to IS NULL
 
 ),

@@ -5,15 +5,15 @@
 WITH source_data AS (
 
     SELECT *
-    FROM {{ ref('sfdc_opportunity_source') }}
-    WHERE order_type_stamped IS NOT NULL
-      AND NOT is_deleted
+    FROM {{ ref('prep_crm_opportunity') }}
+    WHERE is_live = True
+      AND order_type IS NOT NULL
 
 ), unioned AS (
 
     SELECT DISTINCT
-      {{ dbt_utils.generate_surrogate_key(['order_type_stamped']) }}  AS dim_order_type_id,
-      order_type_stamped                                     AS order_type_name,
+      {{ dbt_utils.generate_surrogate_key(['order_type']) }}  AS dim_order_type_id,
+      order_type                                              AS order_type_name,
       order_type_grouped
     FROM source_data
 

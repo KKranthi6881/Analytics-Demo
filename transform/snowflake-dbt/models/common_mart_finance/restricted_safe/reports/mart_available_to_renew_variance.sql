@@ -37,7 +37,7 @@ opportunity_information AS (
     END)                     AS subscription_renewal_date,
     SUM(arr_basis_for_clari) AS arr_basis_for_clari
   FROM mart_crm_opportunity
-  WHERE sales_type = 'Renewal'
+  WHERE subscription_type = 'Renewal'
     AND stage_name != '10-Duplicate'
     AND is_jihu_account != 'TRUE'
   {{ dbt_utils.group_by(n=2) }}

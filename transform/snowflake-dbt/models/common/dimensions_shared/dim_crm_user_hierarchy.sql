@@ -15,7 +15,6 @@ WITH source AS (
     crm_user_sales_segment,
     dim_crm_user_sales_segment_id,
     crm_user_geo,
-    crm_user_geo_pubsec_segment,
     dim_crm_user_geo_id,
     crm_user_region,
     dim_crm_user_region_id,
@@ -44,7 +43,7 @@ WITH source AS (
 {{ dbt_audit(
     cte_ref="source",
     created_by="@mcooperDD",
-    updated_by="@jonglee1218",
+    updated_by="@chrissharp",
     created_date="2021-01-05",
-    updated_date="2025-02-05"
+    updated_date="2024-04-23"
 ) }}

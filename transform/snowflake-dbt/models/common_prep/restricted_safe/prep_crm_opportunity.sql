@@ -153,7 +153,6 @@
       partner_account.partner_track AS partner_account_partner_track,
       sfdc_account_snapshot.is_jihu_account,
       sfdc_account_snapshot.dim_parent_crm_account_id,
-      sfdc_opportunity_snapshots_source.number_of_sa_activity_tasks,
       CASE
         WHEN sfdc_opportunity_snapshots_source.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
                                                               'Closed Won', '10-Duplicate')
@@ -252,7 +251,6 @@
       partner_account.partner_track                                                                         AS partner_account_partner_track,
       sfdc_account.is_jihu_account,
       sfdc_account.dim_parent_crm_account_id                                                                AS dim_parent_crm_account_id,
-      sfdc_opportunity_source.number_of_sa_activity_tasks,
       CASE
         WHEN sfdc_opportunity_source.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
                                                     'Closed Won', '10-Duplicate')
@@ -1474,5 +1472,5 @@ LEFT JOIN cw_base
     created_by="@michellecooper",
     updated_by="@jonglee1218",
     created_date="2022-02-23",
-    updated_date="2025-02-05"
+    updated_date="2025-02-06"
 ) }}

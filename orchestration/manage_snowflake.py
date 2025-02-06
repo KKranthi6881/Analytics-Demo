@@ -340,7 +340,6 @@ class SnowflakeManager:
                     logging.info(
                         f"🚨 upstream objects in {clone} did not match upstream grants for {role} 🚨"
                     )
-                    raise
 
             else:
                 logging.info(

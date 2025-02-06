@@ -24,7 +24,7 @@
 
     SELECT *
     FROM prep_crm_opportunity
-    WHERE is_live = True
+    WHERE is_live = 1
 
 ), final_opportunities AS (
 

@@ -52,7 +52,7 @@
     SELECT 
       *
     FROM {{ref('prep_crm_opportunity')}}
-    WHERE is_live = True
+    WHERE is_live = 1
 
 
 --Identifying Ramp Deals from SF by using Opportunity_category
@@ -65,7 +65,7 @@
       opportunity_term	
     FROM prep_crm_opportunity					
     WHERE ssp_id IS NOT NULL 
-     AND is_live = True
+     AND is_live = 1
      AND opportunity_category LIKE '%Ramp Deal%'
 
 

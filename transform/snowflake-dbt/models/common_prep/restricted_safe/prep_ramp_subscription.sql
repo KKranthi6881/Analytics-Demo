@@ -21,7 +21,7 @@ prep_crm_opportunity_prep AS (
 
 SELECT *
 FROM prep_crm_opportunity
-WHERE is_live = True
+WHERE is_live = 1
 
 ),
 

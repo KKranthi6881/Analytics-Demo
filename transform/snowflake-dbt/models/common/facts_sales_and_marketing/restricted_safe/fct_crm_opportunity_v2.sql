@@ -53,10 +53,8 @@ WITH prep_crm_opportunity AS (
         'competitors_perforce_flag','competitors_visual_studio_flag','competitors_azure_flag',
         'competitors_amazon_code_commit_flag','competitors_circleci_flag','competitors_bamboo_flag','competitors_aws_flag'
     ]) }}                                                                                                                     AS dim_crm_opportunity_flags_sk,
-    {{ dbt_utils.generate_surrogate_key([
-        'deal_path','opportunity_deal_size','deal_category','deal_group','deal_size','calculated_deal_size',
-        'deal_path_engagement','critical_deal_flag'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_deal_sk,
+    {{ dbt_utils.generate_surrogate_key(['deal_path', 'opportunity_deal_size', 'deal_category', 'deal_group', 'deal_size', 
+        'calculated_deal_size', 'deal_path_engagement']) }}                                                                   AS dim_crm_opportunity_deal_sk, 
     {{ dbt_utils.generate_surrogate_key([
         'primary_campaign_source_id','generated_source','lead_source','net_new_source_categories','sales_qualified_source',
         'sales_qualified_source_grouped','sales_path','sales_type','subscription_type','source_buckets',

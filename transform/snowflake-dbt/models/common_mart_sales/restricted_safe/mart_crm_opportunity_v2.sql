@@ -2,19 +2,8 @@
     tags=["six_hourly"]
 ) }}
 
-{# {{ simple_cte([
 
-    ('dim_crm_opportunity','dim_crm_opportunity')
-]) }}, #}
-
-WITH dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity',v=2) }}
-
-),
-
-date_info AS (
+WITH date_info AS (
 
   SELECT
     date_id,
@@ -29,30 +18,30 @@ date_info AS (
 
 fct_crm_opportunity_date_ids AS (
 
-  select  
-      crm_opportunity_snapshot_id,
-      -- Key Dates
-      created_date_id,
-      sales_accepted_date_id,
-      sales_qualified_date_id,
-      close_date_id,
-      arr_created_date_id,
-      last_activity_date_id,
-      sales_last_activity_date_id,
-      subscription_start_date_id,
-      subscription_end_date_id,
-      technical_evaluation_date_id,
+  SELECT  
+    crm_opportunity_snapshot_id,
+    -- Key Dates
+    created_date_id,
+    sales_accepted_date_id,
+    sales_qualified_date_id,
+    close_date_id,
+    arr_created_date_id,
+    last_activity_date_id,
+    sales_last_activity_date_id,
+    subscription_start_date_id,
+    subscription_end_date_id,
+    technical_evaluation_date_id,
 
-      -- Stage Progression Dates
-      stage_0_pending_acceptance_date_id,
-      stage_1_discovery_date_id,
-      stage_2_scoping_date_id,
-      stage_3_technical_evaluation_date_id,
-      stage_4_proposal_date_id,
-      stage_5_negotiating_date_id,
-      stage_6_awaiting_signature_date_id,
-      stage_6_closed_won_date_id,
-      stage_6_closed_lost_date_id
+    -- Stage Progression Dates
+    stage_0_pending_acceptance_date_id,
+    stage_1_discovery_date_id,
+    stage_2_scoping_date_id,
+    stage_3_technical_evaluation_date_id,
+    stage_4_proposal_date_id,
+    stage_5_negotiating_date_id,
+    stage_6_awaiting_signature_date_id,
+    stage_6_closed_won_date_id,
+    stage_6_closed_lost_date_id
   FROM {{ ref('fct_crm_opportunity',v=2) }}
 
 ),
@@ -208,29 +197,37 @@ FROM fct_crm_opportunity_date_ids
   LEFT JOIN date_info AS arr_created_date
     ON fct_crm_opportunity_date_ids.arr_created_date_id = arr_created_date.date_id
 
-
-),
-
-fct_crm_opportunity_base AS (
-
-  SELECT 
-    {{ dbt_utils.star(from=ref('fct_crm_opportunity',v=2), except=['created_date_id', 'sales_accepted_date_id', 'sales_qualified_date_id', 'close_date_id', 'arr_created_date_id', 'last_activity_date_id', 'sales_last_activity_date_id', 'subscription_start_date_id', 'subscription_end_date_id', 'stage_0_pending_acceptance_date_id', 'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id']) }}
-  FROM {{ ref('fct_crm_opportunity',v=2) }}
-
 ),
 
 
 combined as (
 
 SELECT
-  dim_crm_opportunity.*,
+  fct_crm_opportunity.dim_crm_opportunity_id,
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity',v=2), except=['dim_crm_opportunity_id']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity_flags'), except=['dim_crm_opportunity_flags_sk']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity_partner'), except=['dim_crm_opportunity_partner_sk']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_command_plan'), except=['dim_crm_command_plan_sk']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity_source_and_path'), except=['dim_crm_opportunity_source_and_path_sk']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity_deal'), except=['dim_crm_opportunity_deal_sk']) }},
   fct_dates_combined.*,
-  {{ dbt_utils.star(from=ref('fct_crm_opportunity',v=2), except=['crm_opportunity_snapshot_id','dim_crm_opportunity_id','created_date_id', 'sales_accepted_date_id', 'sales_qualified_date_id', 'close_date_id', 'arr_created_date_id', 'last_activity_date_id', 'sales_last_activity_date_id', 'subscription_start_date_id', 'subscription_end_date_id', 'stage_0_pending_acceptance_date_id', 'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id']) }}
-
-FROM {{ ref('fct_crm_opportunity',v=2) }} as fct_crm_opportunity
+  {{ dbt_utils.star(from=ref('fct_crm_opportunity',v=2), except=['crm_opportunity_snapshot_id','snapshot_id','dim_crm_opportunity_id',
+                                                                'created_date_id', 'sales_accepted_date_id', 'sales_qualified_date_id', 'close_date_id', 'arr_created_date_id', 'last_activity_date_id', 'sales_last_activity_date_id', 'subscription_start_date_id', 'subscription_end_date_id', 'stage_0_pending_acceptance_date_id', 'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id',
+                                                                'dim_crm_opportunity_flags_sk','dim_crm_opportunity_partner_sk','dim_crm_command_plan_sk','dim_crm_opportunity_source_and_path_sk','dim_crm_opportunity_deal_sk']) }}
+FROM {{ ref('fct_crm_opportunity',v=2) }} AS fct_crm_opportunity
   LEFT JOIN fct_dates_combined 
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = fct_dates_combined.crm_opportunity_snapshot_id
-  LEFT JOIN dim_crm_opportunity
+  LEFT JOIN {{ ref('dim_crm_opportunity_flags') }} AS dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN {{ ref('dim_crm_opportunity_partner') }} AS dim_crm_opportunity_partner
+    ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
+  LEFT JOIN {{ ref('dim_crm_command_plan') }} AS dim_crm_command_plan
+    ON fct_crm_opportunity.dim_crm_command_plan_sk = dim_crm_command_plan.dim_crm_command_plan_sk
+  LEFT JOIN {{ ref('dim_crm_opportunity_source_and_path') }} AS dim_crm_opportunity_source_and_path
+    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
+  LEFT JOIN {{ ref('dim_crm_opportunity_deal') }} AS dim_crm_opportunity_deal
+    ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+  LEFT JOIN  {{ ref('dim_crm_opportunity',v=2) }} AS dim_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
 )
 SELECT *

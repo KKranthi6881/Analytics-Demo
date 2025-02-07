@@ -3544,6 +3544,7 @@ roles:
   - dmicovic:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -3795,6 +3796,7 @@ roles:
   - jahye:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -5174,6 +5176,7 @@ roles:
   - rkohnke:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - bizible
         - commonroom_sensitive
         - data_team_analyst
@@ -6188,6 +6191,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6416,6 +6420,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - analyst_marketing_sensitive
         - entitlement
         - snowflake_analyst_safe
       warehouses:

@@ -1,6 +1,6 @@
 {{ config(
     materialized='incremental',
-    unique_key= ['snapshot_day', 'project_statistics_id'],
+    unique_key= 'project_statistics_snapshot_pk',
     on_schema_change='sync_all_columns'
   ) 
 }}
@@ -55,6 +55,7 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
 ), project_snapshots_daily AS (
 
     SELECT
+      {{ dbt_utils.generate_surrogate_key(['date_details.date_actual', 'project_snapshots.project_statistics_id']) }} AS project_statistics_snapshot_pk,
       date_details.date_actual                                                                                        AS snapshot_day,
       project_snapshots.project_statistics_id,
       project_snapshots.project_id,

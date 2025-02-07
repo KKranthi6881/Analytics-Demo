@@ -2140,3 +2140,9 @@ Contains the team members' employment history.
 Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
 
 {% enddocs %}
+
+{% docs fct_project_statistics_daily_snapshot %}
+
+Daily snapshot of metrics related to a GitLab project
+
+{% enddocs %}

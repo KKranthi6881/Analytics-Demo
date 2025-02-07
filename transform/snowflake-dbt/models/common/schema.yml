@@ -10531,3 +10531,50 @@ models:
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: fct_project_statistics_daily_snapshot
+    description: '{{ doc("fct_project_statistics_daily_snapshot") }}'
+    columns:
+    - name: project_statistics_snapshot_pk
+      description: Unique identifier of the daily project statistics snapshot
+      data_tests:
+        - unique
+        - not_null
+    - name: snapshot_day
+      description: '{{ doc("snapshot_date") }}'
+    - name: project_statistics_id
+      description: Unique identifier of statistics related to a project on a given day
+    - name: project_id
+      description: '{{ doc("dim_project_id") }}'
+    - name: namespace_id
+      description: '{{ doc("dim_namespace_id") }}'
+    - name: ultimate_parent_namespace_id
+      description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+    - name: ultimate_parent_plan_id
+      description: Gitlab plan id for the project's ultimate parent namespace
+    - name: finance_pl_category
+      description: '{{ doc("finance_pl_category") }}'
+    - name: commit_count
+      description: '{{ doc("commit_count") }}'
+    - name: storage_size
+      description: '{{ doc("storage_size") }}'
+    - name: repository_size
+      description: '{{ doc("repository_size") }}'
+    - name: container_registry_size
+      description: '{{ doc("container_registry_size")}}'
+    - name: lfs_objects_size
+      description: '{{ doc("lfs_objects_size") }}'
+    - name: build_artifacts_size
+      description: '{{ doc("build_artifacts_size") }}'
+    - name: packages_size
+      description: '{{ doc("packages_size") }}'
+    - name: wiki_size
+      description: '{{ doc("wiki_size") }}'
+    - name: shared_runners_seconds
+      description: '{{ doc("shared_runners_seconds") }}'
+    - name: build_artifacts_gb
+      description: '{{ doc("build_artifacts_gb") }}'
+    - name: repo_size_gb
+      description: '{{ doc("repo_size_gb") }}'
+    - name: container_registry_gb
+      description: '{{ doc("container_registry_gb") }}'

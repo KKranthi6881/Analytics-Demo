@@ -235,7 +235,7 @@ final AS (
 
     -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
     FIRST_VALUE(base.snapshot_date_normalised_180_days) 
-      OVER (ORDER BY base.snapshot_date DESC)                                                              AS most_recent_snapshot_date_normalised_180_days,
+      OVER (ORDER BY base.snapshot_date DESC, base.snapshot_date_normalised_180_days DESC)                 AS most_recent_snapshot_date_normalised_180_days,
     MAX(base.snapshot_date)
       OVER ()                                                                                              AS most_recent_snapshot_date,
 

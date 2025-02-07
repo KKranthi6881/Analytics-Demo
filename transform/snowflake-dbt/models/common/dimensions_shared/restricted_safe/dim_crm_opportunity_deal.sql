@@ -6,7 +6,7 @@ WITH prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity',v=2)}}
-    WHERE dbt_valid_to IS NULL 
+    WHERE is_live = TRUE
 
 ), distinct_values AS (
 

@@ -232,9 +232,12 @@ final AS (
     -- This field facilitates the calculation of coverage for future quarters in Tableau
     LAST_VALUE(base.snapshot_date_normalised_180_days) 
       OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
-    MAX(base.snapshot_date || '_' || base.snapshot_date_normalised_180_days)   
-      OVER ()                                                                                              AS most_recent_snapshot_date_and_180_normalised_day_concat,
-    REGEXP_SUBSTR(most_recent_snapshot_date_and_180_normalised_day_concat, '[0-9]+$')                      AS most_recent_snapshot_date_normalised_180_days,
+
+    -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
+    LAST_VALUE(base.snapshot_date_normalised_180_days) 
+      OVER (ORDER BY base.snapshot_date ASC)                                                              AS most_recent_snapshot_date_normalised_180_days,
+    MAX(base.snapshot_date)
+      OVER ()                                                                                              AS most_recent_snapshot_date,
 
     SUM(total_targets.net_arr_total_quarter_target)                                                        AS net_arr_total_quarter_target,
     SUM(daily_actuals.booked_net_arr)                                                                      AS coverage_booked_net_arr,

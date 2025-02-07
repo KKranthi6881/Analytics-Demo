@@ -24,7 +24,7 @@ fct_crm_opportunity AS (
   SELECT * 
   FROM {{ ref('fct_crm_opportunity') }} 
   
-)
+),
 
 live_actuals AS (
 

@@ -29,7 +29,7 @@ live_actuals AS (
     fct_crm_opportunity.*,
     close_date.first_day_of_fiscal_quarter                                                               AS close_fiscal_quarter_date,
     close_date.fiscal_quarter_name_fy                                                                    AS close_fiscal_quarter_name
-  FROM {{ ref('fct_crm_opportunity') }}
+  FROM {{ ref('fct_crm_opportunity') }} fct_crm_opportunity
   INNER JOIN prep_date AS close_date
     ON fct_crm_opportunity.close_date_id = close_date.date_id
   WHERE close_fiscal_quarter_date < current_first_day_of_fiscal_quarter

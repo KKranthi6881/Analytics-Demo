@@ -72,6 +72,7 @@ final AS (
     prep_crm_account.parent_crm_account_industry,
     prep_crm_account.parent_crm_account_business_unit,
     prep_crm_account.parent_crm_account_geo,
+    prep_crm_account.parent_crm_account_geo_pubsec_segment,
     prep_crm_account.parent_crm_account_region,
     prep_crm_account.parent_crm_account_area,
     prep_crm_account.parent_crm_account_territory,

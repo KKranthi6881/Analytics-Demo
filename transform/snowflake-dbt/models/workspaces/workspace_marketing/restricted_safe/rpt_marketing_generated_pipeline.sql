@@ -7,7 +7,7 @@
     ('dim_date','dim_date')
 ]) }}
 
-, snapshot_dates AS (
+,  snapshot_dates AS (
 --Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
   SELECT
     date_day,
@@ -16,7 +16,7 @@
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
   FROM dim_date 
   WHERE (day_of_fiscal_quarter = 4 OR (current_day_of_fiscal_quarter-1 < 4 AND fiscal_quarters_ago = 0))
-    AND date_day BETWEEN '2023-01-31' AND current_date-2
+    AND date_day BETWEEN '2023-01-31' AND current_date-1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
   
   UNION 
@@ -27,10 +27,9 @@
   fiscal_quarter,
   fiscal_quarter_name_fy
   FROM dim_date 
-  WHERE day_of_fiscal_quarter <> 4 
+  WHERE day_of_fiscal_quarter > 4 
     AND date_day = CURRENT_DATE-1
   ORDER BY 1 DESC
-
   ),
 
 opportunity_snapshot_base AS (
@@ -87,6 +86,7 @@ final AS (
     opportunity.report_geo,
     opportunity.report_area,
     opportunity.report_region,
+    opportunity.parent_crm_account_geo_pubsec_segment,
     opportunity.report_role_level_1,
     opportunity.report_role_level_2,
     SPLIT_PART(opportunity.report_role_level_2, '_', 2)      AS report_role_level_2_clean,
@@ -226,10 +226,5 @@ final AS (
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@dmicovic",
-    updated_by="@rkohnke",
-    created_date="2024-12-18",
-    updated_date="2025-02-04"
-) }}
+SELECT *
+FROM final

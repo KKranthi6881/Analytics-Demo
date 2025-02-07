@@ -39,6 +39,7 @@ WITH prep_crm_opportunity AS (
     professional_services_value,
     edu_services_value,
     investment_services_value,
+    primary_solution_architect,
 
     -- Product info, to be distinguished from line items
     product_category,
@@ -80,13 +81,6 @@ WITH prep_crm_opportunity AS (
     sao_crm_opp_owner_sales_segment_geo_region_area_stamped,
     crm_opp_owner_user_role_type_stamped,
     crm_opp_owner_sales_segment_geo_region_area_stamped
-
-    -- Technical Evaluation
-    sa_tech_evaluation_close_status,
-    sa_tech_evaluation_end_date,
-    sa_tech_evaluation_start_date,
-    technical_evaluation_date_id,
-    primary_solution_architect,
 
     -- VSA fields
     vsa_readout,

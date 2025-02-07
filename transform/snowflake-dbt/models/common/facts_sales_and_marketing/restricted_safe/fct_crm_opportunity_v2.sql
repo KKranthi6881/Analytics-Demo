@@ -77,6 +77,8 @@ WITH prep_crm_opportunity AS (
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
+    {# {{ get_date_id('subscription_renewal_date') }} AS subscription_renewal_date_id #}
+    subscription_renewal_date,
     {{ get_date_id('quote_start_date') }} AS quote_start_date,
 
     -- Stage info 
@@ -105,6 +107,12 @@ WITH prep_crm_opportunity AS (
     days_in_5_negotiating,
     days_in_stage,
     cycle_time_in_days,
+
+    -- Technical Evaluation
+    sa_tech_evaluation_close_status,
+    sa_tech_evaluation_end_date,
+    sa_tech_evaluation_start_date,
+    technical_evaluation_date_id,
 
     -- PTC related fields
     ptc_predicted_arr,

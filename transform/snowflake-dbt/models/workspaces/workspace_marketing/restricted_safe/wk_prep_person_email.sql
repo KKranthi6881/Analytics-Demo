@@ -280,8 +280,10 @@
 
     SELECT DISTINCT
         email,
-        source_system
+        LISTAGG(DISTINCT source_system,', ') 
+          WITHIN GROUP (ORDER BY source_system DESC) AS source_system_array,
     FROM email_unioned_base
+    GROUP BY email
     
 ), final AS (
 
@@ -324,7 +326,7 @@
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
-        ARRAY_AGG(DISTINCT email_unioned.source_system) AS source_system_array
+        source_system_array
     FROM email_unioned
     LEFT JOIN marketo_person
         ON email_unioned.email=marketo_person.email

@@ -501,7 +501,7 @@
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
-        source_system_array
+        email_unioned.source_system_array
     FROM email_unioned
     LEFT JOIN marketo_person
         ON email_unioned.email=marketo_person.email
@@ -527,7 +527,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=38)}}
+    {{dbt_utils.group_by(n=39)}}
 
 )
 

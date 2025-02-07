@@ -234,8 +234,8 @@ final AS (
       OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
 
     -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
-    LAST_VALUE(base.snapshot_date_normalised_180_days) 
-      OVER (ORDER BY base.snapshot_date ASC)                                                              AS most_recent_snapshot_date_normalised_180_days,
+    FIRST_VALUE(base.snapshot_date_normalised_180_days) 
+      OVER (ORDER BY base.snapshot_date DESC)                                                              AS most_recent_snapshot_date_normalised_180_days,
     MAX(base.snapshot_date)
       OVER ()                                                                                              AS most_recent_snapshot_date,
 

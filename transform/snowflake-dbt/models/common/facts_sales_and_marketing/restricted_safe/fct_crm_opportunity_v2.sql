@@ -2,8 +2,14 @@
     tags=["six_hourly"]
 ) }}
 
+{{ simple_cte([
 
-WITH prep_crm_opportunity AS (
+    ('dim_sales_qualified_source', 'dim_sales_qualified_source')
+
+
+]) }},
+
+prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity',v=2)}}
@@ -57,13 +63,14 @@ WITH prep_crm_opportunity AS (
         'calculated_deal_size', 'deal_path_engagement']) }}                                                                   AS dim_crm_opportunity_deal_sk, 
     {{ dbt_utils.generate_surrogate_key([
         'primary_campaign_source_id','generated_source','lead_source','net_new_source_categories','sales_qualified_source',
-        'sales_qualified_source_grouped','sales_path','sales_type','subscription_type','source_buckets',
+        'prep_crm_opportunity.sales_qualified_source_grouped','sales_path','sales_type','subscription_type','source_buckets',
         'opportunity_development_representative','sdr_or_bdr','iqm_submitted_by_role','sdr_pipeline_contribution'
     ]) }}                                                                                                                     AS dim_crm_opportunity_source_and_path_sk,
     {{ dbt_utils.generate_surrogate_key([
         'dr_partner_deal_type','dr_partner_engagement','aggregate_partner','resale_partner_name',
         'partner_initiated_opportunity','calculated_partner_track'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_partner_sk,
+    ]) }}                                                                                                                    AS dim_crm_opportunity_partner_sk,
+    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }}                                        AS dim_sales_qualified_source_id,
 
     -- Key Process Dates
     created_date_id,
@@ -77,7 +84,7 @@ WITH prep_crm_opportunity AS (
     subscription_end_date_id,
     {# {{ get_date_id('subscription_renewal_date') }} AS subscription_renewal_date_id #}
     subscription_renewal_date,
-    {{ get_date_id('quote_start_date') }} AS quote_start_date,
+    {# {{ get_date_id('quote_start_date') }} AS quote_start_date, #}
 
     -- Stage info 
     stage_name,
@@ -182,6 +189,8 @@ WITH prep_crm_opportunity AS (
     override_arr_basis_clari  
 
   FROM prep_crm_opportunity
+  LEFT JOIN dim_sales_qualified_source
+    ON prep_crm_opportunity.sales_qualified_source = dim_sales_qualified_source.sales_qualified_source_name
 
 )
 SELECT *

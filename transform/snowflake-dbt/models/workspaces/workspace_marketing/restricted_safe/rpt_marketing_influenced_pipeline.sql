@@ -506,4 +506,4 @@ combined_models AS (
 )
 
 SELECT *
-FROM fianl
+FROM final

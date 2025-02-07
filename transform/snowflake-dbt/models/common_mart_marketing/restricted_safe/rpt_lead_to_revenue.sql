@@ -166,7 +166,7 @@
     LEFT JOIN map_alternative_lead_demographics
       ON mart_crm_person.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
   
-  ), preaggregated_opp_fields AS (
+  ), pre_aggregated_data AS (
 
     SELECT
       mart_crm_attribution_touchpoint.dim_crm_opportunity_id,

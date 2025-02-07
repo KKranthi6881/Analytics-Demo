@@ -29,7 +29,7 @@ LEFT JOIN id_uploaded_date
 
 {% enddocs %}
 
-{% docs gitlab_dotcom_pipl_users_source %}
+{% docs gitlab_dotcom_pipl_users_snapshots_source %}
 
 Snapshot model of `pipl_users` to track users being blocked for PIPL compliance reasons over time.
 

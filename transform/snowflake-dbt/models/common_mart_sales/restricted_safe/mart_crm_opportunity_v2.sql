@@ -346,3 +346,4 @@ FROM combined
 -- clean up fact table
 -- add keyed nulls from v1 fact table
 -- consider date macro
+-- consider pulling direclty from account and user hierarchy dimensions rather than having base table

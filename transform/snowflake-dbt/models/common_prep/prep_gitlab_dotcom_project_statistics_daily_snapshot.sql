@@ -5,16 +5,19 @@
   ) 
 }}
 
-{% set max_snapshot_date_query %}
-  SELECT MAX(snapshot_day) FROM {{this}}
-{% endset %}
+{% if is_incremental() %}
+  {% set max_snapshot_date_query %}
+    SELECT MAX(snapshot_day) FROM {{this}}
+  {% endset %}
+  
+  {% set results = run_query(max_snapshot_date_query) %}
+  
+  {% if execute %}
+    {% set max_snapshot_date = results.columns[0][0] %}
+  {% else %}
+    {% set max_snapshot_date = [] %}
+  {% endif %}
 
-{% set results = run_query(max_snapshot_date_query) %}
-
-{% if execute %}
-  {% set max_snapshot_date = results.columns[0][0] %}
-{% else %}
-  {% set max_snapshot_date = [] %}
 {% endif %}
 
 WITH gitlab_dotcom_project_statistics_snapshots AS (

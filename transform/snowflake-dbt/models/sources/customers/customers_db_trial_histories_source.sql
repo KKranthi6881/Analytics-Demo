@@ -18,8 +18,7 @@ renamed AS (
     glm_content::VARCHAR                     AS glm_content,
     trial_type::INTEGER                      AS trial_type,
     CASE
-      WHEN trial_type = 1 AND (start_date)::DATE >= DATE('2024-10-17') THEN 'Ultimate'
-      WHEN trial_type = 1 AND (start_date)::DATE < DATE('2024-10-17') THEN 'Ultimate/Premium'
+      WHEN trial_type = 1 THEN 'Ultimate/Premium'
       WHEN trial_type = 2 THEN 'DuoPro'
       WHEN trial_type IN (3,5,6) THEN 'Duo Enterprise'
       WHEN trial_type = 4 THEN 'Ultimate on Premium'

@@ -31,8 +31,8 @@ WITH source AS (
 
       -- Map trial types for all trials, including historical data per this mapping: https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping
       -- Context:
-        -- 1. trial_type column was added to the customer_db_orders table on 
-        -- 2. Engineering team performed a backfill for the trial_type column, but snapshot records still require manual mapping to map subsquent changes to the trial_type column
+        -- 1. trial_type column was added to the customer_db_orders table on 2024-12-13
+        -- 2. Engineering team performed a backfill for the trial_type column, but snapshot records still require manual mapping to map subsequent changes to the trial_type column
         -- 3. For ex - Free trials (product_rate_plan_id = 'free-plan-id') initially had NULL trial_type
         -- 4. When these trials converted to paid plans, the trial_type remained NULL in the snapshot
         -- 5. This manual mapping ensures consistency across all historical and current data, addressing gaps left by the backfill process
@@ -53,8 +53,7 @@ WITH source AS (
 
       CASE
         -- Account for the transition of trial_type 1 from representing both Ultimate and Premium trials to exclusively Ultimate trials.
-        WHEN trial_type_modified = 1 AND (order_start_date)::DATE >= DATE('2024-10-17') THEN 'Ultimate'
-        WHEN trial_type_modified = 1 AND (order_start_date)::DATE < DATE('2024-10-17') THEN 'Ultimate/Premium'
+        WHEN trial_type_modified = 1 THEN 'Ultimate/Premium'
         WHEN trial_type_modified = 2 THEN 'DuoPro'
         WHEN trial_type_modified IN (3,5,6) THEN 'Duo Enterprise'
         WHEN trial_type_modified = 4 THEN 'Ultimate on Premium'

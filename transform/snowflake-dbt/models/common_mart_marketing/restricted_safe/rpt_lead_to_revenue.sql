@@ -186,6 +186,7 @@
  
   ), opp_base_with_batp AS (
     
+    SELECT
       mart_crm_account.dim_parent_crm_account_id,
       mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
       mart_crm_attribution_touchpoint.dim_campaign_id,

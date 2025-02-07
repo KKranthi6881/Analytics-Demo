@@ -26,5 +26,5 @@ WITH final AS (
     created_by="@mcooperDD",
     updated_by="@jonglee1218",
     created_date="2020-11-20",
-    updated_date="2025-02-05"
+    updated_date="2025-02-06"
 ) }}

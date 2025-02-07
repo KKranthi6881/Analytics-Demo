@@ -1472,5 +1472,5 @@ LEFT JOIN cw_base
     created_by="@michellecooper",
     updated_by="@jonglee1218",
     created_date="2022-02-23",
-    updated_date="2025-02-05"
+    updated_date="2025-02-06"
 ) }}

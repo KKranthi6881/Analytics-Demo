@@ -1,9 +1,9 @@
-/* {{ config({
+ {{ config({
         "materialized": "table",
         "transient": false,
         "alias": "mart_arr_all"
     })
-}} */
+}} 
 
 {{ mart_arr_with_zero_dollar_charges_fields('fct_mrr_with_zero_dollar_charges') }}
 , cohort_diffs AS (

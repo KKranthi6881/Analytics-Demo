@@ -33,7 +33,7 @@
       AND dim_date.day_of_month = 1
     WHERE subscription_status NOT IN ('Draft')
       AND charge_type = 'Recurring'
-    {{ dbt_utils.group_by(n=9) }}
+    {{ dbt_utils.group_by(n=10) }}
 )
 
 {{ dbt_audit(

@@ -6547,6 +6547,8 @@ models:
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: date_actual
+      - name: fiscal_quarter_name_fy
+      - name: fiscal_year
       - name: dim_charge_id
         description: join key for dim_charge
         data_tests:

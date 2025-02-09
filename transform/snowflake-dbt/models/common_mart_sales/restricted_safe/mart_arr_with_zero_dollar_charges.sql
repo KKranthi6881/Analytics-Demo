@@ -10,7 +10,7 @@
 
   SELECT
     joined.*,
-    joined.date_actual AS arr_month
+    joined.date_actual AS arr_month,
     datediff(month, billing_account_cohort_month, arr_month)     AS months_since_billing_account_cohort_start,
     datediff(quarter, billing_account_cohort_quarter, arr_month) AS quarters_since_billing_account_cohort_start,
     datediff(month, crm_account_cohort_month, arr_month)         AS months_since_crm_account_cohort_start,

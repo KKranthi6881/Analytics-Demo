@@ -48,9 +48,9 @@
                                                                                       AS primary_key,
 
       --date info
-      fct_mrr_all.date_actual                                                         AS arr_month,
-      IFF(is_first_day_of_last_month_of_fiscal_quarter, fiscal_quarter_name_fy, NULL) AS fiscal_quarter_name_fy,
-      IFF(is_first_day_of_last_month_of_fiscal_year, fiscal_year, NULL)               AS fiscal_year,
+      fct_mrr_all.date_actual,
+      fct_mrr.fiscal_quarter_name_fy,
+      fct_mrr.fiscal_year,
       dim_subscription.subscription_start_month                                       AS subscription_start_month,
       dim_subscription.subscription_end_month                                         AS subscription_end_month,
 

@@ -333,7 +333,7 @@
       opp_base_with_batp.dim_crm_opportunity_id,
       COALESCE (mart_crm_person_with_tp.dim_campaign_id,opp_base_with_batp.dim_campaign_id) AS dim_campaign_id, 
       mart_crm_person_with_tp.dim_crm_user_id,
-      opp_base_with_batp.opp_dim_crm_user_id,
+      opp_base_with_batp.dim_crm_user_id AS opp_dim_crm_user_id,
       opp_base_with_batp.contract_reset_opportunity_id,
   
   --Person Data

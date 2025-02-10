@@ -2,8 +2,7 @@
     tags=["product", "mnpi_exception"],
     snowflake_warehouse=generate_warehouse_name('XL'),
     materialized='incremental',
-    unique_key=['dim_ping_instance_id', 'metrics_path'],
-    incremental_strategy='merge'
+    unique_key=['dim_ping_instance_id', 'metrics_path']
 ) }}
 
 {{ simple_cte([

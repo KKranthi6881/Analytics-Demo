@@ -400,7 +400,7 @@
       opp_base_with_batp.sales_type,
       opp_base_with_batp.subscription_type,
       opp_base_with_batp.sales_accepted_date,
-      opp_base_with_batp.opp_created_date,
+      opp_base_with_batp.created_date AS opp_created_date,
       opp_base_with_batp.close_date,
       opp_base_with_batp.lead_source AS opp_lead_source,
       opp_base_with_batp.source_buckets AS opp_source_buckets,

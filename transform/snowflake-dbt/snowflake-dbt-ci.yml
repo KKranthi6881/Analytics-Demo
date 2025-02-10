@@ -1,5 +1,5 @@
 .snowflake_dbt_jobs: &snowflake_dbt_jobs
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.8
   stage: ⚙️ dbt Run
   before_script:
     - cd transform/snowflake-dbt/
@@ -305,3 +305,11 @@
     refs:
       - merge_request
   allow_failure: true
+
+run_grants:
+  <<: *snowflake_dbt_jobs
+  stage: 🛠 dbt Misc 
+  script:
+    - set +e
+    - dbt deps $CI_PROFILE_TARGET
+    - make run-grants MODE="CI" UPSTREAM="1+" PROFILE_TARGET="$CI_PROFILE_TARGET" GRANT_TO_ROLE="$GRANT_TO_ROLES"

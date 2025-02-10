@@ -170,4 +170,4 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
 
 [MNPI]
-transform/snowflake-dbt/safe_model_check.py                                             @dvanrooijen2 @jjstark
+/transform/snowflake-dbt/dbt_ci_utils.py                                    @dvanrooijen2 @jjstark

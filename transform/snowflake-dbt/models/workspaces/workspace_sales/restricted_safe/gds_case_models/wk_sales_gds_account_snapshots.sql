@@ -86,7 +86,7 @@ high_value_case_prep AS (
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
     --    and account_id = '0014M00001gTGESQA4'
-    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
 ),
 
 high_value_case AS (
@@ -125,7 +125,7 @@ first_high_value_case_prep AS (
   LEFT JOIN dim_crm_user
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND LOWER(prep_crm_case.subject) LIKE '%fy26 high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
 ), -----subject placeholder - this could change
 
 first_high_value_case AS (
@@ -354,7 +354,7 @@ account_base AS (
     ON usage_data.dim_crm_account_id = acct.dim_crm_account_id
     -------filtering to get current account data
       AND acct.snapshot_date = usage_data.snapshot_month
-  WHERE acct.snapshot_date >= '2021-02-01'
+  WHERE acct.snapshot_date >= '2023-02-01'
 
 )
 
@@ -363,5 +363,5 @@ account_base AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-10-02"
+    updated_date="2025-02-10"
 ) }}

@@ -31,7 +31,7 @@ WITH project_snapshots_daily AS (
       prep_gitlab_dotcom_project_statistics_daily_snapshot.container_registry_gb
     FROM {{ ref('prep_gitlab_dotcom_project_statistics_daily_snapshot') }}
     {% if is_incremental() %}
-      AND snapshot_day >= (SELECT MAX(snapshot_day) FROM {{ this }})
+    WHERE snapshot_day >= (SELECT MAX(snapshot_day) FROM {{ this }})
     {% endif %}
 
 )

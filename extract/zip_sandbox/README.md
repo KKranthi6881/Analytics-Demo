@@ -1,3 +1,4 @@
+```sql
 use role loader;
 use database RAW;
 
@@ -18,3 +19,4 @@ create or replace table RAW.zip_sandbox.vendors  (
   jsontext variant,
   uploaded_at timestamp_ntz(9) default CAST(CURRENT_TIMESTAMP() AS TIMESTAMP_NTZ(9))
 );
+```

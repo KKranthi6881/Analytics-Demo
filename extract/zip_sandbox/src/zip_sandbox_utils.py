@@ -7,7 +7,7 @@ import os
 from datetime import datetime, timezone
 from logging import error, info
 from time import sleep
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Tuple, Union
 
 import requests
 from gitlabdata.orchestration_utils import (
@@ -25,6 +25,32 @@ HEADERS = {"Accept": "application/json", "Zip-Api-Key": f"{ZIP_SANDBOX_API_KEY}"
 BASE_URL = "https://api.ziphq.com/"
 
 TIMEOUT = 60
+
+
+def paginated_api_call(
+    params: Dict[str, Union[int, str]], table_name: str
+) -> List[Dict]:
+    """
+    Make paginated API calls and return the combined results.
+    """
+    results = []
+    page = 1
+    while True:
+        response = get_response(params, page, table_name)
+        if response.status_code != 200:
+            break
+
+        response_list, next_page_token = extract_json_and_next_page_token(response)
+        results.extend(response_list)
+
+        if next_page_token is None:
+            info(f"Extracted all {table_name}")
+            break
+
+        params["page_token"] = next_page_token
+        page += 1
+
+    return results
 
 
 def get_start_and_end_date() -> Tuple[int, int]:
@@ -48,7 +74,7 @@ def get_start_and_end_date() -> Tuple[int, int]:
     return int(start_date.timestamp()), int(end_date.timestamp())
 
 
-def upload_events_to_snowflake(events, table_name) -> None:
+def upload_events_to_snowflake(events: list, table_name: str) -> None:
     """Upload event payload to Snowflake"""
     upload_dict = {"data": events}
 
@@ -99,13 +125,13 @@ def get_response(params, page, table_name) -> Any:
         )
         response.raise_for_status()
         return response
-    except requests.RequestException as e:
+    except requests.RequestException as exp:
         if response.status_code == 429:
             info(
                 f"Rate limit exceeded: {response.status_code}, waiting for 60 seconds before sending another request"
             )
             sleep(60)
-        error(f"Error occurred: {e}")
+        error(f"Error occurred: {exp}")
         return None
 
 

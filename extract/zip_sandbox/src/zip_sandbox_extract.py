@@ -8,8 +8,8 @@ from logging import basicConfig, getLogger, info
 
 import fire
 from zip_sandbox_agreements_extract import zip_sandbox_agreements_extract
-from zip_sandbox_requests_extract import zip_sandbox_requests_extract
-from zip_sandbox_vendors_extract import zip_sandbox_vendors_extract
+from zip_sandbox_requests_and_vendors_extract import zip_sandbox_requests_extract
+from zip_sandbox_requests_and_vendors_extract import zip_sandbox_vendors_extract
 
 config_dict = os.environ.copy()
 

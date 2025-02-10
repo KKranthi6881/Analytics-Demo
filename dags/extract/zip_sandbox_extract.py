@@ -59,7 +59,7 @@ dag = DAG(
     params=params,
 )
 
-extraction_command_path = "python zip_sandbox/src/zip_sandbox_extract.py"
+extraction_command_path = "python zip_sandbox/src/entrypoint_zip_sandbox_extract.py"
 
 zip_sandbox_requests_extract_command = (
     f"{clone_and_setup_extraction_cmd} && " f"{extraction_command_path} requests"

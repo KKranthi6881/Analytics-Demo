@@ -48,6 +48,12 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: future_quarters_current_date_normalised_180_days
+        description:
+          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in a future quarter, facilitating current day selection in future quarters in Tableau.
+      - name: most_recent_snapshot_date_normalised_180_days
+        description:
+          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in current quarter, facilitating current day selection in current and past quarters in Tableau.
 
   - name: rpt_pipeline_coverage_daily
     description: '{{ doc("rpt_pipeline_coverage_daily") }}'

@@ -485,7 +485,7 @@ final_unioned AS (
 
 ),
 
-final AS (
+adjust_dimensions AS (
 
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['final_unioned.dim_crm_user_hierarchy_sk']) }} AS dim_crm_user_hierarchy_id,
@@ -529,6 +529,15 @@ final AS (
   LEFT JOIN current_fiscal_year
     ON final_unioned.fiscal_year = current_fiscal_year.fiscal_year
   WHERE dim_crm_user_hierarchy_sk IS NOT NULL
+
+),
+
+final AS (
+
+SELECT 
+  *,
+        IFF(LOWER(crm_user_sales_segment) = LOWER('pubsec'), CONCAT(crm_user_geo, '-', UPPER(crm_user_sales_segment)), crm_user_geo) AS crm_user_geo_pubsec_segment
+FROM adjust_dimensions
 
 )
 

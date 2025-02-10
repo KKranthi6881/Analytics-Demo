@@ -1,0 +1,10 @@
+version: 2
+
+macros:
+
+  - name: get_date_fields_for_opportunities
+    description: '{{ doc("get_date_fields_for_opportunities") }}'
+    arguments:
+      - name: date_columns
+        type: list[string]
+        description: List of date ID fields (e.g., ['close_date_id', 'created_date_id'])

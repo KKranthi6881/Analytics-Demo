@@ -27,7 +27,7 @@ WITH source AS (
       updated_at                                                        AS updated_at,
 
       --dbt last run
-      convert_timezone('America/Los_Angeles',convert_timezone('UTC',current_timestamp())) AS _last_dbt_run,
+      CURRENT_TIMESTAMP()                                               AS _last_dbt_run,
 
       -- snapshot metadata
       dbt_updated_at,

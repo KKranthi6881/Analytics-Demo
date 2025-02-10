@@ -73,7 +73,7 @@ tables:
       SELECT id
       , updated_at
       , name
-      , stage
+      , NULL as stage
       , ref
       , description
       , project_id
@@ -596,7 +596,7 @@ tables:
         AND '{END_TIMESTAMP}'::timestamp
   banned_users:
     dbt_source_model: true
-    deletes_exempt: True
+    deletes_exempt: False
     is_incremental: True
     database_type: main
     export_schema: 'gitlab_com'
@@ -1058,7 +1058,11 @@ tables:
       , author_id
       , target_id
       , event_name
-      , CASE WHEN event_name ilike '%%seat_control%%' THEN details ELSE '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
+      , CASE 
+         WHEN event_name ilike '%%seat_control%%' THEN details 
+         WHEN event_name ilike '%%remove_dormant_members%%' THEN details --https://gitlab.com/gitlab-data/analytics/-/issues/22720
+        ELSE 
+         '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
       FROM group_audit_events
       WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1106,11 +1110,7 @@ tables:
         '202112-09-07 09:30:00+00'
         , '12023-07-06 20:09:00+00'
         , '12023-07-06 10:53:00+00'
-        , '2026-01-08 19:32:00+00 BC' 
-        , '2026-01-08 23:17:00+00 BC' 
-        , '2026-01-08 17:21:00+00 BC'
-        , '2026-01-05 17:13:00+00 BC' 
-        )
+        ) AND occurred_at::VARCHAR NOT LIKE '%BC%'
     deletes_exempt: True
     is_incremental: True
     database_type: main
@@ -2187,6 +2187,24 @@ tables:
       , package_type
       , creator_id
       FROM packages_packages
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  pipl_users:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'pipl_users'
+    export_table_primary_key: user_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT user_id
+      , created_at
+      , updated_at
+      , initial_email_sent_at
+      , last_access_from_pipl_country_at
+      FROM pipl_users
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   project_auto_devops:

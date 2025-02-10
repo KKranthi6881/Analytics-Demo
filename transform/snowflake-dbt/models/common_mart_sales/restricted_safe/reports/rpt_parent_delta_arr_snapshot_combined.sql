@@ -8,7 +8,7 @@ parent_arr AS (
     arr_month,
     dim_parent_crm_account_id,
     SUM(arr)      AS parent_arr,
-    SUM(quantity) AS parent_quantity
+    SUM(CASE WHEN is_licensed_user= TRUE THEN quantity END) AS parent_quantity
   FROM rpt_arr_snapshot_combined
   {{ dbt_utils.group_by(n=2) }}
 ),

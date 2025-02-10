@@ -562,23 +562,13 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% enddocs %}
 
-{% docs is_internal_ping_model %}
+{% docs is_internal_installation %}
 
-Boolean flag set to True if the installation meets our defined "internal" criteria. However, this field seems to also capture some Self-Managed customers, so the best way to identify a gitlab.com installation is using `ping_deployment_type = 'GitLab.com'`. `is_internal` is defined as
-
-``` sql
-CASE
-  WHEN ping_deployment_type = 'GitLab.com'          THEN TRUE
-  WHEN installation_type = 'gitlab-development-kit' THEN TRUE
-  WHEN hostname = 'gitlab.com'                      THEN TRUE
-  WHEN hostname ILIKE '%.gitlab.com'                THEN TRUE
-  ELSE FALSE
-END AS is_internal
-```
+Boolean flag set to True if the installation is listed in the `internal_gitlab_installations.csv` seed file. This identification is implemented through a left join with the seed file. Currently, these are manually identified and added to the seed file.
 
 {% enddocs %}
 
-{% docs is_staging_ping_model %}
+{% docs is_staging_installation %}
 
 Boolean flag which is set to True if the installations meets our defined "staging" criteria (i.e., `staging` is in the host name). This is a directional identification and is not exhaustive of all staging installations. `is_staging` is defined as
 
@@ -2534,6 +2524,18 @@ Number of days since created date of opportunity till its closure. For renewal o
 
 {% enddocs %}
 
+{% docs is_lighthouse_metric %}
+
+ Boolean flag set to True if the metric is a [Lightouse Metric](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
+{% docs is_leading_indicator_metric %}
+
+ Boolean flag set to True if the metric is a [Leading Indicator](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
 {% docs report_target_date %}
 
 Target_Date + 1. This is used in Sisense when comparing QTD targets vs actuals for the current date.
@@ -3092,6 +3094,12 @@ Total context tokens used in request to model provider
 {% docs code_suggestions_debounce_interval%}
 
 Number of milliseconds we wait between last keystroke and API request for Code Suggestions
+
+{% enddocs %}
+
+{% docs code_suggestions_region%}
+
+GCP location where the code suggestions request was processed
 
 {% enddocs %}
 
@@ -4133,5 +4141,17 @@ Indicates if the user is NULL (does not exist).
 {% docs latest_event_date_timestamp %}
 
 The latest event_date_timestamp for that grain. Used in downstream fct_event_namespace_monthly model to calculate the plan.
+
+{% enddocs %}
+
+{% docs pipeline_name_internal_only %}
+
+Name of the pipeline. Populated only for internal pipelines.
+
+{% enddocs %}
+
+{% docs finance_pl_category %}
+
+Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
 
 {% enddocs %}

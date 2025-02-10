@@ -264,6 +264,8 @@ GITLAB_COM_API_TOKEN = Secret(
     "env", "GITLAB_COM_API_TOKEN", "airflow", "GITLAB_COM_API_TOKEN"
 )
 
+MAILGUN_API_KEY = Secret("env", "MAILGUN_API_KEY", "airflow", "MAILGUN_API_KEY")
+
 QUALTRICS_API_TOKEN = Secret(
     "env", "QUALTRICS_API_TOKEN", "airflow", "QUALTRICS_API_TOKEN"
 )

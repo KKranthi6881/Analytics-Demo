@@ -97,6 +97,7 @@ def postgres_engine_factory(
     engine = create_engine(
         f"postgresql://{user}:{password}@{host}:{port}/{database}",
         connect_args={"sslcompression": 0, "options": "-c statement_timeout=10000"},
+        isolation_level="AUTOCOMMIT",
     )
     logging.info(engine)
     return engine

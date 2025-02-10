@@ -134,6 +134,7 @@ final AS (
     dim_crm_account.parent_crm_account_name,
     dim_crm_account.parent_crm_account_sales_segment,
     dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_geo_pubsec_segment,
     dim_crm_account.parent_crm_account_territory,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_area,
@@ -407,6 +408,7 @@ final AS (
     fct_crm_opportunity.days_in_sao,
     fct_crm_opportunity.calculated_age_in_days,
     fct_crm_opportunity.days_since_last_activity,
+    dim_crm_opportunity.subscription_renewal_date,
 
     --additive fields
     fct_crm_opportunity.arr_basis,
@@ -538,7 +540,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@iweeks",
-    updated_by="@rkohnke",
+    updated_by="@jonglee1218",
     created_date="2020-12-07",
-    updated_date="2024-09-24"
+    updated_date="2025-02-06"
   ) }}

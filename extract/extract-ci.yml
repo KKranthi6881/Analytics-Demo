@@ -55,6 +55,7 @@ qualtrics_sheetload:
 
 🛢gitlab_ops_pgp_test:
   <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.11
   script:
     - echo $MANIFEST_NAME
     - echo $DATABASE_TYPE
@@ -67,6 +68,7 @@ qualtrics_sheetload:
 
 🛢gitlab_saas_pgp_test:
   <<: *extract_definition
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.11
   script:
     - echo $MANIFEST_NAME
     - echo $DATABASE_TYPE

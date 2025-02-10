@@ -6,7 +6,7 @@ import logging
 from os import environ as env
 
 from fire import Fire
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 
 
 def get_load_command(path_date: str) -> str:
@@ -66,7 +66,7 @@ def load_data():
         connection = engine.connect()
         load_command = get_load_command(path_date)
         logging.info(f"running copy command {load_command}")
-        results = connection.execute(load_command).fetchone()
+        results = execute_query_str(connection, load_command).fetchone()
         logging.info(results)
     except:
         logging.error("Failed to load")

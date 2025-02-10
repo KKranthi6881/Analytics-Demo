@@ -6153,11 +6153,6 @@ roles:
         - coupa
       warehouses:
         - dev_xs
-  - testtableau:
-      member_of:
-        - reporter
-      warehouses:
-        - dev_xs
   - sgladchun:
       member_of:
         - analyst_finance
@@ -7157,10 +7152,6 @@ users:
       can_login: true
       member_of:
         - nisong
-  - testtableau:
-      can_login: true
-      member_of:
-        - testtableau
   - jkim:
       can_login: true
       member_of:

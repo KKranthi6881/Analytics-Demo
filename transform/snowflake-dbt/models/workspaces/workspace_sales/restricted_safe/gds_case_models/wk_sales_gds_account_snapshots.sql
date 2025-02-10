@@ -104,7 +104,7 @@ start_values AS ( -- This is a large slow to query table
     pte_score,
     ptc_score
   FROM dim_crm_account_daily_snapshot
-  WHERE snapshot_date = '2024-02-10' -----placeholder date for start of year
+  WHERE snapshot_date = '2025-02-10' -----placeholder date for start of year
 ),
 
 first_high_value_case_prep AS (
@@ -125,7 +125,7 @@ first_high_value_case_prep AS (
   LEFT JOIN dim_crm_user
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%fy26 high value account%'
 ), -----subject placeholder - this could change
 
 first_high_value_case AS (

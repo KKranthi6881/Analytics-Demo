@@ -197,6 +197,7 @@ final AS (
     -- Key Reporting Fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -207,7 +208,6 @@ final AS (
     dim_crm_user_hierarchy.crm_user_role_level_4                  AS report_role_level_4,
     dim_crm_user_hierarchy.crm_user_role_level_5                  AS report_role_level_5,
     dim_crm_user_hierarchy.pipe_council_grouping,
-    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment,
 
     -- Channel fields
     fct_crm_opportunity.lead_source,

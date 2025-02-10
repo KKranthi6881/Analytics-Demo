@@ -186,7 +186,7 @@
  
   ), opp_base_with_batp AS (
     
-    SELECT
+    SELECT 
       mart_crm_account.dim_parent_crm_account_id,
       mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
       mart_crm_attribution_touchpoint.dim_campaign_id,
@@ -286,30 +286,30 @@
       pre_aggregated_data.sum_full_net_arr AS full_net_arr,
       pre_aggregated_data.sum_custom_net_arr AS custom_net_arr,
       pre_aggregated_data.sum_linear_net_arr AS linear_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch, 0) AS first_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_u_shaped, 0) AS u_shaped_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_w_shaped, 0) AS w_shaped_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch, 0) AS full_shaped_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_custom_model, 0) AS custom_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_l_weight, 0) AS linear_sao,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_net_arr, 0) AS pipeline_first_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_u_net_arr, 0) AS pipeline_u_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_w_net_arr, 0) AS pipeline_w_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_full_net_arr, 0) AS pipeline_full_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_custom_net_arr, 0) AS pipeline_custom_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_linear_net_arr, 0) AS pipeline_linear_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_touch, 0) AS won_first,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_u_shaped, 0) AS won_u,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_w_shaped, 0) AS won_w,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_touch, 0) AS won_full,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_custom_model, 0) AS won_custom,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_l_weight, 0) AS won_linear,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_net_arr, 0) AS won_first_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_u_net_arr, 0) AS won_u_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_w_net_arr, 0) AS won_w_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_full_net_arr, 0) AS won_full_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_custom_net_arr, 0) AS won_custom_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_linear_net_arr, 0) AS won_linear_net_arr
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS first_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_u_shaped::NUMBER, 0) AS u_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_w_shaped::NUMBER, 0) AS w_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS full_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_custom_model::NUMBER, 0) AS custom_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_l_weight::NUMBER, 0) AS linear_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_net_arr::NUMBER, 0) AS pipeline_first_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_u_net_arr::NUMBER, 0) AS pipeline_u_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_w_net_arr::NUMBER, 0) AS pipeline_w_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_full_net_arr::NUMBER, 0) AS pipeline_full_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_custom_net_arr::NUMBER, 0) AS pipeline_custom_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_linear_net_arr::NUMBER, 0) AS pipeline_linear_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS won_first,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_u_shaped::NUMBER, 0) AS won_u,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_w_shaped::NUMBER, 0) AS won_w,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS won_full,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_custom_model::NUMBER, 0) AS won_custom,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_l_weight::NUMBER, 0) AS won_linear,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_first_net_arr::NUMBER, 0) AS won_first_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_u_net_arr::NUMBER, 0) AS won_u_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_w_net_arr::NUMBER, 0) AS won_w_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_full_net_arr::NUMBER, 0) AS won_full_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_custom_net_arr::NUMBER, 0) AS won_custom_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal, pre_aggregated_data.sum_linear_net_arr::NUMBER, 0) AS won_linear_net_arr
     FROM mart_crm_opportunity
     LEFT JOIN mart_crm_attribution_touchpoint
       ON mart_crm_opportunity.dim_crm_opportunity_id=mart_crm_attribution_touchpoint.dim_crm_opportunity_id

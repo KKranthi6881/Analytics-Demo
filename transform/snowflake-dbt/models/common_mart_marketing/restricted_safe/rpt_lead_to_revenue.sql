@@ -393,7 +393,7 @@
   
   --Opp Data
       opp_base_with_batp.opportunity_name,
-      opp_base_with_batp.opp_order_type,
+      opp_base_with_batp.order_type AS opp_order_type,
       opp_base_with_batp.sdr_or_bdr,
       opp_base_with_batp.sales_qualified_source_name,
       opp_base_with_batp.deal_path_name,

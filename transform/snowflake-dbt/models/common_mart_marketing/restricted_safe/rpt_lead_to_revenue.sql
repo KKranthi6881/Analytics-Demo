@@ -306,7 +306,7 @@
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_l_weight::NUMBER(38,0), 0::NUMBER(38,0)) AS won_linear,
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_first_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_first_net_arr,
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_u_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_u_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_w_net_arr::NUMBER(38,0) 0::NUMBER(38,0)) AS won_w_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_w_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_w_net_arr,
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_full_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_full_net_arr,
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_custom_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_custom_net_arr,
       IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_linear_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_linear_net_arr

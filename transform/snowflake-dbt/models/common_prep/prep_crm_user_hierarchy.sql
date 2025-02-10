@@ -417,6 +417,56 @@ fy25_and_beyond_hierarchy AS (
 
 ),
 
+fy25_and_beyond_hierarchy_cleanup AS (
+
+/*
+  In FY26, we agreed to add additional logic to clean up user_role_level fields to simplify joins with downstream models.
+  */
+
+
+  SELECT
+    fiscal_year,
+    user_segment,
+    user_geo,
+    user_region,
+    user_area,
+    user_business_unit,
+    dim_crm_user_hierarchy_sk,
+    user_role_name,
+    user_role_level_1,
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_2
+      WHEN fiscal_year >= 2026 THEN
+        CASE
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_2 IS NULL THEN user_role_level_1
+          ELSE user_role_level_2
+        END
+      ELSE user_role_level_2
+    END AS user_role_level_2,
+
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_3
+      WHEN fiscal_year >= 2026 THEN
+        CASE 
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_3 IS NULL THEN
+            CASE
+              WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+              WHEN user_role_level_2 IS NULL THEN user_role_level_1
+              ELSE user_role_level_2
+            END
+          ELSE user_role_level_3
+        END
+      ELSE user_role_level_3
+    END AS user_role_level_3,
+    user_role_level_4,
+    user_role_level_5
+  FROM fy25_and_beyond_hierarchy
+
+),
+
+
 final_unioned AS (
 
 
@@ -431,7 +481,7 @@ final_unioned AS (
   UNION ALL
 
   SELECT *
-  FROM fy25_and_beyond_hierarchy
+  FROM fy25_and_beyond_hierarchy_cleanup
 
 ),
 
@@ -485,7 +535,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2021-01-05",
-    updated_date="2024-04-23"
+    updated_date="2025-01-22"
 ) }}

@@ -13,6 +13,31 @@
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal')
 ]) }},
 
+
+    {# 
+    ('dim_order_type','dim_order_type'),
+    ('dim_deal_path','dim_deal_path'),
+    ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
+    ('dim_alliance_type', 'dim_alliance_type_scd'),
+    ('dim_channel_type', 'dim_channel_type'),
+
+    ('dim_crm_user', 'dim_crm_user') #}
+
+
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+
 dim_crm_account_base AS (
 
   SELECT 
@@ -46,14 +71,7 @@ dim_crm_account_base AS (
   
 ),
 
-    {# ('dim_sales_qualified_source','dim_sales_qualified_source'),
-    ('dim_order_type','dim_order_type'),
-    ('dim_deal_path','dim_deal_path'),
-    ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
-    ('dim_alliance_type', 'dim_alliance_type_scd'),
-    ('dim_channel_type', 'dim_channel_type'),
-    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
-    ('dim_crm_user', 'dim_crm_user') #}
+
 
 
 
@@ -131,7 +149,7 @@ SELECT
                             'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id',
                             'dim_crm_opportunity_flags_sk','dim_crm_opportunity_partner_sk','dim_crm_command_plan_sk','dim_crm_opportunity_source_and_path_sk',
                             'dim_crm_opportunity_deal_sk','dim_crm_account_id', 'dim_crm_user_hierarchy_sk','dim_sales_qualified_source_id']) }}
-FROM {{ ref('fct_crm_opportunity',v=2) }} AS fct_crm_opportunity
+FROM fct_crm_opportunity
   LEFT JOIN fct_dates_combined 
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = fct_dates_combined.crm_opportunity_snapshot_id
   LEFT JOIN dim_crm_opportunity_flags
@@ -144,7 +162,7 @@ FROM {{ ref('fct_crm_opportunity',v=2) }} AS fct_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
   LEFT JOIN dim_crm_opportunity_deal
     ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
-  LEFT JOIN  {{ ref('dim_crm_opportunity',v=2) }} AS dim_crm_opportunity
+  LEFT JOIN  dim_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_crm_account_base
     ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account_base.dim_crm_account_id

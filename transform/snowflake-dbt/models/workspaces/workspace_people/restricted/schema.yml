@@ -165,6 +165,8 @@ models:
       - name: sent_at
       - name: resolved_at
       - name: updated_at
+      - name: candidate_country
+      - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
     columns: 
       - name: job_opening_id

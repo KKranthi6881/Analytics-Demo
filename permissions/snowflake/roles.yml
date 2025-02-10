@@ -3144,6 +3144,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -3310,6 +3311,7 @@ roles:
   - bbutterfield:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -3542,6 +3544,7 @@ roles:
   - dmicovic:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -3793,6 +3796,7 @@ roles:
   - jahye:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -4387,6 +4391,7 @@ roles:
   - marntz:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -4975,6 +4980,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5033,14 +5039,20 @@ roles:
         - bamboohr
         - bamboohr_analytics
         - commonroom_sensitive
+        - customers_db
         - gainsight
+        - gainsight_customer_success
+        - gitlab_dotcom
+        - iterable
         - level_up_sensitive
+        - marketo
         - pto
         - qualtrics
         - rally
         - workday
         - prod_reporting_safe
         - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5165,6 +5177,7 @@ roles:
   - rkohnke:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - bizible
         - commonroom_sensitive
         - data_team_analyst
@@ -5184,6 +5197,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5370,6 +5384,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5766,6 +5781,7 @@ roles:
       member_of:
         - analyst_support
         - gitlab_dotcom
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - tganga:
@@ -5860,11 +5876,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - abubakar:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -5883,6 +5894,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -6143,11 +6155,6 @@ roles:
         - coupa
       warehouses:
         - dev_xs
-  - testtableau:
-      member_of:
-        - reporter
-      warehouses:
-        - dev_xs
   - sgladchun:
       member_of:
         - analyst_finance
@@ -6176,6 +6183,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6336,6 +6344,7 @@ roles:
   - dgonzalez:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -6377,6 +6386,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
   - vtatarintev:
@@ -6402,6 +6412,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - analyst_marketing_sensitive
         - entitlement
         - snowflake_analyst_safe
       warehouses:
@@ -6603,6 +6614,10 @@ users:
       member_of:
         - gitlab_ci
         - sysadmin
+  - gitlab_analytics_admin:
+      can_login: true
+      member_of:
+        - accountadmin
   - sales_systems_api_user:
       can_login: true
       member_of:
@@ -7139,10 +7154,6 @@ users:
       can_login: true
       member_of:
         - nisong
-  - testtableau:
-      can_login: true
-      member_of:
-        - testtableau
   - jkim:
       can_login: true
       member_of:
@@ -7263,10 +7274,6 @@ users:
       can_login: true
       member_of:
         - tlee
-  - abubakar:
-      can_login: true
-      member_of:
-        - abubakar
   - jjanes:
       can_login: true
       member_of:

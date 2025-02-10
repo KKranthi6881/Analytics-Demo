@@ -5039,6 +5039,7 @@ roles:
         - bamboohr
         - bamboohr_analytics
         - commonroom_sensitive
+        - customers_db
         - gainsight
         - gainsight_customer_success
         - gitlab_dotcom

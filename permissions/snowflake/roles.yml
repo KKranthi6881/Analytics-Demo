@@ -5780,6 +5780,7 @@ roles:
       member_of:
         - analyst_support
         - gitlab_dotcom
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - tganga:

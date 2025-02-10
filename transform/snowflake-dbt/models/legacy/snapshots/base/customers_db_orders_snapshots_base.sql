@@ -47,17 +47,17 @@ WITH source AS (
         WHEN product_rate_plan_id = 'premium-saas-trial-plan-id' THEN 7
         WHEN trial_type IS NOT NULL THEN trial_type  -- Preserve existing non-NULL trial_types
         ELSE NULL  -- Handle any other scenarios
-      END::INTEGER                                            AS trial_type_modified,
+      END::INTEGER                                            AS trial_type,
 
-      trial_type_modified                                     AS trial_type,
-
-      CASE
-        -- Account for the transition of trial_type 1 from representing both Ultimate and Premium trials to exclusively Ultimate trials.
-        WHEN trial_type_modified = 1 THEN 'Ultimate/Premium'
-        WHEN trial_type_modified = 2 THEN 'DuoPro'
-        WHEN trial_type_modified IN (3,5,6) THEN 'Duo Enterprise'
-        WHEN trial_type_modified = 4 THEN 'Ultimate on Premium'
-        WHEN trial_type_modified = 7 THEN 'Premium'
+      CASE 
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-plan-id' THEN 'Ultimate/Premium'
+        WHEN product_rate_plan_id = 'saas-gitlab-duo-pro-trial-plan-id' THEN 'DuoPro'
+        WHEN product_rate_plan_id IN ('saas-gitlab-duo-enterprise-trial-plan-id', 
+                                      'ultimate-saas-trial-w-duo-enterprise-trial-plan-id', 
+                                      'ultimate-saas-trial-paid-customer-w-duo-enterprise-trial-plan-id') THEN 'Duo Enterprise'
+        WHEN product_rate_plan_id = 'ultimate-saas-trial-paid-customer-plan-id' THEN 'Ultimate on Premium'
+        WHEN product_rate_plan_id = 'premium-saas-trial-plan-id' THEN 'Premium'
+        ELSE NULL  -- Handle any other scenarios
       END                                                     AS trial_type_name,
       last_extra_ci_minutes_sync_at::TIMESTAMP                AS last_extra_ci_minutes_sync_at,
       "DBT_VALID_FROM"::TIMESTAMP                             AS valid_from,
@@ -66,5 +66,5 @@ WITH source AS (
 
 )
 
-SELECT * EXCLUDE (trial_type_modified)
+SELECT *
 FROM renamed

@@ -6325,6 +6325,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - ltickett:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - karmstrong:
       member_of:
         - snowflake_analyst
@@ -7362,6 +7367,10 @@ users:
       can_login: true
       member_of:
         - kjamoralin
+  - ltickett:
+      can_login: true
+      member_of:
+        - ltickett
 warehouses:
   - admin:
       size: x-small

@@ -27,8 +27,7 @@ final AS (
     dim_ping_metric.time_frame
   FROM fct_ping_instance_metric
   LEFT JOIN dim_ping_metric
-    ON fct_ping_instance_metric.metrics_path = 
-      dim_ping_metric.metrics_path
+    ON fct_ping_instance_metric.metrics_path = dim_ping_metric.metrics_path
   WHERE dim_ping_metric.time_frame = 'none'
     OR dim_ping_metric.time_frame IS NULL
 )

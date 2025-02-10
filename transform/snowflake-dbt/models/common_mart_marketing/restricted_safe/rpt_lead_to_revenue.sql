@@ -286,7 +286,7 @@
       pre_aggregated_data.sum_full_net_arr AS full_net_arr,
       pre_aggregated_data.sum_custom_net_arr AS custom_net_arr,
       pre_aggregated_data.sum_linear_net_arr AS linear_net_arr,
-      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS first_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created, COALESCE(pre_aggregated_data.sum_first_touch, 0)::NUMBER, 0) AS first_sao,
       IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_u_shaped::NUMBER, 0) AS u_shaped_sao,
       IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_w_shaped::NUMBER, 0) AS w_shaped_sao,
       IFF(mart_crm_opportunity.is_net_arr_pipeline_created, pre_aggregated_data.sum_first_touch::NUMBER, 0) AS full_shaped_sao,

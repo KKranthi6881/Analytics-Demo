@@ -242,7 +242,7 @@ emea_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('EMEA SMB Sales', 'APAC SMB Sales')
+    ('EMEA SMB Sales', 'APJ SMB Sales')
     OR owner_role = 'Advocate_SMB_EMEA'
 ),
 

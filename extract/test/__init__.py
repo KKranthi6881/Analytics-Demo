@@ -15,6 +15,7 @@ test_paths = [
     "extract/kantata/src",
     "extract/zip_sandbox/src",
     "extract/hackerone/src",
+    "extract/mailgun/src",
 ]
 absolute_test_path = os.path.dirname(os.path.realpath(__file__))
 

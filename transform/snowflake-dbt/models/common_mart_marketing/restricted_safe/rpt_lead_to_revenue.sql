@@ -192,7 +192,6 @@
       mart_crm_opportunity.*,
 
     --Account Data
-      mart_crm_account.parent_crm_account_name,
       mart_crm_account.parent_crm_account_lam,
       mart_crm_account.parent_crm_account_lam_dev_count,
       mart_crm_account.crm_account_type,

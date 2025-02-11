@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 import pytest
 import requests
-from extract.ecosystems.src.execute import get_chunks, get_logs, prepare_data
 from extract.ecosystems.src.ecosystems_utils import Config
+from extract.ecosystems.src.execute import get_chunks, get_logs, prepare_data
 
 
 @pytest.fixture(autouse=True, name="set_env_variables")

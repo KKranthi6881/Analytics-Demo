@@ -12,12 +12,12 @@ from typing import Dict, List
 
 import requests
 from dateutil import parser as date_parser
+from ecosystems_utils import Config, JsonUtils
 from fire import Fire
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
-from ecosystems_utils import Config, JsonUtils
 from requests.exceptions import SSLError
 
 config_dict = env.copy()
@@ -90,7 +90,7 @@ def handle_empty_response(page_token: str) -> tuple:
         Tuple containing list of items and next page token
     """
     info("Empty response received, retrying")
-    time.sleep(60)
+    # time.sleep(60)
     response = requests.get(
         page_token, auth=("api", config.api_key), timeout=config.request_timeout
     )
@@ -112,7 +112,7 @@ def get_paginated_response(page_token: str) -> requests.Response:
         )
     except SSLError:
         error("SSL error received, waiting 30 seconds before retrying")
-        time.sleep(30)
+        # time.sleep(30)
         return requests.get(
             page_token, auth=("api", config.api_key), timeout=config.request_timeout
         )
@@ -134,7 +134,7 @@ def prepare_data(data: List[Dict]) -> List[Dict]:
 
 
 def extract_logs(
-    event: str, start_date: datetime.datetime, end_date: datetime.datetime
+    start_date: datetime.datetime, end_date: datetime.datetime
 ) -> List[Dict]:
     """
     Requests and retrieves the event logs for a particular event.
@@ -152,39 +152,42 @@ def extract_logs(
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
 
-    for domain in config.domains:
-        while True:
-            if page_token:
-                response = get_paginated_response(page_token)
-            else:
-                response = get_logs(
-                    domain, event, formatted_start_date, formatted_end_date
-                )
+    for endpoint in config.endpoints:
 
-            items, page_token = process_response(response)
+        info(f"Endpoint: {endpoint}")
 
-            if not items:
-                if page_token:
-                    items, page_token = handle_empty_response(page_token)
-                    if not items:
-                        break
-                else:
-                    break
-
-            if items:
-                first_timestamp = items[0].get("timestamp")
-                str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
-                    "%d-%m-%Y %H:%M:%S.%f"
-                )
-                info(f"Processed data starting on {str_stamp}")
-
-                enriched_items = [
-                    json_utils.enrich_json(x, ("domain", domain)) for x in items
-                ]
-                all_results.extend(enriched_items)
-
-            if not page_token:
-                break
+        # while True:
+        #     if page_token:
+        #         response = get_paginated_response(page_token)
+        #     else:
+        #         response = get_logs(
+        #             endpoint, event, formatted_start_date, formatted_end_date
+        #         )
+        #
+        #     items, page_token = process_response(response)
+        #
+        #     if not items:
+        #         if page_token:
+        #             items, page_token = handle_empty_response(page_token)
+        #             if not items:
+        #                 break
+        #         else:
+        #             break
+        #
+        #     if items:
+        #         first_timestamp = items[0].get("timestamp")
+        #         str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
+        #             "%d-%m-%Y %H:%M:%S.%f"
+        #         )
+        #         info(f"Processed data starting on {str_stamp}")
+        #
+        #         enriched_items = [
+        #             json_utils.enrich_json(x, ("endpoint", endpoint)) for x in items
+        #         ]
+        #         all_results.extend(enriched_items)
+        #
+        #     if not page_token:
+        #         break
 
     prepared_data = prepare_data(data=all_results)
 
@@ -232,54 +235,49 @@ def upload_to_snowflake(file: str, event: str) -> None:
     )
 
 
-def load_event_logs(event: str, full_refresh: bool = False):
+def load_endpoints():
     """
     CLI main function, starting point for setting up engine and processing data.
-    :param event:
-    :param full_refresh:
     """
 
-    if full_refresh:
-        start_date = datetime.datetime(2025, 1, 1)
-        end_date = datetime.datetime.now()
-    else:
-        # This extends the time window to handle late processing on the API.
-        start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(
-            hours=config.overlapping_hours
-        )
-        end_date = start_date + datetime.timedelta(hours=config.backfill_hours)
+    # This extends the time window to handle late processing on the API.
+    start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(
+        hours=config.overlapping_hours
+    )
+    end_date = start_date + datetime.timedelta(hours=config.backfill_hours)
 
     info(
         f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"
     )
 
-    is_bad_request = check_response(config.domains, event, start_date, end_date)
+    for endpoint in config.endpoints:
 
-    if is_bad_request:
-        sys.exit(1)
-
-    else:
-        info("Extracting logs")
-
-        results = extract_logs(event, start_date, end_date)
-
-        info(f"Results length: {len(results)}")
-
-        # Stay under snowflakes max column size.
-        file_count = 0
-        for group in get_chunks(results, 5000):
-            file_count = file_count + 1
-            file_name = f"{event}_{file_count}.json"
-
-            with open(file_name, mode="w", encoding=config.encoding) as outfile:
-                json.dump(group, outfile)
-
-            upload_to_snowflake(file=file_name, event=event)
+        # is_bad_request = check_response(config.endpoints, event, start_date, end_date)
+        #
+        # if is_bad_request:
+        #     sys.exit(1)
+        #
+        # else:
+        #     info("Extracting logs")
+        #
+        results = extract_logs(endpoins, start_date, end_date)
+    #
+    #     info(f"Results length: {len(results)}")
+    #
+    #     # Stay under snowflakes max column size.
+    #     file_count = 0
+    #     for group in get_chunks(results, 5000):
+    #         file_count = file_count + 1
+    #         file_name = f"{event}_{file_count}.json"
+    #
+    #         with open(file_name, mode="w", encoding=config.encoding) as outfile:
+    #             json.dump(group, outfile)
+    #
+    #         upload_to_snowflake(file=file_name, event=event)
 
 
 if __name__ == "__main__":
     info("Start.")
     basicConfig(stream=sys.stdout, level=20)
-    getLogger("snowflake.connector.cursor").disabled = True
-    Fire({"load_event_logs": load_event_logs})
+    Fire({"load_endpoints": load_endpoints})
     info("Complete.")

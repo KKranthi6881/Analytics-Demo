@@ -22,13 +22,13 @@ def test_config_initialization():
     """
     config = Config(
         api_key="test_key",
-        domains=["test.com"],
+        endpoints=["test.com"],
         base_url="https://test.com",
         request_timeout=60,
         encoding="utf-8",
     )
     assert config.api_key == "test_key"
-    assert config.domains == ["test.com"]
+    assert config.endpoints == ["test.com"]
     assert config.base_url == "https://test.com"
     assert config.request_timeout == 60
 
@@ -50,7 +50,7 @@ def test_config_from_env(env_api_key, expected_api_key):
     ):
         config = Config.from_env()
         assert config.api_key == expected_api_key
-        assert config.domains == [
+        assert config.endpoints == [
             "customers.gitlab.com",
             "mg.release.gitlab.net",
             "gitlab.io",

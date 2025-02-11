@@ -13,13 +13,13 @@ class Config:
     """
 
     api_key: str
-    domains: List[str]
+    endpoints: List[str]
     base_url: str
     request_timeout: int
     encoding: str
     schema_name: str = "ecosystems"
     table_name: str = "events"
-    backfill_hours = 24
+    backfill_hours = 12
     overlapping_hours = 2
 
     @classmethod
@@ -29,13 +29,12 @@ class Config:
         """
         return cls(
             api_key=env.get("ecosystems_API_KEY"),
-            domains=[
-                "customers.gitlab.com",
-                "mg.release.gitlab.net",
-                "gitlab.io",
-                "users.noreply.gitlab.com",
+            endpoints=[
+                "document/",
+                "/api/v1/document/{id}",
+                "vivien/cva",
             ],
-            base_url="https://api.ecosystems.net/v3",
+            base_url="https://api.ecosystems.net/v1",
             request_timeout=120,
             encoding="utf-8",
         )

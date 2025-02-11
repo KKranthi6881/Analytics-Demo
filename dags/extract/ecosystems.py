@@ -25,7 +25,6 @@ from kube_secrets import (
 from kubernetes_helpers import get_affinity, get_toleration
 
 env = os.environ.copy()
-GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
 default_args = {
@@ -36,55 +35,45 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2025, 1, 10),
+    "start_date": datetime(2025, 2, 10),
 }
 
 dag = DAG(
     "ecosystems_extract",
     default_args=default_args,
-    schedule_interval="0 */24 * * *",
+    schedule_interval="0 */12 * * *",
     concurrency=2,
     catchup=True,
 )
 
-events = [
-    "rejected",
-    "delivered",
-    "failed",
-    "opened",
-    "clicked",
-    "unsubscribed",
-    "complained",
-]
 
-for e in events:
-    # Note:
-    # don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
-    ecosystems_extract_command = (
-        f"{clone_and_setup_extraction_cmd} && "
-        f"python ecosystems/src/execute.py load_event_logs --event {e} --full_refresh False"
-    )
+# Note:
+# don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
+ecosystems_extract_command = (
+    f"{clone_and_setup_extraction_cmd} && "
+    f"python ecosystems/src/execute.py load_endpoints"
+)
 
-    ecosystems_operator = KubernetesPodOperator(
-        **gitlab_defaults,
-        image=DATA_IMAGE,
-        task_id=f"ecosystems-extract-{e}",
-        name=f"ecosystems-extract-{e}",
-        secrets=[
-            SNOWFLAKE_ACCOUNT,
-            SNOWFLAKE_LOAD_ROLE,
-            SNOWFLAKE_LOAD_USER,
-            SNOWFLAKE_LOAD_WAREHOUSE,
-            SNOWFLAKE_LOAD_PASSWORD,
-            ecosystems_API_KEY,
-        ],
-        env_vars={
-            **pod_env_vars,
-            "START_TIME": "{{ logical_date }}",
-            "END_TIME": "{{ next_execution_date }}",
-        },
-        affinity=get_affinity("production"),
-        tolerations=get_toleration("production"),
-        arguments=[ecosystems_extract_command],
-        dag=dag,
-    )
+ecosystems_operator = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DATA_IMAGE,
+    task_id=f"ecosystems-extract",
+    name=f"ecosystems-extract",
+    secrets=[
+        SNOWFLAKE_ACCOUNT,
+        SNOWFLAKE_LOAD_ROLE,
+        SNOWFLAKE_LOAD_USER,
+        SNOWFLAKE_LOAD_WAREHOUSE,
+        SNOWFLAKE_LOAD_PASSWORD,
+        ecosystems_API_KEY,
+    ],
+    env_vars={
+        **pod_env_vars,
+        "START_TIME": "{{ logical_date }}",
+        "END_TIME": "{{ next_execution_date }}",
+    },
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
+    arguments=[ecosystems_extract_command],
+    dag=dag,
+)

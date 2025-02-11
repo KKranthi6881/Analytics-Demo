@@ -68,7 +68,7 @@ installation_license_mapping
       COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id), 
       prep_ping_instance.raw_usage_data_payload:license_subscription_id::TEXT
       ) IS NOT NULL
-  
+
 ), ping_subscription_daily_mapping AS (
 
 /*
@@ -148,14 +148,29 @@ installations that send Seat Link data overlaps, but both may contain additional
   LEFT JOIN prep_subscription
     ON COALESCE(seat_link_subscription_daily_mapping.dim_subscription_id, ping_subscription_daily_mapping.dim_subscription_id) = prep_subscription.dim_subscription_id
 
-), prep_charge_mrr_daily_with_ids AS (
-  -- JOIN WITH prep_charge_mrr_daily_latest
+), final AS (
+
+/*
+
+These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the 
+products as they were used by the customer. They are all associated with the most current dim_subscription_id in the subscription_name lineage.
+
+We need to map these charges to the dim_subscription_id at the time the charges were effective otherwise the most recent version will be associated with dates before it was created, based on
+how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object 
+between the subscription_created_datetime (adjusted for the first version of a subscription due to backdated effective dates in subscriptions) and the created date of the next subscription version.
+*/
 
   SELECT DISTINCT
-    prep_charge_mrr_daily_latest.date_actual,
-    prep_charge_mrr_daily_latest.dim_crm_account_id,
-    prep_charge_mrr_daily_latest.dim_product_detail_id,
-    prep_charge_mrr_daily_latest.charge_type,
+    prep_charge_mrr_daily_latest.* EXCLUDE (
+        dim_subscription_id,
+        dim_subscription_id_original,
+        subscription_version,
+        created_by, 
+        updated_by, 
+        model_created_date, 
+        model_updated_date, 
+        dbt_updated_at, 
+        dbt_created_at),
     CASE
       WHEN prep_product_detail.product_deployment_type = 'GitLab.com' THEN prep_subscription.namespace_id
       ELSE NULL
@@ -207,6 +222,10 @@ installations that send Seat Link data overlaps, but both may contain additional
       AND prep_charge_mrr_daily_latest.date_actual BETWEEN subscriptions_charge.subscription_created_datetime_adjusted AND subscriptions_charge.next_subscription_created_datetime
 )
 
+/*
+Filter out any records where either dim_namespace_id OR dim_installation_id is missing
+*/
+
 SELECT *,
   {{ dbt_utils.generate_surrogate_key(
     [
@@ -216,5 +235,5 @@ SELECT *,
       'dim_product_detail_id'
     ]
   ) }} AS primary_key
-FROM prep_charge_mrr_daily_with_ids
+FROM final
 WHERE dim_namespace_id IS NOT NULL OR dim_installation_id IS NOT NULL

@@ -485,7 +485,7 @@ final_unioned AS (
 
 ),
 
-adjust_dimensions AS (
+final AS (
 
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['final_unioned.dim_crm_user_hierarchy_sk']) }} AS dim_crm_user_hierarchy_id,

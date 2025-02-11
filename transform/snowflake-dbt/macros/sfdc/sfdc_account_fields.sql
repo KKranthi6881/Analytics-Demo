@@ -259,7 +259,7 @@ WITH map_merged_crm_account AS (
       -- Add legacy field to support public company metrics reporting: https://gitlab.com/gitlab-data/analytics/-/issues/20290
       sfdc_account.account_sales_segment_legacy                           AS parent_crm_account_sales_segment_legacy,
       sfdc_account.account_geo                                            AS parent_crm_account_geo,
-      IFF(LOWER(sfdc_account.account_geo) = LOWER('pubsec'),CONCAT(sfdc_account.account_geo, '-', UPPER(sfdc_account.account_sales_segment)), sfdc_account.account_geo) AS parent_crm_account_geo_pubsec_segment,
+      IFF(LOWER(sfdc_account.account_sales_segment) = LOWER('pubsec'),CONCAT(sfdc_account.account_geo, '-', UPPER(sfdc_account.account_sales_segment)), sfdc_account.account_geo) AS parent_crm_account_geo_pubsec_segment,
       sfdc_account.account_region                                         AS parent_crm_account_region,
       sfdc_account.account_area                                           AS parent_crm_account_area,
       sfdc_account.account_territory                                      AS parent_crm_account_territory,

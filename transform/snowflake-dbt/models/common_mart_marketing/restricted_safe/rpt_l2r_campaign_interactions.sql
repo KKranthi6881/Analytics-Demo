@@ -270,6 +270,7 @@
       mart_crm_opportunity.report_region,
       mart_crm_opportunity.report_area,
       mart_crm_opportunity.report_geo,
+      mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
       mart_crm_opportunity.report_role_name,
       mart_crm_opportunity.report_role_level_1,
       mart_crm_opportunity.report_role_level_2,
@@ -584,6 +585,7 @@
       NULL AS report_region,
       NULL AS report_area,
       NULL AS report_geo,
+      NULL AS parent_crm_account_geo_pubsec_segment,
       NULL AS report_role_name,
       NULL AS report_role_level_1,
       NULL AS report_role_level_2,
@@ -823,6 +825,7 @@
       report_region,
       report_area,
       report_geo,
+      parent_crm_account_geo_pubsec_segment,
       report_role_name,
       report_role_level_1,
       report_role_level_2,
@@ -1157,18 +1160,7 @@
   LEFT JOIN dim_date bizible_date
     ON cohort_base_combined.bizible_touchpoint_date=bizible_date.date_day
 
-), final AS (
-
-    SELECT *
-    FROM intermediate
-
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2022-07-05",
-    updated_date="2024-12-19",
-  ) }}
+SELECT *
+FROM intermediate

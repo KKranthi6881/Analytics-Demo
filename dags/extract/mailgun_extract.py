@@ -83,8 +83,8 @@ for e in events:
             "START_TIME": "{{ logical_date }}",
             "END_TIME": "{{ next_execution_date }}",
         },
-        affinity=get_affinity("production"),
-        tolerations=get_toleration("production"),
+        affinity=get_affinity("extraction"),
+        tolerations=get_toleration("extraction"),
         arguments=[mailgun_extract_command],
         dag=dag,
     )

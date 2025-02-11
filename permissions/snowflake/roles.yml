@@ -3544,6 +3544,7 @@ roles:
   - dmicovic:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -3795,6 +3796,7 @@ roles:
   - jahye:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -5037,6 +5039,7 @@ roles:
         - bamboohr
         - bamboohr_analytics
         - commonroom_sensitive
+        - customers_db
         - gainsight
         - gainsight_customer_success
         - gitlab_dotcom
@@ -5174,6 +5177,7 @@ roles:
   - rkohnke:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - bizible
         - commonroom_sensitive
         - data_team_analyst
@@ -5777,6 +5781,7 @@ roles:
       member_of:
         - analyst_support
         - gitlab_dotcom
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - tganga:
@@ -5869,11 +5874,6 @@ roles:
         - analyst_core
         - data_team_analyst
         - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - abubakar:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - bslee:
@@ -6155,11 +6155,6 @@ roles:
         - coupa
       warehouses:
         - dev_xs
-  - testtableau:
-      member_of:
-        - reporter
-      warehouses:
-        - dev_xs
   - sgladchun:
       member_of:
         - analyst_finance
@@ -6188,6 +6183,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6329,6 +6325,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - ltickett:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - karmstrong:
       member_of:
         - snowflake_analyst
@@ -6416,6 +6417,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - analyst_marketing_sensitive
         - entitlement
         - snowflake_analyst_safe
       warehouses:
@@ -7157,10 +7159,6 @@ users:
       can_login: true
       member_of:
         - nisong
-  - testtableau:
-      can_login: true
-      member_of:
-        - testtableau
   - jkim:
       can_login: true
       member_of:
@@ -7281,10 +7279,6 @@ users:
       can_login: true
       member_of:
         - tlee
-  - abubakar:
-      can_login: true
-      member_of:
-        - abubakar
   - jjanes:
       can_login: true
       member_of:
@@ -7373,6 +7367,10 @@ users:
       can_login: true
       member_of:
         - kjamoralin
+  - ltickett:
+      can_login: true
+      member_of:
+        - ltickett
 warehouses:
   - admin:
       size: x-small

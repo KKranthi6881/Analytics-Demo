@@ -4,7 +4,7 @@
 
 with geo_table AS (
   SELECT * 
-  FROM {{ ref('ent_sfdc_geo') }} AS geo_table
+  FROM {{ ref('ent_sfdc_geo_pubsec_segment') }} AS geo_table
 )
 
 , upa_accounts AS (

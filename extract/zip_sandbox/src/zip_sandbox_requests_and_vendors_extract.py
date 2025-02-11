@@ -35,23 +35,28 @@ def zip_common_vendors_and_requests(
     return response_list
 
 
-def zip_sandbox_requests_extract() -> None:
-    """Main function for requests"""
-    table_name = "requests"
-    # set start date and end date
+def zip_sandbox_extract(table_name: str) -> None:
+    """
+    Generic extract function for ZIP sandbox data.
+
+    Args:
+        table_name: Name of the table to extract data for ("requests" or "vendors")
+    """
+    # Set start date and end date
     start_epoch, end_epoch = get_start_and_end_date()
-    # get requests from endpoint
-    reports_list = zip_common_vendors_and_requests(start_epoch, end_epoch, table_name)
-    # upload payload to snowflake
-    upload_events_to_snowflake(reports_list, table_name)
+
+    # Get data from endpoint
+    extract_list = zip_common_vendors_and_requests(start_epoch, end_epoch, table_name)
+
+    # Upload payload to snowflake
+    upload_events_to_snowflake(extract_list, table_name)
+
+
+def zip_sandbox_requests_extract() -> None:
+    """Extract function for requests table"""
+    zip_sandbox_extract("requests")
 
 
 def zip_sandbox_vendors_extract() -> None:
-    """Main function for vendors"""
-    table_name = "vendors"
-    # set start date and end date
-    start_epoch, end_epoch = get_start_and_end_date()
-    # get vendors from endpoint
-    extract_list = zip_common_vendors_and_requests(start_epoch, end_epoch, table_name)
-    # upload payload to snowflake
-    upload_events_to_snowflake(extract_list, table_name)
+    """Extract function for vendors table"""
+    zip_sandbox_extract("vendors")

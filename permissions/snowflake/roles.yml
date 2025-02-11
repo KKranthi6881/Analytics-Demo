@@ -4385,6 +4385,19 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - mailgun:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.sensitive
+        tables:
+          read:
+            - prep.sensitive.mailgun_events
   - marin:
       member_of:
         - snowflake_analyst
@@ -5047,6 +5060,7 @@ roles:
         - gitlab_dotcom
         - iterable
         - level_up_sensitive
+        - mailgun
         - marketo
         - pto
         - qualtrics
@@ -5188,6 +5202,7 @@ roles:
         - facebook_ads
         - iterable
         - linkedin_ads
+        - mailgun
         - rally
         - snowflake_analyst_safe
         - snowplow
@@ -5370,6 +5385,7 @@ roles:
         - data_science_readonly
         - gitlab_dotcom
         - hightouch_role
+        - mailgun
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
@@ -6385,6 +6401,7 @@ roles:
         - data_science_readonly
         - data_team_analyst
         - dbt_local_developer
+        - mailgun
         - marketo
         - rally
         - snowflake_analyst_safe

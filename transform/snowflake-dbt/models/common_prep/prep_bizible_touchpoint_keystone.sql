@@ -127,11 +127,11 @@ WITH parse_keystone AS (
     FROM {{ ref('prep_crm_touchpoint') }}
 
 ), content_types as (
-    SELECT 'ebook_' as search_string UNION ALL
-    SELECT 'report_' UNION ALL 
-    SELECT 'webcast_' UNION ALL
-    SELECT 'demo_' UNION ALL
-    SELECT 'whitepaper_'
+    SELECT '/ebook_' as search_string UNION ALL
+    SELECT '/report_' UNION ALL 
+    SELECT '/webcast_' UNION ALL
+    SELECT '/demo_' UNION ALL
+    SELECT '/whitepaper_'
 
 ), create_content_code_offline as (
     //offline touchpoints
@@ -157,7 +157,7 @@ WITH parse_keystone AS (
     JOIN content_types
         ON CONTAINS(bizible_ad_campaign_name, search_string)
     where
-    bizible_form_url is null and bizible_form_url is null
+    bizible_form_url is null
     // we created the content code mapping system at the start of FY26
     and bizible_touchpoint_date > '2025-02-01'
 
@@ -175,8 +175,7 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_form_url) + LENGTH(search_string)
         ) as full_content_form_string,
         
-        coalesce(split_part(full_content_landing_string, '_', 1), split_part(full_content_form_string, '_', 1)) as content_type,
-
+        replace(coalesce(split_part(full_content_landing_string, '_', 1), split_part(full_content_form_string, '_', 1)), '/','') as content_type,
 
         --content language landing
         case when ARRAY_SIZE(split(full_content_landing_string, '_')) = 3 then
@@ -193,9 +192,9 @@ WITH parse_keystone AS (
         coalesce(content_language_landing, content_language_form) as content_language,
 
         --content key landing
-        case when ARRAY_SIZE(split(full_content_form_string, '_')) = 3 then
-                split_part(full_content_form_string, '_', 2)
-            when ARRAY_SIZE(split(full_content_form_string, '_')) = 2 then
+        case when ARRAY_SIZE(split(full_content_landing_string, '_')) = 3 then
+                split_part(full_content_landing_string, '_', 2)
+            when ARRAY_SIZE(split(full_content_landing_string, '_')) = 2 then
                 null
         end as content_key_landing,
         --content key form
@@ -213,6 +212,7 @@ WITH parse_keystone AS (
     where
     -- we created the content code mapping system at the start of FY26
     bizible_touchpoint_date > '2025-02-01'
+    and bizible_form_url is not null
     
  ), combined_model AS (
  
@@ -289,13 +289,8 @@ WITH parse_keystone AS (
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = create_content_code_online.dim_crm_touchpoint_id
 
-), final AS (
-
-    SELECT *
-    FROM combined_model
-    WHERE content_name IS NOT NULL
-
 )
 
 SELECT *
-FROM final
+FROM combined_model
+WHERE content_name IS NOT NULL

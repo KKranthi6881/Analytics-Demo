@@ -469,8 +469,8 @@ final AS (
     END                                                                                                                  AS crm_user_sales_segment_grouped,
     CASE
       WHEN final_unioned.user_role_level_1 IN ('SMB', 'APJ') THEN final_unioned.user_role_level_1
-      else final_unioned.user_role_level_2
-      END                                                                                                                  AS pipe_council_grouping,
+      ELSE final_unioned.user_role_level_2
+    END                                                                                                                  AS pipe_council_grouping,
     {{ sales_segment_region_grouped('final_unioned.user_segment', 'final_unioned.user_geo', 'final_unioned.user_region') }}                                                                                                                      AS crm_user_sales_segment_region_grouped,
     IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                               AS is_current_crm_user_hierarchy
   FROM final_unioned
@@ -483,7 +483,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@chrissharp",
+    updated_by="@j_kim",
     created_date="2021-01-05",
-    updated_date="2024-04-23"
+    updated_date="2025-02-11"
 ) }}

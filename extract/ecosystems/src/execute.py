@@ -277,7 +277,7 @@ def load_endpoints():
 
 
 if __name__ == "__main__":
-    info("Start.")
     basicConfig(stream=sys.stdout, level=20)
+    info("Start.")
     Fire(load_endpoints)
     info("Complete.")

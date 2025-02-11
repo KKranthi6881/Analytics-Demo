@@ -15,7 +15,7 @@ from airflow_utils import (
     slack_failed_task,
 )
 from kube_secrets import (
-    ecosystems_API_KEY,
+    ECOSYSTEMS_API_KEY,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
     SNOWFLAKE_LOAD_ROLE,
@@ -42,7 +42,7 @@ dag = DAG(
     "ecosystems_extract",
     default_args=default_args,
     schedule_interval="0 */12 * * *",
-    concurrency=2,
+    concurrency=1,
     catchup=True,
 )
 
@@ -65,7 +65,7 @@ ecosystems_operator = KubernetesPodOperator(
         SNOWFLAKE_LOAD_USER,
         SNOWFLAKE_LOAD_WAREHOUSE,
         SNOWFLAKE_LOAD_PASSWORD,
-        ecosystems_API_KEY,
+        ECOSYSTEMS_API_KEY,
     ],
     env_vars={
         **pod_env_vars,

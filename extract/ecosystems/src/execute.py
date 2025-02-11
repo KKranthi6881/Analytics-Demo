@@ -189,7 +189,7 @@ def extract_logs(
         #     if not page_token:
         #         break
 
-    prepared_data = prepare_data(data=all_results)
+    prepared_data = [] #prepare_data(data=all_results)
 
     return prepared_data
 
@@ -260,7 +260,7 @@ def load_endpoints():
         # else:
         #     info("Extracting logs")
         #
-        results = extract_logs(endpoins, start_date, end_date)
+        results = extract_logs(start_date, end_date)
     #
     #     info(f"Results length: {len(results)}")
     #

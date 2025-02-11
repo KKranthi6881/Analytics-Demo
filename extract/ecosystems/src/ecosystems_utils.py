@@ -28,7 +28,7 @@ class Config:
         Get the values
         """
         return cls(
-            api_key=env.get("ecosystems_API_KEY"),
+            api_key=env.get("ECOSYSTEMS_API_KEY"),
             endpoints=[
                 "document/",
                 "/api/v1/document/{id}",

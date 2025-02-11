@@ -138,3 +138,7 @@ sources:
       - name: license_md5_to_subscription_mapping
       - name: multiple_delivery_types_per_month_charge_ids
       - name: team_health_data
+      - name: hostnames_to_domains
+        description: >
+          This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
+          This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.

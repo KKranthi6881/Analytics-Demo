@@ -189,7 +189,7 @@ def extract_logs(
         #     if not page_token:
         #         break
 
-    prepared_data = [] #prepare_data(data=all_results)
+    prepared_data = []  # prepare_data(data=all_results)
 
     return prepared_data
 

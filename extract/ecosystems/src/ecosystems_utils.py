@@ -29,12 +29,12 @@ class Config:
         """
         return cls(
             api_key=env.get("ECOSYSTEMS_API_KEY"),
-            endpoints=[
-                "document/",
-                "/api/v1/document/{id}",
-                "vivien/cva",
-            ],
             base_url="https://api.ecosystems.net/v1",
+            endpoints=[
+                {"name": "document", "url": "document/", "params": ""},
+                {"name": "document_details", "url": "document/", "params": "{id}"},
+                {"name": "cvs", "url": "vivien/cva", "params": ""},
+            ],
             request_timeout=120,
             encoding="utf-8",
         )

@@ -129,8 +129,11 @@ WITH parse_keystone AS (
 ), content_types as (
     SELECT '/ebook_' as search_string UNION ALL
     SELECT '/report_' UNION ALL 
-    SELECT '/webcast_' UNION ALL
-    SELECT '/demo_' UNION ALL
+    SELECT '/onepager_' UNION ALL
+    SELECT '/comparison_' UNION ALL
+    SELECT '/assessment_' UNION ALL
+    SELECT '/blog_' UNION ALL
+    SELECT '/presentation' UNION ALL
     SELECT '/whitepaper_'
 
 ), create_content_code_offline as (
@@ -141,79 +144,78 @@ WITH parse_keystone AS (
         search_string || SUBSTRING(
             bizible_ad_campaign_name,
             POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
-        ) as full_content_string,
-        split_part(full_content_string, '_', 1) as content_type,
-        case when ARRAY_SIZE(split(full_content_string, '_')) = 3 then
-                split_part(full_content_string, '_', 2)
-            when ARRAY_SIZE(split(full_content_string, '_')) = 2 then
-                null
-        end as content_language,
-        case when ARRAY_SIZE(split(full_content_string, '_')) = 3 then
-                split_part(full_content_string, '_', 3)
-            when ARRAY_SIZE(split(full_content_string, '_')) = 2 then
-                split_part(full_content_string, '_', 2)
-        end as content_key
+        ) AS full_content_string,
+        SPLIT_PART(full_content_string, '_', 1) AS content_type,
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_string, '_', 2)
+            WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 2 THEN
+                NULL
+        END AS content_language,
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_string, '_', 3)
+            WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 2 THEN
+                SPLIT_PART(full_content_string, '_', 2)
+        END AS content_key
     FROM prep_crm_unioned_touchpoint
     JOIN content_types
         ON CONTAINS(bizible_ad_campaign_name, search_string)
-    where
-    bizible_form_url is null
+    WHERE
+    bizible_form_url IS NULL
     // we created the content code mapping system at the start of FY26
-    and bizible_touchpoint_date > '2025-02-01'
+    AND bizible_touchpoint_date > '2025-02-01'
 
-), create_content_code_online as (
+), CREATE_content_code_online AS (
     SELECT 
         dim_crm_touchpoint_id,
 
         search_string || SUBSTRING(
             bizible_landing_page,
             POSITION(search_string IN bizible_landing_page) + LENGTH(search_string)
-        ) as full_content_landing_string,
+        ) AS full_content_landing_string,
 
         search_string || SUBSTRING(
             bizible_form_url,
             POSITION(search_string IN bizible_form_url) + LENGTH(search_string)
-        ) as full_content_form_string,
+        ) AS full_content_form_string,
         
-        replace(coalesce(split_part(full_content_landing_string, '_', 1), split_part(full_content_form_string, '_', 1)), '/','') as content_type,
+        REPLACE(COALESCE(SPLIT_PART(full_content_landing_string, '_', 1), SPLIT_PART(full_content_form_string, '_', 1)), '/','') AS content_type,
 
         --content language landing
-        case when ARRAY_SIZE(split(full_content_landing_string, '_')) = 3 then
-                split_part(full_content_landing_string, '_', 2)
-            when ARRAY_SIZE(split(full_content_landing_string, '_')) = 2 then
-                null
-        end as content_language_landing,
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_landing_string, '_', 2)
+            WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 2 THEN
+                NULL
+        END AS content_language_landing,
        --content language form
-        case when ARRAY_SIZE(split(full_content_form_string, '_')) = 3 then
-                split_part(full_content_form_string, '_', 3)
-            when ARRAY_SIZE(split(full_content_form_string, '_')) = 2 then
-                split_part(full_content_form_string, '_', 2)
-        end as content_language_form,
-        coalesce(content_language_landing, content_language_form) as content_language,
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_form_string, '_', 3)
+            WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 2 THEN
+                SPLIT_PART(full_content_form_string, '_', 2)
+        END AS content_language_form,
+        COALESCE(content_language_landing, content_language_form) AS content_language,
 
         --content key landing
-        case when ARRAY_SIZE(split(full_content_landing_string, '_')) = 3 then
-                split_part(full_content_landing_string, '_', 2)
-            when ARRAY_SIZE(split(full_content_landing_string, '_')) = 2 then
-                null
-        end as content_key_landing,
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_landing_string, '_', 2)
+            WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 2 THEN
+                NULL
+        END AS content_key_landing,
         --content key form
-        case when ARRAY_SIZE(split(full_content_form_string, '_')) = 3 then
-                split_part(full_content_form_string, '_', 3)
-            when ARRAY_SIZE(split(full_content_form_string, '_')) = 2 then
-                split_part(full_content_form_string, '_', 2)
-        end as content_key_form,
-        coalesce(content_key_landing, content_key_form) as content_key
+        CASE WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 3 THEN
+                SPLIT_PART(full_content_form_string, '_', 3)
+            WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 2 THEN
+                SPLIT_PART(full_content_form_string, '_', 2)
+        END AS content_key_form,
+        COALESCE(content_key_landing, content_key_form) AS content_key
 
     FROM prep_crm_unioned_touchpoint
     JOIN content_types
         ON CONTAINS(bizible_form_url, search_string) 
             OR CONTAINS(bizible_landing_page, search_string)
-    where
+    WHERE
     -- we created the content code mapping system at the start of FY26
     bizible_touchpoint_date > '2025-02-01'
-    and bizible_form_url is not null
-    
+    AND bizible_form_url IS NOT NULL
  ), combined_model AS (
  
     SELECT

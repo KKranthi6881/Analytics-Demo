@@ -550,7 +550,6 @@ models:
       - name: management_level
       - name: job_level
       - name: is_job_profile_active
-      - name: job_workday_id
       - name: valid_from
       - name: valid_to
 

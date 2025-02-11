@@ -21,6 +21,7 @@ bhr_job_info AS (
 
   SELECT *
   FROM bamboohr_job_info
+  -- Ensure we only get information from people after they have been hired and before Workday went live
   WHERE effective_date < '2022-06-16'
 
 ),
@@ -68,42 +69,28 @@ job_stage AS (
     employment_dates.employee_id,
     dates.date_actual,
     employment_dates.hire_date,
-    employment_dates.hire_rank_asc                                                                                                                                        AS hire_rank,
+    employment_dates.hire_rank_asc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                AS hire_rank,
     employment_dates.term_date,
     employment_dates.last_date,
-    staffing_history.job_workday_id_current                                                                                                                               AS job_profile_workday_id,
+    staffing_history.job_workday_id_current                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       AS job_profile_workday_id,
     job_profiles.job_code,
     CASE
       WHEN staffing_history.does_job_title_current_match_profile = 'TRUE' THEN job_profiles.job_profile
       WHEN staffing_history.does_job_title_current_match_profile = 'FALSE' THEN staffing_history.job_title_current
       ELSE bhr_job_info.job_title
-    END                                                                                                                                                                   AS adj_job_title,
+    END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           AS adj_job_title,
     CASE
       WHEN staffing_history.does_business_title_current_match_profile = 'TRUE' THEN job_profiles.job_profile
       WHEN staffing_history.does_business_title_current_match_profile = 'FALSE' THEN staffing_history.business_title_current
       ELSE bhr_job_info.job_title
-    END                                                                                                                                                                   AS adj_business_title,
-    COALESCE(job_profiles.management_level, bhr_job_info_historical.job_role, bhr_job_role.job_role, bhr_job_info.job_role)                                               AS adj_job_role,
-    COALESCE(job_profiles.job_level::VARCHAR, bhr_job_info_historical.job_grade, bhr_job_role.job_grade::VARCHAR)                                                         AS adj_job_grade,
+    END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           AS adj_business_title,
+    COALESCE(job_profiles.management_level, bhr_job_info_historical.job_role, bhr_job_role.job_role, bhr_job_info.job_role)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       AS adj_job_role,
+    COALESCE(job_profiles.job_level::VARCHAR, bhr_job_info_historical.job_grade, bhr_job_role.job_grade::VARCHAR)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 AS adj_job_grade,
     job_profiles.job_family,
-    COALESCE(staffing_history.job_specialty_single_current, bhr_job_role.jobtitle_speciality)                                                                             AS adj_job_speciality_single,
-    COALESCE(staffing_history.job_specialty_multi_current, bhr_job_role.jobtitle_speciality)                                                                              AS adj_job_specialty_multi,
-    MD5(
-      (
-        COALESCE((employment_dates.employee_id)::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE((employment_dates.hire_rank_asc)::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE((staffing_history.job_workday_id_current)::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE((job_profiles.job_code)::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_job_title::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_business_title::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_job_role::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_job_grade::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(job_profiles.job_family::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_job_speciality_single::TEXT, '_dbt_utils_surrogate_key_null_') || '-'
-        || COALESCE(adj_job_specialty_multi::TEXT, '_dbt_utils_surrogate_key_null_')
-      )::TEXT
-    )                                                                                                                                                                     AS job_unique_key,
-    COALESCE(LEAD(job_unique_key::TEXT) OVER (PARTITION BY employment_dates.employee_id, employment_dates.hire_rank_asc ORDER BY dates.date_actual DESC), job_unique_key) AS pr_job_unique_key
+    COALESCE(staffing_history.job_specialty_single_current, bhr_job_role.jobtitle_speciality)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     AS adj_job_speciality_single,
+    COALESCE(staffing_history.job_specialty_multi_current, bhr_job_role.jobtitle_speciality)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      AS adj_job_specialty_multi,
+    {{ dbt_utils.generate_surrogate_key(['employment_dates.employee_id','employment_dates.hire_rank_asc','staffing_history.job_workday_id_current','job_profiles.job_code','adj_job_title','adj_job_role','adj_job_grade','job_profiles.job_family','adj_job_speciality_single','adj_job_specialty_multi']) }} AS job_unique_key,
+    COALESCE(LEAD(job_unique_key::TEXT) OVER (PARTITION BY employment_dates.employee_id, employment_dates.hire_rank_asc ORDER BY dates.date_actual DESC), job_unique_key)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         AS pr_job_unique_key
   FROM dates
   INNER JOIN employment_dates
     ON dates.date_actual >= employment_dates.hire_date
@@ -112,19 +99,25 @@ job_stage AS (
     ON dates.date_actual >= staffing_history.effective_date
       AND dates.date_actual < staffing_history.next_effective_date
       AND employment_dates.employee_id = staffing_history.employee_id
+      --To ensure that we capture information from people after they have been hired after Workday went live
       AND dates.date_actual >= '2022-06-16'::DATE
   LEFT JOIN bhr_job_info
     ON dates.date_actual >= bhr_job_info.effective_date
+      -- Ensure we only get information from people after they have been hired and before Workday went live
       AND dates.date_actual <= LEAST(COALESCE(bhr_job_info.effective_end_date, '2022-06-15'), '2022-06-15')
       AND employment_dates.employee_id = bhr_job_info.employee_id
   LEFT JOIN bhr_job_info_historical
     ON employment_dates.employee_id = bhr_job_info_historical.employee_id
       AND bhr_job_info.job_title = bhr_job_info_historical.job_title
+      -- to capture speciality for engineering prior to 2020.09.30 
+      -- we are using sheetload, and capturing from bamboohr afterwards
       AND dates.date_actual BETWEEN '2019-11-01' AND '2020-02-27'
   LEFT JOIN bhr_job_role
     ON dates.date_actual >= bhr_job_role.effective_date
+      -- Ensure we only get information from people after they have been hired and before Workday went live
       AND dates.date_actual <= COALESCE(bhr_job_role.next_effective_date, '2022-06-16')
       AND employment_dates.employee_id = bhr_job_role.employee_id
+      -- Ensure we only get information from people after they have been hired and before Workday went live
       AND dates.date_actual < '2022-06-16'
   LEFT JOIN job_profiles
     ON staffing_history.job_workday_id_current = job_profiles.job_workday_id
@@ -164,38 +157,37 @@ final AS (
 
   SELECT
     -- Primary keys
-    {{ dbt_utils.generate_surrogate_key(['job_stage.employee_id', 'job_stage.job_profile_workday_id']) }}                                                                                                   AS team_member_job_pk,
+    {{ dbt_utils.generate_surrogate_key(['job_stage.employee_id', 'job_stage.job_profile_workday_id']) }} AS team_member_job_pk,
     -- Foreign Keys
     {{ get_keyed_nulls(dbt_utils.generate_surrogate_key(['job_stage.employee_id'])) }}                                                                                                                      AS dim_team_member_sk,
 
     -- Legacy Keys  
-    job_stage.employee_id                                                                                                                                                                                   AS employee_id,
-    job_stage.job_profile_workday_id                                                                                                                                                                        AS job_profile_workday_id,
+    job_stage.employee_id,
+    job_stage.job_profile_workday_id,
 
     -- Team member job history attributes
     job_stage.date_actual                                                                                                                                                                                   AS valid_from,
     COALESCE(LAG(job_stage.date_actual) OVER (PARTITION BY job_stage.employee_id, job_stage.hire_rank ORDER BY job_stage.date_actual DESC) - 1, job_stage.last_date)                                        AS valid_to,
-    job_stage.hire_rank                                                                                                                                                                                     AS hire_rank,
+    job_stage.hire_rank,
     job_stage.job_unique_key                                                                                                                                                                                AS job_combination_id,
-    job_stage.job_code                                                                                                                                                                                      AS job_code,
-    job_stage.job_family                                                                                                                                                                                    AS job_family,
+    job_stage.job_code,
+    job_stage.job_family,
     job_stage.adj_job_title                                                                                                                                                                                 AS job_title,
     job_stage.adj_business_title                                                                                                                                                                            AS business_title,
     job_stage.adj_job_role                                                                                                                                                                                  AS job_role,
     job_stage.adj_job_grade                                                                                                                                                                                 AS job_grade,
     job_stage.adj_job_speciality_single                                                                                                                                                                     AS job_specialty_single,
     job_stage.adj_job_specialty_multi                                                                                                                                                                       AS job_specialty_multi,
-    job_history.job_start_date                                                                                                                                                                              AS job_start_date,
-    job_history.job_end_date                                                                                                                                                                                AS job_end_date,
-    IFF(ROW_NUMBER() OVER (PARTITION BY job_stage.employee_id ORDER BY job_stage.date_actual DESC) = 1, 'Y', 'N')                                                                                           AS is_last_record,
-    IFF(ROW_NUMBER() OVER (PARTITION BY job_stage.employee_id, job_stage.hire_rank ORDER BY job_stage.date_actual DESC) = 1, 'Y', 'N')                                                                      AS is_last_employment_record,
-    IFF(valid_to = last_date AND term_date IS NULL, 'Y', 'N')                                                                                                                                               AS is_active_team_member
+    job_history.job_start_date,
+    job_history.job_end_date,
+    IFF(ROW_NUMBER() OVER (PARTITION BY job_stage.employee_id ORDER BY job_stage.date_actual DESC) = 1, 'TRUE', 'FALSE')                                                                                    AS is_last_record,
+    IFF(ROW_NUMBER() OVER (PARTITION BY job_stage.employee_id, job_stage.hire_rank ORDER BY job_stage.date_actual DESC) = 1, 'TRUE', 'FALSE')                                                               AS is_last_employment_record,
+    IFF(valid_to = last_date AND term_date IS NULL, 'TRUE', 'FALSE')                                                                                                                                        AS is_active_team_member
   FROM job_stage
   LEFT JOIN job_history
     ON job_stage.employee_id = job_history.jh_employee_id
       AND job_stage.hire_rank = job_history.jh_hire_rank
       AND job_stage.date_actual BETWEEN job_history.job_start_date AND job_history.job_end_date
-  ORDER BY job_stage.employee_id ASC, job_stage.hire_rank DESC, valid_from DESC
 
 )
 

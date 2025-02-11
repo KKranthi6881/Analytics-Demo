@@ -28,7 +28,6 @@ WITH offers AS (
       (candidate_names.first_name ||' '|| candidate_names.last_name) AS candidate_name,
       offers.division_modified                  AS division,
       offers.department_name                    AS department,
-      offers.candidate_recruiter,
       offers.job_id,
       offers.job_name                           AS vacancy,
       offers.time_to_offer,

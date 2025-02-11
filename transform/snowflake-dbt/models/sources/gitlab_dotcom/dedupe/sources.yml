@@ -67,6 +67,8 @@ sources:
         freshness: null
       - name: ci_builds
         identifier: gitlab_db_ci_builds
+      - name: ci_builds_metadata
+        identifier: gitlab_db_ci_builds_metadata
       - name: ci_builds_internal_only
         identifier: gitlab_db_ci_builds_internal_only
       - name: ci_builds_runner_session
@@ -277,6 +279,8 @@ sources:
         identifier: gitlab_db_oauth_access_tokens
       - name: packages_packages
         identifier: gitlab_db_packages_packages
+      - name: pipl_users
+        identifier: gitlab_db_pipl_users
       - name: plans
         identifier: gitlab_db_plans
       - name: pages_domains
@@ -535,3 +539,5 @@ sources:
         identifier: gitlab_db_issues_internal_only
       - name: sprints_internal_only
         identifier: gitlab_db_sprints_internal_only
+      - name: ci_pipeline_metadata_internal_only
+        identifier: gitlab_db_ci_pipeline_metadata_internal_only

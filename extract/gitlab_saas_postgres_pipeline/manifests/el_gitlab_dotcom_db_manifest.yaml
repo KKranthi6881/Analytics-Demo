@@ -73,7 +73,7 @@ tables:
       SELECT id
       , updated_at
       , name
-      , stage
+      , NULL as stage
       , ref
       , description
       , project_id
@@ -94,11 +94,10 @@ tables:
       , timeout
       , timeout_source
       , interruptible
-      , config_options
-      , config_variables
       , has_exposed_artifacts
       , id
       , exit_code
+      , build_id
       FROM p_ci_builds_metadata
     incremental_type: 'load_by_id'
   ci_secure_files:
@@ -597,7 +596,7 @@ tables:
         AND '{END_TIMESTAMP}'::timestamp
   banned_users:
     dbt_source_model: true
-    deletes_exempt: True
+    deletes_exempt: False
     is_incremental: True
     database_type: main
     export_schema: 'gitlab_com'
@@ -1059,7 +1058,11 @@ tables:
       , author_id
       , target_id
       , event_name
-      , CASE WHEN event_name ilike '%%seat_control%%' THEN details ELSE '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
+      , CASE
+         WHEN event_name ilike '%%seat_control%%' THEN details
+         WHEN event_name ilike '%%remove_dormant_members%%' THEN details --https://gitlab.com/gitlab-data/analytics/-/issues/22720
+        ELSE
+         '**MASKED**' END AS details -- Other event types can potentially contain RED data, https://gitlab.com/gitlab-data/analytics/-/issues/22111#note_2210394395
       FROM group_audit_events
       WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1107,7 +1110,7 @@ tables:
         '202112-09-07 09:30:00+00'
         , '12023-07-06 20:09:00+00'
         , '12023-07-06 10:53:00+00'
-        )
+        ) AND occurred_at::VARCHAR NOT LIKE '%BC%'
     deletes_exempt: True
     is_incremental: True
     database_type: main
@@ -1179,6 +1182,26 @@ tables:
       , updated_at
       , saml_provider_id
       FROM identities
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  import_source_users:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: import_source_users
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , placeholder_user_id
+      , reassign_to_user_id
+      , namespace_id
+      , created_at
+      , updated_at
+      , status
+      , import_type
+      FROM import_source_users
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   integrations:
@@ -1741,6 +1764,7 @@ tables:
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   milestones:
+    additional_filtering: AND start_date NOT IN ('2026-01-02 BC')
     dbt_source_model: true
     deletes_exempt: True
     is_incremental: True
@@ -2165,6 +2189,24 @@ tables:
       FROM packages_packages
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  pipl_users:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'pipl_users'
+    export_table_primary_key: user_id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT user_id
+      , created_at
+      , updated_at
+      , initial_email_sent_at
+      , last_access_from_pipl_country_at
+      FROM pipl_users
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   project_auto_devops:
     dbt_source_model: true
     deletes_exempt: True
@@ -2233,6 +2275,7 @@ tables:
       , created_at
       , updated_at
       , pre_receive_secret_detection_enabled
+      , secret_push_protection_enabled
       FROM project_security_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

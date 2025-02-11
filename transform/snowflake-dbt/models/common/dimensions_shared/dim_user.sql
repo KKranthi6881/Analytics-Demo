@@ -17,6 +17,7 @@ WITH prep_user AS (
     dim_user_id,
 
     --Other attributes
+    it_job_title_hierarchy,
     user_name,
     users_name,
     public_email,

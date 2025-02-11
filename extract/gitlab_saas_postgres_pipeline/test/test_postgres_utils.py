@@ -5,6 +5,7 @@ import re
 import pytest
 from unittest.mock import MagicMock, patch
 from sqlalchemy.engine.base import Engine
+from sqlalchemy import text
 import pandas as pd
 from datetime import datetime
 
@@ -261,9 +262,13 @@ class TestPostgresUtils:
     '''
 
     @patch("postgres_utils.drop_column_on_schema_removal")
+    @patch("postgres_utils.has_table")
     @patch("postgres_utils.get_source_and_target_columns")
     def test_check_and_handle_schema_removal_on_no_change(
-        self, mock_get_source_and_target_columns, mock_drop_column_on_schema_removal
+        self,
+        mock_get_source_and_target_columns,
+        mock_has_table,
+        mock_drop_column_on_schema_removal,
     ):
         raw_query = "select 1;"
         some_engine = MagicMock(spec=Engine)
@@ -274,6 +279,7 @@ class TestPostgresUtils:
         target_columns = ["hello", "world"]
 
         mock_get_source_and_target_columns.return_value = source_columns, target_columns
+        mock_has_table.return_value = True
 
         check_and_handle_schema_removal(
             raw_query, source_engine, target_engine, target_table
@@ -281,9 +287,13 @@ class TestPostgresUtils:
         mock_drop_column_on_schema_removal.assert_not_called()
 
     @patch("postgres_utils.drop_column_on_schema_removal")
+    @patch("postgres_utils.has_table")
     @patch("postgres_utils.get_source_and_target_columns")
     def test_check_and_handle_schema_removal_on_schema_addition(
-        self, mock_get_source_and_target_columns, mock_drop_column_on_schema_removal
+        self,
+        mock_get_source_and_target_columns,
+        mock_has_table,
+        mock_drop_column_on_schema_removal,
     ):
         raw_query = "select 1;"
         some_engine = MagicMock(spec=Engine)
@@ -294,6 +304,7 @@ class TestPostgresUtils:
         target_columns = ["hello", "world"]
 
         mock_get_source_and_target_columns.return_value = source_columns, target_columns
+        mock_has_table.return_value = True
 
         check_and_handle_schema_removal(
             raw_query, source_engine, target_engine, target_table
@@ -301,9 +312,13 @@ class TestPostgresUtils:
         mock_drop_column_on_schema_removal.assert_not_called()
 
     @patch("postgres_utils.drop_column_on_schema_removal")
+    @patch("postgres_utils.has_table")
     @patch("postgres_utils.get_source_and_target_columns")
     def test_check_and_handle_schema_removal_on_schema_removal(
-        self, mock_get_source_and_target_columns, mock_drop_column_on_schema_removal
+        self,
+        mock_get_source_and_target_columns,
+        mock_has_table,
+        mock_drop_column_on_schema_removal,
     ):
         raw_query = "select 1;"
         some_engine = MagicMock(spec=Engine)
@@ -314,6 +329,7 @@ class TestPostgresUtils:
         target_columns = ["hello", "world"]
 
         mock_get_source_and_target_columns.return_value = source_columns, target_columns
+        mock_has_table.return_value = True
 
         check_and_handle_schema_removal(
             raw_query, source_engine, target_engine, target_table

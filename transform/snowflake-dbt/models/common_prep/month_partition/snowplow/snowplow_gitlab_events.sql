@@ -466,7 +466,8 @@ WITH filtered_source as (
       events_with_flattened_context.client_type,
       events_with_flattened_context.client_name,
       events_with_flattened_context.client_version,
-      events_with_flattened_context.feature_category
+      events_with_flattened_context.feature_category,
+      events_with_flattened_context.region
 
     FROM base
     LEFT JOIN events_with_flattened_context

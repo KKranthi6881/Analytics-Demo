@@ -94,7 +94,6 @@
       fct_crm_attribution_touchpoint.bizible_weight_lead_conversion,
       fct_crm_attribution_touchpoint.bizible_weight_u_shaped,
       fct_crm_attribution_touchpoint.bizible_weight_w_shaped,
-      fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.gitlab_model_weight,
       fct_crm_attribution_touchpoint.time_decay_model_weight,
       fct_crm_attribution_touchpoint.data_driven_model_weight,
@@ -224,6 +223,15 @@
       fct_campaign.count_won_opportunities,
       fct_campaign.count_sent,
 
+      --planned values
+      fct_campaign.planned_inquiry,
+      fct_campaign.planned_mql,
+      fct_campaign.planned_pipeline,
+      fct_campaign.planned_sao,
+      fct_campaign.planned_won,
+      fct_campaign.planned_roi,
+      fct_campaign.total_planned_mql,
+
       -- campaign owner info
       campaign_owner.user_name                             AS campaign_rep_name,
       campaign_owner.title                                 AS campaign_rep_title,
@@ -278,6 +286,7 @@
       fct_crm_opportunity.sales_accepted_date,
       fct_crm_opportunity.close_date                                       AS opportunity_close_date,
       fct_crm_opportunity.created_date                                     AS opportunity_created_date,
+      fct_crm_opportunity.arr_created_date                                 AS pipeline_created_date,
       dim_crm_opportunity.is_won,
       fct_crm_opportunity.is_net_arr_pipeline_created,
       fct_crm_opportunity.is_net_arr_closed_deal,
@@ -290,6 +299,7 @@
       dim_crm_opportunity.stage_name,
       dim_crm_opportunity.reason_for_loss,
       fct_crm_opportunity.is_sao,
+      fct_crm_attribution_touchpoint.is_mgp_opportunity,
       dim_crm_opportunity.deal_path AS deal_path_name,
       dim_crm_opportunity.order_type,
       dim_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,
@@ -363,7 +373,7 @@
       COUNT(dim_crm_touchpoint_id) AS touchpoints_per_opportunity,
       net_arr/NULLIF(touchpoints_per_opportunity,0) AS weighted_linear_net_arr
     FROM  joined
-    GROUP BY 1,2
+    {{dbt_utils.group_by(n=2)}}
 
 ), final AS (
 
@@ -379,11 +389,5 @@
 
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-02-18",
-    updated_date="2024-12-12"
-) }}
+SELECT *
+FROM final

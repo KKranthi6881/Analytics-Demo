@@ -22,6 +22,8 @@ from postgres_utils import (
     update_is_deleted_field,
 )
 
+from gitlabdata.orchestration_utils import has_table
+
 BACKFILL_EXTRACT_CHUNKSIZE = 15_000_000
 DELETES_EXTRACT_CHUNKSIZE = 300_000_000
 
@@ -211,7 +213,7 @@ class PostgresPipelineTable:
         if database_type == "cells":
             # run backfill for cells only when legacy db backfill is completed and loaded to respective temp table successfully.
             # check legacy backfill completion status, if built successfully, run cells backfill
-            if target_engine.has_table(target_table):
+            if has_table(target_engine, target_table):
                 logging.info(
                     "Found the corresponding legacy db temp table, starting cells backfill"
                 )
@@ -224,7 +226,7 @@ class PostgresPipelineTable:
                 return False
         else:
             # if legacy temp table exists, this means the follower cells table backfill needs to complete before uploading, don't run backfill for legacy db
-            if target_engine.has_table(target_table):
+            if has_table(target_engine, target_table):
                 logging.info(
                     f"Found the corresponding legacy db temp table {target_table}, aborting backfill"
                 )

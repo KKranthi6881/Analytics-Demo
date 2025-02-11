@@ -16,7 +16,7 @@
 fct_events AS (
 
   SELECT
-    prep_event_all.event_pk,
+    prep_event_all.event_pk, 
     prep_event_all.event_id,
     prep_event_all.event_name,
     prep_event_all.ultimate_parent_namespace_id,
@@ -26,6 +26,7 @@ fct_events AS (
     prep_event_all.parent_id,
     prep_event_all.dim_project_id,
     prep_event_all.event_created_at,
+    prep_event_all.namespace_created_at,
     prep_event_all.plan_was_paid_at_event_timestamp,
     prep_event_all.plan_id_at_event_timestamp,
     prep_event_all.plan_name_at_event_timestamp,
@@ -67,6 +68,7 @@ gitlab_dotcom_fact AS (
     --Time attributes
     fct_events.event_created_at,
     fct_events.event_date,
+    fct_events.namespace_created_at,
 
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     fct_events.is_null_user,

@@ -1,3 +1,9 @@
+
+{{ config({
+    "tags": ["mnpi_exception"]
+    })
+}}
+
 WITH map_free_instances_to_crm_account_prep AS (
   
     SELECT *

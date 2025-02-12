@@ -100,12 +100,12 @@ tables:
       , source_pipeline_id
       , source_job_id
       FROM ci_sources_pipelines
-  ci_subscriptions_project:
+  ci_subscriptions_projects:
     dbt_source_model: true
     export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci
-    export_table: ci_subscriptions_project
+    export_table: ci_subscriptions_projects
     export_table_primary_key: id
     import_db: GITLAB_DB
     import_query: |-
@@ -113,7 +113,7 @@ tables:
       , downstream_project_id
       , upstream_project_id
       , author_id
-      FROM ci_subscriptions_project
+      FROM ci_subscriptions_projects
   ci_variables:
     export_schema: 'gitlab_com'
     is_incremental: False

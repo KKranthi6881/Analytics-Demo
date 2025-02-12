@@ -9,7 +9,7 @@ WITH source AS (
     id::NUMBER                        AS ci_subscriptions_projects_id,
     downstream_project_id::NUMBER     AS downstream_project_id,
     upstream_project_id::NUMBER       AS upstream_project_id,
-    author_id::NUMBER                 AS author_id,
+    author_id::NUMBER                 AS author_id
   FROM source
 
 )

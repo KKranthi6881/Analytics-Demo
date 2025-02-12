@@ -113,3 +113,5 @@ models:
         description: Flag to indicate if this event was enabled by an EDU/OSS rate plan at the time of the event.
       - name: gsc_is_gitlab_team_member
         description: ' {{ doc("gsc_is_gitlab_team_member") }}'
+      - name: feature_category
+        description: ' {{ doc("cloud_connector_feature_category") }} '

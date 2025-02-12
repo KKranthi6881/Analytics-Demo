@@ -2151,3 +2151,9 @@ Contains the team members' employment history.
 Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
 
 {% enddocs %}
+
+{% docs dim_ai_gateway_unit_primitives %}
+
+Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
+
+{% enddocs %}

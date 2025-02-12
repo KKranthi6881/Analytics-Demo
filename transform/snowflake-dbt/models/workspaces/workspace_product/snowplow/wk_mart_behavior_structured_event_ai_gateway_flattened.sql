@@ -18,7 +18,8 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials')
+    ('customers_db_trials', 'customers_db_trials'),
+    ('dim_ai_gateway_unit_primitives', 'dim_ai_gateway_unit_primitives')
     ])
 }}
 
@@ -33,10 +34,14 @@
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
     dim_behavior_event.event_property,
-    SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive
+    SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive,
+    dim_ai_gateway_unit_primitives.feature_category
   FROM fct_behavior_structured_event
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
+  LEFT JOIN dim_ai_gateway_unit_primitives
+    ON dim_ai_gateway_unit_primitives.unit_primitive_name = SPLIT_PART(dim_behavior_event.event_action, 'request_', 2)
+
 /* 
 Filters:
 - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
@@ -270,6 +275,7 @@ Filters:
     flattened_with_installation_id.client_version,
     flattened_with_installation_id.feature_category,
     flattened_with_installation_id.gsc_is_gitlab_team_member,
+    flattened_with_installation_id.feature_category,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -380,6 +386,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2025-01-21"
+    updated_date="2025-02-12"
 ) }}
 

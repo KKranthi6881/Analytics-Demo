@@ -3638,33 +3638,27 @@ Calculated field based on the [mapping](https://gitlab.com/gitlab-org/gitlab/-/b
 
 {% enddocs %}
 
-{% docs cloud_connector_environment_name %}
-
-Name of the source environment, such as `production` or `staging`
-
-{% enddocs %}
-
-{% docs cloud_connector_backend %}
+{% docs cloud_connector_backend_services %}
 
 Name of the backend who is serving the feature.
 
 {% enddocs %}
 
-{% docs cloud_connector_feature_name %}
+{% docs cloud_connector_feature_category %}
 
 Name of the cloud connector feature such as code_suggestions, duo_chat etc.
-
-{% enddocs %}
-
-{% docs cloud_connector_bundled_with_add_on_name %}
-
-Name of the add-on under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
 
 {% enddocs %}
 
 {% docs cloud_connector_unit_primitive_name %}
 
 Name of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_description %}
+
+Description of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
 
 {% enddocs %}
 
@@ -3683,6 +3677,53 @@ Minimum required GitLab version to use the feature.
 {% docs cloud_connector_min_gitlab_version_for_free_access %}
 
 Minimum required GitLab version to use the feature during free_access period (beta). If it's not set, the feature is available for all GitLab versions.
+
+{% enddocs %}
+{% docs cloud_connector_engineering_group %}
+
+Engineering group who maintains the unit primitive.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_license_types %}
+
+Name of the license(s) under which the group of unit primitives are bundled and sold together.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_add_ons %}
+
+Name of the add-on(s) under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
+
+{% enddocs %}
+
+{% docs cloud_connector_documentation_url %}
+
+URL linking to unit primitive documentation.
+
+{% enddocs %}
+
+{% docs cloud_connector_introduced_by_url %}
+
+URL linking to MR where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_issue_url %}
+
+URL linking to issue where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecated_by_url %}
+
+URL linking to MR where unit primitive was deprecated
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecation_message %}
+
+ Describes unit primitive deprecation
 
 {% enddocs %}
 

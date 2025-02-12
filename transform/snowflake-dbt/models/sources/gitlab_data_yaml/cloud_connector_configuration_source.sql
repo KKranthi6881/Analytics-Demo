@@ -12,13 +12,13 @@ WITH source AS (
 renamed AS (
 
   SELECT 
-    f1.value['name']::VARCHAR                               AS name,
-    f1.value['description']::VARCHAR                        AS description,
+    f1.value['name']::VARCHAR                               AS unit_primitive_name,
+    f1.value['description']::VARCHAR                        AS unit_primitive_description,
     f1.value['feature_category']::VARCHAR                   AS feature_category,
     f1.value['group']::VARCHAR                              AS engineering_group,
     f1.value['backend_services']::VARCHAR                   AS backend_services,
-    f1.value['license_types']::VARCHAR                      AS license_types,
-    f1.value['add_ons']::VARCHAR                            AS add_ons,
+    f1.value['license_types']::VARCHAR                      AS available_to_license_types,
+    f1.value['add_ons']::VARCHAR                            AS available_to_add_ons,
     f1.value['cut_off_date']::DATE                          AS cut_off_date,
     f1.value['documentation_url']::VARCHAR                  AS documentation_url,
     f1.value['introduced_by_url']::VARCHAR                  AS introduced_by_url,

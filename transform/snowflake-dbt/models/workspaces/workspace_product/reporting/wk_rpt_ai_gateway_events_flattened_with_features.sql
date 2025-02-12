@@ -48,7 +48,7 @@ base AS (
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
             ELSE 'None'
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
-        c.feature_name
+        e.feature_name
             AS feature,
         -- returning usage prep calculations below
         DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id 
@@ -68,10 +68,6 @@ base AS (
         DATEDIFF('day', up_last_usage_date, behavior_date) 
             AS days_since_last_up_usage
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
-    LEFT JOIN wk_cloud_connector_configuration c
-        ON e.behavior_at::DATE BETWEEN IFF(COALESCE(c.valid_from, '2024-08-03') < '2024-08-09', '2024-08-03', c.valid_from)::DATE AND COALESCE(c.valid_to, CURRENT_DATE)::DATE -- before 2024-08-08 the historical snapshot was not consistently established. For complete mapping logic this date logic is needed. 
-        AND c.unit_primitive_name = e.unit_primitive
-        AND c.environment_name = 'production'
 
 ), final AS (
 
@@ -127,7 +123,7 @@ base AS (
 	{{ dbt_audit(
     cte_ref="final",
     created_by="@eneuberger",
-    updated_by="@eneuberger",
+    updated_by="@michellecooper",
     created_date="2024-11-18",
-    updated_date="2024-12-10"
+    updated_date="2025-02-12"
 ) }}

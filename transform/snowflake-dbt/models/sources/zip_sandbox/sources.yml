@@ -11,3 +11,4 @@ sources:
    tables:
      - name: requests
      - name: vendors
+     - name: vendors

@@ -1677,6 +1677,8 @@ models:
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
       - name: is_mgp_opportunity
         description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+      - name: is_mgp_channel_based
+        description: Flag that determines whether the record is eligible for Marketing Generated Pipeline metric calculation, based solely on Bizible Touchpoint Channel rules. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
       - name: gitlab_model_weight
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
@@ -7995,8 +7997,7 @@ models:
           - not_null:
               config:
                 severity: error
-                error_if: ">5784"
-        description: '{{ doc("experiment_name") }}'        
+                error_if: ">5784"       
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:

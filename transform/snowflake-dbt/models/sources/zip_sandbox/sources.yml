@@ -9,6 +9,6 @@ sources:
    description: Zip Sandbox data [Original Issue](https://gitlab.com/gitlab-data/analytics/-/issues/20717)
  
    tables:
+     - name: agreements
      - name: requests
-     - name: vendors
      - name: vendors

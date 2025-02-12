@@ -300,6 +300,7 @@
       dim_crm_opportunity.reason_for_loss,
       fct_crm_opportunity.is_sao,
       fct_crm_attribution_touchpoint.is_mgp_opportunity,
+      fct_crm_attribution_touchpoint.is_mgp_channel_based,
       dim_crm_opportunity.deal_path AS deal_path_name,
       dim_crm_opportunity.order_type,
       dim_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,

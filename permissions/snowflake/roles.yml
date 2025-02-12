@@ -4399,6 +4399,7 @@ roles:
             - prep.sensitive
         tables:
           read:
+            - raw.mailgun.*
             - prep.sensitive.mailgun_events
   - marin:
       member_of:

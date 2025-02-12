@@ -3061,6 +3061,12 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
+{% docs code_suggestions_resolution_strategy %}
+
+Strategy used to resolve the context item
+
+{% enddocs %}
+
 {% docs code_suggestions_context_items_count %}
 
 The count of context items sent to AI Gateway

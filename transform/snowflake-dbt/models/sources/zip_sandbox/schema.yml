@@ -1,7 +1,7 @@
 version: 2
  
 models:
-  - name: agreements_source
+ - name: agreements_source
    description: Base model for agreements
  - name: requests_source
    description: Base model for requests

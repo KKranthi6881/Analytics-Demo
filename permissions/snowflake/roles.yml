@@ -2447,12 +2447,14 @@ roles:
             - raw.rally_initial_export
             - raw.rally_webhook_stitch
             - prep.sensitive
+            - prep.rally_initial_export
         tables:
           read:
             - raw.rally_initial_export.*
             - raw.rally_webhook_stitch.*
             - prep.sensitive.rally_optouts
             - prep.sensitive.rally_marketing_list
+            - prep.rally_initial_export.*
   - restricted_safe:
       warehouses:
         - reporting
@@ -5186,6 +5188,7 @@ roles:
         - facebook_ads
         - iterable
         - linkedin_ads
+        - rally
         - snowflake_analyst_safe
         - snowplow
         - zuora_order
@@ -5370,6 +5373,7 @@ roles:
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
+        - rally
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox
@@ -6382,6 +6386,7 @@ roles:
         - data_team_analyst
         - dbt_local_developer
         - marketo
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -6619,10 +6624,6 @@ users:
       member_of:
         - gitlab_ci
         - sysadmin
-  - gitlab_analytics_admin:
-      can_login: true
-      member_of:
-        - accountadmin
   - sales_systems_api_user:
       can_login: true
       member_of:

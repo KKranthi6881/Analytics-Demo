@@ -258,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -465,6 +469,10 @@ models:
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo

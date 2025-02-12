@@ -403,8 +403,7 @@ combined AS (
 
 SELECT 
     user_email,
-    crm_geo,
     geo_pubsec_segment,
     LISTAGG(DISTINCT entitlement_basis, ', ') AS entitlement_basis
 FROM combined
-GROUP BY 1, 2, 3
+GROUP BY 1, 2

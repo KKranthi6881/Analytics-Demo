@@ -166,74 +166,33 @@
     LEFT JOIN map_alternative_lead_demographics
       ON mart_crm_person.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
   
+  ), pre_aggregated_data AS (
+
+    SELECT
+      mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) AS sum_first_touch,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_u_shaped) AS sum_u_shaped,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_w_shaped) AS sum_w_shaped,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS sum_custom_model,
+      SUM(mart_crm_attribution_touchpoint.l_weight) AS sum_l_weight,
+      SUM(mart_crm_attribution_touchpoint.first_net_arr) AS sum_first_net_arr,
+      SUM(mart_crm_attribution_touchpoint.u_net_arr) AS sum_u_net_arr,
+      SUM(mart_crm_attribution_touchpoint.w_net_arr) AS sum_w_net_arr,
+      SUM(mart_crm_attribution_touchpoint.full_net_arr) AS sum_full_net_arr,
+      SUM(mart_crm_attribution_touchpoint.custom_net_arr) AS sum_custom_net_arr,
+      SUM(mart_crm_attribution_touchpoint.linear_net_arr) AS sum_linear_net_arr
+    FROM mart_crm_attribution_touchpoint
+    GROUP BY mart_crm_attribution_touchpoint.dim_crm_opportunity_id
+ 
   ), opp_base_with_batp AS (
     
     SELECT
-    --IDs
-      mart_crm_opportunity.dim_crm_opportunity_id,
-      mart_crm_opportunity.dim_crm_account_id,
-      mart_crm_account.dim_parent_crm_account_id,
       mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
       mart_crm_attribution_touchpoint.dim_campaign_id,
-      mart_crm_opportunity.contract_reset_opportunity_id,
-      mart_crm_opportunity.dim_crm_user_id AS opp_dim_crm_user_id,
-    
-    --Opp Data
-      mart_crm_opportunity.opportunity_name,
-      mart_crm_opportunity.order_type AS opp_order_type,
-      mart_crm_opportunity.sdr_or_bdr,
-      mart_crm_opportunity.sales_qualified_source_name,
-      mart_crm_opportunity.deal_path_name,
-      mart_crm_opportunity.sales_type,
-      mart_crm_opportunity.subscription_type,
-      mart_crm_opportunity.sales_accepted_date,
-      mart_crm_opportunity.created_date AS opp_created_date,
-      mart_crm_opportunity.close_date,
-      mart_crm_opportunity.is_won,
-      mart_crm_opportunity.valid_deal_count,
-      mart_crm_opportunity.is_sao,
-      mart_crm_opportunity.new_logo_count,
-      mart_crm_opportunity.net_arr,
-      mart_crm_opportunity.net_arr_stage_1,
-      mart_crm_opportunity.xdr_net_arr_stage_1,
-      mart_crm_opportunity.xdr_net_arr_stage_3,
-      mart_crm_opportunity.is_net_arr_closed_deal,
-      mart_crm_opportunity.is_net_arr_pipeline_created,
-      mart_crm_opportunity.parent_crm_account_sales_segment,
-      mart_crm_opportunity.parent_crm_account_region,
-      mart_crm_opportunity.parent_crm_account_geo,
-      mart_crm_opportunity.parent_crm_account_area,
-      mart_crm_opportunity.parent_crm_account_territory,
-      mart_crm_opportunity.report_segment,
-      mart_crm_opportunity.report_region,
-      mart_crm_opportunity.report_area,
-      mart_crm_opportunity.report_geo,
-      mart_crm_opportunity.report_role_name,
-      mart_crm_opportunity.report_role_level_1,
-      mart_crm_opportunity.report_role_level_2,
-      mart_crm_opportunity.report_role_level_3,
-      mart_crm_opportunity.report_role_level_4,
-      mart_crm_opportunity.report_role_level_5,
-      mart_crm_opportunity.product_category,
-      mart_crm_opportunity.is_eligible_age_analysis,
-      mart_crm_opportunity.lead_source,
-      mart_crm_opportunity.source_buckets,
-      mart_crm_opportunity.is_renewal,
-      mart_crm_opportunity.is_eligible_open_pipeline,
-      mart_crm_opportunity.pipeline_created_date,
-      mart_crm_opportunity.opportunity_category,
-      mart_crm_opportunity.stage_name,
-      mart_crm_opportunity.is_jihu_account,
-      mart_crm_opportunity.is_edu_oss,
-      mart_crm_opportunity.stage_1_discovery_date,
-      mart_crm_opportunity.stage_3_technical_evaluation_date,
+      mart_crm_opportunity.*,
 
     --Account Data
-      mart_crm_account.crm_account_name,
-      mart_crm_account.parent_crm_account_name,
       mart_crm_account.parent_crm_account_lam,
-      mart_crm_account.parent_crm_account_lam_dev_count,
-      mart_crm_opportunity.parent_crm_account_upa_country,
       mart_crm_account.crm_account_type,
 
     -- Account Groove Data
@@ -286,6 +245,11 @@
       mart_crm_attribution_touchpoint.pipe_name,
       mart_crm_attribution_touchpoint.is_dg_influenced,
       mart_crm_attribution_touchpoint.is_dg_sourced,
+      mart_crm_attribution_touchpoint.is_mgp_channel_based,
+      mart_crm_attribution_touchpoint.is_mgp_opportunity,
+      mart_crm_attribution_touchpoint.gitlab_model_weight,
+      mart_crm_attribution_touchpoint.time_decay_model_weight,
+      mart_crm_attribution_touchpoint.data_driven_model_weight,
       mart_crm_attribution_touchpoint.bizible_count_first_touch,
       mart_crm_attribution_touchpoint.bizible_count_lead_creation_touch,
       mart_crm_attribution_touchpoint.bizible_count_u_shaped,
@@ -300,152 +264,57 @@
       mart_crm_attribution_touchpoint.is_fmm_sourced,
       mart_crm_attribution_touchpoint.touchpoint_offer_type_grouped,
       mart_crm_attribution_touchpoint.touchpoint_offer_type,  
-      mart_crm_attribution_touchpoint.touchpoint_sales_stage, 
+      mart_crm_attribution_touchpoint.touchpoint_sales_stage,
       CASE
           WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT null 
             THEN mart_crm_opportunity.dim_crm_opportunity_id
           ELSE null
-      END AS influenced_opportunity_id,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) AS first_opp_created,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_u_shaped) AS u_shaped_opp_created,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_w_shaped) AS w_shaped_opp_created,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) AS full_shaped_opp_created,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
-      SUM(mart_crm_attribution_touchpoint.l_weight) AS linear_opp_created,
-      SUM(mart_crm_attribution_touchpoint.first_net_arr) AS first_net_arr,
-      SUM(mart_crm_attribution_touchpoint.u_net_arr) AS u_net_arr,
-      SUM(mart_crm_attribution_touchpoint.w_net_arr) AS w_net_arr,
-      SUM(mart_crm_attribution_touchpoint.full_net_arr) AS full_net_arr,
-      SUM(mart_crm_attribution_touchpoint.custom_net_arr) AS custom_net_arr,
-      SUM(mart_crm_attribution_touchpoint.linear_net_arr) AS linear_net_arr,
-      CASE
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) 
-        ELSE 0 
-      END AS first_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_u_shaped) 
-        ELSE 0 
-      END AS u_shaped_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_w_shaped) 
-        ELSE 0 
-      END AS w_shaped_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) 
-        ELSE 0 
-      END AS full_shaped_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS custom_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.l_weight) 
-        ELSE 0 
-      END AS linear_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.u_net_arr) 
-        ELSE 0 
-      END AS pipeline_first_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.u_net_arr) 
-        ELSE 0 
-        END AS pipeline_u_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.w_net_arr) 
-        ELSE 0 
-      END AS pipeline_w_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.full_net_arr) 
-        ELSE 0 
-      END AS pipeline_full_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS pipeline_custom_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_pipeline_created = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.linear_net_arr) 
-        ELSE 0 
-      END AS pipeline_linear_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) 
-        ELSE 0 
-      END AS won_first,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_u_shaped) 
-        ELSE 0 
-      END AS won_u,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_w_shaped) 
-        ELSE 0 
-      END AS won_w,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_first_touch) 
-        ELSE 0 
-      END AS won_full,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS won_custom,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.l_weight) 
-        ELSE 0 
-      END AS won_linear,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.first_net_arr) 
-        ELSE 0 
-      END AS won_first_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.u_net_arr) 
-        ELSE 0 
-      END AS won_u_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.w_net_arr) 
-        ELSE 0 
-      END AS won_w_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.full_net_arr) 
-        ELSE 0 
-      END AS won_full_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS won_custom_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_net_arr_closed_deal = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.linear_net_arr) 
-        ELSE 0 
-      END AS won_linear_net_arr
+      END AS influenced_opportunity_id, 
+      pre_aggregated_data.sum_first_touch AS first_opp_created,
+      pre_aggregated_data.sum_u_shaped AS u_shaped_opp_created,
+      pre_aggregated_data.sum_w_shaped AS w_shaped_opp_created,
+      pre_aggregated_data.sum_first_touch AS full_shaped_opp_created,
+      pre_aggregated_data.sum_custom_model AS custom_opp_created,
+      pre_aggregated_data.sum_l_weight AS linear_opp_created,
+      pre_aggregated_data.sum_first_net_arr AS first_net_arr,
+      pre_aggregated_data.sum_u_net_arr AS u_net_arr,
+      pre_aggregated_data.sum_w_net_arr AS w_net_arr,
+      pre_aggregated_data.sum_full_net_arr AS full_net_arr,
+      pre_aggregated_data.sum_custom_net_arr AS custom_net_arr,
+      pre_aggregated_data.sum_linear_net_arr AS linear_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_first_touch::NUMBER(38,0), 0::NUMBER(38,0)) AS first_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_u_shaped::NUMBER(38,0), 0::NUMBER(38,0)) AS u_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_w_shaped::NUMBER(38,0), 0::NUMBER(38,0)) AS w_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_first_touch::NUMBER(38,0), 0::NUMBER(38,0)) AS full_shaped_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_custom_model::NUMBER(38,0), 0::NUMBER(38,0)) AS custom_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_l_weight::NUMBER(38,0), 0::NUMBER(38,0)) AS linear_sao,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_first_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_first_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_u_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_u_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_w_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_w_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_full_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_full_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_custom_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_custom_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_pipeline_created=TRUE, pre_aggregated_data.sum_linear_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS pipeline_linear_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_first_touch::NUMBER(38,0), 0::NUMBER(38,0)) AS won_first,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_u_shaped::NUMBER(38,0), 0::NUMBER(38,0)) AS won_u,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_w_shaped::NUMBER(38,0), 0::NUMBER(38,0)) AS won_w,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_first_touch::NUMBER(38,0), 0::NUMBER(38,0)) AS won_full,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_custom_model::NUMBER(38,0), 0::NUMBER(38,0)) AS won_custom,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_l_weight::NUMBER(38,0), 0::NUMBER(38,0)) AS won_linear,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_first_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_first_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_u_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_u_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_w_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_w_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_full_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_full_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_custom_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_custom_net_arr,
+      IFF(mart_crm_opportunity.is_net_arr_closed_deal=TRUE, pre_aggregated_data.sum_linear_net_arr::NUMBER(38,0), 0::NUMBER(38,0)) AS won_linear_net_arr
     FROM mart_crm_opportunity
     LEFT JOIN mart_crm_attribution_touchpoint
       ON mart_crm_opportunity.dim_crm_opportunity_id=mart_crm_attribution_touchpoint.dim_crm_opportunity_id
+    LEFT JOIN pre_aggregated_data
+      ON mart_crm_opportunity.dim_crm_opportunity_id = pre_aggregated_data.dim_crm_opportunity_id
     FULL JOIN mart_crm_account
       ON mart_crm_opportunity.dim_crm_account_id=mart_crm_account.dim_crm_account_id
     WHERE mart_crm_opportunity.created_date >= '2021-02-01'
       OR mart_crm_opportunity.created_date IS NULL
-    {{dbt_utils.group_by(n=123)}}
     
 ), cohort_base_combined AS (
   
@@ -461,7 +330,7 @@
       opp_base_with_batp.dim_crm_opportunity_id,
       COALESCE (mart_crm_person_with_tp.dim_campaign_id,opp_base_with_batp.dim_campaign_id) AS dim_campaign_id, 
       mart_crm_person_with_tp.dim_crm_user_id,
-      opp_base_with_batp.opp_dim_crm_user_id,
+      opp_base_with_batp.dim_crm_user_id AS opp_dim_crm_user_id,
       opp_base_with_batp.contract_reset_opportunity_id,
   
   --Person Data
@@ -521,14 +390,14 @@
   
   --Opp Data
       opp_base_with_batp.opportunity_name,
-      opp_base_with_batp.opp_order_type,
+      opp_base_with_batp.order_type AS opp_order_type,
       opp_base_with_batp.sdr_or_bdr,
       opp_base_with_batp.sales_qualified_source_name,
       opp_base_with_batp.deal_path_name,
       opp_base_with_batp.sales_type,
       opp_base_with_batp.subscription_type,
       opp_base_with_batp.sales_accepted_date,
-      opp_base_with_batp.opp_created_date,
+      opp_base_with_batp.created_date AS opp_created_date,
       opp_base_with_batp.close_date,
       opp_base_with_batp.lead_source AS opp_lead_source,
       opp_base_with_batp.source_buckets AS opp_source_buckets,
@@ -613,7 +482,12 @@
       COALESCE(mart_crm_person_with_tp.gtm_motion,opp_base_with_batp.gtm_motion) AS gtm_motion, 
       COALESCE(mart_crm_person_with_tp.pipe_name,opp_base_with_batp.pipe_name) AS pipe_name, 
       COALESCE(mart_crm_person_with_tp.is_dg_influenced,opp_base_with_batp.is_dg_influenced) AS is_dg_influenced, 
-      COALESCE(mart_crm_person_with_tp.is_dg_sourced,opp_base_with_batp.is_dg_sourced) AS is_dg_sourced, 
+      COALESCE(mart_crm_person_with_tp.is_dg_sourced,opp_base_with_batp.is_dg_sourced) AS is_dg_sourced,
+      opp_base_with_batp.is_mgp_channel_based,
+      opp_base_with_batp.is_mgp_opportunity,
+      opp_base_with_batp.gitlab_model_weight,
+      opp_base_with_batp.time_decay_model_weight,
+      opp_base_with_batp.data_driven_model_weight,
       COALESCE(mart_crm_person_with_tp.bizible_count_first_touch,opp_base_with_batp.bizible_count_first_touch) AS bizible_count_first_touch, 
       COALESCE(mart_crm_person_with_tp.bizible_count_lead_creation_touch,opp_base_with_batp.bizible_count_lead_creation_touch) AS bizible_count_lead_creation_touch, 
       COALESCE(mart_crm_person_with_tp.bizible_count_u_shaped,opp_base_with_batp.bizible_count_u_shaped) AS bizible_count_u_shaped, 
@@ -774,17 +648,7 @@
   WHERE cohort_base_combined.dim_crm_person_id IS NOT NULL
     OR cohort_base_combined.dim_crm_opportunity_id IS NOT NULL
 
-), final AS (
-
-    SELECT *
-    FROM intermediate
-
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2022-10-05",
-    updated_date="2024-12-02",
-  ) }}
+SELECT *
+FROM intermediate

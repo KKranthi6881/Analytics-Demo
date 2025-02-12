@@ -44,7 +44,7 @@ parsed AS (
     value['subcategories']::VARIANT                     AS subcategories,
     value['subsidiaries']::VARIANT                      AS subsidiaries,
     value['type']::VARCHAR                              AS type,
-    value['vendor']::VARIANT                            AS vendor
+    value['vendor']::VARIANT                            AS vendor,
     uploaded_at
   FROM intermediate
 )

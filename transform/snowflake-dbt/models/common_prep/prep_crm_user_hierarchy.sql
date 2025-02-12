@@ -1,7 +1,7 @@
 {{ config({
     "tags": ["mnpi_exception"],
     "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}"
-}) }}
+}) }} 
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),
@@ -524,7 +524,8 @@ final AS (
       ELSE final_unioned.user_role_level_2
     END                                                                                                                  AS pipe_council_grouping,
     {{ sales_segment_region_grouped('final_unioned.user_segment', 'final_unioned.user_geo', 'final_unioned.user_region') }}                                                                                                                      AS crm_user_sales_segment_region_grouped,
-    IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                               AS is_current_crm_user_hierarchy
+    IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                               AS is_current_crm_user_hierarchy, 
+    IFF(LOWER(crm_user_sales_segment) = LOWER('pubsec'), CONCAT(crm_user_geo, '-', UPPER(crm_user_sales_segment)), crm_user_geo) AS crm_user_geo_pubsec_segment
   FROM final_unioned
   LEFT JOIN current_fiscal_year
     ON final_unioned.fiscal_year = current_fiscal_year.fiscal_year
@@ -532,10 +533,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@j_kim",
-    created_date="2021-01-05",
-    updated_date="2025-01-22"
-) }}
+SELECT *
+FROM final

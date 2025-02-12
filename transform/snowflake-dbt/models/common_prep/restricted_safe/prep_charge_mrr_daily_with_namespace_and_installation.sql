@@ -178,13 +178,10 @@ between the subscription_created_datetime (adjusted for the first version of a s
         ELSE subscriptions_ping.subscription_version
       END,
       subscriptions_charge.subscription_version
-    ) AS subscription_version,
-    prep_date.is_current_date
+    ) AS subscription_version
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
-  LEFT JOIN prep_date
-    ON prep_charge_mrr_daily.date_actual = prep_date.date_actual
   -- For GitLab.com
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.subscription_name = prep_subscription.subscription_name

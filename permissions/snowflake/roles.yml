@@ -6112,6 +6112,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - abrandl:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - gholtz:
       member_of:
         - snowflake_analyst
@@ -7284,6 +7289,10 @@ users:
       can_login: true
       member_of:
         - jjanes
+  - abrandl:
+      can_login: true
+      member_of:
+        - abrandl
   - akanwar:
       can_login: true
       member_of:

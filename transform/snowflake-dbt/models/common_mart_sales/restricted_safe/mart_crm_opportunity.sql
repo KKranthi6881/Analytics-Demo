@@ -134,6 +134,7 @@ final AS (
     dim_crm_account.parent_crm_account_name,
     dim_crm_account.parent_crm_account_sales_segment,
     dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_geo_pubsec_segment,
     dim_crm_account.parent_crm_account_territory,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_area,

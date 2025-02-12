@@ -26,6 +26,7 @@
       sheetload_sales_targets_source.allocated_target,
       sheetload_sales_targets_source.user_segment,
       sheetload_sales_targets_source.user_geo,
+      IFF(LOWER(sheetload_sales_targets_source.user_geo) = LOWER('pubsec'),CONCAT(sheetload_sales_targets_source.user_geo, '-', UPPER(sheetload_sales_targets_source.user_segment)), sheetload_sales_targets_source.user_geo) AS user_geo_pubsec_segment,
       sheetload_sales_targets_source.user_region,
       sheetload_sales_targets_source.user_area,
       sheetload_sales_targets_source.user_business_unit,

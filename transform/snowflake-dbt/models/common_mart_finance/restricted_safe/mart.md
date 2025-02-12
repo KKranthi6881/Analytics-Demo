@@ -93,3 +93,15 @@ Compare balances and count per path vs. the total balances for all open invoices
 Comparison of booking, invoicing and payment amounts and counts
 
 {% enddocs %}
+
+{% docs mart_available_to_renew_variance %}
+
+Aggregated model built based on fct_available_to_renew reflecting the variance between Zuora and SFDC ATR amounts
+
+Columns:
+fiscal_quarter_name_fy
+dim_crm_account_id
+available_to_renew - Zuora subscriptions reflecting the amount available to renew in a given quarter
+arr_basis - SFDC opportunity amounts reflecting the amount available to renew in a given quarter
+
+{% enddocs %}

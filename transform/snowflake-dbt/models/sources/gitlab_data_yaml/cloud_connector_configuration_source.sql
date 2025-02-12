@@ -29,7 +29,7 @@ renamed AS (
     f1.value['min_gitlab_version_for_free_access']::FLOAT   AS min_gitlab_version_for_free_access
   FROM source,
   LATERAL FLATTEN(input => unit_primitives) AS f1
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY name ORDER BY source.uploaded_at DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY unit_primitive_name ORDER BY source.uploaded_at DESC) = 1
 
 )
 

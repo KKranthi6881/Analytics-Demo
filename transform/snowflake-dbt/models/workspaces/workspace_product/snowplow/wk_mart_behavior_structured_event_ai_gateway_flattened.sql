@@ -35,7 +35,7 @@
     dim_behavior_event.event_action,
     dim_behavior_event.event_property,
     SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive,
-    dim_ai_gateway_unit_primitives.feature_category
+    dim_ai_gateway_unit_primitives.feature_category            AS unit_primitive_feature_category
   FROM fct_behavior_structured_event
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
@@ -275,7 +275,7 @@ Filters:
     flattened_with_installation_id.client_version,
     flattened_with_installation_id.feature_category,
     flattened_with_installation_id.gsc_is_gitlab_team_member,
-    flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.unit_primitive_feature_category,
 
     -- user attributes
     flattened_with_installation_id.user_country,

@@ -10581,5 +10581,5 @@ models:
         description: ' {{ doc("cloud_connector_deprecation_message") }} '
       - name: min_gitlab_version
         description: ' {{ doc("cloud_connector_min_gitlab_version") }} '
-      - name: min_gitlab_version_for_free_acces
-        description: ' {{ doc("cloud_connector_min_gitlab_version_for_free_acces") }} '
+      - name: min_gitlab_version_for_free_access
+        description: ' {{ doc("cloud_connector_min_gitlab_version_for_free_access") }} '

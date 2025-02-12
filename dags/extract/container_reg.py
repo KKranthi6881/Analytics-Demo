@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     gitlab_defaults,
     slack_failed_task,
     gitlab_pod_env_vars,
@@ -59,7 +59,7 @@ run_load_command = f"""
 
 run_load = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id=TASK_IDENTIFIER,
     name=TASK_IDENTIFIER,
     secrets=[

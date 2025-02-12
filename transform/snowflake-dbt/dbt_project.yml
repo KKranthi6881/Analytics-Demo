@@ -258,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -366,6 +370,12 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      mailgun:
+        +schema: sensitive
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       marketo:
         +schema: marketo
         sensitive:
@@ -459,6 +469,10 @@ models:
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo

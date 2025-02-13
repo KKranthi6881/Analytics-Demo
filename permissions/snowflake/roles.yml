@@ -1447,6 +1447,17 @@ roles:
           read:
             - prod.covid19.*
             - covid19.public.jhu_covid_19
+  - coupa:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.coupa
+        tables:
+          read:
+            - raw.coupa.*
   - coupa_sandbox:
       privileges:
         databases:
@@ -2436,12 +2447,14 @@ roles:
             - raw.rally_initial_export
             - raw.rally_webhook_stitch
             - prep.sensitive
+            - prep.rally_initial_export
         tables:
           read:
             - raw.rally_initial_export.*
             - raw.rally_webhook_stitch.*
             - prep.sensitive.rally_optouts
             - prep.sensitive.rally_marketing_list
+            - prep.rally_initial_export.*
   - restricted_safe:
       warehouses:
         - reporting
@@ -3133,6 +3146,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -3299,6 +3313,7 @@ roles:
   - bbutterfield:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -3531,6 +3546,7 @@ roles:
   - dmicovic:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -3782,6 +3798,7 @@ roles:
   - jahye:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
         - data_science_readonly
         - facebook_ads
@@ -4376,6 +4393,7 @@ roles:
   - marntz:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -4955,6 +4973,7 @@ roles:
         - analyst_sales
         - bamboohr
         - coupa_sandbox
+        - coupa
         - fivetran_log
         - prometheus
         - pto
@@ -4963,6 +4982,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5020,9 +5040,21 @@ roles:
         - analyst_people
         - bamboohr
         - bamboohr_analytics
+        - commonroom_sensitive
+        - customers_db
+        - gainsight
+        - gainsight_customer_success
+        - gitlab_dotcom
+        - iterable
+        - level_up_sensitive
+        - marketo
         - pto
+        - qualtrics
+        - rally
         - workday
         - prod_reporting_safe
+        - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5147,6 +5179,7 @@ roles:
   - rkohnke:
       member_of:
         - analyst_marketing
+        - analyst_marketing_sensitive
         - bizible
         - commonroom_sensitive
         - data_team_analyst
@@ -5155,6 +5188,7 @@ roles:
         - facebook_ads
         - iterable
         - linkedin_ads
+        - rally
         - snowflake_analyst_safe
         - snowplow
         - zuora_order
@@ -5166,6 +5200,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5330,6 +5365,7 @@ roles:
         - analytics_engineer_core
         - analyst_engineering
         - analyst_growth
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - gitlab_dotcom
@@ -5337,6 +5373,7 @@ roles:
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
+        - rally
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox
@@ -5351,6 +5388,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
         - dev_m
@@ -5747,6 +5785,7 @@ roles:
       member_of:
         - analyst_support
         - gitlab_dotcom
+        - snowflake_analyst_safe
       warehouses:
         - dev_xs
   - tganga:
@@ -5841,11 +5880,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - abubakar:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - bslee:
       member_of:
         - snowflake_analyst_safe
@@ -5864,6 +5898,7 @@ roles:
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -5995,6 +6030,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - kinsingh:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - sbeckham:
       member_of:
         - snowflake_analyst
@@ -6072,6 +6112,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - abrandl:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - gholtz:
       member_of:
         - snowflake_analyst
@@ -6116,11 +6161,7 @@ roles:
         - snowflake_analyst
         - netsuite
         - coupa_sandbox
-      warehouses:
-        - dev_xs
-  - testtableau:
-      member_of:
-        - reporter
+        - coupa
       warehouses:
         - dev_xs
   - sgladchun:
@@ -6151,6 +6192,7 @@ roles:
         - dev_xs
   - lsalmas:
       member_of:
+        - analyst_marketing_sensitive
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6272,6 +6314,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - mbruemmer:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
       member_of:
         - snowflake_analyst
@@ -6287,6 +6334,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - ltickett:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - karmstrong:
       member_of:
         - snowflake_analyst
@@ -6306,6 +6358,7 @@ roles:
   - dgonzalez:
       member_of:
         - analyst_sales
+        - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
       warehouses:
@@ -6332,11 +6385,13 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
         - data_science_readonly
         - data_team_analyst
         - dbt_local_developer
         - marketo
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -6346,6 +6401,7 @@ roles:
         - gainsight_customer_success
         - qualtrics_sensitive
         - qualtrics
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
   - vtatarintev:
@@ -6371,6 +6427,7 @@ roles:
         - dev_xs
   - akanwar:
       member_of:
+        - analyst_marketing_sensitive
         - entitlement
         - snowflake_analyst_safe
       warehouses:
@@ -7108,10 +7165,6 @@ users:
       can_login: true
       member_of:
         - nisong
-  - testtableau:
-      can_login: true
-      member_of:
-        - testtableau
   - jkim:
       can_login: true
       member_of:
@@ -7200,6 +7253,10 @@ users:
       can_login: true
       member_of:
         - sdevries
+  - mbruemmer:
+      can_login: true
+      member_of:
+        - mbruemmer
   - jgdoyon:
       can_login: true
       member_of:
@@ -7228,14 +7285,14 @@ users:
       can_login: true
       member_of:
         - tlee
-  - abubakar:
-      can_login: true
-      member_of:
-        - abubakar
   - jjanes:
       can_login: true
       member_of:
         - jjanes
+  - abrandl:
+      can_login: true
+      member_of:
+        - abrandl
   - akanwar:
       can_login: true
       member_of:
@@ -7296,6 +7353,10 @@ users:
       can_login: true
       member_of:
         - dnel
+  - kinsingh:
+      can_login: true
+      member_of:
+        - kinsingh
   - lsalmas:
       can_login: true
       member_of:
@@ -7316,6 +7377,10 @@ users:
       can_login: true
       member_of:
         - kjamoralin
+  - ltickett:
+      can_login: true
+      member_of:
+        - ltickett
 warehouses:
   - admin:
       size: x-small

@@ -10,9 +10,10 @@ from gitlabdata.orchestration_utils import (
     query_executor,
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
+    has_table,
 )
 from pandas import DataFrame, read_sql
-from sqlalchemy import Column, MetaData, Table, func
+from sqlalchemy import Column, MetaData, Table, func, text
 from sqlalchemy.engine.base import Engine
 from sqlalchemy.schema import CreateTable, DropTable
 from sqlalchemy.types import DateTime, String
@@ -83,10 +84,11 @@ def have_columns_changed(
     """
     api_columns = list(df.columns) + ["uploaded_at"]
     source_query = f"select * from {snowflake_table_name} limit 1;"
-    snowflake_columns = read_sql(
-        sql=source_query,
-        con=snowflake_engine,
-    ).columns
+    with snowflake_engine.connect() as conn:
+        snowflake_columns = read_sql(
+            sql=text(source_query),
+            con=conn,
+        ).columns
     is_column_change = sorted(api_columns) != sorted(snowflake_columns)
     if is_column_change:
         info("Column(s) have changed")
@@ -112,7 +114,7 @@ def seed_kantata_table(
     table = Table(snowflake_table_name, MetaData(), *snowflake_types)
 
     # Drop table if it already exists (in the case of schema change)
-    if snowflake_engine.has_table(snowflake_table_name):
+    if has_table(snowflake_engine, snowflake_table_name):
         query_executor(snowflake_engine, DropTable(table))
     query_executor(snowflake_engine, CreateTable(table))
 
@@ -137,7 +139,7 @@ def upload_kantanta_to_snowflake(
     snowflake_engine = snowflake_engine_factory(
         config_dict, "LOADER", schema=SCHEMA_NAME
     )
-    if not snowflake_engine.has_table(snowflake_table_name) or have_columns_changed(
+    if not has_table(snowflake_engine, snowflake_table_name) or have_columns_changed(
         snowflake_engine, df, snowflake_table_name
     ):
         seed_kantata_table(snowflake_engine, df, snowflake_table_name)

@@ -1,7 +1,7 @@
 {{ config({
     "tags": ["mnpi_exception"],
     "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_user_hierarchy_sk') }}"
-}) }}
+}) }} 
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),
@@ -417,6 +417,56 @@ fy25_and_beyond_hierarchy AS (
 
 ),
 
+fy25_and_beyond_hierarchy_cleanup AS (
+
+/*
+  In FY26, we agreed to add additional logic to clean up user_role_level fields to simplify joins with downstream models.
+  */
+
+
+  SELECT
+    fiscal_year,
+    user_segment,
+    user_geo,
+    user_region,
+    user_area,
+    user_business_unit,
+    dim_crm_user_hierarchy_sk,
+    user_role_name,
+    user_role_level_1,
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_2
+      WHEN fiscal_year >= 2026 THEN
+        CASE
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_2 IS NULL THEN user_role_level_1
+          ELSE user_role_level_2
+        END
+      ELSE user_role_level_2
+    END AS user_role_level_2,
+
+    CASE
+      WHEN fiscal_year = 2025 THEN user_role_level_3
+      WHEN fiscal_year >= 2026 THEN
+        CASE 
+          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+          WHEN user_role_level_3 IS NULL THEN
+            CASE
+              WHEN user_role_level_1 = 'SMB' THEN 'SMB'
+              WHEN user_role_level_2 IS NULL THEN user_role_level_1
+              ELSE user_role_level_2
+            END
+          ELSE user_role_level_3
+        END
+      ELSE user_role_level_3
+    END AS user_role_level_3,
+    user_role_level_4,
+    user_role_level_5
+  FROM fy25_and_beyond_hierarchy
+
+),
+
+
 final_unioned AS (
 
 
@@ -431,7 +481,7 @@ final_unioned AS (
   UNION ALL
 
   SELECT *
-  FROM fy25_and_beyond_hierarchy
+  FROM fy25_and_beyond_hierarchy_cleanup
 
 ),
 
@@ -474,7 +524,8 @@ final AS (
       ELSE final_unioned.user_role_level_2
     END                                                                                                                  AS pipe_council_grouping,
     {{ sales_segment_region_grouped('final_unioned.user_segment', 'final_unioned.user_geo', 'final_unioned.user_region') }}                                                                                                                      AS crm_user_sales_segment_region_grouped,
-    IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                               AS is_current_crm_user_hierarchy
+    IFF(final_unioned.fiscal_year = current_fiscal_year.fiscal_year, 1, 0)                                               AS is_current_crm_user_hierarchy, 
+    IFF(LOWER(crm_user_sales_segment) = LOWER('pubsec'), CONCAT(crm_user_geo, '-', UPPER(crm_user_sales_segment)), crm_user_geo) AS crm_user_geo_pubsec_segment
   FROM final_unioned
   LEFT JOIN current_fiscal_year
     ON final_unioned.fiscal_year = current_fiscal_year.fiscal_year
@@ -482,10 +533,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@chrissharp",
-    created_date="2021-01-05",
-    updated_date="2024-04-23"
-) }}
+SELECT *
+FROM final

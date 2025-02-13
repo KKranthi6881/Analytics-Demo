@@ -279,6 +279,8 @@ sources:
         identifier: gitlab_db_oauth_access_tokens
       - name: packages_packages
         identifier: gitlab_db_packages_packages
+      - name: pipl_users
+        identifier: gitlab_db_pipl_users
       - name: plans
         identifier: gitlab_db_plans
       - name: pages_domains

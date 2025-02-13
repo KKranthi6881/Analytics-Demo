@@ -332,6 +332,7 @@ tables:
         AND '{END_TIMESTAMP}'::timestamp
   ci_subscriptions_projects:
     dbt_source_model: true
+    deletes_exempt: True
     export_schema: 'gitlab_com'
     is_incremental: False
     database_type: ci

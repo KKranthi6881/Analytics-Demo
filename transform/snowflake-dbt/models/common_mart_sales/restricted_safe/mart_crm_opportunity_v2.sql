@@ -59,7 +59,8 @@ dim_crm_account_base AS (
     is_jihu_account,
     admin_manual_source_number_of_employees,
     admin_manual_source_account_address,
-    parent_crm_account_lam_dev_count
+    parent_crm_account_lam_dev_count,
+    gitlab_partner_program
   FROM dim_crm_account
   
 ),
@@ -139,6 +140,7 @@ SELECT
     dim_alliance_type.alliance_type_short_name,
     dim_channel_type.channel_type_name,
     dim_crm_user.user_name                                        AS opportunity_owner,
+    fct_crm_opportunity.dim_crm_user_id                           AS owner_id,
 
     dim_crm_opportunity_deal.deal_path                            AS deal_path_name,
 
@@ -152,7 +154,11 @@ SELECT
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_3,
 
     dim_crm_opportunity_partner.dr_partner_engagement             AS dr_partner_engagement_name,
-    dim_crm_opportunity_partner.fulfillment_partner_account_name AS fulfillment_partner_name,
+    dim_crm_opportunity_partner.fulfillment_partner_account_name  AS fulfillment_partner_name,
+
+    partner_account.crm_account_name                              AS partner_account_name,
+    partner_account.gitlab_partner_program                        AS partner_gitlab_program,
+
     {# fulfillment_partner.crm_account_name                          AS fulfillment_partner_name, #}
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_partner'), except=['dim_crm_opportunity_partner_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_command_plan'), except=['dim_crm_command_plan_sk']) }},
@@ -205,6 +211,8 @@ FROM fct_crm_opportunity
     AND fct_dates_combined.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
   {# LEFT JOIN dim_crm_account_base AS fulfillment_partner
     ON dim_crm_opportunity_partner.fulfillment_partner = fulfillment_partner.dim_crm_account_id #}
+  LEFT JOIN dim_crm_account_base AS partner_account
+    ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
 )
 SELECT *
 FROM combined

@@ -1,11 +1,5 @@
 version: '1.0'
 databases:
-  - atlan_pov_prep:
-      shared: false
-  - atlan_pov_prod:
-      shared: false
-  - atlan_pov_raw:
-      shared: false
   - covid19:
       shared: true
   - prep:
@@ -253,19 +247,19 @@ roles:
       privileges:
         databases:
           read:
-            - atlan_pov_prep
-            - atlan_pov_prod
-            - atlan_pov_raw
+            - prep
+            - prod
+            - raw
         schemas:
           read:
-            - atlan_pov_prep.*
-            - atlan_pov_prod.*
-            - atlan_pov_raw.*
+            - prep.*
+            - prod.*
+            - raw.*
         tables:
           read:
-            - atlan_pov_prep.*.*
-            - atlan_pov_prod.*.*
-            - atlan_pov_raw.*.*
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
   - orgadmin:
       warehouses:
         - admin
@@ -2447,12 +2441,14 @@ roles:
             - raw.rally_initial_export
             - raw.rally_webhook_stitch
             - prep.sensitive
+            - prep.rally_initial_export
         tables:
           read:
             - raw.rally_initial_export.*
             - raw.rally_webhook_stitch.*
             - prep.sensitive.rally_optouts
             - prep.sensitive.rally_marketing_list
+            - prep.rally_initial_export.*
   - restricted_safe:
       warehouses:
         - reporting
@@ -4383,6 +4379,22 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - mailgun:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.mailgun
+            - prep.sensitive
+        tables:
+          read:
+            - raw.mailgun.*
+            - prep.sensitive.mailgun_events
   - marin:
       member_of:
         - snowflake_analyst
@@ -5045,6 +5057,7 @@ roles:
         - gitlab_dotcom
         - iterable
         - level_up_sensitive
+        - mailgun
         - marketo
         - pto
         - qualtrics
@@ -5186,6 +5199,8 @@ roles:
         - facebook_ads
         - iterable
         - linkedin_ads
+        - mailgun
+        - rally
         - snowflake_analyst_safe
         - snowplow
         - zuora_order
@@ -5367,9 +5382,11 @@ roles:
         - data_science_readonly
         - gitlab_dotcom
         - hightouch_role
+        - mailgun
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
+        - rally
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox
@@ -6108,6 +6125,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - abrandl:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - gholtz:
       member_of:
         - snowflake_analyst
@@ -6381,7 +6403,9 @@ roles:
         - data_science_readonly
         - data_team_analyst
         - dbt_local_developer
+        - mailgun
         - marketo
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -6619,10 +6643,6 @@ users:
       member_of:
         - gitlab_ci
         - sysadmin
-  - gitlab_analytics_admin:
-      can_login: true
-      member_of:
-        - accountadmin
   - sales_systems_api_user:
       can_login: true
       member_of:
@@ -7283,6 +7303,10 @@ users:
       can_login: true
       member_of:
         - jjanes
+  - abrandl:
+      can_login: true
+      member_of:
+        - abrandl
   - akanwar:
       can_login: true
       member_of:

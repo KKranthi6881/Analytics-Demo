@@ -1628,3 +1628,5 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'

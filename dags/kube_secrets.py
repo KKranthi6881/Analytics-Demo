@@ -458,3 +458,10 @@ LEVEL_UP_METADATA_SCHEMA = Secret(
     "airflow",
     "LEVEL_UP_METADATA_SCHEMA",
 )
+
+ZIP_SANDBOX_API_KEY = Secret(
+    "env",
+    "ZIP_SANDBOX_API_KEY",
+    "airflow",
+    "ZIP_SANDBOX_API_KEY",
+)

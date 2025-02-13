@@ -48,43 +48,58 @@ prep_crm_opportunity AS (
     contract_reset_opportunity_id,
     invoice_number,
     {{ dbt_utils.generate_surrogate_key([
-        'cp_partner','cp_paper_process','cp_help','cp_review_notes','cp_use_cases','cp_champion','cp_close_plan',
-        'cp_decision_criteria','cp_decision_process','cp_economic_buyer','cp_identify_pain','cp_metrics','cp_risks',
-        'cp_value_driver','cp_why_do_anything_at_all','cp_why_gitlab','cp_why_now','cp_score'
-    ]) }}                                                                                                                     AS dim_crm_command_plan_sk,
+        'cp_partner', 'cp_paper_process', 'cp_help', 'cp_review_notes', 'cp_use_cases', 'cp_champion',
+        'cp_close_plan', 'cp_decision_criteria', 'cp_decision_process', 'cp_economic_buyer', 'cp_identify_pain',
+        'cp_metrics', 'cp_risks', 'cp_value_driver', 'cp_why_do_anything_at_all', 'cp_why_gitlab', 'cp_why_now',
+        'cp_score'
+    ]) }}                                                                                                       AS dim_crm_command_plan_sk,
+
     {{ dbt_utils.generate_surrogate_key([
-        'is_live','is_won','valid_deal_count','is_closed','is_edu_oss','is_ps_opp','is_sao','is_win_rate_calc',
-        'is_net_arr_pipeline_created','is_net_arr_closed_deal','is_new_logo_first_order','is_closed_won',
-        'is_web_portal_purchase','is_stage_1_plus','is_stage_3_plus','is_stage_4_plus','is_lost','is_open','is_active',
-        'is_risky','is_credit','is_renewal','is_refund','is_deleted','is_duplicate','is_excluded_from_pipeline_created',
-        'is_contract_reset','is_comp_new_logo_override','is_eligible_open_pipeline','is_eligible_asp_analysis',
-        'is_eligible_age_analysis','is_eligible_churn_contraction','is_booked_net_arr','is_downgrade','critical_deal_flag',
-        'is_abm_tier_sao','is_abm_tier_closed_won','competitors_other_flag','competitors_gitlab_core_flag',
-        'competitors_none_flag','competitors_github_enterprise_flag','competitors_bitbucket_server_flag',
-        'competitors_unknown_flag','competitors_github_flag','competitors_gitlab_flag','competitors_jenkins_flag',
-        'competitors_azure_devops_flag','competitors_svn_flag','competitors_bitbucket_flag','competitors_atlassian_flag',
-        'competitors_perforce_flag','competitors_visual_studio_flag','competitors_azure_flag',
-        'competitors_amazon_code_commit_flag','competitors_circleci_flag','competitors_bamboo_flag','competitors_aws_flag'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_flags_sk,
-    {{ dbt_utils.generate_surrogate_key(['deal_path', 'opportunity_deal_size', 'deal_category', 'deal_group', 'deal_size', 
-        'calculated_deal_size', 'deal_path_engagement']) }}                                                                   AS dim_crm_opportunity_deal_sk, 
+        'is_live', 'is_won', 'valid_deal_count', 'is_closed', 'is_edu_oss', 'is_ps_opp', 'is_sao',
+        'is_win_rate_calc', 'is_net_arr_pipeline_created', 'is_net_arr_closed_deal',
+        'is_new_logo_first_order', 'is_closed_won', 'is_web_portal_purchase', 'is_stage_1_plus',
+        'is_stage_3_plus', 'is_stage_4_plus', 'is_lost', 'is_open', 'is_active', 'is_risky', 'is_credit',
+        'is_renewal', 'is_refund', 'is_deleted', 'is_duplicate', 'is_excluded_from_pipeline_created',
+        'is_contract_reset', 'is_comp_new_logo_override', 'is_eligible_open_pipeline',
+        'is_eligible_asp_analysis', 'is_eligible_age_analysis', 'is_eligible_churn_contraction',
+        'is_booked_net_arr', 'is_downgrade', 'critical_deal_flag', 'is_abm_tier_sao',
+        'is_abm_tier_closed_won', 'competitors_other_flag', 'competitors_gitlab_core_flag',
+        'competitors_none_flag', 'competitors_github_enterprise_flag', 'competitors_bitbucket_server_flag',
+        'competitors_unknown_flag', 'competitors_github_flag', 'competitors_gitlab_flag',
+        'competitors_jenkins_flag', 'competitors_azure_devops_flag', 'competitors_svn_flag',
+        'competitors_bitbucket_flag', 'competitors_atlassian_flag', 'competitors_perforce_flag',
+        'competitors_visual_studio_flag', 'competitors_azure_flag', 'competitors_amazon_code_commit_flag',
+        'competitors_circleci_flag', 'competitors_bamboo_flag', 'competitors_aws_flag'
+    ]) }}                                                                                                       AS dim_crm_opportunity_flags_sk,
+
     {{ dbt_utils.generate_surrogate_key([
-        'primary_campaign_source_id','generated_source','lead_source','net_new_source_categories','sales_qualified_source',
-        'prep_crm_opportunity.sales_qualified_source_grouped','sales_path','sales_type','subscription_type','source_buckets',
-        'opportunity_development_representative','sdr_or_bdr','iqm_submitted_by_role','sdr_pipeline_contribution'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_source_and_path_sk,
+        'deal_path', 'opportunity_deal_size', 'deal_category', 'deal_group', 'deal_size', 
+        'calculated_deal_size', 'deal_path_engagement'
+    ]) }}                                                                                                       AS dim_crm_opportunity_deal_sk,
+
     {{ dbt_utils.generate_surrogate_key([
-        'dr_partner_deal_type','dr_partner_engagement','aggregate_partner','resale_partner_name',
-        'partner_initiated_opportunity','calculated_partner_track'
-    ]) }}                                                                                                                    AS dim_crm_opportunity_partner_sk,
-    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }}                                        AS dim_sales_qualified_source_id,
-    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                                                                AS dim_order_type_id,
-    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                                                        AS dim_order_type_current_id,
-    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}                                                 AS dim_dr_partner_engagement_id,
+        'primary_campaign_source_id', 'generated_source', 'lead_source', 'net_new_source_categories',
+        'sales_qualified_source', 'prep_crm_opportunity.sales_qualified_source_grouped', 'sales_path',
+        'sales_type', 'subscription_type', 'source_buckets', 'opportunity_development_representative',
+        'sdr_or_bdr', 'iqm_submitted_by_role', 'sdr_pipeline_contribution'
+    ]) }}                                                                                                       AS dim_crm_opportunity_source_and_path_sk,
+
+    {{ dbt_utils.generate_surrogate_key([
+        'dr_partner_deal_type', 'dr_partner_engagement', 'aggregate_partner', 'partner_initiated_opportunity',
+        'calculated_partner_track', 'partner_account', 'partner_discount', 'partner_discount_calc',
+        'partner_margin_percentage', 'partner_track', 'platform_partner', 'resale_partner_track',
+        'resale_partner_name', 'fulfillment_partner_account_name', 'fulfillment_partner_partner_track',
+        'partner_account_account_name', 'partner_account_partner_track'
+    ]) }}                                                                                                       AS dim_crm_opportunity_partner_sk,
+
+    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }}                           AS dim_sales_qualified_source_id,
+    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                                                   AS dim_order_type_id,
+    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                                           AS dim_order_type_current_id,
+    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}                             AS dim_dr_partner_engagement_id,
+    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                                             AS dim_alliance_type_id,
+    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}                                     AS dim_alliance_type_current_id,
+    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                                               AS dim_channel_type_id,
     {# {{ get_keyed_nulls('deal_path.dim_deal_path_id') }}                                                                         AS dim_deal_path_id, #} -- getting deal_path from dim_crm_opportunity_deal instead
-    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                                                                 AS dim_alliance_type_id,
-    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}                                                         AS dim_alliance_type_current_id,
-    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                                                                   AS dim_channel_type_id,
 
       {# {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_user_id') }}                                                                   AS dim_crm_user_id, #}
       {# {{ get_keyed_nulls('prep_crm_account.dim_crm_user_id') }}                                                                   AS dim_crm_account_user_id,

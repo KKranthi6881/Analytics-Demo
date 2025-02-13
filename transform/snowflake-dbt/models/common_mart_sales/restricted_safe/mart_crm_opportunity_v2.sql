@@ -65,28 +65,29 @@ dim_crm_account_base AS (
 
 fct_dates_combined AS (
 
-  SELECT 
   {{ get_date_fields_for_opportunities([
-      'created_date_id',
-      'sales_accepted_date_id',
-      'sales_qualified_date_id',
-      'close_date_id',
-      'arr_created_date_id',
-      'last_activity_date_id',
-      'sales_last_activity_date_id',
-      'subscription_start_date_id',
-      'subscription_end_date_id',
-      'technical_evaluation_date_id',
-      'stage_0_pending_acceptance_date_id',
-      'stage_1_discovery_date_id',
-      'stage_2_scoping_date_id',
-      'stage_3_technical_evaluation_date_id',
-      'stage_4_proposal_date_id',
-      'stage_5_negotiating_date_id',
-      'stage_6_awaiting_signature_date_id',
-      'stage_6_closed_won_date_id',
-      'stage_6_closed_lost_date_id'
-  ]) }}
+    'created_date_id',
+    'sales_accepted_date_id',
+    'sales_qualified_date_id',
+    'close_date_id',
+    ('arr_created_date_id', 'arr_created'),
+    ('arr_created_date_id', 'pipeline_created'),
+    ('arr_created_date_id', 'net_arr_created'),
+    'last_activity_date_id',
+    'sales_last_activity_date_id',
+    'subscription_start_date_id',
+    'subscription_end_date_id',
+    'technical_evaluation_date_id',
+    'stage_0_pending_acceptance_date_id',
+    'stage_1_discovery_date_id',
+    'stage_2_scoping_date_id',
+    'stage_3_technical_evaluation_date_id',
+    'stage_4_proposal_date_id',
+    'stage_5_negotiating_date_id',
+    ('stage_6_awaiting_signature_date_id','stage_6_awaiting_signature_date'),
+    'stage_6_closed_won_date_id',
+    'stage_6_closed_lost_date_id'
+]) }}
 
 ),
 

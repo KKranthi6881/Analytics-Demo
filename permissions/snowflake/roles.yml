@@ -2946,12 +2946,15 @@ roles:
       privileges:
         databases:
           read:
+            - raw
             - prep
         schemas:
           read:
+            - raw.zip_sandbox
             - prep.zip_sandbox
         tables:
           read:
+            - raw.zip_sandbox
             - prep.zip_sandbox.*
   - zuora:
       warehouses:

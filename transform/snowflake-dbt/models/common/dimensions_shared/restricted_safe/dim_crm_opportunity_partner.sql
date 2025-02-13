@@ -12,9 +12,10 @@ WITH prep_crm_opportunity AS (
 
     SELECT DISTINCT
         dr_partner_deal_type,
-        dr_partner_engagement         AS dr_partner_engagement_name,
+        dr_partner_engagement,         
         dr_status,
         dr_primary_registration,
+        dr_deal_id,
         aggregate_partner,
         partner_initiated_opportunity,
         calculated_partner_track,
@@ -26,6 +27,7 @@ WITH prep_crm_opportunity AS (
         platform_partner,
         resale_partner_track,
         resale_partner_name,
+        fulfillment_partner,
         fulfillment_partner_account_name, 
         fulfillment_partner_partner_track,
         partner_account_account_name,
@@ -39,9 +41,9 @@ WITH prep_crm_opportunity AS (
 ), unioned AS (
 
     SELECT 
-      {{ dbt_utils.generate_surrogate_key(['dr_partner_deal_type', 'dr_partner_engagement_name', 'dr_primary_registration', 'dr_status', 'aggregate_partner', 'partner_initiated_opportunity', 'calculated_partner_track', 
+      {{ dbt_utils.generate_surrogate_key(['dr_partner_deal_type', 'dr_partner_engagement', 'dr_primary_registration', 'dr_deal_id', 'dr_status', 'aggregate_partner', 'partner_initiated_opportunity', 'calculated_partner_track', 
         'partner_account', 'partner_discount', 'partner_discount_calc', 'partner_margin_percentage', 'partner_track', 'platform_partner', 'resale_partner_track', 
-        'resale_partner_name', 'fulfillment_partner_account_name', 'fulfillment_partner_partner_track', 'partner_account_account_name', 'partner_account_partner_track', 'influence_partner', 
+        'resale_partner_name', 'fulfillment_partner', 'fulfillment_partner_account_name', 'fulfillment_partner_partner_track', 'partner_account_account_name', 'partner_account_partner_track', 'influence_partner', 
         'comp_channel_neutral', 'distributor']) }} AS dim_crm_opportunity_partner_sk,        
         *
     FROM distinct_values
@@ -52,9 +54,10 @@ WITH prep_crm_opportunity AS (
     SELECT
       MD5('-1')                                       AS dim_crm_opportunity_partner_sk,
       'Missing dr_partner_deal_type'                  AS dr_partner_deal_type,
-      'Missing dr_partner_engagement'                 AS dr_partner_engagement_name,
+      'Missing dr_partner_engagement'                 AS dr_partner_engagement,
       'Missing dr_primary_registration'               AS dr_primary_registration,
       'Missing dr_status'                             AS dr_status,
+      'Missing dr_deal_id'                            AS dr_deal_id,    
       'Missing aggregate_partner'                     AS aggregate_partner,
       FALSE                                           AS partner_initiated_opportunity,
       'Missing calculated_partner_track'              AS calculated_partner_track,
@@ -66,6 +69,7 @@ WITH prep_crm_opportunity AS (
       'Missing platform_partner'                      AS platform_partner,
       'Missing resale_partner_track'                  AS resale_partner_track,
       'Missing resale_partner_name'                   AS resale_partner_name,
+      'Missing fulfillment_partner'                   AS fulfillment_partner,
       'Missing fulfillment_partner_account_name'      AS fulfillment_partner_account_name,
       'Missing fulfillment_partner_partner_track'     AS fulfillment_partner_partner_track,
       'Missing partner_account_account_name'          AS partner_account_account_name,

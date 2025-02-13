@@ -151,22 +151,24 @@ SELECT
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_2,
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_3,
 
-
+    dim_crm_opportunity_partner.dr_partner_engagement             AS dr_partner_engagement_name,
+    dim_crm_opportunity_partner.fulfillment_partner_account_name AS fulfillment_partner_name,
+    {# fulfillment_partner.crm_account_name                          AS fulfillment_partner_name, #}
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_partner'), except=['dim_crm_opportunity_partner_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_command_plan'), except=['dim_crm_command_plan_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_source_and_path'), except=['dim_crm_opportunity_source_and_path_sk','sales_qualified_source_grouped']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_deal'), except=['dim_crm_opportunity_deal_sk', 'deal_path']) }},
   fct_dates_combined.*,
   {{ dbt_utils.star(from=ref('fct_crm_opportunity',v=2), 
-                    except=['crm_opportunity_snapshot_id','snapshot_id','dim_crm_opportunity_id',
-                            'created_date_id', 'sales_accepted_date_id', 'sales_qualified_date_id', 'close_date_id', 'arr_created_date_id', 'last_activity_date_id', 
-                            'sales_last_activity_date_id', 'subscription_start_date_id', 'subscription_end_date_id', 'stage_0_pending_acceptance_date_id', 
-                            'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 
-                            'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id',
-                            'dim_crm_opportunity_flags_sk','dim_crm_opportunity_partner_sk','dim_crm_command_plan_sk','dim_crm_opportunity_source_and_path_sk',
-                            'dim_crm_opportunity_deal_sk','dim_crm_account_id', 'dim_crm_user_hierarchy_sk','dim_sales_qualified_source_id', 'dim_order_type_id', 
-                            'dim_order_type_current_id', 'dim_dr_partner_engagement_id','dim_alliance_type_current_id','dim_alliance_type_id', 'dim_channel_type_id',
-                            'dim_crm_user_id']) }}
+      except=['crm_opportunity_snapshot_id','snapshot_id','dim_crm_opportunity_id',
+              'created_date_id', 'sales_accepted_date_id', 'sales_qualified_date_id', 'close_date_id', 'arr_created_date_id', 'last_activity_date_id', 
+              'sales_last_activity_date_id', 'subscription_start_date_id', 'subscription_end_date_id', 'stage_0_pending_acceptance_date_id', 
+              'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 
+              'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id',
+              'dim_crm_opportunity_flags_sk','dim_crm_opportunity_partner_sk','dim_crm_command_plan_sk','dim_crm_opportunity_source_and_path_sk',
+              'dim_crm_opportunity_deal_sk','dim_crm_account_id', 'dim_crm_user_hierarchy_sk','dim_sales_qualified_source_id', 'dim_order_type_id', 
+              'dim_order_type_current_id', 'dim_dr_partner_engagement_id','dim_alliance_type_current_id','dim_alliance_type_id', 'dim_channel_type_id',
+              'dim_crm_user_id']) }}
 FROM fct_crm_opportunity
   LEFT JOIN fct_dates_combined 
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = fct_dates_combined.crm_opportunity_snapshot_id
@@ -201,6 +203,8 @@ FROM fct_crm_opportunity
   LEFT JOIN dim_sales_dev_user_hierarchy
     ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
     AND fct_dates_combined.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
+  {# LEFT JOIN dim_crm_account_base AS fulfillment_partner
+    ON dim_crm_opportunity_partner.fulfillment_partner = fulfillment_partner.dim_crm_account_id #}
 )
 SELECT *
 FROM combined
@@ -217,3 +221,4 @@ FROM combined
 -- tidy up formatting
 -- check surrogate keys match between how they are generated on mart and dimension
 -- do column comparison with v1 and v2 fact tables
+-- consider getting fulfilment partner details only from dim_crm_opportunity_partner - check for differences because we do have fulfillment_partner_account_name

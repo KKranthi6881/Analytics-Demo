@@ -106,7 +106,7 @@ combined as (
 SELECT
   fct_crm_opportunity.dim_crm_opportunity_id,
   fct_crm_opportunity.dim_crm_user_id,
-  {{ dbt_utils.star(from=ref('dim_crm_opportunity',v=2), except=['dim_crm_opportunity_id','sqs_bucket_engagement', 'order_type', 'order_type_current']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity',v=2), except=['dim_crm_opportunity_id','sqs_bucket_engagement', 'order_type', 'order_type_current', 'parent_crm_account_geo']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_flags'), except=['dim_crm_opportunity_flags_sk']) }},
   
     -- Account fields
@@ -200,7 +200,7 @@ FROM fct_crm_opportunity
     ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   LEFT JOIN dim_sales_dev_user_hierarchy
     ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
-    AND fct_crm_opportunity.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
+    AND fct_dates_combined.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
 )
 SELECT *
 FROM combined

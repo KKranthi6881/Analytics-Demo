@@ -13,7 +13,8 @@
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_order_type','dim_order_type'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
-    ('dim_channel_type','dim_channel_type')
+    ('dim_channel_type','dim_channel_type'),
+    ('dim_sales_dev_user_hierarchy','dim_sales_dev_user_hierarchy')
 ]) }},
 
 dim_crm_opportunity AS (
@@ -138,10 +139,23 @@ SELECT
     dim_alliance_type.alliance_type_short_name,
     dim_channel_type.channel_type_name,
     dim_crm_user.user_name                                        AS opportunity_owner,
+
+    dim_crm_opportunity_deal.deal_path                            AS deal_path_name,
+
+
+    --sales dev hierarchy fields
+    dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,
+    dim_sales_dev_user_hierarchy.sales_dev_rep_manager_full_name,
+    dim_sales_dev_user_hierarchy.sales_dev_rep_leader_full_name,
+    dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_1,
+    dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_2,
+    dim_sales_dev_user_hierarchy.sales_dev_rep_user_role_level_3,
+
+
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_partner'), except=['dim_crm_opportunity_partner_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_command_plan'), except=['dim_crm_command_plan_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_source_and_path'), except=['dim_crm_opportunity_source_and_path_sk','sales_qualified_source_grouped']) }},
-  {{ dbt_utils.star(from=ref('dim_crm_opportunity_deal'), except=['dim_crm_opportunity_deal_sk']) }},
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity_deal'), except=['dim_crm_opportunity_deal_sk', 'deal_path']) }},
   fct_dates_combined.*,
   {{ dbt_utils.star(from=ref('fct_crm_opportunity',v=2), 
                     except=['crm_opportunity_snapshot_id','snapshot_id','dim_crm_opportunity_id',
@@ -184,6 +198,9 @@ FROM fct_crm_opportunity
     ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
   LEFT JOIN dim_crm_user
     ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+  LEFT JOIN dim_sales_dev_user_hierarchy
+    ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
+    AND fct_crm_opportunity.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
 )
 SELECT *
 FROM combined
@@ -198,5 +215,5 @@ FROM combined
 -- add valid "6bb61e3b7bce0931da574d19d1d82c88	Missing deal_path_name" to new dimensions; can just be separate CTE containing those nulls in each dimension
 -- consider having explicit column references e.g. table.column
 -- tidy up formatting
--- can we get dr_partner_engagement_name from 
 -- check surrogate keys match between how they are generated on mart and dimension
+-- do column comparison with v1 and v2 fact tables

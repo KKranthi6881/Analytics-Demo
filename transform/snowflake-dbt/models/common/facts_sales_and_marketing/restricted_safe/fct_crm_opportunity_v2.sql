@@ -44,6 +44,7 @@ prep_crm_opportunity AS (
     crm_business_dev_rep_id,
     record_type_id,
     ssp_id,
+    ga_client_id,
     dim_crm_current_account_set_hierarchy_sk,
     contract_reset_opportunity_id,
     invoice_number,
@@ -233,6 +234,9 @@ prep_crm_opportunity AS (
     days_in_5_negotiating,
     days_in_stage,
     cycle_time_in_days,
+    calculated_age_in_days,
+    days_in_sao,
+    days_since_last_activity,
 
     -- Technical Evaluation
     sa_tech_evaluation_close_status,
@@ -252,6 +256,7 @@ prep_crm_opportunity AS (
     other_non_recurring_amount,
     renewal_amount,
     total_contract_value,
+    calculated_discount,
 
     -- ARR Metrics
     arr,
@@ -299,6 +304,10 @@ prep_crm_opportunity AS (
     opportunity_based_iacv_to_net_arr_ratio,
     segment_order_type_iacv_to_net_arr_ratio,
     calculated_from_ratio_net_arr,
+    weighted_linear_iacv,
+    closed_buckets,
+    count_campaigns,
+    count_crm_attribution_touchpoints,
 
     -- XDR Specific Metrics
     xdr_net_arr_stage_1,

@@ -69,6 +69,32 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
+    -- user hierarchy (TBD if we should instead get this straigh from dim_crm_user_hierarchy)
+    parent_crm_account_geo,
+    crm_account_owner_sales_segment,
+    crm_account_owner_geo,
+    crm_account_owner_region,
+    crm_account_owner_area,
+    crm_account_owner_sales_segment_geo_region_area,
+
+    crm_account_owner_role,
+    crm_account_owner_role_level_1,
+    crm_account_owner_role_level_2,
+    crm_account_owner_role_level_3,
+    crm_account_owner_role_level_4,
+    crm_account_owner_role_level_5,
+    crm_account_owner_title,
+
+    opportunity_owner_user_segment,
+    opportunity_owner_role,
+    crm_opp_owner_role_level_1,
+    crm_opp_owner_role_level_2,
+    crm_opp_owner_role_level_3,
+    crm_opp_owner_role_level_4,
+    crm_opp_owner_role_level_5,
+    opportunity_owner_title,
+    opportunity_account_owner_role    
+
     -- Opportunity Owner Stamped fields at date of Sales Accepted Opportunity
     crm_opp_owner_stamped_name,
     crm_account_owner_stamped_name,

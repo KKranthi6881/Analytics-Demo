@@ -6219,7 +6219,7 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-    - lpeesapati:
+  - lpeesapati:
       member_of:
         - snowflake_analyst
       warehouses:

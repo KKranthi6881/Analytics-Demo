@@ -153,7 +153,8 @@ structured_event_renamed AS (
       client_name,
       client_version,
       feature_category,
-      region
+      region,
+      resolution_strategy
 
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
@@ -293,6 +294,7 @@ structured_events_w_dim AS (
       events_with_plan.context_tokens_used,
       events_with_plan.debounce_interval,
       events_with_plan.region,
+      events_with_plan.resolution_strategy,
 
       -- Degenerate Dimensions (Service Ping)
       events_with_plan.gitlab_service_ping_context,

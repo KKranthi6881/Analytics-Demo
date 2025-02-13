@@ -1677,6 +1677,8 @@ models:
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
       - name: is_mgp_opportunity
         description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+      - name: is_mgp_channel_based
+        description: Flag that determines whether the record is eligible for Marketing Generated Pipeline metric calculation, based solely on Bizible Touchpoint Channel rules. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
       - name: gitlab_model_weight
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
@@ -7306,6 +7308,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7595,6 +7599,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7884,6 +7890,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -7996,7 +8004,6 @@ models:
               config:
                 severity: error
                 error_if: ">5784"
-        description: '{{ doc("experiment_name") }}'        
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:
@@ -8274,6 +8281,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -8537,6 +8546,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -8803,6 +8814,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
@@ -10020,6 +10033,10 @@ models:
         description: The date when the Order was created
       - name: order_updated_at
         description: The date when the Order was updated
+      - name: trial_type
+        description: '{{ doc("trial_type") }}'
+      - name: trial_type_name
+        description: '{{ doc("trial_type_name") }}'
       - name: trial_start_date
         description: The date when the trial period begins for a product rate plan
       - name: trial_end_date
@@ -10386,6 +10403,8 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'

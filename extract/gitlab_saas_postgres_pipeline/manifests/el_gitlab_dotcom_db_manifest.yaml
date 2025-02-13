@@ -330,6 +330,21 @@ tables:
       FROM ci_runners
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  ci_subscriptions_projects:
+    dbt_source_model: true
+    export_schema: 'gitlab_com'
+    is_incremental: False
+    database_type: ci
+    export_table: ci_subscriptions_projects
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , downstream_project_id
+      , upstream_project_id
+      , author_id
+      FROM ci_subscriptions_projects
+    incremental_type: 'load_by_id'
   ci_stages:
     dbt_source_model: true
     is_incremental: True

@@ -17,5 +17,3 @@ models:
     description: '{{ doc("gitlab_dotcom_dedupe_source_scd") }}'
   - name: gitlab_dotcom_vulnerability_reads_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
-  - name: gitlab_dotcom_ci_subscriptions_projects_dedupe_source
-    description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'

@@ -199,3 +199,4 @@ FROM combined
 -- consider having explicit column references e.g. table.column
 -- tidy up formatting
 -- can we get dr_partner_engagement_name from 
+-- check surrogate keys match between how they are generated on mart and dimension

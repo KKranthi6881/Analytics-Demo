@@ -2954,7 +2954,7 @@ roles:
             - prep.zip_sandbox
         tables:
           read:
-            - raw.zip_sandbox
+            - raw.zip_sandbox.*
             - prep.zip_sandbox.*
   - zuora:
       warehouses:

@@ -1,11 +1,5 @@
 version: '1.0'
 databases:
-  - atlan_pov_prep:
-      shared: false
-  - atlan_pov_prod:
-      shared: false
-  - atlan_pov_raw:
-      shared: false
   - covid19:
       shared: true
   - prep:
@@ -253,19 +247,19 @@ roles:
       privileges:
         databases:
           read:
-            - atlan_pov_prep
-            - atlan_pov_prod
-            - atlan_pov_raw
+            - prep
+            - prod
+            - raw
         schemas:
           read:
-            - atlan_pov_prep.*
-            - atlan_pov_prod.*
-            - atlan_pov_raw.*
+            - prep.*
+            - prod.*
+            - raw.*
         tables:
           read:
-            - atlan_pov_prep.*.*
-            - atlan_pov_prod.*.*
-            - atlan_pov_raw.*.*
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
   - orgadmin:
       warehouses:
         - admin

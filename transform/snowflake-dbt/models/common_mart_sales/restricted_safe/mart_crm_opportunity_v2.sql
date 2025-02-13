@@ -10,19 +10,11 @@
     ('dim_crm_command_plan', 'dim_crm_command_plan'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
-    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal')
-]) }},
-
-
-    {# 
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_order_type','dim_order_type'),
-    ('dim_deal_path','dim_deal_path'),
-    ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
-    ('dim_channel_type', 'dim_channel_type'),
-
-    ('dim_crm_user', 'dim_crm_user') #}
-
+    ('dim_channel_type','dim_channel_type')
+]) }},
 
 dim_crm_opportunity AS (
 
@@ -71,10 +63,6 @@ dim_crm_account_base AS (
   
 ),
 
-
-
-
-
 fct_dates_combined AS (
 
   SELECT 
@@ -102,12 +90,21 @@ fct_dates_combined AS (
 
 ),
 
+dim_crm_user AS (
+
+  SELECT 
+    dim_crm_user_id,
+    user_name
+  FROM {{ ref('dim_crm_user') }}
+
+),
 
 combined as (
 
 SELECT
   fct_crm_opportunity.dim_crm_opportunity_id,
-  {{ dbt_utils.star(from=ref('dim_crm_opportunity',v=2), except=['dim_crm_opportunity_id','sqs_bucket_engagement']) }},
+  fct_crm_opportunity.dim_crm_user_id,
+  {{ dbt_utils.star(from=ref('dim_crm_opportunity',v=2), except=['dim_crm_opportunity_id','sqs_bucket_engagement', 'order_type', 'order_type_current']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_flags'), except=['dim_crm_opportunity_flags_sk']) }},
   
     -- Account fields
@@ -132,10 +129,14 @@ SELECT
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-  {# dim_order_type.order_type_name                                       AS order_type,
-  dim_order_type.order_type_grouped,
-  dim_order_type_current.order_type_name                               AS order_type_current, #}
+    dim_order_type.order_type_name                                AS order_type,
+    dim_order_type.order_type_grouped,
+    dim_order_type_current.order_type_name                        AS order_type_current,
 
+    dim_alliance_type.alliance_type_name,
+    dim_alliance_type.alliance_type_short_name,
+    dim_channel_type.channel_type_name,
+    dim_crm_user.user_name                                        AS opportunity_owner,
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_partner'), except=['dim_crm_opportunity_partner_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_command_plan'), except=['dim_crm_command_plan_sk']) }},
   {{ dbt_utils.star(from=ref('dim_crm_opportunity_source_and_path'), except=['dim_crm_opportunity_source_and_path_sk','sales_qualified_source_grouped']) }},
@@ -148,7 +149,9 @@ SELECT
                             'stage_1_discovery_date_id', 'stage_2_scoping_date_id', 'stage_3_technical_evaluation_date_id', 'stage_4_proposal_date_id', 
                             'stage_5_negotiating_date_id', 'stage_6_awaiting_signature_date_id', 'stage_6_closed_won_date_id', 'stage_6_closed_lost_date_id',
                             'dim_crm_opportunity_flags_sk','dim_crm_opportunity_partner_sk','dim_crm_command_plan_sk','dim_crm_opportunity_source_and_path_sk',
-                            'dim_crm_opportunity_deal_sk','dim_crm_account_id', 'dim_crm_user_hierarchy_sk','dim_sales_qualified_source_id']) }}
+                            'dim_crm_opportunity_deal_sk','dim_crm_account_id', 'dim_crm_user_hierarchy_sk','dim_sales_qualified_source_id', 'dim_order_type_id', 
+                            'dim_order_type_current_id', 'dim_dr_partner_engagement_id','dim_alliance_type_current_id','dim_alliance_type_id', 'dim_channel_type_id',
+                            'dim_crm_user_id']) }}
 FROM fct_crm_opportunity
   LEFT JOIN fct_dates_combined 
     ON fct_crm_opportunity.crm_opportunity_snapshot_id = fct_dates_combined.crm_opportunity_snapshot_id
@@ -162,7 +165,7 @@ FROM fct_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
   LEFT JOIN dim_crm_opportunity_deal
     ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
-  LEFT JOIN  dim_crm_opportunity
+  LEFT JOIN dim_crm_opportunity
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_crm_account_base
     ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account_base.dim_crm_account_id
@@ -170,34 +173,28 @@ FROM fct_crm_opportunity
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_sales_qualified_source
     ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-  {# LEFT JOIN {{ ref('dim_order_type') }} AS order_type
-    ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id #}
-      {# LEFT JOIN dim_deal_path
-    ON fct_crm_opportunity.dim_deal_path_id = dim_deal_path.dim_deal_path_id #}
+  LEFT JOIN dim_order_type
+    ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+  LEFT JOIN dim_order_type AS dim_order_type_current
+    ON fct_crm_opportunity.dim_order_type_current_id = dim_order_type_current.dim_order_type_id
+  LEFT JOIN dim_alliance_type
+    ON fct_crm_opportunity.dim_alliance_type_id = dim_alliance_type.dim_alliance_type_id
+  LEFT JOIN dim_channel_type
+    ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
+  LEFT JOIN dim_crm_user
+    ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
 )
 SELECT *
 FROM combined
 
 
-  {# 
-  
-  -- Order Type
-  dim_deal_path.deal_path_name,
-
-  dim_dr_partner_engagement.dr_partner_engagement_name,
-
-  dim_alliance_type.alliance_type_name,
-  dim_alliance_type.alliance_type_short_name,
-  
-  dim_channel_type.channel_type_name,
-
-
-
-
-  dim_crm_user.user_name                                               AS opportunity_owner, #}
 
 
 -- sales qualified source cmopare dim with source_and_path
--- order_type compare with dim and fields in existing tables
--- clean up fact table
+
 -- add keyed nulls from v1 fact table
+-- see if there are fields to be pulled from joining on the dimensions rather than the fact
+-- add valid "6bb61e3b7bce0931da574d19d1d82c88	Missing deal_path_name" to new dimensions; can just be separate CTE containing those nulls in each dimension
+-- consider having explicit column references e.g. table.column
+-- tidy up formatting
+-- can we get dr_partner_engagement_name from 

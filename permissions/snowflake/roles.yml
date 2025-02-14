@@ -3755,11 +3755,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - ichernikov: null
-    member_of:
-      - snowflake_analyst
-    warehouses:
-      - dev_xs
+  - ichernikov:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs    
   - iweeks:
       member_of:
         - adaptive

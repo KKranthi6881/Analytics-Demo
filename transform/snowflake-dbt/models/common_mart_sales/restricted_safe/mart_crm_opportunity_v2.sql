@@ -80,10 +80,8 @@ combined as (
     fct_crm_opportunity.duplicate_opportunity_id,
     fct_crm_opportunity.dim_parent_crm_account_id,
     fct_crm_opportunity.dim_crm_user_id,
-    fct_crm_opportunity.dim_crm_person_id,
     fct_crm_opportunity.dim_crm_user_id                           AS owner_id,
     dim_crm_user.user_name                                        AS opportunity_owner,
-    fct_crm_opportunity.sfdc_contact_id,
     fct_crm_opportunity.crm_sales_dev_rep_id,
     fct_crm_opportunity.crm_business_dev_rep_id,
     fct_crm_opportunity.record_type_id,
@@ -96,10 +94,8 @@ combined as (
     -- Opportunity details
     dim_crm_opportunity.opportunity_name,
     dim_crm_opportunity.forecast_category_name,
-    dim_crm_opportunity.user_segment,
     dim_crm_opportunity.opportunity_category,
     dim_crm_opportunity.tam_notes,
-    dim_crm_opportunity.payment_schedule,
     dim_crm_opportunity.opportunity_term,
     dim_crm_opportunity.growth_type,
     dim_crm_opportunity.deployment_preference,
@@ -118,7 +114,6 @@ combined as (
     dim_crm_opportunity.product_details,
     dim_crm_opportunity.products_purchased,
     dim_crm_opportunity.intended_product_tier,
-    dim_crm_opportunity.probability,
     dim_crm_opportunity.opportunity_health,
     dim_crm_opportunity.risk_type,
     dim_crm_opportunity.risk_reasons,
@@ -136,29 +131,6 @@ combined as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
-    dim_crm_opportunity.crm_account_owner_sales_segment,
-    dim_crm_opportunity.crm_account_owner_geo,
-    dim_crm_opportunity.crm_account_owner_region,
-    dim_crm_opportunity.crm_account_owner_area,
-    dim_crm_opportunity.crm_account_owner_sales_segment_geo_region_area,
-    dim_crm_opportunity.crm_account_owner_role,
-    dim_crm_opportunity.crm_account_owner_role_level_1,
-    dim_crm_opportunity.crm_account_owner_role_level_2,
-    dim_crm_opportunity.crm_account_owner_role_level_3,
-    dim_crm_opportunity.crm_account_owner_role_level_4,
-    dim_crm_opportunity.crm_account_owner_role_level_5,
-    dim_crm_opportunity.crm_account_owner_title,
-    dim_crm_opportunity.opportunity_owner_user_segment,
-    dim_crm_opportunity.opportunity_owner_role,
-    dim_crm_opportunity.opportunity_owner_manager,
-    dim_crm_opportunity.opportunity_owner_department,
-    dim_crm_opportunity.opportunity_owner_title,
-    dim_crm_opportunity.opportunity_account_owner_role,
-    dim_crm_opportunity.crm_opp_owner_role_level_1,
-    dim_crm_opportunity.crm_opp_owner_role_level_2,
-    dim_crm_opportunity.crm_opp_owner_role_level_3,
-    dim_crm_opportunity.crm_opp_owner_role_level_4,
-    dim_crm_opportunity.crm_opp_owner_role_level_5,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_live,
@@ -249,7 +221,6 @@ combined as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
-    dim_crm_account.gitlab_partner_program,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk,
@@ -265,6 +236,17 @@ combined as (
     dim_crm_user_hierarchy.crm_user_role_level_4                  AS report_role_level_4,
     dim_crm_user_hierarchy.crm_user_role_level_5                  AS report_role_level_5,
     dim_crm_user_hierarchy.pipe_council_grouping,
+
+    -- Opportunity Owner
+    dim_crm_opportunity.opportunity_owner_role,
+    dim_crm_opportunity.opportunity_owner_manager,
+    dim_crm_opportunity.opportunity_owner_department,
+    dim_crm_opportunity.opportunity_owner_title,
+    dim_crm_opportunity.crm_opp_owner_role_level_1,
+    dim_crm_opportunity.crm_opp_owner_role_level_2,
+    dim_crm_opportunity.crm_opp_owner_role_level_3,
+    dim_crm_opportunity.crm_opp_owner_role_level_4,
+    dim_crm_opportunity.crm_opp_owner_role_level_5,
 
     -- Sales Qualified Source fields
     dim_sales_qualified_source.sales_qualified_source_name,
@@ -290,7 +272,6 @@ combined as (
     dim_crm_opportunity_partner.dr_primary_registration,
     dim_crm_opportunity_partner.dr_deal_id,
     dim_crm_opportunity_partner.aggregate_partner,
-    dim_crm_opportunity_partner.partner_initiated_opportunity,
     dim_crm_opportunity_partner.calculated_partner_track,
     dim_crm_opportunity_partner.partner_account,
     dim_crm_opportunity_partner.partner_discount,
@@ -306,8 +287,6 @@ combined as (
     dim_crm_opportunity_partner.influence_partner,
     dim_crm_opportunity_partner.comp_channel_neutral,
     dim_crm_opportunity_partner.distributor,
-    dim_crm_opportunity_partner.fulfillment_partner_account_name,
-    dim_crm_opportunity_partner.fulfillment_partner_partner_track,
     dim_crm_opportunity_partner.fulfillment_partner_account_name  AS fulfillment_partner_name,
     partner_account.crm_account_name                              AS partner_account_name,
     partner_account.gitlab_partner_program                        AS partner_gitlab_program,
@@ -339,7 +318,6 @@ combined as (
     dim_crm_opportunity_source_and_path.generated_source,
     dim_crm_opportunity_source_and_path.lead_source,
     dim_crm_opportunity_source_and_path.net_new_source_categories,
-    dim_crm_opportunity_source_and_path.sales_qualified_source,
     dim_crm_opportunity_source_and_path.sales_path,
     dim_crm_opportunity_source_and_path.sales_type,
     dim_crm_opportunity_source_and_path.subscription_type,
@@ -390,7 +368,6 @@ combined as (
     fct_crm_opportunity.sa_tech_evaluation_close_status,
     fct_crm_opportunity.sa_tech_evaluation_end_date,
     fct_crm_opportunity.sa_tech_evaluation_start_date,
-    fct_crm_opportunity.technical_evaluation_date_id,
 
     -- Additive metrics
     fct_crm_opportunity.ptc_predicted_arr,
@@ -453,41 +430,41 @@ combined as (
     fct_crm_opportunity.override_arr_basis_clari
 
   FROM fct_crm_opportunity
-    LEFT JOIN dates_fields_for_opportunities 
-      ON fct_crm_opportunity.crm_opportunity_snapshot_id = dates_fields_for_opportunities.crm_opportunity_snapshot_id
-    LEFT JOIN dim_crm_opportunity_flags
-      ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
-    LEFT JOIN dim_crm_opportunity_partner
-      ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
-    LEFT JOIN dim_crm_command_plan
-      ON fct_crm_opportunity.dim_crm_command_plan_sk = dim_crm_command_plan.dim_crm_command_plan_sk
-    LEFT JOIN dim_crm_opportunity_source_and_path
-      ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
-    LEFT JOIN dim_crm_opportunity_deal
-      ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
-    LEFT JOIN dim_crm_opportunity
-      ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-    LEFT JOIN dim_crm_account
-      ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account.dim_crm_account_id
-    LEFT JOIN dim_crm_user_hierarchy
-      ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
-    LEFT JOIN dim_sales_qualified_source
-      ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-    LEFT JOIN dim_order_type
-      ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
-    LEFT JOIN dim_order_type AS dim_order_type_current
-      ON fct_crm_opportunity.dim_order_type_current_id = dim_order_type_current.dim_order_type_id
-    LEFT JOIN dim_alliance_type
-      ON fct_crm_opportunity.dim_alliance_type_id = dim_alliance_type.dim_alliance_type_id
-    LEFT JOIN dim_channel_type
-      ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
-    LEFT JOIN dim_crm_user
-      ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
-    LEFT JOIN dim_sales_dev_user_hierarchy
-      ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
-      AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
-    LEFT JOIN dim_crm_account AS partner_account
-      ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
+  LEFT JOIN dates_fields_for_opportunities 
+    ON fct_crm_opportunity.crm_opportunity_snapshot_id = dates_fields_for_opportunities.crm_opportunity_snapshot_id
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_crm_opportunity_partner
+    ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
+  LEFT JOIN dim_crm_command_plan
+    ON fct_crm_opportunity.dim_crm_command_plan_sk = dim_crm_command_plan.dim_crm_command_plan_sk
+  LEFT JOIN dim_crm_opportunity_source_and_path
+    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
+  LEFT JOIN dim_crm_opportunity_deal
+    ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+  LEFT JOIN dim_crm_opportunity
+    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_account
+    ON fct_crm_opportunity.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+  LEFT JOIN dim_crm_user_hierarchy
+    ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+  LEFT JOIN dim_sales_qualified_source
+    ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
+  LEFT JOIN dim_order_type
+    ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
+  LEFT JOIN dim_order_type AS dim_order_type_current
+    ON fct_crm_opportunity.dim_order_type_current_id = dim_order_type_current.dim_order_type_id
+  LEFT JOIN dim_alliance_type
+    ON fct_crm_opportunity.dim_alliance_type_id = dim_alliance_type.dim_alliance_type_id
+  LEFT JOIN dim_channel_type
+    ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
+  LEFT JOIN dim_crm_user
+    ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+  LEFT JOIN dim_sales_dev_user_hierarchy
+    ON fct_crm_opportunity.dim_crm_person_id = dim_sales_dev_user_hierarchy.dim_crm_user_id
+    AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
+  LEFT JOIN dim_crm_account AS partner_account
+    ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
 )
 SELECT *
 FROM combined

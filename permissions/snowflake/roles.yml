@@ -3755,6 +3755,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ichernikov:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - iweeks:
       member_of:
         - adaptive
@@ -5918,15 +5923,27 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
+        - dbt_local_developer
+        - data_manager
         - data_science_readonly
         - data_team_analyst
-        - data_manager
+        - gainsight
+        - gainsight_customer_success
+        - level_up_sensitive
+        - mailgun
         - marketo
+        - qualtrics_sensitive
+        - qualtrics
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
-        - xactly
+        - snowflake_analyst_safe
+        - salesforce_sandbox
         - sensitive_pii_data_viewer
+        - xactly
+        - zendesk
       warehouses:
         - dev_xs
       owns:
@@ -7200,6 +7217,10 @@ users:
       can_login: true
       member_of:
         - nisong
+  - ichernikov:
+      can_login: true
+      member_of:
+        - ichernikov
   - jkim:
       can_login: true
       member_of:

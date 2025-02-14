@@ -2936,6 +2936,20 @@ roles:
         tables:
           read:
             - zoominfo_inbound.gitlab.*
+  - zip_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.zip_sandbox
+            - prep.zip_sandbox
+        tables:
+          read:
+            - raw.zip_sandbox.*
+            - prep.zip_sandbox.*
   - zuora:
       warehouses:
         - dev_xs
@@ -4992,6 +5006,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - zip_sandbox
         - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
@@ -6175,6 +6190,7 @@ roles:
         - netsuite
         - coupa_sandbox
         - coupa
+        - zip_sandbox
       warehouses:
         - dev_xs
   - sgladchun:

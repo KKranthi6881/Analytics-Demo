@@ -12,8 +12,6 @@
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type')
 
-
-
 ]) }},
 
 prep_crm_opportunity AS (
@@ -49,10 +47,10 @@ prep_crm_opportunity AS (
     contract_reset_opportunity_id,
     invoice_number,
     {{ dbt_utils.generate_surrogate_key([
-    'cp_partner', 'cp_paper_process', 'cp_help', 'cp_review_notes', 'cp_use_cases', 'cp_champion',        
-    'cp_close_plan', 'cp_decision_criteria', 'cp_decision_process', 'cp_economic_buyer', 'cp_identify_pain',
-    'cp_metrics', 'cp_risks', 'cp_value_driver', 'cp_why_do_anything_at_all', 'cp_why_gitlab', 'cp_why_now',
-    'cp_score'
+        'cp_partner', 'cp_paper_process', 'cp_help', 'cp_review_notes', 'cp_use_cases', 'cp_champion',        
+        'cp_close_plan', 'cp_decision_criteria', 'cp_decision_process', 'cp_economic_buyer', 'cp_identify_pain',
+        'cp_metrics', 'cp_risks', 'cp_value_driver', 'cp_why_do_anything_at_all', 'cp_why_gitlab', 'cp_why_now',
+        'cp_score'
     ]) }}                                                                                                       AS dim_crm_command_plan_sk,
 
     {{ dbt_utils.generate_surrogate_key([
@@ -74,8 +72,8 @@ prep_crm_opportunity AS (
     ]) }}                                                                                                       AS dim_crm_opportunity_flags_sk,
 
     {{ dbt_utils.generate_surrogate_key([
-      'deal_path', 'opportunity_deal_size', 'deal_category',
-      'deal_group', 'deal_size', 'calculated_deal_size', 'deal_path_engagement'
+        'deal_path', 'opportunity_deal_size', 'deal_category',
+        'deal_group', 'deal_size', 'calculated_deal_size', 'deal_path_engagement'
     ])  }}                                                                                                      AS dim_crm_opportunity_deal_sk,
 
     {{ dbt_utils.generate_surrogate_key([
@@ -206,9 +204,8 @@ prep_crm_opportunity AS (
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
-    {# {{ get_date_id('subscription_renewal_date') }} AS subscription_renewal_date_id #}
     subscription_renewal_date,
-    {# {{ get_date_id('quote_start_date') }} AS quote_start_date, #}
+    quote_start_date,
 
     -- Stage info 
     stage_name,

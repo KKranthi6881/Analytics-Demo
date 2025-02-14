@@ -124,7 +124,22 @@ calculated AS (
       ELSE 0
     END                                                                                     AS is_first_day_of_fiscal_quarter_week,
 
-    DATEDIFF('day', date_day, last_day_of_month)                                            AS days_until_last_day_of_month
+    DATEDIFF('day', date_day, last_day_of_month)                                            AS days_until_last_day_of_month,
+
+    ROW_NUMBER() OVER (
+      PARTITION BY DATE_TRUNC('month', date_day) 
+      ORDER BY 
+        CASE 
+          WHEN day_of_week NOT IN (6, 7) AND is_holiday = 0 
+            THEN date_day 
+          ELSE NULL
+        END NULLS LAST
+    )                                                                                       AS business_day_of_month,
+    CASE 
+      WHEN business_day_of_month = 3 
+        THEN 1 
+      ELSE 0 
+    END                                                                                     AS is_3rd_business_day_of_month
 
   FROM date_spine
 
@@ -210,6 +225,7 @@ final AS (
     calculated.day_of_fiscal_year_normalised,
     calculated.is_first_day_of_fiscal_quarter_week,
     calculated.days_until_last_day_of_month,
+    calculated.is_3rd_business_day_of_month,
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,

@@ -3755,6 +3755,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ichernikov:
+    member_of:
+      - snowflake_analyst
+    warehouses:
+      - dev_xs      
   - iweeks:
       member_of:
         - adaptive
@@ -7200,6 +7205,10 @@ users:
       can_login: true
       member_of:
         - nisong
+  - ichernikov:
+      can_login: true
+      member_of:
+        - ichernikov
   - jkim:
       can_login: true
       member_of:

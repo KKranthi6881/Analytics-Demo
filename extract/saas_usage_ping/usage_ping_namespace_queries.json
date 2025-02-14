@@ -3037,49 +3037,49 @@
     },
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_secret_detection_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT reads.project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 4 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     },
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_sast_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT reads.project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 0 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     },
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_dast_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT reads.project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 3 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     },
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_container_scanning_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT reads.project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 2 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     },
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_api_fuzzing_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 6 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     }, 
     {
       "counter_name": "usage_activity_by_stage.count_distinct_report_types_with_resolved_vulnerabilities_per_project_metric",
-      "counter_query": "",
+      "counter_query": "SELECT id, namespace_ultimate_parent_id, COUNT(*) AS counter_value FROM (SELECT DISTINCT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, reads.project_id, reads.report_type FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND transitions.created_at BETWEEN between_start_date AND between_end_date) GROUP BY 1, 2",
       "time_window_query": true,
       "level": "namespace"
     }, 
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_dependency_scanning_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 1 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     }, 
     {
       "counter_name": "usage_activity_by_stage.count_distinct_project_id_with_resolved_coverage_fuzzing_vulnerabilities",
-      "counter_query": "",
+      "counter_query": "SELECT namespaces_xf.namespace_ultimate_parent_id AS id, namespaces_xf.namespace_ultimate_parent_id, COUNT(DISTINCT project_id) AS counter_value FROM prep.gitlab_dotcom.gitlab_dotcom_vulnerability_reads_dedupe_source AS reads JOIN prep.gitlab_dotcom.gitlab_dotcom_vulnerability_state_transitions_dedupe_source AS transitions ON transitions.vulnerability_id = reads.vulnerability_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_projects_dedupe_source AS projects ON projects.id = reads.project_id LEFT JOIN prep.gitlab_dotcom.gitlab_dotcom_namespaces_dedupe_source AS namespaces ON projects.namespace_id = namespaces.id LEFT JOIN prod.legacy.gitlab_dotcom_namespaces_xf AS namespaces_xf ON namespaces.id = namespaces_xf.namespace_id WHERE transitions.to_state = 3 AND reads.report_type = 5 AND transitions.created_at BETWEEN between_start_date AND between_end_date GROUP BY 1",
       "time_window_query": true,
       "level": "namespace"
     }

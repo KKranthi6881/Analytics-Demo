@@ -5923,15 +5923,27 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
+        - dbt_local_developer
+        - data_manager
         - data_science_readonly
         - data_team_analyst
-        - data_manager
+        - gainsight
+        - gainsight_customer_success
+        - level_up_sensitive
+        - mailgun
         - marketo
+        - qualtrics_sensitive
+        - qualtrics
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
-        - xactly
+        - snowflake_analyst_safe
+        - salesforce_sandbox
         - sensitive_pii_data_viewer
+        - xactly
+        - zendesk
       warehouses:
         - dev_xs
       owns:

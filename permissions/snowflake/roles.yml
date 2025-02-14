@@ -6235,6 +6235,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - lpeesapati:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - dnel:
       member_of:
         - analyst_finance
@@ -7343,6 +7348,10 @@ users:
       can_login: true
       member_of:
         - lionel
+  - lpeesapati:
+      can_login: true
+      member_of:
+        - lpeesapati
   - bfulton:
       can_login: true
       member_of:

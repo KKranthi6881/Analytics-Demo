@@ -3,11 +3,11 @@ Please take notice of the new data source request [handbook page](https://handbo
 ## Business Use Case (Please explain what this data will be used for):
  
 - Select which of FY26 company objectives this new data sources will support:
-   - [ ] Objective #1: Double the number of new first orders from mid-market and enterprise.
+   - [ ] Objective 1: Double the number of new first orders from mid-market and enterprise.
       - Context on how it supports: `  `
-   - [ ] Objective #2: Accelerate Customer Value (Target: $215M Net Annual Recurring Revenue).
+   - [ ] Objective 2: Accelerate Customer Value (Target: $215M Net Annual Recurring Revenue).
       - Context on how it supports: `  `
-   - [ ] Objective #3: Customer Focused Innovation.
+   - [ ] Objective 3: Customer Focused Innovation.
       - Context on how it supports: `  `
 - Who will benefit from this data? `Team` / `Department` / `Division` / `Multiple Divisions` / `Enterprise`
 - What is the time criticality? `Nice to have` / `within the next year` / `within the next 6 months` / `within next quarter` / `urgent, ASAP`

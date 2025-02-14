@@ -31,6 +31,15 @@ fct_crm_opportunity AS (
 
 ),
 
+dim_crm_user AS (
+
+  SELECT 
+    dim_crm_user_id,
+    user_name
+  FROM {{ ref('dim_crm_user') }}
+
+),
+
 dates_fields_for_opportunities AS (
 
   {{ get_date_fields_for_opportunities([
@@ -55,30 +64,23 @@ dates_fields_for_opportunities AS (
     ('stage_6_awaiting_signature_date_id','stage_6_awaiting_signature_date'),
     'stage_6_closed_won_date_id',
     'stage_6_closed_lost_date_id'
-]) }}
+  ]) }}
 
 ),
 
-dim_crm_user AS (
-
-  SELECT 
-    dim_crm_user_id,
-    user_name
-  FROM {{ ref('dim_crm_user') }}
-
-),
-
-combined as (
+final as (
 
   SELECT
     -- Primary Key
     fct_crm_opportunity.dim_crm_opportunity_id,
 
     -- Other keys
+
     fct_crm_opportunity.merged_crm_opportunity_id,
     fct_crm_opportunity.dim_parent_crm_opportunity_id,
     fct_crm_opportunity.duplicate_opportunity_id,
     fct_crm_opportunity.dim_parent_crm_account_id,
+    dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk,
     fct_crm_opportunity.dim_crm_user_id,
     fct_crm_opportunity.dim_crm_user_id                           AS owner_id,
     dim_crm_user.user_name                                        AS opportunity_owner,
@@ -223,7 +225,6 @@ combined as (
     dim_crm_account.parent_crm_account_lam_dev_count,
 
     -- User Hierarchy fields
-    dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk,
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
@@ -242,11 +243,7 @@ combined as (
     dim_crm_opportunity.opportunity_owner_manager,
     dim_crm_opportunity.opportunity_owner_department,
     dim_crm_opportunity.opportunity_owner_title,
-    dim_crm_opportunity.crm_opp_owner_role_level_1,
-    dim_crm_opportunity.crm_opp_owner_role_level_2,
-    dim_crm_opportunity.crm_opp_owner_role_level_3,
-    dim_crm_opportunity.crm_opp_owner_role_level_4,
-    dim_crm_opportunity.crm_opp_owner_role_level_5,
+
 
     -- Sales Qualified Source fields
     dim_sales_qualified_source.sales_qualified_source_name,
@@ -282,8 +279,6 @@ combined as (
     dim_crm_opportunity_partner.resale_partner_track,
     dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity_partner.fulfillment_partner,
-    dim_crm_opportunity_partner.partner_account_account_name,
-    dim_crm_opportunity_partner.partner_account_partner_track,
     dim_crm_opportunity_partner.influence_partner,
     dim_crm_opportunity_partner.comp_channel_neutral,
     dim_crm_opportunity_partner.distributor,
@@ -467,4 +462,4 @@ combined as (
     ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
 )
 SELECT *
-FROM combined
+FROM final

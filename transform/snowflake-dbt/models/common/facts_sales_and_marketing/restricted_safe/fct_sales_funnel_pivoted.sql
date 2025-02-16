@@ -5,9 +5,9 @@
     
 , targets_dates AS (
 
-  SELECT DISTINCT
-    targets.first_day_of_month as target_month_date,
-    targets.target_month_id as target_date_id,
+    SELECT DISTINCT
+    targets.first_day_of_month AS target_month_date,
+    targets.target_month_id,
     targets.first_day_of_month AS report_target_date,
     dim_date.fiscal_quarter_name_fy,
     targets.fiscal_year,
@@ -26,7 +26,7 @@ pivoted_targets AS (
 
   SELECT
     target_month_date,
-    target_date_id,
+    target_month_id,
     report_target_date,
     fiscal_quarter_name_fy,
     fiscal_year,

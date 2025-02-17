@@ -6073,6 +6073,8 @@ models:
             description: The percentage of the opportunity net arr to which the partner is entitled.
           - name: net_arr_stage_1
             description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+          - name: number_of_sa_activity_tasks
+            description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
           - name: valid_deal_count
             description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
           - name: aggregate_partner

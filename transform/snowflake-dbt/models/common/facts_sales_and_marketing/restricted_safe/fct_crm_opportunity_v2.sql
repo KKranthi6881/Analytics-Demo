@@ -166,6 +166,9 @@ WITH prep_crm_opportunity AS (
     segment_order_type_iacv_to_net_arr_ratio,
     calculated_from_ratio_net_arr,
 
+  -- SA Specific Metrics
+    number_of_sa_activity_tasks,
+
     -- XDR Specific Metrics
     xdr_net_arr_stage_1,
     xdr_net_arr_stage_3,

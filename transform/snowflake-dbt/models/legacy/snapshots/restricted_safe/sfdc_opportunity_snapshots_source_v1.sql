@@ -66,6 +66,7 @@ WITH source AS (
         engagement_type__c                                                                  AS sales_path,
         sales_qualified_date__c                                                             AS sales_qualified_date,
         iqm_submitted_by_role__c                                                            AS iqm_submitted_by_role,
+        number_of_sa_activity_tasks__c                                                      AS number_of_sa_activity_tasks,
 
         type                                                                                AS sales_type,
         type                                                                                AS subscription_type,

@@ -242,6 +242,7 @@ final AS (
     dim_crm_opportunity.sa_tech_evaluation_close_status,
     dim_crm_opportunity.sa_tech_evaluation_end_date,
     dim_crm_opportunity.sa_tech_evaluation_start_date,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,

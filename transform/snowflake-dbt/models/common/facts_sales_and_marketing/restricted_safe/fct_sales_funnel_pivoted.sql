@@ -3,7 +3,7 @@
     ('targets', 'fct_sales_funnel_target_daily')
 ]) }},    
     
-, targets_dates AS (
+targets_dates AS (
 
     SELECT DISTINCT
     targets.first_day_of_month AS target_month_date,
@@ -55,7 +55,7 @@ pivoted_targets AS (
 )
 
 {{ dbt_audit(
-    cte_ref="finalt",
+    cte_ref="pivoted_targets",
     created_by="@anelson",
     updated_by="@anelson",
     created_date="2025-2-16",

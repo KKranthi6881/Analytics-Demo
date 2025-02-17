@@ -189,7 +189,6 @@ models:
     entitlement:
       +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" # PROD
       +schema: entitlement
-      +materialized: table
 
     # ------------------
     # Specific

@@ -137,7 +137,7 @@ calculated AS (
       WHEN business_day_of_quarter = 3 
         THEN 1 
       ELSE 0 
-    END                                                                                     AS is_3rd_business_day_of_fiscal_quarter
+    END                                                                                     AS is_third_business_day_of_fiscal_quarter
 
   FROM date_spine
 
@@ -223,7 +223,7 @@ final AS (
     calculated.day_of_fiscal_year_normalised,
     calculated.is_first_day_of_fiscal_quarter_week,
     calculated.days_until_last_day_of_month,
-    calculated.is_3rd_business_day_of_fiscal_quarter,
+    calculated.is_third_business_day_of_fiscal_quarter,
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,

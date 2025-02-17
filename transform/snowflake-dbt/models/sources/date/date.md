@@ -269,7 +269,7 @@ Example: For current_date = '2023-08-15', then '2023-02-01' would be 0 (same fis
 
 {% enddocs %}
 
-{% docs is_3rd_business_day_of_fiscal_quarter %}
+{% docs is_third_business_day_of_fiscal_quarter %}
 
 Boolean flag indicating if the date is the third business day of its fiscal quarter. Business days exclude weekends (Saturday and Sunday) and holidays (based on is_holiday). Returns 1 for the third business day of each fiscal quarter and 0 for all other dates.
 

@@ -48,9 +48,9 @@
                                                                                       AS primary_key,
 
       --date info
-      fct_mrr_all.date_actual,
-      fct_mrr_all.fiscal_quarter_name_fy,
-      fct_mrr_all.fiscal_year,
+      fct_mrr_all.date_actual AS date_actual,
+      fct_mrr_all.fiscal_quarter_name_fy AS fiscal_quarter_name_fy,
+      fct_mrr_all.fiscal_year AS fiscal_year,
       dim_subscription.subscription_start_month                                       AS subscription_start_month,
       dim_subscription.subscription_end_month                                         AS subscription_end_month,
 
@@ -108,18 +108,18 @@
       dim_crm_account.crm_account_arr_cohort_quarter                                  AS crm_account_cohort_quarter,
       dim_crm_account.parent_account_arr_cohort_month                                 AS parent_account_cohort_month,
       dim_crm_account.parent_account_arr_cohort_quarter                               AS parent_account_cohort_quarter,
-      dim_subscription.auto_renew_native_hist,
-      dim_subscription.auto_renew_customerdot_hist,
-      dim_subscription.turn_on_cloud_licensing,
-      dim_subscription.turn_on_operational_metrics,
-      dim_subscription.contract_operational_metrics,
-      dim_subscription.contract_auto_renewal,
-      dim_subscription.turn_on_auto_renewal,
-      dim_subscription.contract_seat_reconciliation,
-      dim_subscription.turn_on_seat_reconciliation,
-      dim_subscription.invoice_owner_account,
-      dim_subscription.creator_account,
-      dim_subscription.was_purchased_through_reseller,
+      dim_subscription.auto_renew_native_hist AS auto_renew_native_hist,
+      dim_subscription.auto_renew_customerdot_hist AS auto_renew_customerdot_hist,
+      dim_subscription.turn_on_cloud_licensing AS turn_on_cloud_licensing,
+      dim_subscription.turn_on_operational_metrics AS turn_on_operational_metrics,
+      dim_subscription.contract_operational_metrics AS contract_operational_metrics,
+      dim_subscription.contract_auto_renewal AS contract_auto_renewal,
+      dim_subscription.turn_on_auto_renewal AS turn_on_auto_renewal,
+      dim_subscription.contract_seat_reconciliation AS contract_seat_reconciliation,
+      dim_subscription.turn_on_seat_reconciliation AS turn_on_seat_reconciliation,
+      dim_subscription.invoice_owner_account AS invoice_owner_account,
+      dim_subscription.creator_account AS creator_account,
+      dim_subscription.was_purchased_through_reseller AS was_purchased_through_reseller,,
 
       --product info
       dim_product_detail.dim_product_detail_id                                        AS dim_product_detail_id,
@@ -138,7 +138,8 @@
       dim_product_detail.is_arpu                                                      AS is_arpu,
 
       --charge info
-      fct_mrr_all.dim_charge_id,
+      fct_mrr_all.dim_charge_id AS dim_charge_id,
+
 
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring

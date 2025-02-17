@@ -100,99 +100,6 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                                             AS dim_alliance_type_id,
     {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}                                     AS dim_alliance_type_current_id,
     {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                                               AS dim_channel_type_id,
-    {# {{ get_keyed_nulls('deal_path.dim_deal_path_id') }}                                                                         AS dim_deal_path_id, #} -- getting deal_path from dim_crm_opportunity_deal instead
-
-      {# {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_user_id') }}                                                                   AS dim_crm_user_id, #}
-      {# {{ get_keyed_nulls('prep_crm_account.dim_crm_user_id') }}                                                                   AS dim_crm_account_user_id,
-
-      {{ get_keyed_nulls('sales_qualified_source.dim_sales_qualified_source_id') }}                                               AS dim_sales_qualified_source_id,
-      {{ get_keyed_nulls('crm_account_dimensions.dim_parent_sales_segment_id,sales_segment.dim_sales_segment_id') }}              AS dim_parent_sales_segment_id,
-      crm_account_dimensions.dim_parent_sales_territory_id,
-      crm_account_dimensions.dim_parent_industry_id,
-      {{ get_keyed_nulls('crm_account_dimensions.dim_account_sales_segment_id,sales_segment.dim_sales_segment_id') }}             AS dim_account_sales_segment_id,
-      crm_account_dimensions.dim_account_sales_territory_id,
-      crm_account_dimensions.dim_account_industry_id,
-      crm_account_dimensions.dim_account_location_country_id,
-      crm_account_dimensions.dim_account_location_region_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_hierarchy_id') }}                                                  AS dim_crm_opp_owner_user_hierarchy_id,
-      sfdc_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_business_unit_id') }}                                              AS dim_crm_opp_owner_business_unit_stamped_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_sales_segment_id') }}                                              AS dim_crm_opp_owner_sales_segment_stamped_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_geo_id') }}                                                        AS dim_crm_opp_owner_geo_stamped_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_region_id') }}                                                     AS dim_crm_opp_owner_region_stamped_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_area_id') }}                                                       AS dim_crm_opp_owner_area_stamped_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_name_id') }}                                                  AS dim_crm_opp_owner_role_name_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_level_1_id') }}                                               AS dim_crm_opp_owner_role_level_1_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_level_2_id') }}                                               AS dim_crm_opp_owner_role_level_2_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_level_3_id') }}                                               AS dim_crm_opp_owner_role_level_3_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_level_4_id') }}                                               AS dim_crm_opp_owner_role_level_4_id,
-      {{ get_keyed_nulls('prep_crm_user_hierarchy.dim_crm_user_role_level_5_id') }}                                               AS dim_crm_opp_owner_role_level_5_id,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_hierarchy_sk') }}                                                                AS dim_crm_user_hierarchy_live_sk,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_business_unit_id') }}                                                            AS dim_crm_user_business_unit_id,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_sales_segment_id') }}                                                            AS dim_crm_user_sales_segment_id,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_geo_id') }}                                                                      AS dim_crm_user_geo_id,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_region_id') }}                                                                   AS dim_crm_user_region_id,
-      {{ get_keyed_nulls('sales_rep.dim_crm_user_area_id') }}                                                                     AS dim_crm_user_area_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_hierarchy_sk') }}                                                        AS dim_crm_user_hierarchy_account_user_sk,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_business_unit_id') }}                                                    AS dim_crm_account_user_business_unit_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_sales_segment_id') }}                                                    AS dim_crm_account_user_sales_segment_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_geo_id') }}                                                              AS dim_crm_account_user_geo_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_region_id') }}                                                           AS dim_crm_account_user_region_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_area_id') }}                                                             AS dim_crm_account_user_area_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_name_id') }}                                                        AS dim_crm_account_user_role_name_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_1_id') }}                                                     AS dim_crm_account_user_role_level_1_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_2_id') }}                                                     AS dim_crm_account_user_role_level_2_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}                                                     AS dim_crm_account_user_role_level_3_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}                                                     AS dim_crm_account_user_role_level_4_id,
-      {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}                                                     AS dim_crm_account_user_role_level_5_id,
-      sfdc_opportunity.dim_crm_current_account_set_hierarchy_sk, #}
-      
-
-
-
-    {# IFF(close_fiscal_year < dim_date.current_fiscal_year,
-      dim_crm_account_user_sales_segment_id,
-      dim_crm_opp_owner_sales_segment_stamped_id)       AS dim_crm_current_account_set_sales_segment_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_geo_id,
-        dim_crm_opp_owner_geo_stamped_id)              AS dim_crm_current_account_set_geo_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_region_id,
-        dim_crm_opp_owner_region_stamped_id)           AS dim_crm_current_account_set_region_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_area_id,
-        dim_crm_opp_owner_area_stamped_id)             AS dim_crm_current_account_set_area_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_business_unit_id,
-        dim_crm_opp_owner_business_unit_stamped_id)    AS dim_crm_current_account_set_business_unit_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_name_id,
-        dim_crm_opp_owner_role_name_id)                AS dim_crm_current_account_set_role_name_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_level_1_id,
-        dim_crm_opp_owner_role_level_1_id)             AS dim_crm_current_account_set_role_level_1_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_level_2_id,
-        dim_crm_opp_owner_role_level_2_id)             AS dim_crm_current_account_set_role_level_2_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_level_3_id,
-        dim_crm_opp_owner_role_level_3_id)             AS dim_crm_current_account_set_role_level_3_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_level_4_id,
-        dim_crm_opp_owner_role_level_4_id)             AS dim_crm_current_account_set_role_level_4_id,
-
-    IFF(close_fiscal_year < dim_date.current_fiscal_year,
-        dim_crm_account_user_role_level_5_id,
-        dim_crm_opp_owner_role_level_5_id)             AS dim_crm_current_account_set_role_level_5_id, #}
 
     -- Key Process Dates
     created_date_id,
@@ -324,8 +231,6 @@ prep_crm_opportunity AS (
     ON prep_crm_opportunity.order_type = dim_order_type.order_type_name
   LEFT JOIN dim_order_type as dim_order_type_current
     ON prep_crm_opportunity.order_type_current = dim_order_type_current.order_type_name
-  {# LEFT JOIN dim_date
-    ON prep_crm_opportunity.close_date_id = dim_date.date_id  #}
   LEFT JOIN dim_dr_partner_engagement
     ON prep_crm_opportunity.dr_partner_engagement = dim_dr_partner_engagement.dr_partner_engagement_name
   LEFT JOIN dim_alliance_type

@@ -111,8 +111,8 @@ prep_crm_opportunity AS (
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
-    subscription_renewal_date,
-    quote_start_date,
+    {{ get_date_id('subscription_renewal_date') }} AS subscription_renewal_date_id,
+    {{ get_date_id('quote_start_date') }} AS quote_start_date_id,
 
     -- Stage info 
     stage_name,

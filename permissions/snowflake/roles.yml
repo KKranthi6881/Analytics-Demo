@@ -6414,6 +6414,16 @@ roles:
         - static_sensitive
       warehouses:
         - reporting
+  - jfernandes:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - judume:
       member_of:
         - analyst_sales
@@ -7277,6 +7287,10 @@ users:
       can_login: true
       member_of:
         - ogonzalez
+  - jfernandes:
+      can_login: true
+      member_of:
+        - jfernandes
   - jlouw:
       can_login: true
       member_of:

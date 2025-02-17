@@ -54,10 +54,5 @@ pivoted_targets AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="pivoted_targets",
-    created_by="@anelson",
-    updated_by="@anelson",
-    created_date="2025-2-16",
-    updated_date="2025-2-17",
-  ) }}
+SELECT *
+FROM pivoted_targets

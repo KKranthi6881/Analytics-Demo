@@ -123,6 +123,7 @@ renamed AS (
     sao_user_area__c::VARCHAR                                 AS sao_crm_opp_owner_area_stamped,
     opportunity_category__c::VARCHAR                          AS opportunity_category,
     opportunity_health__c::VARCHAR                            AS opportunity_health,
+    number_of_sa_activity_tasks__c::VARCHAR                   AS number_of_sa_activity_tasks,
     risk_type__c::VARCHAR                                     AS risk_type,
     risk_reasons__c::VARCHAR                                  AS risk_reasons,
     tam_notes__c::VARCHAR                                     AS tam_notes,

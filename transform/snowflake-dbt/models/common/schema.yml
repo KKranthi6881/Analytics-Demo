@@ -6499,7 +6499,7 @@ models:
         description: '{{ doc("ytd_allocated_target") }}'
 
   - name: fct_sales_funnel_target_pivoted
-    description: '{{ doc("fct_sales_funnel_target") }}'
+    description: A table tha pivots out monthly and quarterly targets for each of our Sales targets.
     columns:
       - name: target_month_date
         data_tests:

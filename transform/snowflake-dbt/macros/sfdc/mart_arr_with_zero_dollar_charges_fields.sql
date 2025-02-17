@@ -119,7 +119,7 @@
       dim_subscription.turn_on_seat_reconciliation AS turn_on_seat_reconciliation,
       dim_subscription.invoice_owner_account AS invoice_owner_account,
       dim_subscription.creator_account AS creator_account,
-      dim_subscription.was_purchased_through_reseller AS was_purchased_through_reseller,,
+      dim_subscription.was_purchased_through_reseller AS was_purchased_through_reseller,
 
       --product info
       dim_product_detail.dim_product_detail_id                                        AS dim_product_detail_id,

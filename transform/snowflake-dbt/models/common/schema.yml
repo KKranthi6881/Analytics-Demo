@@ -6500,6 +6500,13 @@ models:
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
 
+  - name: fct_sales_funnel_target_pivoted
+    description: A table tha pivots out monthly and quarterly targets for each of our Sales targets.
+    columns:
+      - name: target_month_date
+        data_tests:
+          - not_null
+
   - name: fct_waterfall_summary
     description: '{{ doc("fct_waterfall_summary") }}'
     columns:

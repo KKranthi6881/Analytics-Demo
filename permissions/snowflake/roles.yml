@@ -7305,6 +7305,10 @@ users:
       can_login: true
       member_of:
         - lmcandrew
+  - tvik:
+      can_login: true
+      member_of:
+        - tvik
   - sdevries:
       can_login: true
       member_of:

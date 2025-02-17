@@ -49,8 +49,8 @@
 
       --date info
       fct_mrr_all.date_actual,
-      fct_mrr.fiscal_quarter_name_fy,
-      fct_mrr.fiscal_year,
+      fct_mrr_all.fiscal_quarter_name_fy,
+      fct_mrr_all.fiscal_year,
       dim_subscription.subscription_start_month                                       AS subscription_start_month,
       dim_subscription.subscription_end_month                                         AS subscription_end_month,
 

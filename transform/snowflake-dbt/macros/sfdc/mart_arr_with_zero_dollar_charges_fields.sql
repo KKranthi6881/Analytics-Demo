@@ -23,6 +23,8 @@
     SELECT
       dim_date_id,
       date_actual,
+      fiscal_quarter_name_fy,
+      fiscal_year,
       dim_subscription_id,
       dim_product_detail_id,
       dim_billing_account_id,

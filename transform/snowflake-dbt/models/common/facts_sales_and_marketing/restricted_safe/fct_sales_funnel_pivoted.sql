@@ -61,7 +61,7 @@ pivoted_targets_quarter AS (
     dim_sales_qualified_source_id,
     dim_order_type_id,
     -- need a date to join on for the fiscal quarter
-    MIN(target_month_date_id)                  AS target_quarter_date_id,
+    MIN(target_month_date_id)                                AS target_quarter_date_id,
     SUM(deals_created_monthly_allocated_target)              AS deals_quarterly_allocated_target,
     SUM(new_logos_created_monthly_allocated_target)          AS new_logos_quarterly_allocated_target,
     SUM(saos_created_monthly_allocated_target)               AS saos_quarterly_allocated_target,

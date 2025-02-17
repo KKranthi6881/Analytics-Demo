@@ -3,12 +3,12 @@
 ) }}
 
 {{ generate_single_field_dimension (
-    model_name="sfdc_opportunity_source",
+    model_name="prep_crm_opportunity",
     id_column="deal_path",
     id_column_name="dim_deal_path_id",
     dimension_column="deal_path",
     dimension_column_name="deal_path_name",
-    where_clause="NOT is_deleted"
+    where_clause="is_live"
 ) }}
 
 {{ dbt_audit(

@@ -221,7 +221,7 @@ models:
 
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         data_tests:

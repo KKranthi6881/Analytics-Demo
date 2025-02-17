@@ -314,7 +314,6 @@ final as (
     dim_crm_opportunity_source_and_path.lead_source,
     dim_crm_opportunity_source_and_path.net_new_source_categories,
     dim_crm_opportunity_source_and_path.sales_path,
-    dim_crm_opportunity_source_and_path.sales_type,
     dim_crm_opportunity_source_and_path.subscription_type,
     dim_crm_opportunity_source_and_path.source_buckets,
     dim_crm_opportunity_source_and_path.opportunity_development_representative,

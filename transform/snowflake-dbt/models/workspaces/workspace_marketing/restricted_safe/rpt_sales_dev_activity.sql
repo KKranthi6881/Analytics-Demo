@@ -53,6 +53,7 @@
     mart_crm_opportunity.report_geo,
     mart_crm_opportunity.report_region,
     mart_crm_opportunity.report_area,
+    mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
     mart_crm_opportunity.report_role_level_1,
     mart_crm_opportunity.report_role_level_2,
     SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2)                         AS report_role_level_2_clean,
@@ -404,6 +405,7 @@
     opp_to_lead.report_geo,
     opp_to_lead.report_region,
     opp_to_lead.report_area,
+    opp_to_lead.parent_crm_account_geo_pubsec_segment,
     opp_to_lead.report_role_level_1,
     opp_to_lead.report_role_level_2,
     opp_to_lead.report_role_level_2_clean,
@@ -622,6 +624,7 @@
     opps_missing_link.report_geo,
     opps_missing_link.report_region,
     opps_missing_link.report_area,
+    opps_missing_link.parent_crm_account_geo_pubsec_segment,
     opps_missing_link.report_role_level_1,
     opps_missing_link.report_role_level_2,
     opps_missing_link.report_role_level_2_clean,
@@ -697,10 +700,5 @@
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2023-09-06",
-    updated_date="2024-12-31",
-  ) }}
+SELECT *
+FROM final

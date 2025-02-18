@@ -218,7 +218,7 @@ zendesk_emails AS (
     requester.email                                AS zendesk_email_address
   FROM {{ ref('zendesk_tickets_source') }}
   LEFT JOIN {{ ref('zendesk_users_source') }} AS user
-    ON zendesk_tickets_source.assignee_id = zendeskuser_users_source.user_id
+    ON zendesk_tickets_source.assignee_id = user.user_id
   LEFT JOIN {{ ref('zendesk_users_source') }} AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),

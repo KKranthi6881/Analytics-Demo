@@ -15,6 +15,7 @@
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
+    ('rally_marketing_list','rally_marketing_list'),
     ('level_up_users_source','level_up_users_source'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
@@ -251,6 +252,14 @@
     FROM level_up_users_source
     WHERE username IS NOT NULL
 
+), rally_person AS (
+
+    SELECT
+      'Rally' AS source_system,
+      email_address AS email,
+      job_title,
+      is_opted_out
+    FROM rally_marketing_list 
     
 ), email_unioned_base AS (
 
@@ -308,6 +317,11 @@
         email,
         source_system
     FROM level_up_person
+    UNION ALL
+    SELECT
+      email,
+      source_system
+    FROM rally_person
 
 ), email_unioned AS (
 
@@ -333,6 +347,8 @@
             THEN gitlab_dotcom_person.job_title
           WHEN gainsight_person.title IS NOT NULL
             THEN gainsight_person.title
+          WHEN rally_person.job_title IS NOT NULL
+            THEN rally_person.job_title
         END AS job_title,
         CASE 
           WHEN crm_person.first_name IS NOT NULL
@@ -501,6 +517,8 @@
             THEN marketo_person.is_opted_out
           WHEN gainsight_person.is_opted_out IS NOT NULL
             THEN gainsight_person.is_opted_out
+          WHEN rally_person.is_opted_out IS NOT NULL
+            THEN rally_person.is_opted_out
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
@@ -527,6 +545,7 @@
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
+        IFF(rally_person.email IS NOT NULL, TRUE, FALSE) AS is_in_rally,
         email_unioned.source_system_array
     FROM email_unioned
     LEFT JOIN marketo_person
@@ -553,7 +572,9 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=42)}}
+    LEFT JOIN rally_person
+      ON email_unioned.email=rally_person.email
+    {{dbt_utils.group_by(n=43)}}
 
 )
 

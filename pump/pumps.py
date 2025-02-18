@@ -3,7 +3,7 @@ from datetime import datetime
 from os import environ as env
 
 from fire import Fire
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 
 
 def get_copy_command(model, sensitive, timestamp, inc_start, inc_end, stage, single):
@@ -76,7 +76,7 @@ def copy_data(model, sensitive, timestamp, inc_start, inc_end, stage, single):
             model, sensitive, timestamp, inc_start, inc_end, stage, single
         )
         logging.info(f"running copy command {copy_command}")
-        connection.execute(copy_command).fetchone()
+        execute_query_str(connection, copy_command).fetchone()
     except:
         logging.info("Failed to run copy command...")
         raise

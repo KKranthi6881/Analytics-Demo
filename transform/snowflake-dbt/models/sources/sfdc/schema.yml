@@ -360,6 +360,8 @@ models:
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
+  - name: sfdc_hg_insights_technographics_source
+    description: '{{ doc("sfdc_hg_insights_technographics_source") }}'
   - name: sfdc_lead_source
     description: Source model for SFDC Leads
     columns:
@@ -405,7 +407,7 @@ models:
           - unique
 
   - name: sfdc_opportunity_source
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         description: Source model for SFDC Opportunities. Deleted records must be filtered out to maintain parity with v1
@@ -565,9 +567,8 @@ models:
   - name: sfdc_opportunity_product_source
     description: '{{ doc("sfdc_opportunity_product_source") }}'
     columns:
-      - name: id
+      - name: opportunity_product_id
         description: Unique identifier for the opportunity product record
-        tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
           - unique
@@ -576,8 +577,6 @@ models:
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null
-      - name: opportunity_product_id
-        description: ID of the associated opportunity product record (same as id)
       - name: quote_rate_plan_charge
         description: ID field that links to the QuoteRatePlanCharge object in Salesforce
       - name: quote_id
@@ -947,6 +946,15 @@ models:
     description: '{{ doc("sfdc_account_share_source") }}'
     columns:
       - name: account_share_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: sfdc_account_team_member_source
+    description: '{{ doc("sfdc_account_team_member_source") }}'
+    columns:
+      - name: account_team_member_id
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null

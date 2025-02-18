@@ -55,6 +55,12 @@ Custom source table: This table contains executive business review data.
 
 {% enddocs %}
 
+{% docs sfdc_hg_insights_technographics_source %}
+
+This table contains snapshotted HG Insights Technographic data for accounts and leads.
+
+{% enddocs %}
+
 {% docs sfdc_lead_source %}
 
 The lead source table contains info about your leads, who are prospects or potential Opportunities. [Link to Documentation](https://www.stitchdata.com/docs/integrations/saas/salesforce/#lead)
@@ -251,6 +257,12 @@ Source model for SFDC Group object. Group are sets of users. They can contain in
 {% docs sfdc_account_share_source %}
 
 Source model for SFDC Account Share object. For a given account, the user or group that has access based on the account id.
+  
+{% enddocs %}
+
+{% docs sfdc_account_team_member_source %}
+
+Source model for SFDC Account Team Member object. Represents a User who is a member of an Account team.
   
 {% enddocs %}
 

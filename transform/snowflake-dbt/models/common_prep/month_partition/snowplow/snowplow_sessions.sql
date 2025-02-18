@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 WITH snowplow_sessions as (
 
     select * from {{ ref('snowplow_sessions_tmp') }}

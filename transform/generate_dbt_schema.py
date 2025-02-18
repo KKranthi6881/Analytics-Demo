@@ -5,7 +5,7 @@ from os import environ as env
 
 import pandas as pd
 from snowflake.sqlalchemy import URL
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from typing import Dict, List
 
@@ -55,7 +55,8 @@ def write_schema(table_names: List[str]) -> None:
                 table_name
             )
 
-            column_names_df = pd.read_sql_query(column_query, engine)
+            with engine.connect() as conn:
+                column_names_df = pd.read_sql_query(text(column_query), conn)
             column_names = list(column_names_df["column_name"])
 
             for column_name in column_names[:-1]:
@@ -73,7 +74,8 @@ def main(engine: Engine) -> None:
     WHERE lower(table_schema) = 'analytics'
     """
 
-    table_names_df = pd.read_sql_query(query, engine)
+    with engine.connect() as conn:
+        table_names_df = pd.read_sql_query(text(query), conn)
     table_names = list(table_names_df["table_name"])
 
     write_schema(table_names)

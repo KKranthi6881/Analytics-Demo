@@ -54,6 +54,9 @@ sources:
       - name: executive_business_review
         identifier: executive_business_review__c
         description: '{{ doc("sfdc_execbus_source") }}'
+      - name: hg_insights_technographics
+        identifier: HG_Insights__HGTechnographic__c
+        description: 'Raw HG Insight Data'
       - name: lead
         description: '{{ doc("sfdc_lead_source") }}'
       - name: lead_history
@@ -150,6 +153,8 @@ sources:
         identifier: '"GROUP"'
       - name: account_share
         identifier: accountshare
+      - name: account_team_member
+        identifier: accountteammember
       - name: opportunity_share
         identifier: opportunityshare
       - name: user_territory_association

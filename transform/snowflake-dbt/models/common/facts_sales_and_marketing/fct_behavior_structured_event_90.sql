@@ -5,17 +5,17 @@
     tags=['product'],
     on_schema_change='sync_all_columns',
     pre_hook = ["{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() }}"],
-    post_hook=["{{ rolling_window_delete('behavior_at','day',90) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name(None) ~ ';' if not is_incremental() }}"],
+    post_hook=["{{ rolling_window_delete('behavior_at','day',90) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"],
     cluster_by=['behavior_at::DATE']
   )
 
 }}
 
 WITH structured_event_90_days AS (
-   
+
     SELECT
-    {{ 
-      dbt_utils.star(from=ref('fct_behavior_structured_event'), 
+    {{
+      dbt_utils.star(from=ref('fct_behavior_structured_event'),
       except=[
         'CREATED_BY',
         'UPDATED_BY',
@@ -23,7 +23,7 @@ WITH structured_event_90_days AS (
         'MODEL_UPDATED_DATE',
         'DBT_CREATED_AT',
         'DBT_UPDATED_AT'
-        ]) 
+        ])
     }}
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE DATE_TRUNC(DAY, behavior_at) >= DATEADD(DAY, -90, DATE_TRUNC(DAY, CURRENT_DATE))

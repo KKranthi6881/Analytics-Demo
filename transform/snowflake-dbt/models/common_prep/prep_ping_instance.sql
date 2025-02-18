@@ -2,13 +2,15 @@
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
     on_schema_change='sync_all_columns',
-    unique_key = "dim_ping_instance_id"
+    unique_key = "dim_ping_instance_id",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
 {{ simple_cte([
     ('raw_usage_data', 'version_raw_usage_data_source'),
-    ('automated_instance_service_ping', 'instance_combined_metrics')
+    ('automated_instance_service_ping', 'instance_combined_metrics'),
+    ('internal_installations', 'internal_gitlab_installations')
     ])
 
 }}
@@ -75,7 +77,7 @@
       IFF(is_dedicated_metric = TRUE OR is_dedicated_hostname = TRUE, TRUE, FALSE)                                                                AS is_saas_dedicated,
       CASE
         WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS'
-        WHEN is_saas_dedicated = TRUE THEN 'SaaS' 
+        WHEN is_saas_dedicated = TRUE THEN 'SaaS'
         ELSE 'Self-Managed'
       END                                                                                                                                         AS ping_delivery_type,
       CASE
@@ -188,17 +190,25 @@
 ), final AS (
 
     SELECT
-      *,
-      raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users, 
+      combined_ping.*,
+      raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users,
       TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
       (raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
       raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER     AS umau_value,
       raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                           AS duo_pro_purchased_seats,
       raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats,
       raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
-      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats, 
-    
+      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
+      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
+      CASE
+        WHEN combined_ping.hostname ILIKE 'staging.%'
+          OR combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
+        ELSE FALSE 
+      END                                                                              AS is_staging
+
     FROM combined_ping
+    LEFT JOIN internal_installations
+      ON combined_ping.dim_installation_id = internal_installations.dim_installation_id
 
 )
 

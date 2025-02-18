@@ -31,15 +31,15 @@ WITH source AS (
       source.task_subject,
       source.partner_marketing_task_subject,
       source.task_date,
-      source.task_created_date,
-      FIRST_VALUE(source.task_created_date) OVER (PARTITION BY source.related_opportunity_id ORDER BY source.task_created_date ASC) AS first_opportunity_task_created_date,
+      source.task_created_at                                        AS task_created_date,
+      FIRST_VALUE(source.task_created_at) OVER (PARTITION BY source.related_opportunity_id ORDER BY source.task_created_at ASC) AS first_opportunity_task_created_date,
       source.task_created_by_id,
       source.task_status,
       source.task_subtype,
       source.task_type,
       source.task_priority,
       source.close_task,
-      source.task_completed_date,
+      source.task_completed_at                                      AS task_completed_date,
       source.is_closed,
       source.is_deleted,
       source.is_archived,
@@ -49,6 +49,7 @@ WITH source AS (
       source.outreach_meeting_type,
       source.customer_interaction_sentiment,
       source.task_owner_role,
+      source.is_created_by_groove,
 
       -- Activity infromation
       source.activity_disposition,
@@ -73,7 +74,7 @@ WITH source AS (
 
       -- Reminder information
       source.is_reminder_set,
-      source.reminder_date,
+      source.reminder_at                                            AS reminder_date,
 
       -- Recurrence information
       source.is_recurrence,
@@ -81,7 +82,7 @@ WITH source AS (
       source.task_recurrence_instance,
       source.task_recurrence_type,
       source.task_recurrence_activity_id,
-      source.task_recurrence_date,
+      source.task_recurrence_end_date                               AS task_recurrence_date,
       source.task_recurrence_day_of_week,
       source.task_recurrence_timezone,
       source.task_recurrence_start_date,
@@ -106,8 +107,8 @@ WITH source AS (
 
       -- metadata
       source.last_modified_id,
-      source.last_modified_date,
-      source.systemmodstamp,
+      source.last_modified_at                                                                           AS last_modified_date,
+      source.system_modified_at                                                                         AS systemmodstamp,
 
       -- flags
       IFF(
@@ -258,31 +259,31 @@ WITH source AS (
           )                                                                                             AS is_answered_meaningfull_call_task,
         IFF(
           is_email_task = 1
-            AND source.task_created_date = first_opportunity_task_created_date,
+            AND source.task_created_at = first_opportunity_task_created_date,
             1,
           0
           )                                                                                             AS is_opportunity_initiation_email_task,
         IFF(
           is_email_task = 1
-            AND source.task_created_date != first_opportunity_task_created_date,
+            AND source.task_created_at != first_opportunity_task_created_date,
               1,
             0
             )                                                                                           AS is_opportunity_followup_email_task,
         IFF(
           is_call_task = 1
-            AND  source.task_created_date = first_opportunity_task_created_date,
+            AND  source.task_created_at = first_opportunity_task_created_date,
             1,
           0
           )                                                                                             AS is_opportunity_initiation_call_task,
         IFF(
           is_call_task = 1
-            AND  source.task_created_date != first_opportunity_task_created_date,
+            AND  source.task_created_at != first_opportunity_task_created_date,
             1,
           0
           )                                                                                             AS is_opportunity_followup_call_task,
 
       -- Calculated averaged and percents
-       DATEDIFF(hour, source.task_date, source.task_created_date)                                       AS hours_waiting_before_task,
+       DATEDIFF(hour, source.task_date, source.task_created_at)                                       AS hours_waiting_before_task,
        ROUND(
         IFF(
             is_email_task = 1,

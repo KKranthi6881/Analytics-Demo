@@ -29,3 +29,7 @@ Propensity to purchase leads.
 {% docs opportunity_forecasting_scores_source %}
 Forecasted days until an opportunity becomes close won
 {% enddocs %}
+
+{% docs icp_successful_accounts_scores_source %}
+Source data for ICP successful customer clusters
+{% enddocs %}

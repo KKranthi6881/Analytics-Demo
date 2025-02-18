@@ -24,7 +24,7 @@ models:
           - not_null
           
   - name: sfdc_opportunity_snapshots_source
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         description: This captures changes in SFDC Opportunities. 

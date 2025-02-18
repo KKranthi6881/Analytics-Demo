@@ -5,8 +5,8 @@
 WITH sfdc_opportunity_source AS (
 
     SELECT *
-    FROM {{ ref('sfdc_opportunity_source') }}
-    WHERE NOT is_deleted
+    FROM {{ ref('prep_crm_opportunity') }}
+    WHERE is_live
       AND channel_type IS NOT NULL
 
 ), final AS (

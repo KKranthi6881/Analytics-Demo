@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
@@ -59,6 +60,8 @@ ping_metric AS (
     IFNULL(is_paid_gmau, FALSE)                              AS is_paid_gmau,
     IFNULL(is_umau, FALSE)                                   AS is_umau,
     IFNULL(is_health_score_metric, FALSE)                    AS is_health_score_metric,
+    IFNULL(is_lighthouse_metric, FALSE)                      AS is_lighthouse_metric,
+    IFNULL(is_leading_indicator_metric, FALSE)               AS is_leading_indicator_metric,
     snapshot_date                                            AS snapshot_date,
     uploaded_at                                              AS uploaded_at,
     data_by_row
@@ -68,7 +71,7 @@ ping_metric AS (
 
 final AS (
 
-  SELECT 
+  SELECT
     ping_metric.ping_metric_id,
     ping_metric.metrics_path,
     ping_metric.sql_friendly_path,
@@ -91,13 +94,15 @@ final AS (
     ping_metric.is_paid_gmau,
     ping_metric.is_umau,
     ping_metric.is_health_score_metric,
+   ping_metric.is_lighthouse_metric,
+   ping_metric.is_leading_indicator_metric,
     ping_metric.snapshot_date,
     ping_metric.uploaded_at,
     ping_metric.data_by_row
   FROM ping_metric
   LEFT JOIN group_section_stage_source
     ON ping_metric.group_name = group_section_stage_source.group_name
-    
+
 )
 
 {{ dbt_audit(

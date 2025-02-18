@@ -1,7 +1,3 @@
-{{ config(
-    tags=["six_hourly"]
-) }}
-
 WITH source AS (
 
     SELECT *
@@ -37,6 +33,7 @@ WITH source AS (
       ramping_quota__c                                                  AS ramping_quota,
       {{ sales_hierarchy_sales_segment_cleaning('user_segment__c') }}   AS user_segment,
       user_geo__c                                                       AS user_geo,
+      IFF(LOWER({{ sales_hierarchy_sales_segment_cleaning('user_segment__c') }}) = LOWER('pubsec'), CONCAT(user_geo__c, '-', UPPER({{ sales_hierarchy_sales_segment_cleaning('user_segment__c') }} )), user_geo__c) AS user_geo_pubsec_segment,
       user_region__c                                                    AS user_region,
       user_area__c                                                      AS user_area,
       user_business_unit__c                                             AS user_business_unit,

@@ -238,3 +238,7 @@ models:
           description: ' {{ doc("client_version") }}'
         - name: feature_category
           description: ' {{ doc("feature_category") }}'
+        - name: region
+          description: ' {{ doc("code_suggestions_region") }}'
+        - name: resolution_strategy
+          description: ' {{ doc("code_suggestions_resolution_strategy") }}'

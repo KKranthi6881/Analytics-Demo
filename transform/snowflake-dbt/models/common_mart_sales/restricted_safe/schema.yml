@@ -2,15 +2,6 @@ version: 2
 
 models:
   - name: mart_arr
-    latest_version: 1
-    versions:
-      - v: 1
-        defined_in: mart_arr
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr") }}'
     columns:
       - name: arr
@@ -82,8 +73,12 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -326,6 +321,8 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
       - name: dim_amendment_id_subscription
       - name: dim_amendment_id_charge
@@ -595,6 +592,10 @@ models:
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
       - name: startup_type
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+      - name: number_of_sa_activity_tasks
+        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -754,34 +755,6 @@ models:
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
 
-  - name: mart_sales_funnel_partner_alliance_target
-    description: Model with Sales targets for partner and alliances used for planning the go to market Sales and Marketing motion.
-    columns:
-      - name: sales_funnel_partner_alliance_target_id
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "sales_funnel"]
-
-  - name: mart_sales_funnel_partner_alliance_target_daily
-    description: Model with Sales targets for partner and alliances at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
-    columns:
-      - name: primary_key
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "sales_funnel"]
-      - name: report_target_date
-        description: '{{ doc("report_target_date") }}'
-      - name: wtd_allocated_target
-        description: '{{ doc("wtd_allocated_target") }}'
-      - name: mtd_allocated_target
-        description: '{{ doc("mtd_allocated_target") }}'
-      - name: qtd_allocated_target
-        description: '{{ doc("qtd_allocated_target") }}'
-      - name: ytd_allocated_target
-        description: '{{ doc("ytd_allocated_target") }}'
-
   - name: mart_delta_arr_parent_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer level"
     columns:
@@ -873,15 +846,6 @@ models:
 
 
   - name: mart_arr_with_zero_dollar_charges
-    latest_version: 1
-    versions:
-      - v: 1
-        defined_in: mart_arr_with_zero_dollar_charges
-      - v: 2
-        columns:
-          - include: all
-          - name: dim_charge_id
-            description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
     description: '{{ doc("mart_arr_with_zero_dollar_charges") }}'
     columns:
       - name: primary_key
@@ -966,8 +930,12 @@ models:
         description: '{{ doc("is_licensed_user") }}'
       - name: is_licensed_user_base_product
         description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -1004,6 +972,16 @@ models:
           - relationships:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot_aggregate')
               field: opportunity_weekly_snapshot_aggregate_pk
+
+  - name: mart_crm_opportunity_daily_snapshot_aggregate
+    columns:
+      - name: opportunity_daily_snapshot_aggregate_pk
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('fct_crm_opportunity_daily_snapshot_aggregate')
+              field: opportunity_daily_snapshot_aggregate_pk
 
   - name: mart_arr_discount
     description: '{{ doc("mart_arr_discount") }}'

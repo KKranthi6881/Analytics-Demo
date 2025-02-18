@@ -2,7 +2,8 @@
     "materialized":"incremental",
     "incremental_strategy":"delete+insert",
     "unique_key":"session_id",
-    "on_schema_change":"sync_all_columns"
+    "on_schema_change":"sync_all_columns",
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
@@ -63,103 +64,103 @@ prep AS (
             AS exit_page_url
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN glm_source ELSE NULL END)
             AS glm_source
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_environment ELSE NULL END)
             AS gsc_environment
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_extra ELSE NULL END)
             AS gsc_extra
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_namespace_id ELSE NULL END)
             AS gsc_namespace_id
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_plan ELSE NULL END)
             AS gsc_plan
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_google_analytics_client_id ELSE NULL END)
             AS gsc_google_analytics_client_id
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_project_id ELSE NULL END)
             AS gsc_project_id
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_pseudonymized_user_id ELSE NULL END)
             AS gsc_pseudonymized_user_id
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_source ELSE NULL END)
             AS gsc_source
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN gsc_is_gitlab_team_member ELSE NULL END)
             AS gsc_is_gitlab_team_member
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_formid ELSE NULL END)
             AS cf_formid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_elementid ELSE NULL END)
             AS cf_elementid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_nodename ELSE NULL END)
             AS cf_nodename
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_type ELSE NULL END)
             AS cf_type
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_elementclasses ELSE NULL END)
             AS cf_elementclasses
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN cf_value ELSE NULL END)
             AS cf_value
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN sf_formid ELSE NULL END)
             AS sf_formid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN sf_formclasses ELSE NULL END)
             AS sf_formclasses
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN sf_elements ELSE NULL END)
             AS sf_elements
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_formid ELSE NULL END)
             AS ff_formid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_elementid ELSE NULL END)
             AS ff_elementid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_nodename ELSE NULL END)
             AS ff_nodename
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_elementtype ELSE NULL END)
             AS ff_elementtype
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_elementclasses ELSE NULL END)
             AS ff_elementclasses
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN ff_value ELSE NULL END)
             AS ff_value
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN lc_elementid ELSE NULL END)
             AS lc_elementid
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN lc_elementclasses ELSE NULL END)
             AS lc_elementclasses
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN lc_elementtarget ELSE NULL END)
             AS lc_elementtarget
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN lc_targeturl ELSE NULL END)
             AS lc_targeturl
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN lc_elementcontent ELSE NULL END)
             AS lc_elementcontent
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN tt_category ELSE NULL END)
             AS tt_category
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN tt_variable ELSE NULL END)
             AS tt_variable
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN tt_timing ELSE NULL END)
             AS tt_timing
-        
+
         , MAX(CASE WHEN last_page_view_in_session = 1 THEN tt_label ELSE NULL END)
             AS tt_label
 
@@ -292,103 +293,103 @@ sessions AS (
         a.device_is_mobile
         , a.glm_source AS first_glm_source
         , b.glm_source AS last_glm_source
-        
+
         , a.gsc_environment AS first_gsc_environment
         , b.gsc_environment AS last_gsc_environment
-        
+
         , a.gsc_extra AS first_gsc_extra
         , b.gsc_extra AS last_gsc_extra
-        
+
         , a.gsc_namespace_id AS first_gsc_namespace_id
         , b.gsc_namespace_id AS last_gsc_namespace_id
-        
+
         , a.gsc_plan AS first_gsc_plan
         , b.gsc_plan AS last_gsc_plan
-        
+
         , a.gsc_google_analytics_client_id AS first_gsc_google_analytics_client_id
         , b.gsc_google_analytics_client_id AS last_gsc_google_analytics_client_id
-        
+
         , a.gsc_project_id AS first_gsc_project_id
         , b.gsc_project_id AS last_gsc_project_id
-        
+
         , a.gsc_pseudonymized_user_id AS first_gsc_pseudonymized_user_id
         , b.gsc_pseudonymized_user_id AS last_gsc_pseudonymized_user_id
-        
+
         , a.gsc_source AS first_gsc_source
         , b.gsc_source AS last_gsc_source
-        
+
         , a.gsc_is_gitlab_team_member AS first_gsc_is_gitlab_team_member
         , b.gsc_is_gitlab_team_member AS last_gsc_is_gitlab_team_member
-        
+
         , a.cf_formid AS first_cf_formid
         , b.cf_formid AS last_cf_formid
-        
+
         , a.cf_elementid AS first_cf_elementid
         , b.cf_elementid AS last_cf_elementid
-        
+
         , a.cf_nodename AS first_cf_nodename
         , b.cf_nodename AS last_cf_nodename
-        
+
         , a.cf_type AS first_cf_type
         , b.cf_type AS last_cf_type
-        
+
         , a.cf_elementclasses AS first_cf_elementclasses
         , b.cf_elementclasses AS last_cf_elementclasses
-        
+
         , a.cf_value AS first_cf_value
         , b.cf_value AS last_cf_value
-        
+
         , a.sf_formid AS first_sf_formid
         , b.sf_formid AS last_sf_formid
-        
+
         , a.sf_formclasses AS first_sf_formclasses
         , b.sf_formclasses AS last_sf_formclasses
-        
+
         , a.sf_elements AS first_sf_elements
         , b.sf_elements AS last_sf_elements
-        
+
         , a.ff_formid AS first_ff_formid
         , b.ff_formid AS last_ff_formid
-        
+
         , a.ff_elementid AS first_ff_elementid
         , b.ff_elementid AS last_ff_elementid
-        
+
         , a.ff_nodename AS first_ff_nodename
         , b.ff_nodename AS last_ff_nodename
-        
+
         , a.ff_elementtype AS first_ff_elementtype
         , b.ff_elementtype AS last_ff_elementtype
-        
+
         , a.ff_elementclasses AS first_ff_elementclasses
         , b.ff_elementclasses AS last_ff_elementclasses
-        
+
         , a.ff_value AS first_ff_value
         , b.ff_value AS last_ff_value
-        
+
         , a.lc_elementid AS first_lc_elementid
         , b.lc_elementid AS last_lc_elementid
-        
+
         , a.lc_elementclasses AS first_lc_elementclasses
         , b.lc_elementclasses AS last_lc_elementclasses
-        
+
         , a.lc_elementtarget AS first_lc_elementtarget
         , b.lc_elementtarget AS last_lc_elementtarget
-        
+
         , a.lc_targeturl AS first_lc_targeturl
         , b.lc_targeturl AS last_lc_targeturl
-        
+
         , a.lc_elementcontent AS first_lc_elementcontent
         , b.lc_elementcontent AS last_lc_elementcontent
-        
+
         , a.tt_category AS first_tt_category
         , b.tt_category AS last_tt_category
-        
+
         , a.tt_variable AS first_tt_variable
         , b.tt_variable AS last_tt_variable
-        
+
         , a.tt_timing AS first_tt_timing
         , b.tt_timing AS last_tt_timing
-        
+
         , a.tt_label AS first_tt_label
         , b.tt_label AS last_tt_label
 

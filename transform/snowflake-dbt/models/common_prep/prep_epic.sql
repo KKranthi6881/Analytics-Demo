@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -28,9 +29,9 @@
     WHERE is_currently_valid = TRUE
 
 ), gitlab_dotcom_epics_dedupe_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_epics_dedupe_source') }} 
+    FROM {{ ref('gitlab_dotcom_epics_dedupe_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
@@ -50,18 +51,18 @@
 
 ), agg_labels AS (
 
-    SELECT 
+    SELECT
       prep_label_links.epic_id                                                                      AS epic_id,
       ARRAY_AGG(LOWER(prep_labels.label_title)) WITHIN GROUP (ORDER BY prep_labels.label_title ASC) AS labels
     FROM prep_label_links
     LEFT JOIN prep_labels
       ON prep_label_links.dim_label_id = prep_labels.dim_label_id
     WHERE prep_label_links.epic_id IS NOT NULL
-    GROUP BY 1  
+    GROUP BY 1
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       -- surrogate key
       {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_epics_dedupe_source.id']) }}                AS dim_epic_sk,
 

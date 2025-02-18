@@ -4,7 +4,8 @@
     unique_key = "zoekt_rollout_category_report_date_dim_namespace_id",
     full_refresh = false,
     on_schema_change = "sync_all_columns",
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 

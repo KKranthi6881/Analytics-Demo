@@ -3,11 +3,12 @@ saas_usage_ping.py is responsible for orchestrating:
 - usage ping combined metrics (sql + redis)
 - usage ping namespace
 """
+
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow.operators.dummy_operator import DummyOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_repo_cmd,
     generate_namespace_task,
     gitlab_defaults,
@@ -42,7 +43,7 @@ instance_combined_metrics_cmd = f"""
 
 instance_combined_metrics_ping = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id=config["task_name_usage_ping"],
     name=config["task_name_usage_ping"],
     secrets=service_ping_dag_secrets,

@@ -177,6 +177,7 @@ final AS (
     dim_crm_account.parent_crm_account_business_unit,
     dim_crm_account.parent_crm_account_sales_segment,
     dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_geo_pubsec_segment,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_area,
     dim_crm_account.parent_crm_account_territory,
@@ -206,6 +207,7 @@ final AS (
     dim_crm_user_hierarchy.crm_user_role_level_3                    AS crm_current_account_set_role_level_3,
     dim_crm_user_hierarchy.crm_user_role_level_4                    AS crm_current_account_set_role_level_4,
     dim_crm_user_hierarchy.crm_user_role_level_5                    AS crm_current_account_set_role_level_5,
+    dim_crm_user_hierarchy.pipe_council_grouping,
 
 
     -- key reporting fields
@@ -213,6 +215,7 @@ final AS (
 
     dim_crm_user_hierarchy.crm_user_sales_segment                   AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                             AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment              AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                          AS report_region,
     dim_crm_user_hierarchy.crm_user_area                            AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                   AS report_business_unit,

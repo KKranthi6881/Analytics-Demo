@@ -1,11 +1,11 @@
 {{ config(
-    tags=["mnpi", "six_hourly"]
+    tags=["mnpi"]
 ) }}
 
 WITH source AS (
 
   SELECT *
-  FROM {{ref('sfdc_opportunity_snapshots_source', v='2')}}
+  FROM {{ref('sfdc_opportunity_snapshots_source')}}
   WHERE dbt_valid_to IS NULL
 
 ),
@@ -73,6 +73,7 @@ renamed AS (
     downgrade_iacv,
     renewal_acv,
     renewal_amount,
+    number_of_sa_activity_tasks,
     sdr_pipeline_contribution,
     solutions_to_be_replaced,
     technical_evaluation_date,
@@ -88,6 +89,7 @@ renamed AS (
     user_segment,
     subscription_start_date,
     subscription_end_date,
+    subscription_renewal_date,
     true_up_value,
     order_type_current,
     order_type_stamped,

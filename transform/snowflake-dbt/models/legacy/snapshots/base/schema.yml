@@ -248,6 +248,24 @@ models:
       - name: valid_from
           - not_null
   
+  - name: sfdc_opportunity_product_snapshots_source
+    description: This is the source model for snapshots of salesforce opportunity products
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - opportunity_product_id
+            - dbt_valid_from
+    columns:
+      - name: opportunity_product_id
+        data_tests:
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
+        data_tests:
+          - not_null
+
   - name: sfdc_contact_snapshots_source
     description: This is the source model for snapshots of the salesforce contact table.
     data_tests:
@@ -400,7 +418,26 @@ models:
           - not_null
       - name: valid_to
 
-
-
-
+  - name: gitlab_dotcom_pipl_users_snapshots_source
+    description: ' {{ doc("gitlab_dotcom_pipl_users_snapshots_source") }} '
+    columns:
+      - name: user_id
+        description: ' {{ doc("dim_user_id") }} '
+      - name: initial_email_sent_at
+        description: Date last email was sent to user
+      - name: last_access_from_pipl_country_at
+        description: Date the user last accessed from a PIPL country
+      - name: created_at
+        description: ' {{ doc("user_created_at") }} '
+      - name: updated_at
+      - name: _last_dbt_run
+        description: Date of last dbt run
+      - name: dbt_scd_id
+        description: ' {{ doc("dbt_scd_id") }} '
+      - name: dbt_updated_at
+        description: ' {{ doc("dbt_updated_at_snapshot_model") }} '
+      - name: valid_from
+        description: ' {{ doc("dbt_valid_from") }} '
+      - name: valid_to
+        description: ' {{ doc("dbt_valid_to") }} '
 

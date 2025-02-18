@@ -40,4 +40,31 @@ models:
 
   - name: rpt_parent_delta_arr_snapshot_combined
     description: A report table which contains ARR and Quantity at the level of the parent account, and includes the delta for the ARR and Quantity change at the parent account level from the prior month, quarter, and year for delta reporting.
-    
+
+  - name: rpt_pipeline_coverage_daily_normalised_180_days
+    description: '{{ doc("rpt_pipeline_coverage_daily_normalised_180_days") }}'
+    columns:
+      - name: rpt_pipeline_coverage_daily_pk
+        data_tests:
+          - not_null
+          - unique
+      - name: future_quarters_current_date_normalised_180_days
+        description:
+          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in a future quarter, facilitating current day selection in future quarters in Tableau.
+      - name: most_recent_snapshot_date_normalised_180_days
+        description:
+          The field returns the corresponding snapshot_date_normalized_180_days to the most recent snapshot date in current quarter, facilitating current day selection in current and past quarters in Tableau.
+
+  - name: rpt_pipeline_coverage_daily
+    description: '{{ doc("rpt_pipeline_coverage_daily") }}'
+    columns:
+      - name: rpt_pipeline_coverage_daily_pk
+        data_tests:
+          - not_null
+          - unique
+
+  - name: rpt_pipeline_coverage
+    description: '{{ doc("rpt_pipeline_coverage") }}'
+
+  - name: rpt_targets_actuals_multi_grain_daily
+    description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'

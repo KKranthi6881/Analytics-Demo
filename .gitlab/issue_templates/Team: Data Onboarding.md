@@ -18,9 +18,9 @@ Welcome to the GitLab Data Program -- we're excited to have you! The goal of thi
 - [ ] Read (skim) through this full issue, just so you have a sense of what's coming.
 - [ ] Create a new issue in the Analytics project (this project). As you proceed and things are unclear, document it in the issue. Don't worry about organizing it; just brain dump it into the issue! This will help us iterate on the onboarding process. Please tag your manager and the Director of the team.
 - [ ] Read the following pages of the handbook in their entirety. Bookmark them as you should soon be making MR's to improve our documentation!
-   - [ ] [Data Team](https://about.gitlab.com/handbook/business-technology/data-team/)
-   - [ ] [Data Direction page](https://about.gitlab.com/handbook/business-technology/data-team/direction/) to get a sense of what our short and longer-term roadmap.
-   - [ ] [Data Catalog](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/)
+   - [ ] [Data Team](https://handbook.gitlab.com/handbook/enterprise-data/)
+   - [ ] [Data Direction page](https://handbook.gitlab.com/handbook/enterprise-data/direction/) to get a sense of what our short and longer-term roadmap.
+   - [ ] [Data Catalog](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/)
 - [ ] Watch @rbacovic [talk at the DevOps Days Europe](https://www.youtube.com/watch?v=9b4KCKbXLP4) Conference, that gives a phenomenal overview of how the team works.
    - Optional: Watch former GitLab Team Member Thomas La Piana [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team worked back in 2018.
 - [ ] Watch [this great talk](https://www.youtube.com/watch?v=prcz0ubTAAg) on what Analytics is.
@@ -52,7 +52,7 @@ You will need access to several groups, applications, tools, and data sources fo
 | ------- | :----------------------: | :----------: | :----------------: | :------------: | :-----------: | ------ | ------ |
 |  Lucidchart | Yes | Yes | Yes | Yes  | Yes  | Yes |Access Request |
 |  Tableau |  Creator | Creator  | Creator  | Explorer  | Optional | Creator |Access Request, [Example](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/10858) |
-|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md) |
+|  Snowflake | Yes | Yes | Yes | Yes  | Yes  | Yes | Access Request & _optional_ [self provisioning](https://gitlab.com/gitlab-data/runbooks/-/blob/main/snowflake_provisioning_automation/snowflake_provisioning_automation.md). Additionally, for local db development, request `dbt_local_developer` role |
 |  Stitch |  No | No  | No | No | Yes |No | ? |
 |  Fivetran | No  | No  | No | No | Yes | No | [Instructions](https://about.gitlab.com/handbook/business-ops/okta/#managing-okta-access-using-google-groups) |
 |  Airflow |  No | Analyst | Admin| Analyst | Admin |Analyst| |
@@ -245,7 +245,7 @@ And the `config_docker` file will be used by the docker containers when you are 
 - [ ] Ensure you've setup your dbt for running locally as mentioned above. The ./.dbt/profiles.yml file is a pre-requisite for this process. If you do not want dbt you can manually create the ./.dbt/profiles.yml file based off the [sample profile](https://gitlab.com/gitlab-data/analytics/-/blob/master/admin/sample_profiles.yml)
 - [ ] Clone the data-science repo into your repos directory:
     ``` git clone git@gitlab.com:gitlab-data/data-science.git```
-- [ ] See the readme provided in the [handbook jupyter guide](https://about.gitlab.com/handbook/business-technology/data-team/platform/jupyter-guide/) for further install instructions
+- [ ] See the readme provided in the [handbook jupyter guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/jupyter-guide/) for further install instructions
 
 ### Optional Steps
 
@@ -288,7 +288,7 @@ On [the Data team handbook page](https://about.gitlab.com/handbook/business-ops/
 
 <summary>Team Member Steps</summary>
 
-- [ ] Review our [Data Stack](https://about.gitlab.com/handbook/business-technology/data-team/platform/) for a general overview of the system.
+- [ ] Review our [Data Stack](https://handbook.gitlab.com/handbook/enterprise-data/platform/) for a general overview of the system.
 - [ ] Review our current data infrastructure is represented in this [system diagram](https://about.gitlab.com/handbook/business-ops/data-team/platform/infrastructure/#system-diagram)
 
 ### The Data Warehouse - Connecting to Snowflake
@@ -318,7 +318,7 @@ DBT is our data transformation engine that we use to build our dimensional model
 
 _Ensure you've set up your SSH configuration in the previous step as this is required to connect to one our dbt packages_
 
-- [ ] Follow the [instructions](https://about.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#Venv-workflow) found in the handbook for running and configuring dbt.
+- [ ] Follow the [instructions](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/#Venv-workflow) found in the handbook for running and configuring dbt.
 - [ ] Run the `make run-dbt` command from the analytics repository.  This will load the dbt dependencies and open a shell to virtual environment where dbt is installed allowing you run dbt commands
 - [ ] Run `dbt seed` to import the CSV's from the analytics/data into your schema. For dbt to compile this needs to be completed as some of the models have dependencies on the tables which are created by the CSV's.
 - [ ] Run `dbt run --models +sources.sfdc` from within the shell to know that your connection has been successful, you are in the correct location, and everything will run smoothly.  For more details on the syntax for how to select and run the models, please refer to this [page](https://docs.getdbt.com/reference/node-selection/syntax#examples).  Afterwards, you can also try running `dbt compile` to ensure that the entire project will compile correctly.
@@ -362,7 +362,7 @@ Tableau is our enterprise standard data visualization application.
 
 ## Data Operations <!-- This section is to provide the new team member with detailed information on processes the Data Team operates by.  -->
 
-The Data Team works with people through the company.  This section is designed to give you information on how the Data Team manages those interactions and how you will be a part of them.  Even more information can be found on the [How we Work](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/) page of the handbook.
+The Data Team works with people through the company.  This section is designed to give you information on how the Data Team manages those interactions and how you will be a part of them.  Even more information can be found on the [How we Work](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/) page of the handbook.
 
 <details>
 
@@ -386,7 +386,7 @@ If you ever want to know what queries are going on in the background while you'r
 ### Triage
 
 Data triagers are the first responders to requests and problems for the Data team.
-- [ ] Read about the [Data Triage Process](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/)
+- [ ] Read about the [Data Triage Process](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/)
 - [ ] Checkout the Triage [template](https://gitlab.com/gitlab-data/analytics/-/blob/master/.gitlab/issue_templates/Data%20Triage.md)
 
 </details>
@@ -530,7 +530,7 @@ SheetLoad is the process by which a Google Sheets and CSVs from GCS or S3 can be
 
 <summary>Review Steps</summary>
 
-- [ ] Familiarize yourself with [SheetLoad](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/#sheetload).
+- [ ] Familiarize yourself with [SheetLoad](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/#sheetload).
 
 </details>
 

@@ -9,7 +9,7 @@ mart_arr_all AS (
   SELECT * 
   FROM {{ ref('mart_arr_with_zero_dollar_charges') }}
 ),
-
+--test
 billing_accounts AS (
   SELECT DISTINCT
     dim_crm_account_id,
@@ -74,10 +74,10 @@ existing_duo_trial AS (
 duo_on_sub AS (
   SELECT DISTINCT
     dim_crm_account_id,
-    dim_subscription_id,
-    product_rate_plan_name,
-    subscription_end_month                                          AS auto_renewal_sub_end_month,
-    turn_on_auto_renewal,
+    -- dim_subscription_id,
+    -- product_rate_plan_name,
+    -- subscription_end_month                                          AS auto_renewal_sub_end_month,
+    -- turn_on_auto_renewal,
     COALESCE(CONTAINS(LOWER(product_rate_plan_name), 'duo'), FALSE) AS is_duo
   --arr_month,
   --max(arr_month) over(partition by dim_subscription_id) as latest_arr_month
@@ -86,10 +86,6 @@ duo_on_sub AS (
     AND is_duo = TRUE
 ),
 
-fct_team_member_absence AS (
-  SELECT *
-  FROM {{ ref('fct_team_member_absence') }}
-),
 
 wk_sales_gds_cases AS (
   SELECT * FROM {{ ref('wk_sales_gds_cases') }}
@@ -137,39 +133,6 @@ smb_only_opportunities AS (
 dim_subscription AS (
   SELECT * 
   FROM {{ ref('dim_subscription') }}
-),
-
-smb_advocates AS (
-  SELECT
-    true AS advocate_flag
-    ,
-    *
-  FROM dim_crm_user
-  WHERE
-    (crm_user_sales_segment = 'SMB' OR user_name LIKE '%SMB Sales' OR title LIKE '%SMB%')
-    AND is_active
-    AND user_name NOT IN ('Sales Admin [DO NOT CHATTER THIS USER]', 'System', 'Automated Process', 'Platform Integration User')
-    --AND user_name LIKE '%SMB%'
-    AND department like 'Global Digital%'
-    AND ((title NOT LIKE '%Manager%' AND title NOT LIKE '%VP%' AND title NOT LIKE '%Director%') OR title IS NULL)
-),
-
-current_leave AS (
-  SELECT DISTINCT employee_id 
-  FROM fct_team_member_absence
-  WHERE CURRENT_DATE >= fct_team_member_absence.absence_start
-    AND CURRENT_DATE <= fct_team_member_absence.absence_end
-),
-
-team_totals AS (
-  SELECT DISTINCT
-    COUNT(DISTINCT CASE WHEN department = 'Global Digital - AMER' THEN employee_number END)  AS amer_count,
-    COUNT(DISTINCT CASE WHEN department = 'Global Digital - EMEA' THEN employee_number END) AS emea_count
-  FROM smb_advocates
-  LEFT JOIN current_leave
-    ON smb_advocates.employee_number = current_leave.employee_id
-  WHERE advocate_flag
-    AND current_leave.employee_id IS NULL
 ),
 
 case_summary_prep AS (
@@ -325,9 +288,6 @@ final_disposition AS (
     CASE WHEN account_case_flags.crm_account_owner = 'EMEA SMB Sales' OR account_case_flags.crm_account_owner = 'APAC SMB Sales' THEN 'EMEA'
       ELSE 'AMER'
     END                                                              AS team_name_for_join,
-    team_totals.amer_count,
-    team_totals.emea_count,
-    RANDOM()                                                         AS random_seed,
     billing_accounts.po_required,
     COALESCE(
       auto_renew_will_fail.dim_crm_account_id IS NOT NULL,
@@ -346,7 +306,6 @@ final_disposition AS (
       FALSE
     )                                                         AS qsr_failed_last_75
   FROM account_case_flags
-  LEFT JOIN team_totals
   LEFT JOIN opportunity_renewal_output
     ON account_case_flags.dim_crm_account_id = opportunity_renewal_output.dim_crm_account_id
   -- LEFT JOIN opportunity_growth_output
@@ -365,7 +324,7 @@ final_disposition AS (
     ON account_case_flags.dim_crm_account_id = existing_duo_trial.dim_crm_account_id
   LEFT JOIN duo_on_sub
     ON account_case_flags.dim_crm_account_id = duo_on_sub.dim_crm_account_id
-      AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
+--      AND subscription_prep.dim_subscription_id = duo_on_sub.dim_subscription_id
 )
 
 {{ dbt_audit(

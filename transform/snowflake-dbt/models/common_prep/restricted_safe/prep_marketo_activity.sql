@@ -533,7 +533,11 @@ change_score AS (
     activity_date::TIMESTAMP AS activity_datetime,
     activity_date::DATE      AS activity_date,
     primary_attribute_value  AS changed_score_field,
-    change_value             AS scoring_rule,
+    CASE
+      WHEN change_value IS NULL 
+        THEN 'Do Nothing'
+      ELSE change_value
+    END                      AS scoring_rule,
     old_value                AS old_score,
     new_value                AS new_score,
     'Score Change'           AS activity_type,
@@ -874,7 +878,7 @@ activities_final AS (
     lead_score_decay.marketo_score_decay_type,
     COALESCE(self_managed_trial.trial_type, saas_trial.trial_type)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         AS trial_type,
     COALESCE(combined_campaigns_with_activity_type.activity_type, inbound_forms_high.activity_type, subscription.activity_type, six_qa_boost.activity_type, fill_out_li_form.activity_type, visit_key_page.activity_type, visit_low_page.activity_type, email_bounced.activity_type, email_unsubscribe.activity_type, lead_score_decay.activity_type, self_managed_trial.activity_type, saas_trial.activity_type, filled_out_form_general.activity_type, change_nurture_track.activity_type, change_score.activity_type, click_link.activity_type, email_delivered.activity_type, email_opened.activity_type, push_lead_to_marketo.activity_type, email_sent.activity_type, push_lead_to_sfdc.activity_type, add_to_nurture.activity_type)                                                                                                                                                                                               AS activity_type,
-    COALESCE(inbound_forms_high.in_current_scoring_model, subscription.in_current_scoring_model, fill_out_li_form.in_current_scoring_model, six_qa_boost.in_current_scoring_model, visit_key_page.in_current_scoring_model, visit_low_page.in_current_scoring_model, email_bounced.in_current_scoring_model, email_unsubscribe.in_current_scoring_model, lead_score_decay.in_current_scoring_model, self_managed_trial.in_current_scoring_model, saas_trial.in_current_scoring_model, filled_out_form_general.in_current_scoring_model, change_nurture_track.in_current_scoring_model, change_score.in_current_scoring_model, click_link.in_current_scoring_model, email_delivered.in_current_scoring_model, email_opened.in_current_scoring_model, push_lead_to_marketo.in_current_scoring_model, email_sent.in_current_scoring_model, push_lead_to_sfdc.in_current_scoring_model, add_to_nurture.in_current_scoring_model)             AS in_current_scoring_model,
+    COALESCE(combined_campaigns_with_activity_type.in_current_scoring_model,inbound_forms_high.in_current_scoring_model, subscription.in_current_scoring_model, fill_out_li_form.in_current_scoring_model, six_qa_boost.in_current_scoring_model, visit_key_page.in_current_scoring_model, visit_low_page.in_current_scoring_model, email_bounced.in_current_scoring_model, email_unsubscribe.in_current_scoring_model, lead_score_decay.in_current_scoring_model, self_managed_trial.in_current_scoring_model, saas_trial.in_current_scoring_model, filled_out_form_general.in_current_scoring_model, change_nurture_track.in_current_scoring_model, change_score.in_current_scoring_model, click_link.in_current_scoring_model, email_delivered.in_current_scoring_model, email_opened.in_current_scoring_model, push_lead_to_marketo.in_current_scoring_model, email_sent.in_current_scoring_model, push_lead_to_sfdc.in_current_scoring_model, add_to_nurture.in_current_scoring_model)             AS in_current_scoring_model,
     COALESCE(inbound_forms_high.scored_action, subscription.scored_action, fill_out_li_form.scored_action, visit_key_page.scored_action, six_qa_boost.scored_action, visit_low_page.scored_action, email_bounced.scored_action, email_unsubscribe.scored_action, lead_score_decay.scored_action, self_managed_trial.scored_action, saas_trial.scored_action, filled_out_form_general.scored_action, change_nurture_track.scored_action, change_score.scored_action, click_link.scored_action, email_delivered.scored_action, email_opened.scored_action, push_lead_to_marketo.scored_action, email_sent.scored_action, push_lead_to_sfdc.scored_action, add_to_nurture.scored_action)                                                                                                                                                                                                                                                    AS scored_action,
     change_score.old_score AS score_change_original_value,
     change_score.new_score AS score_change_new_value,
@@ -978,7 +982,12 @@ final AS (
 
   SELECT DISTINCT
     {{ dbt_utils.generate_surrogate_key(['dim_marketo_person_id','dim_marketo_activity_id','activity_datetime','activity_type','scored_action','form_fields','campaign_id','marketo_campaign_id','marketo_email_id','marketo_webpage_id','campaign_type']) }} AS marketo_activity_sk,
-    activities_final.*
+    activities_final.*,
+    CASE
+      WHEN activity_type IN ('Click Email Link','Cohort: Organic Engaged','Conference','Conference: Visited Booth','Content Syndication','Email: Clicked Link','Email: Opened','Event Follow Up Requested','Event: Registered','Exec Roundtable','Form - General','Form - SaaS Trial','Form - Self-Managed Trial','Form - Subscription','Gated Content: Analyst Report','Gated Content: Other','Inbound Request: DNI','Inbound Request: High','Inbound Request: Medium','Inbound Request: Offline - PQL','Key Page','LI Form','Low Page','Owned Event','Paid Social','PF: Content','PF: Fast Moving Buyer boost','Self Service Virtual Event','Speaking Session','Sponsored Webcast','Survey: High','Survey: Low','Vendor Meeting','Web Chat (Drift)','Web Chat (Qualified)','Webcast','Webcast: Tech Demo','Workshop')
+        THEN TRUE
+        ELSE FALSE
+    END AS is_person_activity
   FROM activities_final
   WHERE dim_marketo_person_id IS NOT NULL
     AND marketo_activity_sk IS NOT NULL

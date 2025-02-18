@@ -1,41 +1,18 @@
 {% docs sales_wave_2_3_metrics %}
-This macro contains the [list of metrics that the Sales CS team requested on FY21-Q1](https://docs.google.com/spreadsheets/d/1ZR7duYmjQ8x86iAJ1dCix88GTtPlOyNwiMgeG_85NiA/edit?ts=5fea3398#gid=0). 
 
-This macro is used to support data models that the sales team is requesting these metrics in. 
-{% enddocs %}
+This macro contains transformations for Health Score metrics and is used in the free Self-Managed branch of the lineage. In theory, it should be have the
+same metrics as the paid version of the lineage, although visual inspection shows that is not the case.
 
-{% docs stage_mapping %}
-This macro takes in a product stage name, such as 'Verify', and returns a SQL aggregation statement that sums the number of users using that stage, based on the ping data. Product metrics are mapped to stages using the [ping_metrics_to_stage_mapping_data.csv](https://gitlab.com/gitlab-data/analytics/blob/master/transform/snowflake-dbt/data/ping_metrics_to_stage_mapping_data.csv).
-Used in:
-{% enddocs %}
+This macro should be reevaluated and possibly dropped in a future iteration.
 
-{% docs usage_ping_month_range %}
-For a given subscription and `_all_time_event` metric, this macro returns two columns containing the first month and last month in which the input metric is included in a Usage Ping payload associated with the subscription.
-{% enddocs %}
-
-{% docs usage_ping_over_ping_difference %}
-This macro returns two columns for a given subscription in a given month: 
-1. The `_all_time_event` metric used as the input for the macro
-2. The difference in the input metric count between consecutive Usage Pings
-{% enddocs %}
-
-{% docs usage_ping_over_ping_estimated %}
-This macro returns three columns for a given subscription in a given month:
-1. The `_all_time_event` metric used as the input for the macro
-2. The difference in the input metric count between consecutive Usage Pings
-3. If the metric is not null in the given month, an estimated monthly metric count, calculated by multiplying the above daily count by the number of days in the given fiscal month, else `NULL`
-{% enddocs %}
-
-{% docs usage_ping_over_ping_smoothed %}
-This macro returns four columns for a given subscription in a given month:
-1. The `_all_time_event` metric used as the input for the macro
-2. The difference in the input metric count between consecutive Usage Pings
-3. A daily metric count, calculated by dividing the above difference by the number of days between the consecutive Usage Pings used to calculate the above difference
-4. An estimated monthly metric count, calculated by multiplying the above daily count by the number of days in the given fiscal month
 {% enddocs %}
 
 {% docs ping_instance_wave_metrics %}
-This macro contains the [list of Service Ping metrics that the Sales CS team requests](https://docs.google.com/spreadsheets/d/1ZR7duYmjQ8x86iAJ1dCix88GTtPlOyNwiMgeG_85NiA/edit?ts=5fea3398#gid=0). 
 
-This macro is used to support data models that the sales team is requesting these metrics in. 
+This macro contains transformations for Health Score metrics and is used in the paid Self-Managed branch of the lineage.
+
+The `null_negative_numbers` macro is encoded in this macro, which obscures when metrics have timed out by nulling the value instead of showing a negative number.
+
+This entire macro should be reevaluated and possibly dropped in a future iteration.
+
 {% enddocs %}

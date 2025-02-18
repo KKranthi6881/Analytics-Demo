@@ -102,9 +102,3 @@ models:
     description: Source layer for Zuora Refunds for renaming
   - name: zuora_subscription_source
     description: Source layer for Zuora Subscriptions for cleaning and renaming
-    columns:
-      - name: current_term
-        data_tests:
-          - dbt_utils.expression_is_true:
-              expression: "> 0"
-              severity: warn

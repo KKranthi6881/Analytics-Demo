@@ -121,6 +121,11 @@
       mart_crm_touchpoint.utm_content_offer,
       mart_crm_touchpoint.utm_content_asset_type,
       mart_crm_touchpoint.utm_content_industry,
+      mart_crm_touchpoint.keystone_content_name,
+      mart_crm_touchpoint.keystone_gitlab_epic,
+      mart_crm_touchpoint.keystone_gtm,
+      mart_crm_touchpoint.keystone_url_slug,
+      mart_crm_touchpoint.keystone_type,
       -- Touchpoint Data Cont.
       mart_crm_touchpoint.bizible_marketing_channel,
       mart_crm_touchpoint.bizible_marketing_channel_path,
@@ -158,6 +163,45 @@
       ON mart_crm_touchpoint.dim_crm_person_id=map_alternative_lead_demographics.dim_crm_person_id
     LEFT JOIN dim_crm_account
       ON mart_crm_person.dim_crm_account_id=dim_crm_account.dim_crm_account_id
+
+), attribution_touchpoint_opportunity_calculations AS (
+
+    SELECT
+      mart_crm_opportunity.dim_crm_opportunity_id,
+      mart_crm_attribution_touchpoint.dim_crm_touchpoint_id,
+      mart_crm_attribution_touchpoint.custom_net_arr,
+      mart_crm_attribution_touchpoint.bizible_count_custom_model,
+      mart_crm_opportunity.is_sao,
+      mart_crm_opportunity.is_won,
+      CASE
+          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
+          ELSE null
+      END AS influenced_opportunity_id,
+      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS custom_sao,
+      CASE 
+        WHEN mart_crm_opportunity.is_sao = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS pipeline_custom_net_arr,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
+        ELSE 0 
+      END AS won_custom,
+      CASE 
+        WHEN mart_crm_opportunity.is_won = TRUE
+          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
+        ELSE 0 
+      END AS won_custom_net_arr
+    FROM mart_crm_attribution_touchpoint
+    LEFT JOIN mart_crm_opportunity
+      ON mart_crm_attribution_touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+    {{dbt_utils.group_by(n=6)}}
 
   ), opp_base_with_batp AS (
     
@@ -226,6 +270,7 @@
       mart_crm_opportunity.report_region,
       mart_crm_opportunity.report_area,
       mart_crm_opportunity.report_geo,
+      mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
       mart_crm_opportunity.report_role_name,
       mart_crm_opportunity.report_role_level_1,
       mart_crm_opportunity.report_role_level_2,
@@ -343,6 +388,11 @@
       mart_crm_attribution_touchpoint.bizible_form_url_raw,
       mart_crm_attribution_touchpoint.bizible_landing_page_raw,
       mart_crm_attribution_touchpoint.touchpoint_sales_stage AS opp_touchpoint_sales_stage,
+      mart_crm_attribution_touchpoint.keystone_content_name,
+      mart_crm_attribution_touchpoint.keystone_gitlab_epic,
+      mart_crm_attribution_touchpoint.keystone_gtm,
+      mart_crm_attribution_touchpoint.keystone_url_slug,
+      mart_crm_attribution_touchpoint.keystone_type,
     -- UTM Parameters 
       mart_crm_attribution_touchpoint.utm_campaign,
       mart_crm_attribution_touchpoint.utm_medium,
@@ -389,32 +439,11 @@
       mart_crm_attribution_touchpoint.devrel_campaign_type,
       mart_crm_attribution_touchpoint.devrel_campaign_description,
       mart_crm_attribution_touchpoint.devrel_campaign_influence_type,
-      CASE
-          WHEN mart_crm_attribution_touchpoint.dim_crm_touchpoint_id IS NOT NULL THEN mart_crm_opportunity.dim_crm_opportunity_id
-          ELSE null
-      END AS influenced_opportunity_id,
-      SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) AS custom_opp_created,
-      CASE 
-        WHEN mart_crm_opportunity.is_sao = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS custom_sao,
-      CASE 
-        WHEN mart_crm_opportunity.is_sao = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS pipeline_custom_net_arr,
-      CASE 
-        WHEN mart_crm_opportunity.is_won = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.bizible_count_custom_model) 
-        ELSE 0 
-      END AS won_custom,
-      CASE 
-        WHEN mart_crm_opportunity.is_won = TRUE
-          THEN SUM(mart_crm_attribution_touchpoint.custom_net_arr) 
-        ELSE 0 
-      END AS won_custom_net_arr
-
+      attribution_touchpoint_opportunity_calculations.influenced_opportunity_id,
+      attribution_touchpoint_opportunity_calculations.custom_sao,
+      attribution_touchpoint_opportunity_calculations.pipeline_custom_net_arr,
+      attribution_touchpoint_opportunity_calculations.won_custom,
+      attribution_touchpoint_opportunity_calculations.won_custom_net_arr
     FROM mart_crm_attribution_touchpoint
     LEFT JOIN mart_crm_person
       ON mart_crm_attribution_touchpoint.dim_crm_person_id = mart_crm_person.dim_crm_person_id
@@ -426,7 +455,8 @@
       ON mart_crm_opportunity.dim_crm_account_id=dim_crm_account.dim_crm_account_id
     LEFT JOIN dim_crm_account partner_account
       ON mart_crm_opportunity.partner_account=partner_account.dim_crm_account_id
-  {{dbt_utils.group_by(n=203)}}
+    LEFT JOIN attribution_touchpoint_opportunity_calculations
+      ON mart_crm_attribution_touchpoint.dim_crm_touchpoint_id=attribution_touchpoint_opportunity_calculations.dim_crm_touchpoint_id
     
 ), cohort_base_combined AS (
   
@@ -555,6 +585,7 @@
       NULL AS report_region,
       NULL AS report_area,
       NULL AS report_geo,
+      NULL AS parent_crm_account_geo_pubsec_segment,
       NULL AS report_role_name,
       NULL AS report_role_level_1,
       NULL AS report_role_level_2,
@@ -602,6 +633,11 @@
       bizible_form_url_raw,
       bizible_landing_page_raw,
       NULL AS opp_touchpoint_sales_stage,
+      keystone_content_name,
+      keystone_gitlab_epic,
+      keystone_gtm,
+      keystone_url_slug,
+      keystone_type,
       -- UTM Parameters 
       utm_campaign,
       utm_medium,
@@ -789,6 +825,7 @@
       report_region,
       report_area,
       report_geo,
+      parent_crm_account_geo_pubsec_segment,
       report_role_name,
       report_role_level_1,
       report_role_level_2,
@@ -836,6 +873,11 @@
       bizible_form_url_raw,
       bizible_landing_page_raw,
       opp_touchpoint_sales_stage,
+      keystone_content_name,
+      keystone_gitlab_epic,
+      keystone_gtm,
+      keystone_url_slug,
+      keystone_type,
       -- UTM Parameters 
       utm_campaign,
       utm_medium,
@@ -1118,18 +1160,7 @@
   LEFT JOIN dim_date bizible_date
     ON cohort_base_combined.bizible_touchpoint_date=bizible_date.date_day
 
-), final AS (
-
-    SELECT *
-    FROM intermediate
-
 )
 
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2022-07-05",
-    updated_date="2024-11-22",
-  ) }}
+SELECT *
+FROM intermediate

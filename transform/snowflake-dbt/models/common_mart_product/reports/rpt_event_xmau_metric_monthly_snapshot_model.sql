@@ -1,7 +1,8 @@
 {{ config(
     materialized='incremental',
     unique_key='xmau_metric_monthly_snapshot_id',
-    tags=["mnpi_exception","edm_snapshot", "product"]
+    tags=["mnpi_exception","edm_snapshot", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 

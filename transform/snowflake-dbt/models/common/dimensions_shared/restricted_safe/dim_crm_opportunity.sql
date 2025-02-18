@@ -110,6 +110,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.quote_start_date,
       prep_crm_opportunity.subscription_start_date,
       prep_crm_opportunity.subscription_end_date,
+      prep_crm_opportunity.subscription_renewal_date,
       prep_crm_opportunity.resale_partner_name,
       prep_crm_opportunity.record_type_name,
       prep_crm_opportunity.next_steps,
@@ -122,6 +123,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.renewal_manager, 
       prep_crm_opportunity.renewal_forecast_health,
       prep_crm_opportunity.startup_type,
+      prep_crm_opportunity.sales_segment,
 
       --account people attributes
       prep_crm_opportunity.crm_account_owner_sales_segment,

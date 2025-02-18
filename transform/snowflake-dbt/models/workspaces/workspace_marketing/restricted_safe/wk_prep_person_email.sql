@@ -375,6 +375,10 @@
             THEN zendesk_person.name
           WHEN gainsight_person.name IS NOT NULL
             THEN gainsight_person.name
+        END AS full_name_prep,
+        CASE
+          WHEN full_name_prep IS NULL
+            THEN CONCAT(first_name,' ',last_name)
         END AS full_name,
         CASE 
           WHEN crm_person.dim_crm_account_id IS NOT NULL
@@ -549,7 +553,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=41)}}
+    {{dbt_utils.group_by(n=42)}}
 
 )
 

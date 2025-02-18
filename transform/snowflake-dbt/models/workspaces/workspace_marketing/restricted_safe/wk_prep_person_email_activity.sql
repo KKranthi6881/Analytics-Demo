@@ -332,7 +332,7 @@ marketo_emails AS (
 
   SELECT
     marketo_emails_base.*,
-    mart_marketo_person.marketo_email
+    mart_marketo_person.marketo_email_address
   FROM marketo_emails_base
   LEFT JOIN mart_marketo_person
     ON marketo_emails_base.dim_marketo_person_id = mart_marketo_person.dim_marketo_person_id

@@ -144,7 +144,6 @@ exposures:
       - ref('zendesk_satisfaction_ratings_source')
       - ref('dim_ping_metric')
       - ref('fct_crm_opportunity_daily_snapshot')
-      - ref('wk_sales_sfdc_opportunity_xf')
       - ref('monthly_stage_usage_by_account')
     owner:
       name: Kevin Dietz

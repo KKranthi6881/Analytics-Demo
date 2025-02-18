@@ -4653,6 +4653,7 @@ roles:
         - snowflake_analyst_safe
         - xactly
         - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:

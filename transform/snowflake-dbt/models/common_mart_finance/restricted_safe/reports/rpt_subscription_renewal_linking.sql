@@ -108,7 +108,6 @@ opportunity_basis_renewal AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
@@ -186,7 +185,6 @@ opportunity_basis_new_business AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
@@ -274,7 +272,6 @@ opportunity_basis_entity AS (
     sub_version.subscription_start_date,
     sub_version.subscription_end_date,
     sub_version.subscription_version  AS previous_subscription_version,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type
   FROM {{ ref('mart_crm_opportunity') }}
   LEFT JOIN {{ ref('fct_quote') }} 

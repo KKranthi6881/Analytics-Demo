@@ -394,7 +394,6 @@
       opp_base_with_batp.sdr_or_bdr,
       opp_base_with_batp.sales_qualified_source_name,
       opp_base_with_batp.deal_path_name,
-      opp_base_with_batp.sales_type,
       opp_base_with_batp.subscription_type,
       opp_base_with_batp.sales_accepted_date,
       opp_base_with_batp.created_date AS opp_created_date,

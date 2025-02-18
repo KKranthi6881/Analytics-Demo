@@ -293,8 +293,7 @@
 
     SELECT DISTINCT
         email,
-        LISTAGG(DISTINCT source_system,', ') 
-          WITHIN GROUP (ORDER BY source_system DESC) AS source_system_array,
+        LISTAGG(DISTINCT source_system,', ') AS source_system_array,
     FROM email_unioned_base
     GROUP BY email
     

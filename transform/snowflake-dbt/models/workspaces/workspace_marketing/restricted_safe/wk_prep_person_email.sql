@@ -234,68 +234,74 @@
     
 ), email_unioned_base AS (
 
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        1 AS source_rank
     FROM marketo_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        2 AS source_rank
     FROM iterable_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        3 AS source_rank
     FROM crm_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        4 AS source_rank
     FROM commonroom_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        5 AS source_rank
     FROM gitlab_dotcom_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        6 AS source_rank
     FROM zuora_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
-    FROM customer_dot_person
-    UNION ALL
-    SELECT
-        email,
-        source_system
+        source_system,
+        7 AS source_rank
     FROM zendesk_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        8 AS source_rank
     FROM qualtrics_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        9 AS source_rank
     FROM gainsight_person
     UNION ALL
-    SELECT
+    SELECT DISTINCT
         email,
-        source_system
+        source_system,
+        10 AS source_rank
     FROM level_up_person
 
 ), email_unioned AS (
 
     SELECT DISTINCT
         email,
-        LISTAGG(DISTINCT source_system,', ') AS source_system_array,
+        LISTAGG(source_system, ', ')
+     WITHIN GROUP (ORDER BY source_rank ASC) AS source_system_array
     FROM email_unioned_base
-    GROUP BY email
+    group by email
     
 ), final AS (
 

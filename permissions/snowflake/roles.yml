@@ -244,9 +244,8 @@ roles:
   - atlan_user:
       warehouses:
         - admin
-      privileges:
-        member_of:
-          - snowflake_db
+      member_of:
+        - snowflake_db
   - orgadmin:
       warehouses:
         - admin

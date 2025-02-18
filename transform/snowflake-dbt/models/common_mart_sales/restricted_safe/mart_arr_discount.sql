@@ -94,7 +94,7 @@ discount_prep_step_1 AS (
     dim_product_detail.product_tier_name,
     dim_product_detail.product_delivery_type,
     dim_product_detail.product_rate_plan_charge_name,
-    dim_product_detail.is_arpu,
+    dim_product_detail.is_oss_or_edu_rate_plan,
     dim_crm_opportunity.dim_crm_opportunity_id,
     dim_crm_opportunity.subscription_type,
     dim_crm_opportunity.resale_partner_name,
@@ -213,7 +213,7 @@ discount_prep_step_2 AS (
     CASE
       WHEN delta_mrr = 0 AND subscription_type = 'Add-On Business'
         THEN 'NE: Add-on_duplicates'
-      WHEN is_arpu = FALSE
+      WHEN is_oss_or_edu_rate_plan = TRUE
         THEN 'NE: EDU_Subscriptions'
       WHEN invoice_item_charge_amount < 0
         THEN 'NE: Credit/Decommissions'

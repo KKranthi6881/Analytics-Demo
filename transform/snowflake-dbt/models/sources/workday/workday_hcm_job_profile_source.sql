@@ -13,6 +13,7 @@ final AS (
     compensation_grade_id::VARCHAR          AS compensation_grade_id,
     job_category_id::VARCHAR                AS job_category_id,
     IFF(inactive::BOOLEAN = 0, TRUE, FALSE) AS is_job_profile_active,
+    inactive::BOOLEAN                       AS inactive,
     management_level::VARCHAR               AS management_level,
     level::VARCHAR                          AS level,
     effective_date::DATE                    AS effective_date,

@@ -7,7 +7,7 @@
           check_cols=[
             'job_code',
             'job_profile',
-            'is_job_profile_active',
+            'inactive',
             'job_family',
             'management_level',
             'job_level',

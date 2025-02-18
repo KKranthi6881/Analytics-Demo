@@ -62,7 +62,6 @@ renamed AS (
     iqm_submitted_by_role__c                                                         AS iqm_submitted_by_role,
     number_of_sa_activity_tasks__c                                                   AS number_of_sa_activity_tasks,
 
-    type                                                                             AS sales_type,
     type                                                                             AS subscription_type,
     {{ sfdc_source_buckets('leadsource') }}
     stagename                                                                        AS stage_name,

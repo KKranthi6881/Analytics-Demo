@@ -608,7 +608,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -927,7 +927,7 @@ models:
       - name: sales_qualified_source_live
       - name: sales_segment
       - name: sales_segmentation_employees
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -1234,7 +1234,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped

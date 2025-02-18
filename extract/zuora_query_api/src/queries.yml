@@ -159,3 +159,21 @@ tables:
         ,updateddate
         ,deleted
       FROM  ChargeMetrics
+  orderdeltamrr:
+    query: |-
+      SELECT
+        deleted
+        , Id
+        , OrderNumber
+        , StartDate
+        , EndDate
+        , GrossAmount
+        , NetAmount
+        , Currency
+        , OrderActionId
+        , ChargeNumber
+        , RatePlanChargeId
+        , ProductRatePlanChargeId
+        , CreatedDate
+        , UpdatedDate
+      FROM OrderDeltaMrr

@@ -54,6 +54,7 @@ dates_fields_for_opportunities AS (
     'sales_last_activity_date_id',
     'subscription_start_date_id',
     'subscription_end_date_id',
+    'subscription_renewal_date_id',
     'technical_evaluation_date_id',
     'stage_0_pending_acceptance_date_id',
     'stage_1_discovery_date_id',
@@ -341,7 +342,6 @@ final as (
     -- Relevant dates
     dates_fields_for_opportunities.*,
 
-    fct_crm_opportunity.subscription_renewal_date,
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.stage_name_3plus,
     fct_crm_opportunity.stage_name_4plus,

@@ -100,6 +100,7 @@ gainsight_sends AS (
     'Send'             AS email_activity_type,
     id                 AS email_activity_id,
     person_id          AS gainsight_person_id,
+    email_address      AS gainsight_email_address,
     triggered_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -114,6 +115,7 @@ gainsight_opens AS (
     'Open'          AS email_activity_type,
     id              AS email_activity_id,
     person_id       AS gainsight_person_id,
+    email_address   AS gainsight_email_address,
     opened_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -128,6 +130,7 @@ gainsight_clicks AS (
     'Click'          AS email_activity_type,
     id               AS email_activity_id,
     person_id        AS gainsight_person_id,
+    email_address    AS gainsight_email_address,
     clicked_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -142,6 +145,7 @@ gainsight_bounces AS (
     'Bounce'             AS email_activity_type,
     id                   AS email_activity_id,
     person_id            AS gainsight_person_id,
+    email_address        AS gainsight_email_address,
     hard_bounce_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -156,6 +160,7 @@ gainsight_soft_bounces AS (
     'Soft Bounce'        AS email_activity_type,
     id                   AS email_activity_id,
     person_id            AS gainsight_person_id,
+    email_address        AS gainsight_email_address,
     soft_bounce_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -170,6 +175,7 @@ gainsight_unsubscribes AS (
     'Unsubscribe'         AS email_activity_type,
     id                    AS email_activity_id,
     person_id             AS gainsight_person_id,
+    email_address         AS gainsight_email_address,
     unsubscribed_on::DATE AS activity_date,
     batch_name,
     template_id,
@@ -190,6 +196,7 @@ zuora_emails AS (
     'Zuora'                                         AS source_system,
     'Send'                                          AS email_activity_type,
     zuora_contact_source.contact_id                 AS zuora_person_id,
+    zuora_contact_source.work_email                 AS zuora_work_email_address,
     zuora_invoice_source.invoice_id                 AS email_activity_id,
     zuora_invoice_source.last_email_sent_date::DATE AS activity_date
   FROM {{ ref('zuora_invoice_source') }}
@@ -207,10 +214,13 @@ zendesk_emails AS (
     zendesk_tickets_source.ticket_id               AS email_activity_id,
     zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
-    zendesk_users_source.email                     AS from_email
+    user.email                                     AS from_email,
+    requester.email                                AS zendesk_email_address
   FROM {{ ref('zendesk_tickets_source') }}
-  LEFT JOIN {{ ref('zendesk_users_source') }}
-    ON zendesk_tickets_source.assignee_id = zendesk_users_source.user_id
+  LEFT JOIN {{ ref('zendesk_users_source') }} AS user
+    ON zendesk_tickets_source.assignee_id = zendeskuser_users_source.user_id
+  LEFT JOIN {{ ref('zendesk_users_source') }} AS requester
+    ON zendesk_tickets_source.requester_id = requester.user_id
 ),
 
 -- ), levelup_emails AS (
@@ -241,9 +251,11 @@ zendesk_emails AS (
 
 mart_marketo_person AS (
   SELECT DISTINCT
-    dim_marketo_person_id,
-    email_hash
+    mart_marketo_person.dim_marketo_person_id,
+    marketo_lead_source.email      AS marketo_email_address
   FROM {{ ref('mart_marketo_person') }}
+  LEFT JOIN {{ ref('marketo_lead_source') }}
+    ON mart_marketo_person.email_hash=marketo_lead_source.email_hash
 ),
 
 --marketo union all
@@ -258,7 +270,6 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_send_email_source
-
   UNION ALL
   SELECT
     source_system,
@@ -314,13 +325,14 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_unsubscribe_email_source
+
 ),
 
 marketo_emails AS (
 
   SELECT
     marketo_emails_base.*,
-    mart_marketo_person.email_hash
+    mart_marketo_person.marketo_email
   FROM marketo_emails_base
   LEFT JOIN mart_marketo_person
     ON marketo_emails_base.dim_marketo_person_id = mart_marketo_person.dim_marketo_person_id
@@ -328,6 +340,7 @@ marketo_emails AS (
 ),
 
 gainsight_emails AS (
+
   SELECT * FROM gainsight_sends
   UNION ALL
   SELECT * FROM gainsight_opens
@@ -339,8 +352,8 @@ gainsight_emails AS (
   SELECT * FROM gainsight_soft_bounces
   UNION ALL
   SELECT * FROM gainsight_unsubscribes
-),
 
+),
 -- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, and zendesk_emails are up until here 
 
 combined_emails AS (
@@ -409,12 +422,16 @@ final AS (
     combined_emails.email_activity_type,
     combined_emails.activity_date,
     marketo_emails.dim_marketo_person_id,
+    marketo_emails.marketo_email_address,
     marketo_emails.email_activity_id   AS marketo_email_activity_id,
     gainsight_emails.gainsight_person_id,
+    gainsight_emails.gainsight_email_address,
     gainsight_emails.email_activity_id AS gainsight_email_activity_id,
     zuora_emails.zuora_person_id,
+    zuora_emails.zuora_work_email_address,
     zuora_emails.email_activity_id     AS zuora_email_activity_id,
     zendesk_emails.zendesk_person_id,
+    zendesk_emails.zendesk_email_address,
     zendesk_emails.email_activity_id   AS zendesk_email_activity_id,
     marketo_emails.campaign_id         AS marketo_campaign_id,
     marketo_emails.email_name          AS marketo_email_name,

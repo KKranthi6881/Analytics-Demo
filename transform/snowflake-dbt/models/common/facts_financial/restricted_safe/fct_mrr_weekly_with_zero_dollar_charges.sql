@@ -53,7 +53,7 @@
       ON prep_charge_filtered.effective_start_date <= dim_date.date_actual
       AND (prep_charge_filtered.effective_end_date > dim_date.date_actual
         OR prep_charge_filtered.effective_end_date IS NULL)
-    {{ dbt_utils.group_by(n=12) }}
+    {{ dbt_utils.group_by(n=14) }}
 
 
 ), mrr_weekly AS (

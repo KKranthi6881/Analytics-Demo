@@ -260,6 +260,8 @@ roles:
             - prep.*.*
             - prod.*.*
             - raw.*.*
+      member_of:
+        - snowflake_db
   - orgadmin:
       warehouses:
         - admin

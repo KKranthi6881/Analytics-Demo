@@ -244,6 +244,22 @@ roles:
   - atlan_user:
       warehouses:
         - admin
+      privileges:
+        databases:
+          read:
+            - prep
+            - prod
+            - raw
+        schemas:
+          read:
+            - prep.*
+            - prod.*
+            - raw.*
+        tables:
+          read:
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
       member_of:
         - snowflake_db
   - orgadmin:

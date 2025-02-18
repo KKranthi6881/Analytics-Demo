@@ -2,6 +2,7 @@
 internal_events_namespace_metrics.py is responsible for orchestrating:
 - Internal events namespace metrics
 """
+
 from airflow import DAG
 from airflow.operators.dummy_operator import DummyOperator
 from airflow_utils import (
@@ -23,10 +24,10 @@ dag = DAG(
     catchup=False,
 )
 
-dummy_start_namespace = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
+dummy_start = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
 
 for i in range(1, NUMBER_OF_TASKS + 1):
-    dummy_start_namespace >> generate_namespace_task(
+    dummy_start >> generate_namespace_task(
         metrics_type=metrics_type,
         dag=dag,
         current_chunk=i,

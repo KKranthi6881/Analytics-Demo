@@ -15,7 +15,14 @@
         )
     }}
     
-    SELECT *
+    SELECT  job_workday_id,
+            job_code,
+            job_profile,
+            inactive,
+            job_family,
+            management_level,
+            job_level,
+            report_effective_date
     FROM {{ ref('workday_hcm_job_profiles') }}
 
 {% endsnapshot %}

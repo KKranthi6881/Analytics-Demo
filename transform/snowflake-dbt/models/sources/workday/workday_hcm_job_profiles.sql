@@ -29,6 +29,7 @@ final AS (
     REPLACE(job_profile.level, 'Job_Level_', '') AS job_level,
     job_family.job_family_code                   AS job_family,
     job_profile.inactive                         AS inactive,
+    job_profile.is_job_profile_active            AS is_job_profile_active,
     job_profile.effective_date                   AS report_effective_date
   FROM job_profile
   LEFT JOIN job_family_job_profile

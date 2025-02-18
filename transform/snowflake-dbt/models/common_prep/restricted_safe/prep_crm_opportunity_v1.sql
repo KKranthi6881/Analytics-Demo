@@ -9,14 +9,26 @@
     ('net_iacv_to_net_arr_ratio', 'net_iacv_to_net_arr_ratio'),
     ('dim_date', 'dim_date'),
     ('sfdc_opportunity_stage_source', 'sfdc_opportunity_stage_source'),
-    ('sfdc_opportunity_source', 'sfdc_opportunity_source'),
-    ('sfdc_opportunity_snapshots_source','sfdc_opportunity_snapshots_source'),
     ('sfdc_opportunity_stage', 'sfdc_opportunity_stage_source'),
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source')
-]) }}
+]) }},
 
-, first_contact  AS (
+sfdc_opportunity_source AS (
+  
+  SELECT * 
+  FROM {{ref('sfdc_opportunity_source', version=1)}} 
+
+), 
+
+sfdc_opportunity_snapshots_source AS ( 
+
+  SELECT * 
+  FROM {{ref('sfdc_opportunity_snapshots_source', version=1)}} 
+  
+),
+
+first_contact  AS (
 
     SELECT
       opportunity_id,                                                             -- opportunity_id
@@ -173,7 +185,7 @@
       sfdc_user_snapshot.user_role_level_5                                                                        AS crm_opp_owner_role_level_5,
       sfdc_user_snapshot.title                                                                                    AS opportunity_owner_title,
       sfdc_account_snapshot.crm_account_owner_role                                                                AS opportunity_account_owner_role,
-      {{ dbt_utils.star(from=ref('sfdc_opportunity_snapshots_source'), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED",
+      {{ dbt_utils.star(from=ref('sfdc_opportunity_snapshots_source', version=1), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED",
                                                                                "IS_WON", "ORDER_TYPE", "OPPORTUNITY_TERM", "SALES_QUALIFIED_SOURCE", 
                                                                                "DBT_UPDATED_AT", "CREATED_DATE", "SALES_ACCEPTED_DATE", "CLOSE_DATE", 
                                                                                "NET_ARR", "DEAL_SIZE"],relation_alias="sfdc_opportunity_snapshots_source")}},
@@ -271,7 +283,7 @@
       opportunity_owner.user_role_level_5                                                                   AS crm_opp_owner_role_level_5,
       opportunity_owner.title                                                                               AS opportunity_owner_title,
       sfdc_account.crm_account_owner_role                                                                   AS opportunity_account_owner_role,
-      {{ dbt_utils.star(from=ref('sfdc_opportunity_source'), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED", "IS_WON", 
+      {{ dbt_utils.star(from=ref('sfdc_opportunity_source', version=1), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED", "IS_WON", 
                                                                      "ORDER_TYPE", "OPPORTUNITY_TERM","SALES_QUALIFIED_SOURCE", "DBT_UPDATED_AT", 
                                                                      "CREATED_DATE", "SALES_ACCEPTED_DATE", "CLOSE_DATE", "NET_ARR", "DEAL_SIZE"],relation_alias="sfdc_opportunity_source")}},
       NULL                                                                                                  AS dbt_scd_id,
@@ -1472,5 +1484,5 @@ LEFT JOIN cw_base
     created_by="@michellecooper",
     updated_by="@jonglee1218",
     created_date="2022-02-23",
-    updated_date="2025-02-05"
+    updated_date="2025-02-06"
 ) }}

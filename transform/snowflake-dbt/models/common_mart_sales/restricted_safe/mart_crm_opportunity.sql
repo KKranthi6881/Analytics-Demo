@@ -197,6 +197,7 @@ final AS (
     -- Key Reporting Fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -241,6 +242,7 @@ final AS (
     dim_crm_opportunity.sa_tech_evaluation_close_status,
     dim_crm_opportunity.sa_tech_evaluation_end_date,
     dim_crm_opportunity.sa_tech_evaluation_start_date,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,
@@ -540,7 +542,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@iweeks",
-    updated_by="@rkohnke",
+    updated_by="@jonglee1218",
     created_date="2020-12-07",
-    updated_date="2024-09-24"
+    updated_date="2025-02-06"
   ) }}

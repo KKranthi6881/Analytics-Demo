@@ -407,7 +407,7 @@ models:
           - unique
 
   - name: sfdc_opportunity_source
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         description: Source model for SFDC Opportunities. Deleted records must be filtered out to maintain parity with v1

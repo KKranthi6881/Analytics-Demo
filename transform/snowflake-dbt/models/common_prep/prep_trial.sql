@@ -100,6 +100,8 @@ joined AS (
     converted_trials.subscription_start_date,
     trials.order_created_at,
     trials.order_updated_at,
+    trials.trial_type,
+    trials.trial_type_name,
     (trials.order_start_date)::DATE                         AS trial_start_date,
     (trials.order_end_date)::DATE                           AS trial_end_date,
     customers.country,
@@ -152,6 +154,8 @@ final AS (
 
     joined.order_created_at,
     joined.order_updated_at,
+    joined.trial_type,
+    joined.trial_type_name,
     joined.trial_start_date,
     joined.trial_end_date
 
@@ -162,7 +166,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2024-10-23",
-    updated_date="2024-10-23"
+    updated_date="2025-02-03"
 ) }}

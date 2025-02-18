@@ -66,6 +66,7 @@ WITH source AS (
         engagement_type__c                                                                  AS sales_path,
         sales_qualified_date__c                                                             AS sales_qualified_date,
         iqm_submitted_by_role__c                                                            AS iqm_submitted_by_role,
+        number_of_sa_activity_tasks__c                                                      AS number_of_sa_activity_tasks,
 
         type                                                                                AS sales_type,
         type                                                                                AS subscription_type,
@@ -153,7 +154,7 @@ WITH source AS (
           ELSE user_segment_stamped
         END                                                                                 AS user_segment_stamped_grouped,
         stamped_user_geo__c                                                                 AS user_geo_stamped,
-        IFF(LOWER(stamped_user_geo__c) = LOWER('pubsec'),CONCAT(stamped_user_geo__c, '-', UPPER({{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }})), stamped_user_geo__c) AS user_geo_pubsec_segment_stamped,
+        IFF(LOWER({{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }}) = LOWER('pubsec'),CONCAT(stamped_user_geo__c, '-', UPPER({{ sales_hierarchy_sales_segment_cleaning('user_segment_o__c') }})), stamped_user_geo__c) AS user_geo_pubsec_segment_stamped,
         stamped_user_region__c                                                              AS user_region_stamped,
         stamped_user_area__c                                                                AS user_area_stamped,
         {{ sales_segment_region_grouped('user_segment_stamped', 'user_geo_stamped', 'user_region_stamped') }}

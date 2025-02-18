@@ -40,14 +40,16 @@ sheets:
     owner: '@kwiebers'
     tabs:
       - gitlab_product_mrs_size
+  - name: icp_scores
+    owner: '@kdietz'
+    tabs:
+      - icp_non_successful_customer_predictions
+      - icp_non_successful_customer_lookalike
+      - icp_leads     
   - name: low_touch_targets_fy23
     owner: '@mfleisher'
     tabs:
       - low_touch_targets_fy23
-  - name: opportunity_forecasts
-    owner: '@kdietz'
-    tabs:
-      - opportunity_forecasts_202311
   - name: opt_out_contacts
     owner: '@Jean Peguero'
     tabs:
@@ -80,12 +82,3 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - us_cities_latitude_longitude
-  - name: namespace_segmentation
-    owner: '@kmagda'
-    tabs:
-      - namespace_segmentation_202202
-      - namespace_segmentation_202208
-  - name: downtier_20230117
-    owner: '@kmagda1'
-    tabs:
-      - downtier_20230117

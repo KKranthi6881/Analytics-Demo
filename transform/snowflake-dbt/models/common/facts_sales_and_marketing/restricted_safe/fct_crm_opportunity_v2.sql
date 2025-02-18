@@ -20,7 +20,7 @@
 prep_crm_opportunity AS (
 
     SELECT *
-    FROM {{ref('prep_crm_opportunity',v=2)}}
+    FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = TRUE
 
 ), final AS (
@@ -265,6 +265,9 @@ prep_crm_opportunity AS (
     closed_buckets,
     count_campaigns,
     count_crm_attribution_touchpoints,
+
+  -- SA Specific Metrics
+    number_of_sa_activity_tasks,
 
     -- XDR Specific Metrics
     xdr_net_arr_stage_1,

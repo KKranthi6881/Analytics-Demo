@@ -289,7 +289,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@fmcwilliams",
+    updated_by="@jonglee1218",
     created_date="2022-08-10",
-    updated_date="2024-11-21"
+    updated_date="2025-02-06"
 ) }}

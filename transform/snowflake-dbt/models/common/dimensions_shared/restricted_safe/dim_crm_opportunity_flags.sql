@@ -5,7 +5,7 @@
 WITH prep_crm_opportunity AS (
 
     SELECT *
-    FROM {{ref('prep_crm_opportunity',v=2)}}
+    FROM {{ref('prep_crm_opportunity')}}
     
 ), distinct_values AS (
 

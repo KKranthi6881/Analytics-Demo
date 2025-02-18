@@ -388,7 +388,6 @@ final AS (
     prep_crm_opportunity.dbt_valid_from,
     prep_crm_opportunity.dbt_valid_to,
     prep_crm_opportunity.is_live,
-    prep_crm_opportunity.primary_key,
     prep_crm_opportunity.created_date_id,
     prep_crm_opportunity.sales_accepted_date_id,
     prep_crm_opportunity.close_date_id,

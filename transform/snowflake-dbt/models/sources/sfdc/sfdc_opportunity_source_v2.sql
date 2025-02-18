@@ -5,7 +5,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ref('sfdc_opportunity_snapshots_source', v='2')}}
+  FROM {{ref('sfdc_opportunity_snapshots_source')}}
   WHERE dbt_valid_to IS NULL
 
 ),
@@ -73,6 +73,7 @@ renamed AS (
     downgrade_iacv,
     renewal_acv,
     renewal_amount,
+    number_of_sa_activity_tasks,
     sdr_pipeline_contribution,
     solutions_to_be_replaced,
     technical_evaluation_date,

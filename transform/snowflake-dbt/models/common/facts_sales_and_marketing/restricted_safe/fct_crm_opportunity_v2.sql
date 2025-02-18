@@ -53,7 +53,7 @@ prep_crm_opportunity AS (
         'cp_partner','cp_paper_process','cp_help','cp_review_notes','cp_use_cases','cp_champion','cp_close_plan',
         'cp_decision_criteria','cp_decision_process','cp_economic_buyer','cp_identify_pain','cp_metrics','cp_risks',
         'cp_value_driver','cp_why_do_anything_at_all','cp_why_gitlab','cp_why_now','cp_score'
-    ]) }}                                                                                                                     AS dim_crm_command_plan_sk,
+    ]) }}                                                                                                                                     AS dim_crm_command_plan_sk,
     {{ dbt_utils.generate_surrogate_key([
         'is_live','is_won','valid_deal_count','is_closed','is_edu_oss','is_ps_opp','is_sao','is_win_rate_calc',
         'is_net_arr_pipeline_created','is_net_arr_closed_deal','is_new_logo_first_order','is_closed_won',
@@ -67,20 +67,20 @@ prep_crm_opportunity AS (
         'competitors_azure_devops_flag','competitors_svn_flag','competitors_bitbucket_flag','competitors_atlassian_flag',
         'competitors_perforce_flag','competitors_visual_studio_flag','competitors_azure_flag',
         'competitors_amazon_code_commit_flag','competitors_circleci_flag','competitors_bamboo_flag','competitors_aws_flag'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_flags_sk,
+    ]) }}                                                                                                                                     AS dim_crm_opportunity_flags_sk,
     {{ dbt_utils.generate_surrogate_key([
         'deal_path','opportunity_deal_size','deal_category','deal_group','deal_size','calculated_deal_size',
         'deal_path_engagement','critical_deal_flag'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_deal_sk,
+    ]) }}                                                                                                                                     AS dim_crm_opportunity_deal_sk,
     {{ dbt_utils.generate_surrogate_key([
         'primary_campaign_source_id','generated_source','lead_source','net_new_source_categories','sales_qualified_source',
         'sales_qualified_source_grouped','sales_path','subscription_type','source_buckets',
         'opportunity_development_representative','sdr_or_bdr','iqm_submitted_by_role','sdr_pipeline_contribution'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_source_and_path_sk,
+    ]) }}                                                                                                                                     AS dim_crm_opportunity_source_and_path_sk,
     {{ dbt_utils.generate_surrogate_key([
         'dr_partner_deal_type','dr_partner_engagement','aggregate_partner','resale_partner_name',
         'partner_initiated_opportunity','calculated_partner_track'
-    ]) }}                                                                                                                     AS dim_crm_opportunity_partner_sk,
+    ]) }}                                                                                                                                     AS dim_crm_opportunity_partner_sk,
 
     {{ dbt_utils.generate_surrogate_key([
         'is_live', 'is_won', 'valid_deal_count', 'is_closed', 'is_edu_oss', 'is_ps_opp', 'is_public_sector_opp',

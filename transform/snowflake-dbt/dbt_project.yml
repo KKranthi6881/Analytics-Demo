@@ -371,10 +371,7 @@ models:
         +schema: linkedin_ads
 
       mailgun:
-        +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
+        +schema: mailgun
 
       marketo:
         +schema: marketo

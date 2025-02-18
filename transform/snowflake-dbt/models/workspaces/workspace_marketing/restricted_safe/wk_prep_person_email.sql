@@ -72,6 +72,16 @@
         contact_id AS sfdc_record_id,
         contact_email AS email,
         account_id AS dim_crm_account_id,
+        CASE 
+          WHEN zoominfo_company_id IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_zoominfo_enriched,
+        CASE 
+          WHEN cognism_employee_count IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_cognism_enriched,
         contact_first_name AS first_name,
         contact_last_name AS last_name,
         contact_status AS person_status,
@@ -93,6 +103,16 @@
         lead_id AS sfdc_record_id,
         lead_email AS email,
         lean_data_matched_account AS dim_crm_account_id,
+        CASE 
+          WHEN zoominfo_company_id IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_zoominfo_enriched,
+        CASE 
+          WHEN cognism_country IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_cognism_enriched,
         lead_first_name AS first_name,
         lead_last_name AS last_name,
         lead_status AS person_status,
@@ -481,6 +501,8 @@
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
+        crm_person.is_zoominfo_enriched,
+        crm_person.is_cognism_enriched,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
         iterable_person.iterable_user_fivetran_id,
@@ -527,7 +549,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=39)}}
+    {{dbt_utils.group_by(n=41)}}
 
 )
 

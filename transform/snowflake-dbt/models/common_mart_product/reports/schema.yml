@@ -1736,6 +1736,8 @@ models:
       description: The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
     - name: ci_pipelines_28_days_user
       description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
+    - name: ci_builds_28_days_event_16_9
+      description: '{{ doc("ci_builds_28_days_event_16_9_desc") }}'
     - name: ci_pipeline_utilization
       description: The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
     - name: ci_pipeline_utilization_score

@@ -5551,7 +5551,6 @@ models:
           - name: primary_campaign_source_id
           - name: sales_accepted_date
           - name: sales_path
-          - name: sales_type
           - name: subscription_type
           - name: source_buckets
           - name: stage_name
@@ -6073,6 +6072,8 @@ models:
             description: The percentage of the opportunity net arr to which the partner is entitled.
           - name: net_arr_stage_1
             description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+          - name: number_of_sa_activity_tasks
+            description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
           - name: valid_deal_count
             description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
           - name: aggregate_partner
@@ -6499,6 +6500,13 @@ models:
         description: '{{ doc("qtd_allocated_target") }}'
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
+
+  - name: fct_sales_funnel_target_pivoted
+    description: A table that pivots out monthly and quarterly targets for each of our Sales targets.
+    columns:
+      - name: target_month_date
+        data_tests:
+          - not_null
 
   - name: fct_waterfall_summary
     description: '{{ doc("fct_waterfall_summary") }}'

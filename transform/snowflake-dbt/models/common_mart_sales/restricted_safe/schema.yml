@@ -594,6 +594,8 @@ models:
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+      - name: number_of_sa_activity_tasks
+        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
 
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -1014,7 +1016,6 @@ models:
       - name: product_tier_name
       - name: rate_plan_charge_description
       - name: deal_path_name
-      - name: sales_type
       - name: subscription_type
       - name: order_type
       - name: seats_bucket

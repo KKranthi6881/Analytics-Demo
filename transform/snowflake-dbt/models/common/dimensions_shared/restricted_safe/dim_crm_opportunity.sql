@@ -33,7 +33,6 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.net_new_source_categories,
       prep_crm_opportunity.primary_campaign_source_id,
       prep_crm_opportunity.sales_path,
-      prep_crm_opportunity.sales_type,
       prep_crm_opportunity.subscription_type,
       prep_crm_opportunity.source_buckets,
       prep_crm_opportunity.crm_sales_dev_rep_id,
@@ -123,6 +122,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.renewal_manager, 
       prep_crm_opportunity.renewal_forecast_health,
       prep_crm_opportunity.startup_type,
+      prep_crm_opportunity.sales_segment,
 
       --account people attributes
       prep_crm_opportunity.crm_account_owner_sales_segment,

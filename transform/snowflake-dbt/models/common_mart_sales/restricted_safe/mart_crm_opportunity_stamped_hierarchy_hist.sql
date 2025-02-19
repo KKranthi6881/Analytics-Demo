@@ -41,7 +41,6 @@
       dim_crm_opportunity.risk_reasons,
       dim_crm_opportunity.downgrade_reason,
       dim_crm_opportunity.downgrade_details,
-      dim_crm_opportunity.sales_type,
       dim_crm_opportunity.subscription_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity.opportunity_category,

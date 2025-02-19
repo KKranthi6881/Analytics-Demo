@@ -518,9 +518,7 @@ final AS (
       ELSE final_unioned.user_segment
     END                                                                                                                  AS crm_user_sales_segment_grouped,
     CASE
-      WHEN final_unioned.user_role_level_1 IN ('SMB', 'PUBSEC', 'APJ') THEN final_unioned.user_role_level_1
-      WHEN final_unioned.user_role_level_2 = 'AMER_COMM' THEN  final_unioned.user_role_level_2
-      WHEN final_unioned.user_role_level_1 = 'AMER' THEN  final_unioned.user_role_level_1
+      WHEN final_unioned.user_role_level_1 IN ('SMB', 'APJ') THEN final_unioned.user_role_level_1
       ELSE final_unioned.user_role_level_2
     END                                                                                                                  AS pipe_council_grouping,
     {{ sales_segment_region_grouped('final_unioned.user_segment', 'final_unioned.user_geo', 'final_unioned.user_region') }}                                                                                                                      AS crm_user_sales_segment_region_grouped,

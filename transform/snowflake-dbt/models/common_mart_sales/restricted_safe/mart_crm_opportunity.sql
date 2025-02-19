@@ -47,7 +47,6 @@ final AS (
     dim_crm_opportunity.risk_reasons,
     dim_crm_opportunity.downgrade_reason,
     dim_crm_opportunity.downgrade_details,
-    dim_crm_opportunity.sales_type,
     dim_crm_opportunity.subscription_type,
     fct_crm_opportunity.closed_buckets,
     dim_crm_opportunity.opportunity_category,
@@ -242,6 +241,7 @@ final AS (
     dim_crm_opportunity.sa_tech_evaluation_close_status,
     dim_crm_opportunity.sa_tech_evaluation_end_date,
     dim_crm_opportunity.sa_tech_evaluation_start_date,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,

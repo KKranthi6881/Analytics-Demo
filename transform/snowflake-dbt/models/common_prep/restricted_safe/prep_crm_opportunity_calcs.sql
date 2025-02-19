@@ -13,7 +13,7 @@
 WITH source AS (
 
   SELECT *
-  FROM {{ ref('sfdc_opportunity_snapshots_source', v='2') }}
+  FROM {{ ref('sfdc_opportunity_snapshots_source') }}
 
 ),
 
@@ -42,7 +42,7 @@ calculations AS (
   SELECT
     -- Pull all fields from the source table
     {{ dbt_utils.star(
-        from=ref('sfdc_opportunity_snapshots_source', v='2'), 
+        from=ref('sfdc_opportunity_snapshots_source'), 
         except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees'],
       ) 
     }},
@@ -194,7 +194,7 @@ calculations AS (
       '6-Awaiting Signature', '7-Closing'
     ), 1, 0)                                                                                                        AS is_stage_4_plus,
     IFF(updated_source_with_net_arr_logic.stage_name IN ('8-Closed Lost', 'Closed Lost'), 1, 0)                     AS is_lost,
-    IFF(LOWER(updated_source_with_net_arr_logic.sales_type) LIKE '%renewal%', 1, 0)                                 AS is_renewal,
+    IFF(LOWER(updated_source_with_net_arr_logic.subscription_type) LIKE '%renewal%', 1, 0)                          AS is_renewal,
     CASE
       WHEN updated_source_with_net_arr_logic.stage_name IN ('10-Duplicate') THEN 1
       ELSE 0

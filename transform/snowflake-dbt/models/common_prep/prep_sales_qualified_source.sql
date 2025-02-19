@@ -5,9 +5,9 @@
 WITH source_data AS (
 
     SELECT *
-    FROM {{ref('sfdc_opportunity_source')}}
+    FROM {{ref('prep_crm_opportunity')}}
     WHERE sales_qualified_source IS NOT NULL
-      AND NOT is_deleted
+      AND is_live
 
 ), unioned AS (
 

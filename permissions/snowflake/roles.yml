@@ -1,11 +1,5 @@
 version: '1.0'
 databases:
-  - atlan_pov_prep:
-      shared: false
-  - atlan_pov_prod:
-      shared: false
-  - atlan_pov_raw:
-      shared: false
   - covid19:
       shared: true
   - prep:
@@ -253,19 +247,21 @@ roles:
       privileges:
         databases:
           read:
-            - atlan_pov_prep
-            - atlan_pov_prod
-            - atlan_pov_raw
+            - prep
+            - prod
+            - raw
         schemas:
           read:
-            - atlan_pov_prep.*
-            - atlan_pov_prod.*
-            - atlan_pov_raw.*
+            - prep.*
+            - prod.*
+            - raw.*
         tables:
           read:
-            - atlan_pov_prep.*.*
-            - atlan_pov_prod.*.*
-            - atlan_pov_raw.*.*
+            - prep.*.*
+            - prod.*.*
+            - raw.*.*
+      member_of:
+        - snowflake_db
   - orgadmin:
       warehouses:
         - admin
@@ -2942,6 +2938,20 @@ roles:
         tables:
           read:
             - zoominfo_inbound.gitlab.*
+  - zip_sandbox:
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.zip_sandbox
+            - prep.zip_sandbox
+        tables:
+          read:
+            - raw.zip_sandbox.*
+            - prep.zip_sandbox.*
   - zuora:
       warehouses:
         - dev_xs
@@ -3747,6 +3757,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ichernikov:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - iweeks:
       member_of:
         - adaptive
@@ -4385,6 +4400,22 @@ roles:
           write:
             - lvinueza_prep.*.*
             - lvinueza_prod.*.*
+  - mailgun:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.mailgun
+            - prep.sensitive
+        tables:
+          read:
+            - raw.mailgun.*
+            - prep.sensitive.mailgun_events
   - marin:
       member_of:
         - snowflake_analyst
@@ -4624,6 +4655,7 @@ roles:
         - snowflake_analyst_safe
         - xactly
         - zendesk
+        - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
       owns:
@@ -4982,6 +5014,7 @@ roles:
         - tableau_backend
         - workday
         - zengrc
+        - zip_sandbox
         - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
@@ -5047,6 +5080,7 @@ roles:
         - gitlab_dotcom
         - iterable
         - level_up_sensitive
+        - mailgun
         - marketo
         - pto
         - qualtrics
@@ -5188,6 +5222,7 @@ roles:
         - facebook_ads
         - iterable
         - linkedin_ads
+        - mailgun
         - rally
         - snowflake_analyst_safe
         - snowplow
@@ -5370,6 +5405,7 @@ roles:
         - data_science_readonly
         - gitlab_dotcom
         - hightouch_role
+        - mailgun
         - marketo
         - postgres_pipeline
         - snowflake_analyst_safe
@@ -5890,15 +5926,27 @@ roles:
         - adaptive
         - analyst_finance
         - bamboohr_analytics
+        - commonroom_sensitive
         - customers_db
+        - dbt_local_developer
+        - data_manager
         - data_science_readonly
         - data_team_analyst
-        - data_manager
+        - gainsight
+        - gainsight_customer_success
+        - level_up_sensitive
+        - mailgun
         - marketo
+        - qualtrics_sensitive
+        - qualtrics
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
-        - xactly
+        - snowflake_analyst_safe
+        - salesforce_sandbox
         - sensitive_pii_data_viewer
+        - xactly
+        - zendesk
       warehouses:
         - dev_xs
       owns:
@@ -6162,6 +6210,7 @@ roles:
         - netsuite
         - coupa_sandbox
         - coupa
+        - zip_sandbox
       warehouses:
         - dev_xs
   - sgladchun:
@@ -6202,6 +6251,11 @@ roles:
       warehouses:
         - dev_xs
   - lmcandrew:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - lpeesapati:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6363,6 +6417,16 @@ roles:
         - static_sensitive
       warehouses:
         - reporting
+  - jfernandes:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - judume:
       member_of:
         - analyst_sales
@@ -6390,6 +6454,7 @@ roles:
         - data_science_readonly
         - data_team_analyst
         - dbt_local_developer
+        - mailgun
         - marketo
         - rally
         - snowflake_analyst_safe
@@ -7165,6 +7230,10 @@ users:
       can_login: true
       member_of:
         - nisong
+  - ichernikov:
+      can_login: true
+      member_of:
+        - ichernikov
   - jkim:
       can_login: true
       member_of:
@@ -7221,6 +7290,10 @@ users:
       can_login: true
       member_of:
         - ogonzalez
+  - jfernandes:
+      can_login: true
+      member_of:
+        - jfernandes
   - jlouw:
       can_login: true
       member_of:
@@ -7249,6 +7322,10 @@ users:
       can_login: true
       member_of:
         - lmcandrew
+  - tvik:
+      can_login: true
+      member_of:
+        - tvik
   - sdevries:
       can_login: true
       member_of:
@@ -7313,6 +7390,10 @@ users:
       can_login: true
       member_of:
         - lionel
+  - lpeesapati:
+      can_login: true
+      member_of:
+        - lpeesapati
   - bfulton:
       can_login: true
       member_of:

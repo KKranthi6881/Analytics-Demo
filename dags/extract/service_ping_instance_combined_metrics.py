@@ -6,11 +6,9 @@ saas_usage_ping.py is responsible for orchestrating:
 
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
-from airflow.operators.dummy_operator import DummyOperator
 from airflow_utils import (
     DATA_IMAGE_3_10,
     clone_repo_cmd,
-    generate_namespace_task,
     gitlab_defaults,
     gitlab_pod_env_vars,
     service_ping_dag_config,
@@ -20,7 +18,7 @@ from airflow_utils import (
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
-config = service_ping_dag_config["saas_usage_ping"]
+config = service_ping_dag_config["database_instance_combined_metrics"]
 NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
 pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
 
@@ -44,25 +42,12 @@ instance_combined_metrics_cmd = f"""
 instance_combined_metrics_ping = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
-    task_id=config["task_name_usage_ping"],
-    name=config["task_name_usage_ping"],
+    task_id=config["task_name"],
+    name=config["task_name"],
     secrets=service_ping_dag_secrets,
     env_vars=pod_env_vars,
     arguments=[instance_combined_metrics_cmd],
-    affinity=get_affinity(config["affinity"]["usage_ping"]),
-    tolerations=get_toleration(config["toleration"]["usage_ping"]),
+    affinity=get_affinity(config["affinity"]),
+    tolerations=get_toleration(config["toleration"]),
     dag=dag,
 )
-
-dummy_start_namespace = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
-
-instance_combined_metrics_ping
-
-
-for i in range(1, NUMBER_OF_TASKS + 1):
-    dummy_start_namespace >> generate_namespace_task(
-        dag=dag,
-        metrics_type="saas_usage_ping",
-        current_chunk=i,
-        number_of_tasks=NUMBER_OF_TASKS,
-    )

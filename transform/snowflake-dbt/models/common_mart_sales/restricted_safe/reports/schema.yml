@@ -66,5 +66,8 @@ models:
   - name: rpt_pipeline_coverage
     description: '{{ doc("rpt_pipeline_coverage") }}'
 
+  - name: rpt_sales_clari_net_arr_forecast
+    description: '{{ doc("rpt_sales_clari_net_arr_forecast") }}'
+    
   - name: rpt_targets_actuals_multi_grain_daily
     description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'

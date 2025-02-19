@@ -19,8 +19,9 @@ sources:
     tables:
       - name: net_arr
 
-  - name: wk_sales_clari_net_arr_forecast_historical
+  - name: clari_static
     database: '{{ env_var("SNOWFLAKE_STATIC_DATABASE") }}'
     schema: sensitive
     tables:
       - name: wk_sales_clari_net_arr_forecast_historical
+        freshness: null

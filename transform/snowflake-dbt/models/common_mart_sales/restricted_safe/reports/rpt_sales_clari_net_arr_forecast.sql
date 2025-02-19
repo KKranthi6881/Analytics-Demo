@@ -60,7 +60,7 @@ wk_sales_clari_net_arr_forecast AS (
     field_type,
     forecast_value,
     is_updated
-  FROM {{ source('wk_sales_clari_net_arr_forecast_historical', 'wk_sales_clari_net_arr_forecast_historical') }}
+  FROM {{ source('clari_static', 'wk_sales_clari_net_arr_forecast_historical') }}
 
 )
 SELECT *

@@ -260,6 +260,7 @@ geo_users AS (
   FROM sfdc_filtered
   WHERE has_user_geo = TRUE
     AND has_crm_user_override = FALSE
+    AND has_global = FALSE
 ),
 
 all_accounts AS (

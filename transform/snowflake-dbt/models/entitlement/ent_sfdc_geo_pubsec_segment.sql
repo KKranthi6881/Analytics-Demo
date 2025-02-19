@@ -72,6 +72,84 @@ override_pubsec_user_roles AS (
     ) AS geos (crm_user_role_id)
 ),
 
+smb_user_roles AS (
+-- This table is the list of user roles who have access to SMB opps and accounts
+SELECT *
+  FROM (
+    VALUES
+      ('00E4M000000KG9hUAG'),
+      ('00E4M000001IXLvUAO'),
+      ('00E4M000001IXMPUA4'),
+      ('00E4M000001IXMeUAO'),
+      ('00E4M000001IXMjUAO'),
+      ('00E4M000001IXMoUAO'),
+      ('00E4M000001IXMtUAO'),
+      ('00E4M000001IXN3UAO'),
+      ('00E4M000001ReyiUAC'),
+      ('00E8X000001vcDKUAY'),
+      ('00E8X000001vcEQUAY'),
+      ('00E8X000001vcEfUAI'),
+      ('00EPL000001Aik12AC'),
+      ('00EPL000001Aik32AC'),
+      ('00EPL000001Aik52AC'),
+      ('00EPL000001Aik82AC'),
+      ('00EPL000001AikH2AS'),
+      ('00EPL000001AikI2AS'),
+      ('00EPL000001AikJ2AS'),
+      ('00EPL000001AikL2AS'),
+      ('00EPL000001AikN2AS'),
+      ('00EPL000001AikO2AS'),
+      ('00EPL000001AikP2AS'),
+      ('00EPL000001AikQ2AS'),
+      ('00EPL000001AikW2AS'),
+      ('00EPL000001AikX2AS'),
+      ('00EPL000001AikZ2AS'),
+      ('00EPL000001Aikc2AC'),
+      ('00EPL000001Aikd2AC'),
+      ('00EPL000001Aike2AC'),
+      ('00EPL000001Aikf2AC'),
+      ('00EPL000001Aiki2AC'),
+      ('00EPL000001Aikj2AC'),
+      ('00EPL000001Aikl2AC'),
+      ('00EPL000001Aikm2AC'),
+      ('00EPL000001Aikn2AC'),
+      ('00EPL000001Aiko2AC'),
+      ('00EPL000001Aikp2AC'),
+      ('00EPL000001Aikq2AC'),
+      ('00EPL000001Aikr2AC'),
+      ('00EPL000001AioO2AS'),
+      ('00EPL000001AioP2AS'),
+      ('00EPL000001AioQ2AS'),
+      ('00EPL000001AioS2AS'),
+      ('00EPL000001HsUu2AK'),
+      ('00EPL000001Kr612AC'),
+      ('00EPL000001NIba2AG'),
+      ('00EPL000001NIbb2AG'),
+      ('00EPL000001NIbd2AG'),
+      ('00EPL000002SNzp2AG'),
+      ('00EPL000004NGTB2A4'),
+      ('00EPL000005pqGD2AY'),
+      ('00EPL000005pqGH2AY'),
+      ('00EPL000005pqGK2AY'),
+      ('00EPL000005pqGL2AY'),
+      ('00EPL000005pqGN2AY'),
+      ('00EPL000005pqGR2AY'),
+      ('00EPL000005pqGS2AY'),
+      ('00EPL000005pqGT2AY'),
+      ('00EPL000005pqGe2AI'),
+      ('00EPL000005pqGf2AI'),
+      ('00EPL000005pqGo2AI'),
+      ('00EPL000005pqGp2AI'),
+      ('00EPL000005pqGq2AI'),
+      ('00EPL000005q3YP2AY'),
+      ('00EPL000005q3a12AA'),
+      ('00EPL000005qDW92AM'),
+      ('00EPL000005qDWA2A2'),
+      ('00EPL000005qDWE2A2'),
+      ('00EPL000005qDWN2A2')
+    ) AS geos (crm_user_role_id)
+),
+
 pubsec_user_group AS (
   SELECT 
     DISTINCT 
@@ -111,6 +189,7 @@ sfdc_filtered AS (
     IFF(target_user_roles.target_roles IS NOT NULL AND target_user_roles.has_pubsec = TRUE, TRUE, FALSE) AS has_pubsec,
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
+    IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
     IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
   FROM sfdc_user_source
   LEFT JOIN target_geos
@@ -121,6 +200,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.dim_crm_user_id = override_crm_users.crm_user_id
   LEFT JOIN override_pubsec_user_roles
     ON sfdc_user_source.user_role_id = override_pubsec_user_roles.crm_user_role_id
+  LEFT JOIN smb_user_roles
+    ON sfdc_user_source.user_role_id = smb_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
@@ -288,6 +369,19 @@ pubsec_override AS (
   WHERE sfdc_filtered.has_pubsec_user_role_override = TRUE
 ),
 
+smb_access AS (
+  SELECT
+    'SMB' AS crm_geo,
+    sfdc_filtered.crm_user_sales_segment,
+    'SMB' AS geo_pubsec_segment,
+    sfdc_filtered.user_email,
+    'smb_user_role' AS entitlement_basis
+  FROM sfdc_filtered
+  LEFT JOIN target_geos
+    ON target_geos.target_geos = 'SMB'
+  WHERE  sfdc_filtered.has_smb_user_role = TRUE    
+),
+
 pubsec_user_group_override AS (
   SELECT
     sfdc_filtered.user_email,
@@ -381,6 +475,14 @@ combined AS (
   FROM pubsec_override
   
   UNION ALL
+  
+  SELECT DISTINCT
+    smb_access.crm_geo,
+    smb_access.crm_user_sales_segment,
+    smb_access.geo_pubsec_segment,
+    smb_access.user_email,
+    entitlement_basis
+  FROM smb_access
 
   SELECT DISTINCT
     pubsec_user_group_override.crm_geo,

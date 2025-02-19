@@ -452,16 +452,6 @@ combined AS (
     geo_pubsec_segment,
     user_email,
     entitlement_basis
-  FROM non_pubsec
-
-  UNION ALL
-
-  SELECT 
-    crm_geo,
-    crm_user_sales_segment,
-    geo_pubsec_segment,
-    user_email,
-    entitlement_basis
   FROM all_accounts
 
   UNION ALL

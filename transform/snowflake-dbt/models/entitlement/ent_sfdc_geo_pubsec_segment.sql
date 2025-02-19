@@ -377,8 +377,6 @@ smb_access AS (
     sfdc_filtered.user_email,
     'smb_user_role' AS entitlement_basis
   FROM sfdc_filtered
-  LEFT JOIN target_geos
-    ON target_geos.target_geos = 'SMB'
   WHERE  sfdc_filtered.has_smb_user_role = TRUE    
 ),
 

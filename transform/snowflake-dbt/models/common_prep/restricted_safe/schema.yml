@@ -1802,3 +1802,6 @@ models:
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
         description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used. 
+
+  - name: prep_contact_email_activity
+    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk) in Snowflake. Grain is at the individual email activity level, where each record represents a unique email event (identified by email_id and activity timestamp), and a single email can have multiple associated activities.

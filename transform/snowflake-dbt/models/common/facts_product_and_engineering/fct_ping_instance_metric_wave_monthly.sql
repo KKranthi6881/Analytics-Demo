@@ -260,6 +260,8 @@
       ping_instance_wave_sm.ci_pipeline_config_repository_all_time_event,
       ping_instance_wave_sm.pipeline_schedules_all_time_event,
       ping_instance_wave_sm.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      ping_instance_wave_sm.ci_builds_28_days_event_16_9,
       -- Data Quality Flags
       IFF(ping_instance_wave_sm.instance_user_count != seat_link.active_user_count,
           ping_instance_wave_sm.instance_user_count, NULL)                                               AS instance_user_count_not_aligned,
@@ -306,10 +308,6 @@
 )
 
 
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@snalamaru",
-    updated_by="@mdrussell",
-    created_date="2022-07-21",
-    updated_date="2024-09-04"
-) }}
+SELECT
+  *
+FROM joined

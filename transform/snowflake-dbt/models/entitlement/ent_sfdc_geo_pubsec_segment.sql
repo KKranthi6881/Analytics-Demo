@@ -482,6 +482,8 @@ combined AS (
     entitlement_basis
   FROM smb_access
 
+  UNION ALL
+
   SELECT DISTINCT
     pubsec_user_group_override.crm_geo,
     pubsec_user_group_override.crm_user_sales_segment,

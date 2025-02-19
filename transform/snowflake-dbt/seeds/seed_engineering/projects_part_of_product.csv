@@ -385,3 +385,4 @@ gitlab-org/ci-cd/runner-tools/echo-step,52701382
 gitlab-org/ci-cd/shared-runners/images/aws/grit-images,54252315
 gitlab-org/ci-cd/shared-runners/images/macos-image-inventory,61539293
 gitlab-org/ci-cd/runner-tools/base-images,62859555
+gitlab-org/analytics-section/siphon,63106760,@ahegyi

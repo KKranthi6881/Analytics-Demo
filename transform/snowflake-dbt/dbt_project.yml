@@ -736,9 +736,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales

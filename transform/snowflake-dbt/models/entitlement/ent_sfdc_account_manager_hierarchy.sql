@@ -7,7 +7,7 @@
 }}
 
 {{ simple_cte([
-    ('mart_crm_account', 'mart_crm_account'),
+    ('prep_crm_account', 'prep_crm_account'),
     ('dim_crm_user', 'dim_crm_user'),
     ('ent_sfdc_geo_pubsec_segment', 'ent_sfdc_geo_pubsec_segment')
 ]) }},
@@ -15,34 +15,34 @@
 manager_chain AS (
     -- Get all management relationships including direct ownership
     SELECT 
-        a.dim_crm_account_id,
+        prep_crm_account.dim_crm_account_id,
         -- Direct owners
-        u.user_email AS direct_owner_email,
+        user.user_email AS direct_owner_email,
         -- Manager chain
-        m1.user_email AS manager_l1_email,
-        m2.user_email AS manager_l2_email,
-        m3.user_email AS manager_l3_email,
-        a.parent_crm_account_geo_pubsec_segment
-    FROM mart_crm_account a
+        manager1.user_email AS manager_l1_email,
+        manager2.user_email AS manager_l2_email,
+        manager3.user_email AS manager_l3_email,
+        prep_crm_account.parent_crm_account_geo_pubsec_segment
+    FROM prep_crm_account
     -- Join for direct owners (AE, BDR, TAM)
-    LEFT JOIN dim_crm_user u
-        ON u.dim_crm_user_id IN (
-            a.crm_account_owner_id, 
-            a.crm_sales_dev_rep_id, 
-            a.technical_account_manager_id
+    LEFT JOIN dim_crm_user AS user
+        ON user.dim_crm_user_id IN (
+            prep_crm_account.crm_account_owner_id, 
+            prep_crm_account.crm_sales_dev_rep_id, 
+            prep_crm_account.technical_account_manager_id
         )
-        AND u.is_active = TRUE
+        AND user.is_active = TRUE
     -- Management chain
-    LEFT JOIN dim_crm_user m1 
-        ON u.manager_id = m1.dim_crm_user_id 
-        AND m1.is_active = TRUE
-    LEFT JOIN dim_crm_user m2 
-        ON m1.manager_id = m2.dim_crm_user_id 
-        AND m2.is_active = TRUE
-    LEFT JOIN dim_crm_user m3 
-        ON m2.manager_id = m3.dim_crm_user_id 
-        AND m3.is_active = TRUE
-    WHERE a.is_deleted = FALSE
+    LEFT JOIN dim_crm_user AS manager1 
+        ON user.manager_id = manager1.dim_crm_user_id 
+        AND manager1.is_active = TRUE
+    LEFT JOIN dim_crm_user AS manager2 
+        ON manager1.manager_id = manager2.dim_crm_user_id 
+        AND manager2.is_active = TRUE
+    LEFT JOIN dim_crm_user AS manager3 
+        ON manager2.manager_id = manager3.dim_crm_user_id 
+        AND manager3.is_active = TRUE
+    WHERE prep_crm_account.is_deleted = FALSE
 ),
 
 all_owners AS (
@@ -74,17 +74,17 @@ owner_list AS (
 geo_access AS (
     -- Get geo access ONLY for users who are never owners
     SELECT DISTINCT
-        mca.dim_crm_account_id,
-        esg.user_email,
-        esg.geo_pubsec_segment,
-        'geo' AS entitlement_basis
-    FROM mart_crm_account mca
-    JOIN ent_sfdc_geo_pubsec_segment esg
-        ON esg.geo_pubsec_segment = mca.parent_crm_account_geo_pubsec_segment
-    LEFT JOIN owner_list ol
-        ON esg.user_email = ol.user_email
-    WHERE ol.user_email IS NULL  -- Only include users who are never owners
-        AND mca.is_deleted = FALSE
+        prep_crm_account.dim_crm_account_id,
+        ent_sfdc_geo_pubsec_segment.user_email,
+        ent_sfdc_geo_pubsec_segment.geo_pubsec_segment,
+        CONCAT('geo_', ent_sfdc_geo_pubsec_segment.entitlement_basis) AS entitlement_basis
+    FROM prep_crm_account
+    JOIN ent_sfdc_geo_pubsec_segment
+        ON ent_sfdc_geo_pubsec_segment.geo_pubsec_segment = prep_crm_account.parent_crm_account_geo_pubsec_segment
+    LEFT JOIN owner_list
+        ON owner_list.user_email = ent_sfdc_geo_pubsec_segment.user_email
+    WHERE owner_list.user_email IS NULL  -- Only include users who are never owners
+        AND prep_crm_account.is_deleted = FALSE
 ),
 
 final AS (

@@ -13,7 +13,7 @@ from dbt.cli.main import dbtRunner
 def check_exposures(model_ids: List) -> None:
     """
     Check for data science exposures for each model
-    
+
     Args:
         model_ids: List of model IDs to check
     """
@@ -23,27 +23,34 @@ def check_exposures(model_ids: List) -> None:
     # Do a single dbt list command for all models
     models_str = " ".join(model_ids)
     cli_args = ["list", "--select", f"{models_str}+", "--resource-type=exposure"]
-    
+
     print(f"\nChecking model(s): {models_str}")
 
     # Suppress dbt stdout
 
-    with open(os.devnull, 'w') as devnull:
+    with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout
         sys.stdout = devnull
         res = dbt.invoke(cli_args)
         sys.stdout = old_stdout
+
+    print("\nDBT command output:")
+    print(res)
+    print("\nResult:")
+    print(res.result)
 
     exposures = res.result if res.result is not None else []
 
     # Check each model for exposures
     for model in model_ids:
         model = model.strip()
-        
+
         model_exposures = []
         if exposures:
-            model_exposures = [e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")]
-        
+            model_exposures = [
+                e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")
+            ]
+
         count = len(model_exposures)
 
         if count > 0:
@@ -55,7 +62,7 @@ def check_exposures(model_ids: List) -> None:
 
         for exposure in model_exposures:
             print(exposure)
-            
+
         print("----------------------------------------")
 
     if has_exposure:

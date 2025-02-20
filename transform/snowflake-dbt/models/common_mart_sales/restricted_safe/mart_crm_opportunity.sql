@@ -20,7 +20,6 @@
 final AS (
 
   SELECT
-
     --primary key
     fct_crm_opportunity.dim_crm_opportunity_id,
 

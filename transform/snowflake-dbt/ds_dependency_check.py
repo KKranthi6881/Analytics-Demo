@@ -11,7 +11,9 @@ from dbt.cli.main import dbtRunner
 
 def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
     """Get exposures for a single model"""
-    cli_args = ["list", "--select", f"{model}+", "--resource-type=exposure"]
+    # Get CI profile target if set
+    ci_profile_target = os.getenv('CI_PROFILE_TARGET', '').split()
+    cli_args = ["list", "--select", f"{model}+", "--resource-type=exposure"] + ci_profile_target
     
     with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout

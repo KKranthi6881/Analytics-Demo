@@ -291,7 +291,7 @@
 
 .ds_exposure_dependencies_query: &ds_exposure_dependencies_query
   stage: 🛠 dbt Misc
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.7
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.8
   tags:
     - analytics
   only:

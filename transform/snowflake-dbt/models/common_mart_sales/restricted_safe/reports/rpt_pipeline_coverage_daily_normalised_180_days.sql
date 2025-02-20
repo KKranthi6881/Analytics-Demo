@@ -79,9 +79,6 @@ open_pipeline AS (
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
-    
-    -- until the invalid net_arr issue is fixed in the upstream model, we would need to exclude problematic opportunity_id
-    AND opportunity_snapshot_base.dim_crm_opportunity_id != '0068X00001GNxnNQAT'
 
 ),
 

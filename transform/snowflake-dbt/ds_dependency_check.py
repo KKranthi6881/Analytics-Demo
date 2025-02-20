@@ -7,88 +7,59 @@ import os
 import argparse
 import logging
 from typing import List
-
-import dbt.cli.main
-
-# Set logging defaults
-logging.basicConfig(stream=sys.stdout, level=20)
+from dbt.cli.main import dbtRunner
 
 
-class DbtDependencyCheck:
+def check_exposures(model_ids: List) -> None:
     """
-    Class for checking data science exposure dependencies
+    Check for data science exposures for each model
+    
+    Args:
+        model_ids: List of model IDs to check
     """
+    has_exposure = False
+    dbt = dbtRunner()
 
-    def __init__(self):
-        self.dbt = dbt.cli.main.dbtRunner()
+    # Do a single dbt list command for all models
+    models_str = " ".join(model_ids)
+    cli_args = ["list", "--select", f"{models_str}+", "--resource-type=exposure"]
+    
+    print(f"\nChecking model(s): {models_str}")
 
-    def check_exposures(self, model_ids: List) -> None:
-        """
-        Check for data science exposures for each model
+    # Suppress dbt stdout
 
-        Args:
-            model_ids: List of model IDs to check
-        """
-        has_exposure = False
+    with open(os.devnull, 'w') as devnull:
+        old_stdout = sys.stdout
+        sys.stdout = devnull
+        res = dbt.invoke(cli_args)
+        sys.stdout = old_stdout
 
-        # Do a single dbt list command for all models
-        models_str = " ".join(model_ids)
+    exposures = res.result if res.result is not None else []
 
-        # Default to local dbt settings unless CI_PROFILE_TARGET is set
-        if os.getenv("CI_PROFILE_TARGET"):
-            cli_args = [
-                "list",
-                "--select",
-                f"{models_str}+",
-                "--resource-type=exposure",
-                "--profiles-dir",
-                "profile",
-                "--target",
-                "ci",
-            ]
-        else:
-            cli_args = [
-                "list",
-                "--select",
-                f"{models_str}+",
-                "--resource-type=exposure",
-            ]
+    # Check each model for exposures
+    for model in model_ids:
+        model = model.strip()
+        
+        model_exposures = []
+        if exposures:
+            model_exposures = [e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")]
+        
+        count = len(model_exposures)
 
-        # tmpstdout = sys.stdout
-        # sys.stdout = None
-        res = self.dbt.invoke(cli_args)
-        # sys.stdout = tmpstdout
-
-        print("\nDBT command output:")
-        print(res)
-        print("\nResult:")
-        print(res.result)
-
-        exposures = res.result if res.result is not None else []
-
-        # Check each model for exposures
-        for model in model_ids:
-            model = model.strip()
-
-            count = len(exposures)
-
-            if count > 0:
-                has_exposure = True
-                print(f"Found {count} DS exposures for {model}:")
-                print("----------------------------------------")
-
-            else:
-                print(f"No DS exposures found for {model}")
-
-            for exposure in exposures:
-                print(exposure)
-
+        if count > 0:
+            has_exposure = True
+            print(f"\nFound {count} DS exposures for {model}:")
             print("----------------------------------------")
-
-        if has_exposure:
-            raise ValueError("Check these models before proceeding!")
         else:
-            print("No DS exposures found for all the checked models")
+            print(f"\nNo DS exposures found for {model}")
+
+        for exposure in model_exposures:
+            print(exposure)
+            
+        print("----------------------------------------")
+
+    if has_exposure:
+        raise ValueError("Check these models before proceeding!")
 
 
 if __name__ == "__main__":
@@ -97,8 +68,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     try:
-        dependency_checker = DbtDependencyCheck()
-        dependency_checker.check_exposures(args.INPUT)
+        check_exposures(args.INPUT)
     except Exception as e:
         print(f"Error running dependency check: {str(e)}")
         sys.exit(1)

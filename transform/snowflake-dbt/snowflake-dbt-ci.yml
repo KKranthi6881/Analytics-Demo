@@ -306,7 +306,7 @@
   script:
     - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
     - echo $DIFF
-    - python3 ds_dependency_check.py $DIFF
+    - python3 transform/snowflake-dbt/ds_dependency_check.py $DIFF
   variables:
     DBT_PROFILE_TARGET: prod
 

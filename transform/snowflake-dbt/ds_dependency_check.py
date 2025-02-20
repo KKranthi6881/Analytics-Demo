@@ -71,5 +71,4 @@ if __name__ == "__main__":
     try:
         check_exposures(args.INPUT)
     except Exception as e:
-        print(f"Error running dependency check: {str(e)}")
         sys.exit(1)

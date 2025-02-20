@@ -47,13 +47,13 @@ def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
     return res.result if res.result is not None else []
 
 
-def check_exposures(model_ids: List[str]) -> None:
+def check_exposures(models: List[str]) -> None:
     """
     Check for data science exposures for each model.
     Prints findings and raises error if exposures are found.
 
     Args:
-        model_ids: List of model IDs to check for DS exposure dependencies
+        models: List of model IDs to check for DS exposure dependencies
 
     Raises:
         ValueError: If any model has downstream DS exposures
@@ -64,7 +64,7 @@ def check_exposures(model_ids: List[str]) -> None:
 
     # Clean model names
     cleaned_models = []
-    for model in model_ids:
+    for model in models:
         cleaned_models.extend(
             name.strip() for name in model.split("\n") if name.strip()
         )

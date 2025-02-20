@@ -97,6 +97,7 @@ final AS (
    ping_metric.is_lighthouse_metric,
    ping_metric.is_leading_indicator_metric,
     ping_metric.snapshot_date,
+    ping_metric.uploaded_at,
     ping_metric.data_by_row
   FROM ping_metric
   LEFT JOIN group_section_stage_source

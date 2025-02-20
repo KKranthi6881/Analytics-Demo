@@ -34,16 +34,16 @@ class DbtDependencyCheck:
         models_str = " ".join(model_ids)
         cli_args = ["list", "--select", f"{models_str}+", "--resource-type=exposure"]
 
-        print("\nDBT command output:")
-        print(res)
-        print("\nResult:")
-        print(res.result)
-
         # tmpstdout = sys.stdout
         # sys.stdout = None
         res = self.dbt.invoke(cli_args)
         # sys.stdout = tmpstdout
 
+        print("\nDBT command output:")
+        print(res)
+        print("\nResult:")
+        print(res.result)
+        
         exposures = res.result if res.result is not None else []
 
         # Check each model for exposures

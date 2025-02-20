@@ -42,7 +42,7 @@ dim_crm_user AS (
 
 dates_fields_for_opportunities AS (
 
-  {{ get_date_fields_for_opportunities([
+  {{ get_opportunity_date_fields([
     'created_date_id',
     'sales_accepted_date_id',
     'sales_qualified_date_id',

@@ -47,8 +47,6 @@ renamed AS (
     engagement_type__c::VARCHAR                               AS sales_path,
     sales_qualified_date__c::TIMESTAMP_NTZ                    AS sales_qualified_date,
     iqm_submitted_by_role__c::VARCHAR                         AS iqm_submitted_by_role,
-    type::VARCHAR                                             AS sales_type,
-    -- MR: https://gitlab.com/gitlab-data/analytics/-/merge_requests/11214
     type::VARCHAR                                             AS subscription_type,
     stagename::VARCHAR                                        AS stage_name,
 
@@ -123,6 +121,7 @@ renamed AS (
     sao_user_area__c::VARCHAR                                 AS sao_crm_opp_owner_area_stamped,
     opportunity_category__c::VARCHAR                          AS opportunity_category,
     opportunity_health__c::VARCHAR                            AS opportunity_health,
+    number_of_sa_activity_tasks__c::VARCHAR                   AS number_of_sa_activity_tasks,
     risk_type__c::VARCHAR                                     AS risk_type,
     risk_reasons__c::VARCHAR                                  AS risk_reasons,
     tam_notes__c::VARCHAR                                     AS tam_notes,

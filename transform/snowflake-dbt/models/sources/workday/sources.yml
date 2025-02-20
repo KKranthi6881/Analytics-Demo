@@ -94,3 +94,5 @@ sources:
       - name: job_profile
       - name: job_family_job_profile
       - name: job_family
+      - name: worker
+      - name: person_name

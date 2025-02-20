@@ -470,6 +470,10 @@ models:
         +schema: zengrc
         +materialized: view
 
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
+
       zoominfo:
         +schema: zoominfo
         +materialized: table
@@ -731,9 +735,6 @@ models:
           +schema: restricted_safe_workspace_product
           +tags: ["safe"]
           secure: true
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
 
       workspace_sales:
         +materialized: table

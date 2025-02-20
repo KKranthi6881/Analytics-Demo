@@ -1677,6 +1677,8 @@ models:
         description:  Weight of touchpoint in [custom attribution model](https://about.gitlab.com/handbook/marketing/marketing-operations/bizible/#custom-attribution-based-on-bizible-machine-learning-algorithm) which is based on the Bizible machine learning attribution model uses our touchpoint data to calculate how much attribution weighting should be assigned to each stage. This is determined by how important each stage was in driving deals to close.
       - name: is_mgp_opportunity
         description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+      - name: is_mgp_channel_based
+        description: Flag that determines whether the record is eligible for Marketing Generated Pipeline metric calculation, based solely on Bizible Touchpoint Channel rules. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
       - name: gitlab_model_weight
         description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
         data_tests:
@@ -5549,7 +5551,6 @@ models:
           - name: primary_campaign_source_id
           - name: sales_accepted_date
           - name: sales_path
-          - name: sales_type
           - name: subscription_type
           - name: source_buckets
           - name: stage_name
@@ -6071,6 +6072,8 @@ models:
             description: The percentage of the opportunity net arr to which the partner is entitled.
           - name: net_arr_stage_1
             description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+          - name: number_of_sa_activity_tasks
+            description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
           - name: valid_deal_count
             description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
           - name: aggregate_partner
@@ -6497,6 +6500,13 @@ models:
         description: '{{ doc("qtd_allocated_target") }}'
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
+
+  - name: fct_sales_funnel_target_pivoted
+    description: A table that pivots out monthly and quarterly targets for each of our Sales targets.
+    columns:
+      - name: target_month_date
+        data_tests:
+          - not_null
 
   - name: fct_waterfall_summary
     description: '{{ doc("fct_waterfall_summary") }}'
@@ -7306,6 +7316,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -7595,6 +7607,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -7884,6 +7898,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -7996,7 +8012,6 @@ models:
               config:
                 severity: error
                 error_if: ">5784"
-        description: '{{ doc("experiment_name") }}'        
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:
@@ -8274,6 +8289,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -8537,6 +8554,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -8803,6 +8822,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
+      - name: resolution_strategy
+        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
@@ -10020,6 +10041,10 @@ models:
         description: The date when the Order was created
       - name: order_updated_at
         description: The date when the Order was updated
+      - name: trial_type
+        description: '{{ doc("trial_type") }}'
+      - name: trial_type_name
+        description: '{{ doc("trial_type_name") }}'
       - name: trial_start_date
         description: The date when the trial period begins for a product rate plan
       - name: trial_end_date
@@ -10386,6 +10411,8 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'
@@ -10531,3 +10558,75 @@ models:
         description: Termination event of a team member ranked earliest by date
       - name: last_date
         description:  Date of termination or current date, whichever comes first
+
+  - name: fct_ping_namespace_metric
+    description: '{{ doc("fct_ping_namespace_metric") }}'
+    columns:
+      - name: ping_namespace_metric_pk
+        data_tests:
+          - unique:
+              config:
+                where: "ping_created_at >= DATEADD('day', -7, CURRENT_DATE())"
+          - not_null
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: ping_metric_id
+        description: '{{ doc("ping_metric_id") }}'
+      - name: dim_ping_date_id
+        description: '{{ doc("dim_ping_date_id") }}'
+      - name: ping_created_at
+        description: '{{ doc("ping_created_at") }}'
+      - name: metrics_path
+        description: '{{ doc("metrics_path") }}'
+      - name: metric_value
+        description: '{{ doc("metric_value") }}'
+
+  - name: fct_team_member_job_history
+    columns:
+      - name: team_member_job_pk
+        description: A unique ID for each job position of a team member
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Workday Employee Identification 
+      - name: job_profile_workday_id
+        description: A unique ID for workday job profiles
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: job_combination_id
+        description: A unique ID for each team member and their job position information 
+      - name: job_code
+        description: The code of the team member's job position
+      - name: job_family
+        description: The team member's job family
+      - name: job_title
+        description: The team member's job title
+      - name: business_title
+        description: The team member's business title
+      - name: job_role
+        description: The team member's job role
+      - name: job_grade
+        description: The team member's job grade
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_specialty_single
+        description: The team member's job specialty
+      - name: job_specialty_multi
+        description: The team member's job specialty (multi-select).
+      - name: is_last_record
+        description: The latest job record of the team member
+      - name: is_last_employment_record
+      - name: is_active_team_member
+        description: Boolean field showing if the team member is active
+      - name: job_start_date
+        description: The start date of the job position of the team member
+      - name: job_end_date
+        description: The start date of the job position of the team member
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid

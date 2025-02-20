@@ -77,7 +77,6 @@ final AS (
 
     -- Opportunity Dimensions
     opportunity.opportunity_category,
-    opportunity.sales_type,
     opportunity.subscription_type,
     opportunity.order_type,
     opportunity.sales_qualified_source_name,
@@ -180,6 +179,7 @@ final AS (
     touchpoint.touchpoint_offer_type,
     touchpoint.touchpoint_offer_type_grouped,
     touchpoint.is_mgp_opportunity,
+    touchpoint.is_mgp_channel_based,
     -- Model Weights
     touchpoint.bizible_count_custom_model                   AS custom_model_weight,
     touchpoint.gitlab_model_weight,

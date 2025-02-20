@@ -3643,10 +3643,65 @@ models:
         description: The date when the Order was created
       - name: order_updated_at
         description: The date when the Order was updated
+      - name: trial_type
+        description: '{{ doc("trial_type") }}'
+      - name: trial_type_name
+        description: '{{ doc("trial_type_name") }}'
       - name: trial_start_date
         description: The date when the trial period begins for a product rate plan
       - name: trial_end_date
         description: The expiration date of the trial Order, which is usually 30 days from the trial start date
+
+  - name: prep_team_member_job_history
+    columns:
+      - name: team_member_job_pk
+        description: The primary key for each job position of a team member
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Workday Employee Identification 
+      - name: job_profile_workday_id
+        description: A unique ID for workday job profiles
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: job_combination_id
+        description: A unique ID for each team member and their job position information 
+      - name: job_code
+        description: The code of the team member's job position
+      - name: job_family
+        description: The team member's job family
+      - name: job_title
+        description: The team member's job title
+      - name: business_title
+        description: The team member's business title
+      - name: job_role
+        description: The team member's job role
+      - name: job_grade
+        description: The team member's job grade
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_specialty_single
+        description: The team member's job specialty
+      - name: job_specialty_multi
+        description: The team member's job specialty (multi-select).
+      - name: is_last_record
+        description: The latest job record of the team member
+      - name: is_last_employment_record
+      - name: is_active_team_member
+        description: Boolean field showing if the team member is active
+      - name: job_start_date
+        description: The start date of the job position of the team member
+      - name: job_end_date
+        description: The start date of the job position of the team member
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid
+  
   - name: prep_ci_build_artifact_ratio_daily
     description: '{{ doc("prep_ci_build_artifact_ratio_daily") }}'
     columns:

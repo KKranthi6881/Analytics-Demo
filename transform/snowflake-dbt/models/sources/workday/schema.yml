@@ -550,7 +550,6 @@ models:
       - name: management_level
       - name: job_level
       - name: is_job_profile_active
-      - name: job_workday_id
       - name: valid_from
       - name: valid_to
 
@@ -639,3 +638,14 @@ models:
   - name: workday_hcm_organization_source
   - name: workday_hcm_organization_hierarchy_detail_source
   - name: workday_hcm_cost_center_source
+  - name: workday_hcm_worker_source
+    columns:
+      - name: id
+        description: The unique identifier of the table
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: The unique identifier of the team member in workday
+      - name: compensation_grade_id
+      - name: compensation_grade_profile_id
+  - name: workday_hcm_person_name_source

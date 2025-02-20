@@ -29,7 +29,6 @@ output AS (
   SELECT
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_opportunity.dim_crm_opportunity_id,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.close_date,

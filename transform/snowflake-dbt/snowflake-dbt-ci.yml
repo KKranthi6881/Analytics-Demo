@@ -314,6 +314,7 @@
 🔍ds_exposure_dependencies_query:
   <<: *ds_exposure_dependencies_query
   script:
+    - *dbt_deps
     - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
     - echo $DIFF
     - if [ -n "$DIFF" ]; then python3 ds_dependency_check.py $DIFF; fi

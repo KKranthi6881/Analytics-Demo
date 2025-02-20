@@ -574,7 +574,7 @@
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
     LEFT JOIN rally_person
       ON email_unioned.email=rally_person.email
-    {{dbt_utils.group_by(n=43)}}
+    {{dbt_utils.group_by(n=44)}}
 
 )
 

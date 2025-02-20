@@ -12,6 +12,10 @@ import sys
 from dbt.cli.main import dbtRunner
 
 
+# Constants
+CI_PROFILE_TARGET = os.getenv("CI_PROFILE_TARGET", "").split()
+
+
 def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
     """
     Get all DS exposures that depend on a given model.
@@ -26,13 +30,12 @@ def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
     Raises:
         Exception: If dbt command fails
     """
-    ci_profile_target = os.getenv("CI_PROFILE_TARGET", "").split()
     cli_args = [
         "list",
         "--select",
         f"{model}+",
         "--resource-type=exposure",
-    ] + ci_profile_target
+    ] + CI_PROFILE_TARGET
 
     with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout
@@ -80,7 +83,7 @@ def check_exposures(models: List[str]) -> None:
         for model in cleaned_models:
             exposures = get_exposures_for_model(dbt, model)
             model_exposures = [
-                e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")
+                e for e in exposures if e.startswith("exposure:gitlab_snowflake")
             ]
             count = len(model_exposures)
 

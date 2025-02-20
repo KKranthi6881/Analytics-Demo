@@ -403,8 +403,6 @@
             THEN marketo_person.dim_crm_account_id
           WHEN customer_dot_person.dim_crm_account_id IS NOT NULL
             THEN customer_dot_person.dim_crm_account_id
-          WHEN gitlab_dotcom_person.last_name IS NOT NULL
-            THEN gitlab_dotcom_person.last_name
           WHEN gainsight_person.dim_crm_account_id IS NOT NULL
             THEN gainsight_person.dim_crm_account_id
         END AS dim_crm_account_id,

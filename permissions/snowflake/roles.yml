@@ -6234,6 +6234,8 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
+        - mailgun
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly

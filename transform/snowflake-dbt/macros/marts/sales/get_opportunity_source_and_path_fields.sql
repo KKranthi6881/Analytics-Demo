@@ -4,6 +4,8 @@
         'generated_source',
         'lead_source',
         'net_new_source_categories',
+        'sales_qualified_source',
+        'sales_qualified_source_grouped',
         'sales_path',
         'subscription_type',
         'source_buckets',

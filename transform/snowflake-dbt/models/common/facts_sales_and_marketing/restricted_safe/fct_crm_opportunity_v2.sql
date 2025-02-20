@@ -15,7 +15,14 @@
 
 prep_crm_opportunity AS (
 
-    SELECT *
+    SELECT 
+      *,
+      -- We create the surrogate keys while only considering prep_crm_opportunity because there are ambiguous fields if we do so after joining to other models
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_flag_fields()) }}             AS dim_crm_opportunity_flags_sk,
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_command_plan_fields()) }}     AS dim_crm_command_plan_sk,
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }}             AS dim_crm_opportunity_deal_sk,
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_source_and_path_fields()) }}  AS dim_crm_opportunity_source_and_path_sk,
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk,  
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = TRUE
 
@@ -23,13 +30,11 @@ prep_crm_opportunity AS (
 
   SELECT 
 
-    -- Primary Key & snapshot ID
-    prep_crm_opportunity.crm_opportunity_snapshot_id,
-    prep_crm_opportunity.snapshot_id,
+    -- Primary Key 
+    prep_crm_opportunity.dim_crm_opportunity_id,    
 
     -- Foreign Keys
-    prep_crm_opportunity.dim_crm_opportunity_id,    
-    prep_crm_opportunity.merged_opportunity_id                                                                                                AS merged_crm_opportunity_id,
+    prep_crm_opportunity.merged_opportunity_id                                       AS merged_crm_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     prep_crm_opportunity.duplicate_opportunity_id,
     prep_crm_opportunity.dim_crm_account_id,
@@ -44,19 +49,14 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.ga_client_id,
     prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     prep_crm_opportunity.contract_reset_opportunity_id,
-    prep_crm_opportunity.invoice_number,
-    {{ dbt_utils.generate_surrogate_key(get_opportunity_flag_fields()) }}                                                                           AS dim_crm_opportunity_flags_sk,
-    {{ dbt_utils.generate_surrogate_key(get_opportunity_command_plan_fields()) }}                                                             AS dim_crm_command_plan_sk,
-    {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }}                                                                     AS dim_crm_opportunity_deal_sk,
-    {{ dbt_utils.generate_surrogate_key(get_opportunity_source_and_path_fields()) }}                                                          AS dim_crm_opportunity_source_and_path_sk,
-    {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}                                                                  AS dim_crm_opportunity_partner_sk,                                                                                                                                                                                                                                         
-    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }}                                                         AS dim_sales_qualified_source_id,
-    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                                                                                 AS dim_order_type_id,
-    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                                                                         AS dim_order_type_current_id,
-    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}                                                           AS dim_dr_partner_engagement_id,
-    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                                                                           AS dim_alliance_type_id,
-    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}                                                                   AS dim_alliance_type_current_id,
-    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                                                                             AS dim_channel_type_id,
+    prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
+    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }} AS dim_sales_qualified_source_id,
+    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                         AS dim_order_type_id,
+    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                 AS dim_order_type_current_id,
+    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}   AS dim_dr_partner_engagement_id,
+    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                   AS dim_alliance_type_id,
+    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}           AS dim_alliance_type_current_id,
+    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                     AS dim_channel_type_id,
     
     -- Key Process Dates
     created_date_id,
@@ -68,8 +68,8 @@ prep_crm_opportunity AS (
     sales_last_activity_date_id,
     subscription_start_date_id,
     subscription_end_date_id,
-    {{ get_date_id('subscription_renewal_date') }} AS subscription_renewal_date_id,
-    {{ get_date_id('quote_start_date') }} AS quote_start_date_id,
+    {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
+    {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
 
     -- Stage info 
     stage_name,
@@ -162,8 +162,8 @@ prep_crm_opportunity AS (
     forecasted_churn_for_clari,
 
     -- Incremental AND Ratio Metrics
-    incremental_acv                           AS iacv,
-    net_incremental_acv                       AS net_iacv,
+    incremental_acv                                                                    AS iacv,
+    net_incremental_acv                                                                AS net_iacv,
     opportunity_based_iacv_to_net_arr_ratio,
     segment_order_type_iacv_to_net_arr_ratio,
     calculated_from_ratio_net_arr,

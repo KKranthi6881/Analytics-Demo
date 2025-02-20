@@ -12,6 +12,7 @@
         'partner_discount',
         'partner_discount_calc',
         'partner_margin_percentage',
+        'partner_track',
         'platform_partner',
         'resale_partner_track',
         'resale_partner_name',

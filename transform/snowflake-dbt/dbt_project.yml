@@ -371,7 +371,7 @@ models:
         +schema: linkedin_ads
 
       mailgun:
-        +schema: mailgun
+        +schema: sensitive
 
       marketo:
         +schema: marketo
@@ -732,9 +732,6 @@ models:
           +schema: restricted_safe_workspace_product
           +tags: ["safe"]
           secure: true
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
 
       workspace_sales:
         +materialized: table

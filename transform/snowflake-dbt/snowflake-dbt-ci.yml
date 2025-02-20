@@ -301,7 +301,6 @@
       - merge_request
   allow_failure: true
   before_script:
-    - cd transform/snowflake-dbt/
     - export CI_PROFILE_TARGET="--profiles-dir profile --target ci"
     - echo $CI_PROFILE_TARGET
 

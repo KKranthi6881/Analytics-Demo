@@ -5,7 +5,6 @@ Module for checking data science exposures for models.
 import sys
 import os
 import argparse
-import logging
 from typing import List
 from dbt.cli.main import dbtRunner
 
@@ -22,12 +21,20 @@ def check_exposures(model_ids: List) -> None:
 
     # Do a single dbt list command for all models
     models_str = " ".join(model_ids)
-    cli_args = ["list", "--select", f"{models_str}+", "--resource-type=exposure"]
+
+    # Add profile args from CI environment if they exist
+    ci_profile_target = os.getenv("CI_PROFILE_TARGET", "").split()
+    cli_args = [
+        "list",
+        "--select",
+        f"{models_str}+",
+        "--resource-type=exposure",
+    ] + ci_profile_target
 
     print(f"\nChecking model(s): {models_str}")
+    print(f"Running command: dbt {' '.join(cli_args)}")
 
     # Suppress dbt stdout
-
     with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout
         sys.stdout = devnull

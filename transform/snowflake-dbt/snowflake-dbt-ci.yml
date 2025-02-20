@@ -301,6 +301,7 @@
       - merge_request
   allow_failure: true
   before_script:
+    - cd transform/snowflake-dbt/
     - export CI_PROFILE_TARGET="--profiles-dir profile --target ci"
     - echo $CI_PROFILE_TARGET
 
@@ -309,9 +310,9 @@
   script:
     - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
     - echo $DIFF
-    - python3 transform/snowflake-dbt/ds_dependency_check.py $DIFF
+    - if [ -n "$DIFF" ]; then python3 ds_dependency_check.py $DIFF; fi
   variables:
-    DBT_PROFILE_TARGET: prod
+    LOGURU_COLORIZE: "true"
 
 # ======
 # Lint dbt SQL

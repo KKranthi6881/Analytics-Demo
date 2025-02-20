@@ -46,6 +46,11 @@ def check_exposures(model_ids: List) -> None:
     print("\nResult:")
     print(res.result)
 
+    # Check if dbt command failed
+    if not res.success:
+        print(f"\nError running dbt: {res.exception}")
+        raise Exception(f"dbt command failed: {res.exception}")
+
     exposures = res.result if res.result is not None else []
 
     # Check each model for exposures

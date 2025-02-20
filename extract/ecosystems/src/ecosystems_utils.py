@@ -18,7 +18,6 @@ class Config:
     request_timeout: int
     encoding: str
     schema_name: str = "ecosystems"
-    table_name: str = "events"
     backfill_hours = 12
     overlapping_hours = 2
 

@@ -220,7 +220,7 @@ def check_response(ecosystems_domains: list, event, start_date, end_date):
     return False
 
 
-def upload_to_snowflake(file: str, event: str) -> None:
+def upload_to_snowflake(file: str, table_name: str) -> None:
     """
     Upload data to Snowflake
     """
@@ -228,8 +228,8 @@ def upload_to_snowflake(file: str, event: str) -> None:
 
     snowflake_stage_load_copy_remove(
         file=file,
-        stage=f"{config.schema_name}.ecosystems_load_{event}",
-        table_path=f"{config.schema_name}.{config.table_name}_{event}",
+        stage=f"{config.schema_name}.ecosystems_load",
+        table_path=f"{config.schema_name}.{table_name}",
         engine=snowflake_engine,
         on_error="ABORT_STATEMENT",
     )
@@ -250,7 +250,7 @@ def load_endpoints():
         f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"
     )
 
-    for endpoint in config.endpoints:
+
 
         # is_bad_request = check_response(config.endpoints, event, start_date, end_date)
         #
@@ -260,7 +260,7 @@ def load_endpoints():
         # else:
         #     info("Extracting logs")
         #
-        results = extract_logs(start_date, end_date)
+    results = extract_logs(start_date, end_date)
     #
     #     info(f"Results length: {len(results)}")
     #
@@ -273,7 +273,7 @@ def load_endpoints():
     #         with open(file_name, mode="w", encoding=config.encoding) as outfile:
     #             json.dump(group, outfile)
     #
-    #         upload_to_snowflake(file=file_name, event=event)
+    #         upload_to_snowflake(file=file_name, table_name=event)
 
 
 if __name__ == "__main__":

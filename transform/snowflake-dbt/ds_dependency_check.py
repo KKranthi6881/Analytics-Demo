@@ -3,6 +3,7 @@ Module for checking data science exposures for models.
 """
 
 import sys
+import os
 import argparse
 import logging
 from typing import List
@@ -32,7 +33,26 @@ class DbtDependencyCheck:
 
         # Do a single dbt list command for all models
         models_str = " ".join(model_ids)
-        cli_args = ["list", "--select", f"{models_str}+", "--resource-type=exposure"]
+
+        # Default to local dbt settings unless CI_PROFILE_TARGET is set
+        if os.getenv("CI_PROFILE_TARGET"):
+            cli_args = [
+                "list",
+                "--select",
+                f"{models_str}+",
+                "--resource-type=exposure",
+                "--profiles-dir",
+                "profile",
+                "--target",
+                "ci",
+            ]
+        else:
+            cli_args = [
+                "list",
+                "--select",
+                f"{models_str}+",
+                "--resource-type=exposure",
+            ]
 
         # tmpstdout = sys.stdout
         # sys.stdout = None
@@ -43,7 +63,7 @@ class DbtDependencyCheck:
         print(res)
         print("\nResult:")
         print(res.result)
-        
+
         exposures = res.result if res.result is not None else []
 
         # Check each model for exposures

@@ -110,11 +110,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Check if dbt models have downstream DS exposures"
     )
-    parser.add_argument("INPUT", nargs="+", help="List of model names to check")
+    parser.add_argument("models", nargs="+", help="List of model names to check")
     args = parser.parse_args()
 
     try:
-        check_exposures(args.INPUT)
+        check_exposures(args.models)
     except Exception as e:
         print(f"Error running dependency check: {str(e)}")
         sys.exit(1)

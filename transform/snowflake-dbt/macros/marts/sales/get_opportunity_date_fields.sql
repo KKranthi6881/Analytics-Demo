@@ -1,4 +1,4 @@
-{% macro get_date_fields_for_opportunities(date_mappings) %}
+{% macro get_opportunity_date_fields(date_mappings) %}
     SELECT
         -- Field selections
         crm_opportunity_snapshot_id,

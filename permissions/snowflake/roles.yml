@@ -4608,6 +4608,7 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
+        - zuora_query_api
       warehouses:
         - dev_xs
       owns:

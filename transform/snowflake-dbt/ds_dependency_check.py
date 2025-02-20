@@ -22,23 +22,28 @@ def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
 
     Returns:
         List of exposure names that depend on this model
-    
+
     Raises:
         Exception: If dbt command fails
     """
-    ci_profile_target = os.getenv('CI_PROFILE_TARGET', '').split()
-    cli_args = ["list", "--select", f"{model}+", "--resource-type=exposure"] + ci_profile_target
-    
+    ci_profile_target = os.getenv("CI_PROFILE_TARGET", "").split()
+    cli_args = [
+        "list",
+        "--select",
+        f"{model}+",
+        "--resource-type=exposure",
+    ] + ci_profile_target
+
     with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout
         sys.stdout = devnull
         res = dbt.invoke(cli_args)
         sys.stdout = old_stdout
-    
+
     # Check for dbt command failure
     if not res.success:
         raise Exception(f"dbt command failed: {res.exception}")
-        
+
     return res.result if res.result is not None else []
 
 
@@ -46,7 +51,7 @@ def check_exposures(model_ids: List[str]) -> None:
     """
     Check for data science exposures for each model.
     Prints findings and raises error if exposures are found.
-    
+
     Args:
         model_ids: List of model IDs to check for DS exposure dependencies
 
@@ -60,19 +65,23 @@ def check_exposures(model_ids: List[str]) -> None:
     # Clean model names
     cleaned_models = []
     for model in model_ids:
-        cleaned_models.extend(name.strip() for name in model.split('\n') if name.strip())
-    
+        cleaned_models.extend(
+            name.strip() for name in model.split("\n") if name.strip()
+        )
+
     if not cleaned_models:
         print("No models to check")
         return
-    
+
     print(f"\nChecking model(s): {', '.join(cleaned_models)}")
 
     try:
         # Check each model for exposures
         for model in cleaned_models:
             exposures = get_exposures_for_model(dbt, model)
-            model_exposures = [e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")]
+            model_exposures = [
+                e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")
+            ]
             count = len(model_exposures)
 
             if count > 0:
@@ -92,11 +101,15 @@ def check_exposures(model_ids: List[str]) -> None:
         raise
 
     if has_exposure:
-        raise ValueError("One or more models have DS exposures that depend on them. Please check these models before proceeding!")
+        raise ValueError(
+            "One or more models have DS exposures that depend on them. Please check these models before proceeding!"
+        )
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Check if dbt models have downstream DS exposures")
+    parser = argparse.ArgumentParser(
+        description="Check if dbt models have downstream DS exposures"
+    )
     parser.add_argument("INPUT", nargs="+", help="List of model names to check")
     args = parser.parse_args()
 

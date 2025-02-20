@@ -53,7 +53,7 @@ unioned AS (
   'Missing opportunity_development_representative'    AS opportunity_development_representative,
   'Missing sdr_or_bdr'                                AS sdr_or_bdr,
   'Missing iqm_submitted_by_role'                     AS iqm_submitted_by_role,
-  'Missing sdr_pipeline_contribution'                 AS sdr_pipeline_contribution
+  0                                                   AS sdr_pipeline_contribution
 
 )
 SELECT *

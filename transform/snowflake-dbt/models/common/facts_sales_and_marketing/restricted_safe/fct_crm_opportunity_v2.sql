@@ -22,7 +22,7 @@ prep_crm_opportunity AS (
       {{ dbt_utils.generate_surrogate_key(get_opportunity_command_plan_fields()) }}     AS dim_crm_command_plan_sk,
       {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }}             AS dim_crm_opportunity_deal_sk,
       {{ dbt_utils.generate_surrogate_key(get_opportunity_source_and_path_fields()) }}  AS dim_crm_opportunity_source_and_path_sk,
-      {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk,  
+      {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk  
     FROM {{ref('prep_crm_opportunity')}}
     WHERE is_live = TRUE
 
@@ -62,7 +62,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.dim_crm_opportunity_deal_sk,
     prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
     prep_crm_opportunity.dim_crm_opportunity_partner_sk, 
-     
+
     -- Key Process Dates
     created_date_id,
     sales_accepted_date_id,

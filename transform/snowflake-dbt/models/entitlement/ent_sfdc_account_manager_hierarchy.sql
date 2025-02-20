@@ -1,8 +1,10 @@
-{{ config(
-    materialized = 'table'
+{{
+  config(
+    materialized='table',
     tags=["mnpi_exception"],
     snowflake_warehouse=generate_warehouse_name('XL')
-) }}
+  )
+}}
 
 {{ simple_cte([
     ('mart_crm_account', 'mart_crm_account'),

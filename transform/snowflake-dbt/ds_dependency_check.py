@@ -1,40 +1,58 @@
 """
 Module for checking data science exposures for models.
+Automatically detects when dbt model changes could impact Data Science exposures by finding
+any DS exposures that list the changed models in their depends_on configuration.
 """
 
-import sys
-import os
+from typing import List, Optional, Tuple
 import argparse
-from typing import List
+import os
+import sys
+
 from dbt.cli.main import dbtRunner
 
 
 def get_exposures_for_model(dbt: dbtRunner, model: str) -> List[str]:
-    """Get exposures for a single model"""
-    # Get CI profile target if set
-    ci_profile_target = os.getenv("CI_PROFILE_TARGET", "").split()
-    cli_args = [
-        "list",
-        "--select",
-        f"{model}+",
-        "--resource-type=exposure",
-    ] + ci_profile_target
+    """
+    Get all DS exposures that depend on a given model.
 
+    Args:
+        dbt: dbt runner instance to execute commands
+        model: Name of the model to check
+
+    Returns:
+        List of exposure names that depend on this model
+    
+    Raises:
+        Exception: If dbt command fails
+    """
+    ci_profile_target = os.getenv('CI_PROFILE_TARGET', '').split()
+    cli_args = ["list", "--select", f"{model}+", "--resource-type=exposure"] + ci_profile_target
+    
     with open(os.devnull, "w") as devnull:
         old_stdout = sys.stdout
         sys.stdout = devnull
         res = dbt.invoke(cli_args)
         sys.stdout = old_stdout
-
+    
+    # Check for dbt command failure
+    if not res.success:
+        raise Exception(f"dbt command failed: {res.exception}")
+        
     return res.result if res.result is not None else []
 
 
-def check_exposures(model_ids: List) -> None:
+def check_exposures(model_ids: List[str]) -> None:
     """
-    Check for data science exposures for each model
-
+    Check for data science exposures for each model.
+    Prints findings and raises error if exposures are found.
+    
     Args:
-        model_ids: List of model IDs to check
+        model_ids: List of model IDs to check for DS exposure dependencies
+
+    Raises:
+        ValueError: If any model has downstream DS exposures
+        Exception: If dbt command fails to execute
     """
     has_exposure = False
     dbt = dbtRunner()
@@ -42,42 +60,48 @@ def check_exposures(model_ids: List) -> None:
     # Clean model names
     cleaned_models = []
     for model in model_ids:
-        cleaned_models.extend(
-            name.strip() for name in model.split("\n") if name.strip()
-        )
-
+        cleaned_models.extend(name.strip() for name in model.split('\n') if name.strip())
+    
+    if not cleaned_models:
+        print("No models to check")
+        return
+    
     print(f"\nChecking model(s): {', '.join(cleaned_models)}")
 
-    # Check each model for exposures
-    for model in cleaned_models:
-        exposures = get_exposures_for_model(dbt, model)
-        model_exposures = [
-            e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")
-        ]
-        count = len(model_exposures)
+    try:
+        # Check each model for exposures
+        for model in cleaned_models:
+            exposures = get_exposures_for_model(dbt, model)
+            model_exposures = [e for e in exposures if e.startswith(f"exposure:gitlab_snowflake")]
+            count = len(model_exposures)
 
-        if count > 0:
-            has_exposure = True
-            print(f"\nFound {count} DS exposures for {model}:")
+            if count > 0:
+                has_exposure = True
+                print(f"\nFound {count} DS exposures for {model}:")
+                print("----------------------------------------")
+            else:
+                print(f"\nNo DS exposures found for {model}")
+
+            for exposure in model_exposures:
+                print(exposure)
+
             print("----------------------------------------")
-        else:
-            print(f"\nNo DS exposures found for {model}")
 
-        for exposure in model_exposures:
-            print(exposure)
-
-        print("----------------------------------------")
+    except Exception as e:
+        print(f"Error checking exposures: {str(e)}")
+        raise
 
     if has_exposure:
-        raise ValueError("Check these models before proceeding!")
+        raise ValueError("One or more models have DS exposures that depend on them. Please check these models before proceeding!")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("INPUT", nargs="+")
+    parser = argparse.ArgumentParser(description="Check if dbt models have downstream DS exposures")
+    parser.add_argument("INPUT", nargs="+", help="List of model names to check")
     args = parser.parse_args()
 
     try:
         check_exposures(args.INPUT)
     except Exception as e:
+        print(f"Error running dependency check: {str(e)}")
         sys.exit(1)

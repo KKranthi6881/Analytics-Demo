@@ -18,7 +18,6 @@ fct_events AS (
   SELECT
     prep_event_all.event_pk, 
     prep_event_all.event_id,
-    prep_event_all.event_name,
     prep_event_all.ultimate_parent_namespace_id,
     prep_event_all.dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be updated to user_id in a future MR.
     {{ get_keyed_nulls('prep_user.dim_user_sk') }} AS dim_user_sk,

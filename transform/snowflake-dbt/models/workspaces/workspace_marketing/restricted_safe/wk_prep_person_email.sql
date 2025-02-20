@@ -230,7 +230,8 @@
         email_log_v2.email_id AS email,
         company_person.email_opt_out_gc AS is_opted_out,
         company_person.sfdc_account_id AS dim_crm_account_id,
-        company_person.title
+        company_person.title,
+        company_person.gsid AS gainsight_company_id
     FROM email_log_v2
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
@@ -540,6 +541,7 @@
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
         gainsight_person.gainsight_person_id,
+        gainsight_person.gainsight_company_id,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,

@@ -24,7 +24,7 @@ class DbtDependencyCheck:
     def check_exposures(self, model_ids: List) -> None:
         """
         Check for data science exposures for each model
-        
+
         Args:
             model_ids: List of model IDs to check
         """
@@ -38,27 +38,27 @@ class DbtDependencyCheck:
         sys.stdout = None
         res = self.dbt.invoke(cli_args)
         sys.stdout = tmpstdout
-        
+
         exposures = res.result if res.result is not None else []
 
         # Check each model for exposures
         for model in model_ids:
             model = model.strip()
-            
+
             count = len(exposures)
 
             if count > 0:
                 has_exposure = True
                 print(f"Found {count} DS exposures for {model}:")
-                print('----------------------------------------')
+                print("----------------------------------------")
 
             else:
                 print(f"No DS exposures found for {model}")
-                
+
             for exposure in exposures:
-              print(exposure)
-              
-            print('----------------------------------------')
+                print(exposure)
+
+            print("----------------------------------------")
 
         if has_exposure:
             raise ValueError("Check these models before proceeding!")

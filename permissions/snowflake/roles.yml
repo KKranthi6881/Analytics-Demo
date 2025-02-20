@@ -4817,6 +4817,7 @@ roles:
         - data_team_analyst
         - data_manager
         - data_science_readonly
+        - data_science_sensitive
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly

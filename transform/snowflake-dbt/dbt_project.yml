@@ -372,9 +372,6 @@ models:
 
       mailgun:
         +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
 
       marketo:
         +schema: marketo

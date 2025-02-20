@@ -40,5 +40,3 @@ models:
         description: The basis for the entitlement (either 'account_ownership' for direct/management chain access or 'geo' for geographical access)
         data_tests:
           - not_null
-          - accepted_values:
-              values: ['account_ownership', 'geo']

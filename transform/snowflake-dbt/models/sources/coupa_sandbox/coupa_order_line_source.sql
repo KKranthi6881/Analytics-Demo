@@ -13,7 +13,7 @@ renamed AS (
     line_num::INT                                                    AS line_num,
     order_header_id::INT                                             AS order_header_id,
     order_header_number::INT                                         AS order_header_number,
-    LISTAGG(line.line_description, '| ') WITHIN GROUP (ORDER BY line.line_num)::VARCHAR      AS line_descriptions,
+    description::VARCHAR                                             AS line_description,
     NULLIF(line.custom_fields['amort-start-date'], '')::DATE         AS line_start_date,
     NULLIF(line.custom_fields['amort-end-date'], '')::DATE           AS line_end_date,
     commodity_id::VARCHAR                                            AS commodity_id,

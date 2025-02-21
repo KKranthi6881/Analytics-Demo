@@ -4608,6 +4608,7 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
+        - zuora_query_api
       warehouses:
         - dev_xs
       owns:
@@ -4817,6 +4818,7 @@ roles:
         - data_team_analyst
         - data_manager
         - data_science_readonly
+        - data_science_sensitive
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -6234,6 +6236,8 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
+        - mailgun
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly

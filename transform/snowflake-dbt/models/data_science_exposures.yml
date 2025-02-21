@@ -78,7 +78,7 @@ exposures:
       - ref('mart_arr_snapshot_bottom_up') 
       - ref('mart_arr_snapshot_model') 
       - ref('mart_crm_opportunity_daily_snapshot') 
-      - ref('mart_product_usage_paid_user_metrics_monthly_ultimate') 
+      - ref('mart_product_usage_paid_user_metrics_monthly') 
       - ref('monthly_stage_usage_by_account_ultimate') 
       - ref('prep_snowplow_page_views_all') 
       - source('salesforce', 'task') 

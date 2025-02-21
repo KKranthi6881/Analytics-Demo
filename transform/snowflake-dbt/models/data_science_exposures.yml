@@ -183,7 +183,7 @@ exposures:
       - ref('zendesk_tickets_xf')
       - source('salesforce', 'event')
       - source('salesforce', 'task')
-      - source('salesforce', 'hg_insights__hgtechnographic__c') 
+      - source('salesforce', 'hg_insights_technographics') 
     owner:
       name: Kevin Dietz
       email: kdietz@gitlab.com
@@ -225,7 +225,7 @@ exposures:
       - ref('mart_arr_snapshot_model')
       - ref('mart_product_usage_paid_user_metrics_monthly')
       - ref('rpt_product_usage_health_score')
-      - source('salesforce', 'hg_insights__hgtechnographic__c') 
+      - source('salesforce', 'hg_insights_technographics') 
       - source('snapshots', 'sfdc_account_snapshots')
     owner:
       name: Kevin Dietz

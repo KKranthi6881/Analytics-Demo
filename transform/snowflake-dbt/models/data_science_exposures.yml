@@ -92,7 +92,7 @@ exposures:
     maturity: high
     url: https://gitlab.com/gitlab-data/data-science-projects/propensity-to-purchase/-/blob/main/prod/saas-trials/ptp_trials_base_query.sql
     depends_on:
-      - ref('common_mapping.map_gitlab_dotcom_xmau_metrics') 
+      - ref('map_gitlab_dotcom_xmau_metrics') 
       - ref('dim_behavior_event') 
       - ref('dim_behavior_operating_system') 
       - ref('dim_namespace') 
@@ -119,7 +119,7 @@ exposures:
     maturity: high
     url: https://gitlab.com/gitlab-data/data-science-projects/propensity-to-purchase/-/blob/main/prod/saas-free/ptp_free_query.sql
     depends_on:
-      - ref('common_mapping.map_gitlab_dotcom_xmau_metrics') 
+      - ref('map_gitlab_dotcom_xmau_metrics') 
       - ref('dim_behavior_event') 
       - ref('dim_behavior_operating_system') 
       - ref('dim_marketing_contact_no_pii') 

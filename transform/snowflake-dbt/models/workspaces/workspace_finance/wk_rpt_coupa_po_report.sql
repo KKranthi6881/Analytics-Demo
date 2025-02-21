@@ -25,9 +25,9 @@ netsuite_department AS (
     FROM {{ ref(netsuite_departments_source)}}
 )
 
-SELECT header.po_number AS po_number,
+SELECT header.po_id AS po_number,
     supplier.supplier_name AS vendor,
-    LISTAGG(line.line_description, '| ') AS description,
+    line.line_descriptions AS description,
     SPLIT_PART(netsuite_department.department_full_name,':',1) AS department,
     SPLIT_PART(netsuite_department.department_full_name,':',2) AS subdepartment,
     commodity.commodity_name AS commodity,

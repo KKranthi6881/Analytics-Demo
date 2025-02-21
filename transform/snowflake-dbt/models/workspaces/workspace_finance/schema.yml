@@ -1243,4 +1243,8 @@ models:
       - name: total_contract_value
         description: total value of aggregrated PO lines by PO number
         
-      
+  - name: wk_mart_atr_new_sku_detail
+    description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
+    columns:
+      - name: arr
+

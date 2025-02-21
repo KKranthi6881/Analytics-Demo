@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_repo_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -101,7 +101,7 @@ for config in clone_table_config:
 
     clone_dag = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=f"snowflake-clone-{config.get('source_table').replace('_', '-')}",
         name=f"snowflake-clone-{config.get('source_table').replace('_', '-')}",
         secrets=secrets,

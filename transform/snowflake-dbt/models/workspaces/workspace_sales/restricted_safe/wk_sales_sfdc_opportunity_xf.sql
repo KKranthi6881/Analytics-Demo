@@ -140,7 +140,7 @@ WITH edm_opty AS (
     edm_opty.opportunity_term,
     edm_opty.primary_campaign_source_id            AS primary_campaign_source_id,
     edm_opty.sales_path                            AS sales_path,
-    edm_opty.sales_type                            AS sales_type,
+    edm_opty.subscription_type                     AS sales_type,
     edm_opty.subscription_type                     AS subscription_type,
     edm_opty.stage_name                            AS stage_name,
     edm_opty.order_type                            AS order_type_stamped,

@@ -269,6 +269,7 @@ Filters:
     flattened_with_installation_id.client_name,
     flattened_with_installation_id.client_version,
     flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.gsc_is_gitlab_team_member,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -379,6 +380,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2024-11-27"
+    updated_date="2025-01-21"
 ) }}
 

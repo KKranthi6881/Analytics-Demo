@@ -84,6 +84,8 @@ WITH zuora_product AS (
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
             OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
             OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
         THEN FALSE
         ELSE TRUE
@@ -113,6 +115,8 @@ WITH zuora_product AS (
             OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
             OR product_rate_plan_charge_name LIKE '%Administration%' 
             OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,
@@ -173,7 +177,7 @@ WITH zuora_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@rakhireddy",
     created_date="2020-12-16",
-    updated_date="2024-09-20"
+    updated_date="2025-01-13"
 ) }}

@@ -43,7 +43,6 @@ final AS (
     
     --snapshot fields
     stage_name,
-    sales_type,
     subscription_type,
     deal_path,
     sales_qualified_source,

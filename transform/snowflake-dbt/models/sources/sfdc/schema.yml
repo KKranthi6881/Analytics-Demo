@@ -407,7 +407,7 @@ models:
           - unique
 
   - name: sfdc_opportunity_source
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         description: Source model for SFDC Opportunities. Deleted records must be filtered out to maintain parity with v1
@@ -946,6 +946,15 @@ models:
     description: '{{ doc("sfdc_account_share_source") }}'
     columns:
       - name: account_share_id
+        tags: ["tdf", "sfdc"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: sfdc_account_team_member_source
+    description: '{{ doc("sfdc_account_team_member_source") }}'
+    columns:
+      - name: account_team_member_id
         tags: ["tdf", "sfdc"]
         data_tests:
           - not_null

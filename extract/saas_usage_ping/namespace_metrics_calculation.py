@@ -17,6 +17,7 @@ from fire import Fire
 from engine_factory import EngineFactory
 from internal_events_namespace_metrics import InternalEventsNamespaceMetrics
 from utils import Utils
+from gitlabdata.orchestration_utils import execute_query_str
 
 
 class NamespaceMetricsCalculation:
@@ -32,7 +33,7 @@ class NamespaceMetricsCalculation:
         chunk_no=0,
         number_of_tasks=0,
         namespace_metrics_filter=None,
-        metrics_type="saas_usage_ping",
+        metrics_type="database_namespace_metrics",
     ):
         if ping_date is not None:
             self.end_date = datetime.datetime.strptime(ping_date, "%Y-%m-%d").date()
@@ -209,7 +210,7 @@ class NamespaceMetricsCalculation:
         )
 
         try:
-            conn.execute(f"{sql_ready}")
+            execute_query_str(conn, sql_ready)
         except Exception as programming_error:
             error_message = self.error_message(input_error=str(programming_error))
 
@@ -224,7 +225,7 @@ class NamespaceMetricsCalculation:
                 metric_sql_select=sql_select,
                 error_text=error_message,
             )
-            conn.execute(insert_error_record)
+            execute_query_str(conn, insert_error_record)
 
     def chunks(self, namespace_size: int) -> tuple:
         """

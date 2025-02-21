@@ -379,7 +379,20 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
+    CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.job_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.business_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS business_title,
     staff_hist.job_workday_id_current                                                                            AS job_id,
     job_profiles.job_family                                                                                      AS job_family,
     COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
@@ -411,6 +424,7 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
       AND listing_stage.date_actual = bonus.bonus_date
@@ -449,7 +463,20 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
+        CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.job_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.business_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS business_title,
     staff_hist.job_workday_id_current                                                                            AS job_id,
     job_profiles.job_family                                                                                      AS job_family,
     COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
@@ -491,6 +518,7 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
       AND listing_stage.date_actual = bonus.bonus_date

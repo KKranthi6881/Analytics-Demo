@@ -649,3 +649,4 @@ models:
       - name: compensation_grade_id
       - name: compensation_grade_profile_id
   - name: workday_hcm_person_name_source
+  - name: workday_absence_source

@@ -669,7 +669,7 @@ models:
       - name: scheduled_work_hours
         description: The scheduled working hours of the team member per day
       - name: fte_percent
-        description: 
+        description: Not sure about this
       - name: datetime_approved
         description: The timestamp of the absence approval event
       - name: country

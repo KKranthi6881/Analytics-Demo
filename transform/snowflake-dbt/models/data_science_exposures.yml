@@ -63,11 +63,11 @@ exposures:
     maturity: high
     url: https://gitlab.com/gitlab-data/data-science-projects/propensity-to-contract-and-churn/-/blob/main/prod/propensity_downtier.sql
     depends_on:
+      - ref('bdg_namespace_order_subscription')
       - ref('customers_db_orders_source') 
       - ref('dim_billing_account') 
       - ref('dim_crm_account_daily_snapshot') 
       - ref('dim_namespace') 
-      - ref('dim_namespace_order_subscription') 
       - ref('dim_ping_instance') 
       - ref('dim_project') 
       - ref('dim_subscription') 

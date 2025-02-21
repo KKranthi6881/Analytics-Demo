@@ -29,4 +29,5 @@ absence AS (
 
 SELECT *
 FROM absence
-WHERE hours_taken > 0
+WHERE hours_taken > 0            --0 for cancelled requests
+  AND scheduled_work_hours > 0   --0 for team members who terminated prior to time off date

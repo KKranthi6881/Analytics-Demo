@@ -669,9 +669,9 @@ models:
       - name: scheduled_work_hours
         description: The scheduled working hours of the team member per day
       - name: fte_percent
-        description: Not sure about this
+        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members. 
       - name: datetime_approved
         description: The timestamp of the absence approval event
       - name: country
-        description: country of absence or home country of team member?
+        description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
   

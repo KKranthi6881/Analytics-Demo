@@ -37,7 +37,7 @@
 
     FROM fct_mrr
     WHERE subscription_status IN ('Active', 'Cancelled')
-    {{ dbt_utils.group_by(n=6) }}
+    {{ dbt_utils.group_by(n=9) }}
 
 ), joined AS (
 

@@ -56,7 +56,7 @@ def check_exposures(models: List[str]) -> None:
     Prints findings and raises error if exposures are found.
 
     Args:
-        models: List of model IDs to check for DS exposure dependencies
+        models: List of models to check for DS exposure dependencies
 
     Raises:
         ValueError: If any model has downstream DS exposures

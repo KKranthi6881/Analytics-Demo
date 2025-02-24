@@ -261,7 +261,7 @@
       ping_instance_wave_sm.pipeline_schedules_all_time_event,
       ping_instance_wave_sm.pipeline_schedules_all_time_user,
       -- CI Lighthouse Metric
-      ping_instance_wave_sm.ci_builds_28_days_event_16_9,
+      ping_instance_wave_sm.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flags
       IFF(ping_instance_wave_sm.instance_user_count != seat_link.active_user_count,
           ping_instance_wave_sm.instance_user_count, NULL)                                               AS instance_user_count_not_aligned,

@@ -247,7 +247,7 @@
       "counts.ci_pipeline_schedules"                                                                            AS pipeline_schedules_all_time_event,
       "usage_activity_by_stage.verify.ci_pipeline_schedules"                                                    AS pipeline_schedules_all_time_user,
       -- CI Lighthouse Metric
-      "counts.count_total_create_ci_build_monthly"  AS ci_builds_28_days_event_16_9,
+      "counts.count_total_create_ci_build_monthly"  AS ci_builds_28_days_event_post_16_9,
       -- Data Quality Flags
       IFF(license_utilization = 0
             AND billable_user_count > 0,

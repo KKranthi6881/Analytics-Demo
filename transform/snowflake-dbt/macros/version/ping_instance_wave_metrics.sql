@@ -187,6 +187,6 @@ MAX(CASE WHEN metrics_path = 'redis_hll_counters.user_packages.user_packages_tot
 MAX(CASE WHEN metrics_path = 'redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS issues_edit_28_days_user,
 
 --CI Lighthouse metric
-MAX(CASE WHEN metrics_path = 'counts.count_total_create_ci_build_monthly' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_builds_28_days_event_16_9
+MAX(CASE WHEN metrics_path = 'counts.count_total_create_ci_build_monthly' THEN {{ null_negative_numbers("metric_value") }} ELSE 0 END ) AS ci_builds_28_days_event_post_16_9
 
 {%- endmacro -%}

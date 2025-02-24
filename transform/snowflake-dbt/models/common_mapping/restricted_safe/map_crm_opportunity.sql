@@ -23,24 +23,17 @@ WITH crm_account_dimensions AS (
     SELECT *
     FROM {{ ref('dim_sales_segment') }}
 
-), sfdc_opportunity AS (
-
-    SELECT *
-    FROM {{ ref('sfdc_opportunity') }}
-
 ), opportunity_fields AS(
 
     SELECT
-
-      opportunity_id                                            AS dim_crm_opportunity_id,
-      account_id                                                AS dim_crm_account_id,
-      owner_id                                                  AS dim_crm_user_id,
-      deal_path,
-      order_type_stamped                                        AS order_type,
-      sales_segment,
-      sales_qualified_source
-
-    FROM sfdc_opportunity
+    dim_crm_opportunity_id,
+    dim_crm_account_id,
+    dim_crm_user_id,
+    deal_path,
+    order_type,
+    sales_segment,
+    sales_qualified_source
+  FROM {{ ref('dim_crm_opportunity') }}
 
 ), opportunities_with_keys AS (
 

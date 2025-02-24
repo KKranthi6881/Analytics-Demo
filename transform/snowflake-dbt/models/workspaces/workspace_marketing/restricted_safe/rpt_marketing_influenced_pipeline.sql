@@ -110,7 +110,6 @@ SELECT
   snapshot.dim_parent_crm_account_id,
   account.parent_crm_account_name,
   live.opportunity_category,
-  live.sales_type,
   live.subscription_type,
   live.order_type,
   live.sales_qualified_source_name,
@@ -245,7 +244,6 @@ combined_models AS (
 
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
     opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
@@ -405,7 +403,6 @@ combined_models AS (
 
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
     opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,

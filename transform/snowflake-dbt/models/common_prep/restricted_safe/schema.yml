@@ -221,7 +221,7 @@ models:
 
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
-    latest_version: 1
+    latest_version: 2
     versions:
       - v: 2
         data_tests:
@@ -370,6 +370,8 @@ models:
               Amount on an opportunity that is from Investment Services only
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+          - name: number_of_sa_activity_tasks
+            description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
 
   - name: prep_crm_opportunity_live
     description: '{{ doc("prep_crm_opportunity_live") }}'
@@ -606,7 +608,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -925,7 +927,7 @@ models:
       - name: sales_qualified_source_live
       - name: sales_segment
       - name: sales_segmentation_employees
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped
@@ -1232,7 +1234,7 @@ models:
       - name: sales_qualified_source
       - name: sales_qualified_source_grouped
       - name: sales_segment
-      - name: sales_type
+      - name: subscription_type
       - name: sao_crm_opp_owner_area_stamped
       - name: sao_crm_opp_owner_geo_stamped
       - name: sao_crm_opp_owner_region_stamped

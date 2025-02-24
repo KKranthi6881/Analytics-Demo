@@ -275,7 +275,7 @@ non_ramp_renewal AS (
         END AS is_last_in_lineage,
         prep_subscription_prep.dim_crm_opportunity_id,
         prep_crm_opportunity_prep.opportunity_category,
-        prep_crm_opportunity_prep.sales_type,
+        prep_crm_opportunity_prep.subscription_type,
         prep_crm_opportunity_prep.opportunity_term
     FROM ramp_order
     LEFT JOIN prep_subscription_prep
@@ -364,7 +364,7 @@ ramp_1_all_versions AS (
         prep_subscription_prep.dim_crm_opportunity_id,
         ramp_1_start.opportunity_term,
         ramp_1_start.opportunity_category,
-        ramp_1_start.sales_type
+        ramp_1_start.subscription_type
     FROM ramp_1_start
     LEFT JOIN prep_subscription_prep
         ON prep_subscription_prep.subscription_name = ramp_1_start.subscription_name
@@ -417,7 +417,7 @@ ramp_non_1_all_versions AS (
         prep_subscription_prep.dim_crm_opportunity_id,
         ramp_non_1_end.opportunity_term,
         ramp_non_1_end.opportunity_category,
-        ramp_non_1_end.sales_type
+        ramp_non_1_end.subscription_type
     FROM ramp_non_1_end
     LEFT JOIN prep_subscription_prep
         ON prep_subscription_prep.subscription_name = ramp_non_1_end.subscription_name
@@ -519,7 +519,7 @@ legacy_ramps_final AS (
         unioned_legacy_ramps.dim_crm_opportunity_id,
         prep_crm_opportunity_prep.opportunity_term,
         prep_crm_opportunity_prep.opportunity_category,
-        prep_crm_opportunity_prep.sales_type
+        prep_crm_opportunity_prep.subscription_type
     FROM unioned_legacy_ramps
     LEFT JOIN all_legacy_ramps_term_one_line_account
         ON all_legacy_ramps_term_one_line_account.dim_billing_account_id = unioned_legacy_ramps.dim_billing_account_id
@@ -576,7 +576,7 @@ new_ramps_final AS (
         prep_subscription_prep.dim_crm_opportunity_id,
         prep_crm_opportunity_prep.opportunity_term,
         prep_crm_opportunity_prep.opportunity_category,
-        prep_crm_opportunity_prep.sales_type
+        prep_crm_opportunity_prep.subscription_type
     FROM prep_subscription_prep
     LEFT JOIN prep_crm_opportunity_prep
         ON prep_subscription_prep.dim_crm_opportunity_id = prep_crm_opportunity_prep.dim_crm_opportunity_id

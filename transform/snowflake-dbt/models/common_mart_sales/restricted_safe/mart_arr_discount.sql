@@ -96,7 +96,6 @@ discount_prep_step_1 AS (
     dim_product_detail.product_rate_plan_charge_name,
     dim_product_detail.is_arpu,
     dim_crm_opportunity.dim_crm_opportunity_id,
-    dim_crm_opportunity.sales_type,
     dim_crm_opportunity.subscription_type,
     dim_crm_opportunity.resale_partner_name,
     dim_crm_opportunity.opportunity_category,
@@ -169,7 +168,6 @@ discount_prep_step_2 AS (
     discount_prep_step_1.parent_crm_account_region,
     discount_prep_step_1.parent_crm_account_upa_country          AS parent_crm_account_country,
     discount_prep_step_1.dim_crm_opportunity_id,
-    discount_prep_step_1.sales_type,
     discount_prep_step_1.subscription_type,
     discount_prep_step_1.opportunity_category,
     discount_prep_step_1.is_jihu_account,
@@ -307,7 +305,6 @@ discount_prep_step_4 AS (
         THEN 'Direct'
       ELSE deal_path_name
     END                                                                   AS deal_path_name,
-    COALESCE(sales_type, 'New Business')                                  AS sales_type,
     COALESCE(subscription_type, 'New Business')                           AS subscription_type,
     order_type,
     CASE
@@ -359,7 +356,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=25) }}
+  {{ dbt_utils.group_by(n=24) }}
 
 ),
 

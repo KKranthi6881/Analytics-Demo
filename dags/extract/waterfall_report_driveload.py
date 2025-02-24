@@ -70,7 +70,7 @@ with open(f"{REPO_BASE_PATH}/{config_path}", "r") as file:
 dag = DAG(
     "waterfall_report_driveload",
     default_args=default_args,
-    schedule_interval="15 2/4 3-6 * *",
+    schedule_interval="15 2/4 3-8 * *",
     concurrency=1,
     catchup=False,
 )

@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -15,9 +16,9 @@
 ]) }}
 
 , pipeline_schedule AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_ci_pipeline_schedules_source') }} 
+    FROM {{ ref('gitlab_dotcom_ci_pipeline_schedules_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -26,7 +27,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       ci_pipeline_schedule_id                                       AS dim_ci_pipeline_schedule_id,
       pipeline_schedule.owner_id                                    AS dim_user_id,
       pipeline_schedule.created_at,
@@ -38,7 +39,7 @@
     FROM pipeline_schedule
     LEFT JOIN dim_project
       ON pipeline_schedule.project_id = dim_project.dim_project_id
-    LEFT JOIN dim_namespace_plan_hist 
+    LEFT JOIN dim_namespace_plan_hist
       ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
       AND  pipeline_schedule.created_at >= dim_namespace_plan_hist.valid_from
       AND  pipeline_schedule.created_at < COALESCE(dim_namespace_plan_hist.valid_to, '2099-01-01')

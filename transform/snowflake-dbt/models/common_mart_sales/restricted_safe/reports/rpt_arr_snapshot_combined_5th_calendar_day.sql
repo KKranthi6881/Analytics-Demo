@@ -57,6 +57,7 @@ mart_arr_snapshot_model_combined AS (
     subscription_sales_type,
     product_tier_name,
     product_rate_plan_name,
+    product_rate_plan_charge_name,
     product_deployment_type,
     product_delivery_type,
     product_ranking,
@@ -66,6 +67,7 @@ mart_arr_snapshot_model_combined AS (
     arr,
     quantity,
     is_arpu,
+    dim_charge_id,
     is_licensed_user,
     parent_crm_account_employee_count_band,
     is_jihu_account
@@ -112,6 +114,7 @@ mart_arr_snapshot_model_combined AS (
     subscription_sales_type,
     product_tier_name,
     product_rate_plan_name,
+    product_rate_plan_charge_name,
     product_deployment_type,
     product_delivery_type,
     product_ranking,
@@ -121,6 +124,7 @@ mart_arr_snapshot_model_combined AS (
     arr,
     quantity,
     is_arpu,
+    dim_charge_id,
     is_licensed_user,
     NULL                                    AS parent_crm_account_employee_count_band,
     is_jihu_account
@@ -164,6 +168,7 @@ phase_one AS (
     driveload_financial_metrics_program_phase_1_source.subscription_sales_type,
     driveload_financial_metrics_program_phase_1_source.product_name,
     NULL                                                                     AS product_rate_plan_name,
+    NULL                                                                     AS product_rate_plan_charge_name,
     NULL                                                                     AS product_deployment_type,
     driveload_financial_metrics_program_phase_1_source.product_category      AS product_tier_name,
     CASE
@@ -177,6 +182,7 @@ phase_one AS (
     driveload_financial_metrics_program_phase_1_source.arr,
     driveload_financial_metrics_program_phase_1_source.quantity,
     NULL                                                                     AS is_arpu,
+    NULL                                                                     AS dim_charge_id,
     /*
       The is_licensed_user is not available in the driveload file. We can use the product_tier_name to fill in the historical data.
       This is the same logic found in prep_product_detail.
@@ -255,6 +261,7 @@ snapshot_model AS (
       ELSE mart_arr_snapshot_model_combined.product_tier_name
     END                                                                                  AS product_name,
     mart_arr_snapshot_model_combined.product_rate_plan_name,
+    mart_arr_snapshot_model_combined.product_rate_plan_charge_name,
     mart_arr_snapshot_model_combined.product_deployment_type,
     mart_arr_snapshot_model_combined.product_tier_name,
     CASE
@@ -268,6 +275,7 @@ snapshot_model AS (
     mart_arr_snapshot_model_combined.arr,
     mart_arr_snapshot_model_combined.quantity,
     mart_arr_snapshot_model_combined.is_arpu,
+    mart_arr_snapshot_model_combined.dim_charge_id,
     /*
       The is_licensed_user flag was added in 2022-08-01 to the mart_arr and mart_arr_snapshot_model_combined models. There is no historical data for the is_licensed_user
       flag prior to 2022-08-01. We can use the product_tier_name to fill in the historical data. This is the same logic found in prep_product_detail.
@@ -381,6 +389,7 @@ final AS (
       ELSE product_name
     END                                                                    AS product_name_grouped,
     product_rate_plan_name,
+    product_rate_plan_charge_name,
     product_deployment_type,
     product_tier_name,
     product_delivery_type,
@@ -402,6 +411,7 @@ final AS (
         THEN FALSE
       ELSE TRUE
     END                                                                    AS is_arpu,
+    dim_charge_id,
     is_licensed_user,
     parent_account_cohort_month,
     months_since_parent_account_cohort_start,
@@ -422,5 +432,5 @@ final AS (
     created_by="@chrissharp",
     updated_by="@chrissharp",
     created_date="2024-04-22",
-    updated_date="2024-08-27"
+    updated_date="2024-12-18"
 ) }}

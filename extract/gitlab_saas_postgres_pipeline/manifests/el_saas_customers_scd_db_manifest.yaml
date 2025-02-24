@@ -244,6 +244,7 @@ tables:
       , gl_namespace_name
       , amendment_type
       , trial
+      , trial_type
       , last_extra_ci_minutes_sync_at
       , zuora_account_id
       , increased_billing_rate_notified_at
@@ -358,8 +359,8 @@ tables:
         , updated_at
         , glm_source
         , glm_content
-        , trial_entity
         , trial_type
+        , product_rate_plan_id
       FROM trial_histories
   trials:
     advanced_metadata: true

@@ -207,6 +207,8 @@
       dim_product_detail.service_type                                                 AS service_type,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
+      dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
+      dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
       dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
 
@@ -282,7 +284,7 @@
 {{ dbt_audit(
     cte_ref="mart_charge",
     created_by="@iweeks",
-    updated_by="@rakhireddy",
+    updated_by="@mdrussell",
     created_date="2021-06-07",
-    updated_date="2024-06-01"
+    updated_date="2024-12-03"
 ) }}

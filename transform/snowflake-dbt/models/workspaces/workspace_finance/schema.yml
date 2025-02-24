@@ -1206,10 +1206,6 @@ models:
         description: Raw value of the actuals for the quaerter
       - name: target_attainment
         description: actuals_raw divided by targets_raw to calculate % of attainment
-  
-  - name: wk_rpt_delta_arr_year_on_year
-
-  - name: wk_rpt_delta_arr_quarter_on_quarter
 
   - name: prep_charge_central_sandbox
     description: '{{ doc("prep_charge") }}'
@@ -1225,3 +1221,8 @@ models:
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null
+
+  - name: wk_mart_atr_new_sku_detail
+    description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
+    columns:
+      - name: arr

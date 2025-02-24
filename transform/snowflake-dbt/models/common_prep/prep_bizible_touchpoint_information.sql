@@ -79,8 +79,8 @@
     WHERE marketo_qualified_lead_datetime IS NOT NULL
         OR mql_datetime_inferred IS NOT NULL
     GROUP BY 1,2
-    HAVING mql_event_id NOT IN (
-                         SELECT mql_event_id
+    HAVING sfdc_record_id NOT IN (
+                         SELECT sfdc_record_id
                          FROM marketing_qualified_leads
                          )
 
@@ -115,7 +115,7 @@
         ON prep_person.bizible_person_id = prep_bizible.bizible_person_id
     WHERE prep_bizible.touchpoint_id IS NOT null
         AND mql_person_prep.mql_date_latest IS NOT null
-        AND prep_bizible.bizible_touchpoint_date <= mql_person_prep.mql_date_latest
+        AND prep_bizible.bizible_touchpoint_date::DATE <= mql_person_prep.mql_date_latest::DATE
     ORDER BY prep_bizible.bizible_touchpoint_date DESC
 
 ), bizible_mql_touchpoint_information_final AS (

@@ -38,6 +38,9 @@ models:
   - name: gitlab_dotcom_subscription_user_add_on_assignments
     description: Workspace model of the source data (one to one copy).
 
+  - name: gitlab_dotcom_banned_users
+    description: Workspace model of the source data (one to one copy).
+
   - name: gitlab_dotcom_ml_candidates
     description: Workspace model of the GitLab.com ml_candidates table (deduplicated).
     columns:
@@ -83,7 +86,13 @@ models:
   - name: gitlab_dotcom_vulnerability_reads
     description: Workspace model of the source data (deduplicated).
 
+  - name: gitlab_dotcom_vulnerability_identifiers
+    description: Workspace model of the source data (deduplicated).
+
   - name: gitlab_dotcom_vulnerability_state_transitions
+    description: Workspace model of the source data (deduplicated).
+
+  - name: gitlab_dotcom_group_audit_events
     description: Workspace model of the source data (deduplicated).
 
   - name: customers_db_provisions
@@ -107,5 +116,9 @@ models:
   - name: gitlab_dotcom_zoekt_enabled_namespaces
     description: Workspace model of the source data (deduplicated).
   - name: gitlab_dotcom_zoekt_indices
+    description: Workspace model of the source data (deduplicated).
+  - name: gitlab_dotcom_ci_builds_metadata
+    description: Workspace model of the source data (deduplicated).
+  - name: gitlab_dotcom_ci_subscriptions_projects
     description: Workspace model of the source data (deduplicated).
 

@@ -1,4 +1,4 @@
-Please take notice of the new data source request [handbook page](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
+Please take notice of the new data source request [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#new-data-source) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
  
 ## Business Use Case (Please explain what this data will be used for):
  
@@ -12,7 +12,7 @@ Please take notice of the new data source request [handbook page](https://about.
 To support the new data source triage process, try to complete the below checklist. If there is anything not sure or unknown, you can skip that point.
  
 * [ ] Prefix the issue name with 'New Data Source: ', e.g. 'New Data Source: NetSuite AP data'
-* [ ] Review the [current data available in the EDW](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) and confirm it concerns a new pipeline, or a change/extension of an existing pipeline:
+* [ ] Review the [current data available in the EDW](https://handbook.gitlab.com/handbook/enterprise-data/platform/#i-classfas-fa-exchange-alt-fa-fw--text-purpleiextract-and-load) and confirm it concerns a new pipeline, or a change/extension of an existing pipeline:
   - [ ] Complete new pipeline
   - [ ] Change/extension of an existing pipeline: `     `
 * [ ] Do any objects in this data source need to be snapshotted? If yes, please open separate issues to have the objects snapshotted.
@@ -25,14 +25,14 @@ To support the new data source triage process, try to complete the below checkli
   - [ ] Low - S4
 * [ ] Who will be using this data, and where (dashboards, snowflake UI, etc.)?
   - `      `
-* [ ] How much data needs to be loaded in the initial run? (All time, 12 months, 24 months lookback etc.) The data team adheres to [data minimization principle](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/#data-minimisation).
+* [ ] How much data needs to be loaded in the initial run? (All time, 12 months, 24 months lookback etc.) The data team adheres to [data minimization principle](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#data-minimisation).
   - `      `
  
 * [ ] Please list and describe any data from this source that are confidential (Classified as Red or Orange in our [Data Classification Policy](https://handbook.gitlab.com/handbook/security/data-classification-standard/#data-classification-levels))?
  - _`{data fields, columns, or objects}`_
 * [ ] Please list the exact data elements from this source that would be defined as [Personal Data](https://handbook.gitlab.com/handbook/legal/privacy/#privacy-terms) and please clarify if Personal Data is required to be extracted Y/N?
  - _`{data fields, columns, or objects}`_
-* [ ] Does this data have any agreed [SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#slos-service-level-objectives-by-data-source) attached to it? If not:
+* [ ] Does this data have any agreed [SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#data-sources) attached to it? If not:
    * [ ] How often does the data need to be refreshed?
  
 ## People matrix
@@ -67,8 +67,8 @@ use contact the Data Engineer assigned below for confirmation.
 ## Data Engineer tasks
  
 **Triage**
-* [ ] Determine the extraction solution via decision [diagram](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/#extraction-solution):
-* [ ] Estimate the [issue points](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#issue-pointing), based on the current information* 
+* [ ] Determine the extraction solution via decision [diagram](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#extraction-solution):
+* [ ] Estimate the [issue points](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing), based on the current information* 
 * [ ] This new data source is listed in the [tech_stack.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/tech_stack.yml) and does not have `data_classification: Red`. If the data source does have `data_classification: Red`, the following approvals are required:
     - [ ] BT/Data VP-level
     - [ ] Security (Security Risk Management Officer)
@@ -79,6 +79,7 @@ use contact the Data Engineer assigned below for confirmation.
 * [ ] Will the Personal Data to be extracted include "sensitive Personal Data," which is data related to race/ethnicity, health or medical details, biometric or genetic data, religion, political affiliation or philosophy, sexual orientation, criminal offenses, citizenship/immigraion, or trade unions. Sensitive Personal Data may be prohibited from being processed under certain privacy legislation. If checked, the following approvals are required:
     - [ ] Legal Privacy (@emccrann)
     - [ ] People Operations, if sensitive Personal Data is related to Team Members (@mpatel8).
+* [ ] If this requrest is related to ****Workday**, look in the [handbook](https://internal.gitlab.com/handbook/enterprise-data/platform/pipelines/#fivetranworkday---change-management) for additional steps to perform. 
  
 **Admin**
  * [ ] Create issue for creation of extract process (not needed if using Stitch/FiveTran)

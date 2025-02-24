@@ -55,6 +55,23 @@ models:
           - not_null
           - unique
 
+  - name: gitlab_dotcom_banned_users_source
+    description: Base model for Gitlab.com banned users
+    columns:
+      - name: user_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+      - name: updated_at
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+
   - name: gitlab_dotcom_board_assignees_source
     description: Base model for Gitlab.com Board Assignees
     columns:
@@ -150,13 +167,17 @@ models:
           - unique:
               config:
                 where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
-
       - name: created_at
         tags: ["tdf","gitlab_dotcom"]
+      
+  - name: gitlab_dotcom_ci_builds_metadata_source
+    description: Base model for Gitlab.com ci_builds
+    columns:
+      - name: ci_builds_metadata_id
+        tags: ["tdf","gitlab_dotcom"]
         data_tests:
-          - not_null:
-              config:
-                where: "created_at >= DATEADD('day',-3,CURRENT_DATE())"
+          - not_null
+          - unique
 
   - name: gitlab_dotcom_ci_group_variables_source
     description: Base model for Gitlab.com ci_group_variables
@@ -260,6 +281,15 @@ models:
     description: Base model for Gitlab.com CI Secure Files
     columns:
       - name: ci_secure_files_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gitlab_dotcom_ci_subscriptions_projects_source
+    description: Base model for Gitlab.com CI subscirptions projects
+    columns:
+      - name: ci_subscriptions_projects_id
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
@@ -687,6 +717,17 @@ models:
         data_tests:
           - not_null
       - name: updated_at
+        data_tests:
+          - not_null
+
+  - name: gitlab_dotcom_group_audit_events_source
+    description: Base model for Gitlab.com ssh_signatures
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
         data_tests:
           - not_null
 
@@ -1262,6 +1303,16 @@ models:
         data_tests:
           - not_null
           - unique
+  
+  - name: gitlab_dotcom_project_security_settings_source
+    description: Base model for Gitlab.com project settings
+    columns:
+      - name: project_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
   - name: gitlab_dotcom_project_statistics_source
     description: Base model for Gitlab.com project statistics
     columns:
@@ -1365,20 +1416,6 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
-
-  - name: gitlab_dotcom_requirements_source
-    description: Base model for requirements table
-    columns:
-      - name: requirement_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-      - name: created_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null :
-              severity: warn
 
   - name: gitlab_dotcom_resource_iteration_events_source
     description: A base model for Gitlab.com Gitlab.com resource_iteration_events.
@@ -1574,6 +1611,23 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
+  
+  - name: gitlab_dotcom_subscription_user_add_on_assignment_versions_source
+    description: Base model for Gitlab.com subscriptions_add_ons_user_add_on_assignments
+    columns:
+      - name: id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+      - name: created_at
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+      - name: add_on_name
+        data_tests:
+          - accepted_values:
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics']
 
   - name: gitlab_dotcom_system_note_metadata_source
     description: Base model for Gitlab.com system_note_metadata
@@ -1705,6 +1759,21 @@ models:
       Base model for Gitlab.com vulnerabilities.
     columns:
       - name: vulnerability_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+      - name: created_at
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null
+
+  - name: gitlab_dotcom_vulnerability_identifiers_source
+    description: >-
+      Base model for Gitlab.com vulnerability_identifiers.
+    columns:
+      - name: id
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null

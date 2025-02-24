@@ -160,10 +160,14 @@ models:
       - name: CASE_TRIGGER
         data_tests:
           - not_null
+      - name: AMER_COUNT
+      - name: EMEA_COUNT
       - name: ACCOUNT_ID
         data_tests:
           - not_null
       - name: ACCOUNT_TIER
+      - name: TEAM
+      - name: CURRENT_OPEN_CASES
       - name: CASE_TRIGGER_ID
         data_tests:
           - not_null
@@ -174,6 +178,8 @@ models:
         data_tests:
           - not_null
       - name: OWNER_ID
+        data_tests:
+          - not_null
       - name: CASE_REASON
       - name: RECORD_TYPE_ID
         data_tests:
@@ -182,10 +188,18 @@ models:
       - name: CASE_OPPORTUNITY_ID
       - name: CASE_CONTACT_ID
       - name: CASE_CTA
-      - name: CONTEXT_FINAL
       - name: REMOVE_FLAG
       - name: CURRENT_PRICE
       - name: RENEWAL_PRICE
+      - name: HIGH_VALUE_CASE_OWNER_ID
+      - name: LAST_CASE_OWNER_ID
+      - name: RENEWAL_STANDARD_CONTEXT
+      - name: QSR_STANDARD_CONTEXT
+      - name: MOST_RECENT_CASE_CONTEXT
+      - name: AUTORENEWAL_CONTEXT
+      - name: ADVOCATE_NUMBER_ASSIGNMENT
+      - name: QUERY_RUN_DATE
+
 
 
 

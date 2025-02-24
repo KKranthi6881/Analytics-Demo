@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -23,7 +24,7 @@ fact AS (
 fact_with_dims AS (
 
   SELECT
-    --Primary Key 
+    --Primary Key
     fact.event_namespace_monthly_pk,
 
     --Foreign Keys

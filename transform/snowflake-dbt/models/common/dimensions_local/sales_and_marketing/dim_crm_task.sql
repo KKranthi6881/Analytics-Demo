@@ -38,6 +38,7 @@ WITH final AS (
     prep_crm_task.gs_meeting_type,
     prep_crm_task.is_gs_exec_sponsor_present,
     prep_crm_task.is_meeting_cancelled,
+    prep_crm_task.products_positioned,
 
     -- Call information
     prep_crm_task.call_type,
@@ -99,7 +100,8 @@ WITH final AS (
     prep_crm_task.is_opportunity_initiation_email_task,
     prep_crm_task.is_opportunity_followup_email_task,
     prep_crm_task.is_opportunity_initiation_call_task,
-    prep_crm_task.is_opportunity_followup_call_task
+    prep_crm_task.is_opportunity_followup_call_task,
+    prep_crm_task.is_created_by_groove
 
     FROM {{ ref('prep_crm_task') }}
     WHERE is_deleted = FALSE
@@ -110,7 +112,7 @@ WITH final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rkohnke",
+    updated_by="@chrissharp",
     created_date="2022-12-05",
-    updated_date="2024-07-31"
+    updated_date="2025-01-15"
 ) }}

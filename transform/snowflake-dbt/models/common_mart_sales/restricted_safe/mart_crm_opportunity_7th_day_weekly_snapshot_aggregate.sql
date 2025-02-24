@@ -53,8 +53,10 @@ final AS (
     fct_crm_opportunity.order_type_grouped,
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.deal_path,
-    fct_crm_opportunity.sales_type,
-
+    fct_crm_opportunity.subscription_type,
+    fct_crm_opportunity.is_stage_3_plus,
+    fct_crm_opportunity.is_stage_4_plus,
+    
     --live fields
     fct_crm_opportunity.sales_qualified_source_live,
     fct_crm_opportunity.sales_qualified_source_grouped_live,

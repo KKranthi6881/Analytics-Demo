@@ -1,7 +1,8 @@
 {{
   config(
     materialized='table',
-    tags=["mnpi_exception"]
+    tags=["mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
@@ -48,6 +49,19 @@
         paid_user_metrics.billable_user_count,
         paid_user_metrics.license_user_count,
         paid_user_metrics.license_user_count_source,
+        paid_user_metrics.duo_pro_license_user_count,
+        paid_user_metrics.duo_pro_billable_user_count,
+        paid_user_metrics.duo_pro_billable_user_count/paid_user_metrics.duo_pro_license_user_count                                                                        AS duo_pro_license_utilization,
+        paid_user_metrics.duo_enterprise_license_user_count,
+        paid_user_metrics.duo_enterprise_billable_user_count,
+        paid_user_metrics.duo_enterprise_billable_user_count/paid_user_metrics.duo_enterprise_license_user_count                                                          AS duo_enterprise_license_utilization,
+        CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL 
+              AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL THEN NULL
+             ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) END                          AS duo_total_billable_user_count,
+        CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL 
+              AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
+             ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) END                            AS duo_total_license_user_count,
+        duo_total_billable_user_count/duo_total_license_user_count                                                                                                        AS duo_total_license_utilization,
         (CASE WHEN account_age_months < 3 THEN NULL
         WHEN account_age_months >= 3 and account_age_months < 7 THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25
                                                                             WHEN paid_user_metrics.license_utilization > .10 and paid_user_metrics.license_utilization <= .50 THEN 63
@@ -293,45 +307,45 @@ select
    *,
    CASE WHEN ROW_NUMBER() OVER (PARTITION BY snapshot_month, dim_subscription_id_original, delivery_type, instance_type, is_oss_program ORDER BY billable_user_count desc nulls last, ping_created_at desc nulls last) = 1
               and instance_type = 'Production' and is_oss_program = false
-             THEN True 
-             ELSE False 
-        END AS is_primary_instance_subscription, 
-   lag(ci_pipeline_utilization_color) over (partition by hostname_or_namespace_id 
+             THEN True
+             ELSE False
+        END AS is_primary_instance_subscription,
+   lag(ci_pipeline_utilization_color) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_color_previous_month,
-   lag(ci_pipeline_utilization_color, 3) over (partition by hostname_or_namespace_id 
+   lag(ci_pipeline_utilization_color, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_color_previous_3_month,
-   lag(ci_pipeline_utilization) over (partition by hostname_or_namespace_id 
+   lag(ci_pipeline_utilization) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_pipeline_utilization_previous_month,
-   lag(ci_pipeline_utilization, 3) over (partition by hostname_or_namespace_id 
+   lag(ci_pipeline_utilization, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_pipeline_utilization_previous_3_month,
-   lag(scm_color) over (partition by hostname_or_namespace_id 
+   lag(scm_color) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as scm_color_previous_month,
-   lag(scm_color, 3) over (partition by hostname_or_namespace_id 
+   lag(scm_color, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as scm_color_previous_3_month,
-   lag(git_operation_utilization) over (partition by hostname_or_namespace_id 
+   lag(git_operation_utilization) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as git_operation_utilization_previous_month,
-   lag(git_operation_utilization, 3) over (partition by hostname_or_namespace_id 
+   lag(git_operation_utilization, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as git_operation_utilization_previous_3_month,
-   lag(cd_color) over (partition by hostname_or_namespace_id 
+   lag(cd_color) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as cd_color_previous_month,
-   lag(cd_color, 3) over (partition by hostname_or_namespace_id 
+   lag(cd_color, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as cd_color_previous_3_month,
-   lag(security_color_ultimate_only) over (partition by hostname_or_namespace_id 
+   lag(security_color_ultimate_only) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as security_color_previous_month,
-   lag(security_color_ultimate_only, 3) over (partition by hostname_or_namespace_id 
+   lag(security_color_ultimate_only, 3) over (partition by hostname_or_namespace_id
 order by
-   snapshot_month) as security_color_previous_3_month 
+   snapshot_month) as security_color_previous_3_month
 from
    joined
 
@@ -340,7 +354,7 @@ from
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@jonglee1218",
+    updated_by="@mdrussell",
     created_date="2023-12-10",
-    updated_date="2024-06-26"
+    updated_date="2024-12-10"
 ) }}

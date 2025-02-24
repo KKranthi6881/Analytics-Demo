@@ -2,13 +2,11 @@ WITH all_rows_source AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_ci_builds_dedupe_source') }}
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) = 1
 
 ), internal_rows_source AS (
 
   SELECT *
   FROM {{ ref('gitlab_dotcom_ci_builds_internal_only_dedupe_source') }}
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) = 1
 
 ), all_rows_renamed AS (
 
@@ -111,4 +109,3 @@ WITH all_rows_source AS (
 
 SELECT *
 FROM joined
-ORDER BY updated_at

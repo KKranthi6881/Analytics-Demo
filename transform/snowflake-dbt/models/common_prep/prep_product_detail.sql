@@ -83,17 +83,40 @@ WITH zuora_product AS (
       CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
             OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
+            OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
             OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_licensed_user,
       CASE
+        WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
+        WHEN zuora_product_rate_plan_charge.product_rate_plan_charge_name IN (
+          'Max Enrollment',
+          'GitLab Dedicated for US Public Sector - Storage 10GB - 1 Year',
+          '12x5 US Citizen Support - 3 Year',
+          '12x5 US Citizen Support - Monthly',
+          '12x5 US Citizen Support - 2 Year',
+          '12x5 US Citizen Support - 1 Year',
+          '[OSS Program] Self-Managed - Support - 1 Year',
+          '24x7 US Citizen Support - 1 Year',
+          '24x7 US Citizen Support - Monthly'
+          )
+        THEN FALSE
+        ELSE is_licensed_user
+      END                                                                               AS is_licensed_user_base_product,
+      CASE
+        WHEN is_licensed_user = TRUE AND is_licensed_user_base_product = FALSE THEN TRUE
+        ELSE FALSE
+      END                                                                               AS is_licensed_user_add_on,
+      CASE
         WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
+            OR product_rate_plan_charge_name LIKE '%Administration%' 
+            OR product_rate_plan_charge_name LIKE '%Storage%'
+            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
+            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,
@@ -154,7 +177,7 @@ WITH zuora_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@rakhireddy",
     created_date="2020-12-16",
-    updated_date="2024-09-20"
+    updated_date="2025-01-13"
 ) }}

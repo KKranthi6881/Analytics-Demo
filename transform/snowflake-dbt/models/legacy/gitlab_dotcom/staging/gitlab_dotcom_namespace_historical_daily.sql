@@ -1,18 +1,19 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "snapshot_day_namespace_id"
+    "unique_key": "snapshot_day_namespace_id",
+    "snowflake_warehouse": generate_warehouse_name('XL')
     })
 }}
 
 WITH date_details AS (
-  
+
     SELECT *
     FROM {{ ref('date_details') }}
     WHERE date_actual <= CURRENT_DATE
     {% if is_incremental() %}
       AND date_actual >= (SELECT MAX(snapshot_day) FROM {{ this }})
     {% endif %}
-     
+
 ), namespace_snapshots AS (
 
     SELECT
@@ -22,9 +23,9 @@ WITH date_details AS (
     {% if is_incremental() %}
     WHERE (SELECT MAX(snapshot_day) FROM {{ this }}) BETWEEN valid_from AND valid_to_
     {% endif %}
-  
+
 ), namespace_snapshots_daily AS (
-  
+
     SELECT
       {{ dbt_utils.generate_surrogate_key(['date_actual', 'namespace_id']) }}           AS snapshot_day_namespace_id,
       date_details.date_actual                                                 AS snapshot_day,
@@ -41,7 +42,7 @@ WITH date_details AS (
     INNER JOIN date_details
       ON date_details.date_actual BETWEEN namespace_snapshots.valid_from::DATE AND namespace_snapshots.valid_to_::DATE
     QUALIFY ROW_NUMBER() OVER(PARTITION BY snapshot_day, namespace_id ORDER BY valid_to_ DESC) = 1
-  
+
 )
 
 SELECT *

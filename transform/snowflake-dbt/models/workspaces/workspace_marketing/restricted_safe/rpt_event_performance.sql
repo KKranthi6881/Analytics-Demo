@@ -57,6 +57,8 @@
     fct_campaign.count_opportunities,
     fct_campaign.count_responses,
     fct_campaign.count_won_opportunities,
+    dim_campaign.series_campaign_id,
+    dim_campaign.series_campaign_name,
     CASE 
     WHEN true_event_date > CURRENT_DATE 
     THEN TRUE END AS future_event_flag,
@@ -242,7 +244,7 @@ opportunity_snapshot_base AS (
     snapshot.dim_parent_crm_account_id,
     account.parent_crm_account_name,
     live.opportunity_category,
-    live.sales_type,
+    live.subscription_type,
     live.order_type,
     live.sales_qualified_source_name,
     snapshot.opportunity_name,
@@ -262,6 +264,7 @@ opportunity_snapshot_base AS (
     live.parent_crm_account_geo,
     live.parent_crm_account_region,
     live.parent_crm_account_area,
+    live.parent_crm_account_geo_pubsec_segment,
     live.opportunity_owner_role,
     --Dates 
     snapshot.created_date,
@@ -478,6 +481,7 @@ combined_models AS (
     opportunity_snapshot_base.parent_crm_account_geo,
     opportunity_snapshot_base.parent_crm_account_region,
     opportunity_snapshot_base.parent_crm_account_area,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
     opportunity_snapshot_base.account_name,
     opportunity_snapshot_base.parent_crm_account_name,
 
@@ -507,7 +511,7 @@ combined_models AS (
 
     --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.snapshot_stage_name,
@@ -646,17 +650,20 @@ final AS (
     campaigns.campaign_budgeted_cost,
     campaigns.campaign_actual_cost,
     campaigns.future_event_flag,
+    campaigns.series_campaign_id,
+    campaigns.series_campaign_name,
   --Opportunity dimensions
     opportunity_snapshot_base.snapshot_stage_name,
     opportunity_snapshot_base.live_stage_name,
     opportunity_snapshot_base.opportunity_stage_progression,
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
+    opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
     opportunity_snapshot_base.opportunity_name,
     opportunity_snapshot_base.product_category,
     opportunity_snapshot_base.product_details,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
     --Opportunity Flags
     opportunity_snapshot_base.is_sao,
     opportunity_snapshot_base.is_won,
@@ -727,10 +734,5 @@ final AS (
 )
 
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@dmicovic",
-    updated_by="@dmicovic",
-    created_date="2024-04-23",
-    updated_date="2024-09-11",
-  ) }}
+SELECT *
+FROM final

@@ -23,6 +23,10 @@ sheets:
     owner: '@s_mccauley'
     tabs:
       - ar_aging_details
+  - name: gitlab_data_driven_attribution_weights
+    owner: '@rkohnke'
+    tabs: 
+      - gitlab_data_driven_attribution_weights
   - name: bizible_to_pathfactory_mapping
     owner: '@dmicovic'
     tabs: 
@@ -59,10 +63,6 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - data_team_capacity
-  - name: data_team_csat_survey_fy2021_q4
-    owner: '@ken_aguilar'
-    tabs:
-      - data_team_csat_survey_fy2021_q4
   - name: days_sales_outstanding
     owner: '@s_mccauley'
     tabs:
@@ -71,12 +71,6 @@ sheets:
     owner: '@iweeks'
     tabs:
       - days_to_close
-  - name: employee_location_factor
-    owner: '@ken_aguilar'
-    tabs:
-      - employee_location_factor
-      - comp_band
-      - location_factor_temporary_2020_december
   - name: fy23_quota
     owner: '@hselim'
     tabs:
@@ -183,6 +177,10 @@ sheets:
     owner: '@jeanpeguero'
     tabs:
       - marketing_kpi_benchmarks
+  - name: marketo_lead_scores
+    owner: '@rkohnke'
+    tabs:
+      - marketo_lead_scores
   - name: maxmind_countries
     owner: '@snalamaru'
     tabs:
@@ -225,17 +223,6 @@ sheets:
     owner: '@mmaneval20'
     tabs:
       - rfs_support_requests
-  # - name: sales_funnel_partner_alliance_targets
-  #   owner: '@jeanpeguero'
-  #   tabs:
-  #     - sales_funnel_partner_alliance_targets_matrix
-  # - name: sales_funnel_targets
-  #   owner: '@paul_armstrong'
-  #   tabs:
-  #     - sales_funnel_targets_dates
-  #     - sales_funnel_targets_kpi_values
-  #     - sales_funnel_targets_opportunity
-  #     - sales_funnel_targets_matrix
   - name: sales_dev_role_hierarchy
     owner: '@dmicovic'
     tabs:
@@ -252,6 +239,10 @@ sheets:
     owner: '@rkohnke'
     tabs: 
       - sdr_bdr_metric_targets
+  - name: sfdc_source_buckets
+    owner: '@rkohnke'
+    tabs:
+      - sfdc_source_buckets
   - name: territory_mapping
     owner: '@rkohnke'
     tabs:
@@ -382,3 +373,19 @@ sheets:
     owner: '@bbutterfield'
     tabs: 
       - zero_dollar_subscription_to_paid_subscription
+  - name: license_md5_to_subscription_mapping
+    owner: '@mdrussell'
+    tabs:
+      - license_md5_to_subscription_mapping
+  - name: multiple_delivery_types_per_month_charge_ids
+    owner: '@mdrussell'
+    tabs:
+      - multiple_delivery_types_per_month_charge_ids
+  - name: team_health_data
+    owner: '@ashjammers'
+    tabs: 
+      - team_health_data
+  - name: hostnames_to_domains
+    owner: '@keith.gliksman'
+    tabs:
+      - hostnames_to_domains

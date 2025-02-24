@@ -1617,6 +1617,8 @@ models:
       description: The Salesforce grade of the lead score for a lead/contact. 
     - name: is_defaulted_trial
       description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+    - name: registration_type
+      description: Type of registration flow that the creator of the namespace goes through, free/trial/invite/subscription.
 
 - name: rpt_product_usage_health_score
   description: '{{ doc("rpt_product_usage_health_score") }}'
@@ -1700,6 +1702,14 @@ models:
       description: '{{ doc("license_user_count") }}'
     - name: license_user_count_source
       description: The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
+    - name: duo_pro_license_user_count
+      description: '{{ doc("duo_pro_license_users_coalesced") }}'
+    - name: duo_pro_billable_user_count
+      description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+    - name: duo_enterprise_license_user_count
+      description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+    - name: duo_enterprise_billable_user_count
+      description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color
@@ -2065,6 +2075,10 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2093,6 +2107,12 @@ models:
 - name: rpt_zoekt_code_search_rollout_daily
   description: '{{ doc("rpt_zoekt_code_search_rollout_daily") }}'
   columns:
+    - name: zoekt_rollout_category_report_date_dim_namespace_id
+      data_tests:
+        - not_null
+        - unique:
+            config:
+              where: "report_date >= DATE('2024-12-04')"
     - name: dim_namespace_id
       description: '{{ ("dim_namespace_id") }}'
     - name: ultimate_parent_namespace_id
@@ -2170,6 +2190,8 @@ models:
       description: '{{ doc("contexts") }}'
     - name: code_suggestions_context
       description: '{{ doc("code_suggestions_context") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
 
 - name: rpt_product_usage_health_score_account_roll_up
   description: Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granularity from one record per _installation/namespace_ and subscription per month to one record per _account_ per month. This table is the SSOT for Use Case Adoption scores in the Gainsight scorecard.

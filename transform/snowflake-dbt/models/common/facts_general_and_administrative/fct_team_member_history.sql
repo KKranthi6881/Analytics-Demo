@@ -6,7 +6,6 @@ WITH prep_team_member_history AS (
 final AS (
 
   SELECT *
-
   FROM prep_team_member_history
 
 )

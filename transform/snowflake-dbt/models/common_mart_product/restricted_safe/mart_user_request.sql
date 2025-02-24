@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 {{ simple_cte([
     ('prep_label_links', 'prep_label_links'),
     ('prep_labels', 'prep_labels'),

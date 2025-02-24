@@ -85,7 +85,8 @@ SELECT
     'os_timezone'
     ]) }}                                                                                                           AS dim_behavior_operating_system_sk,
   dvce_type                                                                                                         AS device_type,
-  dvce_ismobile::BOOLEAN                                                                                            AS is_device_mobile,
+  -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
+  IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                        AS is_device_mobile,
   refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,
@@ -210,7 +211,14 @@ SELECT
   output_tokens                                                                                                     AS output_tokens,
   context_tokens_sent                                                                                               AS context_tokens_sent,
   context_tokens_used                                                                                               AS context_tokens_used,
-  debounce_interval                                                                                                 AS debounce_interval
+  debounce_interval                                                                                                 AS debounce_interval,
+  interface                                                                                                         AS interface,
+  client_type                                                                                                       AS client_type,
+  client_name                                                                                                       AS client_name,
+  client_version                                                                                                    AS client_version,
+  feature_category                                                                                                  AS feature_category,
+  region                                                                                                            AS region,
+  resolution_strategy                                                                                               AS resolution_strategy
 FROM unioned_view
 
 {% endmacro %}

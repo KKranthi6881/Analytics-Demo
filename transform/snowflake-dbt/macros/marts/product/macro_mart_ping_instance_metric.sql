@@ -27,7 +27,7 @@ updated_subscriptions AS (
   SELECT
     dim_subscription_id
   FROM subscriptions
-  QUALIFY MAX(subscription_updated_date) OVER (PARTITION BY dim_subscription_id_original) > (SELECT MAX(dimensions_checked_at) FROM {{ this }} )
+  QUALIFY MAX(subscription_updated_datetime) OVER (PARTITION BY dim_subscription_id_original) > (SELECT MAX(dimensions_checked_at) FROM {{ this }} )
 ),
 
 ping_instance_list AS (
@@ -296,9 +296,9 @@ sorted AS (
 {{ dbt_audit(
     cte_ref="sorted",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@mdrussell",
     created_date="2022-03-11",
-    updated_date="2024-07-17"
+    updated_date="2024-11-05"
 ) }}
 
 {% endmacro %}

@@ -29,8 +29,20 @@ models:
     - name: invoice_period
       data_tests:
         - not_null
+- name: sheetload_gitlab_data_driven_attribution_weights_source
+  description: Data Driven Attribution Model Weights, developed by the GitLab Marketing Analytics team. Reach out to `#mktg-analytics` if you have any questions.
+  data_tests:
+    - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - channel
+            - offer_type
 - name: sheetload_bizible_to_pathfactory_mapping_source
   description: Mapping file for bizible URLs to PathFactory content types. 
+  columns:
+    - name: bizible_url
+      data_tests:
+        - not_null
+        - unique
 - name: sheetload_abm_key_account_list_source
   description: Mapping file for quarterly ABM key account lists to enable historical reporting.
 - name: sheetload_books_source
@@ -53,8 +65,6 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
-
-- name: sheetload_data_team_csat_survey_fy2021_q4_source
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:
@@ -207,8 +217,7 @@ models:
   - name: location_factor_target
     data_tests:
     - not_null
-- name: sheetload_location_factor_temporary_2020_december_source
-  description: Location factors for 2020.12 only.
+
 - name: sheetload_manual_downgrade_dotcom_tracking_source
   description: This contains a list of namespaces identified for manual downgrading and the date of the downgrade.
   columns:
@@ -259,6 +268,14 @@ models:
   - name: goal_date
     data_tests:
     - not_null
+- name: sheetload_marketo_lead_scores_source
+  description: The current, previous, and test lead score values for various Marketo activities
+  columns:
+  - name: activity_type
+  - name: scored_action
+  - name: current_score
+  - name: previous_score
+  - name: test_score
 - name: sheetload_maxmind_countries_source
   description: "Countries source layer for maxmind ip-to-geo service"
   columns:
@@ -491,15 +508,6 @@ models:
     - name: month
       data_tests:
       - not_null
-- name: sheetload_sales_funnel_partner_alliance_targets_matrix_source
-  description: Sales funnel matrix source data for partner and alliances targets
-  columns:
-    - name: kpi_name
-      data_tests:
-      - not_null
-    - name: month
-      data_tests:
-      - not_null
 - name: sheetload_rfs_support_requests_source
   description: This contains data for the pipe risk and security metrics - https://gitlab.com/gitlab-data/analytics/-/issues/6995
   columns:
@@ -651,3 +659,22 @@ models:
     - name: dim_original_subscription_id_paid_plan
       data_tests:
         - not_null
+- name: sheetload_license_md5_to_subscription_mapping_source
+  description: Manual mapping for licenses that did not have a subscription mapping
+- name: sheetload_multiple_delivery_types_per_month_charge_ids_source
+  description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+- name: sheetload_team_health_data_source
+  description: This contains results from the Team Health Check Survey for people managers
+  columns:
+    - name: timestamp
+    - name: email_address
+    - name: question
+    - name: rating_description
+    - name: rating_value
+- name: sheetload_hostnames_to_domains_source
+  description: This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts. This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
+  columns:
+    - name: host_name
+    - name: company_domain
+    - name: cleaned_company_domain
+    - name: dim_crm_account_id

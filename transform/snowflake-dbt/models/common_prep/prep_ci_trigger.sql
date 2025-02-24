@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -15,9 +16,9 @@
 ]) }}
 
 , ci_trigger_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_ci_triggers_source') }} 
+    FROM {{ ref('gitlab_dotcom_ci_triggers_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -26,7 +27,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       ci_trigger_source.ci_trigger_id                                   AS dim_ci_trigger_id,
       ci_trigger_source.owner_id                                        AS owner_id,
       IFNULL(dim_project.dim_project_id, -1)                            AS dim_project_id,
@@ -36,7 +37,7 @@
       ci_trigger_source.created_at                                      AS created_at,
       ci_trigger_source.updated_at                                      AS updated_at
     FROM ci_trigger_source
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON ci_trigger_source.project_id = dim_project.dim_project_id
     LEFT JOIN dim_namespace_plan_hist ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND ci_trigger_source.created_at >= dim_namespace_plan_hist.valid_from

@@ -70,9 +70,15 @@ models:
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -312,6 +318,11 @@ models:
       - name: service_type
       - name: product_rate_plan_name
       - name: is_licensed_user
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
       - name: dim_amendment_id_subscription
       - name: dim_amendment_id_charge
@@ -461,109 +472,139 @@ models:
         description: This is the DUNS of the highest domestic corporate linkage (within each country) in this company hierarchy.
       - name: dnb_exclude_company
         description: This checkbox indicates that this Account record has been excluded from D&B enrichment.
+      - name: gs_csm_compensation_pool
+        description: CSM compensation pool for the account
+      - name: groove_notes
+        description: contains notes that are surfaced in Groove's sidebar by default
+      - name: groove_engagement_status
+        description: Indicates the status of CUSTOMER engagement such as email opens, phone conversations or meetings. The threshold between "recent" and "past" can be customized
+      - name: groove_inferred_status
+        description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
+      - name: compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+      - name: ptp_insights
+        description: Provides detailed insights about factors influencing an account's Propensity to Purchase
+      - name: ptp_score_value
+        description: A numerical representation of the PTP score, ranging from 1 to 5, indicating the likelihood of purchase
+      - name: ptp_score
+        description: A visual representation of the Propensity to Purchase score
+      - name: pubsec_type
+        description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
 
   - name: mart_crm_opportunity
     description:  >-
       Model with single pane of glass over the sales and marketing metrics. Depending on your use case, you might use  `mart_crm_opportunity_stamped_hierarchy_hist` or `mart_crm_opportunity.`
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
-    columns:
-      - name: dim_crm_opportunity_id
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "sales_funnel"]
-      - name: order_type
-        description: '{{ doc("order_type") }}'
-      - name: order_type_current
-        description: '{{ doc("order_type_current") }}'
-      - name: vsa_readout
-        description: '{{ doc("vsa_readout") }}'
-      - name: vsa_start_date_net_arr
-        description: '{{ doc("vsa_start_date_net_arr") }}'
-      - name: vsa_start_date
-        description: '{{ doc("vsa_start_date") }}'
-      - name: vsa_url
-        description: '{{ doc("vsa_url") }}'
-      - name: vsa_status
-        description: '{{ doc("vsa_status") }}'
-      - name: vsa_end_date
-        description: '{{ doc("vsa_end_date") }}'
-      - name: won_arr_basis_for_clari
-        description: '{{ doc("won_arr_basis_for_clari") }}'
-      - name: arr_basis_for_clari
-        description: '{{ doc("arr_basis_for_clari") }}'
-      - name: forecasted_churn_for_clari
-        description: '{{ doc("forecasted_churn_for_clari") }}'
-      - name: override_arr_basis_clari
-        description: '{{ doc("override_arr_basis_clari") }}'
-      - name: downgrade_details
-        description: '{{ doc("downgrade_details") }}'
-      - name: intended_product_tier
-        description: '{{ doc("intended_product_tier") }}'
-      - name: dim_parent_crm_opportunity_id
-        description: '{{ doc("dim_parent_crm_opportunity_id") }}'
-      - name: next_steps
-        description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
-      - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
-      - name: qsr_notes
-        description: '{{ doc("qsr_notes") }}'
-      - name: qsr_status  
-        description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
-      - name: manager_confidence
-      - name: renewal_risk_category
-        description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
-      - name: renewal_swing_arr
-        description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
-      - name: renewal_manager
-        description:  Renewals Manager supporting this Opportunity
-      - name: renewal_forecast_health
-        description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: is_abm_tier_sao
-        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of SAO
-      - name: is_abm_tier_closed_won
-        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of Closed Won
-      - name: ptc_predicted_arr
-        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
-      - name: ptc_predicted_renewal_risk_category
-        description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
-      - name: xdr_net_arr_stage_1
-        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
-      - name: xdr_net_arr_stage_3
-        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 3 in SFDC.
-      - name: enterprise_agile_planning_net_arr
-        description: The net arr related to the Enterprise Agile Planning element of the opportunity.
-      - name: duo_net_arr
-        description: The net arr related to the GitLab Duo element of the opportunity.
-      - name: partner_margin_percentage
-        description: The percentage of the opportunity net arr to which the partner is entitled.
-      - name: net_arr_stage_1
-        description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
-      - name: valid_deal_count
-        description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
-      - name: sales_dev_rep_user_role_level_1
-        description: The Sales Dev Rep's role hierarchy level 1
-      - name: sales_dev_rep_user_role_level_2
-        description: The Sales Dev Rep's role hierarchy level 2
-      - name: sales_dev_rep_user_role_level_3
-        description: The Sales Dev Rep's role hierarchy level 3
-      - name: sales_dev_rep_leader_full_name
-        description: The Sales Dev Rep's Leader's full name. 
-      - name: sales_dev_manager_full_name
-        description: The Sales Dev Rep's Manager's full name. 
-      - name: sales_dev_rep_user_full_name
-        description: The Sales Dev Rep's Full Name
-      - name: aggregate_partner
-        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-      - name: startup_type
-        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-
+    versions:
+      - v: 1
+        defined_in: mart_crm_opportunity.sql
+        columns:
+          - name: dim_crm_opportunity_id
+            data_tests:
+                - not_null
+                - unique
+            tags: ["tdf", "mart", "sales_funnel"]
+          - name: order_type
+            description: '{{ doc("order_type") }}'
+          - name: order_type_current
+            description: '{{ doc("order_type_current") }}'
+          - name: vsa_readout
+            description: '{{ doc("vsa_readout") }}'
+          - name: vsa_start_date_net_arr
+            description: '{{ doc("vsa_start_date_net_arr") }}'
+          - name: vsa_start_date
+            description: '{{ doc("vsa_start_date") }}'
+          - name: vsa_url
+            description: '{{ doc("vsa_url") }}'
+          - name: vsa_status
+            description: '{{ doc("vsa_status") }}'
+          - name: vsa_end_date
+            description: '{{ doc("vsa_end_date") }}'
+          - name: won_arr_basis_for_clari
+            description: '{{ doc("won_arr_basis_for_clari") }}'
+          - name: arr_basis_for_clari
+            description: '{{ doc("arr_basis_for_clari") }}'
+          - name: forecasted_churn_for_clari
+            description: '{{ doc("forecasted_churn_for_clari") }}'
+          - name: override_arr_basis_clari
+            description: '{{ doc("override_arr_basis_clari") }}'
+          - name: downgrade_details
+            description: '{{ doc("downgrade_details") }}'
+          - name: intended_product_tier
+            description: '{{ doc("intended_product_tier") }}'
+          - name: dim_parent_crm_opportunity_id
+            description: '{{ doc("dim_parent_crm_opportunity_id") }}'
+          - name: next_steps
+            description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+          - name: auto_renewal_status
+            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+          - name: qsr_notes
+            description: '{{ doc("qsr_notes") }}'
+          - name: qsr_status  
+            description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
+          - name: manager_confidence
+          - name: renewal_risk_category
+            description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+          - name: renewal_swing_arr
+            description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+          - name: renewal_manager
+            description:  Renewals Manager supporting this Opportunity
+          - name: renewal_forecast_health
+            description: Red, Yellow, Green health rating based on the Net ARR field
+          - name: is_abm_tier_sao
+            description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of SAO
+          - name: is_abm_tier_closed_won
+            description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of Closed Won
+          - name: ptc_predicted_arr
+            description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+          - name: ptc_predicted_renewal_risk_category
+            description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+          - name: xdr_net_arr_stage_1
+            description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
+          - name: xdr_net_arr_stage_3
+            description: The XDR influenced value of an Opportunity's Net ARR as of Stage 3 in SFDC.
+          - name: enterprise_agile_planning_net_arr
+            description: The net arr related to the Enterprise Agile Planning element of the opportunity.
+          - name: duo_net_arr
+            description: The net arr related to the GitLab Duo element of the opportunity.
+          - name: partner_margin_percentage
+            description: The percentage of the opportunity net arr to which the partner is entitled.
+          - name: net_arr_stage_1
+            description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+          - name: valid_deal_count
+            description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
+          - name: professional_services_value
+            description: Amount on an opportunity that is from Professional Services only
+          - name: edu_services_value
+            description: Amount on an opportunity that is from Educational Services only
+          - name: investment_services_value
+            description: Amount on an opportunity that is from Investment Services only
+          - name: sales_dev_rep_user_role_level_1
+            description: The Sales Dev Rep's role hierarchy level 1
+          - name: sales_dev_rep_user_role_level_2
+            description: The Sales Dev Rep's role hierarchy level 2
+          - name: sales_dev_rep_user_role_level_3
+            description: The Sales Dev Rep's role hierarchy level 3
+          - name: sales_dev_rep_leader_full_name
+            description: The Sales Dev Rep's Leader's full name. 
+          - name: sales_dev_manager_full_name
+            description: The Sales Dev Rep's Manager's full name. 
+          - name: sales_dev_rep_user_full_name
+            description: The Sales Dev Rep's Full Name
+          - name: aggregate_partner
+            description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+          - name: startup_type
+            description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+          - name: pipe_council_grouping
+            description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+      - v: 2
+        columns:
+          - name: dim_crm_opportunity_id
+            data_tests:
+              - not_null
+              - unique
+    latest_version: 1
+    
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
     columns:
@@ -612,7 +653,7 @@ models:
       - name: cycle_time_in_days
         description: '{{ doc("cycle_time_in_days") }}'  
       - name: ptc_predicted_arr
-        descripion: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
       - name: ptc_predicted_renewal_risk_category
         description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
       - name: xdr_net_arr_stage_1
@@ -721,50 +762,6 @@ models:
         description: '{{ doc("qtd_allocated_target") }}'
       - name: ytd_allocated_target
         description: '{{ doc("ytd_allocated_target") }}'
-
-  - name: mart_sales_funnel_partner_alliance_target
-    description: Model with Sales targets for partner and alliances used for planning the go to market Sales and Marketing motion.
-    columns:
-      - name: sales_funnel_partner_alliance_target_id
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "sales_funnel"]
-
-  - name: mart_sales_funnel_partner_alliance_target_daily
-    description: Model with Sales targets for partner and alliances at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
-    columns:
-      - name: primary_key
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "sales_funnel"]
-      - name: report_target_date
-        description: '{{ doc("report_target_date") }}'
-      - name: wtd_allocated_target
-        description: '{{ doc("wtd_allocated_target") }}'
-      - name: mtd_allocated_target
-        description: '{{ doc("mtd_allocated_target") }}'
-      - name: qtd_allocated_target
-        description: '{{ doc("qtd_allocated_target") }}'
-      - name: ytd_allocated_target
-        description: '{{ doc("ytd_allocated_target") }}'
-
-  - name: mart_discount_arr
-    description: Model with Invoiced ARR used to calculate discounts across various dimensions.
-    columns:
-      - name: primary_key
-        description: Unique identifier of a product charge on the invoice amortized by month.
-        data_tests:
-            - not_null
-            - unique
-        tags: ["tdf", "mart", "arr"]
-      - name: is_myb
-        description: Identifies if a subscription charge is for a multiple year term.
-      - name: current_term_months
-        description: Term of the subscription in months.
-      - name: current_term_years
-        description: Term of the subscription in years. Rounds to the one decimal point. For examples, an 18 month term subscription will be a 1.5 year term.
 
   - name: mart_delta_arr_parent_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer level"
@@ -938,9 +935,15 @@ models:
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: is_licensed_user
-        description: Flag to identify licensed users. It works by excluding `Storage` product_tier
+        description: '{{ doc("is_licensed_user") }}'
+      - name: is_licensed_user_base_product
+        description: '{{ doc("is_licensed_user_base_product") }}'
+      - name: is_licensed_user_add_on
+        description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: dim_charge_id
+        description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
         description: How a product is deployed to the customer; Self-Managed, GitLab.com or Dedicated (or Other).
       - name: product_category
@@ -948,7 +951,6 @@ models:
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
 
-  
   - name: mart_targets_actuals_7th_day_weekly_snapshot
     columns: 
       - name: targets_actuals_weekly_snapshot_pk
@@ -978,4 +980,85 @@ models:
           - relationships:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot_aggregate')
               field: opportunity_weekly_snapshot_aggregate_pk
+
+  - name: mart_crm_opportunity_daily_snapshot_aggregate
+    columns:
+      - name: opportunity_daily_snapshot_aggregate_pk
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('fct_crm_opportunity_daily_snapshot_aggregate')
+              field: opportunity_daily_snapshot_aggregate_pk
+
+  - name: mart_arr_discount
+    description: '{{ doc("mart_arr_discount") }}'
+    columns:
+      - name: fiscal_quarter_name_fy
+      - name: invoice_month
+        data_tests:
+          - not_null
+      - name: dim_parent_crm_account_id
+        data_tests:
+          - not_null
+      - name: parent_crm_account_name
+      - name: dim_crm_opportunity_id
+      - name: invoice_number
+      - name: invoice_item_id
+        data_tests:
+          - not_null
+          - unique
+      - name: dim_subscription_id
+        data_tests:
+          - not_null
+      - name: subscription_name
+        data_tests:
+          - not_null
+      - name: resale_partner_name
+      - name: parent_crm_account_segment
+      - name: parent_crm_account_geo
+      - name: parent_crm_account_region
+      - name: parent_crm_account_country
+      - name: product_name
+      - name: product_delivery_type
+      - name: product_tier_name
+      - name: rate_plan_charge_description
+      - name: deal_path_name
+      - name: subscription_type
+      - name: order_type
+      - name: seats_bucket
+      - name: list_price_buckets
+      - name: end_user_discount_buckets
+      - name: quantity
+      - name: list_price
+      - name: arr
+      - name: arr_with_channel_margin
+      - name: programmatic_discount
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: -0.00005
+              max_value: 1
+      - name: discount_end_user
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: discount_overall
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+      - name: opportunity_name
+      - name: report_geo_updated
+      - name: report_area
+      - name: report_region
+      - name: report_segment
+      - name: opportunity_owner_id
+      - name: dim_crm_account_id
+      - name: opportunity_owner
+      - name: opportunity_owner_email
+      - name: opportunity_owner_manager_name
+      - name: opportunity_owner_manager_email
+      - name: opportunity_owner_3rd_line_manager_email
+      - name: opportunity_owner_4th_line_manager_email
 

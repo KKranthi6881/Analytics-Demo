@@ -7,7 +7,9 @@
     "materialized":"incremental",
     "unique_key":['event_id', 'derived_tstamp_date'],
     "cluster_by":['derived_tstamp_date'],
-    "on_schema_change":"sync_all_columns"
+    "on_schema_change":"sync_all_columns",
+    "full_refresh": only_force_full_refresh(),
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
@@ -39,15 +41,15 @@ WITH filtered_source as (
 )
 
 , base AS (
-  
-    SELECT DISTINCT * 
+
+    SELECT DISTINCT *
     FROM filtered_source
 
 )
 
 , events_with_context_flattened AS (
 
-    SELECT 
+    SELECT
       base.*,
       f.value['schema']::TEXT     AS context_data_schema,
       f.value['data']             AS context_data
@@ -58,7 +60,7 @@ WITH filtered_source as (
 
 , column_selection AS (
 
-    SELECT 
+    SELECT
       events_with_context_flattened.*,
       -- GitLab Standard Context Columns
       {{
@@ -81,7 +83,12 @@ WITH filtered_source as (
             {'field':'host_name', 'alias':"gsc_host_name"},
             {'field':'realm', 'alias':"gsc_realm"},
             {'field':'global_user_id'},
-            {'field':'correlation_id'}
+            {'field':'correlation_id'},
+            {'field':'interface'},
+            {'field':'client_type'},
+            {'field':'client_name'},
+            {'field':'client_version'},
+            {'field':'feature_category'}
             ]
         )
       }},
@@ -89,11 +96,11 @@ WITH filtered_source as (
           SPLIT_PART(google_analytics_id, '.', 3) || '.' ||
           SPLIT_PART(google_analytics_id, '.', 4))::VARCHAR                                                                                                   AS google_analytics_client_id,
       CASE
-        WHEN gsc_realm IN ('SaaS','saas') 
+        WHEN gsc_realm IN ('SaaS','saas')
           THEN 'SaaS'
-        WHEN gsc_realm IN ('Self-Managed','self-managed') 
+        WHEN gsc_realm IN ('Self-Managed','self-managed')
           THEN 'Self-Managed'
-        WHEN gsc_realm IS NULL 
+        WHEN gsc_realm IS NULL
           THEN NULL
         ELSE gsc_realm
       END                                                                                                                                                     AS gsc_delivery_type,
@@ -129,8 +136,8 @@ WITH filtered_source as (
           schema='iglu:com.gitlab/code_suggestions_context/jsonschema/%',
           context_name='code_suggestions',
           field_alias_datatype_list=[
-            {'field':'model_engine'}, 
-            {'field':'model_name'}, 
+            {'field':'model_engine'},
+            {'field':'model_name'},
             {'field':'prefix_length', 'data_type':'int'},
             {'field':'suffix_length', 'data_type':'int'},
             {'field':'language'},
@@ -158,16 +165,18 @@ WITH filtered_source as (
             {'field':'output_tokens', 'data_type':'int'},
             {'field':'context_tokens_sent', 'data_type':'int'},
             {'field':'context_tokens_used', 'data_type':'int'},
-            {'field':'debounce_interval', 'data_type':'int'}
+            {'field':'debounce_interval', 'data_type':'int'},
+            {'field':'region'},
+            {'field': 'resolution_strategy', 'formula':"context_items[0]:resolution_strategy", 'alias': 'resolution_strategy'}
             ]
         )
       }},
       CASE
-        WHEN gitlab_realm IN ('SaaS','saas') 
+        WHEN gitlab_realm IN ('SaaS','saas')
           THEN 'SaaS'
-        WHEN gitlab_realm IN ('Self-Managed','self-managed') 
+        WHEN gitlab_realm IN ('Self-Managed','self-managed')
           THEN 'Self-Managed'
-        WHEN gitlab_realm IS NULL 
+        WHEN gitlab_realm IS NULL
           THEN NULL
         ELSE gitlab_realm
       END                                                                                                                                                     AS delivery_type,
@@ -184,8 +193,8 @@ WITH filtered_source as (
           field_alias_datatype_list=[
             {'field':'extension_name'},
             {'field':'extension_version'},
-            {'field':'ide_name'}, 
-            {'field':'ide_vendor'}, 
+            {'field':'ide_name'},
+            {'field':'ide_vendor'},
             {'field':'ide_version'},
             {'field':'language_server_version'}
             ]
@@ -199,7 +208,7 @@ WITH filtered_source as (
           context_name='gitlab_service_ping',
           field_alias_datatype_list=[
             {'field':'event_name', 'alias':'redis_event_name'},
-            {'field':'key_path'}, 
+            {'field':'key_path'},
             {'field':'data_source'}
             ]
         )
@@ -234,14 +243,14 @@ WITH filtered_source as (
             {'field':'unloadEventStart', 'data_type':'int', 'alias':'unload_event_start'}
             ]
         )
-      }}      
+      }}
 
     FROM events_with_context_flattened
 
 )
 
-SELECT 
-   
+SELECT
+
   column_selection.event_id,
   column_selection.derived_tstamp_date,
 
@@ -262,6 +271,11 @@ SELECT
   COALESCE(MAX(column_selection.instance_version), MAX(column_selection.gitlab_instance_version))
                                                               AS instance_version,
   MAX(column_selection.correlation_id)                        AS correlation_id,
+  MAX(column_selection.interface)                             AS interface,
+  MAX(column_selection.client_type)                           AS client_type,
+  MAX(column_selection.client_name)                           AS client_name,
+  MAX(column_selection.client_version)                        AS client_version,
+  MAX(column_selection.feature_category)                      AS feature_category,
 
   MAX(column_selection.web_page_context)                      AS web_page_context,
   MAX(column_selection.web_page_context_schema)               AS web_page_context_schema,
@@ -288,8 +302,8 @@ SELECT
   COALESCE(MAX(column_selection.gsc_delivery_type),MAX(column_selection.delivery_type))
                                                               AS delivery_type,
   MAX(column_selection.api_status_code)                       AS api_status_code,
-  MAX(column_selection.duo_namespace_ids)                     AS duo_namespace_ids, 
-  MAX(column_selection.saas_namespace_ids)                    AS saas_namespace_ids, 
+  MAX(column_selection.duo_namespace_ids)                     AS duo_namespace_ids,
+  MAX(column_selection.saas_namespace_ids)                    AS saas_namespace_ids,
   MAX(column_selection.namespace_ids)                         AS namespace_ids,
   COALESCE(MAX(column_selection.gsc_instance_id),MAX(column_selection.instance_id))
                                                               AS instance_id,
@@ -314,6 +328,8 @@ SELECT
   MAX(column_selection.context_tokens_sent)                   AS context_tokens_sent,
   MAX(column_selection.context_tokens_used)                   AS context_tokens_used,
   MAX(column_selection.debounce_interval)                     AS debounce_interval,
+  MAX(column_selection.region)                                AS region,
+  MAX(column_selection.resolution_strategy)                   AS resolution_strategy,
 
   MAX(column_selection.ide_extension_version_context)         AS ide_extension_version_context,
   MAX(column_selection.ide_extension_version_context_schema)  AS ide_extension_version_context_schema,

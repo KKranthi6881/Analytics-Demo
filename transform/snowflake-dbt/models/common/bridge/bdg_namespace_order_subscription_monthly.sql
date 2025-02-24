@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -61,7 +62,7 @@
       dates.first_day_of_month                                          AS namespace_snapshot_month,
       trials.order_start_date                                           AS saas_trial_start_date,
       trials.order_end_date                                             AS saas_trial_expired_on,
-      trials.trial_type                                                 AS saas_trial_type,      
+      trials.trial_type                                                 AS saas_trial_type,
       trials.trial_type_name                                            AS saas_trial_type_name,
       IFF(trials.dim_namespace_id IS NOT NULL
             OR (namespaces.dim_namespace_id = ultimate_parent_namespace_id
@@ -75,7 +76,7 @@
       ON namespaces.dim_namespace_id = trials.dim_namespace_id
 
 ), subscription_list AS (
-  
+
     SELECT DISTINCT
       subscriptions.dim_subscription_id,
       subscriptions.dim_subscription_id_original,
@@ -151,7 +152,7 @@
       ON orders_historical.product_rate_plan_id = product_rate_plans.product_rate_plan_id
     LEFT JOIN trial_tiers
       ON orders_historical.order_is_trial = TRUE
-    WHERE order_start_date IS NOT NULL 
+    WHERE order_start_date IS NOT NULL
     QUALIFY ROW_NUMBER() OVER (
       PARTITION BY
         orders_historical.dim_order_id,
@@ -160,7 +161,7 @@
     ) = 1
 
 ), order_list AS (
-  
+
     SELECT
       orders.*,
       dates.first_day_of_month                                          AS order_snapshot_month
@@ -171,7 +172,7 @@
                             AND IFF(orders.term_end_date > orders.order_end_date,
                                     orders.order_end_date, orders.term_end_date)
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         orders.dim_order_id,
         dates.first_day_of_month
       ORDER BY orders.term_end_date DESC
@@ -223,19 +224,19 @@
       CASE
         WHEN namespace_list.gitlab_plan_id IN (102, 103)
           AND order_list.dim_order_id IS NULL
-          THEN 'Trial Namespace Missing Order' 
+          THEN 'Trial Namespace Missing Order'
         WHEN order_list.namespace_id_order != namespace_list.ultimate_parent_namespace_id
           AND namespace_list.is_namespace_active = TRUE
           THEN 'Order Linked to Non-Ultimate Parent Namespace'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND order_list.dim_order_id IS NULL
-          THEN 'Paid Namespace Missing Order' 
+          THEN 'Paid Namespace Missing Order'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND order_list.subscription_id_order IS NULL
-          THEN 'Paid Namespace Missing Order Subscription' 
+          THEN 'Paid Namespace Missing Order Subscription'
         WHEN namespace_list.gitlab_plan_id NOT IN (102, 103)
           AND subscription_list.dim_subscription_id IS NULL
-          THEN 'Paid Namespace Missing Zuora Subscription' 
+          THEN 'Paid Namespace Missing Zuora Subscription'
         WHEN order_list.subscription_id_order IS NOT NULL
           AND namespace_list.dim_namespace_id IS NULL
           THEN 'Paid Order Missing Namespace Assignment'
@@ -245,7 +246,7 @@
           THEN 'Paid Order Product Rate Plan Misaligned with Zuora'
         WHEN order_list.dim_order_id IS NOT NULL
           AND order_list.namespace_id_order IS NULL
-          THEN 'Free Order Missing Namespace Assignment' 
+          THEN 'Free Order Missing Namespace Assignment'
         WHEN order_list.namespace_id_order IS NOT NULL
           AND namespace_list.dim_namespace_id IS NULL
           THEN 'Order Namespace Not Found'

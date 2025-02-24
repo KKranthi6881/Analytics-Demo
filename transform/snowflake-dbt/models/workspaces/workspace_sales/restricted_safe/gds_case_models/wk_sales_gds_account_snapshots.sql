@@ -13,7 +13,7 @@
     ])
 
 }},
-
+--
 usage_data AS (
   SELECT
     rpt_product_usage_health_score.snapshot_month,
@@ -86,7 +86,8 @@ high_value_case_prep AS (
     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
     --    and account_id = '0014M00001gTGESQA4'
-    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+    AND LOWER(prep_crm_case.subject) LIKE 'fy%'
 ),
 
 high_value_case AS (
@@ -95,47 +96,49 @@ high_value_case AS (
   WHERE created_date = last_high_value_date
 ),
 
-start_values AS ( -- This is a large slow to query table
-  SELECT
-    dim_crm_account_id,
-    carr_account_family,
-    carr_this_account,
-    parent_crm_account_lam_dev_count,
-    pte_score,
-    ptc_score
-  FROM dim_crm_account_daily_snapshot
-  WHERE snapshot_date = '2024-02-10' -----placeholder date for start of year
-),
+-- start_values AS ( -- This is a large slow to query table
+--   SELECT
+--     dim_crm_account_id,
+--     carr_account_family,
+--     carr_this_account,
+--     parent_crm_account_lam_dev_count,
+--     pte_score,
+--     ptc_score
+--   FROM dim_crm_account_daily_snapshot
+--   WHERE snapshot_date = '2025-02-10' -----placeholder date for start of year
+-- ),
 
-first_high_value_case_prep AS (
-  SELECT
-    prep_crm_case.dim_crm_account_id,
-    prep_crm_case.case_id,
-    prep_crm_case.dim_crm_user_id,
-    prep_crm_case.subject,
-    dim_crm_user.user_name                                                 AS case_owner_name,
-    dim_crm_user.department                                                AS case_department,
-    dim_crm_user.team,
-    dim_crm_user.manager_name,
-    dim_crm_user.user_role_name                                            AS case_user_role_name,
-    dim_crm_user.user_role_type,
-    prep_crm_case.created_date,
-    MIN(prep_crm_case.created_date) OVER (PARTITION BY prep_crm_case.dim_crm_account_id) AS first_high_value_date
-  FROM prep_crm_case
-  LEFT JOIN dim_crm_user
-    ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
-  WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
-    AND LOWER(prep_crm_case.subject) LIKE '%fy25 high value account%'
-), -----subject placeholder - this could change
+-- first_high_value_case_prep AS (
+--   SELECT
+--     prep_crm_case.dim_crm_account_id,
+--     prep_crm_case.case_id,
+--     prep_crm_case.dim_crm_user_id,
+--     prep_crm_case.subject,
+--     dim_crm_user.user_name                                                 AS case_owner_name,
+--     dim_crm_user.department                                                AS case_department,
+--     dim_crm_user.team,
+--     dim_crm_user.manager_name,
+--     dim_crm_user.user_role_name                                            AS case_user_role_name,
+--     dim_crm_user.user_role_type,
+--     prep_crm_case.created_date,
+--     MIN(prep_crm_case.created_date) OVER (PARTITION BY prep_crm_case.dim_crm_account_id) AS first_high_value_date
+--   FROM prep_crm_case
+--   LEFT JOIN dim_crm_user
+--     ON prep_crm_case.dim_crm_user_id = dim_crm_user.dim_crm_user_id
+--   WHERE prep_crm_case.record_type_id IN ('0128X000001pPRkQAM')
+--     AND LOWER(prep_crm_case.subject) LIKE '%high value account%'
+-- ), -----subject placeholder - this could change
 
-first_high_value_case AS (
-  SELECT *
-  FROM first_high_value_case_prep
-  WHERE created_date = first_high_value_date
-),
+-- first_high_value_case AS (
+--   SELECT *
+--   FROM first_high_value_case_prep
+--   WHERE created_date = first_high_value_date
+-- ),
 
 bronze_starter_accounts AS (
-  SELECT dim_crm_account_id
+  SELECT 
+  DISTINCT
+  dim_crm_account_id
   --,product_rate_plan_name
   FROM
     mart_arr
@@ -242,7 +245,7 @@ emea_accounts AS (
   SELECT dim_crm_account_id
   FROM mart_crm_account
   WHERE crm_account_owner IN
-    ('EMEA SMB Sales', 'APAC SMB Sales')
+    ('EMEA SMB Sales', 'APJ SMB Sales')
     OR owner_role = 'Advocate_SMB_EMEA'
 ),
 
@@ -250,25 +253,15 @@ account_base AS (
   SELECT
     acct.* EXCLUDE (model_created_date, model_updated_date, created_by, updated_by, dbt_updated_at, dbt_created_at),
     CASE
-      WHEN first_high_value_case.case_id IS NOT NULL THEN 'Tier 1'
-      WHEN first_high_value_case.case_id IS NULL
-        THEN
-          CASE
-            WHEN acct.carr_this_account > 7000 THEN 'Tier 1'
-            WHEN acct.carr_this_account < 3000 AND acct.parent_crm_account_lam_dev_count < 10 THEN 'Tier 3'
-            ELSE 'Tier 2'
-          END
-    END                                                             AS calculated_tier,
-    CASE
       WHEN (acct.snapshot_date >= '2024-02-01' AND amer_accounts.dim_crm_account_id IS NOT NULL)
         OR (
           acct.snapshot_date < '2024-02-01'
-          AND (acct.parent_crm_account_geo IN ('AMER', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('AMER', 'APJ', 'APAC'))
+          AND (acct.parent_crm_account_geo IN ('AMER') OR acct.parent_crm_account_region IN ('AMER'))
         )
-        THEN 'AMER/APJ'
+        THEN 'AMER'
       WHEN
         (acct.snapshot_date >= '2024-02-01' AND emea_accounts.dim_crm_account_id IS NOT NULL)
-        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA') OR acct.parent_crm_account_region IN ('EMEA')))
+        OR (acct.snapshot_date < '2024-02-01' AND (acct.parent_crm_account_geo IN ('EMEA', 'APJ', 'APAC') OR acct.parent_crm_account_region IN ('EMEA', 'APJ', 'APAC')))
         THEN 'EMEA'
       ELSE 'Other'
     END                                                             AS team,
@@ -293,22 +286,11 @@ account_base AS (
     churn.close_date                                                AS churn_close_date,
     churn.net_arr                                                   AS churn_net_arr,
     NOT COALESCE(fo_fiscal_year <= 2024, FALSE)                     AS new_fy25_fo_flag,
-    first_high_value_case.created_date                              AS first_high_value_case_created_date,
     high_value_case.case_owner_name                                 AS high_value_case_owner,
     high_value_case.dim_crm_user_id                                 AS high_value_case_owner_id,
     high_value_case.case_id                                         AS high_value_case_id,
     high_value_case.team                                            AS high_value_case_owner_team,
     high_value_case.manager_name                                    AS high_value_case_owner_manager,
-    start_values.carr_account_family                                AS starting_carr_account_family,
-    start_values.carr_this_account                                  AS starting_carr_this_account,
-    CASE
-      WHEN start_values.carr_this_account > 7000 THEN 'Tier 1'
-      WHEN start_values.carr_this_account < 3000 AND start_values.parent_crm_account_lam_dev_count < 10 THEN 'Tier 3'
-      ELSE 'Tier 2'
-    END                                                             AS starting_calculated_tier,
-    start_values.pte_score                                          AS starting_pte_score,
-    start_values.ptc_score                                          AS starting_ptc_score,
-    start_values.parent_crm_account_lam_dev_count                   AS starting_parent_crm_account_lam_dev_count,
     COALESCE(eoa_cohorts.dim_crm_account_id IS NOT NULL, FALSE)     AS eoa_flag,
     COALESCE(free_promo.dim_crm_account_id IS NOT NULL, FALSE)      AS free_promo_flag,
     COALESCE(price_increase.dim_crm_account_id IS NOT NULL, FALSE)  AS price_increase_promo_flag,
@@ -325,11 +307,11 @@ account_base AS (
   LEFT JOIN high_value_case
     ON acct.dim_crm_account_id = high_value_case.dim_crm_account_id
   --------------subquery to get start of FY25 values
-  LEFT JOIN start_values
-    ON acct.dim_crm_account_id = start_values.dim_crm_account_id
-  -----subquery to get FIRST high value case
-  LEFT JOIN first_high_value_case
-    ON acct.dim_crm_account_id = first_high_value_case.dim_crm_account_id
+  -- LEFT JOIN start_values
+  --   ON acct.dim_crm_account_id = start_values.dim_crm_account_id
+  -- -----subquery to get FIRST high value case
+  -- LEFT JOIN first_high_value_case
+  --   ON acct.dim_crm_account_id = first_high_value_case.dim_crm_account_id
   -----EOA cohort accounts
   LEFT JOIN eoa_cohorts
     ON acct.dim_crm_account_id = eoa_cohorts.dim_crm_account_id
@@ -354,7 +336,7 @@ account_base AS (
     ON usage_data.dim_crm_account_id = acct.dim_crm_account_id
     -------filtering to get current account data
       AND acct.snapshot_date = usage_data.snapshot_month
-  WHERE acct.snapshot_date >= '2021-02-01'
+  WHERE acct.snapshot_date >= '2023-02-01'
 
 )
 
@@ -363,5 +345,5 @@ account_base AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-10-02"
+    updated_date="2025-02-17"
 ) }}

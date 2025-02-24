@@ -20,6 +20,15 @@ clean-targets:
     - "target"
     - "dbt_packages"
 
+# =====
+# dbt Flags
+# =====
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: true
+  partial_parse: true
+
 # ======
 # Snowflake Configs
 # ======
@@ -56,9 +65,6 @@ seeds:
   +query_tag: dbt
 
   gitlab_snowflake:
-
-    seed_customer_success:
-      +schema: seed_customer_success
 
     seed_data:
       +schema: seed_data
@@ -126,6 +132,7 @@ models:
   +copy_grants: true # Maintain any existing Permifrost grants
   +post-hook:
     - "{{ mask_model() }}"
+    - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
   # ------------------
@@ -251,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -321,6 +332,10 @@ models:
       greenhouse:
         +schema: greenhouse
 
+      hackerone:
+        +materialized: table
+        +schema: hackerone
+
       handbook:
         +schema: handbook
 
@@ -354,6 +369,9 @@ models:
 
       linkedin_ads:
         +schema: linkedin_ads
+
+      mailgun:
+        +schema: sensitive
 
       marketo:
         +schema: marketo
@@ -425,6 +443,9 @@ models:
       tableau_cloud:
         +schema: tableau_cloud
 
+      tableau_fivetran:
+        +schema: tableau_fivetran
+
       thanos:
         +materialized: table
         +schema: prometheus
@@ -445,6 +466,10 @@ models:
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo
@@ -708,9 +733,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales
@@ -838,6 +860,9 @@ snapshots:
       +tags: ["daily"]
 
     sheetload:
+      +tags: ["daily"]
+
+    tableau_cloud:
       +tags: ["daily"]
 
     workday:

@@ -5,7 +5,7 @@ from airflow import DAG
 from airflow.operators.dummy_operator import DummyOperator
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_and_setup_extraction_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -66,7 +66,7 @@ with open(
 dag = DAG(
     "zuora_revenue_load_snow",
     default_args=default_args,
-    schedule_interval="0 17 * * *",
+    schedule_interval="0 22 * * *",
     concurrency=1,
     catchup=False,
 )
@@ -83,7 +83,7 @@ for table_name in table_name_list:
     # Task 2
     zuora_revenue_load_run = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_identifier,
         name=task_identifier,
         pool="default_pool",
@@ -95,7 +95,10 @@ for table_name in table_name_list:
             SNOWFLAKE_LOAD_WAREHOUSE,
             SNOWFLAKE_LOAD_PASSWORD,
         ],
-        env_vars=pod_env_vars,
+        env_vars={
+            **pod_env_vars,
+            "LOAD_DAY": "{{ data_interval_end.format('DD-MM-YYYY') }}",
+        },
         affinity=get_affinity("extraction"),
         tolerations=get_toleration("extraction"),
         arguments=[container_cmd_load],

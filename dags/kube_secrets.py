@@ -72,6 +72,14 @@ GAINSIGHT_BUCKET_NAME = Secret(
     "env", "GAINSIGHT_BUCKET_NAME", "airflow", "GAINSIGHT_BUCKET_NAME"
 )
 
+# HackerOne
+HACKERONE_API_USERNAME = Secret(
+    "env", "HACKERONE_API_USERNAME", "airflow", "HACKERONE_API_USERNAME"
+)
+HACKERONE_API_TOKEN = Secret(
+    "env", "HACKERONE_API_TOKEN", "airflow", "HACKERONE_API_TOKEN"
+)
+
 # Postgres
 PG_PORT = Secret("env", "PG_PORT", "airflow", "PG_PORT")
 
@@ -256,6 +264,8 @@ GITLAB_COM_API_TOKEN = Secret(
     "env", "GITLAB_COM_API_TOKEN", "airflow", "GITLAB_COM_API_TOKEN"
 )
 
+MAILGUN_API_KEY = Secret("env", "MAILGUN_API_KEY", "airflow", "MAILGUN_API_KEY")
+
 QUALTRICS_API_TOKEN = Secret(
     "env", "QUALTRICS_API_TOKEN", "airflow", "QUALTRICS_API_TOKEN"
 )
@@ -331,12 +341,6 @@ SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE = Secret(
     "SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE",
     "airflow",
     "SNOWFLAKE_DATA_SCIENCE_LOAD_ROLE",
-)
-SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE = Secret(
-    "env",
-    "SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE",
-    "airflow",
-    "SNOWFLAKE_SALES_ANALYTICS_LOAD_ROLE",
 )
 
 CLARI_API_KEY = Secret("env", "CLARI_API_KEY", "airflow", "CLARI_API_KEY")
@@ -453,4 +457,11 @@ LEVEL_UP_METADATA_SCHEMA = Secret(
     "LEVEL_UP_METADATA_SCHEMA",
     "airflow",
     "LEVEL_UP_METADATA_SCHEMA",
+)
+
+ZIP_SANDBOX_API_KEY = Secret(
+    "env",
+    "ZIP_SANDBOX_API_KEY",
+    "airflow",
+    "ZIP_SANDBOX_API_KEY",
 )

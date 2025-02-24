@@ -14,6 +14,7 @@ openings AS (
     job_id,
     opening_id,
     hired_application_id,
+    opening_status,
     job_opened_at,
     job_closed_at,
     close_reason,

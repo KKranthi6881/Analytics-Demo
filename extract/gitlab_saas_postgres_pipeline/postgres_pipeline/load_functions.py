@@ -18,6 +18,7 @@ from postgres_utils import (
     get_min_or_max_id,
     INCREMENTAL_LOAD_TYPE_BY_ID,
 )
+from gitlabdata.orchestration_utils import has_table
 
 
 def get_last_load_time() -> Optional[datetime.datetime]:
@@ -208,7 +209,7 @@ def load_scd(
     """
 
     # If the schema has changed for the SCD table, treat it like a backfill
-    if "_TEMP" == table_name[-5:] or target_engine.has_table(f"{table_name}_TEMP"):
+    if "_TEMP" == table_name[-5:] or has_table(target_engine, f"{table_name}_TEMP"):
         logging.info(
             f"Table {source_table_name} needs to be recreated to due to schema change. Recreating...."
         )
@@ -318,8 +319,8 @@ def check_new_tables(
         primary_key = table_dict["export_table_primary_key"]
 
         # Figure out if the table exists
-        if "_TEMP" != table_name[-5:] and not target_engine.has_table(
-            f"{table_name}_TEMP"
+        if "_TEMP" != table_name[-5:] and not has_table(
+            target_engine, f"{table_name}_TEMP"
         ):
             logging.info(f"Table {table} already exists and won't be tested.")
             return False

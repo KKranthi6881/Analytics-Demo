@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 {{ simple_cte([
     ('ci_runner_activity', 'fct_ci_runner_activity'),
     ('dim_namespace', 'dim_namespace'),

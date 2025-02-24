@@ -14,7 +14,7 @@ live_actuals AS (
     we capture deals that are closed on the last day of the quarter
   */
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
   WHERE close_fiscal_quarter_date < current_first_day_of_fiscal_quarter

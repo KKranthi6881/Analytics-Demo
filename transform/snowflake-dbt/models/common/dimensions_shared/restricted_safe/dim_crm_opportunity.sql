@@ -33,10 +33,10 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.net_new_source_categories,
       prep_crm_opportunity.primary_campaign_source_id,
       prep_crm_opportunity.sales_path,
-      prep_crm_opportunity.sales_type,
+      prep_crm_opportunity.subscription_type,
       prep_crm_opportunity.source_buckets,
-      prep_crm_opportunity.opportunity_sales_development_representative,
-      prep_crm_opportunity.opportunity_business_development_representative,
+      prep_crm_opportunity.crm_sales_dev_rep_id,
+      prep_crm_opportunity.crm_business_dev_rep_id,
       prep_crm_opportunity.opportunity_development_representative,
       prep_crm_opportunity.sdr_or_bdr,
       prep_crm_opportunity.iqm_submitted_by_role,
@@ -109,6 +109,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.quote_start_date,
       prep_crm_opportunity.subscription_start_date,
       prep_crm_opportunity.subscription_end_date,
+      prep_crm_opportunity.subscription_renewal_date,
       prep_crm_opportunity.resale_partner_name,
       prep_crm_opportunity.record_type_name,
       prep_crm_opportunity.next_steps,
@@ -121,6 +122,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.renewal_manager, 
       prep_crm_opportunity.renewal_forecast_health,
       prep_crm_opportunity.startup_type,
+      prep_crm_opportunity.sales_segment,
 
       --account people attributes
       prep_crm_opportunity.crm_account_owner_sales_segment,
@@ -219,7 +221,7 @@ WITH prep_crm_opportunity AS (
 {{ dbt_audit(
     cte_ref="layered",
     created_by="@iweeks",
-    updated_by="@rakhireddy",
+    updated_by="@rkohnke",
     created_date="2020-11-20",
-    updated_date="2024-06-12"
+    updated_date="2024-09-20"
 ) }}

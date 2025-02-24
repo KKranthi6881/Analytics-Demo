@@ -3,8 +3,8 @@ SELECT
 FROM
    {{ ref('rpt_lead_to_revenue') }} AS rpt_lead_to_revenue 
 WHERE
-   crm_account_type = 'Prospect' 
-   AND dim_crm_touchpoint_id IS NOT NULL 	
+   crm_account_type IN ('Prospect','Former Customer')
+   AND dim_crm_btp_touchpoint_id IS NOT NULL 	
    AND dim_crm_account_id IS NOT NULL 	
    AND bizible_touchpoint_date >= dateadd(day, - 366, current_date) 
    AND 

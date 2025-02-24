@@ -1,10 +1,13 @@
 {{ config(
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
     ('prep_subscription', 'prep_subscription'),
-    ('prep_charge_mrr_daily', 'prep_charge_mrr_daily')
+    ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
+    ('prep_date', 'prep_date'),
+    ('prep_product_detail', 'prep_product_detail')
 ]) }}
 
 , prep_charge_mrr_daily_latest AS (
@@ -17,7 +20,7 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
 */
 
-  SELECT 
+  SELECT
     prep_charge_mrr_daily.*
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
@@ -28,11 +31,11 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
 /*
 
-These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the 
+These charges contains a full history of the products associated with a subscription (dim_subscription_id_original/subscription_name) as well as the effective dates of the
 products as they were used by the customer. They are all associated with the most current dim_subscription_id in the subscription_name lineage.
 
 We need to map these charges to the dim_subscription_id at the time the charges were effective otherwise the most recent version will be associated with dates before it was created, based on
-how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object 
+how the charges track the history of the subscription. To map between the current dim_subscription_id and the one active at the time of the charges, we join to the subscription object
 between the subscription_created_datetime (adjusted for the first version of a subscription due to backdated effective dates in subscriptions) and the created date of the next subscription version.
 */
 
@@ -54,11 +57,22 @@ between the subscription_created_datetime (adjusted for the first version of a s
           'prep_charge_mrr_daily_latest.dim_product_detail_id'
         ]
       )
-    }}                                        AS primary_key
+    }}                                        AS primary_key,
+    prep_date.is_current_date
   FROM prep_charge_mrr_daily_latest
+  LEFT JOIN prep_charge_mrr_daily
+    ON prep_charge_mrr_daily_latest.dim_subscription_id_original = prep_charge_mrr_daily.dim_subscription_id_original
+      AND prep_charge_mrr_daily_latest.date_actual = prep_charge_mrr_daily.date_actual
+        AND prep_charge_mrr_daily_latest.dim_product_detail_id = prep_charge_mrr_daily.dim_product_detail_id
   LEFT JOIN prep_subscription
-    ON prep_charge_mrr_daily_latest.subscription_name = prep_subscription.subscription_name
-      AND prep_charge_mrr_daily_latest.date_actual BETWEEN prep_subscription.subscription_created_datetime_adjusted AND prep_subscription.next_subscription_created_datetime
+     ON prep_charge_mrr_daily.subscription_name = prep_subscription.subscription_name
+      AND prep_charge_mrr_daily_latest.date_actual >= prep_subscription.subscription_created_datetime_adjusted::DATE
+      AND prep_charge_mrr_daily_latest.date_actual < prep_subscription.next_subscription_created_datetime::DATE
+  LEFT JOIN prep_date
+    ON prep_charge_mrr_daily_latest.date_actual = prep_date.date_actual
+  LEFT JOIN prep_product_detail
+    ON prep_charge_mrr_daily_latest.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  WHERE prep_product_detail.product_deployment_type = 'GitLab.com'
 
 )
 

@@ -53,7 +53,6 @@ models:
 - name: sheetload_compensation_certificate
 - name: sheetload_data_certifications
   description: Identifies individuals who have taken the level 2 data certifications and have passed.
-- name: sheetload_data_team_csat_survey_fy2021_q4
 - name: sheetload_data_team_capacity
 - name: sheetload_days_sales_outstanding
 - name: sheetload_days_to_close
@@ -72,7 +71,6 @@ models:
 - name: sheetload_kpi_status
 - name: sheetload_linkedin_recruiter
 - name: sheetload_location_factor_targets
-- name: sheetload_location_factor_temporary_2020_december
 - name: sheetload_manual_arr_true_up_allocation
 - name: sheetload_manual_public_company_metrics
 - name: sheetload_manual_downgrade_dotcom_tracking
@@ -136,8 +134,6 @@ models:
   descritpion: This is the model captures sales capacity kpis target and actual
 - name: sheetload_sales_funnel_targets_matrix
   description: Sales funnel target Matrix
-- name: sheetload_sales_funnel_partner_alliance_targets_matrix
-  description: Sales funnel Matrix for partner and alliances targets
 - name: sheetload_deleted_mrs
   description: Internal MR ID that were deleted and not captured by our system.
   columns:
@@ -174,3 +170,8 @@ models:
       data_tests:
         - not_null
 
+- name: sheetload_license_md5_to_subscription_mapping
+  description: Manual mapping for licenses that did not have a subscription mapping
+
+- name: sheetload_multiple_delivery_types_per_month_charge_ids
+  description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month

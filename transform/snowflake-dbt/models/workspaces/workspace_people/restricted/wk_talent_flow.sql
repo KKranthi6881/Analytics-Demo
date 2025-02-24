@@ -96,6 +96,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END AS region,
     cost_center,
@@ -118,6 +120,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'  
       ELSE region_modified
     END AS region,
     cost_center,
@@ -140,6 +144,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END     AS region,
     last_cost_center,
@@ -355,7 +361,8 @@ listing AS (
       ELSE COALESCE(staff_hist.country_current, listing_stage.country)
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
-      WHEN 'NORAM' THEN 'Americas'
+      WHEN 'NORAM' THEN 'Americas'    
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,
@@ -372,7 +379,20 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
+    CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.job_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.business_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS business_title,
     staff_hist.job_workday_id_current                                                                            AS job_id,
     job_profiles.job_family                                                                                      AS job_family,
     COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
@@ -404,6 +424,7 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
       AND listing_stage.date_actual = bonus.bonus_date
@@ -425,6 +446,7 @@ listing AS (
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
       WHEN 'NORAM' THEN 'Americas'
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,
@@ -441,7 +463,20 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
+        CASE
+      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.job_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS job_title,
+    CASE
+      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
+        THEN job_profiles.job_profile
+      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
+        THEN staff_hist.business_title_current
+      ELSE listing_stage.job_title
+    END                                                                                                          AS business_title,
     staff_hist.job_workday_id_current                                                                            AS job_id,
     job_profiles.job_family                                                                                      AS job_family,
     COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
@@ -483,6 +518,7 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
       AND listing_stage.date_actual = bonus.bonus_date

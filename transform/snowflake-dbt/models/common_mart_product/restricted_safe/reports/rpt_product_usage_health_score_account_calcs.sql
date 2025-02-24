@@ -1,4 +1,7 @@
-{{ config(materialized='table') }}
+{{ config(
+  materialized='table',
+  snowflake_warehouse=generate_warehouse_name('XL')
+) }}
 
 {{ simple_cte([
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
@@ -109,7 +112,16 @@ subscription_level_calculations AS (
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                  AS subscription_ci_utilization_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                 AS subscription_cd_utilization_dollars,
-    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars
+    IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
+    production_usage_data.duo_pro_license_user_count,
+    production_usage_data.duo_pro_billable_user_count,
+    production_usage_data.duo_pro_license_utilization,
+    production_usage_data.duo_enterprise_license_user_count,
+    production_usage_data.duo_enterprise_billable_user_count,
+    production_usage_data.duo_enterprise_license_utilization,
+    production_usage_data.duo_total_license_user_count,
+    production_usage_data.duo_total_billable_user_count,
+    production_usage_data.duo_total_license_utilization
   FROM monthly_account_arr
   LEFT JOIN monthly_subscription_base_products_arr
     ON monthly_account_arr.dim_crm_account_id = monthly_subscription_base_products_arr.dim_crm_account_id
@@ -203,7 +215,15 @@ account_rollup_calculations AS (
 final AS (
 
   SELECT
-    rpt_product_usage_health_score.* EXCLUDE (created_by, updated_by, model_created_date, model_updated_date, dbt_updated_at, dbt_created_at, primary_key),
+    rpt_product_usage_health_score.* EXCLUDE (
+        created_by, 
+        updated_by, 
+        model_created_date, 
+        model_updated_date, 
+        dbt_updated_at, 
+        dbt_created_at, 
+        primary_key
+        ),
     COALESCE(account_rollup_calculations.arr_month,rpt_product_usage_health_score.snapshot_month) AS reporting_month,
     account_rollup_calculations.arr_month,
     account_rollup_calculations.dim_crm_account_id AS dim_crm_account_id_mart_arr_all,
@@ -259,5 +279,5 @@ SELECT *,
    LAG(account_level_cd_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_cd_color_previous_month,
    LAG(account_level_cd_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_cd_color_previous_3_month,
    LAG(account_level_security_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_month,
-   LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_3_month 
+   LAG(account_level_security_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_security_color_previous_3_month
 FROM final

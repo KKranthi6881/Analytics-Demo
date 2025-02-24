@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -52,13 +53,13 @@ filtered_namespace_plan_scd AS (
 ),
 
 fct_event_valid AS (
-    
+
     /*
-    fct_event_valid is at the atomic grain of event_id and event_created_at timestamp. All other derived facts in the GitLab.com usage events 
-    lineage are built from this derived fact. This CTE pulls in ALL of the columns from the fct_event as a base data set. It uses the dbt_utils.star function 
-    to select all columns except the meta data table related columns from the fct_event. The CTE also filters out imported projects and events with 
+    fct_event_valid is at the atomic grain of event_id and event_created_at timestamp. All other derived facts in the GitLab.com usage events
+    lineage are built from this derived fact. This CTE pulls in ALL of the columns from the fct_event as a base data set. It uses the dbt_utils.star function
+    to select all columns except the meta data table related columns from the fct_event. The CTE also filters out imported projects and events with
     data quality issues by filtering out negative days since user creation at event date. It keeps events with a NULL days since user creation to capture events
-    that do not have a user. fct_event_valid also filters out events from blocked users with a join back to dim_user. The table also filters to a rolling 36 months of data 
+    that do not have a user. fct_event_valid also filters out events from blocked users with a join back to dim_user. The table also filters to a rolling 36 months of data
     for performance optimization.
     */
 
@@ -81,16 +82,16 @@ fct_event_valid AS (
       ON fct_event.event_name = xmau_metrics.common_events_to_include
     LEFT JOIN dim_user
       ON fct_event.dim_user_sk = dim_user.dim_user_sk
-    LEFT JOIN filtered_namespace_plan_scd 
+    LEFT JOIN filtered_namespace_plan_scd
       ON fct_event.dim_ultimate_parent_namespace_id = filtered_namespace_plan_scd.dim_namespace_id
       AND fct_event.event_date >= filtered_namespace_plan_scd.valid_from_date
       AND fct_event.event_date < filtered_namespace_plan_scd.valid_to_date
     LEFT JOIN dim_plan
       ON COALESCE(filtered_namespace_plan_scd.dim_plan_id,fct_event.plan_id_at_event_timestamp) = dim_plan.dim_plan_id
-    WHERE event_created_at >= DATEADD(MONTH, -24, DATE_TRUNC(MONTH,CURRENT_DATE)) 
+    WHERE event_created_at >= DATEADD(MONTH, -24, DATE_TRUNC(MONTH,CURRENT_DATE))
       AND (fct_event.days_since_user_creation_at_event_date >= 0
            OR fct_event.days_since_user_creation_at_event_date IS NULL)
-      AND (dim_user.is_blocked_user = FALSE 
+      AND (dim_user.is_blocked_user = FALSE
            OR dim_user.is_blocked_user IS NULL)
 
 ),
@@ -128,7 +129,7 @@ dim_namespace_w_bdg AS (
 
 fct_event_w_flags AS (
 
-  SELECT 
+  SELECT
     fct_event_valid.event_pk,
     fct_event_valid.event_id,
     fct_event_valid.dim_event_date_id,
@@ -138,6 +139,7 @@ fct_event_w_flags AS (
     fct_event_valid.dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be deprecated in a future MR.
     fct_event_valid.is_null_user,
     fct_event_valid.event_created_at,
+    fct_event_valid.namespace_created_at,
     fct_event_valid.event_date,
     fct_event_valid.group_name,
     fct_event_valid.section_name,
@@ -174,7 +176,7 @@ gitlab_dotcom_fact AS (
 
     --Natural Key
     event_id,
-    
+
     --Foreign Keys
     dim_event_date_id,
     dim_ultimate_parent_namespace_id,
@@ -186,11 +188,12 @@ gitlab_dotcom_fact AS (
     dim_crm_account_id,
     dim_billing_account_id,
     order_id,
-    
+
     --Time attributes
     event_created_at,
     event_date,
-    
+    namespace_created_at,
+
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     is_null_user,
     group_name,
@@ -216,7 +219,7 @@ gitlab_dotcom_fact AS (
 {{ dbt_audit(
     cte_ref="gitlab_dotcom_fact",
     created_by="@iweeks",
-    updated_by="@pempey",
+    updated_by="@rkohnke",
     created_date="2022-04-09",
-    updated_date="2024-09-17"
+    updated_date="2025-01-31"
 ) }}

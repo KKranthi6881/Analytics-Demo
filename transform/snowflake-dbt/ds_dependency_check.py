@@ -82,7 +82,7 @@ def check_exposures(models: List[str]) -> None:
         # Check each model for exposures
         for model in cleaned_models:
             exposures = get_exposures_for_model(dbt, model)
-            
+
             count = len(exposures)
 
             if count > 0:

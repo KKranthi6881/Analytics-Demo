@@ -406,8 +406,8 @@ service_ping_dag_config = {
         "DAG_NAME": "service_ping_internal_events_namespace_metrics",
         "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
         "task_name": "internal-events-namespace-metrics-chunk",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
     "database_namespace_metrics_backfill": {
         "DAG_NAME": "service_ping_database_namespace_metrics_backfill",
@@ -419,8 +419,8 @@ service_ping_dag_config = {
         ),
         "task_name": "database-namespace-metrics-backfill",
         "run_command": f"{namespace_metrics_base_cmd} backfill",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
     "internal_events_namespace_metrics_backfill": {
         "DAG_NAME": "service_ping_internal_events_namespace_metrics_backfill",
@@ -432,8 +432,8 @@ service_ping_dag_config = {
         ),
         "task_name": "internal-events-namespace-metrics-backfill",
         "run_command": f"{namespace_metrics_base_cmd} backfill",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
 }
 

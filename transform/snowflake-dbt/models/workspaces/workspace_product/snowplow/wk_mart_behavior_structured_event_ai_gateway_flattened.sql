@@ -26,7 +26,8 @@
 , up_events AS (
 
   SELECT
-    fct_behavior_structured_event.*,
+    fct_behavior_structured_event.* EXCLUDE(feature_category),
+    fct_behavior_structured_event.feature_category             AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -35,7 +36,7 @@
     dim_behavior_event.event_action,
     dim_behavior_event.event_property,
     SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive,
-    dim_ai_gateway_unit_primitives.feature_category            AS unit_primitive_feature_category
+    dim_ai_gateway_unit_primitives.feature_category
   FROM fct_behavior_structured_event
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
@@ -273,9 +274,9 @@ Filters:
     flattened_with_installation_id.client_type,
     flattened_with_installation_id.client_name,
     flattened_with_installation_id.client_version,
-    flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.feature_category_at_event_time,
     flattened_with_installation_id.gsc_is_gitlab_team_member,
-    flattened_with_installation_id.unit_primitive_feature_category,
+    flattened_with_installation_id.feature_category,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -386,6 +387,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2025-02-12"
+    updated_date="2025-02-24"
 ) }}
 

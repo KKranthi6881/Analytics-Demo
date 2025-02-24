@@ -122,5 +122,5 @@ base AS (
     created_by="@eneuberger",
     updated_by="@michellecooper",
     created_date="2024-11-18",
-    updated_date="2025-02-12"
+    updated_date="2025-02-24"
 ) }}

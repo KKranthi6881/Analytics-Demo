@@ -3812,8 +3812,10 @@ roles:
       warehouses:
         - dev_xs
   - jbudreski:
-      member_of: []
-      warehouses: []
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jburrows:
       member_of: []
       warehouses: []

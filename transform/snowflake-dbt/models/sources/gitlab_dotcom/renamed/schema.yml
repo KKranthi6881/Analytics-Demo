@@ -149,14 +149,6 @@ models:
         data_tests:
           - not_null
 
-  - name: gitlab_dotcom_ci_build_trace_section_names_source
-    description: This table pipeline is deprecated and won't be refreshed, Ref MR https://gitlab.com/gitlab-data/analytics/-/merge_requests/5334.
-    columns:
-      - name: ci_build_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-
   - name: gitlab_dotcom_ci_builds_source
     description: Base model for Gitlab.com ci_builds
     columns:
@@ -209,19 +201,6 @@ models:
         data_tests:
           - not_null
       - name: updated_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-
-  - name: gitlab_dotcom_ci_job_token_project_scope_links_source
-    description: Base model for Gitlab.com gitlab_dotcom_ci_job_token_project_scope_links
-    columns:
-      - name: ci_job_token_project_scope_link_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-      - name: created_at
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
@@ -631,20 +610,6 @@ models:
           - not_null
       - name: task_instance_name
       - name: uploaded_at
-
-  - name: gitlab_dotcom_emails_source
-    description: Source model for Gitlab.com emails.
-    columns:
-      - name: confirmation_sent_at
-      - name: created_at
-      - name: email_address
-      - name: email_confirmed_at
-      - name: gitlab_email_id
-      - name: user_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-      - name: updated_at
 
   - name: gitlab_dotcom_environments_source
     description: Base model for GitLab.com environments.
@@ -1202,16 +1167,6 @@ models:
           - not_null
           - unique
 
-  - name: gitlab_dotcom_programming_languages_source
-    description: >-
-      A base model for Gitlab.com Gitlab.com programming_languages.
-    columns:
-      - name: programming_language_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-
   - name: gitlab_dotcom_project_auto_devops_source
     description: Base model for Gitlab.com auto devops
     columns:
@@ -1416,15 +1371,6 @@ models:
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
-
-  - name: gitlab_dotcom_resource_iteration_events_source
-    description: A base model for Gitlab.com Gitlab.com resource_iteration_events.
-    columns:
-      - name: resource_iteration_events_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
 
   - name: gitlab_dotcom_resource_label_events_source
     description: '{{ doc("gitlab_dotcom_resource_label_events_source") }}'
@@ -1699,14 +1645,6 @@ models:
         data_tests:
           - not_null
           - unique
-
-  - name: gitlab_dotcom_users_security_dashboard_projects_source
-    description: Base model for Gitlab.com users_security_dashboard_projects
-    columns:
-      - name: user_id
-        tags: ["tdf", "gitlab_dotcom"]
-        data_tests:
-          - not_null
 
   - name: gitlab_dotcom_user_preferences_source_non_dedupe
     description: Base model for Gitlab.com user_preferences where no deduplication did take place. The field User_id is NOT unique

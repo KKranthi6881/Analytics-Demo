@@ -82,10 +82,8 @@ def check_exposures(models: List[str]) -> None:
         # Check each model for exposures
         for model in cleaned_models:
             exposures = get_exposures_for_model(dbt, model)
-            model_exposures = [
-                e for e in exposures if e.startswith("exposure:gitlab_snowflake")
-            ]
-            count = len(model_exposures)
+            
+            count = len(exposures)
 
             if count > 0:
                 has_exposure = True
@@ -94,7 +92,7 @@ def check_exposures(models: List[str]) -> None:
             else:
                 print(f"\nNo DS exposures found for {model}")
 
-            for exposure in model_exposures:
+            for exposure in exposures:
                 print(exposure)
 
             print("----------------------------------------")

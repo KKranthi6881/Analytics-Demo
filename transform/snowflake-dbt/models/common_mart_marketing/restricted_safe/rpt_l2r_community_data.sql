@@ -67,7 +67,6 @@ SELECT DISTINCT
   lead_to_revenue.crm_account_name,
   lead_to_revenue.opp_order_type,
   lead_to_revenue.sales_qualified_source_name,
-  lead_to_revenue.sales_type,
   lead_to_revenue.subscription_type,
   lead_to_revenue.opp_account_demographics_sales_segment,
   lead_to_revenue.opp_account_demographics_region,

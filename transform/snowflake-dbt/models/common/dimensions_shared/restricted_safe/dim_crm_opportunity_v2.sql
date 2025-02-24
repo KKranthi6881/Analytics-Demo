@@ -39,6 +39,7 @@ WITH prep_crm_opportunity AS (
     professional_services_value,
     edu_services_value,
     investment_services_value,
+    primary_solution_architect,
 
     -- Product info, to be distinguished from line items
     product_category,
@@ -68,6 +69,36 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
+    -- user hierarchy (TBD if we should instead get this straigh from dim_crm_user_hierarchy)
+    parent_crm_account_geo,
+    crm_account_owner_sales_segment,
+    crm_account_owner_geo,
+    crm_account_owner_region,
+    crm_account_owner_area,
+    crm_account_owner_sales_segment_geo_region_area,
+
+    crm_account_owner_role,
+    crm_account_owner_role_level_1,
+    crm_account_owner_role_level_2,
+    crm_account_owner_role_level_3,
+    crm_account_owner_role_level_4,
+    crm_account_owner_role_level_5,
+    crm_account_owner_title,
+
+    opportunity_owner_user_segment,
+    opportunity_owner_role,
+    opportunity_owner_manager,
+    opportunity_owner_department,
+    opportunity_owner_title,
+    opportunity_account_owner_role,   
+    
+    crm_opp_owner_role_level_1,
+    crm_opp_owner_role_level_2,
+    crm_opp_owner_role_level_3,
+    crm_opp_owner_role_level_4,
+    crm_opp_owner_role_level_5,
+ 
+
     -- Opportunity Owner Stamped fields at date of Sales Accepted Opportunity
     crm_opp_owner_stamped_name,
     crm_account_owner_stamped_name,
@@ -80,13 +111,6 @@ WITH prep_crm_opportunity AS (
     sao_crm_opp_owner_sales_segment_geo_region_area_stamped,
     crm_opp_owner_user_role_type_stamped,
     crm_opp_owner_sales_segment_geo_region_area_stamped
-
-    -- Technical Evaluation
-    sa_tech_evaluation_close_status,
-    sa_tech_evaluation_end_date,
-    sa_tech_evaluation_start_date,
-    technical_evaluation_date_id,
-    primary_solution_architect,
 
     -- VSA fields
     vsa_readout,

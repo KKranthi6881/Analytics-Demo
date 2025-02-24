@@ -90,7 +90,7 @@ last_version_non_cancelled AS (
   FROM sub_version
   LEFT JOIN cancelled_sub 
     ON sub_version.subscription_name = cancelled_sub.subscription_name
-  LEFT JOIN {{ ref('mart_crm_opportunity') }} 
+  LEFT JOIN {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
     ON sub_version.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
   WHERE cancelled_sub.subscription_name IS NULL
     AND sub_version.row_num = 1
@@ -108,7 +108,6 @@ opportunity_basis_renewal AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
@@ -118,7 +117,7 @@ opportunity_basis_renewal AS (
     first_version_non_cancelled.dim_crm_account_id,
     first_version_non_cancelled.subscription_version,
     first_version_non_cancelled.row_num
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
@@ -186,7 +185,6 @@ opportunity_basis_new_business AS (
   SELECT
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.close_month,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     dim_quote.subscription_action_type,
     first_version_non_cancelled.dim_subscription_id AS subscription_id,
@@ -196,7 +194,7 @@ opportunity_basis_new_business AS (
     first_version_non_cancelled.dim_crm_account_id,
     first_version_non_cancelled.subscription_version,
     first_version_non_cancelled.row_num
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 
@@ -274,9 +272,8 @@ opportunity_basis_entity AS (
     sub_version.subscription_start_date,
     sub_version.subscription_end_date,
     sub_version.subscription_version  AS previous_subscription_version,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   LEFT JOIN {{ ref('fct_quote') }} 
     ON mart_crm_opportunity.dim_crm_opportunity_id = fct_quote.dim_crm_opportunity_id
   LEFT JOIN {{ ref('dim_quote') }} 

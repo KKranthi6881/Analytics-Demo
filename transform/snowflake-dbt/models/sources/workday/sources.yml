@@ -68,10 +68,8 @@ sources:
 
       - name: cost_centers
         description: '{{ doc("cost_centers") }}'
-
-      - name: job_profiles_historical_source
-      - name: blended_job_profiles_source
-      - name: blended_cost_centers_source
+    
+      - name: time_off
       
   - name: workday_hcm
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'

@@ -372,9 +372,6 @@ models:
 
       mailgun:
         +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
 
       marketo:
         +schema: marketo
@@ -735,9 +732,6 @@ models:
           +schema: restricted_safe_workspace_product
           +tags: ["safe"]
           secure: true
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
 
       workspace_sales:
         +materialized: table

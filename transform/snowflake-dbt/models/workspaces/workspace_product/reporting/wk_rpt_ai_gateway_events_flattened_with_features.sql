@@ -47,7 +47,6 @@ base AS (
             WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
             ELSE 'None'
         END AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
-        e.unit_primitive_feature_category                                                               AS unit_primitive_feature_category,
         -- returning usage prep calculations below
         DENSE_RANK() OVER(PARTITION BY gitlab_global_user_id 
                       ORDER BY behavior_date) 

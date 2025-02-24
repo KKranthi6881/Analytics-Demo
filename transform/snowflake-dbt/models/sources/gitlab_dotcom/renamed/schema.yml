@@ -1167,6 +1167,16 @@ models:
           - not_null
           - unique
 
+  - name: gitlab_dotcom_programming_languages_source
+    description: >-
+      A base model for Gitlab.com Gitlab.com programming_languages.
+    columns:
+      - name: programming_language_id
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - not_null
+          - unique
+
   - name: gitlab_dotcom_project_auto_devops_source
     description: Base model for Gitlab.com auto devops
     columns:

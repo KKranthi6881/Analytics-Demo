@@ -923,60 +923,6 @@ models:
       - name: iterable_campaign_suppression_list_id_array
         description: An array of all suppression list IDs used in the campaign
       
-  - name: dim_iterable_channel
-    description: Dimensional information on the Iterable Channel object
-    columns:
-      - name: iterable_channel_id
-        description: The unique ID of the iterable channel
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_channel_type
-        description: The iterable channel's type
-      - name: iterable_channel_message_medium
-        description: The iterable channel's message medium
-      - name: iterable_channel_name
-        description: The iterable channel's name
-
-  - name: dim_iterable_email_template
-    description: Dimensional information on the Iterable Email Template object
-    columns:
-      - name: dim_iterable_template_sk
-        description: The unique email template ID from Iterable
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_email_template_from_email
-        description: The From Email used in the email template
-      - name: iterable_email_template_from_name
-        description: The From Name used in the email template
-      - name: iterable_email_template_google_analytics_campaign_name
-        description: The GA Campaign name used in the email template
-      - name: iterable_email_template_html
-        description: The full HTML of the email template
-      - name: iterable_email_template_plain_text
-        description: The full plain text of the email template
-      - name: iterable_email_template_preheader_text
-        description: The preheader of the email template
-      - name: iterable_email_template_reply_to_email
-        description: The repy to email used in the template
-      - name: iterable_email_template_subject
-        description: The subject line of the email template
-      - name: iterable_email_template_locale
-        description: The locale of the email template
-      - name: iterable_email_template_cache_data_feed
-        description: The data feed used in the email template
-      - name: is_iterable_email_template_default_locale
-        description: Boolean field showing whether the email template uses the default locale of the org
-      - name: iterable_email_template_merge_data_feed_context
-        description: The context of the data merge for the template
-      - name: iterable_template_name
-        description: The template's name
-      - name: iterable_template_type
-        description: The template's type
-      - name: iterable_email_link_param_key
-        description: The template's parameter key
-
   - name: dim_iterable_event
     description: Dimensional information on the Iterable Event object
     columns:
@@ -1001,21 +947,6 @@ models:
         description: The iterable event's user agent
       - name: iterable_event_transactional_data
         description: The iterable event's transactional data shared
-
-  - name: dim_iterable_message_type
-    description: Dimensional information on the Iterable Message Type object
-    columns:
-      - name: iterable_message_type_sk
-        description: The Iterable Message Type's unique ID
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_message_name
-        description: The Iterable Message's name
-      - name: iterable_message_rate_limit_per_minute
-        description: The Iterable Message's rate limit
-      - name: iterable_message_subscription_policy
-        description: The Iterable Message's subscription policy
 
   - name: fct_iterable_campaign_metrics
     description: Iterable's Campaign Metrics
@@ -1188,57 +1119,6 @@ models:
         description: The date ID of the event's created date time
       - name: iterable_event_created_at
         description: The date/time the event was created at
-
-  - name: fct_iterable_template_history
-    description: ID and Date information on the Iterable Email Template object
-    columns:
-      - name: dim_iterable_template_sk
-        description: The unique email template ID from Iterable
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_email_template_id
-        description: The Email Template's ID from Iterable
-        data_tests:
-          - not_null
-      - name: iterable_email_template_campaign_id
-        description: The Campaign ID associated with the email template
-      - name: iterable_email_template_data_feed_id
-        description: The Data feed ID associated with the email template
-      - name: iterable_email_template_data_feed_ids_array
-        description: An array of Data feed IDs associated with the email template
-      - name: iterable_template_message_type_id
-        description: The Message Type ID associated with the email template
-      - name: iterable_template_client_id
-        description: The Client ID associated with the email template
-      - name: iterable_template_creator_user_id
-        description: The Id of the user that created the template
-      - name: iterable_email_template_updated_at_id
-        description: The Date ID of the Email Template's updated date time. 
-      - name: iterable_email_template_updated_date_id
-        description: The Date ID of the Email Template's updated date.
-      - name: iterable_template_created_at_id
-        description: The Date ID of the of the Template's created date time.
-      - name: iterable_template_created_date_id
-        description: The Date ID of the Template's created date.
-      - name: iterable_email_link_param_updated_at_id
-        description:  The Date ID of the email link's updated date time
-      - name: iterable_email_link_param_updated_date_id
-        description: The Date ID of the email link's updated date
-      - name: iterable_template_updated_at_last_id
-        description: The Date ID of the Template's last updated date time
-      - name: iterable_email_template_updated_at
-        description: The date/time of the last update to the template
-      - name: iterable_email_template_updated_date
-        description: The date of the last update to the template
-      - name: iterable_template_created_at
-        description: The date/time the template was created
-      - name: iterable_template_created_date
-        description: The date the template was created
-      - name: iterable_email_link_param_updated_at
-        description: The date/time that the email link parameters were last updated
-      - name: iterable_email_link_param_updated_date
-        description: The date that the email link parameters were last updated
 
   - name: dim_sales_qualified_source
     description: '{{ doc("dim_sales_qualified_source") }}'

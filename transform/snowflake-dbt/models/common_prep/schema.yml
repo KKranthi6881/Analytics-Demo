@@ -224,47 +224,6 @@ models:
       - name: iterable_campaign_unique_unsubscribe_rate
         description: The campaign's calculated unique unsubscribe rate
 
-  - name: prep_iterable_campaign
-    description: Prep source for Iterable campaigns. 
-    columns:
-      - name: iterable_campaign_sk
-        description: A surrogate unique key for the campaign
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_campaign_id
-        description: Iterable's campaign id.
-        data_tests:
-          - not_null
-      - name: iterable_campaign_updated_at
-        description: The date the campaign was updated
-        data_tests:
-          - not_null
-      - name: iterable_campaign_template_id
-        description: The campaign's template id
-      - name: iterable_recurring_campaign_id
-        description: The id of the recurring campaign
-      - name: iterable_campaign_state
-        description: The current state of the campaign
-      - name: iterable_campaign_created_at
-        description: The date the campaign was created
-      - name: iterable_campaign_created_by_user_id
-        description: The campaign's creator's user id
-      - name: iterable_campaign_ended_at
-        description: The date the campaign ended
-      - name: iterable_campaign_name
-        description: The name of the campaign
-      - name: iterable_campaign_type
-        description: The type of the campaign
-      - name: iterable_campaign_message_medium
-        description: The medium of the campaign's messages
-      - name: iterable_campaign_workflow_id
-        description: The campaign's workflow id
-      - name: iterable_campaign_list_ids
-        description: An array of the campaign's lists
-      - name: iterable_campaign_suppression_list_ids
-        description: An array of the campaign's suppression lists
-
   - name: prep_iterable_email_template
     description: Prep source for Iterable email templates. 
     columns:

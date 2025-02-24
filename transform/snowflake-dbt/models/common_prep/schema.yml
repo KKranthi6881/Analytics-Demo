@@ -240,51 +240,10 @@ models:
       - name: iterable_campaign_unique_unsubscribe_rate
         description: The campaign's calculated unique unsubscribe rate
 
-  - name: prep_iterable_campaign
-    description: Prep source for Iterable campaigns. 
-    columns:
-      - name: iterable_campaign_unique_id
-        description: A surrogate unique key for the campaign
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_campaign_id
-        description: Iterable's campaign id.
-        data_tests:
-          - not_null
-      - name: iterable_campaign_updated_at
-        description: The date the campaign was updated
-        data_tests:
-          - not_null
-      - name: iterable_campaign_template_id
-        description: The campaign's template id
-      - name: iterable_recurring_campaign_id
-        description: The id of the recurring campaign
-      - name: iterable_campaign_state
-        description: The current state of the campaign
-      - name: iterable_campaign_created_at
-        description: The date the campaign was created
-      - name: iterable_campaign_created_by_user_id
-        description: The campaign's creator's user id
-      - name: iterable_campaign_ended_at
-        description: The date the campaign ended
-      - name: iterable_campaign_name
-        description: The name of the campaign
-      - name: iterable_campaign_type
-        description: The type of the campaign
-      - name: iterable_campaign_message_medium
-        description: The medium of the campaign's messages
-      - name: iterable_campaign_workflow_id
-        description: The campaign's workflow id
-      - name: iterable_campaign_list_ids
-        description: An array of the campaign's lists
-      - name: iterable_campaign_suppression_list_ids
-        description: An array of the campaign's suppression lists
-
   - name: prep_iterable_email_template
     description: Prep source for Iterable email templates. 
     columns:
-      - name: iterable_unique_email_template_id
+      - name: dim_iterable_template_sk
         description: The email template's unique id - surrogate key of template_id and updated_at
         data_tests:
           - not_null
@@ -346,55 +305,10 @@ models:
       - name: message_template_updated_at_last
         description: The last date the email template was updated
 
-  - name: prep_iterable_event
-    description: Prep source for Iterable events. 
-    columns:
-      - name: iterable_event_unique_id
-        description: Unique ID - surrogate of both fivetran ids
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_event_fivetran_id
-        description: The event's fivetran id
-      - name: iterable_user_fivtran_id
-        description: The event's user's fivetran id 
-      - name: iterable_event_campaign_id
-        description: The event's campaign id
-      - name: iterable_event_message_id
-        description: The event's message id
-      - name: iterable_event_content_id
-        description: The event's content id
-      - name: iterable_event_created_at
-        description: The event's creation date
-      - name: iterable_event_name
-        description: The event's name
-      - name: iterable_event_ip
-        description: The event's ip
-      - name: is_iterable_custom_event
-        description: If the event is a custom event
-      - name: iterable_event_message_bus_id
-        description: The event's message bus id
-      - name: iterable_event_message_type_id
-        description: The event's message type id
-      - name: iterable_event_recipient_state
-        description: The event's recipient state
-      - name: iterable_event_status
-        description: The event's status
-      - name: iterable_event_unsubscribe_source
-        description: The event's unsubscribe source
-      - name: iterable_event_user_agent
-        description: The event's user agent
-      - name: iterable_event_user_agent_device
-        description: The event's user agent's device
-      - name: iterable_event_transactional_data
-        description: The event's transactional data
-      - name: iterable_event_additional_properties
-        description: The event's additional properties.
-
   - name: prep_iterable_list
     description: Prep source for Iterable lists. 
     columns:
-      - name: iterable_list_unique_id
+      - name: dim_iterable_list_sk
         description: Surrogate unique id for lists
         data_tests:
           - not_null
@@ -443,7 +357,7 @@ models:
   - name: prep_iterable_user
     description: Prep source for Iterable users. 
     columns:
-      - name: iterable_user_unique_id
+      - name: dim_iterable_user_history_sk
         description: Surrogate unique id for users
         data_tests:
           - not_null

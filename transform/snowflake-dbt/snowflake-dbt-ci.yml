@@ -297,6 +297,7 @@
       - "transform/snowflake-dbt/models/**/*.sql"
     refs:
       - merge_request
+  when: always
   allow_failure: true
 
 🔍ds_exposure_dependencies_query:

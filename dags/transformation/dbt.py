@@ -272,4 +272,4 @@ dbt_workspaces_test = KubernetesPodOperator(
     dag=dag,
 )
 
-dbt_non_product_models_task
+dbt_combined_product_models_command

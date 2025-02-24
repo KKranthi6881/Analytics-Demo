@@ -4161,3 +4161,75 @@ Name of the pipeline. Populated only for internal pipelines.
 Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
 
 {% enddocs %}
+
+{% docs commit_count %}
+
+Total commits associated with a project
+
+{% enddocs %}
+
+{% docs storage_size %}
+
+Amount of storage used by a project
+
+{% enddocs %}
+
+{% docs repository_size %}
+
+Total repository size of a project
+
+{% enddocs %}
+
+{% docs container_registry_size %}
+
+Total container registry size of a project
+
+{% enddocs %}
+
+{% docs lfs_objects_size %}
+
+Total Git Large Files size of a project
+
+{% enddocs %}
+
+{% docs build_artifacts_size %}
+
+Total build artifacts size of a project
+
+{% enddocs %}
+
+{% docs packages_size %}
+
+Total packages size of a project
+
+{% enddocs %}
+
+{% docs wiki_size %}
+
+Total wiki size of a project
+
+{% enddocs %}
+
+{% docs shared_runners_seconds %}
+
+Number of shared runner seconds used by a project
+
+{% enddocs %}
+
+{% docs build_artifacts_gb %}
+
+Total build artifacts size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs repo_size_gb %}
+
+Total repository size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs container_registry_gb %}
+
+Total container registry size of a project in gigabytes
+
+{% enddocs %}

@@ -198,7 +198,7 @@ WITH prep_crm_opportunity AS (
       -- vsa reporting
       prep_crm_opportunity.vsa_readout,
       prep_crm_opportunity.vsa_start_date,
-      prep_crm_opportunity.vsa_url, 
+      prep_crm_opportunity.vsa_url,
       prep_crm_opportunity.vsa_status,
       prep_crm_opportunity.vsa_end_date,
 

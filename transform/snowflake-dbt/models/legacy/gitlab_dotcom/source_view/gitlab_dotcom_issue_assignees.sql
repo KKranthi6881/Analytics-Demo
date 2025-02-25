@@ -1,4 +1,3 @@
-
 {{ config(
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}

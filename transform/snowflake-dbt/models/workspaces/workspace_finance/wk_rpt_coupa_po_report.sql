@@ -26,7 +26,7 @@ netsuite_department AS (
         department_full_name,
         SPLIT_PART(department_full_name,':',1) AS department,
         SPLIT_PART(department_full_name,':',2) AS subdepartment,
-    FROM {{ ref(netsuite_departments_source)}}
+    FROM {{ ref('netsuite_departments_source')}}
 )
 
 SELECT header.po_id AS po_number,
@@ -49,6 +49,6 @@ FROM header
     ON line.account_id = account.account_id
     LEFT JOIN netsuite_department
     ON account.segment_2 = netsuite_department.department_id
-GROUP BY 1, 2, 4, 5, 6
+GROUP BY 1, 2
 HAVING MAX(line.line_end_date) > CURRENT_DATE
-ORDER BY po_end date
+ORDER BY po_end_date

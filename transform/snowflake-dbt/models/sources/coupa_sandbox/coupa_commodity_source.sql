@@ -12,8 +12,8 @@ renamed AS (
     id::INT                 AS commodity_id,
     name::VARCHAR           AS commodity_name,
     parent_id::INT          AS commodity_parent_id,
-    JSON_EXTRACT(custom_fields, '$.default-gl-acct')    AS commodity_account_code,
-    active:VARCHAR        AS commodity_active,
+    NULLIF(custom_fields['default-gl-acct'],'')::INT AS commodity_account_code,
+    active::BOOLEAN        AS is_commodity_active
 
   FROM source
 

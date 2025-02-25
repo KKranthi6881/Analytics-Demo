@@ -1,10 +1,5 @@
 {% macro mart_arr_source(fct_table) %}
 
-/*{{ config({
-        "materialized": "table",
-        "transient": false,
-    })
-}} */
 {{ config(
     materialized="incremental",
     unique_key="primary_key"

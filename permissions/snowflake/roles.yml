@@ -6248,6 +6248,31 @@ roles:
         - static_sensitive
       warehouses:
         - reporting
+  - amyphillips:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - ashiel:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - denhams:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mckgl:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - olluch:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jfernandes:
       member_of:
         - adaptive
@@ -7038,6 +7063,26 @@ users:
       can_login: true
       member_of:
         - kkolpakova
+  - amyphillips:
+      can_login: true
+      member_of:
+        - amyphillips
+  - ashiel:
+      can_login: true
+      member_of:
+        - ashiel
+  - denhams:
+      can_login: true
+      member_of:
+        - denhams
+  - mckgl:
+      can_login: true
+      member_of:
+        - mckgl
+  - olluch:
+      can_login: true
+      member_of:
+        - olluch
   - julee:
       can_login: true
       member_of:

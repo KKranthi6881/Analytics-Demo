@@ -3812,8 +3812,10 @@ roles:
       warehouses:
         - dev_xs
   - jbudreski:
-      member_of: []
-      warehouses: []
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jburrows:
       member_of: []
       warehouses: []
@@ -6527,8 +6529,9 @@ users:
       member_of:
         - jahye
   - jbudreski:
-      can_login: false
-      member_of: []
+      can_login: true
+      member_of:
+        - jbudreski
   - jburrows:
       can_login: false
       member_of: []

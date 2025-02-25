@@ -1,10 +1,3 @@
-
-+
-0
-−
-13
-
-Viewed
 {{ config(
     snowflake_warehouse=generate_warehouse_name('XL')
 ) }}

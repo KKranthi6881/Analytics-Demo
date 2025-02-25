@@ -38,6 +38,6 @@ FROM {{ref('prep_charge_mrr_daily_with_namespace_and_installation')}} AS prep_ch
 LEFT JOIN prep_date
   ON prep_charge_mrr_daily_with_installation.date_actual = prep_date.date_actual
 -- We want to limit this to the Active/Cancelled version of the subscription since this represents the latest valid version.
-WHERE prep_charge_mrr_daily_with_installation.subscription_status IN ('Active', 'Cancelled')
+WHERE 
 -- Filter out any records where dim_installation_id is missing
-AND prep_charge_mrr_daily_with_installation.dim_installation_id IS NOT NULL
+prep_charge_mrr_daily_with_installation.dim_installation_id IS NOT NULL

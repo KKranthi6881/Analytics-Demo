@@ -5846,6 +5846,11 @@ roles:
         tables:
           read:
             - prod.workspace_customer_success.mart_product_usage_health_score
+  - ahorvath:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - gsodhi:
       member_of:
         - postgres_pipeline
@@ -7065,6 +7070,10 @@ users:
       can_login: true
       member_of:
         - abrandl
+  - ahorvath:
+      can_login: true
+      member_of:
+        - ahorvath
   - akanwar:
       can_login: true
       member_of:

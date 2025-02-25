@@ -1,0 +1,5 @@
+version: 2
+ 
+models:
+ - name: rspec_flaky_tests_source
+   description: Base model for rspec_flaky_tests_source

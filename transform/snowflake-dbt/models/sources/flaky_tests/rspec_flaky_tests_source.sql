@@ -1,0 +1,34 @@
+WITH source AS (
+
+  SELECT
+    PARSE_JSON(payload) AS payload,
+    uploaded_at
+  FROM {{ source('flaky_tests','rpsec_flaky_tests') }}
+
+),
+
+final AS (
+
+  SELECT
+    payload:category_label::VARCHAR             AS category_label,
+    payload:created_at::TIMESTAMP               AS created_at,
+    payload:description::VARCHAR                AS description,
+    payload:filename::VARCHAR                   AS filename,
+    payload:gitlab_project_id::NUMBER           AS gitlab_project_id,
+    payload:group_label::VARCHAR                AS group_label,
+    payload:hash::VARCHAR                       AS hash,
+    payload:issue_url::VARCHAR                  AS issue_url,
+    payload:job_id::NUMBER                      AS job_id,
+    payload:job_web_url::VARCHAR                AS job_web_url,
+    payload:pipeline_id::NUMBER                 AS pipeline_id,
+    payload:pipeline_ref::VARCHAR               AS pipeline_ref,
+    payload:pipeline_web_url::VARCHAR           AS pipeline_web_url,
+    payload:stacktrace::VARCHAR                 AS stacktrace,
+    payload:test_level::VARCHAR                 AS test_level,
+    uploaded_at                                 AS uploaded_at
+  FROM source
+)
+
+SELECT *
+FROM final
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY uploaded_at DESC) = 1

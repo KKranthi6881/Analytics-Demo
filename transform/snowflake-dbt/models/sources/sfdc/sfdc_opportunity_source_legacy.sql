@@ -4,8 +4,9 @@
 
 /*
 
-  ATTENTION: When a field is added to this live model, add it to the SFDC_OPPORTUNITY_SNAPSHOTS_SOURCE model to keep the live and snapshot models in alignment.
+DO NOT USE THIS MODEL. 
 
+PLEASE USE SFDC_OPPORTUNITY_SOURCE OR PREP_CRM_OPPORTUNITY
 */
 
 WITH source AS (

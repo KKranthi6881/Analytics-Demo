@@ -25,7 +25,7 @@ dim_date_for_close_quarters as (
 opportunity_live_base AS (
 
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }} 
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
 

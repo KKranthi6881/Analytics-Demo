@@ -348,6 +348,8 @@
       monthly_sm_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      monthly_sm_metrics.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flag
       monthly_sm_metrics.is_latest_data
     FROM monthly_sm_metrics
@@ -597,6 +599,8 @@
       monthly_saas_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      monthly_saas_metrics.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flag
       monthly_saas_metrics.is_latest_data
     FROM monthly_saas_metrics

@@ -22,7 +22,7 @@ README.md          @iweeks @dvanrooijen2 @nmcavinue @amiebright
 /dags/                              @paul_armstrong @vedprakash2021 @rbacovic @jjstark
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-/orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic
+/orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
 /permissions/                       @dvanrooijen2 @paul_armstrong @jjstark @juwong
 /pump/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /extract/gitlab_saas_postgres_pipeline/ @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong

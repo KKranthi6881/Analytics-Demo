@@ -20,7 +20,6 @@ WITH live_actuals AS (
     order_type,
     order_type_grouped,
     deal_path_name,
-    sales_type,
     subscription_type,
     stage_name,
     booked_net_arr,
@@ -86,7 +85,6 @@ booked_arr AS (
     live_actuals.order_type,
     live_actuals.order_type_grouped,
     live_actuals.deal_path_name,
-    live_actuals.sales_type,
     live_actuals.subscription_type,
     live_actuals.stage_name,
     SUM(live_actuals.booked_net_arr) AS total_booked_arr,
@@ -95,7 +93,7 @@ booked_arr AS (
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN live_actuals.booked_net_arr ELSE NULL END) AS total_positive_booked_net_arr,
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN 1 ELSE NULL END) AS total_positive_booked_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=21) }}
+  {{ dbt_utils.group_by(n=20) }}
 
 ),
 
@@ -120,13 +118,12 @@ created_arr AS (
     live_actuals.order_type,
     live_actuals.order_type_grouped,
     live_actuals.deal_path_name,
-    live_actuals.sales_type,
     live_actuals.subscription_type,
     live_actuals.stage_name,
     SUM(live_actuals.created_arr) AS total_created_arr,
     SUM(live_actuals.created_deals) AS total_created_deal_count
   FROM live_actuals
-  {{ dbt_utils.group_by(n=21) }}
+  {{ dbt_utils.group_by(n=20) }}
 
 ),
 
@@ -151,7 +148,6 @@ base AS (
     booked_arr.order_type,
     booked_arr.order_type_grouped,
     booked_arr.deal_path_name,
-    booked_arr.sales_type,
     booked_arr.subscription_type,
     booked_arr.stage_name
   FROM booked_arr
@@ -177,7 +173,6 @@ base AS (
     created_arr.order_type,
     created_arr.order_type_grouped,
     created_arr.deal_path_name,
-    created_arr.sales_type,
     created_arr.subscription_type,
     created_arr.stage_name
   FROM created_arr
@@ -204,7 +199,6 @@ final AS (
     base.order_type                                                                AS order_type_live,
     base.order_type_grouped                                                        AS order_type_grouped_live,
     base.deal_path_name                                                            AS deal_path_live,
-    base.sales_type,
     base.subscription_type,
     base.stage_name, 
     snapshot_date.current_day_name,

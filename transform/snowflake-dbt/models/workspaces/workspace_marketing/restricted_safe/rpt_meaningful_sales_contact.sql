@@ -23,7 +23,7 @@
         stage_2_scoping_date,
         stage_3_technical_evaluation_date,
         stage_4_proposal_date,
-        sales_type,
+        subscription_type,
         opportunity_owner,
         DATEADD('day', -90, pipeline_created_date) AS pre_opportunity_window,
         COALESCE(close_date, CURRENT_DATE) AS activity_end_date
@@ -131,7 +131,7 @@ contact_opportunity_relationship AS (
         opportunity_base.created_date AS opportunity_created_date,
         opportunity_base.pipeline_created_date,
         opportunity_base.stage_name,
-        opportunity_base.sales_type,
+        opportunity_base.subscription_type,
         MIN(activity_base.activity_date) AS first_activity_date,
         MAX(activity_base.activity_date) AS last_activity_date,
         COUNT(DISTINCT activity_base.activity_id) AS total_activities,

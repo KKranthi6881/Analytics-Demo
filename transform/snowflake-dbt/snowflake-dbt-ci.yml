@@ -63,8 +63,8 @@
 # First checks if dbt has already been seeded using the first table defined in ./data/seeds.yml before seeding.
 .auto_dbt_seed: &auto_dbt_seed
     - SCHEMA_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_schema --dbt_project_path "./dbt_project.yml")
-    - TABLE_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_name --seed_file_path "./data/seeds.yml")
-    - RESULT=$(python3 ../../orchestration/manage_snowflake.py check_if_table_exists --database $SNOWFLAKE_PROD_DATABASE --schema $SCHEMA_NAME --table_name $TABLE_NAME)
+    - TABLE_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_name --seed_file_path "./seeds/seed_engineering/seed_engineering.yml")
+    - RESULT=$(python3 ../../orchestration/manage_snowflake.py check_if_table_exists --database $SNOWFLAKE_PREP_DATABASE --schema $SCHEMA_NAME --table_name $TABLE_NAME)
     - CLEAN_RESULT=$(echo $RESULT | egrep -o '.{4,5}$') #extract only the result from the python output.
     - if [ $CLEAN_RESULT = "False" ]; then dbt seed --full-refresh $CI_PROFILE_TARGET; fi
 
@@ -286,6 +286,31 @@
     LOGURU_COLORIZE: "true"
 
 # ======
+# DS Exposure Check
+# ======
+
+.ds_exposure_dependencies_query: &ds_exposure_dependencies_query
+  <<: *snowflake_dbt_jobs
+  stage: 🛠 dbt Misc
+  only:
+    changes:
+      - "transform/snowflake-dbt/models/**/*.sql"
+    refs:
+      - merge_request
+  when: always
+  allow_failure: true
+
+🔍ds_exposure_dependencies_query:
+  <<: *ds_exposure_dependencies_query
+  script:
+    - *dbt_deps
+    - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
+    - echo $DIFF
+    - if [ -n "$DIFF" ]; then python3 ds_dependency_check.py $DIFF; fi
+  variables:
+    LOGURU_COLORIZE: "true"
+
+# ======
 # Lint dbt SQL
 # ======
 
@@ -308,7 +333,7 @@
 
 run_grants:
   <<: *snowflake_dbt_jobs
-  stage: 🛠 dbt Misc 
+  stage: 🛠 dbt Misc
   script:
     - set +e
     - dbt deps $CI_PROFILE_TARGET

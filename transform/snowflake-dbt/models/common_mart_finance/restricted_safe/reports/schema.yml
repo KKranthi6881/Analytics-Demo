@@ -156,8 +156,6 @@ models:
         description: crm account owner of the end user/subscription owner of the overdue invoice
       - name: close_date
         description: opportunity close date
-      - name: sales_type
-        description: new business, renewal, add-on
       - name: subscription_type
         description: new business, renewal, add-on
       - name: deal_path_name

@@ -162,17 +162,17 @@ final AS ( -- need to use the MAX function in order to deal with the nulls from 
     MAX(ytd_pivoted_targets.ytd_pipeline_created_target)         AS ytd_pipeline_created_daily_allocated_target
   FROM pivoted_targets
   LEFT JOIN mtd_pivoted_targets
-    ON pivoted_targets.target_date = mtd_pivoted_targets.report_target_date
+    ON pivoted_targets.target_date = mtd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = mtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = mtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = mtd_pivoted_targets.dim_crm_user_hierarchy_sk
   LEFT JOIN qtd_pivoted_targets
-    ON pivoted_targets.target_date = qtd_pivoted_targets.report_target_date
+    ON pivoted_targets.target_date = qtd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = qtd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = qtd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = qtd_pivoted_targets.dim_crm_user_hierarchy_sk
   LEFT JOIN ytd_pivoted_targets
-    ON pivoted_targets.target_date = ytd_pivoted_targets.report_target_date
+    ON pivoted_targets.target_date = ytd_pivoted_targets.target_date
       AND pivoted_targets.dim_sales_qualified_source_id = ytd_pivoted_targets.dim_sales_qualified_source_id
       AND pivoted_targets.dim_order_type_id = ytd_pivoted_targets.dim_order_type_id
       AND pivoted_targets.dim_crm_user_hierarchy_sk = ytd_pivoted_targets.dim_crm_user_hierarchy_sk

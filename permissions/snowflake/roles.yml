@@ -6529,8 +6529,9 @@ users:
       member_of:
         - jahye
   - jbudreski:
-      can_login: false
-      member_of: []
+      can_login: true
+      member_of:
+        - jbudreski
   - jburrows:
       can_login: false
       member_of: []

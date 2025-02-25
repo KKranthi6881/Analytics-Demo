@@ -1,24 +1,24 @@
 WITH header AS (
     SELECT *
-    FROM {{ ref('order_header')}}
+    FROM {{ ref('coupa_order_header_source')}}
 ), 
 line AS (
     SELECT 
         * 
-    FROM {{ ref('order_line')}}
+    FROM {{ ref('coupa_order_line_source')}}
 ),
 account AS (
     SELECT 
         *
-    FROM {{ ref('account')}}
+    FROM {{ ref('coupa_account_source')}}
 ),
 commodity AS (
     SELECT *
-    FROM {{ ref('commodity')}}
+    FROM {{ ref('coupa_commodity_source')}}
 ),
 supplier AS (
     SELECT *
-    FROM {{ ref('supplier')}}
+    FROM {{ ref('coupa_supplier_source')}}
 ),
 netsuite_department AS (
     SELECT 

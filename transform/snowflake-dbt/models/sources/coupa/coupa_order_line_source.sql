@@ -1,7 +1,6 @@
  WITH source AS(
  SELECT *
   FROM {{ source('coupa', 'order_line') }}
-  WHERE NOT _fivetran_deleted --means it was deleted in source system and fivetran can't see it anymore
 
 
 ),

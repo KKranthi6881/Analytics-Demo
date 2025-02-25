@@ -13,8 +13,8 @@ renamed AS (
     account_type_id::INT    AS account_type_id,
     code::VARCHAR           AS account_code,
     SPLIT_PART(account.name,'-',2)::VARCHAR     AS account_department,
-    segment_1::INT          AS account_entity_code
-    segment_2::INT          AS account_department_code
+    segment_1::INT          AS account_entity_code,
+    segment_2::INT          AS account_department_code,
     segment_3::INT          AS account_commodity_code
 
   FROM source

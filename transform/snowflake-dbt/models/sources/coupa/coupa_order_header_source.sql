@@ -15,7 +15,7 @@ renamed AS (
     status::VARCHAR        AS po_status,
     currency_id::INT       AS currency_id,
     payment_term_id::INT   AS payment_term_id,
-    requistion_header_id::INT AS requisition_id,
+    requisition_header_id::INT AS requisition_id,
     
     
   FROM source

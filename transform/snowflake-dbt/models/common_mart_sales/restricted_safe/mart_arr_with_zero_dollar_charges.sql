@@ -53,7 +53,7 @@ cohort_diffs AS (
     SELECT
       --Foreign Keys
       cohort_diffs.arr_month,
-      mart_arr_with_zero_dollar_charges_fields(cohort_diffs)
+      {{ mart_arr_with_zero_dollar_charges_fields('cohort_diffs') }}
       cohort_diffs.months_since_billing_account_cohort_start,
       cohort_diffs.quarters_since_billing_account_cohort_start,
       cohort_diffs.months_since_crm_account_cohort_start,

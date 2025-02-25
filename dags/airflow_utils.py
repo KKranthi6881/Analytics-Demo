@@ -528,7 +528,7 @@ def get_run_dates(start: date, end: date) -> list:
     res = []
     curr_date = start
 
-    while curr_date < end:
+    while curr_date <= end:
         res.append(curr_date.date())
 
         curr_date += timedelta(days=7)

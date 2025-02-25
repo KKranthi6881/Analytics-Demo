@@ -32,9 +32,9 @@ netsuite_department AS (
 SELECT header.po_id AS po_number,
     supplier.supplier_name AS vendor,
     LISTAGG(line.description,'| ') WITHIN GROUP (ORDER BY line.line_num) AS description,
-    LISTAGG(DISTINCT netsuite_department.department,'| ') AS department,
-    LISTAGG(DISTINCT netsuite_department.subdepartment,' | ') AS subdepartment,
-    LISTAGG(DISTINCT commodity.commodity_name, '| ') AS commodity,
+    LISTAGG(DISTINCT netsuite_department.department,'| ') AS departments,
+    LISTAGG(DISTINCT netsuite_department.subdepartment,' | ') AS subdepartments,
+    LISTAGG(DISTINCT commodity.commodity_name, '| ') AS commodities,
     MIN(line.line_start_date) AS po_start_date,
     MAX(line.line_end_date) AS po_end_date,
     SUM(line.line_usd_price) AS total_contract_value

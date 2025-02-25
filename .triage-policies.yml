@@ -156,7 +156,7 @@ resource_rules:
         actions:
           remove_labels:
             - clean-up::warning
-            - clean-up::14-day-warning
+            - clean-up::14day_warning
             - Needs Triage
 
       - name: Reapply warning to reopened issues

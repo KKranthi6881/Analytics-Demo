@@ -10,7 +10,7 @@
 joined_with_extra_fields AS (
   SELECT
     joined.date_actual                                                         AS arr_week,
-    mart_arr_with_zero_dollar_charges_fields(joined)
+    {{ mart_arr_with_zero_dollar_charges_fields('joined') }}
     joined.parent_crm_account_sales_segment_legacy
     FROM joined
 ),

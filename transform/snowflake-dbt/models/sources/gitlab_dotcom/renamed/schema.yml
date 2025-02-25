@@ -1716,22 +1716,7 @@ models:
       - name: updated_at
         data_tests:
           - not_null
-  - name: gitlab_dotcom_vulnerability_occurrences_source
-    description: >-
-      Base model for Gitlab.com vulnerability occurrences.  The `project_id` field is uniformly obscured for privacy.
-    columns:
-      - name: project_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-      - name: vulnerability_created_at
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-      - name: vulnerability_name
-      - name: vulnerability_report_type
-      - name: vulnerability_severity
-
+          
   - name: gitlab_dotcom_vulnerability_reads_source
     description: A base model for Gitlab.com vulnerability_reads.
     columns:

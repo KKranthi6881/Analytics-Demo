@@ -5,7 +5,15 @@
     })
 }}
 
-{{ mart_arr_with_zero_dollar_charges_fields('fct_mrr_weekly_with_zero_dollar_charges') }},
+{{ mart_arr_source('fct_mrr_weekly_with_zero_dollar_charges') }},
+
+joined_with_extra_fields AS (
+  SELECT
+    joined.date_actual                                                         AS arr_week,
+    mart_arr_with_zero_dollar_charges_fields(joined)
+    joined.parent_crm_account_sales_segment_legacy
+    FROM joined
+),
 
  final AS (
 
@@ -104,7 +112,7 @@
       mrr,
       arr,
       quantity
-    FROM joined
+    FROM joined_with_extra_fields
  )
 
  SELECT *

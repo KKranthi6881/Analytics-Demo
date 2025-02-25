@@ -80,7 +80,7 @@ data_source = "sfdc"
 dag = DAG(
     f"dbt_{data_source}_validation_and_run",
     default_args=default_args,
-    schedule_interval="55 */6 * * 1-6",
+    schedule_interval="55 */6 * * *",
     description=f"This DAG tests the raw data for {data_source}, runs any snapshots, runs the source models, tests the source models and builds models with the 'six_hourly' tag.",
     catchup=False,
 )

@@ -649,3 +649,29 @@ models:
       - name: compensation_grade_id
       - name: compensation_grade_profile_id
   - name: workday_hcm_person_name_source
+  - name: workday_absence_source
+    desription: The PTO/Absence data sourced from workday
+    columns:
+      - name: employee_id
+        description: The unique employee ID in workday
+      - name: worker_workday_id
+        description: The unique worker ID
+      - name: absence_workday_id
+        description: The grain of the table that is a unique ID for each absence per employee ID
+      - name: time_off_date
+        description: The date of absence
+      - name: time_off_type
+        description: The type of absence such as Jury Duty, Time Off in Lieu, Paid Time Off, Out Sick, Public Holiday, Friends and Family Days and Bereavement
+      - name: time_off_reason
+        description: The absence reason such as Vacation, Volunteering, Public Emergency and Null
+      - name: hours_taken
+        description: The hours of absence taken
+      - name: scheduled_work_hours
+        description: The scheduled working hours of the team member per day
+      - name: fte_percent
+        description: Used as part of the calculation for the scheduled_work_hours field. 1 for full-time exempt team members and < 1 for part-time team members. 
+      - name: datetime_approved
+        description: The timestamp of the absence approval event
+      - name: country
+        description: Country of the team member as of the time_off_date. Country is also part of the calculation for the scheduled_work_hours field
+  

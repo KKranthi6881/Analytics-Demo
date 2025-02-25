@@ -1,20 +1,23 @@
 {{ config(
     materialized='incremental',
-    unique_key= ['snapshot_day', 'project_statistics_id'],
+    unique_key= 'project_statistics_snapshot_pk',
     on_schema_change='sync_all_columns'
   ) 
 }}
 
-{% set max_snapshot_date_query %}
-  SELECT MAX(snapshot_day) FROM {{this}}
-{% endset %}
+{% if is_incremental() %}
+  {% set max_snapshot_date_query %}
+    SELECT MAX(snapshot_day) FROM {{this}}
+  {% endset %}
+  
+  {% set results = run_query(max_snapshot_date_query) %}
+  
+  {% if execute %}
+    {% set max_snapshot_date = results.columns[0][0] %}
+  {% else %}
+    {% set max_snapshot_date = [] %}
+  {% endif %}
 
-{% set results = run_query(max_snapshot_date_query) %}
-
-{% if execute %}
-  {% set max_snapshot_date = results.columns[0][0] %}
-{% else %}
-  {% set max_snapshot_date = [] %}
 {% endif %}
 
 WITH gitlab_dotcom_project_statistics_snapshots AS (
@@ -55,6 +58,7 @@ WITH gitlab_dotcom_project_statistics_snapshots AS (
 ), project_snapshots_daily AS (
 
     SELECT
+      {{ dbt_utils.generate_surrogate_key(['date_details.date_actual', 'project_snapshots.project_statistics_id']) }} AS project_statistics_snapshot_pk,
       date_details.date_actual                                                                                        AS snapshot_day,
       project_snapshots.project_statistics_id,
       project_snapshots.project_id,

@@ -118,10 +118,6 @@ databases:
       shared: false
   - kmagda_prep:
       shared: false
-  - lmai_prod:
-      shared: false
-  - lmai_prep:
-      shared: false
   - lvinueza_prod:
       shared: false
   - lvinueza_prep:
@@ -3373,11 +3369,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - cpoole:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - csharp:
       member_of:
         - analytics_engineer_core
@@ -3865,11 +3856,6 @@ roles:
           write:
             - jcaine_prep.*.*
             - jcaine_prod.*.*
-  - jenshin:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jhackamack:
       member_of:
         - analyst_sales
@@ -4007,11 +3993,6 @@ roles:
           write:
             - jpeguero_prep.*.*
             - jpeguero_prod.*.*
-  - jpereira:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - jsingh:
       member_of:
         - engineer
@@ -4308,48 +4289,6 @@ roles:
         - zendesk
       warehouses:
         - dev_xs
-  - lmai:
-      member_of:
-        - analyst_engineering
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-        - reporting
-      owns:
-        databases:
-          - lmai_prep
-          - lmai_prod
-        schemas:
-          - lmai_prep.*
-          - lmai_prod.*
-        tables:
-          - lmai_prep.*.*
-          - lmai_prod.*.*
-      privileges:
-        databases:
-          read:
-            - prep
-            - lmai_prep
-            - lmai_prod
-          write:
-            - lmai_prep
-            - lmai_prod
-        schemas:
-          read:
-            - prep.sensitive
-            - lmai_prep.*
-            - lmai_prod.*
-          write:
-            - lmai_prep.*
-            - lmai_prod.*
-        tables:
-          read:
-            - prep.sensitive.bamboohr_id_employee_number_mapping
-            - lmai_prep.*.*
-            - lmai_prod.*.*
-          write:
-            - lmai_prep.*.*
-            - lmai_prod.*.*
   - lstahlman:
       member_of: []
       warehouses: []
@@ -4553,16 +4492,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - mgill:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - mnohr:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - mpetersen:
       member_of:
         - analyst_growth
@@ -4608,6 +4537,7 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
+        - zuora_query_api
       warehouses:
         - dev_xs
       owns:
@@ -4758,12 +4688,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - nhertz:
-      member_of:
-        - snowflake_analyst
-        - rally
-      warehouses:
-        - dev_xs
   - nhervas:
       member_of:
         - analyst_growth
@@ -4817,6 +4741,7 @@ roles:
         - data_team_analyst
         - data_manager
         - data_science_readonly
+        - data_science_sensitive
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -5275,11 +5200,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - rnienaber:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - rohara:
       member_of:
         - snowflake_analyst
@@ -5381,11 +5301,6 @@ roles:
           write:
             - skhan_prep.*.*
             - skhan_prod.*.*
-  - sliaquat:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - smccormack:
       member_of:
         - analyst_people
@@ -5627,11 +5542,6 @@ roles:
         - analyst_people_sensitive
       warehouses:
         - reporting
-  - tjayaramaraju:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - trizzi:
       member_of:
         - snowflake_analyst
@@ -5778,29 +5688,7 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - wleidheiser:
-      member_of:
-        - snowflake_analyst_safe
-        - rally
-        - gitlab_dotcom
-      warehouses:
-        - dev_xs
   - aluis:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - rchong:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - rchanila:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - dbernardi:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5835,33 +5723,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - vwolanyk:
-      member_of:
-        - snowflake_analyst
-        - analyst_engineering
-      warehouses:
-        - dev_xs
-  - stkerr:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - acunskis:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - jblevins:
-      member_of:
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - sguyon:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ghickman:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -5885,28 +5752,11 @@ roles:
         - zendesk
       warehouses:
         - dev_xs
-  - nleonard:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vmishra:
       member_of:
         - analyst_core
         - data_team_analyst
         - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - apesta:
-      member_of:
-        - analyst_core
-        - data_team_analyst
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
-  - sdevries:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - tlee:
@@ -6150,11 +6000,6 @@ roles:
             - ajammers_prod.*.*
       warehouses:
         - dev_xs
-  - tvik:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - eludaway:
       member_of:
         - snowflake_analyst_safe
@@ -6170,22 +6015,12 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - mshaw:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - ebajao:
       member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
   - dkim:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - trea:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6234,6 +6069,8 @@ roles:
         - data_team_analyst
         - data_manager
         - marketo
+        - mailgun
+        - rally
         - snowflake_analyst_safe
         - salesforce_sandbox
         - xactly
@@ -6398,12 +6235,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - nisong:
-      member_of:
-        - analyst_growth
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - stejacks:
       member_of:
         - snowflake_analyst
@@ -6427,20 +6258,9 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - judume:
-      member_of:
-        - analyst_sales
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - jlouw:
       member_of:
         - analyst_growth
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - mvanremmerden:
-      member_of:
         - snowflake_analyst
       warehouses:
         - dev_xs
@@ -6469,17 +6289,6 @@ roles:
         - sensitive_pii_data_viewer
       warehouses:
         - dev_xs
-  - vtatarintev:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - ogonzalez:
-      member_of:
-        - snowflake_analyst
-        - analyst_engineering
-      warehouses:
-        - dev_xs
   - adwivedi:
       member_of:
         - adaptive
@@ -6499,11 +6308,6 @@ roles:
         - dev_xs
         - dev_l
   - dpoosarla:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
-  - swiskow:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6610,10 +6414,6 @@ users:
       can_login: true
       member_of:
         - cmeddaugh
-  - cpoole:
-      can_login: true
-      member_of:
-        - cpoole
   - csharp:
       can_login: true
       member_of:
@@ -6736,10 +6536,6 @@ users:
       can_login: true
       member_of:
         - jcaine
-  - jenshin:
-      can_login: true
-      member_of:
-        - jenshin
   - jhackamack:
       can_login: true
       member_of:
@@ -6760,10 +6556,6 @@ users:
       can_login: true
       member_of:
         - jpeguero
-  - jpereira:
-      can_login: true
-      member_of:
-        - jpereira
   - jsingh:
       can_login: true
       member_of:
@@ -6811,10 +6603,6 @@ users:
       can_login: true
       member_of:
         - lkozloff
-  - lmai:
-      can_login: true
-      member_of:
-        - lmai
   - lstahlman:
       can_login: false
       member_of: []
@@ -6854,14 +6642,6 @@ users:
       can_login: true
       member_of:
         - mgilgalindo
-  - mgill:
-      can_login: true
-      member_of:
-        - mgill
-  - mnohr:
-      can_login: true
-      member_of:
-        - mnohr
   - mpetersen:
       can_login: true
       member_of:
@@ -6904,10 +6684,6 @@ users:
       can_login: true
       member_of:
         - nhashizume
-  - nhertz:
-      can_login: true
-      member_of:
-        - nhertz
   - nhervas:
       can_login: true
       member_of:
@@ -6982,10 +6758,6 @@ users:
       can_login: true
       member_of:
         - rnealon
-  - rnienaber:
-      can_login: true
-      member_of:
-        - rnienaber
   - rohara:
       can_login: true
       member_of:
@@ -7007,10 +6779,6 @@ users:
       can_login: true
       member_of:
         - skhan
-  - sliaquat:
-      can_login: true
-      member_of:
-        - sliaquat
   - smccormack:
       can_login: true
       member_of:
@@ -7059,10 +6827,6 @@ users:
       can_login: true
       member_of:
         - tableau_restricted_people_data
-  - tjayaramaraju:
-      can_login: true
-      member_of:
-        - tjayaramaraju
   - trizzi:
       can_login: true
       member_of:
@@ -7106,10 +6870,6 @@ users:
   - whaber:
       can_login: false
       member_of: []
-  - wleidheiser:
-      can_login: true
-      member_of:
-        - wleidheiser
   - workato:
       can_login: true
       member_of:
@@ -7118,14 +6878,6 @@ users:
       can_login: true
       member_of:
         - aluis
-  - rchanila:
-      can_login: true
-      member_of:
-        - rchanila
-  - dbernardi:
-      can_login: true
-      member_of:
-        - dbernardi
   - ateclemariam:
       can_login: true
       member_of:
@@ -7134,10 +6886,6 @@ users:
       can_login: true
       member_of:
         - mmagoma
-  - jblevins:
-      can_login: true
-      member_of:
-        - jblevins
   - sguyon:
       can_login: true
       member_of:
@@ -7154,10 +6902,6 @@ users:
       can_login: true
       member_of:
         - fmcwilliams
-  - nleonard:
-      can_login: true
-      member_of:
-        - nleonard
   - tganga:
       can_login: true
       member_of:
@@ -7182,18 +6926,10 @@ users:
       can_login: true
       member_of:
         - acunskis
-  - trea:
-      can_login: true
-      member_of:
-        - trea
   - nveenhof:
       can_login: true
       member_of:
         - nveenhof
-  - judume:
-      can_login: true
-      member_of:
-        - judume
   - ekim:
       can_login: true
       member_of:
@@ -7202,10 +6938,6 @@ users:
       can_login: true
       member_of:
         - lzhao
-  - rchong:
-      can_login: true
-      member_of:
-        - rchong
   - adwivedi:
       can_login: true
       member_of:
@@ -7218,18 +6950,10 @@ users:
       can_login: true
       member_of:
         - jdleon
-  - vwolanyk:
-      can_login: true
-      member_of:
-        - vwolanyk
   - scosentino:
       can_login: true
       member_of:
         - scosentino
-  - nisong:
-      can_login: true
-      member_of:
-        - nisong
   - ichernikov:
       can_login: true
       member_of:
@@ -7246,10 +6970,6 @@ users:
       can_login: true
       member_of:
         - gholtz
-  - mshaw:
-      can_login: true
-      member_of:
-        - mshaw
   - ebajao:
       can_login: true
       member_of:
@@ -7258,10 +6978,6 @@ users:
       can_login: true
       member_of:
         - dkim
-  - vtatarintev:
-      can_login: true
-      member_of:
-        - vtatarintev
   - nscoville:
       can_login: true
       member_of:
@@ -7270,26 +6986,14 @@ users:
       can_login: true
       member_of:
         - vmaheshwari
-  - swiskow:
-      can_login: true
-      member_of:
-        - swiskow
   - aruhaak:
       can_login: true
       member_of:
         - aruhaak
-  - ghickman:
-      can_login: true
-      member_of:
-        - ghickman
   - plopez:
       can_login: true
       member_of:
         - plopez
-  - ogonzalez:
-      can_login: true
-      member_of:
-        - ogonzalez
   - jfernandes:
       can_login: true
       member_of:
@@ -7310,10 +7014,6 @@ users:
       can_login: true
       member_of:
         - dpoosarla
-  - mvanremmerden:
-      can_login: true
-      member_of:
-        - mvanremmerden
   - vli:
       can_login: true
       member_of:
@@ -7322,14 +7022,6 @@ users:
       can_login: true
       member_of:
         - lmcandrew
-  - tvik:
-      can_login: true
-      member_of:
-        - tvik
-  - sdevries:
-      can_login: true
-      member_of:
-        - sdevries
   - mbruemmer:
       can_login: true
       member_of:
@@ -7422,10 +7114,6 @@ users:
       can_login: true
       member_of:
         - vmishra
-  - apesta:
-      can_login: true
-      member_of:
-        - apesta
   - ajammers:
       can_login: true
       member_of:
@@ -7442,10 +7130,6 @@ users:
       can_login: true
       member_of:
         - lsalmas
-  - stkerr:
-      can_login: true
-      member_of:
-        - stkerr
   - kgeorgeson:
       can_login: true
       member_of:

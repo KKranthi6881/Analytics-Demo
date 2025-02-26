@@ -21,7 +21,7 @@ weekly_joined_with_primary_key AS (
         weekly_joined.*
   FROM weekly_joined
 
-)
+),
 
 final AS (
   SELECT

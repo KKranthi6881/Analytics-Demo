@@ -10,6 +10,12 @@
 joined_with_arr_month AS (
 
   SELECT
+  -- Primary Key
+        {{ dbt_utils.generate_surrogate_key(['joined.dim_date_id', 
+                                            'joined.subscription_name', 
+                                            'joined.dim_product_detail_id', 
+                                            'joined.dim_charge_id']) }}
+                                                                                      AS primary_key,
     joined.*,
     joined.date_actual AS arr_month
   FROM joined
@@ -58,9 +64,12 @@ parent_arr_band_calc AS (
 final_table AS (
 
   SELECT
-    --Foreign Keys
+    cohort_diffs.dim_charge_id,
+    --Date info
     cohort_diffs.arr_month,
-    {{ mart_arr_with_zero_dollar_charges_fields('cohort_diffs') }}
+    cohort_diffs.fiscal_quarter_name_fy,
+    cohort_diffs.fiscal_year,
+    {{ mart_arr_with_zero_dollar_charges_fields('cohort_diffs') }},
     cohort_diffs.months_since_billing_account_cohort_start,
     cohort_diffs.quarters_since_billing_account_cohort_start,
     cohort_diffs.months_since_crm_account_cohort_start,
@@ -82,5 +91,5 @@ final_table AS (
     created_by="@snalamaru",
     updated_by="@rakhireddy",
     created_date="2023-12-01",
-    updated_date="2025-02-25"
+    updated_date="2025-02-26"
 ) }}

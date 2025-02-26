@@ -39,8 +39,6 @@
     SELECT
       --primary_key
       fct_mrr_all.dim_date_id                                                         AS dim_date_id,
-      dim_subscription.subscription_name                                              AS subscription_name,
-      fct_mrr_all.dim_product_detail_id                                               AS dim_product_detail_id,
       fct_mrr_all.dim_charge_id                                                       AS dim_charge_id,
       --date info
       fct_mrr_all.date_actual                                                         AS date_actual,

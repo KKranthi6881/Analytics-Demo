@@ -244,7 +244,7 @@ def number_of_dbt_threads_argument(number_of_threads):
 
 container_resources = k8s.V1ResourceRequirements(
     requests={"memory": "2Gi", "cpu": "1000m"},
-    limits={"memory": "10Gi", "cpu": "2000m"},
+    limits={"memory": "20Gi", "cpu": "2000m"},
 )
 
 # GitLab default settings for all DAGs

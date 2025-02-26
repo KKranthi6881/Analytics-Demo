@@ -90,7 +90,7 @@ resource_rules:
             interval_type: days
             interval: 30
           labels:
-            - clean-up::warning
+            - clean-up::14day_warning
           ruby: |
             # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)
@@ -134,7 +134,7 @@ resource_rules:
             
             # Check if any of the warning labels are present
             has_warning_label = issue_labels.include?('clean-up::warning') || 
-                                issue_labels.include?('clean-up::14-day-warning')
+                                issue_labels.include?('clean-up::14day_warning')
             
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }

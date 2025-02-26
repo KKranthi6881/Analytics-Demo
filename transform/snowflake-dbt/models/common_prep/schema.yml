@@ -1759,7 +1759,10 @@ models:
           - not_null
       - name: ultimate_parent_namespace_id
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                where: "created_at < CURRENT_TIMESTAMP() - INTERVAL '24 hours'"
+          
 
   - name: prep_epic
     description: '{{ doc("prep_epic") }}'

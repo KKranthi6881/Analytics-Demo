@@ -6159,6 +6159,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - swiskow:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jenshin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lvarathan:
       member_of:
         - snowflake_analyst_safe
@@ -7167,6 +7177,14 @@ users:
       can_login: true
       member_of:
         - ahaider
+  - swiskow:
+      can_login: true
+      member_of:
+        - swiskow
+  - jenshin:
+      can_login: true
+      member_of:
+        - jenshin
   - vmishra:
       can_login: true
       member_of:

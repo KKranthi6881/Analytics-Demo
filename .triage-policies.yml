@@ -90,7 +90,7 @@ resource_rules:
             interval_type: days
             interval: 30
           labels:
-            - clean-up::warning
+            - clean-up::14day_warning
           ruby: |
             # Get all labels from the issue
             issue_labels = resource[:labels].map(&:downcase)

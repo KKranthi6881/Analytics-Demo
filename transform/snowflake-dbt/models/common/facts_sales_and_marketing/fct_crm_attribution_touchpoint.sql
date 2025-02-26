@@ -189,6 +189,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_revenue_w_shaped,
       bizible_attribution_touchpoints.bizible_created_date,
       mgp_base.is_renewal,
+      mgp_base.sales_qualified_source,
       mgp_base.is_mgp_channel_based
     FROM bizible_attribution_touchpoints
     LEFT JOIN crm_person

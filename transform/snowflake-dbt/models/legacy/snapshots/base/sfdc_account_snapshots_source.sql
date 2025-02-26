@@ -226,6 +226,7 @@ renamed AS (
 
     locally_managed__c                                                                AS is_locally_managed_account,
     strategic__c                                                                      AS is_strategic_account,
+    base_account__c                                                                   AS is_base_account,
 
     -- ************************************
     -- New SFDC Account Fields for FY22 Planning

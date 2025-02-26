@@ -211,7 +211,7 @@ WITH bizible_attribution_touchpoints AS (
     dim_crm_opportunity_id,
     ROUND(
       SUM(gitlab_model_weight),0
-    ) AS mqgp_weight_sum
+    ) AS mgp_weight_sum
   FROM final_attribution_touchpoint
   GROUP BY 1
 
@@ -223,7 +223,7 @@ WITH bizible_attribution_touchpoints AS (
       WHEN (final_attribution_touchpoint.is_mgp_channel_based = TRUE
         OR final_attribution_touchpoint.sales_qualified_source = 'SDR Generated')
         AND final_attribution_touchpoint.is_renewal = 1
-        AND mgp_weight_sum.mqgp_weight_sum = 1
+        AND mgp_weight_sum.mgp_weight_sum = 1
         THEN TRUE
         ELSE FALSE
     END AS is_mgp_opportunity

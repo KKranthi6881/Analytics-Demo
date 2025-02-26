@@ -8,11 +8,8 @@
       {{ cte }}.dim_crm_account_id,
       {{ cte }}.dim_subscription_id,
       {{ cte }}.dim_product_detail_id,
-      {{ cte }}.dim_charge_id,
 
       --date info
-      {{ cte }}.fiscal_quarter_name_fy,
-      {{ cte }}.fiscal_year,
       {{ cte }}.subscription_start_month,
       {{ cte }}.subscription_end_month,
 
@@ -98,6 +95,6 @@
       {{ cte }}.unit_of_measure,
       {{ cte }}.mrr,
       {{ cte }}.arr,
-      {{ cte }}.quantity,
+      {{ cte }}.quantity
 
 {% endmacro %}

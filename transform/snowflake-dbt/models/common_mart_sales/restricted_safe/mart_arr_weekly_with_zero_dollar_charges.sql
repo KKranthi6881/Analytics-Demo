@@ -11,7 +11,7 @@ weekly_joined AS (
 SELECT 
 * EXCLUDE (dim_charge_id, fiscal_quarter_name_fy,fiscal_year) 
 FROM joined
-QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_date_id,subscription_name,dim_product_detail_id ORDER BY dim_date_id,subscription_name,dim_product_detail_id) = 1;
+QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_date_id,subscription_name,dim_product_detail_id ORDER BY dim_date_id,subscription_name,dim_product_detail_id) = 1
 ),
 
 weekly_joined_with_primary_key AS (

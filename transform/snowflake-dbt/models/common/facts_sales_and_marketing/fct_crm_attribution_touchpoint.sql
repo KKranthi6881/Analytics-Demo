@@ -233,7 +233,7 @@ WITH bizible_attribution_touchpoints AS (
 
 ), final AS (
 
-  SELECT
+  SELECT DISTINCT
     final_attribution_touchpoint.*,
     mgp_opportunity_final.is_mgp_opportunity
   FROM final_attribution_touchpoint

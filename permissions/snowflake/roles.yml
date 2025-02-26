@@ -6227,7 +6227,22 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - aphillips:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sdenham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mkirkevold:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -7189,10 +7204,22 @@ users:
       can_login: true
       member_of:
         - vmishra
+  - aphillips:
+      can_login: true
+      member_of:
+        - aphillips
   - ajammers:
       can_login: true
       member_of:
         - ajammers
+  - sdenham:
+      can_login: true
+      member_of:
+        - sdenham
+  - mkirkevold:
+      can_login: true
+      member_of:
+        - mkirkevold
   - dnel:
       can_login: true
       member_of:

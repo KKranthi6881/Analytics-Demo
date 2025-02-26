@@ -6159,6 +6159,16 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - swiskow:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jenshin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - lvarathan:
       member_of:
         - snowflake_analyst_safe
@@ -6217,7 +6227,22 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - aphillips:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - plopez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - sdenham:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - mkirkevold:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -6255,6 +6280,16 @@ roles:
         - static_sensitive
       warehouses:
         - reporting
+  - ashiel:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - olluch:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jfernandes:
       member_of:
         - adaptive
@@ -7046,6 +7081,14 @@ users:
       can_login: true
       member_of:
         - kkolpakova
+  - ashiel:
+      can_login: true
+      member_of:
+        - ashiel
+  - olluch:
+      can_login: true
+      member_of:
+        - olluch
   - julee:
       can_login: true
       member_of:
@@ -7122,14 +7165,34 @@ users:
       can_login: true
       member_of:
         - ahaider
+  - swiskow:
+      can_login: true
+      member_of:
+        - swiskow
+  - jenshin:
+      can_login: true
+      member_of:
+        - jenshin
   - vmishra:
       can_login: true
       member_of:
         - vmishra
+  - aphillips:
+      can_login: true
+      member_of:
+        - aphillips
   - ajammers:
       can_login: true
       member_of:
         - ajammers
+  - sdenham:
+      can_login: true
+      member_of:
+        - sdenham
+  - mkirkevold:
+      can_login: true
+      member_of:
+        - mkirkevold
   - dnel:
       can_login: true
       member_of:

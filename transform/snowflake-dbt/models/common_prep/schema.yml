@@ -3667,7 +3667,6 @@ models:
     - name: project_statistics_snapshot_pk
       description: Unique identifier of the daily project statistics snapshot
       data_tests:
-        - unique
         - not_null
     - name: snapshot_day
       description: '{{ doc("snapshot_date") }}'

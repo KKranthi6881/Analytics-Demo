@@ -140,7 +140,6 @@ dbt_combined_product_models_command = f"""
     python ../../orchestration/upload_dbt_file_to_gcp.py catalog; $ret
     curl https://dbt.gitlabdata.com/run_results.json >> target/run_results.json
     python ../../orchestration/upload_dbt_file_to_gcp.py run_results; $ret
-        
 """
 
 dbt_combined_product_models_task = KubernetesPodOperator(
@@ -187,6 +186,9 @@ dbt_results_cmd = f"""
     {dbt_install_deps_cmd} &&
     dbt --no-use-colors run --profiles-dir profile --target prod --models sources.dbt+ ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    pwd 
+    ls target
+    python ../../orchestration/upload_dbt_file_to_gcp.py run_results; $ret
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 dbt_results = KubernetesPodOperator(

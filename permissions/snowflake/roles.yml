@@ -3812,8 +3812,10 @@ roles:
       warehouses:
         - dev_xs
   - jbudreski:
-      member_of: []
-      warehouses: []
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jburrows:
       member_of: []
       warehouses: []
@@ -5844,6 +5846,11 @@ roles:
         tables:
           read:
             - prod.workspace_customer_success.mart_product_usage_health_score
+  - ahorvath:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - gsodhi:
       member_of:
         - postgres_pipeline
@@ -6552,8 +6559,9 @@ users:
       member_of:
         - jahye
   - jbudreski:
-      can_login: false
-      member_of: []
+      can_login: true
+      member_of:
+        - jbudreski
   - jburrows:
       can_login: false
       member_of: []
@@ -7107,6 +7115,10 @@ users:
       can_login: true
       member_of:
         - abrandl
+  - ahorvath:
+      can_login: true
+      member_of:
+        - ahorvath
   - akanwar:
       can_login: true
       member_of:

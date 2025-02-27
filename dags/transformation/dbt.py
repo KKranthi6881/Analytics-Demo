@@ -39,6 +39,7 @@ from kube_secrets import (
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -87,6 +88,7 @@ secrets_list = [
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 ]
 
 # Create the DAG

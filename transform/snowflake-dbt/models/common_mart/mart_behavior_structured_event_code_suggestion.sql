@@ -160,6 +160,7 @@ filtered_code_suggestion_events AS (
     installation_host_name,
     product_deployment_type,
     namespace_is_internal,
+    installation_is_internal,
     gsc_instance_version,
     total_context_size_bytes,
     content_above_cursor_size_bytes,

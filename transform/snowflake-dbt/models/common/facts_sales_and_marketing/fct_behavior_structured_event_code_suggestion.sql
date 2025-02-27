@@ -59,7 +59,6 @@ code_suggestion_context AS (
     fct_behavior_structured_event.debounce_interval,
     fct_behavior_structured_event.region,
     fct_behavior_structured_event.resolution_strategy
-
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE

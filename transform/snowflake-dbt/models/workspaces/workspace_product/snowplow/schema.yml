@@ -117,3 +117,7 @@ models:
         description: ' {{ doc("feature_category") }} '
       - name: feature_category
         description: ' {{ doc("cloud_connector_feature_category") }} '
+      - name: engineering_group
+        description: ' {{ doc("cloud_connector_engineering_group") }} '
+      - name: backend_services
+        description: ' {{ doc("cloud_connector_backend_services") }} '

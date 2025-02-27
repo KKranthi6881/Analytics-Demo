@@ -222,7 +222,7 @@ WITH bizible_attribution_touchpoints AS (
     CASE
       WHEN (final_attribution_touchpoint.is_mgp_channel_based = TRUE
         OR final_attribution_touchpoint.sales_qualified_source = 'SDR Generated')
-        AND final_attribution_touchpoint.is_renewal = 1
+        AND final_attribution_touchpoint.is_renewal = 0
         AND mgp_weight_sum.mgp_weight_sum = 1
         THEN TRUE
         ELSE FALSE

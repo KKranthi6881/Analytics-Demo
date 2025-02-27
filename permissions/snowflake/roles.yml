@@ -7009,7 +7009,7 @@ users:
   - jthome:
       can_login: true
       member_of:
-        - jthome 
+        - jthome
   - jkim:
       can_login: true
       member_of:

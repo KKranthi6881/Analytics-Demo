@@ -214,7 +214,7 @@ discount_prep_step_2 AS (
       WHEN delta_mrr = 0 AND subscription_type = 'Add-On Business'
         THEN 'NE: Add-on_duplicates'
       WHEN is_oss_or_edu_rate_plan = TRUE
-        THEN 'NE: EDU_Subscriptions'
+        THEN 'NE: OSS_EDU_Subscriptions'
       WHEN invoice_item_charge_amount < 0
         THEN 'NE: Credit/Decommissions'
       WHEN billing_period = 'Month' AND is_last_segment_version = FALSE
@@ -419,5 +419,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2024-10-17"
+updated_date="2025-02-27"
 ) }}

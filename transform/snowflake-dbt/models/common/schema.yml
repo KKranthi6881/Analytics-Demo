@@ -5945,6 +5945,42 @@ models:
         data_tests:
         - not_null
         - unique
+      - name: cp_why_do_anything_at_all
+        description: Rationale for taking action in the command plan.
+      - name: cp_why_now
+        description: Timing justification in the command plan.
+      - name: cp_identify_pain
+        description: Identified pain points in the command plan.
+      - name: cp_metrics
+        description: Metrics for success in the command plan.
+      - name: cp_value_driver
+        description: Value drivers identified in the command plan.
+      - name: cp_why_gitlab
+        description: Justification for selecting GitLab in the command plan.
+      - name: cp_champion
+        description: Champion identified in the command plan.
+      - name: cp_economic_buyer
+        description: Economic buyer identified in the command plan.
+      - name: cp_partner
+        description: Partner identified in the command plan.
+      - name: cp_decision_process
+        description: Decision-making process in the command plan.
+      - name: cp_decision_criteria
+        description: Decision criteria in the command plan.
+      - name: cp_paper_process
+        description: Paper process in the command plan.
+      - name: cp_use_cases
+        description: Use cases identified in the command plan.
+      - name: cp_help
+        description: Help needed identified in the command plan.
+      - name: cp_close_plan
+        description: Plan for closing the deal in the command plan.
+      - name: cp_review_notes
+        description: Review notes in the command plan.
+      - name: cp_risks
+        description: Risks identified in the command plan.
+      - name: cp_score
+        description: Overall score for the command plan.
 
   - name: dim_crm_opportunity_deal
     description: '{{ doc("dim_crm_opportunity_deal") }}'
@@ -5953,6 +5989,20 @@ models:
       tests:
         - unique
         - not_null
+    - name: deal_path
+      description: The path or channel through which the deal was initiated.
+    - name: opportunity_deal_size
+      description: Classification of the deal size.
+    - name: deal_category
+      description: Categorization of the deal.
+    - name: deal_group
+      description: Grouping of the deal for analysis purposes.
+    - name: deal_size
+      description: Size classification of the deal.
+    - name: calculated_deal_size
+      description: Computed size classification based on deal metrics.
+    - name: deal_path_engagement
+      description: Type of engagement associated with the deal path.
 
   - name: dim_crm_opportunity_flags
     description: '{{ doc("dim_crm_opportunity_flags") }}'
@@ -6089,6 +6139,54 @@ models:
       tests:
         - unique
         - not_null
+    - name: dr_partner_deal_type
+      description: Type of partner deal as recorded in the deal registration system.
+    - name: dr_partner_engagement
+      description: Level of partner engagement in the deal registration.
+    - name: dr_status
+      description: Status of the deal registration.
+    - name: dr_primary_registration
+      description: Flag indicating if this is the primary registration for the deal.
+    - name: dr_deal_id
+      description: Deal registration ID.
+    - name: aggregate_partner
+      description: Aggregated partner field for reporting.
+    - name: partner_initiated_opportunity
+      description: Flag indicating if the opportunity was initiated by a partner.
+    - name: calculated_partner_track
+      description: Calculated field for partner track.
+    - name: partner_account
+      description: Account ID of the partner.
+    - name: partner_discount
+      description: Discount percentage provided to the partner.
+    - name: partner_discount_calc
+      description: Calculated partner discount.
+    - name: partner_margin_percentage
+      description: Margin percentage for the partner.
+    - name: partner_track
+      description: Track or program the partner belongs to.
+    - name: platform_partner
+      description: Partner associated with the platform.
+    - name: resale_partner_track
+      description: Track for resale partners.
+    - name: resale_partner_name
+      description: Name of the resale partner.
+    - name: fulfillment_partner
+      description: Partner responsible for fulfillment.
+    - name: fulfillment_partner_account_name
+      description: Account name of the fulfillment partner.
+    - name: fulfillment_partner_partner_track
+      description: Track of the fulfillment partner.
+    - name: partner_account_account_name
+      description: Account name of the partner account.
+    - name: partner_account_partner_track
+      description: Track of the partner account.
+    - name: influence_partner
+      description: Partner with influence on the opportunity.
+    - name: comp_channel_neutral
+      description: Flag indicating if compensation is channel neutral.
+    - name: distributor
+      description: Distributor associated with the opportunity.
 
   - name: dim_crm_opportunity_source_and_path
     description: '{{ doc("dim_crm_opportunity_source_and_path") }}'
@@ -6097,6 +6195,32 @@ models:
       tests:
         - unique
         - not_null
+    - name: primary_campaign_source_id
+      description: ID of the primary campaign associated with the opportunity.
+    - name: generated_source
+      description: Source from which the opportunity was generated.
+    - name: lead_source
+      description: Original source of the lead.
+    - name: net_new_source_categories
+      description: Categories for net new sources.
+    - name: sales_qualified_source
+      description: Source that qualified the lead for sales.
+    - name: sales_qualified_source_grouped
+      description: Grouped version of sales qualified source for simplified reporting.
+    - name: sales_path
+      description: Path through which the sale is being conducted.
+    - name: subscription_type
+      description: Type of subscription associated with the opportunity.
+    - name: source_buckets
+      description: Categorized buckets for source attribution.
+    - name: opportunity_development_representative
+      description: Development representative assigned to the opportunity.
+    - name: sdr_or_bdr
+      description: Sales or Business Development Representative assigned.
+    - name: iqm_submitted_by_role
+      description: Role of the person who submitted the IQM (Ideal Qualified Meeting).
+    - name: sdr_pipeline_contribution
+      description: Pipeline contribution attributed to the SDR.
 
 
 

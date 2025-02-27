@@ -138,3 +138,25 @@ models:
         data_tests:
             - unique
             - not_null
+    - name: zendesk_users_masked_source
+      description: This is the masked source model for Zendesk all users.
+      columns:
+      - name: user_id
+        data_tests:
+            - unique
+            - not_null
+      - name: name
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: email
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: phone
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: is_restricted_agent
+      - name: role
+      - name: user_region
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: tags

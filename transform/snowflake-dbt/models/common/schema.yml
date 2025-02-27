@@ -5935,6 +5935,177 @@ models:
           data_tests:
             - unique
             - not_null
+          tags: ["tdf", "common", "sales_funnel"]
+        - name: opportunity_name
+          description: The name of the opportunity in Salesforce
+        - name: forecast_category_name
+          description: The forecast category name assigned to the opportunity
+        - name: user_segment
+          description: The user segment associated with the opportunity
+        - name: order_type
+          description: '{{ doc("order_type") }}'
+        - name: order_type_current
+          description: '{{ doc("order_type_current") }}'
+        - name: opportunity_category
+          description: The category of the opportunity
+        - name: tam_notes
+          description: Notes from the Technical Account Manager
+        - name: payment_schedule
+          description: The payment schedule for the opportunity
+        - name: opportunity_term
+          description: The term length of the opportunity
+        - name: growth_type
+          description: The growth type associated with the opportunity
+        - name: deployment_preference
+          description: The customer's deployment preference
+        - name: sqs_bucket_engagement
+          description: The sales qualified source bucket engagement
+        - name: record_type_name
+          description: The record type name in Salesforce
+        - name: qsr_notes
+          description: '{{ doc("qsr_notes") }}'
+        - name: qsr_status
+          description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
+        - name: startup_type
+          description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+        - name: next_steps
+          description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline
+        - name: competitors
+          description: List of competitors identified for the opportunity
+        - name: solutions_to_be_replaced
+          description: Solutions that will be replaced by implementing GitLab
+        - name: professional_services_value
+          description: Amount on an opportunity that is from Professional Services only
+        - name: edu_services_value
+          description: Amount on an opportunity that is from Educational Services only
+        - name: investment_services_value
+          description: Amount on an opportunity that is from Investment Services only
+        - name: primary_solution_architect
+          description: The primary solution architect assigned to the opportunity
+        - name: product_category
+          description: The product category associated with the opportunity
+        - name: product_details
+          description: Detailed information about the products included in the opportunity
+        - name: products_purchased
+          description: List of products purchased in the opportunity
+        - name: intended_product_tier
+          description: '{{ doc("intended_product_tier") }}'
+        - name: probability
+          description: The probability of closing the opportunity successfully
+        - name: opportunity_health
+          description: Health assessment of the opportunity
+        - name: risk_type
+          description: Type of risk associated with the opportunity
+        - name: risk_reasons
+          description: Reasons for risk assessment
+        - name: manager_confidence
+          description: Manager's confidence level in the opportunity
+        - name: reason_for_loss
+          description: Primary reason for opportunity loss
+        - name: reason_for_loss_details
+          description: Detailed explanation of the loss reason
+        - name: reason_for_loss_staged
+          description: Combination of reason for loss and reason for downgrade
+        - name: reason_for_loss_calc
+          description: Grouping of reason for loss and reason for downgrade to broader categories
+        - name: downgrade_reason
+          description: Reason for downgrading the opportunity
+        - name: downgrade_details
+          description: '{{ doc("downgrade_details") }}'
+        - name: churn_contraction_type
+          description: The type of churn or contraction
+        - name: churn_contraction_net_arr_bucket
+          description: Bucket categorization for churn/contraction net ARR amount
+        - name: auto_renewal_status
+          description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+        - name: renewal_risk_category
+          description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+        - name: renewal_swing_arr
+          description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+        - name: renewal_manager
+          description: Renewals Manager supporting this Opportunity
+        - name: renewal_forecast_health
+          description: Red, Yellow, Green health rating based on the Net ARR field
+        - name: parent_crm_account_geo
+          description: Geographic region of the parent account
+        - name: crm_account_owner_sales_segment
+          description: Sales segment of the account owner
+        - name: crm_account_owner_geo
+          description: Geographic region of the account owner
+        - name: crm_account_owner_region
+          description: Region of the account owner
+        - name: crm_account_owner_area
+          description: Area of the account owner
+        - name: crm_account_owner_sales_segment_geo_region_area
+          description: Combined field of sales segment, geo, region, and area for the account owner
+        - name: crm_account_owner_role
+          description: Role of the account owner
+        - name: crm_account_owner_role_level_1
+          description: Role level 1 of the account owner
+        - name: crm_account_owner_role_level_2
+          description: Role level 2 of the account owner
+        - name: crm_account_owner_role_level_3
+          description: Role level 3 of the account owner
+        - name: crm_account_owner_role_level_4
+          description: Role level 4 of the account owner
+        - name: crm_account_owner_role_level_5
+          description: Role level 5 of the account owner
+        - name: crm_account_owner_title
+          description: Title of the account owner
+        - name: opportunity_owner_user_segment
+          description: User segment of the opportunity owner
+        - name: opportunity_owner_role
+          description: Role of the opportunity owner
+        - name: opportunity_owner_manager
+          description: Manager of the opportunity owner
+        - name: opportunity_owner_department
+          description: Department of the opportunity owner
+        - name: opportunity_owner_title
+          description: Title of the opportunity owner
+        - name: opportunity_account_owner_role
+          description: Role of the opportunity account owner
+        - name: crm_opp_owner_role_level_1
+          description: Role level 1 of the opportunity owner
+        - name: crm_opp_owner_role_level_2
+          description: Role level 2 of the opportunity owner
+        - name: crm_opp_owner_role_level_3
+          description: Role level 3 of the opportunity owner
+        - name: crm_opp_owner_role_level_4
+          description: Role level 4 of the opportunity owner
+        - name: crm_opp_owner_role_level_5
+          description: Role level 5 of the opportunity owner
+        - name: crm_opp_owner_stamped_name
+          description: Stamped name of the opportunity owner
+        - name: crm_account_owner_stamped_name
+          description: Stamped name of the account owner
+        - name: sao_crm_opp_owner_sales_segment_stamped
+          description: Sales segment of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_sales_segment_stamped_grouped
+          description: Grouped sales segment of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_geo_stamped
+          description: Geographic region of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_region_stamped
+          description: Region of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_area_stamped
+          description: Area of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_segment_region_stamped_grouped
+          description: Grouped segment and region of the opportunity owner stamped at SAO date
+        - name: sao_crm_opp_owner_sales_segment_geo_region_area_stamped
+          description: Combined sales segment, geo, region, and area of the opportunity owner stamped at SAO date
+        - name: crm_opp_owner_user_role_type_stamped
+          description: User role type of the opportunity owner stamped
+        - name: crm_opp_owner_sales_segment_geo_region_area_stamped
+          description: Combined sales segment, geo, region, and area of the opportunity owner stamped
+        - name: vsa_readout
+          description: '{{ doc("vsa_readout") }}'
+        - name: vsa_start_date
+          description: '{{ doc("vsa_start_date") }}'
+        - name: vsa_url
+          description: '{{ doc("vsa_url") }}'
+        - name: vsa_status
+          description: '{{ doc("vsa_status") }}'
+        - name: vsa_end_date
+          description: '{{ doc("vsa_end_date") }}'
     latest_version: 1
     
   - name: dim_crm_command_plan
@@ -6556,16 +6727,49 @@ models:
             - unique
             - not_null
           tags: [ "tdf", "common", "sales_funnel" ]
-
-                    # Foreign Keys to Dimensions
+        - name: dim_crm_account_id
+          description: join key for dim_crm_account from the accountid field in Salesforce
+          data_tests:
+            - dbt_utils.relationships_where:
+                to: ref('dim_crm_account')
+                field: dim_crm_account_id
+                from_condition: created_date <= DATEADD('day', -3, CURRENT_DATE)::DATE
+                severity: warn
+          tags: [ "tdf", "common", "sales_funnel" ]
+        - name: dim_alliance_type_id
+          description: join key for dim_alliance_type_scd.
+          data_tests:
+            - relationships:
+                to: ref('dim_alliance_type_scd')
+                field: dim_alliance_type_id
+          tags: [ "tdf", "common", "sales_funnel" ]
+        - name: dim_alliance_type_current_id
+          description: join key for dim_alliance_type_scd. It contains current state id for the alliance type dimension.
+          data_tests:
+            - relationships:
+                to: ref('dim_alliance_type_scd')
+                field: dim_alliance_type_id
+          tags: [ "tdf", "common", "sales_funnel" ]
+        - name: dim_dr_partner_engagement_id
+          description: join key for dim_dr_partner_engagement
+          data_tests:
+            - relationships:
+                to: ref('dim_dr_partner_engagement')
+                field: dim_dr_partner_engagement_id
+          tags: [ "tdf", "common", "sales_funnel" ]
+        - name: dim_channel_type_id
+          description: join key for dim_channel_type
+          data_tests:
+            - relationships:
+                to: ref('dim_channel_type')
+                field: dim_channel_type_id
+          tags: [ "tdf", "common", "sales_funnel" ]
         - name: merged_crm_opportunity_id
           description: ID of a merged opportunity, if applicable.
         - name: dim_parent_crm_opportunity_id
           description: ID of the parent opportunity, if applicable.
         - name: duplicate_opportunity_id
           description: ID of a duplicate opportunity, if applicable.
-        - name: dim_crm_account_id
-          description: Join key for dim_crm_account from the accountid field in Salesforce.
         - name: dim_parent_crm_account_id
           description: Join key for the parent account from Salesforce.
         - name: dim_crm_user_id
@@ -6606,14 +6810,6 @@ models:
           description: '{{ doc("order_type") }}'
         - name: dim_order_type_current_id
           description: '{{ doc("order_type_current") }}'
-        - name: dim_dr_partner_engagement_id
-          description: ID for the deal registration partner engagement dimension.
-        - name: dim_alliance_type_id
-          description: ID for the alliance type dimension.
-        - name: dim_alliance_type_current_id
-          description: ID for the current alliance type dimension.
-        - name: dim_channel_type_id
-          description: ID for the channel type dimension.
         
         # Date Fields and IDs
         - name: created_date_id

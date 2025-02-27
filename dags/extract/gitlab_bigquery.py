@@ -79,9 +79,9 @@ default_args = {
 }
 
 dag = DAG(
-    "el_google_analytics_four",
+    "el_gitlab_bigquery",
     default_args=default_args,
-    schedule_interval="0 8 * * *",
+    # schedule_interval="0 8 * * *",
     concurrency=1,
     catchup=True,
 )

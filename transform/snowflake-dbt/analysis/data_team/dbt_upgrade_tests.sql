@@ -251,11 +251,11 @@ data_tests:
     old_etl_relation,
     new_etl_relation,
     exclude_columns= test.exclude_columns
-) | trim | replace('
-
-      ,
-
-
+) | trim | replace(' 
+    
+      , 
+     
+   
     ', ',')  }}
 ;
 

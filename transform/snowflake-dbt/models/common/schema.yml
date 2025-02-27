@@ -5961,6 +5961,126 @@ models:
       tests:
         - unique
         - not_null
+    - name: is_live
+      description: Flag indicating if the opportunity is currently live in the CRM system.
+    - name: is_won
+      description: Flag indicating if the opportunity has been won.
+    - name: is_closed
+      description: Flag indicating if the opportunity has been closed (won or lost).
+    - name: is_lost
+      description: Flag indicating if the opportunity has been lost.
+    - name: is_open
+      description: Flag indicating if the opportunity is currently open.
+    - name: is_active
+      description: Flag indicating if the opportunity is currently active.
+    - name: is_stage_1_plus
+      description: Flag indicating if the opportunity is in stage 1 or beyond.
+    - name: is_stage_3_plus
+      description: Flag indicating if the opportunity is in stage 3 or beyond.
+    - name: is_stage_4_plus
+      description: Flag indicating if the opportunity is in stage 4 or beyond.
+    - name: is_closed_won
+      description: Flag indicating if the opportunity has been closed as won.
+    - name: is_edu_oss
+      description: Flag indicating if the opportunity is for an education or open source software deal.
+    - name: is_ps_opp
+      description: Flag indicating if the opportunity is for professional services.
+    - name: is_public_sector_opp
+      description: Flag indicating if the opportunity is for the public sector.
+    - name: is_sao
+      description: Flag indicating if the opportunity is a Sales Accepted Opportunity.
+    - name: is_new_logo_first_order
+      description: Flag indicating if the opportunity represents a new logo's first order.
+    - name: is_renewal
+      description: Flag indicating if the opportunity is a renewal.
+    - name: is_refund
+      description: Flag indicating if the opportunity is a refund.
+    - name: is_web_portal_purchase
+      description: Flag indicating if the opportunity originated from the web portal.
+    - name: is_registration_from_portal
+      description: Flag indicating if the opportunity registration came from the portal.
+    - name: is_credit
+      description: Flag indicating if the opportunity is a credit.
+    - name: is_downgrade
+      description: Flag indicating if the opportunity is a downgrade.
+    - name: is_contract_reset
+      description: Flag indicating if the opportunity is a contract reset.
+    - name: fpa_master_bookings_flag
+      description: Flag used by Finance, Planning & Analysis to track master bookings.
+    - name: is_net_arr_pipeline_created
+      description: Flag indicating if the opportunity counts toward net ARR pipeline creation.
+    - name: is_net_arr_closed_deal
+      description: Flag indicating if the opportunity is counted as net ARR closed deal.
+    - name: is_booked_net_arr
+      description: Flag indicating if the opportunity has booked net ARR.
+    - name: is_win_rate_calc
+      description: Flag indicating if the opportunity is eligible for win rate calculations.
+    - name: is_risky
+      description: Flag indicating if the opportunity is considered risky.
+    - name: critical_deal_flag
+      description: Flag indicating if the opportunity is a critical deal.
+    - name: valid_deal_count
+      description: Flag used to count valid deals in reporting.
+    - name: is_abm_tier_sao
+      description: Flag indicating if the opportunity is an ABM tier Sales Accepted Opportunity.
+    - name: is_abm_tier_closed_won
+      description: Flag indicating if the opportunity is an ABM tier closed won opportunity.
+    - name: is_deleted
+      description: Flag indicating if the opportunity has been deleted.
+    - name: is_duplicate
+      description: Flag indicating if the opportunity is a duplicate.
+    - name: is_excluded_from_pipeline_created
+      description: Flag indicating if the opportunity is excluded from pipeline creation metrics.
+    - name: is_comp_new_logo_override
+      description: Flag indicating if there's a compensation override for the new logo status.
+    - name: is_eligible_open_pipeline
+      description: Flag indicating if the opportunity is eligible for open pipeline reporting.
+    - name: is_eligible_asp_analysis
+      description: Flag indicating if the opportunity is eligible for ASP (Average Selling Price) analysis.
+    - name: is_eligible_age_analysis
+      description: Flag indicating if the opportunity is eligible for age analysis.
+    - name: is_eligible_churn_contraction
+      description: Flag indicating if the opportunity is eligible for churn/contraction analysis.
+    - name: competitors_other_flag
+      description: Flag indicating if "Other" competitors are present.
+    - name: competitors_gitlab_core_flag
+      description: Flag indicating if GitLab Core is listed as a competitor.
+    - name: competitors_none_flag
+      description: Flag indicating if no competitors are listed.
+    - name: competitors_github_enterprise_flag
+      description: Flag indicating if GitHub Enterprise is listed as a competitor.
+    - name: competitors_bitbucket_server_flag
+      description: Flag indicating if Bitbucket Server is listed as a competitor.
+    - name: competitors_unknown_flag
+      description: Flag indicating if competitors are unknown.
+    - name: competitors_github_flag
+      description: Flag indicating if GitHub is listed as a competitor.
+    - name: competitors_gitlab_flag
+      description: Flag indicating if GitLab is listed as a competitor.
+    - name: competitors_jenkins_flag
+      description: Flag indicating if Jenkins is listed as a competitor.
+    - name: competitors_azure_devops_flag
+      description: Flag indicating if Azure DevOps is listed as a competitor.
+    - name: competitors_svn_flag
+      description: Flag indicating if SVN is listed as a competitor.
+    - name: competitors_bitbucket_flag
+      description: Flag indicating if Bitbucket is listed as a competitor.
+    - name: competitors_atlassian_flag
+      description: Flag indicating if Atlassian is listed as a competitor.
+    - name: competitors_perforce_flag
+      description: Flag indicating if Perforce is listed as a competitor.
+    - name: competitors_visual_studio_flag
+      description: Flag indicating if Visual Studio is listed as a competitor.
+    - name: competitors_azure_flag
+      description: Flag indicating if Azure is listed as a competitor.
+    - name: competitors_amazon_code_commit_flag
+      description: Flag indicating if Amazon CodeCommit is listed as a competitor.
+    - name: competitors_circleci_flag
+      description: Flag indicating if CircleCI is listed as a competitor.
+    - name: competitors_bamboo_flag
+      description: Flag indicating if Bamboo is listed as a competitor.
+    - name: competitors_aws_flag
+      description: Flag indicating if AWS is listed as a competitor.
 
   - name: dim_crm_opportunity_partner
     description: '{{ doc("dim_crm_opportunity_partner") }}'

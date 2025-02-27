@@ -31,7 +31,7 @@ code_suggestion_context AS (
     fct_behavior_structured_event.prefix_length,
     fct_behavior_structured_event.suffix_length,
     fct_behavior_structured_event.language,
-    fct_behavior_structured_event.delivery_type     AS code_suggestions_context_delivery_type,
+    fct_behavior_structured_event.delivery_type AS code_suggestions_context_delivery_type,
     fct_behavior_structured_event.api_status_code,
     fct_behavior_structured_event.duo_namespace_ids,
     fct_behavior_structured_event.saas_namespace_ids,
@@ -63,11 +63,11 @@ code_suggestion_context AS (
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
-    {% if is_incremental() %}
+  {% if is_incremental() %}
 
       AND fct_behavior_structured_event.behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
 
-    {% endif %}
+  {% endif %}
 
 ),
 
@@ -127,11 +127,11 @@ code_suggestions_with_ultimate_parent_namespaces_and_crm_accounts AS (
 
   SELECT
     flattened_namespaces.behavior_structured_event_pk,
-    flattened_namespaces.namespace_id             AS namespace_id,
+    flattened_namespaces.namespace_id,
     prep_namespace.ultimate_parent_namespace_id,
     prep_namespace_w_bdg.latest_subscription_name AS subscription_name,
     prep_namespace.namespace_is_internal,
-    prep_crm_account.dim_crm_account_id           AS dim_crm_account_id,
+    prep_crm_account.dim_crm_account_id,
     prep_crm_account.dim_parent_crm_account_id,
     prep_crm_account.crm_account_name,
     prep_crm_account.parent_crm_account_name
@@ -175,7 +175,8 @@ context_with_installation_id AS (
     dim_installation.dim_installation_id,
     dim_installation.host_name,
     dim_installation.product_delivery_type,
-    dim_installation.product_deployment_type
+    dim_installation.product_deployment_type,
+    dim_installation.is_internal
   FROM code_suggestion_context
   LEFT JOIN dim_installation
     ON code_suggestion_context.dim_instance_id = dim_installation.dim_instance_id
@@ -193,7 +194,8 @@ context_with_installation_id AS (
     dim_installation.dim_installation_id,
     dim_installation.host_name,
     dim_installation.product_delivery_type,
-    dim_installation.product_deployment_type
+    dim_installation.product_deployment_type,
+    dim_installation.is_internal
   FROM code_suggestion_context
   LEFT JOIN dim_installation
     ON code_suggestion_context.dim_instance_id = dim_installation.dim_instance_id
@@ -236,6 +238,7 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm AS (
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_parent_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_parent_crm_account_id ASC) AS dim_parent_crm_account_ids,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.crm_account_name)                       AS crm_account_names,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.parent_crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.parent_crm_account_name)         AS parent_crm_account_names,
+    context_with_installation_id.is_internal                                                                                                                              AS installation_is_internal,
     ARRAY_SIZE(dim_installation_ids)                                                                                                                                      AS count_dim_installation_ids,
     ARRAY_SIZE(subscription_names)                                                                                                                                        AS count_subscription_names,
     ARRAY_SIZE(dim_crm_account_ids)                                                                                                                                       AS count_dim_crm_account_ids,
@@ -294,7 +297,8 @@ combined AS (
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_dim_installation_ids = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.dim_installation_ids, 0)::VARCHAR, NULL)                       AS dim_installation_id,
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_host_names = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.host_names, 0)::VARCHAR, NULL)                                           AS installation_host_name,
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_product_deployment_types = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.product_deployment_types, 0)::VARCHAR, NULL)               AS product_deployment_type,
-    code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.namespace_is_internal                                                                                                                                               AS namespace_is_internal
+    code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.namespace_is_internal,
+    code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.installation_is_internal
   FROM code_suggestion_context
   LEFT JOIN code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas
     ON code_suggestion_context.behavior_structured_event_pk = code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.behavior_structured_event_pk

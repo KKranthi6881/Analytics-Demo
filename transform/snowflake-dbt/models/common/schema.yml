@@ -6555,6 +6555,289 @@ models:
           data_tests:
             - unique
             - not_null
+          tags: [ "tdf", "common", "sales_funnel" ]
+
+                    # Foreign Keys to Dimensions
+        - name: merged_crm_opportunity_id
+          description: ID of a merged opportunity, if applicable.
+        - name: dim_parent_crm_opportunity_id
+          description: ID of the parent opportunity, if applicable.
+        - name: duplicate_opportunity_id
+          description: ID of a duplicate opportunity, if applicable.
+        - name: dim_crm_account_id
+          description: Join key for dim_crm_account from the accountid field in Salesforce.
+        - name: dim_parent_crm_account_id
+          description: Join key for the parent account from Salesforce.
+        - name: dim_crm_user_id
+          description: Join key for the CRM user (opportunity owner).
+        - name: dim_crm_person_id
+          description: A surrogate key for use when joining to `dim_crm_person`. Created from the contact_id where there is a contact and a lead_id where there isn't.
+        - name: sfdc_contact_id
+          description: The contact ID from the first contact by opportunity contact role created date for the given opportunity record.
+        - name: crm_sales_dev_rep_id
+          description: ID of the sales development representative.
+        - name: crm_business_dev_rep_id
+          description: ID of the business development representative.
+        - name: record_type_id
+          description: Salesforce record type ID for the opportunity.
+        - name: ssp_id
+          description: ID from the source sales platform.
+        - name: ga_client_id
+          description: Google Analytics client ID associated with the opportunity.
+        - name: dim_crm_current_account_set_hierarchy_sk
+          description: '{{ doc("dim_crm_current_account_set_hierarchy_sk") }}'
+        - name: contract_reset_opportunity_id
+          description: ID of the contract reset opportunity, if applicable.
+        - name: invoice_number
+          description: Invoice number associated with the opportunity.
+        - name: dim_crm_opportunity_flags_sk
+          description: Surrogate key for the opportunity flags dimension.
+        - name: dim_crm_command_plan_sk
+          description: Surrogate key for the command plan dimension.
+        - name: dim_crm_opportunity_deal_sk
+          description: Surrogate key for the opportunity deal dimension.
+        - name: dim_crm_opportunity_source_and_path_sk
+          description: Surrogate key for the opportunity source and path dimension.
+        - name: dim_crm_opportunity_partner_sk
+          description: Surrogate key for the opportunity partner dimension.
+        - name: dim_sales_qualified_source_id
+          description: ID for the sales qualified source dimension.
+        - name: dim_order_type_id
+          description: '{{ doc("order_type") }}'
+        - name: dim_order_type_current_id
+          description: '{{ doc("order_type_current") }}'
+        - name: dim_dr_partner_engagement_id
+          description: ID for the deal registration partner engagement dimension.
+        - name: dim_alliance_type_id
+          description: ID for the alliance type dimension.
+        - name: dim_alliance_type_current_id
+          description: ID for the current alliance type dimension.
+        - name: dim_channel_type_id
+          description: ID for the channel type dimension.
+        
+        # Date Fields and IDs
+        - name: created_date_id
+          description: A foreign key generated from `get_date_id` macro with created_date for use with dim_date.
+        - name: sales_accepted_date_id
+          description: A foreign key generated from `get_date_id` macro with sales_accepted_date for use with dim_date.
+        - name: sales_qualified_date_id
+          description: A foreign key generated from `get_date_id` macro with sales_qualified_date for use with dim_date.
+        - name: close_date_id
+          description: A foreign key generated from `get_date_id` macro with close_date for use with dim_date.
+        - name: arr_created_date_id
+          description: A foreign key generated from `get_date_id` macro with arr_created_date for use with dim_date.
+        - name: last_activity_date_id
+          description: A foreign key generated from the last activity date for use with dim_date.
+        - name: sales_last_activity_date_id
+          description: A foreign key generated from the sales last activity date for use with dim_date.
+        - name: subscription_start_date_id
+          description: A foreign key generated from the subscription start date for use with dim_date.
+        - name: subscription_end_date_id
+          description: A foreign key generated from the subscription end date for use with dim_date.
+        - name: subscription_renewal_date_id
+          description: A foreign key generated from the subscription renewal date for use with dim_date.
+        - name: quote_start_date_id
+          description: A foreign key generated from the quote start date for use with dim_date.
+        
+        # Stage Information
+        - name: stage_name
+          description: The current stage name of the opportunity.
+        - name: stage_name_3plus
+          description: The stage name if the opportunity is in stage 3 or above.
+        - name: stage_name_4plus
+          description: The stage name if the opportunity is in stage 4 or above.
+        - name: stage_category
+          description: The category of the stage (e.g., early, mid, late).
+        
+        # Stage Progression Date IDs
+        - name: stage_0_pending_acceptance_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_0_pending_acceptance_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/04Y4M000000g0GE) date.
+        - name: stage_1_discovery_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_1_discovery_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSb5) date.
+        - name: stage_2_scoping_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_2_scoping_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSb6) date.
+        - name: stage_3_technical_evaluation_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_3_technical_evaluation_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSb7) date.
+        - name: stage_4_proposal_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_4_proposal_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSb8) date.
+        - name: stage_5_negotiating_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_5_negotiating_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSb9) date.
+        - name: stage_6_awaiting_signature_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_6_awaiting_signature_date for use with dim_date.
+        - name: stage_6_closed_won_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_6_closed_won_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSbE) date.
+        - name: stage_6_closed_lost_date_id
+          description: A foreign key generated from `get_date_id` macro with stage_6_closed_lost_date for use with dim_date. Stage date is a Salesforce [workflow generated](https://gitlab.my.salesforce.com/01Q4M000000kSbD) date.
+        
+        # Stage Duration Metrics
+        - name: days_in_0_pending_acceptance
+          description: Number of days the opportunity spent in the Pending Acceptance stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEI).
+        - name: days_in_1_discovery
+          description: Number of days the opportunity spent in the Discovery stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNES).
+        - name: days_in_2_scoping
+          description: Number of days the opportunity spent in the Scoping stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEX).
+        - name: days_in_3_technical_evaluation
+          description: Number of days the opportunity spent in the Technical Evaluation stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEc).
+        - name: days_in_4_proposal
+          description: Number of days the opportunity spent in the Proposal stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEh).
+        - name: days_in_5_negotiating
+          description: Number of days the opportunity spent in the Negotiating stage. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HlNEm).
+        - name: days_in_stage
+          description: Number of days the opportunity has been in the current stage.
+        - name: cycle_time_in_days
+          description: '{{ doc("cycle_time_in_days") }}'
+        - name: calculated_age_in_days
+          description: Age of the opportunity between opportunity created date and opportunity closed date.
+        - name: days_in_sao
+          description: Number of days since the opportunity became a Sales Accepted Opportunity. A Salesforce [formula field](https://gitlab.my.salesforce.com/00N4M00000Ib8xV).
+        - name: days_since_last_activity
+          description: Number of days since the last activity on the opportunity.
+        
+        # Technical Evaluation
+        - name: sa_tech_evaluation_close_status
+          description: The status of the technical evaluation closure.
+        - name: sa_tech_evaluation_end_date
+          description: The end date of the technical evaluation.
+        - name: sa_tech_evaluation_start_date
+          description: The start date of the technical evaluation.
+        - name: technical_evaluation_date_id
+          description: A foreign key generated from the technical evaluation date for use with dim_date.
+        
+        # PTC Related Fields
+        - name: ptc_predicted_arr
+          description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+        - name: ptc_predicted_renewal_risk_category
+          description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+        
+        # Financial Amounts
+        - name: amount
+          description: From [salesforce UI](https://gitlab.my.salesforce.com/_ui/common/config/field/StandardFieldAttributes/d?id=Amount&type=Opportunity&retURL=%2Fp%2Fsetup%2Flayout%2FLayoutFieldList%3Ftype%3DOpportunity%26setupid%3DOpportunityFields&_CONFIRMATIONTOKEN=VmpFPSxNakF5TVMwd09TMHdOVlF5TVRveE1UbzFNQzQzTmpWYSx5UXdBZFY3d0NtN21rekRFcUttcVVtLFl6UTNNekF5&setupid=OpportunityFields) "This is the same as Total Contract Value. It takes the value of the entire agreement."
+        - name: recurring_amount
+          description: A [salesforce currency field](https://gitlab.my.salesforce.com/00N4M00000IbIDn) with all Recurring dollars (Gitlab Seats, Storage).
+        - name: true_up_amount
+          description: A [salesforce currency field](https://gitlab.my.salesforce.com/00N4M00000IbCVy) with One-time True Up dollars for renewals.
+        - name: proserv_amount
+          description: A [salesforce currency field](https://gitlab.my.salesforce.com/00N4M00000IbIDi) with all professional services dollars in the opportunity.
+        - name: other_non_recurring_amount
+          description: A [salesforce currency field](https://gitlab.my.salesforce.com/00N4M00000IbIDs) with all other one-time fee products (Additional CI Minutes).
+        - name: renewal_amount
+          description: The renewal amount of the opportunity.
+        - name: total_contract_value
+          description: The total contract value of the opportunity.
+        - name: calculated_discount
+          description: The calculated discount applied to the opportunity.
+        
+        # ARR Metrics
+        - name: arr
+          description: A WIP Salesforce [formula field](https://gitlab.my.salesforce.com/00N4M00000IbIE2) that returns 0.
+        - name: arr_basis
+          description: A [salesforce formula field](https://gitlab.my.salesforce.com/00N4M00000IbIDx) for renewals only current subscription ARR.
+        - name: created_arr
+          description: Created ARR associated with the opportunity. The opportunity needs to be eligible, so is_net_arr_pipeline_created needs to be true.
+        - name: raw_net_arr
+          description: The raw net ARR of the opportunity before adjustments.
+        - name: net_arr
+          description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N4M00000Ib5n8) with the net change to ARR of an opportunity.
+        - name: net_arr_stage_1
+          description: The total Net ARR of the SFDC opportunity, as they move to/past Stage 1.
+        - name: enterprise_agile_planning_net_arr
+          description: The net ARR related to the Enterprise Agile Planning element of the opportunity.
+        - name: duo_net_arr
+          description: The net ARR related to the GitLab Duo element of the opportunity.
+        - name: vsa_start_date_net_arr
+          description: '{{ doc("vsa_start_date_net_arr") }}'
+        - name: open_1plus_net_arr
+          description: Total net ARR in the pipeline in stage 1 or later.
+        - name: open_3plus_net_arr
+          description: Total net ARR in the pipeline in stage 3 or later.
+        - name: open_4plus_net_arr
+          description: Total net ARR in the pipeline in stage 4 or later.
+        - name: booked_net_arr
+          description: Total booked net ARR associated with the opportunity.
+        - name: positive_open_net_arr
+          description: Open net ARR that is positive (greater than zero).
+        - name: positive_booked_net_arr
+          description: Booked net ARR that is positive (greater than zero).
+        - name: closed_net_arr
+          description: Total net ARR that has been closed.
+        - name: created_and_won_same_quarter_net_arr
+          description: Net ARR from opportunities which were created and won in the same fiscal quarter.
+        
+        # Deal & Logo Counts
+        - name: new_logo_count
+          description: Count of new logos associated with the opportunity.
+        - name: calculated_deal_count
+          description: Count of deals that are not credits, subtracting out decommissions.
+        - name: open_1plus_deal_count
+          description: Total pipeline deal count in stage 1 or later.
+        - name: open_3plus_deal_count
+          description: Total pipeline deal count in stage 3 or later.
+        - name: open_4plus_deal_count
+          description: Total pipeline deal count in stage 4 or later.
+        - name: booked_deal_count
+          description: Count of won deals.
+        - name: positive_booked_deal_count
+          description: Count of won deals with positive net ARR.
+        - name: positive_open_deal_count
+          description: Count of open deals with positive net ARR.
+        - name: closed_deals
+          description: Count of all closed deals.
+        - name: closed_won_opps
+          description: The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
+        - name: closed_opps
+          description: The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
+        - name: created_deals
+          description: Count of all created deals.
+        
+        # Churn and Contraction Metrics
+        - name: churned_contraction_deal_count
+          description: Count of churn or contraction deals.
+        - name: churned_contraction_net_arr
+          description: Net ARR from churned or contraction opportunities.
+        - name: booked_churned_contraction_deal_count
+          description: Count of booked churn or contraction deals.
+        - name: booked_churned_contraction_net_arr
+          description: Total churned or contraction net ARR.
+        - name: forecasted_churn_for_clari
+          description: '{{ doc("forecasted_churn_for_clari") }}'
+        
+        # Incremental and Ratio Metrics
+        - name: iacv
+          description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HJpyB) with the help text "For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null."
+        - name: net_iacv
+          description: Net Incremental Annual Contract Value.
+        - name: opportunity_based_iacv_to_net_arr_ratio
+          description: The ratio of incremental annual contract value to net ARR for this specific opportunity.
+        - name: segment_order_type_iacv_to_net_arr_ratio
+          description: The ratio of incremental annual contract value to net ARR assigned to this opportunity based on its segment and order type. This field is a helper used to map old IACV values to new net ARR values, which were updated for all opportunities closed prior to 2021-02-01.
+        - name: calculated_from_ratio_net_arr
+          description: Net ARR assigned to an opportunity based on its stage, segment, and net incremental annual contract value.
+        - name: weighted_linear_iacv
+          description: Weighted linear incremental annual contract value.
+        - name: closed_buckets
+          description: A case-generated column that uses the days_in_sao column. See SQL for this model.
+        - name: count_campaigns
+          description: Count of campaigns associated with the opportunity.
+        - name: count_crm_attribution_touchpoints
+          description: Count of CRM attribution touchpoints associated with the opportunity.
+        
+        # SA Specific Metrics
+        - name: number_of_sa_activity_tasks
+          description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity.
+        
+        # XDR Specific Metrics
+        - name: xdr_net_arr_stage_1
+          description: Net ARR from opportunities at stage 1 originated by XDRs.
+        - name: xdr_net_arr_stage_3
+          description: Net ARR from opportunities at stage 3 originated by XDRs.
+        
+        # Clari Specific Fields
+        - name: won_arr_basis_for_clari
+          description: '{{ doc("won_arr_basis_for_clari") }}'
+        - name: arr_basis_for_clari
+          description: '{{ doc("arr_basis_for_clari") }}'
+        - name: override_arr_basis_clari
+          description: '{{ doc("override_arr_basis_clari") }}'
     latest_version: 1
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'

@@ -1,5 +1,5 @@
-project: gitlab-ops
-credentials: ENGINEERING_BIG_QUERY_CREDENTIALS
+project: mktg-goog-analytics4-5e6dc7d6
+credentials: GCP_MKTG_GOOG_ANALYTICS4_5E6DC7D6_CREDENTIALS
 
 exports:
   - name: events

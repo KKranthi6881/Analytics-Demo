@@ -12,7 +12,7 @@ For every new category breakout, a new cte is created to join with the previous 
 join_product_component AS (
 
   SELECT
-    * EXCLUDE pl_category,
+    *,
     CASE
       WHEN from_mapping LIKE '%ci_runner_pl_daily%'
         OR from_mapping LIKE 'build_artifacts%'
@@ -20,7 +20,11 @@ join_product_component AS (
       WHEN from_mapping LIKE '%haproxy-%' OR infra_label = 'pages' THEN 'Production: HAProxy'
       WHEN from_mapping LIKE 'repo_storage%' OR infra_label IN ('git_lfs', 'gitaly') THEN 'Production: Gitaly'
       WHEN from_mapping LIKE 'container_registry%' OR infra_label IN ('container_registry', 'registry') THEN 'Production: Container Registry'
-      WHEN from_mapping IN ('folder_pl', 'projects_pl') OR infra_label = 'security' OR gcp_project_id LIKE 'gitlab-ci-private-%' OR infra_label = 'infrastructure' THEN 'R&D - Staging, Ops, Quality, Security, Demos, Sandboxes'
+      WHEN 
+        from_mapping IN ('folder_pl', 'projects_pl') 
+          OR infra_label = 'security' 
+          OR gcp_project_id LIKE ANY ('gitlab-ci-private-%', 'gitlab-r-saas-l-m-amd64-org-%', 'gitlab-r-saas-l-p-amd64-%') 
+          OR infra_label = 'infrastructure' THEN 'R&D - Staging, Ops, Quality, Security, Demos, Sandboxes'
       WHEN gcp_project_id = 'unreview-poc-390200e5' THEN 'AI'
       WHEN infra_label = 'dependency_proxy' THEN 'Production: Dependency Proxy'
       WHEN infra_label = 'shared' AND from_mapping = 'infralabel_pl' THEN 'WIP: Unallocated Production costs'
@@ -28,12 +32,7 @@ join_product_component AS (
         CASE WHEN gcp_project_id != 'gitlab-production' THEN 'WIP: Unallocated costs'
           WHEN gcp_project_id = 'gitlab-production' THEN 'WIP: Unallocated Production costs' END
       ELSE CONCAT(infra_label, '-', from_mapping)
-    END AS product_component,
-    CASE
-      WHEN from_mapping LIKE '%haproxy%'
-        THEN NULL
-      ELSE pl_category -- removing P&L Category for all data coming from Mimir, per this issue: https://gitlab.com/gitlab-data/analytics/-/issues/22826
-    END AS pl_category
+    END AS product_component
   FROM pl_day
   
 

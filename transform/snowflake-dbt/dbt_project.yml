@@ -372,9 +372,6 @@ models:
 
       mailgun:
         +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
 
       marketo:
         +schema: marketo
@@ -469,6 +466,10 @@ models:
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo
@@ -731,9 +732,6 @@ models:
           +schema: restricted_safe_workspace_product
           +tags: ["safe"]
           secure: true
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
 
       workspace_sales:
         +materialized: table

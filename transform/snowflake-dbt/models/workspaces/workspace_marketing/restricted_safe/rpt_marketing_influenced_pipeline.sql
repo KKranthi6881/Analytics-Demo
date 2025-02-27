@@ -35,7 +35,9 @@
   WHERE day_of_fiscal_quarter > 4 
     AND date_day = CURRENT_DATE-1
   ORDER BY 1 DESC
+
 ),  attribution_touchpoint_snapshot_base AS (
+
     SELECT DISTINCT
     snapshot_dates.date_day AS touchpoint_snapshot_date,
     snapshot_dates.fiscal_quarter_name_fy AS snapshot_quarter_name,
@@ -108,7 +110,6 @@ SELECT
   snapshot.dim_parent_crm_account_id,
   account.parent_crm_account_name,
   live.opportunity_category,
-  live.sales_type,
   live.subscription_type,
   live.order_type,
   live.sales_qualified_source_name,
@@ -145,6 +146,8 @@ SELECT
   live.report_region,
   snapshot.report_area                      AS snapshot_report_area,
   live.report_area,
+  snapshot.parent_crm_account_geo_pubsec_segment AS snapshot_parent_crm_account_geo_pubsec_segment,
+  live.parent_crm_account_geo_pubsec_segment,
   --    report_opportunity_user_business_unit,
   --    report_opportunity_user_sub_business_unit,
   --    report_opportunity_user_division,
@@ -241,7 +244,6 @@ combined_models AS (
 
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
     opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
@@ -249,6 +251,7 @@ combined_models AS (
     opportunity_snapshot_base.report_segment,
     opportunity_snapshot_base.report_geo,
     opportunity_snapshot_base.report_area,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
     opportunity_snapshot_base.report_region,
     opportunity_snapshot_base.report_role_level_1,
     opportunity_snapshot_base.report_role_level_2,
@@ -400,7 +403,6 @@ combined_models AS (
 
 --Opportunity Dimensions
     opportunity_snapshot_base.opportunity_category,
-    opportunity_snapshot_base.sales_type,
     opportunity_snapshot_base.subscription_type,
     opportunity_snapshot_base.order_type,
     opportunity_snapshot_base.sales_qualified_source_name,
@@ -408,6 +410,7 @@ combined_models AS (
     opportunity_snapshot_base.report_segment,
     opportunity_snapshot_base.report_geo,
     opportunity_snapshot_base.report_area,
+    opportunity_snapshot_base.parent_crm_account_geo_pubsec_segment,
     opportunity_snapshot_base.report_region,
     opportunity_snapshot_base.report_role_level_1,
     opportunity_snapshot_base.report_role_level_2,
@@ -491,6 +494,7 @@ combined_models AS (
         AND missing_net_arr_difference.pipeline_created_fiscal_quarter_name = opportunity_snapshot_base.pipeline_created_fiscal_quarter_name
 
 ), final AS (
+  
     SELECT *
     FROM combined_models
     UNION ALL
@@ -498,10 +502,5 @@ combined_models AS (
     FROM missing_net_arr_base
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2023-04-11",
-    updated_date="2024-12-19",
-  ) }}
+SELECT *
+FROM final

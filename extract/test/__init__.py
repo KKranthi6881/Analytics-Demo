@@ -13,6 +13,7 @@ test_paths = [
     "extract/data_classification",
     "extract/gitlab_data_yaml",
     "extract/kantata/src",
+    "extract/zip_sandbox/src",
     "extract/hackerone/src",
     "extract/mailgun/src",
 ]

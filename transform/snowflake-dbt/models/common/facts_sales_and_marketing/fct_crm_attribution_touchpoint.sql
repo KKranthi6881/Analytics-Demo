@@ -103,19 +103,21 @@ WITH bizible_attribution_touchpoints AS (
     SELECT DISTINCT
       bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       prep_crm_opportunity.order_type,
+      prep_crm_opportunity.sales_qualified_source,
+      prep_crm_opportunity.is_renewal,
       CASE
           WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
             THEN TRUE
           WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE
           ELSE FALSE
-      END AS is_mgp_opportunity
+      END AS is_mgp_channel_based
       FROM bizible_attribution_touchpoints
       LEFT JOIN prep_crm_opportunity
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
       WHERE bizible_touchpoint_date >= (prep_crm_opportunity.arr_created_date - INTERVAL '365 Days') 
         AND prep_crm_opportunity.is_live = 1 
-      {{dbt_utils.group_by(n=2)}}
+      {{dbt_utils.group_by(n=4)}}
 
 ), campaigns_per_opp AS (
 
@@ -186,7 +188,9 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.bizible_revenue_u_shaped,
       bizible_attribution_touchpoints.bizible_revenue_w_shaped,
       bizible_attribution_touchpoints.bizible_created_date,
-      mgp_base.is_mgp_opportunity
+      mgp_base.is_renewal,
+      mgp_base.sales_qualified_source,
+      mgp_base.is_mgp_channel_based
     FROM bizible_attribution_touchpoints
     LEFT JOIN crm_person
       ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
@@ -201,7 +205,42 @@ WITH bizible_attribution_touchpoints AS (
     LEFT JOIN data_driven_weight_calculation_final
       ON bizible_attribution_touchpoints.touchpoint_id = data_driven_weight_calculation_final.dim_crm_touchpoint_id
 
+), mgp_weight_sum AS (
+
+  SELECT
+    dim_crm_opportunity_id,
+    ROUND(
+      SUM(gitlab_model_weight),0
+    ) AS mgp_weight_sum
+  FROM final_attribution_touchpoint
+  GROUP BY 1
+
+), mgp_opportunity_final AS (
+
+  SELECT
+    final_attribution_touchpoint.dim_crm_opportunity_id,
+    CASE
+      WHEN (final_attribution_touchpoint.is_mgp_channel_based = TRUE
+        OR final_attribution_touchpoint.sales_qualified_source = 'SDR Generated')
+        AND final_attribution_touchpoint.is_renewal = 1
+        AND mgp_weight_sum.mgp_weight_sum = 1
+        THEN TRUE
+        ELSE FALSE
+    END AS is_mgp_opportunity
+  FROM final_attribution_touchpoint
+  LEFT JOIN mgp_weight_sum
+    ON final_attribution_touchpoint.dim_crm_opportunity_id=mgp_weight_sum.dim_crm_opportunity_id
+
+), final AS (
+
+  SELECT DISTINCT
+    final_attribution_touchpoint.*,
+    mgp_opportunity_final.is_mgp_opportunity
+  FROM final_attribution_touchpoint
+  LEFT JOIN mgp_opportunity_final
+    ON final_attribution_touchpoint.dim_crm_opportunity_id=mgp_opportunity_final.dim_crm_opportunity_id
+
 )
 
 SELECT *
-FROM final_attribution_touchpoint
+FROM final

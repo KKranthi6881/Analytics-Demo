@@ -47,7 +47,6 @@ final AS (
     dim_crm_opportunity.risk_reasons,
     dim_crm_opportunity.downgrade_reason,
     dim_crm_opportunity.downgrade_details,
-    dim_crm_opportunity.sales_type,
     dim_crm_opportunity.subscription_type,
     fct_crm_opportunity.closed_buckets,
     dim_crm_opportunity.opportunity_category,
@@ -197,6 +196,7 @@ final AS (
     -- Key Reporting Fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -241,6 +241,7 @@ final AS (
     dim_crm_opportunity.sa_tech_evaluation_close_status,
     dim_crm_opportunity.sa_tech_evaluation_end_date,
     dim_crm_opportunity.sa_tech_evaluation_start_date,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,

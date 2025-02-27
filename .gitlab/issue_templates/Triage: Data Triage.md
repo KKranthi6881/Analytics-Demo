@@ -6,20 +6,14 @@ Please complete all items. Ask questions in the #data slack channel
 
 ## Housekeeping
 
-* [ ] Title the issue as "Week <Week Number> : Data Triage From <ISO date> To <ISO date>" where From is the first business day of the week and To is last business day of the week e.g. **Week 2 Data Triage From 2025-01-06 To 2025-01-10**. 
-       Week Number can be found google calendar In the Month view: Look at the left sidebar Week numbers appear in small gray text next to each week.    
-       If you cannot see it, go to Google Calendar - Settings, click Settings in the drop down, search View Options and check the "Show week numbers" checkbox.    
+* [ ] Title the issue as "Week <Week Number> : Data Triage From <ISO date> To <ISO date>" where From is the first business day of the week and To is last business day of the week e.g. **Week 2 Data Triage From 2025-01-06 To 2025-01-10**.
+       Week Number can be found google calendar In the Month view: Look at the left sidebar Week numbers appear in small gray text next to each week.
+       If you cannot see it, go to Google Calendar - Settings, click Settings in the drop down, search View Options and check the "Show week numbers" checkbox.
 **Note:** One triage issue is opened per week, clearly stating the date range it is valid for; however, triaging tasks should still be done daily.
 * [ ] Assign this issue to the Analytics Engineer and Data Engineer that is on triage (you can find this information by checking the Triage calendar, part of the Data Program calendar)
 * [ ] [Add a weight to the issue](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing)
 * [ ] Link any issues opened as a result of Data Triage to this `parent` issue.
 * [ ] Link the previous week triage issue to present week's triage issue.
-
-### Friends and family days
-
-* [ ] As we currently have a no-merge Friday rule if there is an upcoming family and friends day during your triage week which affects this please ensure this message (or similar) is shared #data channel by Tuesday at the latest:
-* ```:awesome-dog-pug: :siren-siren:  Hi everyone, just a small FYI / reminder that due to the family and friends day this week the last day to merge MR’s in to the analytics repo this week will be Wednesday. :awesome-dog-pug: :siren-siren:```
-
 
 <details><summary>Analytics Engineer tasks</summary>
 The focus area for the Analytics Engineer are the `DBT` models including the applied tests. The source for the tasks below are the Airflow logs posted in **#analytics-pipelines** .
@@ -135,9 +129,9 @@ Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack 
 
 [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
 </td>
-<td> 
+<td>
 
-* [ ] Done 
+* [ ] Done
 </td>
 <td>
 

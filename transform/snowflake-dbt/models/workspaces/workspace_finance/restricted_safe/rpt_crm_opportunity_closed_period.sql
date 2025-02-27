@@ -8,6 +8,6 @@ SELECT
   dim_date.fiscal_quarter_name_fy,  
   dim_date.fiscal_year,
   dim_date.first_day_of_fiscal_quarter
-FROM {{ ref('mart_crm_opportunity') }}
+FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
 LEFT JOIN {{ ref('dim_date') }} 
   ON mart_crm_opportunity.close_date = dim_date.date_actual

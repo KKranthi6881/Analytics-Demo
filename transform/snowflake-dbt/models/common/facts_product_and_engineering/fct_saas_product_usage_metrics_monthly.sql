@@ -242,6 +242,8 @@
       "counts.ci_pipeline_config_repository"                                                                    AS ci_pipeline_config_repository_all_time_event,
       "counts.ci_pipeline_schedules"                                                                            AS pipeline_schedules_all_time_event,
       "usage_activity_by_stage.verify.ci_pipeline_schedules"                                                    AS pipeline_schedules_all_time_user,
+      --CI Lighthouse Metric
+      "counts.count_total_create_ci_build_monthly"  AS ci_builds_28_days_event_post_16_9,
       IFF(license_utilization = 0
             AND billable_user_count > 0,
           TRUE, FALSE)                                                                  AS is_missing_paid_seats,
@@ -266,10 +268,6 @@
 
 )
 
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@ischweickartDD",
-    updated_by="@utkarsh060",
-    created_date="2021-06-02",
-    updated_date="2024-06-10"
-) }}
+SELECT
+  *
+FROM joined

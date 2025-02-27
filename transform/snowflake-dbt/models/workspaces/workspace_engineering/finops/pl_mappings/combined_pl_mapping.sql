@@ -582,6 +582,44 @@ runner_saas_private_ext AS (
 
 ),
 
+runner_saas_private_ext_saas_l_m AS (
+
+  SELECT DISTINCT
+    reporting_day                      AS date_day,
+    'gitlab-r-saas-l-m-amd64-org-'     AS gcp_project_id,
+    NULL                               AS gcp_service_description,
+    NULL                               AS gcp_sku_description,
+    NULL                               AS infra_label,
+    NULL                               AS env_label,
+    NULL                               AS runner_label,
+    NULL                               AS full_path,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
+    'ci_runner_pl_daily - 6'           AS from_mapping
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
+  WHERE mapping = '6 - private internal runners'
+
+),
+
+runner_saas_private_ext_saas_l_p AS (
+
+  SELECT DISTINCT
+    reporting_day                      AS date_day,
+    'gitlab-r-saas-l-p-amd64-'         AS gcp_project_id,
+    NULL                               AS gcp_service_description,
+    NULL                               AS gcp_sku_description,
+    NULL                               AS infra_label,
+    NULL                               AS env_label,
+    NULL                               AS runner_label,
+    NULL                               AS full_path,
+    prep_ci_runner_ratio_daily.finance_pl_category             AS pl_category,
+    prep_ci_runner_ratio_daily.pct_ci_minutes AS pl_percent,
+    'ci_runner_pl_daily - 6'           AS from_mapping
+  FROM {{ ref ('prep_ci_runner_ratio_daily') }}
+  WHERE mapping = '6 - private internal runners'
+
+),
+
 haproxy_pl AS (
 
   SELECT * FROM {{ ref('haproxy_backend_pl') }}
@@ -783,6 +821,12 @@ cte_append AS (SELECT *
   UNION ALL
   SELECT *
   FROM runner_saas_private_ext
+  UNION ALL
+  SELECT *
+  FROM runner_saas_private_ext_saas_l_m
+  UNION ALL
+  SELECT *
+  FROM runner_saas_private_ext_saas_l_p
   UNION ALL
   SELECT *
   FROM haproxy_isp

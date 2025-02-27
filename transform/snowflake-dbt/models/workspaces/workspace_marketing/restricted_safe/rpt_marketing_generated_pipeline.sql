@@ -77,7 +77,6 @@ final AS (
 
     -- Opportunity Dimensions
     opportunity.opportunity_category,
-    opportunity.sales_type,
     opportunity.subscription_type,
     opportunity.order_type,
     opportunity.sales_qualified_source_name,
@@ -86,6 +85,7 @@ final AS (
     opportunity.report_geo,
     opportunity.report_area,
     opportunity.report_region,
+    opportunity.parent_crm_account_geo_pubsec_segment,
     opportunity.report_role_level_1,
     opportunity.report_role_level_2,
     SPLIT_PART(opportunity.report_role_level_2, '_', 2)      AS report_role_level_2_clean,
@@ -179,6 +179,7 @@ final AS (
     touchpoint.touchpoint_offer_type,
     touchpoint.touchpoint_offer_type_grouped,
     touchpoint.is_mgp_opportunity,
+    touchpoint.is_mgp_channel_based,
     -- Model Weights
     touchpoint.bizible_count_custom_model                   AS custom_model_weight,
     touchpoint.gitlab_model_weight,
@@ -224,10 +225,5 @@ final AS (
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@dmicovic",
-    updated_by="@dmicovic",
-    created_date="2024-12-18",
-    updated_date="2024-12-18"
-) }}
+SELECT *
+FROM final

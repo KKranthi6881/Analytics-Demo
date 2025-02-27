@@ -29,6 +29,7 @@ class Utils:
         "uuid",
     ]
 
+    # used for instance_combined_sql process
     TRANSFORMED_INSTANCE_SQL_QUERIES_FILE = "transformed_instance_queries.json"
     META_DATA_INSTANCE_SQL_QUERIES_FILE = "meta_data_instance_queries.json"
 
@@ -70,8 +71,8 @@ class Utils:
         }
 
         self.config = {
-            "saas_usage_ping": {
-                "source_file": "usage_ping_namespace_queries.json",
+            "database_namespace_metrics": {
+                "source_file": "database_namespace_queries.json",
                 "table_name": "gitlab_dotcom_namespace",
             },
             "internal_events_namespace_metrics": {

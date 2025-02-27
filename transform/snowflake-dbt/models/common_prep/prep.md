@@ -1060,3 +1060,9 @@ A table to show the ramps booked - union of the legacy and new ramp structure.
     percent_build_artifacts_size: float - Percentage of build artifacts size
 
 {% enddocs %}
+
+{% docs prep_gitlab_dotcom_project_statistics_daily_snapshot %}
+
+Daily snapshot of statitics related to a GitLab project
+
+{% enddocs %}

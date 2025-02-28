@@ -6,15 +6,13 @@
 {{ simple_cte([
     ('mart_arr_all','mart_arr_with_zero_dollar_charges'),
     ('dim_subscription', 'dim_subscription'),
-    ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments'),
-    ('gitlab_dotcom_subscription_add_on_purchases', 'gitlab_dotcom_subscription_add_on_purchases'),
-    ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('mart_ping_instance', 'mart_ping_instance'),
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
+    ('wk_license_billable_users', 'wk_license_billable_users'),
     ('dim_crm_account', 'dim_crm_account'),
     ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
-	
+
     ])
 }},
 
@@ -130,22 +128,23 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
 
 ),
 
-duo_seat_assignments AS ( 
--- Legacy methodology - placeholder code until appropriate to update seat assignment reporting
+duo_seat_assignments AS (
   SELECT
-    m.namespace_id,
-    COUNT(DISTINCT a.user_id) 
-      AS number_of_seats_assigned,
-    p.purchase_xid -- subscription name
-  FROM gitlab_dotcom_subscription_user_add_on_assignments AS a
-  INNER JOIN gitlab_dotcom_subscription_add_on_purchases AS p
-    ON a.add_on_purchase_id = p.id
-  INNER JOIN gitlab_dotcom_memberships AS m
-    ON a.user_id = m.user_id
-     AND p.namespace_id = p.namespace_id
-  WHERE (a.pgp_is_deleted = FALSE OR a.pgp_is_deleted IS NULL)
-  GROUP BY ALL
-
+    reporting_date,
+    DATE_TRUNC('month', reporting_date)::DATE AS reporting_month,
+    IFF(duo_pro_billable_users_coalesced IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
+    COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced) AS seats_assigned,
+    ROW_NUMBER() OVER (
+      PARTITION BY product_entity_id, add_on_type, reporting_month
+      ORDER BY reporting_date DESC, seats_assigned DESC NULLS LAST
+    ) AS recency_rank
+  FROM wk_license_billable_users
+  WHERE enterprise_agile_planning_license_users_zuora IS NULL -- Exclude Agile planning add-on
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY product_entity_id, add_on_type, reporting_month
+    ORDER BY reporting_date DESC, seats_assigned DESC NULLS LAST
+  ) = 1
 ),
 
 all_monthly_duo_seats AS (
@@ -177,9 +176,7 @@ final AS (
       AS major_minor_version_id,
     ZEROIFNULL(MAX(a.duo_seats))                                                               
       AS paid_duo_seats,
-    MAX(CASE WHEN a.product_deployment = 'GitLab.com' THEN ZEROIFNULL(s.number_of_seats_assigned)
-           ELSE null END)            
-      AS count_seats_assigned,
+    MAX(seats_assigned) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / paid_duo_seats)
@@ -205,9 +202,11 @@ final AS (
       AS count_product_entities
   FROM all_monthly_duo_seats a
   LEFT JOIN duo_seat_assignments AS s
-    ON TO_CHAR(s.namespace_id) = TO_CHAR(a.product_entity_id)
-    AND a.product_deployment = 'GitLab.com'
-    AND a.subscription_name = s.purchase_xid
+    ON TO_CHAR(s.product_entity_id) = TO_CHAR(a.product_entity_id)
+    AND s.reporting_month = a.reporting_month
+    AND s.add_on_type = a.add_on_name
+    AND s.product_entity_id IS NOT NULL
+    AND s.seats_assigned IS NOT NULL
   LEFT JOIN wk_rpt_ai_gateway_events_flattened_with_features AS aigw_events
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
     AND a.product_deployment = aigw_events.enabled_by_product_deployment_type
@@ -219,7 +218,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@eneuberger",
-    updated_by="@eneuberger",
+    updated_by="@utkarsh060",
     created_date="2024-05-07",
-    updated_date="2024-02-03"
+    updated_date="2025-02-28"
 ) }}

@@ -3995,6 +3995,11 @@ roles:
           write:
             - jpeguero_prep.*.*
             - jpeguero_prod.*.*
+  - jthome:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jsingh:
       member_of:
         - engineer
@@ -7001,6 +7006,10 @@ users:
       can_login: true
       member_of:
         - ichernikov
+  - jthome:
+      can_login: true
+      member_of:
+        - jthome
   - jkim:
       can_login: true
       member_of:

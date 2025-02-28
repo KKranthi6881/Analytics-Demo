@@ -79,7 +79,7 @@ fct_table parameter is required to determine the name of the fact table it shoul
 This macro groups various attributes of Bizible Touchpoints into specific offer type groupings. 
 {% enddocs %}
 
-{% docs mart_arr_source %}
+{% docs mart_arr_with_zero_dollar_charges_source %}
 This macro manages the source creation of the models mart_arr_with_zero_dollar_charges and mart_arr_weekly_with_zero_dollar_charges
 {% enddocs %}
 

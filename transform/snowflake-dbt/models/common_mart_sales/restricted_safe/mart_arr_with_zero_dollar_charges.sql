@@ -5,7 +5,7 @@
     })
 }} 
 
-{{ mart_arr_source('fct_mrr_with_zero_dollar_charges') }}
+{{ mart_arr_with_zero_dollar_charges_source('fct_mrr_with_zero_dollar_charges') }}
 ,
 joined_with_arr_month AS (
 

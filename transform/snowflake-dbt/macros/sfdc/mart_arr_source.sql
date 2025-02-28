@@ -1,4 +1,4 @@
-{% macro mart_arr_source(fct_table) %}
+{% macro mart_arr_with_zero_dollar_charges_source(fct_table) %}
 
 {{ config(
     materialized="incremental",

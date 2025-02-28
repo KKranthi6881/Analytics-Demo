@@ -135,15 +135,11 @@ duo_seat_assignments AS (
     IFF(duo_pro_billable_users_coalesced IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
     COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
     COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced) AS seats_assigned,
-    ROW_NUMBER() OVER (
-      PARTITION BY product_entity_id, add_on_type, reporting_month
-      ORDER BY reporting_date DESC, seats_assigned DESC NULLS LAST
-    ) AS recency_rank
   FROM wk_license_billable_users
   WHERE enterprise_agile_planning_license_users_zuora IS NULL -- Exclude Agile planning add-on
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY product_entity_id, add_on_type, reporting_month
-    ORDER BY reporting_date DESC, seats_assigned DESC NULLS LAST
+    ORDER BY reporting_date, seats_assigned NULLS LAST
   ) = 1
 ),
 

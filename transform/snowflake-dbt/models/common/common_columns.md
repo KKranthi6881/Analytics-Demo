@@ -4110,7 +4110,7 @@ Coalesced `Duo Pro Billable Users` count from multiple sources in priority order
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4134,7 +4134,7 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 

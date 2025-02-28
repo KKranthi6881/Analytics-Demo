@@ -209,21 +209,21 @@ class InternalEventsNamespaceMetrics:
 
     def get_metric_names_to_keep(self):
 
-        metrics_d = self.util.load_from_yml_file(
+        metrics_dict = self.util.load_from_yml_file(
             self.util.INTERNAL_NAMESPACE_METRICS_TO_KEEP_FILE
         )
-        return metrics_d.keys()
+        return metrics_dict.keys()
 
     def filter_metrics(self, metrics: dict) -> list:
         """
         Function to filter out the metrics we do not want to calculate
         """
         return [
-            metric
-            for metric in metrics
-            if metric.get("counter_name") in self.get_metric_names_to_keep()
-            and metric.get("data_source") in self.data_source
-            and metric.get("status") in self.metrics_status
+            metric_dict
+            for metric_dict in metrics
+            if metric_dict.get("counter_name") in self.get_metric_names_to_keep()
+            and metric_dict.get("data_source") in self.data_source
+            and metric_dict.get("status") in self.metrics_status
         ]
 
     def generate(self, is_backfill: bool = False):

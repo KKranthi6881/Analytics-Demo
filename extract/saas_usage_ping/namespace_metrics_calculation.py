@@ -249,7 +249,7 @@ class NamespaceMetricsCalculation:
         info(f"...End loading metric: {metric_name}")
 
     @staticmethod
-    def get_queries_count(queries: dict, run_backfill: bool = False) -> int:
+    def get_query_count(queries: dict, run_backfill: bool = False) -> int:
         """
         Get number of metrics
         """
@@ -266,7 +266,7 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
 
-        query_count = self.get_queries_count(queries=queries, run_backfill=run_backfill)
+        query_count = self.get_query_count(queries=queries, run_backfill=run_backfill)
 
         for i, query_dict in enumerate(queries):
             info(f"...Query counter: {i}/{query_count}")
@@ -285,9 +285,6 @@ class NamespaceMetricsCalculation:
         Returns:
             List of filtered query dictionaries that match backfill criteria
         """
-        if not queries:
-            return []
-
         return [
             query
             for query in queries

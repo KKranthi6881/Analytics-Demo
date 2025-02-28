@@ -35,7 +35,7 @@
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
     dim_behavior_event.event_property,
-    SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive,
+    dim_behavior_event.unit_primitive,
     dim_ai_gateway_unit_primitives.feature_category,
     dim_ai_gateway_unit_primitives.engineering_group,
     dim_ai_gateway_unit_primitives.backend_services
@@ -43,7 +43,7 @@
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN dim_ai_gateway_unit_primitives
-    ON dim_ai_gateway_unit_primitives.unit_primitive_name = SPLIT_PART(dim_behavior_event.event_action, 'request_', 2)
+    ON dim_ai_gateway_unit_primitives.unit_primitive_name = dim_behavior_event.unit_primitive
 
 /* 
 Filters:

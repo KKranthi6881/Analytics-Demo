@@ -4,6 +4,6 @@ credentials: ENGINEERING_BIG_QUERY_CREDENTIALS
 exports:
   - name: test
     table:
-    bucket_path: gs:// gitlab-bigquery-extract/test
+    bucket_path: gs://gitlab-bigquery-extract/test
     export_query: |-
       SELECT 1

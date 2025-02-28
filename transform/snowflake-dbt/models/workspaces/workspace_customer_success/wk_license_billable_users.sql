@@ -6,7 +6,7 @@
 }}
 
 {{ simple_cte([
-    ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
+    ('prep_charge_mrr_daily', 'prep_charge_mrr_daily_with_namespace_and_installation'),
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
     ('map_installation_subscription_product','map_installation_subscription_product'),
     ('prep_product_detail', 'prep_product_detail'),
@@ -32,32 +32,24 @@ zuora_base AS (
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS reporting_date,
 
-    map_namespace_subscription_product.dim_namespace_id::INT                                                                                           AS dim_namespace_id,
+    prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
     IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                                                                             AS namespace_is_internal,
-    map_installation_subscription_product.dim_installation_id::VARCHAR                                                                                 AS dim_installation_id,
+    prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
 
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Enterprise', prep_charge_mrr_daily.quantity, NULL))     AS duo_enterprise_license_users_zuora,
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'Enterprise Agile Planning', prep_charge_mrr_daily.quantity, NULL)) AS enterprise_agile_planning_license_users_zuora
 
   FROM prep_charge_mrr_daily
-  LEFT JOIN map_namespace_subscription_product
-    ON prep_charge_mrr_daily.date_actual = map_namespace_subscription_product.date_actual
-      AND prep_charge_mrr_daily.dim_subscription_id = map_namespace_subscription_product.dim_subscription_id
-      AND prep_charge_mrr_daily.dim_product_detail_id = map_namespace_subscription_product.dim_product_detail_id
-  LEFT JOIN map_installation_subscription_product
-    ON prep_charge_mrr_daily.date_actual = map_installation_subscription_product.date_actual
-      AND prep_charge_mrr_daily.dim_subscription_id = map_installation_subscription_product.dim_subscription_id
-      AND prep_charge_mrr_daily.dim_product_detail_id = map_installation_subscription_product.dim_product_detail_id
   LEFT JOIN prep_namespace
-    ON map_namespace_subscription_product.dim_namespace_id = prep_namespace.dim_namespace_id
+    ON prep_charge_mrr_daily.dim_namespace_id = prep_namespace.dim_namespace_id
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
   WHERE prep_product_detail.is_licensed_user = TRUE
     AND prep_product_detail.product_category = 'Add On Services'
     AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
     AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
-    AND (map_namespace_subscription_product.dim_namespace_id IS NOT NULL OR map_installation_subscription_product.dim_installation_id IS NOT NULL) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
+    AND (prep_charge_mrr_daily.dim_namespace_id IS NOT NULL OR prep_charge_mrr_daily.dim_installation_id IS NOT NULL) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
   GROUP BY ALL
 
 ),

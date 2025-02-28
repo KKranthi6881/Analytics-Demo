@@ -72,11 +72,11 @@ class Utils:
 
         self.config = {
             "database_namespace_metrics": {
-                "source_file": "database_namespace_queries.json",
+                "source_file": "metrics/database_namespace_queries.json",
                 "table_name": "gitlab_dotcom_namespace",
             },
             "internal_events_namespace_metrics": {
-                "source_file": "internal_events_namespace_queries.json",
+                "source_file": "_",
                 "table_name": "internal_events_namespace_metrics",
             },
         }

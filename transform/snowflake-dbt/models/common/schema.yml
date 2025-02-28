@@ -6182,8 +6182,6 @@ models:
       tests:
         - unique
         - not_null
-    - name: is_live
-      description: Flag indicating if the opportunity is currently live in the CRM system.
     - name: is_won
       description: Flag indicating if the opportunity has been won.
     - name: is_closed

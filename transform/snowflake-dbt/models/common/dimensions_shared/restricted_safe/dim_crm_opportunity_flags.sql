@@ -11,7 +11,6 @@ WITH prep_crm_opportunity AS (
 
     SELECT DISTINCT -- note that we get the distinct combinations of flags to prevent fanning when this table is joined upon
       -- Opportunity Status/Stage
-      is_live,
       is_won,
       is_closed,
       is_lost,

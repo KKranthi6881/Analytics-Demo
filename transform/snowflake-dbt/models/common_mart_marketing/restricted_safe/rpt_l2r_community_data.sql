@@ -8,7 +8,8 @@
     ('dim_date', 'dim_date'), 
     ('zuora_invoice_charges', 'zuora_invoice_charges'), 
     ('mart_crm_opportunity', 'mart_crm_opportunity'), 
-    ('fct_quote_item','fct_quote_item')
+    ('fct_quote_item','fct_quote_item'),
+    ('dim_product_detail','dim_product_detail')
 ]) }}
 
 ,lead_to_revenue AS (
@@ -39,6 +40,13 @@
   LEFT JOIN fct_quote_item
     ON fct_quote_item.dim_quote_id=dim_quote.dim_quote_id
 
+), dim_product_detail_lookup AS (
+
+  SELECT DISTINCT
+    product_rate_plan_id,
+    product_rate_plan_charge_name
+  FROM dim_product_detail
+
 ), dim_quote_final AS (
   
   SELECT
@@ -46,12 +54,15 @@
     dim_crm_opportunity_id,
     dim_subscription_id,
     is_primary_quote,
-    product_rate_plan_id,
+    dim_quote_base.product_rate_plan_id,
+    product_rate_plan_charge_name,
     quote_start_date,
     created_date
   FROM dim_quote_base
+  LEFT JOIN dim_product_detail_lookup
+    ON dim_quote_base.product_rate_plan_id=dim_product_detail_lookup.product_rate_plan_id
   WHERE quote_number = 1
-  
+
 )
 
 SELECT DISTINCT
@@ -76,14 +87,12 @@ SELECT DISTINCT
   SPLIT_PART(TRIM(SPLIT_PART(mart_crm_opportunity.opportunity_name, '-', -1)), ' ', '1') AS seats_,
   TRY_TO_NUMERIC(TRIM(REPLACE(seats_, ',', ''))) AS seats,
   mart_crm_opportunity.product_category,
-  CASE
-    WHEN product_rate_plan_id IN ('2c92a00f76f0d5140176f2e349ee0a5a','2c92a00e76f0c6930176f2adada50acd','2c92a00f76f0d5180176f29f64092221','2c92a0fe76f0c6ab0176f2f671111254','2c92a0087a528186017a54696c1a762e','2c92a00f76f0d5140176f2e349ee0a5a','2c92a00f76f0d5180176f29f64092221')
-        THEN 'EDU'
-    WHEN product_rate_plan_id IN ('2c92a0ff76f0d5230176f2fcf4f93d95','2c92a00f76f0d5140176f2c3818954f7','2c92a00d76f0d5060176f2b951813c89','2c92a00876f0d4f80176f30016f21f91')
-        THEN 'OSS'
-    WHEN product_rate_plan_id IN ('2c92a011774f63f601775030a04b7d82','2c92a008774f63dd01775030b1d27a74','2c92a00f774f640601775032dece4852','2c92a00e774f54ab01775032eeb74fa5','2c92a00f774f640601775032dece4852','2c92a011774f63f601775030a04b7d82','2c92a008774f63dd01775030b1d27a74')
-        THEN 'STARTUP'
-    END AS community_data_type,
+  CASE 
+    WHEN product_rate_plan_charge_name LIKE '[OSS Program]%' THEN 'OSS'
+    WHEN product_rate_plan_charge_name LIKE '[Startups Program]%' THEN 'Startup'
+    WHEN product_rate_plan_charge_name LIKE '[EDU Program]%' THEN 'EDU'
+  ELSE NULL 
+  END AS community_data_type,
 
 --Opporunity Created Dates
   opp_created_date.fiscal_year                     AS opportunity_created_date_range_year,

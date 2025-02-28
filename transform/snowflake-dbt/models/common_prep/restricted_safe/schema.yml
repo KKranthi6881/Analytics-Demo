@@ -1803,10 +1803,16 @@ models:
       - name: organization_id
       - name: name
         description: Full name of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: email
         description: Email address of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: phone
         description: Phone number of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: is_restricted_agent
         description: Boolean flag indicating if the user is a restricted agent (TRUE if the agent has restrictions on access)
       - name: role
@@ -1817,6 +1823,8 @@ models:
         description: Time zone setting of the Zendesk user
       - name: user_region
         description: Region where the user is located
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: tags
         description: Array of tags associated with the Zendesk user, NULL if no tags are present
       - name: sfdc_account_id

@@ -297,7 +297,7 @@ class NamespaceMetricsCalculation:
 
     def read_namespace_queries(self, file_name: str) -> dict:
         """
-        Load metadata from .json file from the file system
+        Read in namespace query json file from the file system
         param file_name: str
         return: dict
         """
@@ -305,7 +305,12 @@ class NamespaceMetricsCalculation:
 
         return self.utils.load_from_json_file(file_name=full_path)
 
-    def get_namespace_queries(self, run_backfill):
+    def get_namespace_queries(self, run_backfill: bool):
+        """
+        Read in namespace file
+        If backfilling, filter for only the metrics passed via Airflow
+        Lastly, return only the query chunk corresponding to the Airflow task
+        """
         namespace_queries = self.read_namespace_queries(
             file_name=self.utils.config[self.metrics_type]["source_file"]
         )
@@ -319,17 +324,13 @@ class NamespaceMetricsCalculation:
 
     def run(self, run_backfill: bool = False):
         """
-        Run metrics calculation.
-        Take a dictionary of the following type and run each
-        query to then upload to a table in raw.
-        {
-            ping_name:
-            {
-              query_base: sql_query,
-              level: namespace,
-              between: true
-            }
-        }
+        The main function in this module
+
+        Does the following:
+        1. If internal namespace, create the namespace query file
+            - For database namespace, the namespace query file already exists in the repo
+        2. read in the namespace query file
+        3. Run each query in Snowflake and upload the results in a Snowflake table
         """
 
         info("<<<START PROCESSING>>>")
@@ -357,7 +358,6 @@ class NamespaceMetricsCalculation:
         Routine to back-filling
         data for instance_namespace_metrics ping
         """
-
         self.run(run_backfill=True)
 
 

@@ -160,7 +160,7 @@ class Utils:
             return json.load(file)
 
     def load_from_yml_file(self, file_name: str):
-        with open(file_name, 'r') as file:
+        with open(file_name, "r") as file:
             return yaml.safe_load(file)
 
     @staticmethod

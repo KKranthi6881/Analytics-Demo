@@ -47,7 +47,9 @@ def get_usage_ping_queries(metrics_calculation):
     Fixture for namespace file
     """
 
-    return metrics_calculation.get_queries(file_name="metrics_and_queries/database_namespace_queries.json")
+    return metrics_calculation.get_queries(
+        file_name="metrics_and_queries/database_namespace_queries.json"
+    )
 
 
 def test_metrics_calculation_class(metrics_calculation):

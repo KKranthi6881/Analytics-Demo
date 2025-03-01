@@ -89,7 +89,7 @@ SELECT DISTINCT
   mart_crm_opportunity.product_category,
   CASE 
     WHEN product_rate_plan_charge_name LIKE '[OSS Program]%' THEN 'OSS'
-    WHEN product_rate_plan_charge_name LIKE '[Startups Program]%' THEN 'Startup'
+    WHEN product_rate_plan_charge_name LIKE '[Startups Program]%' THEN 'STARTUP'
     WHEN product_rate_plan_charge_name LIKE '[EDU Program]%' THEN 'EDU'
   ELSE NULL 
   END AS community_data_type,

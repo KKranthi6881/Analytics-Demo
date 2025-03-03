@@ -5928,6 +5928,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jaltherr:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ndular:
       member_of:
         - snowflake_analyst
@@ -7114,6 +7119,10 @@ users:
       can_login: true
       member_of:
         - tlee
+  - jaltherr:
+      can_login: true
+      member_of:
+        - jaltherr
   - jjanes:
       can_login: true
       member_of:

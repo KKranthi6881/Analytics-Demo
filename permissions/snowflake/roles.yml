@@ -6198,12 +6198,14 @@ roles:
         - dev_xs
   - nhertz:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
       warehouses:
         - dev_xs
   - ttavares:
       member_of:
-        - snowflake_analyst
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
       warehouses:
         - dev_xs
   - kgeorgeson:

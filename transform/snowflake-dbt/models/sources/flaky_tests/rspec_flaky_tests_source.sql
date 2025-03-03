@@ -3,7 +3,7 @@ WITH source AS (
   SELECT
     PARSE_JSON(payload) AS payload,
     uploaded_at
-  FROM {{ source('flaky_tests','rpsec_flaky_tests') }}
+  FROM {{ source('flaky_tests','rspec_flaky_tests') }}
 
 ),
 

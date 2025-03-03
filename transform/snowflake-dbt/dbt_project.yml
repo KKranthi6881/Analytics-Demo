@@ -288,6 +288,9 @@ models:
       facebook_ads:
         +schema: facebook_ads
 
+      flaky_tests:
+        +schema: flaky_tests
+
       gainsight:
         +materialized: table
         +schema: gainsight

@@ -6354,11 +6354,6 @@ roles:
       warehouses:
         - dev_xs
         - dev_l
-  - dpoosarla:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - scosentino:
       member_of:
         - snowflake_analyst
@@ -7062,10 +7057,6 @@ users:
       can_login: true
       member_of:
         - stejacks
-  - dpoosarla:
-      can_login: true
-      member_of:
-        - dpoosarla
   - vli:
       can_login: true
       member_of:

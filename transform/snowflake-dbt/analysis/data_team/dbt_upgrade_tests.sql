@@ -25,9 +25,9 @@ tests:
   {% set tests_yml -%}
 
 
-target_prefix: "DBT_1_6_UPGRADE_"
+target_prefix: "22987-DBT-UGPRADE-V1-9-0-MAIN_"
 
-data_tests:
+tests:
   - name: compare_dim_date
     test_type: compare_relations
     source_db: prod
@@ -183,11 +183,11 @@ data_tests:
       - dbt_updated_at
       - dbt_created_at
 
-  - name: compare_snowplow_unnested_events_all
+  - name: compare_prep_snowplow_unnested_events_all
     test_type: compare_relations
     source_db: prod
-    source_schema: legacy
-    source_name: snowplow_unnested_events_all
+    source_schema: common_prep
+    source_name: prep_snowplow_unnested_events_all
     exclude_columns:
       - dbt_updated_at
       - dbt_created_at
@@ -251,11 +251,11 @@ data_tests:
     old_etl_relation,
     new_etl_relation,
     exclude_columns= test.exclude_columns
-) | trim | replace(' 
-    
-      , 
-     
-   
+) | trim | replace('
+
+      ,
+
+
     ', ',')  }}
 ;
 

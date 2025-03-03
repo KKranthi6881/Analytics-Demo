@@ -6188,6 +6188,26 @@ roles:
         - zuora_revenue_secure_share
       warehouses:
         - dev_xs
+  - iwoodhouse:
+      member_of:
+        - analyst_sales
+        - level_up_sensitive
+        - snowflake_analyst_safe
+        - static_sensitive
+      warehouses:
+        - dev_xs
+  - nhertz:
+      member_of:
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
+      warehouses:
+        - dev_xs
+  - ttavares:
+      member_of:
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
+      warehouses:
+        - dev_xs
   - kgeorgeson:
       member_of:
         - analyst_sales
@@ -6354,11 +6374,6 @@ roles:
       warehouses:
         - dev_xs
         - dev_l
-  - dpoosarla:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - scosentino:
       member_of:
         - snowflake_analyst
@@ -7062,10 +7077,6 @@ users:
       can_login: true
       member_of:
         - stejacks
-  - dpoosarla:
-      can_login: true
-      member_of:
-        - dpoosarla
   - vli:
       can_login: true
       member_of:
@@ -7186,6 +7197,18 @@ users:
       can_login: true
       member_of:
         - vmishra
+  - iwoodhouse:
+      can_login: true
+      member_of:
+        - iwoodhouse
+  - nhertz:
+      can_login: true
+      member_of:
+        - nhertz
+  - ttavares:
+      can_login: true
+      member_of:
+        - ttavares
   - aphillips:
       can_login: true
       member_of:

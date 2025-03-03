@@ -56,21 +56,6 @@ tables:
       , failure_reason
       , scheduled_at
       , upstream_pipeline_id
-      FROM p_ci_builds
-      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
-        AND '{END_TIMESTAMP}'::timestamp
-  ci_builds_helper:
-    dbt_source_model: true
-    deletes_exempt: True
-    is_incremental: True
-    database_type: ci
-    export_schema: 'gitlab_com'
-    export_table: ci_builds_helper
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , updated_at
       , scheduling_type
       FROM p_ci_builds
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp

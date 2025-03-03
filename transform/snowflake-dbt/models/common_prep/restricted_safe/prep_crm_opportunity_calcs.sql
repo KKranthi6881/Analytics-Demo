@@ -194,7 +194,7 @@ calculations AS (
       '6-Awaiting Signature', '7-Closing'
     ), 1, 0)                                                                                                        AS is_stage_4_plus,
     IFF(updated_source_with_net_arr_logic.stage_name IN ('8-Closed Lost', 'Closed Lost'), 1, 0)                     AS is_lost,
-    IFF(LOWER(updated_source_with_net_arr_logic.sales_type) LIKE '%renewal%', 1, 0)                                 AS is_renewal,
+    IFF(LOWER(updated_source_with_net_arr_logic.subscription_type) LIKE '%renewal%', 1, 0)                          AS is_renewal,
     CASE
       WHEN updated_source_with_net_arr_logic.stage_name IN ('10-Duplicate') THEN 1
       ELSE 0

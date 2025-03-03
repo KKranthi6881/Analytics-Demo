@@ -77,7 +77,6 @@ final AS (
 
     -- Opportunity Dimensions
     opportunity.opportunity_category,
-    opportunity.sales_type,
     opportunity.subscription_type,
     opportunity.order_type,
     opportunity.sales_qualified_source_name,

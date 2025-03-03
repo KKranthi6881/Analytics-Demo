@@ -198,7 +198,6 @@ final AS (
     prep_crm_opportunity.sales_path,
     prep_crm_opportunity.sales_qualified_date,
     prep_crm_opportunity.iqm_submitted_by_role,
-    prep_crm_opportunity.sales_type,
     prep_crm_opportunity.subscription_type,
     prep_crm_opportunity.net_new_source_categories,
     prep_crm_opportunity.source_buckets,

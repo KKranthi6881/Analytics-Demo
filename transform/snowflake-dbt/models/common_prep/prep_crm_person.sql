@@ -174,6 +174,7 @@ WITH biz_person AS (
       source_buckets,
       net_new_source_categories,
       number_of_employees,
+      NULL AS company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,

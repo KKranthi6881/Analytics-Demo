@@ -2,8 +2,11 @@ project: gitlab-ops
 credentials: ENGINEERING_BIG_QUERY_CREDENTIALS
 
 exports:
-  - name: test
-    table:
+  - name: gke_cluster_resource_consumption
     bucket_path: gs://gitlab-bigquery-extract/test
     export_query: |-
-      SELECT 1
+      SELECT *
+        , DATE(_PARTITIONTIME) as _partition_date
+        , current_timestamp() as gcs_export_time
+      FROM `gitlab-ops.gke_usage_metering.gke_cluster_resource_consumption`
+      WHERE DATE(_PARTITIONTIME) = '{EXPORT_DATE}'

@@ -257,11 +257,9 @@ def seed_table(
 ) -> None:
     """Sets the proper data types and column names."""
     logging.info(f"Creating table {target_table_name}")
-    """
     snowflake_types.append(Column("_uploaded_at", Float))
     if advanced_metadata:
         snowflake_types.append(Column("_task_instance", String))
-    """
     table = Table(target_table_name, sqlalchemy.MetaData(), *snowflake_types)
     if has_table(target_engine, target_table_name):
         query_executor(target_engine, DropTable(table))

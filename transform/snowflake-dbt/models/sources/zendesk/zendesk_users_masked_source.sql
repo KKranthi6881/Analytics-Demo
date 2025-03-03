@@ -9,7 +9,7 @@ renamed AS (
 
     SELECT  
         id                                              AS user_id,
-        organization_id                                 AS organization_id
+        organization_id                                 AS organization_id,
         name                                            AS name, 
         email                                           AS email,
         phone                                           AS phone,

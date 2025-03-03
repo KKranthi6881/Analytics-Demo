@@ -45,6 +45,7 @@ WITH final AS (
       source_buckets,
       employee_bucket,
       net_new_source_categories,
+      number_of_employees,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -189,5 +190,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-12-02"
+    updated_date="2025-03-03"
 ) }}

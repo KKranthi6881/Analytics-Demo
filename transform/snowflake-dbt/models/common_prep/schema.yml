@@ -441,6 +441,8 @@ models:
         description: The Salesforce grade of the lead score for a lead/contact. 
       - name: is_defaulted_trial
         description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+      - name: number_of_employees
+        description: The total count of employees at the SFDC record's company/account. 
       - name: bizible_mql_touchpoint_id
         description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
       - name: bizible_mql_touchpoint_date

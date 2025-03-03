@@ -3,7 +3,7 @@ credentials: ENGINEERING_BIG_QUERY_CREDENTIALS
 
 exports:
   - name: gke_cluster_resource_consumption
-    bucket_path: gs://gitlab-bigquery-extract/test
+    bucket_path: gs://gitlab-bigquery-extract/gke_cluster_resource_consumption
     export_query: |-
       SELECT *
         , DATE(_PARTITIONTIME) as _partition_date
@@ -11,7 +11,7 @@ exports:
       FROM `gitlab-ops.gke_usage_metering.gke_cluster_resource_consumption`
       WHERE DATE(_PARTITIONTIME) = '{EXPORT_DATE}'
   - name: gke_cluster_resource_usage
-    bucket_path: gs://gitlab-bigquery-extract/test
+    bucket_path: gs://gitlab-bigquery-extract/gke_cluster_resource_usage
     export_query: |-
       SELECT *
         , DATE(_PARTITIONTIME) as _partition_date

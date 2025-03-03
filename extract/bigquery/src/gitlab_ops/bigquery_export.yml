@@ -10,3 +10,11 @@ exports:
         , current_timestamp() as gcs_export_time
       FROM `gitlab-ops.gke_usage_metering.gke_cluster_resource_consumption`
       WHERE DATE(_PARTITIONTIME) = '{EXPORT_DATE}'
+  - name: gke_cluster_resource_usage
+    bucket_path: gs://gitlab-bigquery-extract/test
+    export_query: |-
+      SELECT *
+        , DATE(_PARTITIONTIME) as _partition_date
+        , current_timestamp() as gcs_export_time
+      FROM `gitlab-ops.gke_usage_metering.gke_cluster_resource_usage`
+      WHERE DATE(_PARTITIONTIME) = '{EXPORT_DATE}'

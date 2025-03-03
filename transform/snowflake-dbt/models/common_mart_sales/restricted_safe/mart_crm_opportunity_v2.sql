@@ -113,7 +113,6 @@ final as (
     dim_crm_opportunity.renewal_forecast_health,
   
     -- Useful flags
-    dim_crm_opportunity_flags.is_live,
     dim_crm_opportunity_flags.is_won,
     dim_crm_opportunity_flags.is_closed,
     dim_crm_opportunity_flags.is_lost,

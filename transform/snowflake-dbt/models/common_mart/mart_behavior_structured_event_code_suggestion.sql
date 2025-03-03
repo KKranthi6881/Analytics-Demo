@@ -4,7 +4,6 @@
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
-    cluster_by=['behavior_at::DATE'],
     snowflake_warehouse=generate_warehouse_name('XL')
   )
 
@@ -13,7 +12,6 @@
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
     ('fct_behavior_structured_event_ide_extension_version', 'fct_behavior_structured_event_ide_extension_version'),
-    ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
     ('dim_behavior_event', 'dim_behavior_event')
 ]) }}
 
@@ -24,8 +22,10 @@
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT",
     "IDE_EXTENSION_VERSION_CONTEXT","EXTENSION_NAME","EXTENSION_VERSION","IDE_NAME","IDE_VENDOR","IDE_VERSION","LANGUAGE_SERVER_VERSION",
     "MODEL_ENGINE","MODEL_NAME","PREFIX_LENGTH","SUFFIX_LENGTH","LANGUAGE","USER_AGENT","DELIVERY_TYPE","API_STATUS_CODE","NAMESPACE_IDS","DIM_INSTANCE_ID","HOST_NAME"]) }}
-  FROM fct_behavior_structured_event
-
+  FROM {{ ref('fct_behavior_structured_event') }}
+  WHERE behavior_at >= '2023-08-25'
+  AND has_code_suggestions_context = TRUE
+  AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
 
 ),
 
@@ -44,6 +44,8 @@ ide_extension_version_context AS (
     {{ dbt_utils.star(from=ref('fct_behavior_structured_event_ide_extension_version'), except=["BEHAVIOR_AT",
     "CREATED_BY", "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_behavior_structured_event_ide_extension_version
+  WHERE NOT (ide_name = 'Visual Studio Code' 
+    AND extension_version = '3.76.0') --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
 
 ),
 
@@ -66,6 +68,7 @@ joined_code_suggestions_contexts AS (
   FROM code_suggestions_context
   LEFT JOIN ide_extension_version_context
     ON code_suggestions_context.behavior_structured_event_pk = ide_extension_version_context.behavior_structured_event_pk
+  
   {% if is_incremental() %}
 
     WHERE code_suggestions_context.behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
@@ -85,20 +88,12 @@ code_suggestions_joined_to_fact_and_dim AS (
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
     dim_behavior_event.event_label,
-    dim_behavior_event.event_property,
-    CASE
-      WHEN joined_code_suggestions_contexts.ide_name = 'Visual Studio Code'
-        AND joined_code_suggestions_contexts.extension_version = '3.76.0'
-        THEN TRUE --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
-      ELSE FALSE
-    END AS is_event_to_exclude
+    dim_behavior_event.event_property
   FROM joined_code_suggestions_contexts
   INNER JOIN fct_behavior_structured_event
     ON joined_code_suggestions_contexts.behavior_structured_event_pk = fct_behavior_structured_event.behavior_structured_event_pk
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
-  WHERE fct_behavior_structured_event.behavior_at >= '2023-08-25' --first day with events
-    AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
 
 ),
 
@@ -175,15 +170,8 @@ filtered_code_suggestion_events AS (
     resolution_strategy
 
   FROM code_suggestions_joined_to_fact_and_dim
-  WHERE app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
-    AND is_event_to_exclude = FALSE --only include the good events
 
 )
 
-{{ dbt_audit(
-    cte_ref="filtered_code_suggestion_events",
-    created_by="@michellecooper",
-    updated_by="@michellecooper",
-    created_date="2024-04-09",
-    updated_date="2025-01-15"
-) }}
+SELECT *
+FROM filtered_code_suggestion_events

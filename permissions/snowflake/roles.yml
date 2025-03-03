@@ -6190,7 +6190,10 @@ roles:
         - dev_xs
   - iwoodhouse:
       member_of:
-        - snowflake_analyst
+        - analyst_sales
+        - level_up_sensitive
+        - snowflake_analyst_safe
+        - static_sensitive
       warehouses:
         - dev_xs
   - nhertz:

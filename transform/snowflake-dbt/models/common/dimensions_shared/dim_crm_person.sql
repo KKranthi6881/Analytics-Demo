@@ -46,6 +46,7 @@ WITH final AS (
       employee_bucket,
       net_new_source_categories,
       number_of_employees,
+      company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,

@@ -58,6 +58,7 @@ renamed AS (
     zi_employee_count__c AS zoominfo_company_employee_count,
     cognism_number_of_employees__c AS cognism_employee_count,
     employees__c AS number_of_employees,
+    company_address_country__c AS company_address_country,
     zi_contact_city__c AS zoominfo_contact_city,
     zi_company_city__c AS zoominfo_company_city,
     zi_industry__c AS zoominfo_company_industry,

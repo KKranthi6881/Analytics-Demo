@@ -274,24 +274,30 @@
         email,
         source_system,
         7 AS source_rank
-    FROM zendesk_person
+    FROM customer_dot_person
     UNION ALL
     SELECT DISTINCT
         email,
         source_system,
         8 AS source_rank
-    FROM qualtrics_person
+    FROM zendesk_person
     UNION ALL
     SELECT DISTINCT
         email,
         source_system,
         9 AS source_rank
-    FROM gainsight_person
+    FROM qualtrics_person
     UNION ALL
     SELECT DISTINCT
         email,
         source_system,
         10 AS source_rank
+    FROM gainsight_person
+    UNION ALL
+    SELECT DISTINCT
+        email,
+        source_system,
+        11 AS source_rank
     FROM level_up_person
 
 ), email_unioned AS (

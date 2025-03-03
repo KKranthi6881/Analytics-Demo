@@ -77,3 +77,4 @@ sources:
       - name: customers_db_billing_account_contacts_snapshots
       - name: customers_db_cloud_activations_snapshots
       - name: cost_centers_snapshots
+      - name: workday_hcm_job_profiles_snapshots

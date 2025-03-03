@@ -237,7 +237,7 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm AS (
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_parent_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_parent_crm_account_id ASC) AS dim_parent_crm_account_ids,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.crm_account_name)                       AS crm_account_names,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.parent_crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.parent_crm_account_name)         AS parent_crm_account_names,
-    COALESCE(context_with_installation_id.is_internal, FALSE)                                                                                                             AS installation_is_internal
+    COALESCE(context_with_installation_id.is_internal, FALSE)                                                                                                             AS installation_is_internal,
     ARRAY_SIZE(dim_installation_ids)                                                                                                                                      AS count_dim_installation_ids,
     ARRAY_SIZE(subscription_names)                                                                                                                                        AS count_subscription_names,
     ARRAY_SIZE(dim_crm_account_ids)                                                                                                                                       AS count_dim_crm_account_ids,

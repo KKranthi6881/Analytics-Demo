@@ -16,7 +16,7 @@ final AS (
     inactive::BOOLEAN                       AS inactive,
     management_level::VARCHAR               AS management_level,
     level::VARCHAR                          AS level,
-    effective_date::DATE                    AS effective_date,
+    current_date                            AS effective_date,
     title::VARCHAR                          AS title,
     job_profile_code::VARCHAR               AS job_profile_code
   FROM source

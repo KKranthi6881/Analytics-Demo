@@ -7,7 +7,7 @@
           check_cols=[
             'job_code',
             'job_profile',
-            'inactive',
+            'is_inactive',
             'job_family',
             'management_level',
             'job_level',
@@ -18,7 +18,7 @@
     SELECT  job_workday_id,
             job_code,
             job_profile,
-            inactive,
+            is_inactive,
             job_family,
             management_level,
             job_level,

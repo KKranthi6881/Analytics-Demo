@@ -198,10 +198,10 @@ def load_endpoints():
     """
 
     # This extends the time window to handle late processing on the API.
-    start_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(
-        hours=config.overlapping_hours
-    )
-    end_date = start_date + datetime.timedelta(hours=config.backfill_hours)
+
+
+    end_date = date_parser.parse(config_dict["START_TIME"]) - datetime.timedelta(hours=config.overlapping_hours)
+    start_date = end_date - datetime.timedelta(hours=config.backfill_hours)
 
     info(
         f"Running from {start_date.strftime('%Y-%m-%dT%H:%M:%S%z')} to {end_date.strftime('%Y-%m-%dT%H:%M:%S%z')}"

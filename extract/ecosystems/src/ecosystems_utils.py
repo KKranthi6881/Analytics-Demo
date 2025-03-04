@@ -31,7 +31,7 @@ class Config:
         """
         return cls(
             api_key=env.get("ECOSYSTEMS_API_KEY"),
-            base_url="https://doclib.ecosystems.us/api/v1",
+            base_url="https://doclib.ecosystems.us/api/v1/",
             endpoints=[
                 {
                     "name": "document",

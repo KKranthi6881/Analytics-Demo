@@ -21,7 +21,7 @@ class Config:
     request_timeout: int
     encoding: str
     schema_name: str = "ecosystems"
-    backfill_hours = 12
+    backfill_hours = 24
     overlapping_hours = 2
 
     @classmethod

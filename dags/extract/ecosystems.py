@@ -41,7 +41,7 @@ default_args = {
 dag = DAG(
     "ecosystems_extract",
     default_args=default_args,
-    schedule_interval="0 */12 * * *",
+    schedule_interval="0 */24 * * *",
     concurrency=1,
     catchup=True,
 )

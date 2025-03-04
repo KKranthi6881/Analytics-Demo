@@ -4,7 +4,6 @@ Extracts data from the EcoSystems API event stream
 import datetime
 import json
 import sys
-from email import utils
 from logging import basicConfig, error, info
 from os import environ as env
 from typing import List

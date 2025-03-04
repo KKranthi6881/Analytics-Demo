@@ -8,7 +8,7 @@ import sys
 from logging import basicConfig, error, info
 from os import environ as env
 from typing import List
-
+import csv
 import requests
 from dateutil import parser as date_parser
 from ecosystems_utils import Config, JsonUtils
@@ -116,10 +116,12 @@ def get_cva(endpoint: dict) -> []:
     """
     url = f"{config.base_url}{endpoint.get('api_url')}"
     info(F"URL: {url}")
-    response = json_utils.get_response_as_dict(url=url)
-    df = pd.read_csv(response)
 
-    return df.to_dict('records')
+    response = json_utils.get_response(url=url).text
+    reader = csv.reader(response.split('\n'), delimiter=',')
+    list_reader = list(reader)
+    df = pd.DataFrame(list_reader[1:], columns=list_reader[0])
+    return [x for x in df.to_dict(orient='records') if x['Document ID'] is not None]
 
 
 def extract_endpoint_data(
@@ -145,7 +147,7 @@ def extract_endpoint_data(
             results = get_cva(endpoint=endpoint)
 
         file_count = 0
-        info(F"....get_chunks: {get_chunks(results, 5000)}, results: {len(results)}")
+        info(F"....results: {len(results)}")
 
         # for group in get_chunks(results, 5000):
         #     file_count = file_count + 1

@@ -95,6 +95,8 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
             limit,
         }
         url = f"{base_url}?{params}"
+        info("URL: {url")
+        
         response = json_utils.get_response_as_dict(url=url)
 
         if response.get("entries", None):
@@ -126,14 +128,13 @@ def extract_endpoint_data(
     for endpoint in config.endpoints:
         results = []
         info(f"Endpoint: {endpoint}")
-        # document
         if endpoint.get("name") == "document":
             results = get_document(
                 endpoint=endpoint,
                 formatted_start_date=formatted_start_date,
                 formatted_end_date=formatted_end_date,
             )
-        # cva
+
         if endpoint.get("name") == "document":
             results = get_cva(endpoint=endpoint)
 

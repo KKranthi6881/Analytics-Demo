@@ -7,7 +7,7 @@ import sys
 from email import utils
 from logging import basicConfig, error, info
 from os import environ as env
-from typing import Dict, List
+from typing import List
 
 import requests
 from dateutil import parser as date_parser
@@ -17,7 +17,7 @@ from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     snowflake_stage_load_copy_remove,
 )
-from requests.exceptions import SSLError
+
 
 config_dict = env.copy()
 config = Config.from_env()
@@ -88,15 +88,15 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
         info(F"OFFSET: {offset}, LIMIT: {limit}")
 
         base_url = f"{endpoint.get('base_url')}{endpoint.get('api_url')}"
-        params = endpoint.get("params") % {
+        params = endpoint.get("params") % (
             formatted_start_date,
             formatted_end_date,
             offset,
             limit,
-        }
+        )
         url = f"{base_url}?{params}"
         info("URL: {url")
-        
+
         response = json_utils.get_response_as_dict(url=url)
 
         if response.get("entries", None):

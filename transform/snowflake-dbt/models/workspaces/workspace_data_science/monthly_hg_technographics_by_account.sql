@@ -57,14 +57,14 @@ WITH account_months AS (
 
 -- When multiple product_id records exist in the same month for an account, take the latest one
 
-    SELECT *
+    SELECT a.*
     FROM account_months a
     {% if is_incremental() %}
     INNER JOIN accounts_to_process p 
         ON a.crm_account_id = p.crm_account_id 
         AND a.snapshot_month = p.snapshot_month
     {% endif %}
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY a.crm_account_id, a.snapshot_month, hg_product
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY a.crm_account_id, a.snapshot_month, a.hg_product
                                 ORDER BY 
                                     CASE WHEN dbt_valid_to IS NULL THEN 1 ELSE 0 END ASC, -- Prioritize null values first
                                     dbt_valid_to DESC, -- break ties with valid_to then valid_from 

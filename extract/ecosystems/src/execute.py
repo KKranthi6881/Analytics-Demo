@@ -49,9 +49,8 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
     res = []
     current_offset = 0
     page_size = 100
-    have_records = True
 
-    while have_records:
+    while True:
         # Construct API URL with pagination parameters
         base_url = f"{config.base_url}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
@@ -69,7 +68,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
             current_offset = page_size + 1
         else:
             info("No more responses for the document API")
-            have_records = False
+            break
 
     return res
 
@@ -96,6 +95,26 @@ def get_cva(endpoint: dict) -> list:
     return [x for x in df.to_dict(orient="records") if x["Document ID"] is not None]
 
 
+def upload_chunks_to_snowflake(results: list, table: str):
+    """
+
+    :param results:
+    :return:
+    """
+
+    file_count = 0
+    info(f"... Start creating chunks")
+    for group in get_chunks(results, 5000):
+        file_count = file_count + 1
+        file_name = f"ecosystems_{file_count}.json"
+
+        with open(file_name, mode="w", encoding=config.encoding) as outfile:
+            json.dump(group, outfile)
+
+        upload_to_snowflake(file=file_name, table=table_name)
+    info(f"... End creating chunks")
+
+
 def extract_endpoint_data(
     start_date: datetime.datetime, end_date: datetime.datetime
 ) -> None:
@@ -120,16 +139,9 @@ def extract_endpoint_data(
         if endpoint.get("name") == "cva":
             results = get_cva(endpoint=endpoint)
 
-        file_count = 0
-
-        for group in get_chunks(results, 5000):
-            file_count = file_count + 1
-            file_name = f"ecosystems_{file_count}.json"
-
-            with open(file_name, mode="w", encoding=config.encoding) as outfile:
-                json.dump(group, outfile)
-
-            upload_to_snowflake(file=file_name, table_name=endpoint.get("table_name"))
+        upload_chunks_to_snowflake(
+            results=results, table=endpoint.get("table_name")
+        )
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:

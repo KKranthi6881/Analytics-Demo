@@ -35,7 +35,7 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2025, 2, 10),
+    "start_date": datetime(2025, 3, 3),
 }
 
 dag = DAG(
@@ -50,15 +50,14 @@ dag = DAG(
 # Note:
 # don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
 ecosystems_extract_command = (
-    f"{clone_and_setup_extraction_cmd} && "
-    f"python ecosystems/src/execute.py"
+    f"{clone_and_setup_extraction_cmd} && " f"python ecosystems/src/execute.py"
 )
 
 ecosystems_operator = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE,
-    task_id=f"ecosystems-extract",
-    name=f"ecosystems-extract",
+    task_id="ecosystems-extract",
+    name="ecosystems-extract",
     secrets=[
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_ROLE,

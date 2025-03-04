@@ -29,7 +29,6 @@ We want to limit this to the Active/Cancelled version of the subscription since 
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id
-  WHERE prep_subscription.subscription_status IN ('Active', 'Cancelled')
 
 -- map_installation_subscription_product logic:
 

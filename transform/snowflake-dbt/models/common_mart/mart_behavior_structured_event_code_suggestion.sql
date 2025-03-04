@@ -24,7 +24,7 @@
   WHERE behavior_at >= '2023-08-25'
     AND has_code_suggestions_context = TRUE
     AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
-    AND NOT (ide_name = 'Visual Studio Code' AND extension_version = '3.76.0') --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
+    AND NOT (IFNULL(ide_name, '') = 'Visual Studio Code' AND IFNULL(extension_version, '') = '3.76.0') --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
 
 ),
 

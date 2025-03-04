@@ -136,7 +136,7 @@ def extract_endpoint_data(
                 formatted_end_date=formatted_end_date,
             )
 
-        if endpoint.get("name") == "document":
+        if endpoint.get("name") == "cva":
             results = get_cva(endpoint=endpoint)
 
         file_count = 0

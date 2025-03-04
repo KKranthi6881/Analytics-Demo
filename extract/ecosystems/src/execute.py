@@ -111,7 +111,7 @@ def upload_chunks_to_snowflake(results: list, table: str):
         with open(file_name, mode="w", encoding=config.encoding) as outfile:
             json.dump(group, outfile)
 
-        upload_to_snowflake(file=file_name, table=table_name)
+        upload_to_snowflake(file=file_name, table=table)
     info(f"... End creating chunks")
 
 

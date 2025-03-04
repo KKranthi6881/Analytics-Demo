@@ -115,6 +115,7 @@ def get_cva(endpoint: dict) -> []:
     Get document from the API (CVA report)
     """
     url = f"{config.base_url}{endpoint.get('api_url')}"
+    info(F"URL: {url}")
     response = json_utils.get_response_as_dict(url=url)
     df = pd.read_csv(response)
 

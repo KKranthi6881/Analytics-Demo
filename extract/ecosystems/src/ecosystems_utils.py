@@ -39,7 +39,7 @@ class Config:
                     "params": "createDateStart=%s&createDateEnd=%s&offset=%s&limit=%s",
                     "table_name": "DOCUMENT",
                 },
-                {"name": "cva", "url": "vivien/cva", "params": "", "table_name": "CVA"},
+                {"name": "cva", "api_url": "vivien/cva", "table_name": "CVA"},
             ],
             request_timeout=120,
             encoding="utf-8",

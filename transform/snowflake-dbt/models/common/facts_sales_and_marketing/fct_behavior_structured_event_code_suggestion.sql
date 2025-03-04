@@ -308,7 +308,7 @@ combined AS (
 {{ dbt_audit(
     cte_ref="combined",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@lisvinueza",
     created_date="2024-04-09",
-    updated_date="2024-08-23"
+    updated_date="2025-03-04"
 ) }}

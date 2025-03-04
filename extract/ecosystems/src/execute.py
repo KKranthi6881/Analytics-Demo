@@ -5,12 +5,11 @@ import csv
 import datetime
 import json
 import sys
-from logging import basicConfig, error, info
+from logging import basicConfig, info
 from os import environ as env
 from typing import List
 
 import pandas as pd
-import requests
 from dateutil import parser as date_parser
 from ecosystems_utils import Config, JsonUtils
 from fire import Fire
@@ -34,63 +33,32 @@ def get_chunks(seq: List, size: int):
     return (seq[pos : pos + size] for pos in range(0, len(seq), size))
 
 
-def process_response(response: requests.Response) -> tuple:
+def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> list:
     """
-    Process API response and extract items and next page token
+    Get document data from the API with pagination support
 
     Args:
-        response: API response object
+        endpoint (dict): Dictionary containing API endpoint configuration
+        formatted_start_date (str): Start date in YYYY-MM-DD format
+        formatted_end_date (str): End date in YYYY-MM-DD format
+
     Returns:
-        Tuple containing list of items and next page token
-    """
-    try:
-        data = response.json()
-    except json.decoder.JSONDecodeError:
-        error("No response received")
-        return [], None
-
-    items = data.get("items", [])
-    page_token = data.get("paging", {}).get("next")
-
-    return items, page_token
-
-
-def handle_empty_response(page_token: str) -> tuple:
-    """
-    Handle empty response by retrying once
-
-    Args:
-        page_token: Token for the page to retry
-    Returns:
-        Tuple containing list of items and next page token
-    """
-    info("Empty response received, retrying")
-    # time.sleep(60)
-    response = requests.get(
-        page_token, auth=("api", config.api_key), timeout=config.request_timeout
-    )
-    return process_response(response)
-
-
-def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []:
-    """
-    Get document from the API
+        list: List of flattened JSON responses from the API
     """
 
     res = []
-    offset = 0
-    limit = 100
-
+    current_offset = 0
+    page_size = 100
     have_records = True
 
     while have_records:
-
+        # Construct API URL with pagination parameters
         base_url = f"{config.base_url}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
             formatted_start_date,
             formatted_end_date,
-            offset,
-            limit,
+            current_offset,
+            page_size,
         )
         url = f"{base_url}?{params}"
         response = json_utils.get_response_as_dict(url=url)
@@ -98,7 +66,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
         if response.get("entries", None):
             flatten_json = json_utils.flatten_json(response)
             res.append(flatten_json)
-            offset = limit + 1
+            current_offset = page_size + 1
         else:
             info("No more responses for the document API")
             have_records = False
@@ -106,23 +74,34 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
     return res
 
 
-def get_cva(endpoint: dict) -> []:
+def get_cva(endpoint: dict) -> list:
     """
-    Get document from the API (CVA report)
+    Get CVA report data from the API and convert it to a list of dictionaries
+
+    Args:
+        endpoint (dict): Dictionary containing API endpoint configuration
+
+    Returns:
+        list: List of dictionaries containing CVA report data, filtered to remove entries with null Document ID
     """
+    # Construct full URL from base URL and endpoint
     url = f"{config.base_url}{endpoint.get('api_url')}"
 
     response = json_utils.get_response(url=url).text
     reader = csv.reader(response.split("\n"), delimiter=",")
+
     list_reader = list(reader)
     df = pd.DataFrame(list_reader[1:], columns=list_reader[0])
+
     return [x for x in df.to_dict(orient="records") if x["Document ID"] is not None]
 
 
 def extract_endpoint_data(
     start_date: datetime.datetime, end_date: datetime.datetime
 ) -> None:
-    """ """
+    """
+    Get the data from the API and load it into Snowflake
+    """
 
     formatted_start_date = start_date.strftime("%Y-%m-%d")
     formatted_end_date = end_date.strftime("%Y-%m-%d")

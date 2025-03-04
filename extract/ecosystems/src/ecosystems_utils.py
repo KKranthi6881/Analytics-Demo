@@ -58,7 +58,9 @@ class JsonUtils:
 
     @staticmethod
     def flatten_json(data: Dict) -> Dict:
-        """Flatten nested JSON structure into a single level dictionary."""
+        """
+        Flatten nested JSON structure into a single level dictionary.
+        """
         flattened = {}
 
         def flatten(x, name: str = "") -> None:

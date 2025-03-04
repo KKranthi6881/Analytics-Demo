@@ -1,37 +1,29 @@
-WITH prep_account_months AS (
-    -- Get distinct account-product combinations from the snapshot
-    SELECT DISTINCT
+WITH account_months AS (
+
+    SELECT
+        DATE_TRUNC('MONTH', b.date_actual) AS snapshot_month,
         a.crm_account_id,
-        DATE_TRUNC('MONTH', b.date_actual) AS snapshot_month
-    FROM PREP.sfdc.sfdc_hg_insights_technographics_source a
-    INNER JOIN PROD.common.dim_date b
+        a.hg_parent_category,
+        a.hg_category,
+        a.hg_vendor,
+        a.hg_product,
+        a.hg_intensity,
+        a.dbt_valid_from,
+        a.dbt_valid_to
+    FROM {{ ref('sfdc_hg_insights_technographics_source') }} a
+    INNER JOIN {{ ref('dim_date') }} b
         ON a.dbt_valid_from <= b.date_actual
         AND (a.dbt_valid_to > b.date_actual OR a.dbt_valid_to IS NULL) 
     WHERE b.date_actual BETWEEN '2024-12-01' AND CURRENT_DATE    
-        
-), account_months AS (
-    SELECT
-        a.snapshot_month,
-        b.crm_account_id,
-        b.hg_parent_category,
-        b.hg_category,
-        b.hg_vendor,
-        b.hg_product,
-        b.hg_intensity,
-        b.dbt_valid_from,
-        b.dbt_valid_to
-    FROM prep_account_months a
-    INNER JOIN PREP.sfdc.sfdc_hg_insights_technographics_source b
-        ON a.crm_account_id = b.crm_account_id
-    WHERE a.crm_account_id IS NOT NULL
-        --AND is_deleted = False
-        AND b.crm_account_id = '0018X00002zVecQQAS'
-        AND b.hg_product = 'Jenkins'
-        AND a.snapshot_month >= DATE_TRUNC('MONTH', b.dbt_valid_from) 
+        AND a.crm_account_id IS NOT NULL
+        AND is_deleted = False
+        AND a.crm_account_id = '0018X00002zVecQQAS'
+        AND a.hg_product = 'Jenkins'
+        AND snapshot_month >= DATE_TRUNC('MONTH', a.dbt_valid_from) 
         AND (
-                a.snapshot_month <= DATE_TRUNC('MONTH', b.dbt_valid_to) 
+                snapshot_month <= DATE_TRUNC('MONTH', a.dbt_valid_to) 
                 OR 
-                b.dbt_valid_to IS NULL
+                a.dbt_valid_to IS NULL
             )  -- Only accept rows that were valid during the snapshot month
     ORDER BY snapshot_month, dbt_valid_from, dbt_valid_to
 
@@ -387,3 +379,5 @@ FROM dedup_account_months a
 LEFT JOIN top_vendors b
     ON  a.crm_account_id = b.crm_account_id
     AND a.snapshot_month = b.snapshot_month
+GROUP BY a.crm_account_id, a.snapshot_month
+                           

@@ -3,6 +3,7 @@ Extracts data from the EcoSystems API event stream
 """
 import datetime
 import json
+import pandas as pd
 import sys
 from logging import basicConfig, error, info
 from os import environ as env
@@ -112,9 +113,12 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
 def get_cva(endpoint: dict) -> []:
     """
     Get document from the API (CVA report)
-
     """
-    return []
+    url = f"{config.base_url}{endpoint.get('api_url')}"
+    response = json_utils.get_response_as_dict(url=url)
+    df = pd.read_csv(response)
+
+    return df.to_dict('records')
 
 
 def extract_endpoint_data(
@@ -140,15 +144,16 @@ def extract_endpoint_data(
             results = get_cva(endpoint=endpoint)
 
         file_count = 0
-        info(F"get_chunks: {get_chunks(results, 5000)}, results: {len(results)}")
-        for group in get_chunks(results, 5000):
-            file_count = file_count + 1
-            file_name = f"ecosystems_{file_count}.json"
+        info(F"....get_chunks: {get_chunks(results, 5000)}, results: {len(results)}")
 
-            with open(file_name, mode="w", encoding=config.encoding) as outfile:
-                json.dump(group, outfile)
-
-            upload_to_snowflake(file=file_name, table_name=endpoint.get("table_name"))
+        # for group in get_chunks(results, 5000):
+        #     file_count = file_count + 1
+        #     file_name = f"ecosystems_{file_count}.json"
+        #
+        #     with open(file_name, mode="w", encoding=config.encoding) as outfile:
+        #         json.dump(group, outfile)
+        #
+        #     upload_to_snowflake(file=file_name, table_name=endpoint.get("table_name"))
 
 
 #

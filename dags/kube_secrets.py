@@ -265,6 +265,8 @@ GITLAB_COM_API_TOKEN = Secret(
     "env", "GITLAB_COM_API_TOKEN", "airflow", "GITLAB_COM_API_TOKEN"
 )
 
+MAILGUN_API_KEY = Secret("env", "MAILGUN_API_KEY", "airflow", "MAILGUN_API_KEY")
+
 QUALTRICS_API_TOKEN = Secret(
     "env", "QUALTRICS_API_TOKEN", "airflow", "QUALTRICS_API_TOKEN"
 )
@@ -456,4 +458,11 @@ LEVEL_UP_METADATA_SCHEMA = Secret(
     "LEVEL_UP_METADATA_SCHEMA",
     "airflow",
     "LEVEL_UP_METADATA_SCHEMA",
+)
+
+ZIP_SANDBOX_API_KEY = Secret(
+    "env",
+    "ZIP_SANDBOX_API_KEY",
+    "airflow",
+    "ZIP_SANDBOX_API_KEY",
 )

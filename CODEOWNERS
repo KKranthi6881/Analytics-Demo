@@ -22,7 +22,7 @@ README.md          @iweeks @dvanrooijen2 @nmcavinue @amiebright
 /dags/                              @paul_armstrong @vedprakash2021 @rbacovic @jjstark
 /extract/                           @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /load/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
-/orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic
+/orchestration/                     @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
 /permissions/                       @dvanrooijen2 @paul_armstrong @jjstark @juwong
 /pump/                              @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /extract/gitlab_saas_postgres_pipeline/ @jjstark @paul_armstrong @vedprakash2021 @rbacovic @juwong
@@ -70,7 +70,7 @@ docker-compose.yml  @jjstark @paul_armstrong @vedprakash2021 @rbacovic
 /transform/snowflake-dbt/models/common_prep/        @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
 
 /transform/snowflake-dbt/models/common_mart/            @chrissharp @snalamaru @mdrussell @michellecooper @pempey @iweeks @lisvinueza
-/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru
+/transform/snowflake-dbt/models/common_mart_finance/    @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza
 /transform/snowflake-dbt/models/common_mart_marketing/  @chrissharp @michellecooper @iweeks @snalamaru
 /transform/snowflake-dbt/models/common_mart_product/    @chrissharp @snalamaru @mdrussell @pempey @iweeks @michellecooper
 /transform/snowflake-dbt/models/common_mart_sales/      @chrissharp @michellecooper @iweeks @snalamaru @lisvinueza
@@ -170,4 +170,4 @@ transform/snowflake-dbt/models/marts/pumps_sensitive/       @jjstark @paul_armst
 /transform/snowflake-dbt/seeds/seed_engineering/projects_part_of_product_ops.csv        @sgoldstein @dsatcher @m_gill @jeromezng @yanguo1
 
 [MNPI]
-transform/snowflake-dbt/safe_model_check.py                                             @dvanrooijen2 @jjstark
+/transform/snowflake-dbt/dbt_ci_utils.py                                    @dvanrooijen2 @jjstark

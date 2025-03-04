@@ -171,7 +171,8 @@ filtered_code_suggestion_events AS (
     context_tokens_sent,
     context_tokens_used,
     debounce_interval,
-    region
+    region,
+    resolution_strategy
 
   FROM code_suggestions_joined_to_fact_and_dim
   WHERE app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids

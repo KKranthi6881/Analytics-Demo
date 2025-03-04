@@ -323,6 +323,7 @@
       sfdc_opportunity.positive_open_net_arr,
       sfdc_opportunity.closed_deals,
       sfdc_opportunity.closed_net_arr,
+      sfdc_opportunity.number_of_sa_activity_tasks,
 
       -- PTC related fields
       sfdc_opportunity.ptc_predicted_arr,
@@ -369,5 +370,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-11-30",
-    updated_date="2024-05-23"
+    updated_date="2024-12-30"
 ) }}

@@ -8,7 +8,7 @@
     ('staffing_history_approved_source', 'staffing_history_approved_source'),
     ('bamboohr_promotions_xf', 'bamboohr_promotions_xf'),
     ('bamboohr_directionary_bonuses_xf', 'bamboohr_directionary_bonuses_xf'),
-    ('job_profiles', 'blended_job_profiles_source')
+    ('team_member_job_history', 'prep_team_member_job_history')
     ])
 }},
 
@@ -300,6 +300,18 @@ staff_hist AS (
 
 ),
 
+job_hist AS (
+
+  SELECT
+   *,
+   COALESCE(LAG(valid_from) OVER (
+     PARTITION BY 
+       employee_id ORDER BY valid_from DESC,
+       valid_to DESC), '2099-01-01') as next_effective_date
+  FROM team_member_job_history
+
+),
+
 transfer AS (
 
   SELECT 
@@ -379,24 +391,12 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    CASE
-      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
-        THEN job_profiles.job_profile
-      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
-        THEN staff_hist.job_title_current
-      ELSE listing_stage.job_title
-    END                                                                                                          AS job_title,
-    CASE
-      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
-        THEN job_profiles.job_profile
-      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
-        THEN staff_hist.business_title_current
-      ELSE listing_stage.job_title
-    END                                                                                                          AS business_title,
-    staff_hist.job_workday_id_current                                                                            AS job_id,
-    job_profiles.job_family                                                                                      AS job_family,
-    COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
-    COALESCE(job_profiles.job_level::VARCHAR, listing_stage.job_grade)                                           AS job_grade,
+    COALESCE(job_hist.job_title, listing_stage.job_title)                                                        AS job_title,
+    COALESCE(job_hist.business_title, listing_stage.job_title)                                                   AS business_title,
+    job_hist.job_profile_workday_id                                                                              AS job_id,
+    job_hist.job_family,
+    coalesce(job_hist.job_role, listing_stage.job_role)                                                          AS job_role,
+    coalesce(job_hist.job_grade, listing_stage.job_grade)                                                        AS job_grade,
     listing_stage.is_hire_date,
     listing_stage.is_termination_date,
     ''                                                                                                           AS termination_type,
@@ -425,13 +425,13 @@ listing AS (
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
       AND '2022-06-16' <= listing_stage.date_actual
+  LEFT JOIN job_hist
+    ON listing_stage.employee_id = job_hist.employee_id
+      AND listing_stage.date_actual >= job_hist.valid_from
+      AND listing_stage.date_actual < job_hist.next_effective_date      
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
-      AND listing_stage.date_actual = bonus.bonus_date
-  LEFT JOIN job_profiles 
-    ON staff_hist.job_workday_id_current = job_profiles.job_workday_id
-      AND listing_stage.date_actual >= job_profiles.valid_from
-      AND listing_stage.date_actual < job_profiles.valid_to       
+      AND listing_stage.date_actual = bonus.bonus_date     
 
   UNION
 
@@ -463,24 +463,12 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-        CASE
-      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  
-        THEN job_profiles.job_profile
-      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' 
-        THEN staff_hist.job_title_current
-      ELSE listing_stage.job_title
-    END                                                                                                          AS job_title,
-    CASE
-      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  
-        THEN job_profiles.job_profile
-      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' 
-        THEN staff_hist.business_title_current
-      ELSE listing_stage.job_title
-    END                                                                                                          AS business_title,
-    staff_hist.job_workday_id_current                                                                            AS job_id,
-    job_profiles.job_family                                                                                      AS job_family,
-    COALESCE(job_profiles.management_level, listing_stage.job_role)                                              AS job_role,
-    COALESCE(job_profiles.job_level::VARCHAR, listing_stage.job_grade)                                           AS job_grade,
+    COALESCE(job_hist.job_title, listing_stage.job_title)                                                        AS job_title,
+    COALESCE(job_hist.business_title, listing_stage.job_title)                                                   AS business_title,
+    job_hist.job_profile_workday_id                                                                              AS job_id,
+    job_hist.job_family,
+    COALESCE(job_hist.job_role, listing_stage.job_role)                                                          AS job_role,
+    COALESCE(job_hist.job_grade, listing_stage.job_grade)                                                        AS job_grade,
     listing_stage.is_hire_date,
     listing_stage.is_termination_date,
     term_type.type_termination_type                                                                              AS termination_type,
@@ -519,13 +507,13 @@ listing AS (
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
       AND '2022-06-16' <= listing_stage.date_actual
+  LEFT JOIN job_hist
+    ON listing_stage.employee_id = job_hist.employee_id
+      AND listing_stage.date_actual >= job_hist.valid_from
+      AND listing_stage.date_actual < job_hist.next_effective_date        
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
-      AND listing_stage.date_actual = bonus.bonus_date
-  LEFT JOIN job_profiles 
-    ON staff_hist.job_workday_id_current = job_profiles.job_workday_id
-      AND listing_stage.date_actual >= job_profiles.valid_from
-      AND listing_stage.date_actual < job_profiles.valid_to        
+      AND listing_stage.date_actual = bonus.bonus_date       
   WHERE is_termination_date = 'True'
 
 ),

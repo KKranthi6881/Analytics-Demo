@@ -115,25 +115,28 @@ models:
         - name: keystone_type
           description: The type of content associated with the TP
         - name: is_mgp_opportunity
-          description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+        - name: is_mgp_channel_based
+          description: Flag that determines whether the record is eligible for Marketing Generated Pipeline metric calculation, based solely on Bizible Touchpoint Channel rules. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
         - name: gitlab_model_weight
-          description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
           data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
         - name: time_decay_model_weight
-          description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. See Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
           data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
         - name: data_driven_model_weight
-          description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack.
+          description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
           data_tests:
-          - dbt_utils.accepted_range:
-              min_value: 0
-              max_value: 1
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
+
     - name: mart_crm_touchpoint
       description: Model containing Bizible touchpoints (non-attribution) along with contact, lead, account, and campaign details.
       columns:
@@ -297,6 +300,10 @@ models:
           description: The Salesforce grade of the lead score for a lead/contact. 
         - name: is_defaulted_trial
           description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+        - name: number_of_employees
+          description: The total count of employees at the SFDC record's company/account. 
+        - name: company_address_country
+          description: The record's company's country of address. 
         - name: bizible_mql_touchpoint_id
           description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
         - name: bizible_mql_touchpoint_date
@@ -490,8 +497,6 @@ models:
           description: The Sales Qualified Source field on the Opportunity object in Salesforce. 
         - name: deal_path_name
           description: The Deal Path field on the Opportunity object in Salesforce. 
-        - name: sales_type
-          description: The Type field on the Opportunity object in Salesforce. 
         - name: subscription_type
           description: The Type field on the Opportunity object in Salesforce. 
         - name: sales_accepted_date
@@ -872,6 +877,28 @@ models:
           description: The contact's relationship of the UserGem's past account.
         - name: usergem_past_company
           description: The name of the UserGem's past account.
+        - name: is_mgp_opportunity
+          description: Flag that determines whether the opportunity is eligible for Marketing Generated Pipeline metric calculation. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+        - name: is_mgp_channel_based
+          description: Flag that determines whether the record is eligible for Marketing Generated Pipeline metric calculation, based solely on Bizible Touchpoint Channel rules. Should be used together with the is_net_arr_pipeline_created flag to derive the actual Marketing Generated Pipeline Metric.  For more information contact `#mktg-analytics` on Slack.
+        - name: gitlab_model_weight
+          description: Our FY26 Marketing Attribution Touchpoint Weight, that combines the data driven importance of each touchpoint in the buyer's journey together with the temporal component based on the time decay model. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
+        - name: time_decay_model_weight
+          description: Time Decay based Attribution Model relative to the opportunity. It assigns 2/3 of the credit to the touchpoints that happen within 180 days from the last touchpoint, and 1/3 of a decaying credit to touchpoints relative to 180 days from the first touchpoint on the opportunity. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
+        - name: data_driven_model_weight
+          description: Data Driven touchpoint attribution model developed by the Marketing Analytics team. For more information contact `#mktg-analytics` on Slack. ee Issue `https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/2018` Fr more details.
+          data_tests:
+            - dbt_utils.accepted_range:
+                min_value: 0
+                max_value: 1
 
     - name: mart_marketo_activity
       description: The activity data mart from Marketo. 
@@ -1107,8 +1134,6 @@ models:
           description: The Salesforce Opportunity Order Type. 
         - name: sales_qualified_source_name
           description: The Salesforce Sales Qualified Source field. 
-        - name: sales_type
-          description: The Salesforce Opportunity Type.
         - name: subscription_type
           description: The Salesforce Opportunity Type. 
         - name: opp_account_demographics_sales_segment

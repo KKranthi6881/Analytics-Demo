@@ -165,6 +165,8 @@ models:
       - name: sent_at
       - name: resolved_at
       - name: updated_at
+      - name: candidate_country
+      - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
     columns: 
       - name: job_opening_id
@@ -199,7 +201,6 @@ models:
       - name: job_closed_at
       - name: job_updated_at
       - name: hiring_plan
-      - name: requisition_title
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type

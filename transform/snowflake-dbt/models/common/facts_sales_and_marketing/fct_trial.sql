@@ -40,6 +40,8 @@ trials AS (
 
     prep_trial.order_created_at,
     prep_trial.order_updated_at,
+    prep_trial.trial_type,
+    prep_trial.trial_type_name,
     prep_trial.trial_start_date,
     prep_trial.trial_end_date
 
@@ -50,7 +52,7 @@ trials AS (
 {{ dbt_audit(
     cte_ref="trials",
     created_by="@snalamaru",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2023-06-30",
-    updated_date="2024-10-23"
+    updated_date="2025-02-03"
 ) }}

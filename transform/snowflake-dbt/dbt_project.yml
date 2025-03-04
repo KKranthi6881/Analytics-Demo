@@ -258,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -366,6 +370,9 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      mailgun:
+        +schema: sensitive
+
       marketo:
         +schema: marketo
         sensitive:
@@ -459,6 +466,10 @@ models:
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo
@@ -721,9 +732,6 @@ models:
           +schema: restricted_safe_workspace_product
           +tags: ["safe"]
           secure: true
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
 
       workspace_sales:
         +materialized: table

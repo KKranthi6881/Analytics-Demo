@@ -54,8 +54,10 @@ output AS (
   SELECT
     *,
     --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
-    (arr / (COALESCE (license_user_count, quantity)))                                                                                                          AS arr_per_user,
-    GREATEST(NULLIFZERO(max_billable_user_count), quantity)                                                                                                    AS current_user_count,
+    (arr / NULLIFZERO(quantity)) AS arr_per_user,
+    NULLIFZERO(quantity)         AS quantity_on_subscription,
+    GREATEST(NULLIFZERO(max_billable_user_count), quantity_on_subscription) AS current_user_count,
+    SUM(arr) OVER(PARTITION BY subscription_name) / NULLIFZERO(current_user_count) AS blended_price_per_user,
     arr_per_user / 12                                                                                                                                          AS monthly_price_per_user,
     COALESCE (monthly_price_per_user < (CASE WHEN subscription_end_month > '2024-04-01' THEN 29 ELSE 23.78 END) AND product_tier_name LIKE '%Premium%', FALSE) AS fy25_premium_price_increase_flag,
     CASE WHEN fy25_premium_price_increase_flag THEN (
@@ -76,5 +78,5 @@ output AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-07-15"
+    updated_date="2025-02-19"
 ) }}

@@ -30,8 +30,11 @@ config.json
 /transform/snowflake-dbt/*.ipynb
 /transform/snowflake-dbt/dbt_modules/*
 /transform/snowflake-dbt/dbt_packages/*
+/transform/snowflake-dbt/package-lock.yml
 /transform/safe_models.json
 /transform/snowflake-dbt/safe_models.json
+/transform/upstream_models.json
+/transform/snowflake-dbt/upstream_models.json
 .env
 snowsql_rt.log_bootstrap
 .python-version

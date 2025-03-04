@@ -671,3 +671,10 @@ models:
     - name: question
     - name: rating_description
     - name: rating_value
+- name: sheetload_hostnames_to_domains_source
+  description: This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts. This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
+  columns:
+    - name: host_name
+    - name: company_domain
+    - name: cleaned_company_domain
+    - name: dim_crm_account_id

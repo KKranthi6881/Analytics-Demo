@@ -119,29 +119,41 @@ def extract_endpoint_data(
     start_date: datetime.datetime, end_date: datetime.datetime
 ) -> None:
     """
-    Get the data from the API and load it into Snowflake
-    """
+    Get the data from the API and load it into Snowflake for each configured endpoint.
 
-    formatted_start_date = start_date.strftime("%Y-%m-%d")
-    formatted_end_date = end_date.strftime("%Y-%m-%d")
+    Args:
+        start_date (datetime.datetime): Start date for data extraction
+        end_date (datetime.datetime): End date for data extraction
+    """
+    formatted_dates = {
+        'start': start_date.strftime("%Y-%m-%d"),
+        'end': end_date.strftime("%Y-%m-%d")
+    }
+
+    endpoint_handlers = {
+        'document': lambda endpoint: get_document(
+            endpoint=endpoint,
+            formatted_start_date=formatted_dates['start'],
+            formatted_end_date=formatted_dates['end']
+        ),
+        'cva': lambda endpoint: get_cva(endpoint=endpoint)
+    }
 
     for endpoint in config.endpoints:
-        results = []
-        info(f"Endpoint to process: {endpoint.get('name')}")
+        endpoint_name = endpoint.get('name')
+        info(f"Processing endpoint: {endpoint_name}")
 
-        if endpoint.get("name") == "document":
-            results = get_document(
-                endpoint=endpoint,
-                formatted_start_date=formatted_start_date,
-                formatted_end_date=formatted_end_date,
+        # Get handler function for endpoint type or return empty list if not found
+        handler = endpoint_handlers.get(endpoint_name, lambda _: [])
+        results = handler(endpoint)
+
+        if results:
+            upload_chunks_to_snowflake(
+                results=results,
+                table=endpoint.get("table_name")
             )
-
-        if endpoint.get("name") == "cva":
-            results = get_cva(endpoint=endpoint)
-
-        upload_chunks_to_snowflake(
-            results=results, table=endpoint.get("table_name")
-        )
+        else:
+            info(f"No results found for endpoint: {endpoint_name}")
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:

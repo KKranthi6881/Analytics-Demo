@@ -1,3 +1,12 @@
+{{
+  config(
+    materialized = 'incremental',
+    unique_key = ['crm_account_id', 'snapshot_month'],
+    incremental_strategy = 'delete+insert',
+    on_schema_change = 'fail'
+  )
+}}
+
 WITH account_months AS (
 
     SELECT
@@ -9,7 +18,7 @@ WITH account_months AS (
         a.hg_product,
         a.hg_intensity,
         a.dbt_valid_from,
-        a.dbt_valid_to
+        a.dbt_valid_to,
     FROM {{ ref('sfdc_hg_insights_technographics_source') }} a
     INNER JOIN {{ ref('dim_date') }} b
         ON a.dbt_valid_from <= b.date_actual
@@ -25,16 +34,37 @@ WITH account_months AS (
                 OR 
                 a.dbt_valid_to IS NULL
             )  -- Only accept rows that were valid during the snapshot month
-    ORDER BY snapshot_month, dbt_valid_from, dbt_valid_to
+
+        {% if is_incremental() %}
+        -- When running incrementally, only process account x snapshot_date with changes since last run
+        AND (
+            -- New or modified records since last run
+            a.dbt_valid_from > (SELECT MAX(dbt_updated_at) FROM {{ this }})
+            OR
+            (a.dbt_valid_to IS NOT NULL AND a.dbt_valid_to >= (SELECT MAX(dbt_updated_at) FROM {{ this }}))
+        )
+        {% endif %}
+
+{% if is_incremental() %}
+), accounts_to_process AS (
+    SELECT DISTINCT 
+        crm_account_id,
+        snapshot_month
+    FROM account_months
+{% endif %}
 
 ),  dedup_account_months AS (
 
 -- When multiple product_id records exist in the same month for an account, take the latest one
 
-
     SELECT *
-    FROM account_months
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY crm_account_id, snapshot_month, hg_product
+    FROM account_months a
+    {% if is_incremental() %}
+    INNER JOIN accounts_to_process p 
+        ON a.crm_account_id = p.crm_account_id 
+        AND a.snapshot_month = p.snapshot_month
+    {% endif %}
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY a.crm_account_id, a.snapshot_month, hg_product
                                 ORDER BY 
                                     CASE WHEN dbt_valid_to IS NULL THEN 1 ELSE 0 END ASC, -- Prioritize null values first
                                     dbt_valid_to DESC, -- break ties with valid_to then valid_from 
@@ -55,7 +85,7 @@ WITH account_months AS (
             ,NTH_VALUE(hg_intensity, 3) OVER (PARTITION BY crm_account_id, snapshot_month ORDER BY hg_intensity DESC) AS third_top_vendor_intensity
             ,FIRST_VALUE(hg_vendor) OVER (PARTITION BY crm_account_id, snapshot_month, hg_parent_category ORDER BY hg_intensity DESC) AS top_vendor_by_pcategory
             ,FIRST_VALUE(hg_vendor) OVER (PARTITION BY crm_account_id, snapshot_month, hg_category ORDER BY hg_intensity DESC) AS top_vendor_by_category
-        FROM account_months
+        FROM dedup_account_months
         QUALIFY ROW_NUMBER() OVER (PARTITION BY crm_account_id, snapshot_month, hg_parent_category, hg_category ORDER BY crm_account_id, snapshot_month) = 1
         ORDER BY crm_account_id, snapshot_month
 
@@ -374,6 +404,7 @@ SELECT    a.crm_account_id
         ,MAX(CASE WHEN hg_product = 'Amazon AppFlow' THEN 1 END) AS hg_product_amazon_appflow
         ,MAX(CASE WHEN hg_product = 'YouTrack' THEN 1 END) AS hg_product_youtrack
         ,MAX(CASE WHEN hg_product = 'Google Cloud Secret Manager' THEN 1 END) AS hg_product_gcp_secret_manager
+        ,CURRENT_TIMESTAMP() AS dbt_updated_at
 
 FROM dedup_account_months a
 LEFT JOIN top_vendors b

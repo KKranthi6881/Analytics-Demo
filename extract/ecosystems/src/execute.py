@@ -102,6 +102,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
             flatten_json = json_utils.flatten_json(response)
             res.append(flatten_json)
             offset = limit + 1
+            info(F"LEN(res): {len(res)}")
         else:
             info("No more responses for the document API")
             have_records = False
@@ -139,7 +140,7 @@ def extract_endpoint_data(
             results = get_cva(endpoint=endpoint)
 
         file_count = 0
-        info(F"get_chunks: {get_chunks}, results: {len(results)}")
+        info(F"get_chunks: {get_chunks(results, 5000)}, results: {len(results)}")
         for group in get_chunks(results, 5000):
             file_count = file_count + 1
             file_name = f"ecosystems_{file_count}.json"

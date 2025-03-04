@@ -6,33 +6,25 @@
 
 -- Single targets CTE with all necessary date information, expanded to daily grain because fct_sales_funnel_target only has monthly grain
 targets_with_dates AS (
-  SELECT
-    -- Date info
-    dim_date.date_actual AS target_date,
-    dim_date.date_id AS target_date_id,
-    dim_date.first_day_of_month AS target_month_date,
-    targets.target_month_id AS target_month_date_id,
-    dim_date.fiscal_quarter_name_fy,
-    dim_date.fiscal_year,
-    -- Dimensional information 
-    targets.dim_crm_user_hierarchy_sk,
-    targets.dim_sales_qualified_source_id,
-    targets.dim_order_type_id,
-    -- Target information
-    targets.kpi_name,
-    targets.allocated_target
-  FROM dim_date
-  INNER JOIN targets
-    ON targets.target_month_id = dim_date.date_id
+    SELECT
+      -- Date info
+      dim_date.date_actual                    AS target_date,
+      dim_date.date_id                        AS target_date_id,
+      dim_date.first_day_of_month             AS target_month_date,
+      targets.target_month_id                 AS target_month_date_id,
+      dim_date.fiscal_quarter_name_fy,
+      dim_date.fiscal_year,
+      -- Dimensional information 
+      targets.dim_crm_user_hierarchy_sk,
+      targets.dim_sales_qualified_source_id,
+      targets.dim_order_type_id,
+      -- Target information
+      targets.kpi_name,
+      targets.allocated_target
+    FROM dim_date
+    INNER JOIN targets
+      ON targets.target_month_id = dim_date.date_id
 ),
-
-
-
-    
-    {# targets.first_day_of_month AS report_target_date, #}
-    {# dim_date.fiscal_quarter_name_fy, #}
-    {# targets.fiscal_year, #}
-
 
 targets_daily AS (
   SELECT 
@@ -44,23 +36,23 @@ targets_daily AS (
     dim_sales_qualified_source_id,
     dim_order_type_id,
     -- Create surrogate keys for joining in the final CTE
-    {{ dbt_utils.generate_surrogate_key(['target_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS day_join_key,
-    {{ dbt_utils.generate_surrogate_key(['target_month_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS month_join_key,
+    {{ dbt_utils.generate_surrogate_key(['target_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }}         AS day_join_key,
+    {{ dbt_utils.generate_surrogate_key(['target_month_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }}   AS month_join_key,
     {{ dbt_utils.generate_surrogate_key(['fiscal_quarter_name_fy', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS quarter_join_key,
-    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS year_join_key,
-    -- KPI aggregation
+    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }}            AS year_join_key,
 
+    -- KPI aggregation
     -- TBD how we want the daily targets to appear for each date grain. The targets table has a monthly grain, so do we want to see the grain only on the first day of the month?
-    SUM(IFF(kpi_name = 'Deals', allocated_target, 0)) AS deals_daily_allocated_target,
-    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0)) AS new_logos_daily_allocated_target,
-    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0)) AS saos_daily_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0)) AS net_arr_daily_allocated_target,
-    SUM(IFF(kpi_name = 'ATR', allocated_target, 0)) AS atr_daily_allocated_target,
-    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0)) AS partner_net_arr_daily_allocated_target,
-    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0)) AS ps_value_daily_allocated_target,
+    SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                     AS deals_daily_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                 AS new_logos_daily_allocated_target,
+    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))     AS saos_daily_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0))                   AS net_arr_daily_allocated_target,
+    SUM(IFF(kpi_name = 'ATR', allocated_target, 0))                       AS atr_daily_allocated_target,
+    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))           AS partner_net_arr_daily_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0))                  AS ps_value_daily_allocated_target,
     SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0)) AS ps_value_pipeline_created_daily_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_daily_allocated_target,
-    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_daily_allocated_target
+    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))  AS net_arr_pipeline_created_daily_allocated_target,
+    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))  AS churn_contraction_amount_daily_allocated_target
   FROM targets_with_dates
   {{ dbt_utils.group_by(n=11) }}
 ),
@@ -77,16 +69,16 @@ targets_monthly AS (
     -- Create surrogate key for joining in the final CTE
     {{ dbt_utils.generate_surrogate_key(['target_month_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS month_join_key,
     -- KPI aggregation
-    SUM(IFF(kpi_name = 'Deals', allocated_target, 0)) AS deals_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0)) AS new_logos_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0)) AS saos_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0)) AS net_arr_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'ATR', allocated_target, 0)) AS atr_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0)) AS partner_net_arr_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0)) AS ps_value_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0)) AS ps_value_pipeline_created_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_monthly_allocated_target,
-    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_monthly_allocated_target
+    SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                       AS deals_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                   AS new_logos_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))       AS saos_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0))                     AS net_arr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'ATR', allocated_target, 0))                         AS atr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))             AS partner_net_arr_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0))                    AS ps_value_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0))   AS ps_value_pipeline_created_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))    AS net_arr_pipeline_created_monthly_allocated_target,
+    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))    AS churn_contraction_amount_monthly_allocated_target
   FROM targets_with_dates
   {{ dbt_utils.group_by(n=8) }}
 ),
@@ -102,16 +94,16 @@ targets_quarterly AS (
     -- Create surrogate key for joining in the final CTE
     {{ dbt_utils.generate_surrogate_key(['fiscal_quarter_name_fy', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS quarter_join_key,
     -- KPI aggregation
-    SUM(IFF(kpi_name = 'Deals', allocated_target, 0)) AS deals_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0)) AS new_logos_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0)) AS saos_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0)) AS net_arr_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'ATR', allocated_target, 0)) AS atr_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0)) AS partner_net_arr_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0)) AS ps_value_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                     AS deals_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                 AS new_logos_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))     AS saos_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0))                   AS net_arr_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'ATR', allocated_target, 0))                       AS atr_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))           AS partner_net_arr_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0))                  AS ps_value_quarterly_allocated_target,
     SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0)) AS ps_value_pipeline_created_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_quarterly_allocated_target,
-    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_quarterly_allocated_target
+    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))  AS net_arr_pipeline_created_quarterly_allocated_target,
+    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))  AS churn_contraction_amount_quarterly_allocated_target
   FROM targets_with_dates
   {{ dbt_utils.group_by(n=6) }}
 ),
@@ -126,16 +118,16 @@ targets_yearly AS (
     -- Create surrogate key for joining in the final CTE
     {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS year_join_key,
     -- KPI aggregation
-    SUM(IFF(kpi_name = 'Deals', allocated_target, 0)) AS deals_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0)) AS new_logos_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0)) AS saos_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0)) AS net_arr_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'ATR', allocated_target, 0)) AS atr_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0)) AS partner_net_arr_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0)) AS ps_value_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                     AS deals_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                 AS new_logos_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'Stage 1 Opportunities', allocated_target, 0))     AS saos_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'Net ARR', allocated_target, 0))                   AS net_arr_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'ATR', allocated_target, 0))                       AS atr_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'Partner Net ARR', allocated_target, 0))           AS partner_net_arr_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'PS Value', allocated_target, 0))                  AS ps_value_yearly_allocated_target,
     SUM(IFF(kpi_name = 'PS Value Pipeline Created', allocated_target, 0)) AS ps_value_pipeline_created_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_yearly_allocated_target,
-    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_yearly_allocated_target
+    SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))  AS net_arr_pipeline_created_yearly_allocated_target,
+    SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))  AS churn_contraction_amount_yearly_allocated_target
   FROM targets_with_dates
   {{ dbt_utils.group_by(n=5) }}
 ),

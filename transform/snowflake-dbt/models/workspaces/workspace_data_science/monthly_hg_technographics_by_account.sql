@@ -26,8 +26,8 @@ WITH account_months AS (
     WHERE b.date_actual BETWEEN '2024-12-01' AND CURRENT_DATE    
         AND a.crm_account_id IS NOT NULL
         AND is_deleted = False
-        AND a.crm_account_id = '0018X00002zVecQQAS'
-        AND a.hg_product = 'Jenkins'
+        --AND a.crm_account_id = '0018X00002zVecQQAS'
+        --AND a.hg_product = 'Jenkins'
         AND snapshot_month >= DATE_TRUNC('MONTH', a.dbt_valid_from) 
         AND (
                 snapshot_month <= DATE_TRUNC('MONTH', a.dbt_valid_to) 

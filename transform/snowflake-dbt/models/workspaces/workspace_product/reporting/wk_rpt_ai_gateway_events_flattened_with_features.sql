@@ -71,45 +71,45 @@ base AS (
     SELECT 
         *
         EXCLUDE(any_ai_gw_last_usage_date, up_last_usage_date, any_ai_gw_usage_day_n, days_since_last_any_ai_gw_usage, up_usage_day_n, days_since_last_up_usage),
-        CASE 
-        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-        WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)'
-        ELSE NULL -- greater than 7 days since latest usage
+        CASE  
+          WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+          WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)'
+          ELSE NULL -- greater than 7 days since latest usage
         END AS any_ai_gw_7day_return_user_status,
         CASE 
-        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-        WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)'
-        ELSE NULL -- greater than 30 days since latest usage
+          WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+          WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)'
+          ELSE NULL -- greater than 30 days since latest usage
         END AS any_ai_gw_30day_return_user_status,
         CASE 
-        WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-        ELSE 'Returning - All-Time (Any AI Feature)'
+          WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
+          ELSE 'Returning - All-Time (Any AI Feature)'
         END AS any_ai_gw_alltime_return_user_status,
         CASE 
-        WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
-        WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
-        WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returned Within 30 Days (Any AI Feature)'
-        ELSE 'Returned After 30 Days (Any AI Feature)'
+          WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
+          WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
+          WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returned Within 30 Days (Any AI Feature)'
+          ELSE 'Returned After 30 Days (Any AI Feature)'
         END AS any_ai_gw_return_user_category,
         CASE 
-        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Specific)'
-        ELSE NULL -- greater than 7 days since latest usage
+          WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+          WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Specific)'
+          ELSE NULL -- greater than 7 days since latest usage
         END AS up_7day_return_user_status,
         CASE 
-        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Specific)'
-        ELSE NULL -- greater than 30 days since latest usage
+          WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+          WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Specific)'
+          ELSE NULL -- greater than 30 days since latest usage
         END AS up_30day_return_user_status,
         CASE 
-        WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-        ELSE 'Returning - All-Time (Unit Primitive Specific)'
+          WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
+          ELSE 'Returning - All-Time (Unit Primitive Specific)'
         END AS up_alltime_return_user_status,
         CASE 
-        WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
-        WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
-        ELSE 'Returned After 30 Days (Unit Primitive Specific)'
+          WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
+          WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
+          WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
+          ELSE 'Returned After 30 Days (Unit Primitive Specific)'
         END AS up_return_user_category,
         feature_category AS feature
     FROM base

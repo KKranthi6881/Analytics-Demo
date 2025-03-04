@@ -18,7 +18,8 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials')
+    ('customers_db_trials', 'customers_db_trials'),
+    ('mart_arr', 'mart_arr')
     ])
 }}
 
@@ -226,6 +227,39 @@ Filters:
     AND is_licensed_user = TRUE
   {{ dbt_utils.group_by(n=2) }}
 
+), 
+
+paid_duo_namespace AS (
+  -- This CTE identifies namespaces with paid Duo subscriptions 
+  SELECT DISTINCT
+    namespace_sub_product.date_actual,
+    namespace_sub_product.dim_namespace_id,
+    TRUE AS has_paid_duo_namespace
+  FROM namespace_sub_product
+  INNER JOIN mart_arr
+    ON namespace_sub_product.dim_subscription_id = mart_arr.dim_subscription_id
+    AND DATE_TRUNC('MONTH', namespace_sub_product.date_actual) = mart_arr.arr_month
+    AND namespace_sub_product.dim_product_detail_id = mart_arr.dim_product_detail_id
+  WHERE 
+    namespace_sub_product.product_rate_plan_name ILIKE '%duo%'
+    AND mart_arr.arr > 0
+),
+
+paid_duo_installation AS (
+  -- This CTE identifies installations with paid Duo subscriptions 
+  SELECT DISTINCT
+    installation_sub_product.date_actual,
+    installation_sub_product.dim_installation_id,
+    TRUE AS has_paid_duo_installation
+  FROM installation_sub_product
+  INNER JOIN mart_arr
+    ON installation_sub_product.dim_subscription_id = mart_arr.dim_subscription_id
+    AND DATE_TRUNC('MONTH', installation_sub_product.date_actual) = mart_arr.arr_month
+    AND installation_sub_product.dim_product_detail_id = mart_arr.dim_product_detail_id
+  WHERE 
+    installation_sub_product.product_rate_plan_name ILIKE '%duo%'
+    AND mart_arr.arr > 0
+
 ), joined AS (
 
   SELECT
@@ -345,7 +379,11 @@ Filters:
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans
       )                                                                           AS enabled_by_oss_or_edu_rate_plan_at_event_time,
-
+    COALESCE(
+      paid_duo_namespace.has_paid_duo_namespace,
+      paid_duo_installation.has_paid_duo_installation,
+      FALSE
+    )                                                                             AS is_paid_duo
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
@@ -360,26 +398,31 @@ Filters:
     ON flattened_with_installation_id.enabled_by_namespace_id = add_on_namespace_sub_product.dim_namespace_id
     AND flattened_with_installation_id.behavior_at::DATE = add_on_namespace_sub_product.date_actual::DATE
   LEFT JOIN installation_subscription
-  ON flattened_with_installation_id.dim_installation_id = installation_subscription.dim_installation_id
+    ON flattened_with_installation_id.dim_installation_id = installation_subscription.dim_installation_id
     AND flattened_with_installation_id.behavior_at::DATE = installation_subscription.date_actual::DATE
   LEFT JOIN add_on_installation_sub_product
     ON flattened_with_installation_id.dim_installation_id = add_on_installation_sub_product.dim_installation_id
     AND flattened_with_installation_id.behavior_at::DATE = add_on_installation_sub_product.date_actual::DATE
   LEFT JOIN dotcom_duo_trials
-    ON  flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
+    ON flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
     AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.trial_start_date
     AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
-     AND flattened_with_installation_id.behavior_at::DATE = add_on_sm_trial.date_actual::DATE
-
+    AND flattened_with_installation_id.behavior_at::DATE = add_on_sm_trial.date_actual::DATE
+  LEFT JOIN paid_duo_namespace
+    ON flattened_with_installation_id.enabled_by_namespace_id = paid_duo_namespace.dim_namespace_id
+    AND flattened_with_installation_id.behavior_at::DATE = paid_duo_namespace.date_actual::DATE
+  LEFT JOIN paid_duo_installation
+    ON flattened_with_installation_id.dim_installation_id = paid_duo_installation.dim_installation_id
+    AND flattened_with_installation_id.behavior_at::DATE = paid_duo_installation.date_actual::DATE
 )
 
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@lisvinueza",
     created_date="2024-08-30",
-    updated_date="2025-01-21"
+    updated_date="2025-03-04"
 ) }}
 

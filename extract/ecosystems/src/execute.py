@@ -95,7 +95,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
             limit,
         )
         url = f"{base_url}?{params}"
-        info("URL: {url}")
+        info(F"URL: {url}")
 
         response = json_utils.get_response_as_dict(url=url)
 

@@ -126,7 +126,8 @@ def extract_endpoint_data(
 
     for endpoint in config.endpoints:
         results = []
-        info(f"Endpoint: {endpoint}")
+        info(f"Endpoint to process: {endpoint.get('name')}")
+
         if endpoint.get("name") == "document":
             results = get_document(
                 endpoint=endpoint,
@@ -138,6 +139,7 @@ def extract_endpoint_data(
             results = get_cva(endpoint=endpoint)
 
         file_count = 0
+        info(F"get_chunks: {get_chunks}, results: {len(results)}")
         for group in get_chunks(results, 5000):
             file_count = file_count + 1
             file_name = f"ecosystems_{file_count}.json"

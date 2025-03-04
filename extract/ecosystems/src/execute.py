@@ -115,8 +115,39 @@ def upload_chunks_to_snowflake(results: list, table: str):
     info(f"... End creating chunks")
 
 
+def process_endpoint_results(results: list, table_name: str) -> None:
+    """
+    Process and upload results to Snowflake if results exist
+
+    Args:
+        results (list): List of results to process
+        table_name (str): Name of the table to upload to
+    """
+    if results:
+        upload_chunks_to_snowflake(results=results, table=table_name)
+    else:
+        info(f"No results found for table: {table_name}")
+
+
+def get_formatted_dates(start_date: datetime.datetime, end_date: datetime.datetime) -> dict:
+    """
+    Format dates for API requests
+
+    Args:
+        start_date (datetime.datetime): Start date to format
+        end_date (datetime.datetime): End date to format
+
+    Returns:
+        dict: Dictionary containing formatted start and end dates
+    """
+    return {
+        'start': start_date.strftime("%Y-%m-%d"),
+        'end': end_date.strftime("%Y-%m-%d")
+    }
+
+
 def extract_endpoint_data(
-    start_date: datetime.datetime, end_date: datetime.datetime
+        start_date: datetime.datetime, end_date: datetime.datetime
 ) -> None:
     """
     Get the data from the API and load it into Snowflake for each configured endpoint.
@@ -125,35 +156,29 @@ def extract_endpoint_data(
         start_date (datetime.datetime): Start date for data extraction
         end_date (datetime.datetime): End date for data extraction
     """
-    formatted_dates = {
-        'start': start_date.strftime("%Y-%m-%d"),
-        'end': end_date.strftime("%Y-%m-%d")
-    }
+    formatted_dates = get_formatted_dates(start_date, end_date)
 
+    # Define handlers for different endpoint types
     endpoint_handlers = {
-        'document': lambda endpoint: get_document(
-            endpoint=endpoint,
+        'document': lambda ep: get_document(
+            endpoint=ep,
             formatted_start_date=formatted_dates['start'],
             formatted_end_date=formatted_dates['end']
         ),
-        'cva': lambda endpoint: get_cva(endpoint=endpoint)
+        'cva': get_cva  # Simplified since it only takes endpoint parameter
     }
 
     for endpoint in config.endpoints:
         endpoint_name = endpoint.get('name')
+        table_name = endpoint.get('table_name')
+
         info(f"Processing endpoint: {endpoint_name}")
 
         # Get handler function for endpoint type or return empty list if not found
         handler = endpoint_handlers.get(endpoint_name, lambda _: [])
         results = handler(endpoint)
 
-        if results:
-            upload_chunks_to_snowflake(
-                results=results,
-                table=endpoint.get("table_name")
-            )
-        else:
-            info(f"No results found for endpoint: {endpoint_name}")
+        process_endpoint_results(results, table_name)
 
 
 def upload_to_snowflake(file: str, table_name: str) -> None:

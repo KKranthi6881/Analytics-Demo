@@ -87,7 +87,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> []
     while have_records:
         info(F"OFFSET: {offset}, LIMIT: {limit}")
 
-        base_url = f"{endpoint.get('base_url')}{endpoint.get('api_url')}"
+        base_url = f"{config.get('base_url')}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
             formatted_start_date,
             formatted_end_date,
@@ -122,8 +122,8 @@ def extract_endpoint_data(
 ) -> None:
     """ """
 
-    formatted_start_date = utils.format_datetime(start_date)
-    formatted_end_date = utils.format_datetime(end_date)
+    formatted_start_date = start_date.strftime("%Y-%m-%d")
+    formatted_end_date = end_date.strftime("%Y-%m-%d")
 
     for endpoint in config.endpoints:
         results = []

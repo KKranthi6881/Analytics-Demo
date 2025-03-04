@@ -153,7 +153,7 @@ def upload_to_snowflake(file: str, table_name: str) -> None:
 
     snowflake_stage_load_copy_remove(
         file=file,
-        stage=f"{config.schema_name}.ecosystems_load",
+        stage=f"{config.schema_name}.ECOSYSTEMS_STAGE",
         table_path=f"{config.schema_name}.{table_name}",
         engine=snowflake_engine,
         on_error="ABORT_STATEMENT",

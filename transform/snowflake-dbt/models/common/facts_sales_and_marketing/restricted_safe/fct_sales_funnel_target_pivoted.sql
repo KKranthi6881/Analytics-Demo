@@ -13,7 +13,6 @@ targets_with_dates AS (
     dim_date.first_day_of_month AS target_month_date,
     targets.target_month_id AS target_month_date_id,
     dim_date.fiscal_quarter_name_fy,
-    {# dim_date.quarter_id AS target_quarter_date_id, #}
     dim_date.fiscal_year,
     dim_date.fiscal_year AS target_year_id,
     -- Dimensional information 
@@ -48,6 +47,8 @@ targets_daily AS (
     -- Create surrogate keys for joining in the final CTE
     {{ dbt_utils.generate_surrogate_key(['target_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS day_join_key,
     {{ dbt_utils.generate_surrogate_key(['target_month_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS month_join_key,
+    {{ dbt_utils.generate_surrogate_key(['fiscal_quarter_name_fy', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS quarter_join_key,
+    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS year_join_key,
     -- KPI aggregation
 
     -- TBD how we want the daily targets to appear for each date grain. The targets table has a monthly grain, so do we want to see the grain only on the first day of the month?
@@ -62,7 +63,7 @@ targets_daily AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_daily_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_daily_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=9) }}
+  {{ dbt_utils.group_by(n=11) }}
 ),
 
 targets_monthly AS (
@@ -76,8 +77,6 @@ targets_monthly AS (
     dim_order_type_id,
     -- Create surrogate keys for joining
     {{ dbt_utils.generate_surrogate_key(['target_month_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS month_join_key,
-    {{ dbt_utils.generate_surrogate_key(['fiscal_quarter_name_fy', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS quarter_join_key,
-    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS year_join_key,
     -- KPI aggregation
     SUM(IFF(kpi_name = 'Deals', allocated_target, 0)) AS deals_monthly_allocated_target,
     SUM(IFF(kpi_name = 'New Logos', allocated_target, 0)) AS new_logos_monthly_allocated_target,
@@ -90,14 +89,13 @@ targets_monthly AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_monthly_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_monthly_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=10) }}
+  {{ dbt_utils.group_by(n=8) }}
 ),
 
-{# -- Quarterly targets
+-- Quarterly targets
 targets_quarterly AS (
   SELECT 
     fiscal_quarter_name_fy,
-    target_quarter_date_id,
     fiscal_year,
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
@@ -116,11 +114,11 @@ targets_quarterly AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0)) AS net_arr_pipeline_created_quarterly_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0)) AS churn_contraction_amount_quarterly_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=7) }}
+  {{ dbt_utils.group_by(n=6) }}
 ),
 
 -- Yearly targets
-targets_yearly AS (
+{# targets_yearly AS (
   SELECT 
     fiscal_year,
     target_year_id,
@@ -175,9 +173,8 @@ final AS (
     targets_monthly.ps_value_monthly_allocated_target,
     targets_monthly.ps_value_pipeline_created_monthly_allocated_target,
     targets_monthly.net_arr_pipeline_created_monthly_allocated_target,
-    targets_monthly.churn_contraction_amount_monthly_allocated_target
-    {# , #}
-    {# targets_quarterly.deals_quarterly_allocated_target,
+    targets_monthly.churn_contraction_amount_monthly_allocated_target,
+    targets_quarterly.deals_quarterly_allocated_target,
     targets_quarterly.new_logos_quarterly_allocated_target,
     targets_quarterly.saos_quarterly_allocated_target,
     targets_quarterly.net_arr_quarterly_allocated_target,
@@ -186,7 +183,8 @@ final AS (
     targets_quarterly.ps_value_quarterly_allocated_target,
     targets_quarterly.ps_value_pipeline_created_quarterly_allocated_target,
     targets_quarterly.net_arr_pipeline_created_quarterly_allocated_target,
-    targets_quarterly.churn_contraction_amount_quarterly_allocated_target,
+    targets_quarterly.churn_contraction_amount_quarterly_allocated_target
+    {# ,
     targets_yearly.deals_yearly_allocated_target,
     targets_yearly.new_logos_yearly_allocated_target,
     targets_yearly.saos_yearly_allocated_target,
@@ -200,9 +198,9 @@ final AS (
   FROM targets_daily
   LEFT JOIN targets_monthly
     ON targets_daily.month_join_key = targets_monthly.month_join_key
-  {# LEFT JOIN targets_quarterly
+  LEFT JOIN targets_quarterly
     ON targets_daily.quarter_join_key = targets_quarterly.quarter_join_key
-  LEFT JOIN targets_yearly
+  {# LEFT JOIN targets_yearly
     ON targets_daily.year_join_key = targets_yearly.year_join_key #}
 )
 

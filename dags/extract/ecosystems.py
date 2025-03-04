@@ -55,7 +55,7 @@ ecosystems_extract_command = (
 
 ecosystems_operator = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="ecosystems-extract",
     name="ecosystems-extract",
     secrets=[

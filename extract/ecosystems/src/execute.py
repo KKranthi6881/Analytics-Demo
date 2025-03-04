@@ -165,7 +165,7 @@ def extract_endpoint_data(
             formatted_start_date=formatted_dates['start'],
             formatted_end_date=formatted_dates['end']
         ),
-        'cva': get_cva  # Simplified since it only takes endpoint parameter
+        'cva': get_cva
     }
 
     for endpoint in config.endpoints:

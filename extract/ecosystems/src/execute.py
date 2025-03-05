@@ -52,6 +52,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
 
     while True:
         # Construct API URL with pagination parameters
+        info("...Running....")
         base_url = f"{config.base_url}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
             '2024-01-01', # formatted_start_date,
@@ -61,7 +62,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
         )
         url = f"{base_url}?{params}"
         response = json_utils.get_response_as_dict(url=url)
-
+        info(F"BASE_URL: {base_url}")
         if response.get("entries", None):
             # flatten_json = json_utils.flatten_json(response)
             res.append(response)

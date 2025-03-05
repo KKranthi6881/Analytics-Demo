@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: gitlab_bigquery
-    database: "{{ env_var('SNOWFLAKE_LOAD_DATABASE') }}"
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gitlab_bigquery
     loaded_at_field: gcs_export_time
     loader: Airflow, bigquery_export
@@ -11,7 +11,7 @@ sources:
     quoting:
       database: true
       schema: false
-      identifier: false
+      identifier: true
 
 
     tables:

@@ -11,10 +11,12 @@ targets_with_dates AS (
       dim_date.date_actual                    AS target_date,
       dim_date.date_id                        AS target_date_id,
       dim_date.first_day_of_month             AS target_month_date,
-      targets.target_month_id,                 
+      targets.target_month_id,
+      dim_date.first_day_of_month,   
+      dim_date.days_in_month_count,
       dim_date.fiscal_quarter_name_fy,
       dim_date.fiscal_year,
-      dim_date.days_in_month_count,
+
       -- Dimensional information 
       targets.dim_crm_user_hierarchy_sk,
       targets.dim_sales_qualified_source_id,
@@ -23,9 +25,9 @@ targets_with_dates AS (
       targets.kpi_name,
       targets.allocated_target,
       targets.allocated_target / dim_date.days_in_month_count AS daily_allocated_target -- used for targets "to date" i.e. what we should be on by a given date
-    FROM targets   
-    INNER JOIN dim_date
-      ON targets.target_month_id = dim_date.date_id
+    FROM dim_date   
+    LEFT JOIN targets
+      ON targets.first_day_of_month = dim_date.first_day_of_month
     
 ),
 
@@ -59,6 +61,7 @@ targets_daily AS (
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', daily_allocated_target, 0))  AS churn_contraction_amount_daily_allocated_target #}
   FROM targets_with_dates
   {{ dbt_utils.group_by(n=10) }}
+
 ),
 
 targets_monthly AS (
@@ -83,6 +86,8 @@ targets_monthly AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))    AS net_arr_pipeline_created_monthly_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))    AS churn_contraction_amount_monthly_allocated_target #}
   FROM targets_with_dates
+    WHERE target_date = first_day_of_month -- in this case we only want to sum targets at the start of each month
+
   {{ dbt_utils.group_by(n=6) }}
 ),
 
@@ -108,6 +113,8 @@ targets_quarterly AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))  AS net_arr_pipeline_created_quarterly_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))  AS churn_contraction_amount_quarterly_allocated_target #}
   FROM targets_with_dates
+    WHERE target_date = first_day_of_month -- in this case we only want to sum targets at the start of each month
+
   {{ dbt_utils.group_by(n=5) }}
 ),
 
@@ -133,6 +140,8 @@ targets_yearly AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', allocated_target, 0))  AS net_arr_pipeline_created_yearly_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))  AS churn_contraction_amount_yearly_allocated_target #}
   FROM targets_with_dates
+    WHERE target_date = first_day_of_month -- in this case we only want to sum targets at the start of each month
+
   {{ dbt_utils.group_by(n=5) }}
 ),
 

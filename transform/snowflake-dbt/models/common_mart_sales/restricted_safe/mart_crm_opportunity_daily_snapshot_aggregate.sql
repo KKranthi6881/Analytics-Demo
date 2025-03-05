@@ -62,6 +62,7 @@ final AS (
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.deal_path,
     fct_crm_opportunity.subscription_type,
+    fct_crm_opportunity.is_stage_1_plus,
     fct_crm_opportunity.is_stage_3_plus,
     fct_crm_opportunity.is_stage_4_plus,
     

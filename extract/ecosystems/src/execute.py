@@ -64,8 +64,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
         response = json_utils.get_response_as_dict(url=url)
         info(F"url: {url}")
         if response.get("entries", None):
-            # flatten_json = json_utils.flatten_json(response)
-            res.append(response)
+            res.append(response.get("entries"))
             current_offset = current_offset + page_size + 1
         else:
             info("No more responses for the document API")

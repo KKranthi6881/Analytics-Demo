@@ -343,7 +343,7 @@ order by
    lag(ci_pipeline_utilization, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_pipeline_utilization_previous_3_month,
-   lag(ci_builds_per_billable_user) over (partion by hostname_or_namespace_id
+   lag(ci_builds_per_billable_user) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_builds_per_billable_user_previous_month,
    lag(ci_builds_per_billable_user, 3) over (partition by hostname_or_namespace_id

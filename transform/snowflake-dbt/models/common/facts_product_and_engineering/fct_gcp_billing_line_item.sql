@@ -72,7 +72,7 @@ WITH source AS (
     FROM source
     LEFT JOIN credits
       ON source.primary_key = credits.source_primary_key
-    INNER JOIN project_ancestory
+    INNER JOIN project_ancestry
       ON source.primary_key = project_ancestry.source_primary_key
 
 )

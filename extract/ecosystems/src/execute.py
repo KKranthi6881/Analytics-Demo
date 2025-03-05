@@ -33,6 +33,33 @@ def get_chunks(seq: List, size: int):
     return (seq[pos : pos + size] for pos in range(0, len(seq), size))
 
 
+def get_formatted_params(
+    params_template,
+    formatted_start_date,
+    formatted_end_date,
+    offset: int,
+    page_size: int,
+) -> str:
+    """
+    Formats the query parameters with pagination values
+    """
+
+    return params_template % (
+        formatted_start_date,
+        formatted_end_date,
+        offset,
+        page_size,
+    )
+
+
+def construct_url(base: str, api_path, query_params: str) -> str:
+    """
+    Constructs the full API URL with parameters
+    """
+    base_url = f"{base}{api_path}"
+    return f"{base_url}?{query_params}"
+
+
 def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> list:
     """
     Get document data from the API with pagination support
@@ -52,18 +79,21 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
     loop_no = 0
     while True:
         # Construct API URL with pagination parameters
-        info("...Running....")
         loop_no += 1
-        base_url = f"{config.base_url}{endpoint.get('api_url')}"
-        params = endpoint.get("params") % (
-            '2024-01-01', # formatted_start_date,
-            formatted_end_date,
-            current_offset,
-            page_size,
+
+        params = get_formatted_params(
+            params_template=endpoint.get("params"),
+            formatted_start_date=formatted_start_date,
+            formatted_end_date=formatted_end_date,
+            offset=current_offset,
+            page_size=page_size,
         )
-        url = f"{base_url}?{params}"
+
+        url = construct_url(
+            base=config.base_url, api_path=endpoint.get("api_url"), query_params=params
+        )
         response = json_utils.get_response_as_dict(url=url)
-        info(F"url: {url}")
+
         if response.get("entries", None):
             res.extend(response.get("entries"))
             current_offset = loop_no * page_size + 1
@@ -104,7 +134,7 @@ def upload_chunks_to_snowflake(results: list, table: str):
     """
 
     file_count = 0
-    info(f"... Start creating chunks")
+    info("... Start creating chunks")
     for group in get_chunks(results, 5000):
         file_count = file_count + 1
         file_name = f"ecosystems_{file_count}.json"
@@ -113,7 +143,7 @@ def upload_chunks_to_snowflake(results: list, table: str):
             json.dump(group, outfile)
 
         upload_to_snowflake(file=file_name, table_name=table)
-    info(f"... End creating chunks")
+    info("... End creating chunks")
 
 
 def process_endpoint_results(results: list, table_name: str) -> None:
@@ -130,7 +160,9 @@ def process_endpoint_results(results: list, table_name: str) -> None:
         info(f"No results found for table: {table_name}")
 
 
-def get_formatted_dates(start_date: datetime.datetime, end_date: datetime.datetime) -> dict:
+def get_formatted_dates(
+    start_date: datetime.datetime, end_date: datetime.datetime
+) -> dict:
     """
     Format dates for API requests
 
@@ -142,13 +174,13 @@ def get_formatted_dates(start_date: datetime.datetime, end_date: datetime.dateti
         dict: Dictionary containing formatted start and end dates
     """
     return {
-        'start': start_date.strftime("%Y-%m-%d"),
-        'end': end_date.strftime("%Y-%m-%d")
+        "start": start_date.strftime("%Y-%m-%d"),
+        "end": end_date.strftime("%Y-%m-%d"),
     }
 
 
 def extract_endpoint_data(
-        start_date: datetime.datetime, end_date: datetime.datetime
+    start_date: datetime.datetime, end_date: datetime.datetime
 ) -> None:
     """
     Get the data from the API and load it into Snowflake for each configured endpoint.
@@ -161,17 +193,17 @@ def extract_endpoint_data(
 
     # Define handlers for different endpoint types
     endpoint_handlers = {
-        'document': lambda ep: get_document(
+        "document": lambda ep: get_document(
             endpoint=ep,
-            formatted_start_date=formatted_dates['start'],
-            formatted_end_date=formatted_dates['end']
+            formatted_start_date=formatted_dates["start"],
+            formatted_end_date=formatted_dates["end"],
         ),
-        'cva': get_cva
+        "cva": get_cva,
     }
 
     for endpoint in config.endpoints:
-        endpoint_name = endpoint.get('name')
-        table_name = endpoint.get('table_name')
+        endpoint_name = endpoint.get("name")
+        table_name = endpoint.get("table_name")
 
         info(f"Processing endpoint: {endpoint_name}")
 

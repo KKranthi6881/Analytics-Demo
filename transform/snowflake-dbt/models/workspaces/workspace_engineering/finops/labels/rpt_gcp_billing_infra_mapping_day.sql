@@ -8,8 +8,8 @@
 
 WITH export AS (
 
-  SELECT xf.*, 
-  cr.total_credit FROM {{ ref('fct_gcp_billing_line_item') }} xf
+  SELECT * 
+  FROM {{ ref('fct_gcp_billing_line_item') }}
   -- LEFT JOIN credits cr 
   --   ON cr.source_primary_key = xf.source_primary_key
   -- WHERE invoice_month >= '2023-01-01'
@@ -72,11 +72,11 @@ WITH export AS (
 full_path AS (
 
   SELECT
-    gcp_project_id,
+    project_id,
     full_path,
     MIN(usage_start_time) AS first_created_at,
     MAX(usage_start_time) AS last_updated_at,
-    iff(row_number() over (partition by gcp_project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
+    iff(row_number() over (partition by project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
   FROM {{ ref('fct_gcp_billing_line_item') }}
   GROUP BY 1, 2
 
@@ -86,38 +86,31 @@ full_path AS (
 billing_base AS (
 
   SELECT
-    DATE(export.usage_start_time)                              AS day,
-    export.project_id                                          AS project_id,
-    export.service_description                                 AS service,
-    export.sku_description                                     AS sku_description,
-    infra_labels.resource_label_value                          AS infra_label,
-    env_labels.resource_label_value                            AS env_label,
-    runner_labels.resource_label_value                         AS runner_label,
-    export.usage_unit                                          AS usage_unit,
-    export.pricing_unit                                        AS pricing_unit,
-    full_path.full_path                                        AS full_path,
-    SUM(export.usage_amount)                                   AS usage_amount,
-    SUM(export.usage_amount_in_pricing_units)                  AS usage_amount_in_pricing_units,
-    SUM(export.cost_before_credits)                            AS cost_before_credits,
-    SUM(export.cost_before_credits + coalesce(export.total_credit, 0))      AS net_cost
-  FROM
-    export
-  LEFT JOIN
-    infra_labels
-    ON
-      export.source_primary_key = infra_labels.source_primary_key
-  LEFT JOIN
-    env_labels
-    ON
-      export.source_primary_key = env_labels.source_primary_key
-  LEFT JOIN
-    runner_labels
-    ON
-      export.source_primary_key = runner_labels.source_primary_key
-  LEFT JOIN
-        full_path ON (export.project_id = full_path.gcp_project_id 
-        AND DATE_TRUNC('day', export.usage_start_time) >= DATE_TRUNC('day', full_path.first_created_at) 
-        AND DATE_TRUNC('day', export.usage_start_time) <= DATEADD('day', -1, DATE_TRUNC('day', full_path.last_updated_at)))
+    DATE(export.usage_start_time)                                         AS day,
+    export.project_id                                                     AS project_id,
+    export.service_description                                            AS service,
+    export.sku_description                                                AS sku_description,
+    infra_labels.resource_label_value                                     AS infra_label,
+    env_labels.resource_label_value                                       AS env_label,
+    runner_labels.resource_label_value                                    AS runner_label,
+    export.usage_unit                                                     AS usage_unit,
+    export.pricing_unit                                                   AS pricing_unit,
+    full_path.full_path                                                   AS full_path,
+    SUM(export.usage_amount)                                              AS usage_amount,
+    SUM(export.usage_amount_in_pricing_units)                             AS usage_amount_in_pricing_units,
+    SUM(export.cost_before_credits)                                       AS cost_before_credits,
+    SUM(export.net_cost)                                                  AS net_cost
+  FROM export
+  LEFT JOIN infra_labels
+    ON export.source_primary_key = infra_labels.source_primary_key
+  LEFT JOIN env_labels
+    ON export.source_primary_key = env_labels.source_primary_key
+  LEFT JOIN runner_labels
+    ON export.source_primary_key = runner_labels.source_primary_key
+  LEFT JOIN full_path
+    ON export.project_id = full_path.project_id 
+      AND DATE_TRUNC('day', export.usage_start_time) >= DATE_TRUNC('day', full_path.first_created_at) 
+      AND DATE_TRUNC('day', export.usage_start_time) <= DATEADD('day', -1, DATE_TRUNC('day', full_path.last_updated_at))
   {{ dbt_utils.group_by(n=10) }}
 
 )

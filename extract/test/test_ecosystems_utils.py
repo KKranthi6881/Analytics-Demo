@@ -54,7 +54,9 @@ def test_json_utils_init(expected_header):
     assert isinstance(json_utils, JsonUtils)
 
     # Test headers existence
-    assert expected_header in json_utils.headers, f"Header '{expected_header}' not found in JsonUtils headers"
+    assert (
+        expected_header in json_utils.headers
+    ), f"Header '{expected_header}' not found in JsonUtils headers"
 
 
 @pytest.mark.parametrize(
@@ -62,7 +64,10 @@ def test_json_utils_init(expected_header):
     [
         ('{"key": "value"}', {"key": "value"}),  # Simple key-value pair
         ("[]", []),  # Empty array
-        ('{"nested": {"key": "value"}}', {"nested": {"key": "value"}}),  # Nested structure
+        (
+            '{"nested": {"key": "value"}}',
+            {"nested": {"key": "value"}},
+        ),  # Nested structure
         ('{"numbers": [1, 2, 3]}', {"numbers": [1, 2, 3]}),  # Array within object
     ],
 )
@@ -112,5 +117,5 @@ def test_convert_response_to_json_exception(invalid_response_text):
     """
     mock_response = mock.Mock(text=invalid_response_text)
 
-    with pytest.raises(Exception) as exc_info:
+    with pytest.raises(Exception):
         JsonUtils.convert_response_to_json(mock_response)

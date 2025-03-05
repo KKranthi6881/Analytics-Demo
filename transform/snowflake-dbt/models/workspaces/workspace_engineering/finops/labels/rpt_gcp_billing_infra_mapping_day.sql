@@ -6,40 +6,25 @@
 
 
 
-WITH credits AS ( --excluding migration credit between march 7th and March 27th: https://gitlab.com/gitlab-org/quality/engineering-analytics/finops/finops-analysis/-/issues/142
+WITH export AS (
 
-  SELECT
-    cr.source_primary_key,
-    SUM(coalesce(cr.credit_amount, 0)) AS total_credit
-  FROM {{ ref('gcp_billing_export_credits') }} AS cr
-  WHERE LOWER(cr.credit_description) != 'migration-credit-1-1709765302259'
-  GROUP BY cr.source_primary_key
+  SELECT xf.*, 
+  cr.total_credit FROM {{ ref('fct_gcp_billing_line_item') }} xf
+  -- LEFT JOIN credits cr 
+  --   ON cr.source_primary_key = xf.source_primary_key
+  -- WHERE invoice_month >= '2023-01-01'
 
-),
+), infra_labels AS (
 
-export AS (
-
-  SELECT xf.*, cr.total_credit FROM {{ ref('gcp_billing_export_xf') }} xf
-  LEFT JOIN credits cr ON cr.source_primary_key = xf.source_primary_key
-  WHERE invoice_month >= '2023-01-01'
-
-),
-
-infra_labels AS (
-
-  SELECT * FROM {{ ref('gcp_billing_export_resource_labels') }}
+  SELECT * FROM {{ ref('prep_gcp_billing_resource_label') }}
   WHERE resource_label_key = 'gl_product_category'
 
-),
+), env_labels AS (
 
-env_labels AS (
-
-  SELECT * FROM {{ ref('gcp_billing_export_resource_labels') }}
+  SELECT * FROM {{ ref('prep_gcp_billing_resource_label') }}
   WHERE resource_label_key = 'env'
 
-),
-
-runner_labels AS (
+), runner_labels AS (
 
   SELECT
     source_primary_key,
@@ -79,31 +64,21 @@ runner_labels AS (
       WHEN resource_label_value LIKE '%/gitlab-qa-tunnel%' THEN 'gitlab-qa-tunnel'
       ELSE resource_label_value
     END AS resource_label_value
-  FROM {{ ref('gcp_billing_export_resource_labels') }}
+  FROM {{ ref('prep_gcp_billing_resource_label') }}
   WHERE resource_label_key = 'runner_manager_name'
-
-),
-
-{# unit_mapping AS (
-
-  SELECT * FROM {{ ref('gcp_billing_unit_mapping') }}
-  WHERE category = 'usage'
-
-), #}
-
-project_ancestory AS (
-
-  SELECT
-    *,
-    MAX(IFF(folder_id = 805818759045, 1, 0)) OVER (PARTITION BY source_primary_key) AS has_project_to_exclude --gitlab-production to be excluded
-  FROM {{ ref('gcp_billing_export_project_ancestry') }}
 
 ),
 
 full_path AS (
 
-  SELECT *
-  FROM {{ ref('project_full_path') }}
+  SELECT
+    gcp_project_id,
+    full_path,
+    MIN(usage_start_time) AS first_created_at,
+    MAX(usage_start_time) AS last_updated_at,
+    iff(row_number() over (partition by gcp_project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
+  FROM {{ ref('fct_gcp_billing_line_item') }}
+  GROUP BY 1, 2
 
 ),
 

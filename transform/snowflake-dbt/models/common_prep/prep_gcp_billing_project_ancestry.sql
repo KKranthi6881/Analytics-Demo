@@ -32,7 +32,7 @@ renamed AS (
     {{ dbt_utils.generate_surrogate_key([
             'source_primary_key',
             'folder_name',
-            'folder_id'] ) }}                                                                                            AS project_folder_label_pk
+            'folder_id'] ) }}                                                                 AS project_folder_label_pk
   FROM source
   INNER JOIN LATERAL FLATTEN(input=> source.project_ancestors) project_ancestors_flat
 )

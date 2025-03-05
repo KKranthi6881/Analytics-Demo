@@ -49,10 +49,11 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
     res = []
     current_offset = 0
     page_size = 100
-
+    loop_no = 0
     while True:
         # Construct API URL with pagination parameters
         info("...Running....")
+        loop_no += 1
         base_url = f"{config.base_url}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
             '2024-01-01', # formatted_start_date,
@@ -64,8 +65,8 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
         response = json_utils.get_response_as_dict(url=url)
         info(F"url: {url}")
         if response.get("entries", None):
-            res.append(response.get("entries"))
-            current_offset = current_offset + page_size + 1
+            res.extend(response.get("entries"))
+            current_offset = loop_no * page_size + 1
         else:
             info("No more responses for the document API")
             break

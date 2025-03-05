@@ -30,8 +30,10 @@ netsuite_department AS (
 )
 
 SELECT header.po_id AS po_number,
+    header.po_status AS po_status,
     supplier.supplier_name AS vendor,
     LISTAGG(line.description,'| ') WITHIN GROUP (ORDER BY line.line_num) AS description,
+    ARRAY_AGG(SPLIT_PART(netsuite_department.department_full_name,':',2)) WITHIN GROUP (ORDER BY line.reporting_total  DESC)[0]::VARCHAR  AS budget_owner,
     LISTAGG(DISTINCT netsuite_department.department,'| ') AS departments,
     LISTAGG(DISTINCT netsuite_department.subdepartment,' | ') AS subdepartments,
     LISTAGG(DISTINCT commodity.commodity_name, '| ') AS commodities,
@@ -49,6 +51,7 @@ FROM header
     ON line.account_id = account.account_id
     LEFT JOIN netsuite_department
     ON account.segment_2 = netsuite_department.department_id
-GROUP BY 1, 2
+WHERE NOT header.po_status = 'cancelled'
+GROUP BY 1, 2, 3
 HAVING MAX(line.line_end_date) > CURRENT_DATE
 ORDER BY po_end_date

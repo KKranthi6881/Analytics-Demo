@@ -231,6 +231,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:

@@ -5945,6 +5945,11 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
+  - balasankar:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - kinsingh:
       member_of:
         - snowflake_analyst
@@ -7170,6 +7175,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - balasankar:
+      can_login: true
+      member_of:
+        - balasankar
   - bfulton:
       can_login: true
       member_of:

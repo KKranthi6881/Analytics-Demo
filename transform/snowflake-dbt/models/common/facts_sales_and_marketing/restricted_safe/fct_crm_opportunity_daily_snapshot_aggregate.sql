@@ -49,6 +49,7 @@ final AS (
     sales_qualified_source_grouped,
     order_type,
     order_type_grouped,
+    is_stage_1_plus,
     is_stage_3_plus,
     is_stage_4_plus,
     

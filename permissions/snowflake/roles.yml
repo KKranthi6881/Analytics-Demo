@@ -2256,6 +2256,20 @@ roles:
           read:
             - raw.iterable.*
             - prep.iterable.*
+  - just_global_campaigns:
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.just_global_campaigns
+            - prep.just_global_campaigns
+        tables:
+          read:
+            - raw.just_global_campaigns.*
+            - prep.just_global_campaigns.*
   - level_up_sensitive:
       privileges:
         databases:
@@ -5153,6 +5167,7 @@ roles:
         - dbt_local_developer
         - facebook_ads
         - iterable
+        - just_global_campaigns
         - linkedin_ads
         - mailgun
         - rally
@@ -5735,9 +5750,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - sguyon:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - kkloss:
@@ -6380,6 +6392,7 @@ roles:
       member_of:
         - analyst_marketing_sensitive
         - entitlement
+        - just_global_campaigns
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6959,10 +6972,6 @@ users:
       can_login: true
       member_of:
         - mmagoma
-  - sguyon:
-      can_login: true
-      member_of:
-        - sguyon
   - kkloss:
       can_login: true
       member_of:

@@ -33,7 +33,5 @@ SELECT
   full_path,
   LOWER(pl_category)           AS pl_category,
   pl_percent,
-  LISTAGG(DISTINCT from_mapping, ' || ') WITHIN GROUP (
-    ORDER BY from_mapping ASC) AS from_mapping
+  from_mapping
 FROM cte_append
-{{ dbt_utils.group_by(n=10) }}

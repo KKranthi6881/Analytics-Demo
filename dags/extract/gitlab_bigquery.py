@@ -88,7 +88,7 @@ dag = DAG(
 
 external_table_run_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
-    dbt run-operation stage_external_sources \
+    dbt --log-level debug run-operation stage_external_sources \
         --args "select: source gitlab_bigquery" --profiles-dir profile; ret=$?;
 """
 dbt_task_name = "dbt-gcp-billing-external-table-refresh"

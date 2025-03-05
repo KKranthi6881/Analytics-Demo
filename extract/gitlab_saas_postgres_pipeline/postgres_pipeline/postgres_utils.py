@@ -78,7 +78,7 @@ def upload_to_gcs(
     bucket = get_gcs_bucket()
 
     # Write out the parquet and upload it
-    enriched_df = dataframe_enricher(advanced_metadata, upload_df)
+    enriched_df = dataframe_enricher(advanced_metadata, upload_df.copy())
     os.makedirs(
         os.path.dirname(upload_file_name), exist_ok=True
     )  # need to create director(ies) prior to to_parquet()
@@ -258,6 +258,7 @@ def seed_table(
     """Sets the proper data types and column names."""
     logging.info(f"Creating table {target_table_name}")
     snowflake_types.append(Column("_uploaded_at", Float))
+
     if advanced_metadata:
         snowflake_types.append(Column("_task_instance", String))
     table = Table(target_table_name, sqlalchemy.MetaData(), *snowflake_types)
@@ -509,7 +510,6 @@ def seed_and_upload_snowflake(
             f"Target table {database_kwargs['target_table']} is NOT a TEMP table, aborting upload to Snowflake"
         )
 
-    print(f"\nchunk_df: {chunk_df.columns}")
     schema_types = transform_source_types_to_snowflake_types(
         chunk_df,
         database_kwargs["source_table"],
@@ -653,7 +653,6 @@ def chunk_and_upload_metadata(
                 database_type,
             )
 
-            print(f"\nchunk_df, chunk_and_upload_metadata:() {chunk_df.columns}")
             if row_count > 0:
                 upload_to_gcs(advanced_metadata, chunk_df, upload_file_name)
                 logging.info(f"Uploaded {row_count} rows to GCS in {upload_file_name}")

@@ -10,9 +10,6 @@ WITH export AS (
 
   SELECT * 
   FROM {{ ref('fct_gcp_billing_line_item') }}
-  -- LEFT JOIN credits cr 
-  --   ON cr.source_primary_key = xf.source_primary_key
-  -- WHERE invoice_month >= '2023-01-01'
 
 ), infra_labels AS (
 

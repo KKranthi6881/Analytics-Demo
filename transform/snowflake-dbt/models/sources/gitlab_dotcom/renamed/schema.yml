@@ -1225,15 +1225,6 @@ models:
         data_tests:
           - not_null
 
-  - name: gitlab_dotcom_project_import_data_source
-    description: Base model for Gitlab.com import data
-    columns:
-      - name: project_import_relation_id
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - not_null
-          - unique
-
   - name: gitlab_dotcom_project_mirror_data_source
     description: Base model for Gitlab.com mirror data
     columns:

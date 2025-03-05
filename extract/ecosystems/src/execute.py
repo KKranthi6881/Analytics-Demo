@@ -54,7 +54,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
         # Construct API URL with pagination parameters
         base_url = f"{config.base_url}{endpoint.get('api_url')}"
         params = endpoint.get("params") % (
-            formatted_start_date,
+            '2024-01-01', # formatted_start_date,
             formatted_end_date,
             current_offset,
             page_size,

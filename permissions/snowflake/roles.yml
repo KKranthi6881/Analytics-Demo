@@ -2228,6 +2228,7 @@ roles:
             - prod.workspace_marketing.user_unsubscribed_message_type
             - prod.restricted_safe_workspace_marketing.rpt_create_partner_touchpoints
             - prod.workspace_marketing.wk_rpt_giltab_16_expiring_tokens
+            - prod.restricted_safe_workspace_marketing.rpt_product_usage_marketing
   - influx_db:
       privileges:
         databases:

@@ -404,6 +404,51 @@ SELECT    a.crm_account_id
         ,MAX(CASE WHEN hg_product = 'Amazon AppFlow' THEN 1 END) AS hg_product_amazon_appflow
         ,MAX(CASE WHEN hg_product = 'YouTrack' THEN 1 END) AS hg_product_youtrack
         ,MAX(CASE WHEN hg_product = 'Google Cloud Secret Manager' THEN 1 END) AS hg_product_gcp_secret_manager
+
+        -- Top Vendors
+        , MAX(b.hg_first_top_vendor) AS hg_first_top_vendor
+        , MAX(b.hg_first_top_vendor_intensity) AS hg_first_top_vendor_intensity
+        , MAX(b.hg_second_top_vendor) AS hg_second_top_vendor
+        , MAX(b.hg_second_top_vendor_intensity) AS hg_second_top_vendor_intensity
+        , MAX(b.hg_third_top_vendor) AS hg_third_top_vendor
+        , MAX(b.hg_third_top_vendor_intensity) AS hg_third_top_vendor_intensity
+
+        -- Top Vendor in each Parent Category
+        , MAX(b.hg_tech_pcategory_cloud_services_top_vendor) AS hg_tech_pcategory_cloud_services_top_vendor
+        , MAX(b.hg_tech_pcategory_lcm_top_vendor) AS hg_tech_pcategory_lcm_top_vendor
+        , MAX(b.hg_tech_pcategory_dev_software_top_vendor) AS hg_tech_pcategory_dev_software_top_vendor
+        , MAX(b.hg_tech_pcategory_op_management_top_vendor) AS hg_tech_pcategory_op_management_top_vendor
+        , MAX(b.hg_tech_pcategory_app_infra_top_vendor) AS hg_tech_pcategory_app_infra_top_vendor
+        , MAX(b.hg_tech_pcategory_resource_plan_top_vendor) AS hg_tech_pcategory_resource_plan_top_vendor
+        , MAX(b.hg_tech_pcategory_dbm_top_vendor) AS hg_tech_pcategory_dbm_top_vendor
+        , MAX(b.hg_tech_pcategory_ent_apps_top_vendor) AS hg_tech_pcategory_ent_apps_top_vendor
+        , MAX(b.hg_tech_pcategory_os_top_vendor) AS hg_tech_pcategory_os_top_vendor
+        , MAX(b.hg_tech_pcategory_virtual_top_vendor) AS hg_tech_pcategory_virtual_top_vendor
+        , MAX(b.hg_tech_pcategory_collab_top_vendor) AS hg_tech_pcategory_collab_top_vendor
+        , MAX(b.hg_tech_pcategory_im_top_vendor) AS hg_tech_pcategory_im_top_vendor
+        , MAX(b.hg_tech_pcategory_security_top_vendor) AS hg_tech_pcategory_security_top_vendor
+
+        -- Top Vendor in each Category
+        , MAX(b.hg_tech_category_dev_tools_top_vendor) AS hg_tech_category_dev_tools_top_vendor
+        , MAX(b.hg_tech_category_modeling_tools_top_vendor) AS hg_tech_category_modeling_tools_top_vendor
+        , MAX(b.hg_tech_category_software_top_vendor) AS hg_tech_category_software_top_vendor
+        , MAX(b.hg_tech_category_app_middleware_top_vendor) AS hg_tech_category_app_middleware_top_vendor
+        , MAX(b.hg_tech_category_b2b_middleware_top_vendor) AS hg_tech_category_b2b_middleware_top_vendor
+        , MAX(b.hg_tech_category_event_middleware_top_vendor) AS hg_tech_category_event_middleware_top_vendor
+        , MAX(b.hg_tech_category_integration_middleware_top_vendor) AS hg_tech_category_integration_middleware_top_vendor
+        , MAX(b.hg_tech_category_testing_top_vendor) AS hg_tech_category_testing_top_vendor
+        , MAX(b.hg_tech_category_process_management_top_vendor) AS hg_tech_category_process_management_top_vendor
+        , MAX(b.hg_tech_category_iaas_top_vendor) AS hg_tech_category_iaas_top_vendor
+        , MAX(b.hg_tech_category_paas_top_vendor) AS hg_tech_category_paas_top_vendor
+        , MAX(b.hg_tech_category_linux_top_vendor) AS hg_tech_category_linux_top_vendor
+        , MAX(b.hg_tech_category_config_management_top_vendor) AS hg_tech_category_config_management_top_vendor
+        , MAX(b.hg_tech_category_asset_management_top_vendor) AS hg_tech_category_asset_management_top_vendor
+        , MAX(b.hg_tech_category_service_desk_top_vendor) AS hg_tech_category_service_desk_top_vendor
+        , MAX(b.hg_tech_category_network_management_top_vendor) AS hg_tech_category_network_management_top_vendor
+        , MAX(b.hg_tech_category_iam_top_vendor) AS hg_tech_category_iam_top_vendor
+        , MAX(b.hg_tech_category_threat_managment_top_vendor) AS hg_tech_category_threat_managment_top_vendor
+        , MAX(b.hg_tech_category_vulnerability_management_top_vendor) AS hg_tech_category_vulnerability_management_top_vendor
+
         ,CURRENT_TIMESTAMP() AS dbt_updated_at
 
 FROM dedup_account_months a

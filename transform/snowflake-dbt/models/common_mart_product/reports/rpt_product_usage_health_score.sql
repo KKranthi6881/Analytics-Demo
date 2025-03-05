@@ -55,10 +55,10 @@
         paid_user_metrics.duo_enterprise_license_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count/paid_user_metrics.duo_enterprise_license_user_count                                                          AS duo_enterprise_license_utilization,
-        CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL 
+        CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL
               AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL THEN NULL
              ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) END                          AS duo_total_billable_user_count,
-        CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL 
+        CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL
               AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
              ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) END                            AS duo_total_license_user_count,
         duo_total_billable_user_count/duo_total_license_user_count                                                                                                        AS duo_total_license_utilization,
@@ -113,7 +113,6 @@
         paid_user_metrics.ci_builds_all_time_event,
         paid_user_metrics.ci_runners_all_time_event,
         paid_user_metrics.ci_builds_28_days_event,
-        paid_user_metrics.ci_builds_28_days_event_post_16_9,
         CASE WHEN ci_pipeline_utilization > 0.333 THEN 88
                   WHEN ci_pipeline_utilization > 0.1 AND ci_pipeline_utilization <= 0.333 THEN 63
                   WHEN ci_pipeline_utilization <= 0.1 THEN 25
@@ -127,6 +126,21 @@
             WHEN ci_score = 25 THEN 'Red'
             WHEN ci_score = 63 THEN 'Yellow'
             WHEN ci_score = 88 THEN 'Green' end AS ci_color,
+
+-- ci lighthouse metrics --
+        paid_user_metrics.ci_builds_28_days_event_post_16_9,
+        div0(paid_user_metrics.ci_builds_28_days_event_post_16_9, paid_user_metrics.billable_user_count) AS ci_builds_per_billable_user,
+        CASE WHEN ci_builds_per_billable_user IS NULL THEN NULL
+            WHEN ci_builds_per_billable_user > 30 THEN 88
+            WHEN ci_builds_per_billable_user > 1 AND ci_builds_per_billable_user <= 30 THEN 63
+            WHEN ci_builds_per_billable_user <= 1 THEN 25
+            ELSE NULL END AS ci_builds_per_billable_user_score,
+        CASE WHEN ci_builds_per_billable_user_score IS NULL THEN NULL
+            WHEN ci_builds_per_billable_user_score = 25 THEN 'Red'
+            WHEN ci_builds_per_billable_user_score = 63 THEN 'Yellow'
+            WHEN ci_builds_per_billable_user_score = 88 THEN 'Green' END AS ci_builds_per_billable_user_color,
+        ci_builds_per_billable_user_score AS ci_lighthouse_score,
+        ci_builds_per_billable_user_color AS ci_lighthouse_color,
 
 -- cd metrics --
         paid_user_metrics.deployments_28_days_user,
@@ -317,12 +331,24 @@ order by
    lag(ci_pipeline_utilization_color, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_color_previous_3_month,
+	lag(ci_lighthouse_color) over (partition by hostname_or_namespace_id
+order by
+   snapshot_month) as ci_lighthouse_color_previous_month,
+   lag(ci_lighthouse_color, 3) over (partition by hostname_or_namespace_id
+order by
+   snapshot_month) as ci_lighthouse_color_previous_3_month,
    lag(ci_pipeline_utilization) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_pipeline_utilization_previous_month,
    lag(ci_pipeline_utilization, 3) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as ci_pipeline_utilization_previous_3_month,
+   lag(ci_builds_per_billable_user) over (partion by hostname_or_namespace_id
+order by
+   snapshot_month) as ci_builds_per_billable_user_previous_month,
+   lag(ci_builds_per_billable_user, 3) over (partition by hostname_or_namespace_id
+order by
+   snapshot_month) as ci_builds_per_billable_user_previous_3_month,
    lag(scm_color) over (partition by hostname_or_namespace_id
 order by
    snapshot_month) as scm_color_previous_month,
@@ -355,7 +381,7 @@ from
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@mdrussell",
+    updated_by="@bbutterfield",
     created_date="2023-12-10",
-    updated_date="2024-12-10"
+    updated_date="2025-03-05"
 ) }}

@@ -67,7 +67,9 @@ def test_get_chunks(test_input, chunk_size, expected):
         ),
     ],
 )
-def test_get_formatted_params(template, start_date, end_date, offset, expected):
+def test_get_formatted_params(
+    template, start_date, end_date, offset, page_size, expected
+):
     """Test get_formatted_params function with various inputs
 
     Args:
@@ -79,11 +81,11 @@ def test_get_formatted_params(template, start_date, end_date, offset, expected):
         expected (str): Expected formatted parameter string
     """
     result = get_formatted_params(
-        template=template,
-        start_date=start_date,
-        end_date=end_date,
+        params_template=template,
+        formatted_start_date=start_date,
+        formatted_end_date=end_date,
         offset=offset,
-        page_size=100,
+        page_size=page_size,
     )
     assert result == expected
 

@@ -5750,9 +5750,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - sguyon:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - kkloss:
@@ -6975,10 +6972,6 @@ users:
       can_login: true
       member_of:
         - mmagoma
-  - sguyon:
-      can_login: true
-      member_of:
-        - sguyon
   - kkloss:
       can_login: true
       member_of:

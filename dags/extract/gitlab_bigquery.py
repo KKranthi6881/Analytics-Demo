@@ -81,9 +81,29 @@ default_args = {
 dag = DAG(
     "el_gitlab_bigquery",
     default_args=default_args,
-    # schedule_interval="0 8 * * *",
+    schedule_interval="0 8 * * *",
     concurrency=1,
     catchup=True,
+)
+
+external_table_run_cmd = f"""
+    {dbt_install_deps_nosha_cmd} &&
+    dbt run-operation stage_external_sources \
+        --args "select: source gitlab_bigquery" --profiles-dir profile; ret=$?;
+"""
+dbt_task_name = "dbt-gcp-billing-external-table-refresh"
+dbt_external_table_run = KubernetesPodOperator(
+    **gitlab_defaults,
+    image=DBT_IMAGE,
+    task_id=dbt_task_name,
+    trigger_rule="all_done",
+    name=dbt_task_name,
+    secrets=dbt_secrets,
+    env_vars=gitlab_pod_env_vars,
+    arguments=[external_table_run_cmd],
+    affinity=get_affinity("dbt"),
+    tolerations=get_toleration("dbt"),
+    dag=dag,
 )
 
 spec_file = "bigquery/src/gitlab_ops/bigquery_export.yml"
@@ -111,7 +131,7 @@ for export in stream["exports"]:
 
     task_name = export["name"]
 
-    billing_operator = KubernetesPodOperator(
+    bigquery_extract_operator = KubernetesPodOperator(
         **gitlab_defaults,
         image=DATA_IMAGE,
         task_id=export_name,
@@ -127,3 +147,5 @@ for export in stream["exports"]:
         arguments=[extract_command],
         dag=dag,
     )
+
+    bigquery_extract_operator >> dbt_external_table_run

@@ -34,7 +34,7 @@ SELECT DISTINCT
     ])
   }}                                                                     AS primary_key,
   prep_date.is_current_date
-FROM {{ref('prep_charge_mrr_daily_with_namespace_and_installation')}} AS prep_charge_mrr_daily_with_installation
+FROM prep_charge_mrr_daily_with_installation
 LEFT JOIN prep_date
   ON prep_charge_mrr_daily_with_installation.date_actual = prep_date.date_actual
 -- Filter out any records where dim_installation_id is missing

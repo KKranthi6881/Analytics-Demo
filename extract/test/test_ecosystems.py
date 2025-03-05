@@ -1,154 +1,276 @@
 """
 Test unit for EcoSystems
 """
-import json
-import os
+
+from datetime import datetime
 from unittest import mock
-from unittest.mock import patch
 
 import pytest
-import requests
-from extract.ecosystems.src.ecosystems_utils import Config
-from extract.ecosystems.src.execute import get_chunks, get_logs, prepare_data
-
-
-@pytest.fixture(autouse=True, name="set_env_variables")
-def mock_settings_env_vars():
-    """
-    Simulate OS env. variables
-    """
-    with mock.patch.dict(os.environ, {"START_TIME": "2023-01-01T00:00:00Z"}):
-        yield
+from extract.ecosystems.src.execute import (
+    construct_url,
+    get_chunks,
+    get_document,
+    get_formatted_dates,
+    get_formatted_params,
+    process_endpoint_results,
+    upload_chunks_to_snowflake,
+)
 
 
 @pytest.mark.parametrize(
-    "input_list, chunk_size, expected_chunks",
+    "test_input,chunk_size,expected",
     [
-        # Test with a list of 10 items and chunk size of 3
         (list(range(10)), 3, [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9]]),
-        # Test with an empty list
+        (list(range(5)), 2, [[0, 1], [2, 3], [4]]),
+        (list(range(3)), 5, [[0, 1, 2]]),
         ([], 3, []),
-        # Test with chunk size larger than list length
-        (list(range(10)), 15, [list(range(10))]),
-        # Test with chunk size equal to list length
-        (list(range(10)), 10, [list(range(10))]),
     ],
 )
-def test_get_chunks(input_list, chunk_size, expected_chunks):
+def test_get_chunks(test_input, chunk_size, expected):
+    """Test get_chunks function with various inputs
+
+    Args:
+        test_input (list): Input list to be chunked
+        chunk_size (int): Size of each chunk
+        expected (list): Expected output after chunking
     """
-    Test the get_chunks function with various input scenarios:
-    - Normal case with multiple chunks
-    - Empty input list
-    - Chunk size larger than list length
-    - Chunk size equal to list length
-    """
-    chunks = list(get_chunks(input_list, chunk_size))
-    assert chunks == expected_chunks
-
-
-@patch("requests.get")
-def test_get_logs(mock_get):
-    """
-    Test the get_logs function with mocked API response
-    """
-    # Test data setup
-    test_data = {
-        "items": [
-            {"event": "delivered", "timestamp": 1234567890},
-            {"event": "opened", "timestamp": 1234567891},
-        ],
-        "paging": {
-            "next": "https://api.ecosystems.net/v3/domain.com/events?page=next_token"
-        },
-    }
-
-    # Mock response setup
-    fake_response = requests.Response()
-    fake_response.status_code = 200
-    fake_response._content = json.dumps(test_data).encode("utf-8")
-    mock_get.return_value = fake_response
-
-    # Test parameters
-    test_params = {
-        "domain": "test.com",
-        "event": "delivered",
-        "formatted_start_date": "Wed, 01 Jan 2020 00:00:00 GMT",
-        "formatted_end_date": "Thu, 02 Jan 2020 00:00:00 GMT",
-    }
-
-    # Execute function
-    response = get_logs(**test_params)
-    response_data = response.json()
-
-    # Verify response structure and content
-    assert response.status_code == 200
-    assert isinstance(response_data, dict)
-    assert all(key in response_data for key in ["items", "paging"])
-    assert len(response_data["items"]) == len(test_data["items"])
-
-    # Verify API call parameters
-    config = Config.from_env()
-    expected_params = {
-        "url": f"{config.base_url}/{test_params['domain']}/events",
-        "auth": ("api", str(config.api_key)),
-        "timeout": config.request_timeout,
-        "params": {
-            "begin": test_params["formatted_start_date"],
-            "end": test_params["formatted_end_date"],
-            "ascending": "yes",
-            "event": test_params["event"],
-        },
-    }
-
-    mock_get.assert_called_once_with(**expected_params)
+    chunks = list(get_chunks(test_input, chunk_size))
+    assert chunks == expected
 
 
 @pytest.mark.parametrize(
-    "input_data, expected_output",
+    "template,start_date,end_date,offset,page_size,expected",
+    [
+        (
+            "start=%s&end=%s&offset=%s&limit=%s",
+            "2024-01-01",
+            "2024-01-02",
+            0,
+            100,
+            "start=2024-01-01&end=2024-01-02&offset=0&limit=100",
+        ),
+        (
+            "start=%s&end=%s&offset=%s&limit=%s",
+            "2023-12-31",
+            "2024-01-01",
+            50,
+            200,
+            "start=2023-12-31&end=2024-01-01&offset=50&limit=200",
+        ),
+        (
+            "start=%s&end=%s&offset=%s&limit=%s",
+            "2024-02-29",
+            "2024-03-01",
+            1000,
+            50,
+            "start=2024-02-29&end=2024-03-01&offset=1000&limit=50",
+        ),
+    ],
+)
+def test_get_formatted_params(
+    template, start_date, end_date, offset, page_size, expected
+):
+    """Test get_formatted_params function with various inputs
+
+    Args:
+        template (str): URL parameter template string
+        start_date (str): Start date in YYYY-MM-DD format
+        end_date (str): End date in YYYY-MM-DD format
+        offset (int): Pagination offset
+        page_size (int): Number of items per page
+        expected (str): Expected formatted parameter string
+    """
+    result = get_formatted_params(template, start_date, end_date, offset, page_size)
+    assert result == expected
+
+
+@pytest.mark.parametrize(
+    "base,api_path,query_params,expected",
+    [
+        (
+            "https://example.com",
+            "/api/v1",
+            "param1=value1&param2=value2",
+            "https://example.com/api/v1?param1=value1&param2=value2",
+        ),
+        (
+            "https://api.test.com",
+            "/v2/data",
+            "key=123&format=json",
+            "https://api.test.com/v2/data?key=123&format=json",
+        ),
+        ("http://localhost", "/endpoint", "", "http://localhost/endpoint?"),
+    ],
+)
+def test_construct_url(base, api_path, query_params, expected):
+    """Test construct_url function with various inputs
+
+    Args:
+        base (str): Base URL of the API
+        api_path (str): API endpoint path
+        query_params (str): Query parameters string
+        expected (str): Expected complete URL
+    """
+    result = construct_url(base, api_path, query_params)
+    assert result == expected
+
+
+@pytest.mark.parametrize(
+    "mock_responses,expected_result",
     [
         (
             [
-                {"event": "delivered", "recipient": {"email": "user@example.com"}},
-                {"event": "opened", "message": {"headers": {"subject": "Test"}}},
+                {"entries": [{"id": 1}, {"id": 2}]},
+                {"entries": [{"id": 3}]},
+                {"entries": []},
             ],
-            [{"event": "delivered"}, {"event": "opened"}],
+            [{"id": 1}, {"id": 2}, {"id": 3}],
         ),
+        ([{"entries": []}], []),
         (
             [
-                {"event": "clicked", "url": "https://example.com", "ip": "192.168.1.1"},
-                {
-                    "event": "complained",
-                    "domain": "example.com",
-                    "timestamp": 1234567890,
-                },
+                {"entries": [{"id": 1}]},
+                {"entries": [{"id": 2}]},
+                {"entries": [{"id": 3}]},
+                {"entries": []},
             ],
-            [
-                {"event": "clicked"},
-                {
-                    "event": "complained",
-                    "domain": "example.com",
-                    "timestamp": 1234567890,
-                },
-            ],
+            [{"id": 1}, {"id": 2}, {"id": 3}],
         ),
-        ([], []),  # Test with empty input
     ],
 )
-def test_prepare_data(input_data, expected_output):
+@mock.patch("extract.ecosystems.src.execute.json_utils")
+def test_get_document(mock_json_utils, mock_responses, expected_result):
+    """Test get_document function with various response scenarios
+
+    Args:
+        mock_json_utils: Mocked json utilities
+        mock_responses (list): List of mock API responses
+        expected_result (list): Expected processed result
     """
-    Test the prepare_data function with various input scenarios:
-    - Normal case with nested structures
-    - Case with flat structures
-    - Empty input
+    # Test setup
+    endpoint = {"api_url": "/document", "params": "start=%s&end=%s&offset=%s&limit=%s"}
+    start_date = "2024-01-01"
+    end_date = "2024-01-02"
+
+    # Configure mock
+    mock_json_utils.get_response_as_dict.side_effect = mock_responses
+
+    # Execute
+    result = get_document(endpoint, start_date, end_date)
+
+    # Assert
+    assert result == expected_result
+    assert mock_json_utils.get_response_as_dict.call_count == len(mock_responses)
+
+
+@pytest.mark.parametrize(
+    "start_date,end_date,expected",
+    [
+        (
+            datetime(2024, 1, 1),
+            datetime(2024, 1, 2),
+            {"start": "2024-01-01", "end": "2024-01-02"},
+        ),
+        (
+            datetime(2023, 12, 31),
+            datetime(2024, 1, 1),
+            {"start": "2023-12-31", "end": "2024-01-01"},
+        ),
+        (
+            datetime(2024, 2, 29),
+            datetime(2024, 3, 1),
+            {"start": "2024-02-29", "end": "2024-03-01"},
+        ),
+    ],
+)
+def test_get_formatted_dates(start_date, end_date, expected):
+    """Test get_formatted_dates function with various date inputs
+
+    Args:
+        start_date (datetime): Start date
+        end_date (datetime): End date
+        expected (dict): Expected formatted date strings
     """
-    result = prepare_data(input_data)
+    result = get_formatted_dates(start_date, end_date)
+    assert result == expected
 
-    assert result == expected_output
 
-    # Verify that the output is a list of dictionaries
-    assert isinstance(result, list)
-    assert all(isinstance(item, dict) for item in result)
+@pytest.mark.parametrize(
+    "test_results,test_table,expected_calls",
+    [
+        (
+            [{"id": 1}, {"id": 2}],  # Non-empty results
+            "test_table",
+            1,  # Should call upload_chunks_to_snowflake once
+        ),
+        (
+            [],  # Empty results
+            "empty_table",
+            0,  # Should not call upload_chunks_to_snowflake
+        ),
+        (
+            [{"id": i} for i in range(10000)],  # Large result set
+            "large_table",
+            1,  # Should still call upload_chunks_to_snowflake once
+        ),
+    ],
+)
+@mock.patch("extract.ecosystems.src.execute.upload_chunks_to_snowflake")
+def test_process_endpoint_results(
+    mock_upload, test_results, test_table, expected_calls
+):
+    """Test process_endpoint_results function with various scenarios
 
-    # Verify that all nested structures are flattened
-    for item in result:
-        assert all(not isinstance(value, (dict, list)) for value in item.values())
+    Args:
+        mock_upload: Mock of upload_chunks_to_snowflake function
+        test_results (list): Test data to process
+        test_table (str): Name of the target table
+        expected_calls (int): Expected number of calls to upload_chunks_to_snowflake
+    """
+    process_endpoint_results(test_results, test_table)
+
+    assert mock_upload.call_count == expected_calls
+
+    if expected_calls > 0:
+        mock_upload.assert_called_with(results=test_results, table=test_table)
+
+
+@pytest.mark.parametrize(
+    "test_input,expected_files,expected_calls",
+    [
+        (
+            [{"id": i} for i in range(7500)],  # Large dataset spanning multiple chunks
+            ["ecosystems_1.json", "ecosystems_2.json"],
+            2,
+        ),
+        (
+            [{"id": i} for i in range(4000)],  # Single chunk dataset
+            ["ecosystems_1.json"],
+            1,
+        ),
+        ([], [], 0),  # Empty dataset
+    ],
+)
+@mock.patch("extract.ecosystems.src.execute.upload_to_snowflake")
+def test_upload_chunks_to_snowflake(
+    mock_upload, test_input, expected_files, expected_calls
+):
+    """Test upload_chunks_to_snowflake function with various inputs
+
+    Args:
+        mock_upload: Mock of upload_to_snowflake function
+        test_input (list): Input data to be uploaded
+        expected_files (list): Expected file names to be created
+        expected_calls (int): Expected number of calls to upload_to_snowflake
+    """
+    test_table = "test_table"
+
+    upload_chunks_to_snowflake(test_input, test_table)
+
+    # Verify number of calls
+    assert mock_upload.call_count == expected_calls
+
+    # Verify each file upload call
+    if expected_calls > 0:
+        for file_name in expected_files:
+            mock_upload.assert_any_call(file=file_name, table_name=test_table)

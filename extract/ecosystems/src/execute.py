@@ -83,7 +83,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
 
         params = get_formatted_params(
             params_template=endpoint.get("params"),
-            formatted_start_date='2022-01-01', #formatted_start_date,
+            formatted_start_date=formatted_start_date,
             formatted_end_date=formatted_end_date,
             offset=current_offset,
             page_size=page_size,

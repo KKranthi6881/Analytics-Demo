@@ -10,7 +10,44 @@ WITH final AS (
   GROUP BY
     1, 2
 
+), container_registry_pl_daily AS (
+
+  SELECT
+    snapshot_day                                                                 AS date_day,
+    'gitlab-production'                                                          AS gcp_project_id,
+    'Cloud Storage'                                                              AS gcp_service_description,
+    'Standard Storage US Multi-region'                                           AS gcp_sku_description,
+    'registry'                                                                   AS infra_label,
+    NULL                                                                         AS env_label,
+    NULL                                                                         AS runner_label,
+    NULL                                                                         AS full_path,
+    LOWER(finance_pl_category)                                                   AS pl_category,
+    percent_container_registry_size                                              AS pl_percent,
+    'container_registry_pl_daily'                                                AS from_mapping
+  FROM final
+  WHERE snapshot_day > '2022-06-10'
+
+), container_registry_pl_daily_ext AS (
+
+  SELECT
+    snapshot_day                                                                 AS date_day,
+    'gitlab-production'                                                          AS gcp_project_id,
+    NULL                                                                         AS gcp_service_description,
+    NULL                                                                         AS gcp_sku_description,
+    'registry'                                                                   AS infra_label,
+    NULL                                                                         AS env_label,
+    NULL                                                                         AS runner_label,
+    NULL                                                                         AS full_path,
+    LOWER(finance_pl_category)                                                   AS pl_category,
+    percent_container_registry_size                                              AS pl_percent,
+    'container_registry_pl_daily'                                                AS from_mapping
+  FROM final
+  WHERE snapshot_day > '2022-06-10'
+
 )
 
 SELECT *
-FROM final
+FROM container_registry_pl_daily
+UNION ALL
+SELECT *
+FROM container_registry_pl_daily_ext

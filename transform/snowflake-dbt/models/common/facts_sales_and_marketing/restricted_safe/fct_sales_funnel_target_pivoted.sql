@@ -25,8 +25,8 @@ targets_with_dates AS (
       targets.kpi_name,
       targets.allocated_target,
       targets.allocated_target / dim_date.days_in_month_count AS daily_allocated_target -- used for targets "to date" i.e. what we should be on by a given date
-    FROM dim_date   
-    LEFT JOIN targets
+    FROM targets   
+    LEFT JOIN dim_date
       ON targets.first_day_of_month = dim_date.first_day_of_month
     
 ),
@@ -228,7 +228,7 @@ targets_to_date AS (
 
 -- Join all the target date grains together 
 final AS (
-  SELECT DISTINCT
+  SELECT DISTINCT -- Still to figure out why we get duplicates
     -- Dates targets
     targets_daily.target_date,
     targets_daily.target_month_date,
@@ -356,5 +356,5 @@ and target_date = '2023-04-01'
 
 -- TO DO once testing complete
 -- compare targets for each field in PROD for existing tables
--- remove DISTINCT
--- remove ORDER BY
+-- remove DISTINCT if possible
+-- check join keys

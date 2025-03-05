@@ -54,7 +54,7 @@ filtered_code_suggestion_events AS (
     dim_behavior_event.event_label,
     dim_behavior_event.event_property,
     code_suggestions_context.language,
-    code_suggestions_context.code_suggestions_context_delivery_type AS delivery_type,
+    code_suggestions_context.delivery_type,
     code_suggestions_context.model_engine,
     code_suggestions_context.model_name,
     code_suggestions_context.prefix_length,

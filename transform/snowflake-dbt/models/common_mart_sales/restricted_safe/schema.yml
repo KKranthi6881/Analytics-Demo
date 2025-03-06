@@ -1061,4 +1061,107 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
+  - name: bvs_ecosystems_document
+    description: '{{ doc("bvs_ecosystems_document") }}'
+    columns:
+      - name: unique_key
+      - name: account_name
+        description: '{{ doc("bvs_ecosystems_account_name") }}'
+      - name: collaborators
+        description: '{{ doc("bvs_ecosystems_collaborators") }}'
+      - name: crm_account_id
+        description: '{{ doc("bvs_ecosystems_crm_account_id") }}'
+      - name: crm_account_name
+        description: '{{ doc("bvs_ecosystems_crm_account_name") }}'
+      - name: crm_account_owner_email
+        description: '{{ doc("bvs_ecosystems_crm_account_owner_email") }}'
+      - name: crm_account_phone
+        description: '{{ doc("bvs_ecosystems_crm_account_phone") }}'
+      - name: crm_opportunity_id
+        description: '{{ doc("bvs_ecosystems_crm_opportunity_id") }}'
+      - name: crm_opportunity_name
+        description: '{{ doc("bvs_ecosystems_crm_opportunity_name") }}'
+      - name: crm_opportunity_owner_email
+        description: '{{ doc("bvs_ecosystems_crm_opportunity_owner_email") }}'
+      - name: crm_opportunity_phone
+        description: '{{ doc("bvs_ecosystems_crm_opportunity_phone") }}'
+      - name: demo
+        description: '{{ doc("bvs_ecosystems_demo") }}'
+      - name: document_name
+        description: '{{ doc("bvs_ecosystems_document_name") }}'
+      - name: document_status
+        description: '{{ doc("bvs_ecosystems_document_status") }}'
+      - name: id
+        description: '{{ doc("bvs_ecosystems_id") }}'
+      - name: updatehistory_created_at
+        description: '{{ doc("bvs_ecosystems_updatehistory_created_at") }}'
+      - name: updatehistory_created_by_id
+        description: '{{ doc("bvs_ecosystems_updatehistory_created_by_id") }}'
+      - name: updatehistory_created_by_username
+        description: '{{ doc("bvs_ecosystems_updatehistory_created_by_username") }}'
+      - name: updatehistory_last_updated_at
+        description: '{{ doc("bvs_ecosystems_updatehistory_last_updated_at") }}'
+      - name: updatehistory_updated_by_id
+        description: '{{ doc("bvs_ecosystems_updatehistory_updated_by_id") }}'
+      - name: updatehistory_updated_by_username
+        description: '{{ doc("bvs_ecosystems_updatehistory_updated_by_username") }}'
+      - name: uploaded_at
+        description: '{{ doc("bvs_ecosystems_uploaded_at") }}'
+  - name: bvs_ecosystems_cva
+    description: '{{ doc("bvs_ecosystems_cva") }}'
+    columns:
+      - name: account_name
+        description: '{{ doc("bvs_ecosystems_account_name") }}'
+      - name: active_external_collaborator
+        description: '{{ doc("bvs_ecosystems_active_external_collaborator") }}'
+      - name: active_internal_collaborator
+        description: '{{ doc("bvs_ecosystems_active_internal_collaborator") }}'
+      - name: active_partner_collaborator
+        description: '{{ doc("bvs_ecosystems_active_partner_collaborator") }}'
+      - name: crm_opportunity_id
+        description: '{{ doc("bvs_ecosystems_crm_opportunity_id") }}'
+      - name: collaborators
+        description: '{{ doc("bvs_ecosystems_collaborators") }}'
+      - name: count_of_vds_modifieds
+        description: '{{ doc("bvs_ecosystems_count_of_vds_modifieds") }}'
+      - name: discovery_modified
+        description: '{{ doc("bvs_ecosystems_discovery_modified") }}'
+      - name: document_id
+        description: '{{ doc("bvs_ecosystems_document_id") }}'
+      - name: effectiveness_score
+        description: '{{ doc("bvs_ecosystems_effectiveness_score") }}'
+      - name: includes_discovery
+        description: '{{ doc("bvs_ecosystems_includes_discovery") }}'
+      - name: investment_modified
+        description: '{{ doc("bvs_ecosystems_investment_modified") }}'
+      - name: demo
+        description: '{{ doc("bvs_ecosystems_demo") }}'
+      - name: lasted_edit_date,
+        description: '{{ doc("bvs_ecosystems_lasted_edit_date") }}'
+      - name: latest_editor
+        description: '{{ doc("bvs_ecosystems_latest_editor") }}'
+      - name: models_edits
+        description: '{{ doc("bvs_ecosystems_models_edits") }}'
+      - name: presentation_name
+        description: '{{ doc("bvs_ecosystems_presentation_name") }}'
+      - name: viewer_logs
+        description: '{{ doc("bvs_ecosystems_viewer_logs") }}'
+      - name: uploaded_at
+        description: '{{ doc("bvs_ecosystems_uploaded_at") }}'
+  - name: bvs_ecosystems_document_collaborator
+    description: '{{ doc("bvs_ecosystems_document_collaborator") }}'
+    columns:
+      - name: unique_key
+        description: '{{ doc("bvs_ecosystems_unique_key") }}'
+      - name: access_level
+        description: '{{ doc("bvs_ecosystems_access_level") }}'
+      - name: document_visible
+        description: '{{ doc("bvs_ecosystems_document_visible") }}'
+      - name: id
+        description: '{{ doc("bvs_ecosystems_id") }}'
+      - name: user_id
+        description: '{{ doc("bvs_ecosystems_user_id") }}'
+      - name: user_name
+        description: '{{ doc("bvs_ecosystems_user_name") }}'
+
 

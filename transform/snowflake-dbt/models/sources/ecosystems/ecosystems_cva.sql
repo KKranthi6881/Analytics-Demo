@@ -2,7 +2,7 @@
 WITH base AS (
 
   SELECT *
-  FROM source('ecosystem', 'cva'),
+  FROM {{ source('ecosystems', 'cva') }}
 
 ), extracted AS (
 
@@ -31,8 +31,8 @@ WITH base AS (
          VALUE:"Presentation Name"::VARCHAR             AS presentation_name,
          VALUE:"Viewer Logs"::VARCHAR                   AS viewer_logs,
          uploaded_at::TIMESTAMP                         AS uploaded_at
-    FROM extracted,
-    LATERAL FLATTEN(INPUT => json_text)
+  FROM extracted,
+  LATERAL FLATTEN(INPUT => json_text)
 
 ), deduped AS (
 

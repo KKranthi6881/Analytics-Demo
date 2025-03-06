@@ -278,8 +278,7 @@ models:
         +schema: e2e_metrics
 
       ecosystems:
-        +schema: restricted_safe_common_mart_sales
-        +tags: ["safe"]
+        +schema: ecosystems
 
       elastic_billing:
         +materialized: table

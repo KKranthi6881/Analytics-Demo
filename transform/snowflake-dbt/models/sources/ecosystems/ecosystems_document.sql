@@ -2,7 +2,7 @@
 WITH base AS (
 
   SELECT *
-  FROM source('ecosystem', 'document'),
+  FROM {{ source('ecosystems', 'document') }}
 
 ), extracted AS (
 
@@ -12,9 +12,7 @@ WITH base AS (
 
 ), formatted AS (
 
-  SELECT {{ dbt_utils.generate_surrogate_key(['account_name', 'id', 'document_name']) }}
-                                                                AS unique_key,
-         VALUE:"accountName"::VARCHAR                           AS account_name,
+  SELECT VALUE:"accountName"::VARCHAR                           AS account_name,
          VALUE:"collaborators"                                  AS collaborators,
          VALUE:"crmAccount":"id"::VARCHAR                       AS crm_account_id,
          VALUE:"crmAccount":"name"::VARCHAR                     AS crm_account_name,
@@ -35,12 +33,13 @@ WITH base AS (
          VALUE:"updateHistory":"lastUpdatedById"::VARCHAR       AS updatehistory_updated_by_id,
          VALUE:"updateHistory":"lastUpdatedByUsername"::VARCHAR AS updatehistory_updated_by_username,
          uploaded_at::TIMESTAMP                                 AS uploaded_at
-    FROM extracted,
-    LATERAL FLATTEN(INPUT => json_text)
+  FROM extracted,
+  LATERAL FLATTEN(INPUT => json_text)
 
 ), deduped AS (
 
-  SELECT *
+  SELECT {{ dbt_utils.generate_surrogate_key(['account_name', 'id', 'document_name']) }}  AS unique_key,
+         formatted.*
   FROM formatted
   QUALIFY ROW_NUMBER() OVER (PARTITION BY unique_key ORDER BY uploaded_at DESC) = 1
 

@@ -61,20 +61,7 @@
     COALESCE(SPLIT_PART(mart_crm_opportunity.report_role_level_3, '_', 3),SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2) )                         AS report_role_level_3_clean,
     mart_crm_opportunity.report_role_level_4,
     mart_crm_opportunity.report_role_level_5,
-    CASE
-    WHEN mart_crm_opportunity.report_role_level_1 = 'APJ' THEN 'APJ'
-    WHEN mart_crm_opportunity.report_role_level_1 = 'SMB' THEN 'SMB'
-    WHEN mart_crm_opportunity.report_role_level_1 = 'PUBSEC' THEN 'PUBSEC'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'AMER_COMM' THEN 'AMER COMM'
-    WHEN mart_crm_opportunity.report_role_level_1 = 'AMER' THEN 'AMER ENT'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_COMM' THEN 'EMEA COMM'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_NEUR' THEN 'EMEA NEUR'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_DACH' THEN 'EMEA DACH'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_SEUR' THEN 'EMEA SEUR'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_META' THEN 'EMEA META'
-    WHEN mart_crm_opportunity.report_role_level_2 = 'EMEA_TELCO' THEN 'EMEA TELCO'
-    END          
-    AS pipe_council_grouping,
+    mart_crm_opportunity.pipe_council_grouping,
     mart_crm_opportunity.parent_crm_account_territory,
     mart_crm_opportunity.parent_crm_account_sales_segment,
     mart_crm_opportunity.parent_crm_account_geo,
@@ -84,6 +71,7 @@
     mart_crm_opportunity.created_date AS opp_created_date,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.order_type,
+    mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
@@ -120,7 +108,7 @@
     LEFT JOIN mart_crm_account 
       ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
     WHERE sdr_bdr_user_id IS NOT NULL 
-      AND stage_1_discovery_date >= '2021-02-01' 
+      AND stage_1_discovery_date >= '2023-02-01' 
 
 ), merged_person_base AS (
 
@@ -176,7 +164,7 @@
   INNER JOIN sales_dev_opps 
     ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
       OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id 
-  WHERE activity_date >= '2021-01-01'
+  WHERE activity_date >= '2023-01-01'
   UNION
   SELECT 
     mart_crm_task.task_id AS activity_id,
@@ -196,7 +184,7 @@
     ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
   LEFT JOIN dim_date 
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
-  WHERE activity_date >= '2021-01-01'
+  WHERE activity_date >= '2023-01-01'
 
 ), activity_final AS (
 
@@ -419,6 +407,7 @@
     opp_to_lead.close_date,
     opp_to_lead.activity_to_sao_days,
     opp_to_lead.order_type,
+    opp_to_lead.opportunity_category,
     opp_to_lead.stage_name,
     opp_to_lead.product_category,
     opp_to_lead.product_details,
@@ -638,6 +627,7 @@
     opps_missing_link.close_date,
     opps_missing_link.activity_to_sao_days,
     opps_missing_link.order_type,
+    opps_missing_link.opportunity_category,
     opps_missing_link.stage_name,
     opps_missing_link.product_category,
     opps_missing_link.product_details,

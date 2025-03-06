@@ -245,6 +245,7 @@ final AS (
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
+    close_date.fiscal_quarter_name_fy                                                                 AS close_fiscal_quarter_name,
     90 - DATEDIFF(DAY, base.snapshot_date, close_date.last_day_of_fiscal_quarter)                     AS close_day_of_fiscal_quarter_normalised,
     arr_created_date.fiscal_quarter_name_fy                                                           AS arr_created_fiscal_quarter_name,
     arr_created_date.first_day_of_fiscal_quarter                                                      AS arr_created_fiscal_quarter_date,
@@ -948,6 +949,9 @@ final AS (
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+
+    {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
+    close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 
     -- This code calculates sales metrics without specific quarter alignment
     IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,

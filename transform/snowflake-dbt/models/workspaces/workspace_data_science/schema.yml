@@ -1,6 +1,8 @@
 version: 2
 
 models:
+  - name: monthly_hg_technographics_by_account
+    description: Monthly snapshot data for accounts with HG Insights Technographic data. Unique at crm_account_id | snapshot_month
   - name: monthly_stage_usage_by_account
     data_tests:
       - dbt_utils.unique_combination_of_columns:

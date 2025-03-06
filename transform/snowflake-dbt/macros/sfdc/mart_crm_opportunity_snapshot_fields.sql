@@ -339,6 +339,7 @@ final AS (
     close_date.first_day_of_fiscal_quarter                          AS close_fiscal_quarter_date,
     close_date.fiscal_quarter_name_fy                               AS close_fiscal_quarter_name,
     close_date.fiscal_year                                          AS close_fiscal_year,
+    fct_crm_opportunity.close_fiscal_quarter_name_for_pipegen_grouping,
     stage_0_pending_acceptance_date.date_actual                     AS stage_0_pending_acceptance_date,
     stage_0_pending_acceptance_date.first_day_of_month              AS stage_0_pending_acceptance_month,
     stage_0_pending_acceptance_date.first_day_of_fiscal_quarter     AS stage_0_pending_acceptance_fiscal_quarter_date,

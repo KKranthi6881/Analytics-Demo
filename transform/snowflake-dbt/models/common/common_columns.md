@@ -4162,6 +4162,16 @@ Finance allocation for Profit & Loss reporting. This buckets internal costs into
 
 {% enddocs %}
 
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
+
+{% enddocs %}
+
 {% docs commit_count %}
 
 Total commits associated with a project

@@ -4,10 +4,10 @@
     unique_key='behavior_structured_event_pk',
     tags=["mnpi_exception", "product"],
     on_schema_change='sync_all_columns',
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    post_hook=["{{ update_account_names() }}"]
   )
 }}
-
 
 {{ simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
@@ -18,7 +18,7 @@
     ('prep_crm_account', 'prep_crm_account'),
     ('dim_installation', 'dim_installation'),
     ('fct_ping_instance_metric', 'fct_ping_instance_metric')
-]) }},
+]) }}
 
 code_suggestion_context AS (
 

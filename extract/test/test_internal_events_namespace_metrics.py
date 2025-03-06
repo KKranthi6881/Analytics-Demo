@@ -378,37 +378,37 @@ def test_filter_metrics(internal_events_namespace_metrics_absolute_path):
         {
             "data_source": "redis",
             "status": "active",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "redis_hll",
             "status": "active",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "internal_events",
             "status": "active",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "some_invalid_data_source",
             "status": "active",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "redis",
             "status": "inactive",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "redis_hll",
             "status": "deprecated",
-            "counter_name": existing_metric,
+            "key_path": existing_metric,
         },
         {
             "data_source": "internal_events",
             "status": "active",
-            "counter_name": "some_invalid_metric",
+            "key_path": "some_invalid_metric",
         },
     ]
 
@@ -570,7 +570,9 @@ def test_get_additional_filters(sql_generate, metrics, is_backfill, expected_res
     "RUNALL" not in environ,
     reason="Takes too long if run in the pipeline, want to run locally only",
 )
-def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
+def test_validate_metrics_transformed_file(
+    internal_events_namespace_metrics_absolute_path,
+):
     """
     Validate transformed file
     if you want to run it locally, execute the command:
@@ -578,18 +580,20 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
     Check variable:
         echo $RUNALL
     """
-    metrics_raw = internal_events_namespace_metrics.util.get_response(
-        url=internal_events_namespace_metrics.url
+    metrics_raw = internal_events_namespace_metrics_absolute_path.util.get_response(
+        url=internal_events_namespace_metrics_absolute_path.url
     )
     metrics_prepared = yaml.safe_load(metrics_raw.text)
 
-    metrics_prepared = internal_events_namespace_metrics.filter_metrics(
+    metrics_prepared = internal_events_namespace_metrics_absolute_path.filter_metrics(
         metrics=metrics_prepared
     )
 
-    internal_events_namespace_metrics.is_backfill = True
-    metrics_prepared = internal_events_namespace_metrics.generate_sql_metrics(
-        metrics_data=metrics_prepared
+    internal_events_namespace_metrics_absolute_path.is_backfill = True
+    metrics_prepared = (
+        internal_events_namespace_metrics_absolute_path.generate_sql_metrics(
+            metrics_data=metrics_prepared
+        )
     )
 
     def validate_metric(metric):

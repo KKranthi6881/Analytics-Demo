@@ -2228,6 +2228,7 @@ roles:
             - prod.workspace_marketing.user_unsubscribed_message_type
             - prod.restricted_safe_workspace_marketing.rpt_create_partner_touchpoints
             - prod.workspace_marketing.wk_rpt_giltab_16_expiring_tokens
+            - prod.restricted_safe_workspace_marketing.rpt_product_usage_marketing
   - influx_db:
       privileges:
         databases:
@@ -2256,6 +2257,20 @@ roles:
           read:
             - raw.iterable.*
             - prep.iterable.*
+  - just_global_campaigns:
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.just_global_campaigns
+            - prep.just_global_campaigns
+        tables:
+          read:
+            - raw.just_global_campaigns.*
+            - prep.just_global_campaigns.*
   - level_up_sensitive:
       privileges:
         databases:
@@ -2504,6 +2519,35 @@ roles:
           read:
             - raw.commonroom.*
             - prep.commonroom.*
+  - gong:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.gong
+        tables:
+          read:
+            - prep.gong.*
+  - gong_sensitive:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.gong
+            - prep.gong_sensitive
+        tables:
+          read:
+            - raw.gong.*
+            - prep.gong_sensitive.*
   - restricted_workspace_people:
       warehouses:
         - reporting
@@ -4593,6 +4637,8 @@ roles:
         - xactly
         - zendesk
         - sensitive_pii_data_viewer
+        - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:
@@ -4844,6 +4890,8 @@ roles:
         - static_sensitive
         - snowflake_analyst_safe
         - xactly
+        - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:
@@ -5153,6 +5201,7 @@ roles:
         - dbt_local_developer
         - facebook_ads
         - iterable
+        - just_global_campaigns
         - linkedin_ads
         - mailgun
         - rally
@@ -5613,6 +5662,7 @@ roles:
         - customers_db
         - analyst_marketing
         - data_team_analyst
+        - salesforce_sandbox
         - snowflake_analyst_safe
         - xactly
         - zuora_query_api_sandbox
@@ -5735,9 +5785,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - sguyon:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - kkloss:
@@ -5943,6 +5990,11 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - balasankar:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - kinsingh:
@@ -6375,6 +6427,7 @@ roles:
       member_of:
         - analyst_marketing_sensitive
         - entitlement
+        - just_global_campaigns
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6954,10 +7007,6 @@ users:
       can_login: true
       member_of:
         - mmagoma
-  - sguyon:
-      can_login: true
-      member_of:
-        - sguyon
   - kkloss:
       can_login: true
       member_of:
@@ -7170,6 +7219,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - balasankar:
+      can_login: true
+      member_of:
+        - balasankar
   - bfulton:
       can_login: true
       member_of:

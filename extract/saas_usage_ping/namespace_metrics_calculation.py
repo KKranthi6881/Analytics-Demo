@@ -316,8 +316,10 @@ class NamespaceMetricsCalculation:
         if run_backfill:
             namespace_queries = self.filter_backfill_queries(namespace_queries)
 
+        info(f"\nNumber of namespace_queries in total: {len(namespace_queries)}")
         start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
         namespace_queries = namespace_queries[start_slice:end_slice]
+        info(f"\nNumber of namespace_queries in this chunk: {len(namespace_queries)}")
         return namespace_queries
 
     def run(self, run_backfill: bool = False):

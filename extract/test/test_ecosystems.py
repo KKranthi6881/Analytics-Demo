@@ -2,6 +2,7 @@
 Test unit for EcoSystems
 """
 
+from collections import namedtuple
 from datetime import datetime
 from unittest import mock
 
@@ -14,6 +15,17 @@ from extract.ecosystems.src.execute import (
     get_formatted_params,
     process_endpoint_results,
     upload_chunks_to_snowflake,
+)
+
+ParamConfig = namedtuple(
+    "ParamConfig",
+    [
+        "params_template",
+        "formatted_start_date",
+        "formatted_end_date",
+        "offset",
+        "page_size",
+    ],
 )
 
 
@@ -39,53 +51,58 @@ def test_get_chunks(test_input, chunk_size, expected):
 
 
 @pytest.mark.parametrize(
-    "template,start_date,end_date,offset,page_size,expected",
+    "param_config,expected",
     [
         (
-            "start=%s&end=%s&offset=%s&limit=%s",
-            "2024-01-01",
-            "2024-01-02",
-            0,
-            100,
+            ParamConfig(
+                params_template="start=%s&end=%s&offset=%s&limit=%s",
+                formatted_start_date="2024-01-01",
+                formatted_end_date="2024-01-02",
+                offset=0,
+                page_size=100,
+            ),
             "start=2024-01-01&end=2024-01-02&offset=0&limit=100",
         ),
         (
-            "start=%s&end=%s&offset=%s&limit=%s",
-            "2023-12-31",
-            "2024-01-01",
-            50,
-            200,
+            ParamConfig(
+                params_template="start=%s&end=%s&offset=%s&limit=%s",
+                formatted_start_date="2023-12-31",
+                formatted_end_date="2024-01-01",
+                offset=50,
+                page_size=200,
+            ),
             "start=2023-12-31&end=2024-01-01&offset=50&limit=200",
         ),
         (
-            "start=%s&end=%s&offset=%s&limit=%s",
-            "2024-02-29",
-            "2024-03-01",
-            1000,
-            50,
+            ParamConfig(
+                params_template="start=%s&end=%s&offset=%s&limit=%s",
+                formatted_start_date="2024-02-29",
+                formatted_end_date="2024-03-01",
+                offset=1000,
+                page_size=50,
+            ),
             "start=2024-02-29&end=2024-03-01&offset=1000&limit=50",
         ),
     ],
 )
-def test_get_formatted_params(
-    template, start_date, end_date, offset, page_size, expected
-):
+def test_get_formatted_params(param_config, expected):
     """Test get_formatted_params function with various inputs
 
     Args:
-        template (str): URL parameter template string
-        start_date (str): Start date in YYYY-MM-DD format
-        end_date (str): End date in YYYY-MM-DD format
-        offset (int): Pagination offset
-        page_size (int): 100
+        param_config (ParamConfig): A namedtuple containing:
+            - params_template (str): URL parameter template string
+            - formatted_start_date (str): Start date in YYYY-MM-DD format
+            - formatted_end_date (str): End date in YYYY-MM-DD format
+            - offset (int): Pagination offset
+            - page_size (int): Number of items per page
         expected (str): Expected formatted parameter string
     """
     result = get_formatted_params(
-        params_template=template,
-        formatted_start_date=start_date,
-        formatted_end_date=end_date,
-        offset=offset,
-        page_size=page_size,
+        params_template=param_config.params_template,
+        formatted_start_date=param_config.formatted_start_date,
+        formatted_end_date=param_config.formatted_end_date,
+        offset=param_config.offset,
+        page_size=param_config.page_size,
     )
     assert result == expected
 

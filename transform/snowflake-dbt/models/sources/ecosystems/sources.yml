@@ -16,4 +16,4 @@ sources:
 
     tables:
       - name: document
-      - name: bva
+      - name: cva

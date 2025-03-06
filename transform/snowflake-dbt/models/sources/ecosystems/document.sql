@@ -1,17 +1,14 @@
 
-WITH unioned AS (
+WITH base AS (
 
-  {{ union_tables(
-    [
-        source('ecosystem', 'document'),
-    ])
-  }}
+  SELECT *
+  FROM source('ecosystem', 'document'),
 
 ), extracted AS (
 
   SELECT try_parse_json(jsontext) AS json_text,
          uploaded_at              AS uploaded_at
-    FROM unioned
+    FROM base
 
 ), formatted AS (
 

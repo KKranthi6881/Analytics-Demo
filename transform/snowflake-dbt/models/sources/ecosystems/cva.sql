@@ -1,22 +1,36 @@
 
-WITH unioned AS (
+WITH base AS (
 
-  {{ union_tables(
-    [
-        source('ecosystem', 'cva'),
-    ])
-  }}
+  SELECT *
+  FROM source('ecosystem', 'cva'),
 
 ), extracted AS (
 
   SELECT try_parse_json(jsontext) AS json_text,
          uploaded_at              AS uploaded_at
-    FROM unioned
+    FROM base
 
 ), formatted AS (
 
-  SELECT {{ dbt_utils.generate_surrogate_key(['pi_name', 'org_name', 'pi_definition','is_key','is_public','is_embedded','pi_target', 'pi_metric_target_name', 'pi_monthly_recorded_targets', 'pi_monthly_estimated_targets', 'pi_url']) }} AS unique_key,
-
+  SELECT VALUE:"Account"::VARCHAR                       AS account_name,
+         VALUE:"Active External Collaborators"::NUMBER  AS active_external_collaborator,
+         VALUE:"Active Internal Collaborators"::NUMBER  AS active_internal_collaborator,
+         VALUE:"Active Partner Collaborators"::NUMBER   AS active_partner_collaborator,
+         VALUE:"CRM Opp ID"::VARCHAR                    AS crm_opportunity_id,
+         VALUE:"Collaborators"::VARCHAR                 AS collaborators,
+         VALUE:"Count of VDs Modified"::NUMBER          AS count_of_vds_modifieds,
+         VALUE:"Discovery Modified"::BOOLEAN            AS discovery_modified,
+         VALUE:"Document ID"::NUMBER                    AS document_id,
+         VALUE:"Effectiveness Score"::FLOAT             AS effectiveness_score,
+         VALUE:"Includes Discovery"::BOOLEAN            AS includes_discovery,
+         VALUE:"Investment Modified"::BOOLEAN           AS intertment_modified,
+         VALUE:"Is Demo"::BOOLEAN                       AS is_demo,
+         NULLIF(VALUE:"Latest Edit Date",'')::TIMESTAMP AS lasted_edit_date,
+         VALUE:"Latest Editor"::VARCHAR                 AS latest_editor,
+         VALUE:"Model Edits"::NUMBER                    AS models_edits,
+         VALUE:"Presentation Name"::VARCHAR             AS presentation_name,
+         VALUE:"Viewer Logs"::VARCHAR                   AS viewer_logs,
+         uploaded_at::TIMESTAMP                         AS uploaded_at
     FROM extracted,
     LATERAL FLATTEN(INPUT => json_text)
 
@@ -24,7 +38,7 @@ WITH unioned AS (
 
   SELECT *
   FROM formatted
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY domain, id ORDER BY uploaded_at DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY account_name, presentation_name ORDER BY uploaded_at DESC) = 1
 
 )
 

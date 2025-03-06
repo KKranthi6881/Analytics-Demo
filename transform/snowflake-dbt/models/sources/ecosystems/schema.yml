@@ -51,7 +51,41 @@ models:
   - name: cva
     description: '{{ doc("ecosystems_cva") }}'
     columns:
-      - name: domain
-        description: '{{ doc("ecosystems_cva") }}'
-        data_tests:
-          - not_null
+      - name: account_name 
+        description: '{{ doc("ecosystems_account_name ") }}'
+      - name: active_external_collaborator 
+        description: '{{ doc("ecosystems_active_external_collaborator ") }}'
+      - name: active_internal_collaborator 
+        description: '{{ doc("ecosystems_active_internal_collaborator ") }}'
+      - name: active_partner_collaborator 
+        description: '{{ doc("ecosystems_active_partner_collaborator ") }}'
+      - name: crm_opportunity_id 
+        description: '{{ doc("ecosystems_crm_opportunity_id ") }}'
+      - name: collaborators 
+        description: '{{ doc("ecosystems_collaborators ") }}'
+      - name: count_of_vds_modifieds 
+        description: '{{ doc("ecosystems_count_of_vds_modifieds ") }}'
+      - name: discovery_modified 
+        description: '{{ doc("ecosystems_discovery_modified ") }}'
+      - name: document_id 
+        description: '{{ doc("ecosystems_document_id ") }}'
+      - name: effectiveness_score, 
+        description: '{{ doc("ecosystems_effectiveness_score") }}'
+      - name: includes_discovery 
+        description: '{{ doc("ecosystems_includes_discovery ") }}'
+      - name: intertment_modified 
+        description: '{{ doc("ecosystems_intertment_modified ") }}'
+      - name: is_demo 
+        description: '{{ doc("ecosystems_is_demo ") }}'
+      - name: lasted_edit_date, 
+        description: '{{ doc("ecosystems_lasted_edit_date") }}'
+      - name: latest_editor 
+        description: '{{ doc("ecosystems_latest_editor ") }}'
+      - name: models_edits 
+        description: '{{ doc("ecosystems_models_edits ") }}'
+      - name: presentation_name 
+        description: '{{ doc("ecosystems_presentation_name ") }}'
+      - name: viewer_logs 
+        description: '{{ doc("ecosystems_viewer_logs ") }}'
+      - name: uploaded_at 
+        description: '{{ doc("ecosystems_uploaded_at ") }}'

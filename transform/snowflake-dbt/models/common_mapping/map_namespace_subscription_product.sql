@@ -58,7 +58,11 @@ between the subscription_created_datetime (adjusted for the first version of a s
         ]
       )
     }}                                        AS primary_key,
-    prep_date.is_current_date
+    prep_date.is_current_date,
+    CASE 
+      WHEN prep_charge_mrr_daily_latest.mrr > 0 THEN TRUE 
+      ELSE FALSE
+    END AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN prep_charge_mrr_daily
     ON prep_charge_mrr_daily_latest.dim_subscription_id_original = prep_charge_mrr_daily.dim_subscription_id_original

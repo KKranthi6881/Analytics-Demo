@@ -123,6 +123,7 @@ Filters:
     map_installation_subscription_product.dim_subscription_id_original,
     map_installation_subscription_product.dim_installation_id,
     map_installation_subscription_product.dim_crm_account_id,
+    map_installation_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))             AS product_rate_plan_category_general
@@ -185,6 +186,7 @@ Filters:
     map_namespace_subscription_product.dim_subscription_id_original,
     map_namespace_subscription_product.dim_namespace_id,
     map_namespace_subscription_product.dim_crm_account_id,
+    map_namespace_subscription_product.is_positive_mrr,
     dim_crm_account.crm_account_name,
     dim_product_detail.*,
     TRIM(SPLIT_PART(SPLIT_PART(dim_product_detail.product_rate_plan_category, '(', 1), '- ', 2))              AS product_rate_plan_category_general
@@ -236,13 +238,9 @@ paid_duo_namespace AS (
     namespace_sub_product.dim_namespace_id,
     TRUE AS has_paid_duo_namespace
   FROM namespace_sub_product
-  INNER JOIN mart_arr
-    ON namespace_sub_product.dim_subscription_id = mart_arr.dim_subscription_id
-    AND DATE_TRUNC('MONTH', namespace_sub_product.date_actual) = mart_arr.arr_month
-    AND namespace_sub_product.dim_product_detail_id = mart_arr.dim_product_detail_id
   WHERE 
     namespace_sub_product.product_rate_plan_name ILIKE '%duo%'
-    AND mart_arr.arr > 0
+    AND namespace_sub_product.is_positive_mrr 
 ),
 
 paid_duo_installation AS (
@@ -252,13 +250,9 @@ paid_duo_installation AS (
     installation_sub_product.dim_installation_id,
     TRUE AS has_paid_duo_installation
   FROM installation_sub_product
-  INNER JOIN mart_arr
-    ON installation_sub_product.dim_subscription_id = mart_arr.dim_subscription_id
-    AND DATE_TRUNC('MONTH', installation_sub_product.date_actual) = mart_arr.arr_month
-    AND installation_sub_product.dim_product_detail_id = mart_arr.dim_product_detail_id
   WHERE 
     installation_sub_product.product_rate_plan_name ILIKE '%duo%'
-    AND mart_arr.arr > 0
+    AND installation_sub_product.is_positive_mrr 
 
 ), joined AS (
 

@@ -12,7 +12,11 @@ final AS (
       TRIM(events.value['name'], '"'),
       TRIM(data_by_row['options']['event'], '"')
     ) AS redis_event,
-    TRIM(events.value['filter']['label'], '"') AS filter_label,
+    COALESCE(
+      TRIM(events.value['filter']['label'], '"'),
+      TRIM(events.value['filter']['property'], '"'),
+      TRIM(events.value['filter']['custom_key'], '"')
+    ) AS filter_label,
     metrics.metrics_status,
     metrics.time_frame,
     metrics.data_source,
@@ -25,7 +29,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@mdrussell",
+    updated_by="@chrissharp",
     created_date="2022-12-02",
-    updated_date="2024-09-18"
+    updated_date="2025-03-06"
 ) }}

@@ -119,7 +119,7 @@ prepare-dbt:
 	cd transform/snowflake-dbt/ && poetry install
 
 prepare-dbt-fix:
-	python3 -m pip install poetry==1.5.1 --break-system-packages
+	python3 -m pip install poetry==1.5.1
 	cd transform/snowflake-dbt/ && poetry install
 	"$(DBT_DEPS)"
 

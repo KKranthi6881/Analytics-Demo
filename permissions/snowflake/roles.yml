@@ -2525,15 +2525,12 @@ roles:
       privileges:
         databases:
           read:
-            - raw
             - prep
         schemas:
           read:
-            - raw.gong
             - prep.gong
         tables:
           read:
-            - raw.gong.*
             - prep.gong.*
   - gong_sensitive:
       warehouses:

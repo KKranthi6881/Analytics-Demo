@@ -2228,6 +2228,7 @@ roles:
             - prod.workspace_marketing.user_unsubscribed_message_type
             - prod.restricted_safe_workspace_marketing.rpt_create_partner_touchpoints
             - prod.workspace_marketing.wk_rpt_giltab_16_expiring_tokens
+            - prod.restricted_safe_workspace_marketing.rpt_product_usage_marketing
   - influx_db:
       privileges:
         databases:
@@ -2256,6 +2257,20 @@ roles:
           read:
             - raw.iterable.*
             - prep.iterable.*
+  - just_global_campaigns:
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.just_global_campaigns
+            - prep.just_global_campaigns
+        tables:
+          read:
+            - raw.just_global_campaigns.*
+            - prep.just_global_campaigns.*
   - level_up_sensitive:
       privileges:
         databases:
@@ -5153,6 +5168,7 @@ roles:
         - dbt_local_developer
         - facebook_ads
         - iterable
+        - just_global_campaigns
         - linkedin_ads
         - mailgun
         - rally
@@ -5735,9 +5751,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - sguyon:
-      member_of:
-        - snowflake_analyst
       warehouses:
         - dev_xs
   - kkloss:
@@ -5928,6 +5941,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jaltherr:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ndular:
       member_of:
         - snowflake_analyst
@@ -5938,6 +5956,11 @@ roles:
         - analyst_sales
         - dbt_local_developer
         - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
+  - balasankar:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - kinsingh:
@@ -6188,6 +6211,26 @@ roles:
         - zuora_revenue_secure_share
       warehouses:
         - dev_xs
+  - iwoodhouse:
+      member_of:
+        - analyst_sales
+        - level_up_sensitive
+        - snowflake_analyst_safe
+        - static_sensitive
+      warehouses:
+        - dev_xs
+  - nhertz:
+      member_of:
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
+      warehouses:
+        - dev_xs
+  - ttavares:
+      member_of:
+        - snowflake_analyst_safe
+        - gitlab_dotcom_prep
+      warehouses:
+        - dev_xs
   - kgeorgeson:
       member_of:
         - analyst_sales
@@ -6350,15 +6393,11 @@ roles:
       member_of:
         - analyst_marketing_sensitive
         - entitlement
+        - just_global_campaigns
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
         - dev_l
-  - dpoosarla:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - scosentino:
       member_of:
         - snowflake_analyst
@@ -6934,10 +6973,6 @@ users:
       can_login: true
       member_of:
         - mmagoma
-  - sguyon:
-      can_login: true
-      member_of:
-        - sguyon
   - kkloss:
       can_login: true
       member_of:
@@ -7062,10 +7097,6 @@ users:
       can_login: true
       member_of:
         - stejacks
-  - dpoosarla:
-      can_login: true
-      member_of:
-        - dpoosarla
   - vli:
       can_login: true
       member_of:
@@ -7114,6 +7145,10 @@ users:
       can_login: true
       member_of:
         - tlee
+  - jaltherr:
+      can_login: true
+      member_of:
+        - jaltherr
   - jjanes:
       can_login: true
       member_of:
@@ -7150,6 +7185,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - balasankar:
+      can_login: true
+      member_of:
+        - balasankar
   - bfulton:
       can_login: true
       member_of:
@@ -7186,6 +7225,18 @@ users:
       can_login: true
       member_of:
         - vmishra
+  - iwoodhouse:
+      can_login: true
+      member_of:
+        - iwoodhouse
+  - nhertz:
+      can_login: true
+      member_of:
+        - nhertz
+  - ttavares:
+      can_login: true
+      member_of:
+        - ttavares
   - aphillips:
       can_login: true
       member_of:

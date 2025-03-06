@@ -1,6 +1,5 @@
 {% macro get_opportunity_flag_fields() %}
     {% set opportunity_flag_fields = [
-        'is_live',
         'is_won',
         'valid_deal_count',
         'is_closed',

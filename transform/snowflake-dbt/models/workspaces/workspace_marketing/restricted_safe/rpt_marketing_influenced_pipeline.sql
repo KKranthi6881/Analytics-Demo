@@ -159,20 +159,7 @@ SELECT
   COALESCE(SPLIT_PART(live.report_role_level_3, '_', 3),SPLIT_PART(live.report_role_level_2, '_', 2) )                         AS report_role_level_3_clean,
   live.report_role_level_4,
   live.report_role_level_5,
-  CASE
-  WHEN live.report_role_level_1 = 'APJ' THEN 'APJ'
-  WHEN live.report_role_level_1 = 'SMB' THEN 'SMB'
-  WHEN live.report_role_level_1 = 'PUBSEC' THEN 'PUBSEC'
-  WHEN live.report_role_level_2 = 'AMER_COMM' THEN 'AMER COMM'
-  WHEN live.report_role_level_1 = 'AMER' THEN 'AMER ENT'
-  WHEN live.report_role_level_2 = 'EMEA_COMM' THEN 'EMEA COMM'
-  WHEN live.report_role_level_2 = 'EMEA_NEUR' THEN 'EMEA NEUR'
-  WHEN live.report_role_level_2 = 'EMEA_DACH' THEN 'EMEA DACH'
-  WHEN live.report_role_level_2 = 'EMEA_SEUR' THEN 'EMEA SEUR'
-  WHEN live.report_role_level_2 = 'EMEA_META' THEN 'EMEA META'
-  WHEN live.report_role_level_2 = 'EMEA_TELCO' THEN 'EMEA TELCO'
-  END          
-  AS pipe_council_grouping,  
+  live.pipe_council_grouping,
 
   --Flags
   live.is_sao,

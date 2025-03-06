@@ -89,7 +89,9 @@ CUSTOMERS_DB_PASS = Secret("env", "CUSTOMERS_DB_PASS", "airflow", "CUSTOMERS_DB_
 CUSTOMERS_DB_HOST = Secret("env", "CUSTOMERS_DB_HOST", "airflow", "CUSTOMERS_DB_HOST")
 CUSTOMERS_DB_NAME = Secret("env", "CUSTOMERS_DB_NAME", "airflow", "CUSTOMERS_DB_NAME")
 
-ECOSYSTEMS_API_KEY = Secret("env", "ECOSYSTEMS_API_KEY", "airflow", "ECOSYSTEMS_API_KEY")
+ECOSYSTEMS_API_KEY = Secret(
+    "env", "ECOSYSTEMS_API_KEY", "airflow", "ECOSYSTEMS_API_KEY"
+)
 
 # GitLab Profiler DB
 GITLAB_COM_DB_USER = Secret(

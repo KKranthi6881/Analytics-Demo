@@ -29,6 +29,7 @@ final AS (
       'sales_qualified_source',
       'sales_qualified_source_grouped',
       'close_fiscal_quarter_date',
+      'close_fiscal_quarter_name_for_pipegen_grouping',
       'created_fiscal_quarter_date',
       'arr_created_fiscal_quarter_date',
       'deal_path_live',
@@ -71,6 +72,7 @@ final AS (
     snapshot_last_day_of_fiscal_quarter,
 
     close_fiscal_quarter_date,
+    close_fiscal_quarter_name_for_pipegen_grouping,
     created_fiscal_quarter_date,
     arr_created_fiscal_quarter_date,
     landing_quarter_relative_to_arr_created_date,

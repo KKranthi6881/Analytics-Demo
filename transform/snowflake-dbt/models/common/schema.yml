@@ -11326,6 +11326,8 @@ models:
       description: '{{ doc("code_suggestions_installation_host_name") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: suggestion_source
       description: ' {{ doc("code_suggestions_suggestion_source") }} '
     - name: is_invoked

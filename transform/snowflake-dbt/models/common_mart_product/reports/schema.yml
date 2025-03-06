@@ -2057,6 +2057,8 @@ models:
       description: '{{ doc("code_suggestions_crm_account_names") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: product_deployment_type
       description: ' {{ doc("product_deployment_type") }} '
     - name: gsc_instance_version
@@ -2188,6 +2190,8 @@ models:
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_ids") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: dim_crm_account_ids
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: crm_account_names

@@ -9,7 +9,7 @@
     ('mart_ping_instance', 'mart_ping_instance'),
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
-    ('wk_license_billable_users', 'wk_license_billable_users'),
+    ('rpt_product_usage_health_score_account_calcs', 'rpt_product_usage_health_score_account_calcs'),
     ('dim_crm_account', 'dim_crm_account'),
     ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
 
@@ -130,16 +130,19 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
 
 duo_seat_assignments AS (
   SELECT
-    reporting_date,
-    DATE_TRUNC('month', reporting_date)::DATE AS reporting_month,
-    IFF(duo_pro_billable_users_coalesced IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    reporting_month,
+    dim_subscription_id,
+    dim_crm_account_id,
+    deployment_type,
+    IFF(duo_pro_license_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
     COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
-    COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced) AS seats_assigned,
-  FROM wk_license_billable_users
-  WHERE enterprise_agile_planning_license_users_zuora IS NULL -- Exclude Agile planning add-on
+    COALESCE(duo_pro_license_user_count, duo_enterprise_license_user_count) AS duo_license_user_count,
+    COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count) AS duo_billable_user_count,
+  FROM rpt_product_usage_health_score_account_calcs
+  WHERE duo_pro_license_user_count IS NOT NULL OR duo_enterprise_license_user_count IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY product_entity_id, add_on_type, reporting_month
-    ORDER BY reporting_date, seats_assigned NULLS LAST
+    ORDER BY duo_billable_user_count NULLS LAST
   ) = 1
 ),
 
@@ -170,16 +173,16 @@ final AS (
     a.is_duo_subscription_paid,
     MAX(a.major_minor_version_id)                                                                  
       AS major_minor_version_id,
-    ZEROIFNULL(MAX(a.duo_seats))                                                               
+    (MAX(s.duo_license_user_count))                                                               
       AS paid_duo_seats,
-    MAX(seats_assigned) AS count_seats_assigned,
+    MAX(s.duo_billable_user_count) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / paid_duo_seats)
       AS pct_usage_seat_utilization,
     IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)
       AS standard_pct_usage_seat_utilization,
-    count_seats_assigned / paid_duo_seats
+    ZEROIFNULL(count_seats_assigned / paid_duo_seats)
       AS pct_assignment_seat_utilization,
     IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)
       AS standard_pct_assignment_seat_utilization,
@@ -188,7 +191,7 @@ final AS (
     a.account_owner,
     a.parent_crm_account_geo,
     a.parent_crm_account_sales_segment,
-    a.parent_crm_account_industry, 
+    a.parent_crm_account_industry,
     a.technical_account_manager,
     a.turn_on_cloud_licensing,
     a.license_type,
@@ -202,7 +205,6 @@ final AS (
     AND s.reporting_month = a.reporting_month
     AND s.add_on_type = a.add_on_name
     AND s.product_entity_id IS NOT NULL
-    AND s.seats_assigned IS NOT NULL
   LEFT JOIN wk_rpt_ai_gateway_events_flattened_with_features AS aigw_events
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
     AND a.product_deployment = aigw_events.enabled_by_product_deployment_type
@@ -216,5 +218,5 @@ final AS (
     created_by="@eneuberger",
     updated_by="@utkarsh060",
     created_date="2024-05-07",
-    updated_date="2025-02-28"
+    updated_date="2025-03-06"
 ) }}

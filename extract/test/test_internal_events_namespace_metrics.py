@@ -32,12 +32,11 @@ def fixture_setup_metrics_file_path(internal_events_namespace_metrics):
     absolute_file_path = os.path.join(
         project_root,
         "saas_usage_ping",
-        "metrics_and_queries",
-        "internal_namespace_metrics_to_keep.yml",
+        internal_events_namespace_metrics.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE,
     )
 
     # Override with absolute path
-    internal_events_namespace_metrics.util.INTERNAL_NAMESPACE_METRICS_TO_KEEP_FILE = (
+    internal_events_namespace_metrics.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE = (
         absolute_file_path
     )
 

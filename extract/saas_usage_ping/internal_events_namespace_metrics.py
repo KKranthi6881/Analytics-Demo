@@ -210,7 +210,7 @@ class InternalEventsNamespaceMetrics:
     def get_metric_names_to_keep(self) -> list:
 
         metric_names = self.util.load_from_yml_file(
-            self.util.INTERNAL_NAMESPACE_METRICS_TO_KEEP_FILE
+            self.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE
         )
         return metric_names
 

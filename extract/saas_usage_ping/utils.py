@@ -65,8 +65,8 @@ class Utils:
     }
 
     # used for internal_namespace process
-    INTERNAL_NAMESPACE_METRICS_TO_KEEP_FILE = (
-        "metrics_and_queries/internal_namespace_metrics_to_keep.yml"
+    INTERNAL_EVENTS_METRICS_TO_KEEP_FILE = (
+        "metrics_and_queries/internal_events_metrics_to_keep.yml"
     )
 
     def __init__(self):
@@ -82,7 +82,7 @@ class Utils:
                 "table_name": "gitlab_dotcom_namespace",
             },
             "internal_events_namespace_metrics": {
-                "source_file": "metrics_and_queries/internal_namespace_metrics_to_keep.yml",
+                "source_file": self.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE,
                 "table_name": "internal_events_namespace_metrics",
             },
         }

@@ -2519,6 +2519,22 @@ roles:
           read:
             - raw.commonroom.*
             - prep.commonroom.*
+  - gong:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.gong
+            - prep.gong
+        tables:
+          read:
+            - raw.gong.*
+            - prep.gong.*
   - gong_sensitive:
       warehouses:
         - dev_xs
@@ -4625,6 +4641,7 @@ roles:
         - zendesk
         - sensitive_pii_data_viewer
         - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:
@@ -4877,6 +4894,7 @@ roles:
         - snowflake_analyst_safe
         - xactly
         - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:

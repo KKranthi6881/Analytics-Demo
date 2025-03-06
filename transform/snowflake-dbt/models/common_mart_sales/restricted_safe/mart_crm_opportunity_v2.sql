@@ -542,6 +542,14 @@ final as (
     AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
   LEFT JOIN dim_crm_account AS partner_account
     ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
+    
 )
-SELECT *
-FROM final
+
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@dnel",
+    updated_by="@dnel",
+    created_date="2025-02-01",
+    updated_date="2025-03-06"
+  ) }}

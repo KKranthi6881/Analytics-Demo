@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: document
+    description: '{{ doc("ecosystems_document") }}'
+    columns:
+      - name: unique_key
+        description: '{{ doc("ecosystems_unique_key") }}'
+      - name: account_name
+        description: '{{ doc("ecosystems_account_name") }}'
+      - name: collaborators
+        description: '{{ doc("ecosystems_collaborators") }}'
+      - name: crm_account_id
+        description: '{{ doc("ecosystems_crm_account_id") }}'
+      - name: crm_account_name
+        description: '{{ doc("ecosystems_crm_account_name") }}'
+      - name: crm_account_owner_email
+        description: '{{ doc("ecosystems_crm_account_owner_email") }}'
+      - name: crm_account_phone
+        description: '{{ doc("ecosystems_crm_account_phone") }}'
+      - name: crm_opportunity_id
+        description: '{{ doc("ecosystems_crm_opportunity_id") }}'
+      - name: crm_opportunity_name
+        description: '{{ doc("ecosystems_crm_opportunity_name") }}'
+      - name: crm_opportunity_owner_email
+        description: '{{ doc("ecosystems_crm_opportunity_owner_email") }}'
+      - name: crm_opportunity_phone
+        description: '{{ doc("ecosystems_crm_opportunity_phone") }}'
+      - name: demo
+        description: '{{ doc("ecosystems_demo") }}'
+      - name: document_name
+        description: '{{ doc("ecosystems_document_name") }}'
+      - name: document_status
+        description: '{{ doc("ecosystems_document_status") }}'
+      - name: id
+        description: '{{ doc("ecosystems_id") }}'
+      - name: updatehistory_created_at
+        description: '{{ doc("ecosystems_updatehistory_created_ata") }}'
+      - name: updatehistory_created_by_id
+        description: '{{ doc("ecosystems_updatehistory_created_by_id") }}'
+      - name: updatehistory_created_by_username
+        description: '{{ doc("ecosystems_updatehistory_created_by_username") }}'
+      - name: updatehistory_last_updated_at
+        description: '{{ doc("ecosystems_updatehistory_last_updated_at") }}'
+      - name: updatehistory_updated_by_id
+        description: '{{ doc("ecosystems_updatehistory_updated_by_id") }}'
+      - name: updatehistory_updated_by_username
+        description: '{{ doc("ecosystems_updatehistory_updated_by_username") }}'
+      - name: uploaded_at
+        description: '{{ doc("ecosystems_uploaded_at") }}'
+  - name: cva
+    description: '{{ doc("ecosystems_cva") }}'
+    columns:
+      - name: domain
+        description: '{{ doc("ecosystems_cva") }}'
+        data_tests:
+          - not_null

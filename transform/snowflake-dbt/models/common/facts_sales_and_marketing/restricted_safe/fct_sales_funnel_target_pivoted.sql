@@ -174,148 +174,93 @@ pivoted_daily_targets AS (
   )
 ),
 
-
 targets_to_date AS (
   SELECT
     target_date,
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
     dim_order_type_id,
+    {{ dbt_utils.generate_surrogate_key(['target_date', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS day_join_key,
     
     -- Deals to date
-    SUM(deals_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date)                                                                                         AS deals_month_to_date_allocated_target,
-    SUM(deals_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date) AS deals_quarter_to_date_allocated_target,
-    SUM(deals_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date) AS deals_year_to_date_allocated_target,
+    SUM(deals_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS deals_month_to_date_allocated_target,
+    SUM(deals_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS deals_quarter_to_date_allocated_target,
+    SUM(deals_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS deals_year_to_date_allocated_target,
     
     -- New Logos to date
-    SUM(new_logos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date) AS new_logos_month_to_date_allocated_target,
-    SUM(new_logos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date) AS new_logos_quarter_to_date_allocated_target,
-    SUM(new_logos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS new_logos_year_to_date_allocated_target,
+    SUM(new_logos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS new_logos_month_to_date_allocated_target,
+    SUM(new_logos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS new_logos_quarter_to_date_allocated_target,
+    SUM(new_logos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS new_logos_year_to_date_allocated_target,
     
     -- Stage 1 Opportunities to date
-    SUM(saos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS saos_month_to_date_allocated_target,
-    SUM(saos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS saos_quarter_to_date_allocated_target,
-    SUM(saos_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS saos_year_to_date_allocated_target,
+    SUM(saos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS saos_month_to_date_allocated_target,
+    SUM(saos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS saos_quarter_to_date_allocated_target,
+    SUM(saos_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS saos_year_to_date_allocated_target,
     
     -- Net ARR to date
-    SUM(net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS net_arr_month_to_date_allocated_target,
-    SUM(net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS net_arr_quarter_to_date_allocated_target,
-    SUM(net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS net_arr_year_to_date_allocated_target,
+    SUM(net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS net_arr_month_to_date_allocated_target,
+    SUM(net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS net_arr_quarter_to_date_allocated_target,
+    SUM(net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS net_arr_year_to_date_allocated_target,
     
     -- ATR to date
-    SUM(atr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS atr_month_to_date_allocated_target,
-    SUM(atr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS atr_quarter_to_date_allocated_target,
-    SUM(atr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS atr_year_to_date_allocated_target,
+    SUM(atr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS atr_month_to_date_allocated_target,
+    SUM(atr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS atr_quarter_to_date_allocated_target,
+    SUM(atr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS atr_year_to_date_allocated_target,
     
     -- Partner Net ARR to date
-    SUM(partner_net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS partner_net_arr_month_to_date_allocated_target,
-    SUM(partner_net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS partner_net_arr_quarter_to_date_allocated_target,
-    SUM(partner_net_arr_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS partner_net_arr_year_to_date_allocated_target,
+    SUM(partner_net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS partner_net_arr_month_to_date_allocated_target,
+    SUM(partner_net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS partner_net_arr_quarter_to_date_allocated_target,
+    SUM(partner_net_arr_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS partner_net_arr_year_to_date_allocated_target,
     
     -- PS Value to date
-    SUM(ps_value_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS ps_value_month_to_date_allocated_target,
-    SUM(ps_value_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS ps_value_quarter_to_date_allocated_target,
-    SUM(ps_value_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS ps_value_year_to_date_allocated_target,
+    SUM(ps_value_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS ps_value_month_to_date_allocated_target,
+    SUM(ps_value_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS ps_value_quarter_to_date_allocated_target,
+    SUM(ps_value_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS ps_value_year_to_date_allocated_target,
     
     -- PS Value Pipeline Created to date
-    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS ps_value_pipeline_created_month_to_date_allocated_target,
-    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS ps_value_pipeline_created_quarter_to_date_allocated_target,
-    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS ps_value_pipeline_created_year_to_date_allocated_target,
+    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS ps_value_pipeline_created_month_to_date_allocated_target,
+    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS ps_value_pipeline_created_quarter_to_date_allocated_target,
+    SUM(ps_value_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS ps_value_pipeline_created_year_to_date_allocated_target,
     
     -- Net ARR Pipeline Created to date
-    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS net_arr_pipeline_created_month_to_date_allocated_target,
-    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
-    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS net_arr_pipeline_created_year_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS net_arr_pipeline_created_month_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS net_arr_pipeline_created_quarter_to_date_allocated_target,
+    SUM(net_arr_pipeline_created_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS net_arr_pipeline_created_year_to_date_allocated_target,
     
     -- Churn/Contraction Amount to date
-    SUM(churn_contraction_amount_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, target_month_date 
-      ORDER BY target_date
-    ) AS churn_contraction_amount_month_to_date_allocated_target,
-    SUM(churn_contraction_amount_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy 
-      ORDER BY target_date
-    ) AS churn_contraction_amount_quarter_to_date_allocated_target,
-    SUM(churn_contraction_amount_daily_allocated_target) OVER(
-      PARTITION BY dim_crm_user_hierarchy_sk, dim_order_type_id, dim_sales_qualified_source_id, fiscal_year 
-      ORDER BY target_date
-    ) AS churn_contraction_amount_year_to_date_allocated_target
+    SUM(churn_contraction_amount_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, target_month_date ORDER BY target_date)      AS churn_contraction_amount_month_to_date_allocated_target,
+    SUM(churn_contraction_amount_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_quarter_name_fy ORDER BY target_date) AS churn_contraction_amount_quarter_to_date_allocated_target,
+    SUM(churn_contraction_amount_daily_allocated_target) OVER(PARTITION BY dim_crm_user_hierarchy_sk, 
+        dim_order_type_id, dim_sales_qualified_source_id, fiscal_year ORDER BY target_date)            AS churn_contraction_amount_year_to_date_allocated_target
   FROM pivoted_daily_targets
 ),
 

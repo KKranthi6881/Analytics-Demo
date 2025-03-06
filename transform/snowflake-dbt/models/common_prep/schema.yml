@@ -1670,6 +1670,8 @@ models:
       - name: dim_ci_stage_id
       - name: failure_reason
         description: The reason for build failure as defined in [commit_status.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/commit_status.rb)
+      - name: scheduling_type
+        description: '{{ doc("scheduling_type") }}'
 
   - name: prep_ci_runner
     description: '{{ doc("prep_ci_runner") }}'

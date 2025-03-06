@@ -67,7 +67,7 @@ SELECT DISTINCT
   lead_to_revenue.crm_account_name,
   lead_to_revenue.opp_order_type,
   lead_to_revenue.sales_qualified_source_name,
-  lead_to_revenue.sales_type,
+  lead_to_revenue.subscription_type,
   lead_to_revenue.opp_account_demographics_sales_segment,
   lead_to_revenue.opp_account_demographics_region,
   lead_to_revenue.opp_account_demographics_area,
@@ -124,7 +124,7 @@ SELECT DISTINCT
     ELSE zuora_invoice_charges.quantity
   END AS number_of_seats,
   ROW_NUMBER() OVER(PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id, lead_to_revenue.opp_order_type ORDER BY effective_start_date) AS subscription_order,
-  IFF(subscription_order = 1 AND /*lead_to_revenue.opp_order_type = '1. New - First Order'*/lead_to_revenue.sales_type = 'New Business', TRUE, FALSE) AS is_first_subscription_institution
+  IFF(subscription_order = 1 AND /*lead_to_revenue.opp_order_type = '1. New - First Order'*/lead_to_revenue.subscription_type = 'New Business', TRUE, FALSE) AS is_first_subscription_institution
 FROM lead_to_revenue
 LEFT JOIN mart_crm_opportunity
   ON lead_to_revenue.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id

@@ -98,3 +98,28 @@ This ID is generated using `behavior_structured_event_pk` from [fct_behavior_str
 - `Inherited` - This model only includes Structured events (when `event=struct` from `dim_behavior_event`)
 
 {% enddocs %}
+
+
+{% docs mart_behavior_structured_event_service_ping_metrics_7d %}
+
+Filtered model `mart_behavior_structured_event_service_ping_metrics` for last `7` days. Used for the `internal_events_metrics_calculation`.
+Use filter:
+```sql
+  WHERE time_frame     = '7d'
+    AND metrics_status = 'active'
+    AND data_source    IN ('internal_events', 'redis', 'redis_hll')
+```
+
+{% enddocs %}
+
+{% docs mart_behavior_structured_event_service_ping_metrics_28d %}
+
+Filtered model `mart_behavior_structured_event_service_ping_metrics` for last `28` days. Used for the `internal_events_metrics_calculation`.
+Use filter:
+```sql
+  WHERE time_frame     = '28d'
+    AND metrics_status = 'active'
+    AND data_source    IN ('internal_events', 'redis', 'redis_hll')
+```
+
+{% enddocs %}

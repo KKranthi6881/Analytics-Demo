@@ -54,6 +54,7 @@ SELECT
   collector_tstamp::TIMESTAMP                                                                                       AS collector_tstamp,
   domain_userid                                                                                                     AS user_snowplow_domain_id,
   domain_sessionidx::INT                                                                                            AS session_index,
+  page_url                                                                                                          AS page_url,
   REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                          AS page_url_host_path,
   page_urlscheme                                                                                                    AS page_url_scheme,
   page_urlpath                                                                                                      AS page_url_path,
@@ -61,7 +62,7 @@ SELECT
   page_urlfragment                                                                                                  AS page_url_fragment,
   page_urlquery                                                                                                     AS page_url_query,
   {{ dbt_utils.generate_surrogate_key([
-    'page_url_host_path',
+    'page_url',
     'app_id',
     'page_url_scheme'
     ]) }}                                                                                                           AS dim_behavior_website_page_sk,
@@ -84,15 +85,17 @@ SELECT
     'os_timezone'
     ]) }}                                                                                                           AS dim_behavior_operating_system_sk,
   dvce_type                                                                                                         AS device_type,
-  dvce_ismobile::BOOLEAN                                                                                            AS is_device_mobile,
+  -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
+  IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                        AS is_device_mobile,
   refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,
   refr_urlscheme                                                                                                    AS referrer_url_scheme,
   refr_urlquery                                                                                                     AS referrer_url_query,
   REGEXP_REPLACE(page_referrer, '^https?:\/\/')                                                                     AS referrer_url_host_path,
+  page_referrer                                                                                                     AS referrer_url,
   {{ dbt_utils.generate_surrogate_key([
-    'referrer_url_host_path',
+    'page_referrer',
     'app_id',
     'referrer_url_scheme'
     ]) }}                                                                                                           AS dim_behavior_referrer_page_sk,
@@ -196,7 +199,26 @@ SELECT
   response_start                                                                                                    AS response_start,
   secure_connection_start                                                                                           AS secure_connection_start,
   unload_event_end                                                                                                  AS unload_event_end,
-  unload_event_start                                                                                                AS unload_event_start
+  unload_event_start                                                                                                AS unload_event_start,
+  instance_version                                                                                                  AS gsc_instance_version,
+  correlation_id                                                                                                    AS gsc_correlation_id,
+  total_context_size_bytes                                                                                          AS total_context_size_bytes,
+  content_above_cursor_size_bytes                                                                                   AS content_above_cursor_size_bytes,
+  content_below_cursor_size_bytes                                                                                   AS content_below_cursor_size_bytes,
+  context_items                                                                                                     AS context_items,
+  context_items_count                                                                                               AS context_items_count,
+  input_tokens                                                                                                      AS input_tokens,
+  output_tokens                                                                                                     AS output_tokens,
+  context_tokens_sent                                                                                               AS context_tokens_sent,
+  context_tokens_used                                                                                               AS context_tokens_used,
+  debounce_interval                                                                                                 AS debounce_interval,
+  interface                                                                                                         AS interface,
+  client_type                                                                                                       AS client_type,
+  client_name                                                                                                       AS client_name,
+  client_version                                                                                                    AS client_version,
+  feature_category                                                                                                  AS feature_category,
+  region                                                                                                            AS region,
+  resolution_strategy                                                                                               AS resolution_strategy
 FROM unioned_view
 
 {% endmacro %}

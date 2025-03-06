@@ -14,7 +14,7 @@ live_actuals AS (
     we capture deals that are closed on the last day of the quarter
   */
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }}
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
   WHERE close_fiscal_quarter_date < current_first_day_of_fiscal_quarter
@@ -35,10 +35,11 @@ total_targets AS (
     targets.order_type_grouped,
     targets.sales_qualified_source_name,
     targets.sales_qualified_source_grouped,
+    targets.dim_crm_user_hierarchy_sk,
     SUM(CASE WHEN kpi_name = 'Net ARR' THEN daily_allocated_target END)                  AS net_arr_total_quarter_target,
     SUM(CASE WHEN kpi_name = 'Net ARR Pipeline Created' THEN daily_allocated_target END) AS pipeline_created_total_quarter_target
   FROM targets
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=6) }}
 
 ),
 
@@ -51,12 +52,13 @@ daily_actuals AS (
     actuals.sales_qualified_source_grouped_live,
     actuals.order_type_live,
     actuals.order_type_grouped_live,
+    actuals.dim_crm_current_account_set_hierarchy_sk,
     SUM(booked_net_arr_in_snapshot_quarter)     AS booked_net_arr_in_snapshot_quarter,
     SUM(open_1plus_net_arr_in_snapshot_quarter) AS open_1plus_net_arr_in_snapshot_quarter,
     SUM(open_3plus_net_arr_in_snapshot_quarter) AS open_3plus_net_arr_in_snapshot_quarter,
     SUM(open_4plus_net_arr_in_snapshot_quarter) AS open_4plus_net_arr_in_snapshot_quarter
   FROM actuals
-  {{ dbt_utils.group_by(n=6) }}
+  {{ dbt_utils.group_by(n=7) }}
 ),
 
 quarterly_actuals AS (
@@ -68,9 +70,10 @@ quarterly_actuals AS (
     live_actuals.sales_qualified_source_grouped,
     live_actuals.order_type,
     live_actuals.order_type_grouped,
+    live_actuals.dim_crm_current_account_set_hierarchy_sk,
     SUM(live_actuals.booked_net_arr) AS total_booked_net_arr
   FROM live_actuals
-  {{ dbt_utils.group_by(n=6) }}
+  {{ dbt_utils.group_by(n=7) }}
 
 
 ),
@@ -78,6 +81,7 @@ quarterly_actuals AS (
 combined_data AS (
 
   SELECT
+    dim_crm_current_account_set_hierarchy_sk,
     sales_qualified_source_live,
     sales_qualified_source_grouped_live,
     order_type_live,
@@ -85,9 +89,10 @@ combined_data AS (
     snapshot_fiscal_quarter_name
   FROM daily_actuals
 
-  UNION
+  UNION 
 
   SELECT
+    dim_crm_user_hierarchy_sk,
     sales_qualified_source_name,
     sales_qualified_source_grouped,
     order_type_name,
@@ -98,6 +103,7 @@ combined_data AS (
   UNION
 
   SELECT
+    dim_crm_current_account_set_hierarchy_sk,
     sales_qualified_source_name,
     sales_qualified_source_grouped,
     order_type,
@@ -120,6 +126,7 @@ base AS (
   */
 
   SELECT
+    combined_data.dim_crm_current_account_set_hierarchy_sk,
     combined_data.sales_qualified_source_live,
     combined_data.sales_qualified_source_grouped_live,
     combined_data.order_type_live,
@@ -135,11 +142,25 @@ base AS (
 final AS (
 
   SELECT
+    base.dim_crm_current_account_set_hierarchy_sk,
     base.snapshot_date,
     base.sales_qualified_source_live,
     base.sales_qualified_source_grouped_live,
     base.order_type_live,
     base.order_type_grouped_live,
+
+    --Hierarchy fields
+    hierarchy.crm_user_sales_segment                                                         AS report_segment,
+    hierarchy.crm_user_geo                                                                   AS report_geo,
+    hierarchy.crm_user_region                                                                AS report_region,
+    hierarchy.crm_user_area                                                                  AS report_area,
+    hierarchy.crm_user_business_unit                                                         AS report_business_unit,
+    hierarchy.crm_user_role_name                                                             AS report_role_name,
+    hierarchy.crm_user_role_level_1                                                          AS report_role_level_1,
+    hierarchy.crm_user_role_level_2                                                          AS report_role_level_2,
+    hierarchy.crm_user_role_level_3                                                          AS report_role_level_3,
+    hierarchy.crm_user_role_level_4                                                          AS report_role_level_4,
+    hierarchy.crm_user_role_level_5                                                          AS report_role_level_5,
 
     --Dates
     dim_date.current_day_name,
@@ -217,24 +238,29 @@ final AS (
   FROM base
   LEFT JOIN total_targets
     ON base.snapshot_fiscal_quarter_name = total_targets.fiscal_quarter_name_fy
+      AND base.dim_crm_current_account_set_hierarchy_sk = total_targets.dim_crm_user_hierarchy_sk
       AND base.sales_qualified_source_live = total_targets.sales_qualified_source_name
       AND base.sales_qualified_source_grouped_live = total_targets.sales_qualified_source_grouped
       AND base.order_type_live = total_targets.order_type_name
       AND base.order_type_grouped_live = total_targets.order_type_grouped
   LEFT JOIN daily_actuals
     ON base.snapshot_date = daily_actuals.snapshot_date
+      AND base.dim_crm_current_account_set_hierarchy_sk = daily_actuals.dim_crm_current_account_set_hierarchy_sk
       AND base.sales_qualified_source_live = daily_actuals.sales_qualified_source_live
       AND base.sales_qualified_source_grouped_live = daily_actuals.sales_qualified_source_grouped_live
       AND base.order_type_live = daily_actuals.order_type_live
       AND base.order_type_grouped_live = daily_actuals.order_type_grouped_live
   LEFT JOIN quarterly_actuals
     ON base.snapshot_fiscal_quarter_name = quarterly_actuals.close_fiscal_quarter_name
+      AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals.dim_crm_current_account_set_hierarchy_sk
       AND base.sales_qualified_source_live = quarterly_actuals.sales_qualified_source_name
       AND base.sales_qualified_source_grouped_live = quarterly_actuals.sales_qualified_source_grouped
       AND base.order_type_live = quarterly_actuals.order_type
       AND base.order_type_grouped_live = quarterly_actuals.order_type_grouped
   LEFT JOIN dim_date
     ON base.snapshot_date = dim_date.date_actual 
+  LEFT JOIN hierarchy
+    ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk
   GROUP BY ALL
 
 )

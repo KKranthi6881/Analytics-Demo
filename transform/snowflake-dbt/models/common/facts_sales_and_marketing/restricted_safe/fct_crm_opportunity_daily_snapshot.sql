@@ -71,11 +71,7 @@ final AS (
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}                                                     AS dim_crm_account_user_role_level_3_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}                                                     AS dim_crm_account_user_role_level_4_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}                                                     AS dim_crm_account_user_role_level_5_id,
-    CASE
-      WHEN close_fiscal_year < prep_date.current_fiscal_year
-        THEN dim_crm_user_hierarchy_account_user_sk  -- live account owner hierarchy
-      ELSE {{ get_keyed_nulls('prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk') }} -- stamped opp owner hierarchy
-    END                                                                                                                         AS dim_crm_current_account_set_hierarchy_sk,
+    prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     CASE
       WHEN close_fiscal_year < prep_date.current_fiscal_year
         THEN dim_crm_account_user_sales_segment_id
@@ -131,7 +127,7 @@ final AS (
         THEN dim_crm_account_user_role_level_5_id
       ELSE dim_crm_opp_owner_role_level_5_id
     END                                                                                                                         AS dim_crm_current_account_set_role_level_5_id,
-
+    
     --live fields
     prep_crm_opportunity.sales_qualified_source_live,
     prep_crm_opportunity.sales_qualified_source_grouped_live,
@@ -142,6 +138,7 @@ final AS (
     prep_crm_opportunity.parent_crm_account_geo_live,
     prep_crm_opportunity.order_type_live,
     prep_crm_opportunity.order_type_grouped_live,
+    prep_crm_opportunity.close_fiscal_quarter_name_live,
 
     prep_crm_opportunity.order_type,
     prep_crm_opportunity.opportunity_term_base,
@@ -180,10 +177,6 @@ final AS (
     prep_crm_opportunity.dim_parent_crm_account_id,
     prep_crm_opportunity.is_open,
     prep_crm_opportunity.opportunity_owner_user_segment,
-    prep_crm_opportunity.report_segment,
-    prep_crm_opportunity.report_geo,
-    prep_crm_opportunity.report_region,
-    prep_crm_opportunity.report_area,
     prep_crm_opportunity.opportunity_owner_role,
     prep_crm_opportunity.opportunity_owner_title,
     prep_crm_opportunity.opportunity_account_owner_role,
@@ -199,14 +192,14 @@ final AS (
     prep_crm_opportunity.opportunity_owner,
     prep_crm_opportunity.opportunity_owner_manager,
     prep_crm_opportunity.opportunity_owner_department,
-    prep_crm_opportunity.opportunity_sales_development_representative,
-    prep_crm_opportunity.opportunity_business_development_representative,
-    prep_crm_opportunity.opportunity_business_development_representative_lookup,
+    prep_crm_opportunity.crm_sales_dev_rep_id,
+    prep_crm_opportunity.crm_business_dev_rep_id,
+    prep_crm_opportunity.crm_business_dev_rep_id_lookup,
     prep_crm_opportunity.opportunity_development_representative,
     prep_crm_opportunity.sales_path,
     prep_crm_opportunity.sales_qualified_date,
     prep_crm_opportunity.iqm_submitted_by_role,
-    prep_crm_opportunity.sales_type,
+    prep_crm_opportunity.subscription_type,
     prep_crm_opportunity.net_new_source_categories,
     prep_crm_opportunity.source_buckets,
     prep_crm_opportunity.stage_name,
@@ -248,7 +241,6 @@ final AS (
     prep_crm_opportunity.true_up_amount,
     prep_crm_opportunity.proserv_amount,
     prep_crm_opportunity.other_non_recurring_amount,
-    prep_crm_opportunity.upside_iacv,
     prep_crm_opportunity.upside_swing_deal_iacv,
     prep_crm_opportunity.is_web_portal_purchase,
     prep_crm_opportunity.partner_initiated_opportunity,
@@ -296,7 +288,6 @@ final AS (
     prep_crm_opportunity.products_purchased,
     prep_crm_opportunity.opportunity_deal_size,
     prep_crm_opportunity.payment_schedule,
-    prep_crm_opportunity.comp_y2_iacv,
     prep_crm_opportunity.comp_new_logo_override,
     prep_crm_opportunity.is_pipeline_created_eligible,
     prep_crm_opportunity.next_steps,
@@ -308,7 +299,6 @@ final AS (
     prep_crm_opportunity.renewal_swing_arr,
     prep_crm_opportunity.renewal_manager,
     prep_crm_opportunity.renewal_forecast_health,
-    prep_crm_opportunity.renewal_ownership,
     prep_crm_opportunity.sales_segment,
     prep_crm_opportunity.parent_segment,
     prep_crm_opportunity.days_in_0_pending_acceptance,
@@ -348,6 +338,7 @@ final AS (
     prep_crm_opportunity.partner_discount_calc,
     prep_crm_opportunity.partner_margin_percentage,
     prep_crm_opportunity.comp_channel_neutral,
+    prep_crm_opportunity.aggregate_partner,
     prep_crm_opportunity.cp_champion,
     prep_crm_opportunity.cp_close_plan,
     prep_crm_opportunity.cp_decision_criteria,
@@ -379,9 +370,6 @@ final AS (
     prep_crm_opportunity.vsa_url,
     prep_crm_opportunity.vsa_status,
     prep_crm_opportunity.vsa_end_date,
-    prep_crm_opportunity.military_invasion_comments,
-    prep_crm_opportunity.pre_military_invasion_arr,
-    prep_crm_opportunity.military_invasion_risk_scale,
     prep_crm_opportunity.downgrade_details,
     prep_crm_opportunity.won_arr_basis_for_clari,
     prep_crm_opportunity.arr_basis_for_clari,
@@ -400,7 +388,6 @@ final AS (
     prep_crm_opportunity.dbt_valid_from,
     prep_crm_opportunity.dbt_valid_to,
     prep_crm_opportunity.is_live,
-    prep_crm_opportunity.primary_key,
     prep_crm_opportunity.created_date_id,
     prep_crm_opportunity.sales_accepted_date_id,
     prep_crm_opportunity.close_date_id,
@@ -420,6 +407,7 @@ final AS (
     prep_crm_opportunity.subscription_end_date_id,
     prep_crm_opportunity.sales_qualified_date_id,
     prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.close_fiscal_quarter_name,
     prep_crm_opportunity.close_day_of_fiscal_quarter_normalised,
     prep_crm_opportunity.close_fiscal_year,
     prep_crm_opportunity.arr_created_date_id,
@@ -438,7 +426,11 @@ final AS (
     prep_crm_opportunity.landing_quarter_relative_to_snapshot_date,
     prep_crm_opportunity.snapshot_to_close_diff,
     prep_crm_opportunity.arr_created_to_close_diff,
-
+    CASE 
+      WHEN prep_crm_opportunity.arr_created_date >= prep_date.current_first_day_of_fiscal_quarter
+        THEN prep_crm_opportunity.close_fiscal_quarter_name_live
+      ELSE prep_crm_opportunity.close_fiscal_quarter_name
+    END AS close_fiscal_quarter_name_for_pipegen_grouping,
 
     -- Flags
     prep_crm_opportunity.is_abm_tier_sao,
@@ -532,12 +524,6 @@ final AS (
     prep_crm_opportunity.competitors_circleci_flag,
     prep_crm_opportunity.competitors_bamboo_flag,
     prep_crm_opportunity.competitors_aws_flag,
-    prep_crm_opportunity.report_role_name,
-    prep_crm_opportunity.report_role_level_1,
-    prep_crm_opportunity.report_role_level_2,
-    prep_crm_opportunity.report_role_level_3,
-    prep_crm_opportunity.report_role_level_4,
-    prep_crm_opportunity.report_role_level_5,
     prep_crm_opportunity.cycle_time_in_days,
     prep_crm_opportunity.created_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_won_opps_in_snapshot_quarter,
@@ -620,7 +606,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@chrissharp",
+    updated_by="@rkohnke",
     created_date="2022-02-23",
-    updated_date="2024-06-07"
+    updated_date="2024-09-20"
 ) }}

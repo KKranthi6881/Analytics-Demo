@@ -30,7 +30,9 @@ WITH sfdc_campaign_info AS (
       attendance_goal,
       will_there_be_mdf_funding,
       mdf_request_id,
-      campaign_partner_crm_id
+      campaign_partner_crm_id,
+      series_campaign_id,
+      series_campaign_name
     FROM sfdc_campaign_info
 
 )
@@ -38,7 +40,7 @@ WITH sfdc_campaign_info AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@paul_armstrong",
-    updated_by="@degan",
+    updated_by="@rkohnke",
     created_date="2020-1-13",
-    updated_date="2023-05-06"
+    updated_date="2024-10-24"
 ) }}

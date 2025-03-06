@@ -165,12 +165,15 @@ models:
       - name: sent_at
       - name: resolved_at
       - name: updated_at
+      - name: candidate_country
+      - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
     columns: 
       - name: job_opening_id
       - name: job_id
       - name: opening_id
       - name: hired_application_id
+      - name: opening_status
       - name: job_opened_at
       - name: job_closed_at
       - name: close_reason
@@ -192,12 +195,12 @@ models:
       - name: cost_center_name
       - name: job_name
       - name: job_status
+      - name: is_template
       - name: job_created_at  
       - name: job_opened_at
       - name: job_closed_at
       - name: job_updated_at
       - name: hiring_plan
-      - name: requisition_title
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type
@@ -250,6 +253,10 @@ models:
       - name: job_post_id
       - name: applied_at
       - name: application_status
+      - name: application_recruiter,
+      - name: application_recruiter_id,
+      - name: application_coordinator,
+      - name: application_coordinator_id,  
       - name: source_name
       - name: source_type
       - name: prospect
@@ -269,12 +276,6 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
-      - name: candidate_recruiter_id
-      - name: candidate_coordinator_id
-      - name: candidate_recruiter
-      - name: recruiter_id
-      - name: coordinator_id
-      - name: canddidate_coordinator
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at
@@ -295,3 +296,35 @@ models:
       - name: Department
       - name: Team
       - name: Recruiter
+  - name: wk_survey_builder
+    columns: 
+      - name: survey_id
+      - name: survey_key
+      - name: is_survey_active
+      - name: answer_id
+      - name: answer_type
+      - name: answer
+      - name: question_id
+      - name: question
+      - name: question_order
+      - name: delivered_candidate_survey_id
+      - name: comment
+      - name: answer_submitted_at
+      - name: answer_created_at
+      - name: answer_updated_at
+      - name: organization_id
+      - name: department_id
+      - name: department_hierarchy_level
+      - name: sub_department
+      - name: department
+      - name: cost_center
+      - name: office_id
+      - name: office_name
+  - name: sheetload_team_health_data
+    columns:
+      - name: timestamp
+      - name: email_address
+      - name: question
+      - name: rating_description
+      - name: rating_value
+      

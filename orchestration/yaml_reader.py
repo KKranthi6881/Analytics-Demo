@@ -10,7 +10,13 @@ def read_seed_schema(dbt_project_path: str):
     """
     with open(dbt_project_path, "r") as stream:
         try:
-            seed_schema = yaml.safe_load(stream).get("seeds").get("+schema")
+            seed_schema = (
+                yaml.safe_load(stream)
+                .get("seeds")
+                .get("gitlab_snowflake")
+                .get("seed_engineering")
+                .get("+schema")
+            )
             return seed_schema
         except yaml.YAMLError as exc:
             print(exc)

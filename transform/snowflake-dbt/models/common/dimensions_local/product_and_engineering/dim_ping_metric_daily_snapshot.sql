@@ -1,6 +1,7 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
@@ -51,7 +52,6 @@ ping_metric_hist AS (
       || ''']'                                              AS sql_friendly_path,
     data_source                                             AS data_source,
     LOWER(data_category)                                    AS data_category,
-    distribution                                            AS distribution,
     description                                             AS description,
     IFF(SUBSTRING(product_group, 0, 5) = 'group',
       SPLIT_PART(REPLACE(product_group, ' ', '_'), ':', 3),
@@ -84,7 +84,6 @@ ping_metric_spined AS (
     ping_metric_hist.sql_friendly_path,
     ping_metric_hist.data_source,
     ping_metric_hist.data_category,
-    ping_metric_hist.distribution,
     ping_metric_hist.description,
     ping_metric_hist.instrumentation_class,
     group_section_stage_source.group_name,

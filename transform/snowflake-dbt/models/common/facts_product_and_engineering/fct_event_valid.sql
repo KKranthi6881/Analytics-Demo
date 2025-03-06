@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -9,18 +10,56 @@
     ('xmau_metrics', 'map_gitlab_dotcom_xmau_metrics'),
     ('namespace_order_subscription', 'bdg_namespace_order_subscription'),
     ('dim_subscription', 'dim_subscription'),
-    ('dim_namespace', 'dim_namespace')
+    ('dim_namespace', 'dim_namespace'),
+    ('dim_plan','dim_plan')
     ])
 }},
 
+plan_history AS (
+  SELECT
+    dim_namespace_id,
+    dim_plan_id,
+    valid_from,
+    valid_to
+  FROM {{ ref('dim_namespace_plan_hist') }}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id, DATE_TRUNC('day', valid_from) ORDER BY valid_from DESC) = 1
+),
+
+plan_changes AS (
+  SELECT
+    dim_namespace_id,
+    dim_plan_id,
+    LAG(dim_plan_id, 1, -1)
+        OVER (PARTITION BY dim_namespace_id
+          ORDER BY valid_from DESC) AS lag_plan_id,
+    CONDITIONAL_TRUE_EVENT(dim_plan_id != lag_plan_id)
+                           OVER (PARTITION BY dim_namespace_id
+                             ORDER BY valid_from DESC) AS plan_id_group,
+    valid_from,
+    valid_to
+  FROM plan_history
+
+),
+
+filtered_namespace_plan_scd AS (
+  SELECT
+    dim_namespace_id,
+    dim_plan_id,
+    MIN(valid_from)::DATE AS valid_from_date,
+    MAX(COALESCE(valid_to, CURRENT_DATE))::DATE AS valid_to_date
+  FROM plan_changes
+  GROUP BY dim_namespace_id, dim_plan_id, plan_id_group
+
+),
+
 fct_event_valid AS (
-    
+
     /*
-    fct_event_valid is at the atomic grain of event_id and event_created_at timestamp. All other derived facts in the GitLab.com usage events 
-    lineage are built from this derived fact. This CTE pulls in ALL of the columns from the fct_event as a base data set. It uses the dbt_utils.star function 
-    to select all columns except the meta data table related columns from the fct_event. The CTE also filters out imported projects and events with 
+    fct_event_valid is at the atomic grain of event_id and event_created_at timestamp. All other derived facts in the GitLab.com usage events
+    lineage are built from this derived fact. This CTE pulls in ALL of the columns from the fct_event as a base data set. It uses the dbt_utils.star function
+    to select all columns except the meta data table related columns from the fct_event. The CTE also filters out imported projects and events with
     data quality issues by filtering out negative days since user creation at event date. It keeps events with a NULL days since user creation to capture events
-    that do not have a user. fct_event_valid also filters out events from blocked users with a join back to dim_user. The table also filters to a rolling 36 months of data 
+    that do not have a user. fct_event_valid also filters out events from blocked users with a join back to dim_user. The table also filters to a rolling 36 months of data
     for performance optimization.
     */
 
@@ -34,16 +73,25 @@ fct_event_valid AS (
       xmau_metrics.stage_name,
       xmau_metrics.smau AS is_smau,
       xmau_metrics.gmau AS is_gmau,
-      xmau_metrics.is_umau
+      xmau_metrics.is_umau,
+      dim_plan.dim_plan_id AS plan_id_at_event_date,
+      dim_plan.is_plan_paid AS plan_was_paid_at_event_date,
+      dim_plan.plan_name AS plan_name_at_event_date
     FROM fct_event
     LEFT JOIN xmau_metrics
       ON fct_event.event_name = xmau_metrics.common_events_to_include
     LEFT JOIN dim_user
       ON fct_event.dim_user_sk = dim_user.dim_user_sk
-    WHERE event_created_at >= DATEADD(MONTH, -36, DATE_TRUNC(MONTH,CURRENT_DATE)) 
+    LEFT JOIN filtered_namespace_plan_scd
+      ON fct_event.dim_ultimate_parent_namespace_id = filtered_namespace_plan_scd.dim_namespace_id
+      AND fct_event.event_date >= filtered_namespace_plan_scd.valid_from_date
+      AND fct_event.event_date < filtered_namespace_plan_scd.valid_to_date
+    LEFT JOIN dim_plan
+      ON COALESCE(filtered_namespace_plan_scd.dim_plan_id,fct_event.plan_id_at_event_timestamp) = dim_plan.dim_plan_id
+    WHERE event_created_at >= DATEADD(MONTH, -24, DATE_TRUNC(MONTH,CURRENT_DATE))
       AND (fct_event.days_since_user_creation_at_event_date >= 0
            OR fct_event.days_since_user_creation_at_event_date IS NULL)
-      AND (dim_user.is_blocked_user = FALSE 
+      AND (dim_user.is_blocked_user = FALSE
            OR dim_user.is_blocked_user IS NULL)
 
 ),
@@ -60,7 +108,7 @@ deduped_namespace_bdg AS (
   INNER JOIN dim_subscription
     ON namespace_order_subscription.dim_subscription_id = dim_subscription.dim_subscription_id
   WHERE namespace_order_subscription.product_tier_name_subscription IN ('SaaS - Bronze', 'SaaS - Ultimate', 'SaaS - Premium')
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id ORDER BY subscription_version DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_namespace_id ORDER BY subscription_version DESC, subscription_updated_date DESC) = 1
 
 ),
 
@@ -79,24 +127,9 @@ dim_namespace_w_bdg AS (
 
 ),
 
-paid_flag_by_day AS (
-
-  SELECT
-    dim_ultimate_parent_namespace_id,
-    plan_was_paid_at_event_timestamp AS plan_was_paid_at_event_date,
-    plan_id_at_event_timestamp AS plan_id_at_event_date,
-    plan_name_at_event_timestamp AS plan_name_at_event_date,
-    event_created_at,
-    event_date
-  FROM fct_event_valid
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_ultimate_parent_namespace_id, event_date
-      ORDER BY event_created_at DESC) = 1
-
-),
-
 fct_event_w_flags AS (
 
-  SELECT 
+  SELECT
     fct_event_valid.event_pk,
     fct_event_valid.event_id,
     fct_event_valid.dim_event_date_id,
@@ -106,6 +139,7 @@ fct_event_w_flags AS (
     fct_event_valid.dim_user_id,--dim_user_id is the current foreign key, and is a natural_key, and will be deprecated in a future MR.
     fct_event_valid.is_null_user,
     fct_event_valid.event_created_at,
+    fct_event_valid.namespace_created_at,
     fct_event_valid.event_date,
     fct_event_valid.group_name,
     fct_event_valid.section_name,
@@ -125,15 +159,12 @@ fct_event_w_flags AS (
     dim_namespace_w_bdg.order_id,
     dim_namespace_w_bdg.dim_crm_account_id,
     dim_namespace_w_bdg.dim_billing_account_id,
-    COALESCE(paid_flag_by_day.plan_was_paid_at_event_date, FALSE) AS plan_was_paid_at_event_date,
-    COALESCE(paid_flag_by_day.plan_id_at_event_date, 34) AS plan_id_at_event_date,
-    COALESCE(paid_flag_by_day.plan_name_at_event_date, 'free') AS plan_name_at_event_date
+    plan_was_paid_at_event_date,
+    plan_id_at_event_date,
+    plan_name_at_event_date
   FROM fct_event_valid
   LEFT JOIN dim_namespace_w_bdg
     ON fct_event_valid.dim_ultimate_parent_namespace_id = dim_namespace_w_bdg.dim_namespace_id
-  LEFT JOIN paid_flag_by_day
-    ON fct_event_valid.dim_ultimate_parent_namespace_id = paid_flag_by_day.dim_ultimate_parent_namespace_id
-      AND fct_event_valid.event_date = paid_flag_by_day.event_date
 
 ),
 
@@ -145,7 +176,7 @@ gitlab_dotcom_fact AS (
 
     --Natural Key
     event_id,
-    
+
     --Foreign Keys
     dim_event_date_id,
     dim_ultimate_parent_namespace_id,
@@ -157,11 +188,12 @@ gitlab_dotcom_fact AS (
     dim_crm_account_id,
     dim_billing_account_id,
     order_id,
-    
+
     --Time attributes
     event_created_at,
     event_date,
-    
+    namespace_created_at,
+
     --Degenerate Dimensions (No stand-alone, promoted dimension table)
     is_null_user,
     group_name,
@@ -187,7 +219,7 @@ gitlab_dotcom_fact AS (
 {{ dbt_audit(
     cte_ref="gitlab_dotcom_fact",
     created_by="@iweeks",
-    updated_by="@michellecooper",
+    updated_by="@rkohnke",
     created_date="2022-04-09",
-    updated_date="2023-07-21"
+    updated_date="2025-01-31"
 ) }}

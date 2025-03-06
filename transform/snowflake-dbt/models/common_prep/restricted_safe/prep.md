@@ -62,3 +62,35 @@ This model is used to store hand raise and trial leads sourced from leads table(
 Prep model that captures a snapshotted history of the Sales Dev Org's user hierarchy with appropriate dimensions. 
 
 {% enddocs %}
+
+{% docs prep_charge_mrr_daily %}
+
+This model can be used to determine what products/MRR were associated with a subscription on a given date.
+
+In order to find the charges associated with a subscription, filter to the most recent subscription version for the original subscription/subscription name. To expand this to the daily grain, fan out the most recent subscription version by the effective dates of the charges.
+This represents the actual effective dates of the products, as updated with each subscription version and carried through as
+a history in the charges.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_calcs %}
+
+This model applies all calculated fields and internal transformations to the source opportunity data, ensuring standardized data definitions and calculations as a foundation for downstream modeling. Joins with other tables are excluded at this stage to focus on opportunity data transformations. 
+
+This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, so any new fields added to that table will automatically be included. Avoid adding fields directly to this model unless a specific transformation is required. Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_daily %}
+
+This model fans out opportunity data to a daily grain, creating a row for each day an opportunity is valid.
+
+It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `opportunity_id | snapshot_date`.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_live %}
+
+This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.
+
+{% enddocs %}

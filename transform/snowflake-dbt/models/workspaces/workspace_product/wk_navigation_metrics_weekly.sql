@@ -74,9 +74,9 @@ SELECT
     alls.sessions AS event_sessions,
     news.total_occurences AS nav_pageviews,
     alls.total_pageviews,
-    news.users_count / alls.unique_users AS percent_users_on_navigation,
-    news.sessions / alls.sessions AS ratio_navigations_to_sessions,
-    news.total_occurences / alls.total_pageviews AS ratio_nav_views_to_all
+    DIV0(news.users_count, alls.unique_users) AS percent_users_on_navigation,
+    DIV0(news.sessions, alls.sessions) AS ratio_navigations_to_sessions,
+    DIV0(news.total_occurences, alls.total_pageviews) AS ratio_nav_views_to_all
 FROM
     alls
 LEFT JOIN

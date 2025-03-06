@@ -3,7 +3,8 @@
     materialized='incremental',
     unique_key = "snowplow_events_service_ping_metrics_sk",
     on_schema_change = "sync_all_columns",
-    tags=["product", "mnpi_exception"]
+    tags=["product", "mnpi_exception"],
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
 
@@ -13,15 +14,19 @@ WITH service_ping_events AS (
   FROM {{ ref('fct_behavior_structured_event_service_ping') }}
 
    {% if is_incremental() %}
-  
+
     WHERE behavior_at > (SELECT MAX(behavior_at) FROM {{this}})
-  
+
   {% endif %}
 ),
 
 metric_bridge AS (
-  SELECT
-    *
+  SELECT DISTINCT
+    metrics_path,
+    metrics_status,
+    time_frame,
+    data_source,
+    redis_event
   FROM {{ ref('bdg_metrics_redis_events') }}
 ),
 
@@ -41,10 +46,10 @@ joined AS (
     metric_bridge.time_frame,
     metric_bridge.data_source
   FROM service_ping_events
-  /* 
+  /*
     Inner join on redis event name only allows events to come through that have
     a many-to-many relationship with Service Ping metrics. For events that have
-    a one-to-one relationship with Service Ping metric, we can simply look at the 
+    a one-to-one relationship with Service Ping metric, we can simply look at the
     key_path on the Snowplow event.
   */
   INNER JOIN metric_bridge ON service_ping_events.redis_event_name = metric_bridge.redis_event
@@ -53,7 +58,7 @@ joined AS (
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@mdrussell",
-    updated_by="@utkarsh060",
+    updated_by="@mdrussell",
     created_date="2022-12-21",
-    updated_date="2024-04-30"
+    updated_date="2024-09-18"
 ) }}

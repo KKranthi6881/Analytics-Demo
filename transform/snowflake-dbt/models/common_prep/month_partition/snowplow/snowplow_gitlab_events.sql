@@ -6,7 +6,9 @@
 {{config({
     "materialized":"incremental",
     "unique_key":"event_id",
-    "on_schema_change":"sync_all_columns"
+    "on_schema_change":"sync_all_columns",
+    "full_refresh": only_force_full_refresh(),
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
@@ -46,7 +48,7 @@ WITH filtered_source as (
       derived_contexts,
       -- correcting bugs on ruby tracker which was sending wrong timestamp
       -- https://gitlab.com/gitlab-data/analytics/issues/3097
-      IFF(DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970, 
+      IFF(DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970,
             derived_tstamp, collector_tstamp) AS derived_tstamp,
       doc_charset,
       try_to_numeric(doc_height)              AS doc_height,
@@ -152,7 +154,7 @@ WITH filtered_source as (
       v_tracker,
       uploaded_at,
       'GitLab' AS infra_source
-    {% if target.name not in ("prod") -%} 
+    {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }} -- The sample is not always from the current month so given then WHERE conditions this may be a blank tabel
 
@@ -167,22 +169,22 @@ WITH filtered_source as (
       AND derived_tstamp >= '{{ start_date }}'
       AND derived_tstamp < '{{ end_date }}'
       AND uploaded_at < '{{ run_started_at }}'
-      AND 
+      AND
         (
           (
             -- js backend tracker
             v_tracker LIKE 'js%'
             AND COALESCE(lower(page_url), '') NOT LIKE 'http://localhost:%'
           )
-          
+
           OR
-          
+
           (
             -- ruby backend tracker
             v_tracker LIKE 'rb%'
           )
 
-          OR 
+          OR
 
           (
             -- code suggestions events
@@ -210,10 +212,10 @@ WITH filtered_source as (
 )
 
 , base AS (
-  
-    SELECT 
+
+    SELECT
       *,
-      derived_tstamp::DATE AS derived_tstamp_date 
+      derived_tstamp::DATE AS derived_tstamp_date
     FROM filtered_source fe1
     WHERE NOT EXISTS (
       SELECT 1
@@ -230,8 +232,8 @@ WITH filtered_source as (
 
 
 ), base_with_sorted_columns AS (
-  
-    SELECT 
+
+    SELECT
       base.app_id,
       base.base_currency,
       base.br_colordepth,
@@ -447,7 +449,26 @@ WITH filtered_source as (
       events_with_flattened_context.response_start,
       events_with_flattened_context.secure_connection_start,
       events_with_flattened_context.unload_event_end,
-      events_with_flattened_context.unload_event_start
+      events_with_flattened_context.unload_event_start,
+      events_with_flattened_context.instance_version,
+      events_with_flattened_context.correlation_id,
+      events_with_flattened_context.total_context_size_bytes,
+      events_with_flattened_context.content_above_cursor_size_bytes,
+      events_with_flattened_context.content_below_cursor_size_bytes,
+      events_with_flattened_context.context_items,
+      events_with_flattened_context.context_items_count,
+      events_with_flattened_context.input_tokens,
+      events_with_flattened_context.output_tokens,
+      events_with_flattened_context.context_tokens_sent,
+      events_with_flattened_context.context_tokens_used,
+      events_with_flattened_context.debounce_interval,
+      events_with_flattened_context.interface,
+      events_with_flattened_context.client_type,
+      events_with_flattened_context.client_name,
+      events_with_flattened_context.client_version,
+      events_with_flattened_context.feature_category,
+      events_with_flattened_context.region,
+      events_with_flattened_context.resolution_strategy
 
     FROM base
     LEFT JOIN events_with_flattened_context

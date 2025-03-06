@@ -1,5 +1,6 @@
 {{config({
-    "unique_key":"bad_event_surrogate"
+    "unique_key":"bad_event_surrogate",
+    "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 

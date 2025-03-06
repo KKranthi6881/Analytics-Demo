@@ -20,12 +20,6 @@ models:
           description: '{{ doc("gitlab_pto_employee_day_length") }}'
           data_tests:
             - not_null
-        - name: employee_department
-          description: '{{ doc("gitlab_pto_employee_department") }}'
-        - name: employee_division
-          description: '{{ doc("gitlab_pto_employee_division") }}'
-          data_tests:
-            - not_null
         - name: hr_employee_id
           description: '{{ doc("gitlab_pto_hr_employee_id") }}'
           data_tests:

@@ -16,7 +16,6 @@ WITH source AS (
       whatid                                    AS account_or_opportunity_id,
       recordtypeid                              AS record_type_id,
       related_to_account_name__c                AS related_to_account_name,
-      pf_order_id__c                            AS pf_order_id,
       related_to_lead__c                        AS related_lead_id,
       related_to_contact__c                     AS related_contact_id,
       related_to_opportunity__c                 AS related_opportunity_id,
@@ -29,15 +28,15 @@ WITH source AS (
       subject                                   AS task_subject,
       {{ partner_marketing_task_subject_cleaning('subject') }} 
                                                 AS partner_marketing_task_subject,
-      activitydate                              AS task_date,
-      createddate                               AS task_created_date,
+      activitydate::DATE                        AS task_date,
+      createddate::TIMESTAMP                    AS task_created_at,
       createdbyid                               AS task_created_by_id,
       status                                    AS task_status,
       tasksubtype                               AS task_subtype,
       type                                      AS task_type,
       priority                                  AS task_priority,
       close_task__c                             AS close_task,
-      completeddatetime                         AS task_completed_date,
+      completeddatetime::TIMESTAMP              AS task_completed_at,
       isclosed                                  AS is_closed,
       isdeleted                                 AS is_deleted,
       isarchived                                AS is_archived,
@@ -47,11 +46,11 @@ WITH source AS (
       outreach_meeting_type__c                  AS outreach_meeting_type,
       customer_interaction_sentiment__c         AS customer_interaction_sentiment,
       assigned_to_role__c                       AS task_owner_role,
+      dascoopcomposer__is_created_by_groove__c  AS is_created_by_groove,
 
       -- Activity infromation
       activity_disposition__c                   AS activity_disposition,
       activity_source__c                        AS activity_source,
-      activity__c                               AS activity,
       csm_activity_type__c                      AS csm_activity_type,
       sa_activity_type__c                       AS sa_activity_type,
       gs_activity_type__c                       AS gs_activity_type,
@@ -59,6 +58,7 @@ WITH source AS (
       gs_meeting_type__c                        AS gs_meeting_type,
       gs_exec_sponsor_present__c                AS is_gs_exec_sponsor_present,
       meeting_cancelled__c                      AS is_meeting_cancelled,
+      products_positioned__c                    AS products_positioned,
 
       -- Call information
       calltype                                  AS call_type,
@@ -67,15 +67,11 @@ WITH source AS (
       calldurationinseconds                     AS call_duration_in_seconds,
       call_recording__c                         AS call_recording,
       is_answered__c                            AS is_answered,
-      is_bad_number__c                          AS is_bad_number,
-      is_busy__c                                AS is_busy,
       is_correct_contact__c                     AS is_correct_contact,
-      is_not_answered__c                        AS is_not_answered,
-      is_left_message__c                        AS is_left_message,
 
       -- Reminder information
       isreminderset                             AS is_reminder_set,
-      reminderdatetime                          AS reminder_date,
+      reminderdatetime::TIMESTAMP               AS reminder_at,
 
       -- Recurrence information
       isrecurrence                              AS is_recurrence,
@@ -83,10 +79,10 @@ WITH source AS (
       recurrenceinstance                        AS task_recurrence_instance,
       recurrencetype                            AS task_recurrence_type,
       recurrenceactivityid                      AS task_recurrence_activity_id,
-      recurrenceenddateonly                     AS task_recurrence_date,
+      recurrenceenddateonly::DATE               AS task_recurrence_end_date,
       recurrencedayofweekmask                   AS task_recurrence_day_of_week,
       recurrencetimezonesidkey                  AS task_recurrence_timezone,
-      recurrencestartdateonly                   AS task_recurrence_start_date,
+      recurrencestartdateonly::DATE             AS task_recurrence_start_date,
       recurrencedayofmonth                      AS task_recurrence_day_of_month,
       recurrencemonthofyear                     AS task_recurrence_month,
 
@@ -108,8 +104,8 @@ WITH source AS (
 
       -- metadata
       lastmodifiedbyid                          AS last_modified_id,
-      lastmodifieddate                          AS last_modified_date,
-      systemmodstamp
+      lastmodifieddate::TIMESTAMP               AS last_modified_at,
+      systemmodstamp::TIMESTAMP                 AS system_modified_at
 
     FROM source
 )

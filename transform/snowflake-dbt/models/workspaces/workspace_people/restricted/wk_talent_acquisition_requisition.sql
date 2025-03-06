@@ -58,11 +58,6 @@ job_custom AS (
     END)   AS job_description,
 
     MAX(CASE job_custom_field
-      WHEN 'Requisition Title'
-        THEN job_custom_field_display_value
-    END)   AS requisition_title,
-
-    MAX(CASE job_custom_field
       WHEN 'Colorado Salary'
         THEN job_custom_field_display_value
     END)   AS colorado_salary,
@@ -276,12 +271,12 @@ SELECT
   cost_center_name,
   job_name,
   job_status,
+  is_template,
   job_created_at,
   job_opened_at,
   job_closed_at,
   job_updated_at,
   hiring_plan,
-  requisition_title,
   employment_type,
   job_grade,
   quota_coverage_type,

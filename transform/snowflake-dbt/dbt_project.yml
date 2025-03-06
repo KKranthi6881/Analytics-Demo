@@ -12,13 +12,22 @@ require-dbt-version: [">=1.0.0", "<2.0.0"]
 # ======
 model-paths: ["models"]
 test-paths: ["tests"]
-seed-paths: ["data"]
+seed-paths: ["seeds"]
 macro-paths: ["macros"]
 analysis-paths: ["analysis"]
 target-path: "target"
 clean-targets:
     - "target"
     - "dbt_packages"
+
+# =====
+# dbt Flags
+# =====
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: true
+  partial_parse: true
 
 # ======
 # Snowflake Configs
@@ -49,17 +58,38 @@ on-run-end:
 # ======
 seeds:
   +enabled: true
-  +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" #PROD
-  +schema: legacy
+  +database: "{{ env_var('SNOWFLAKE_PREP_DATABASE') }}" #PREP
   +quote_columns: False
   +post-hook:
     - "{{ mask_model() }}"
   +query_tag: dbt
 
   gitlab_snowflake:
-    director_location_factors:
-      +column_types:
-        valid_to: date # Not behaving well when the column is all null
+
+    seed_data:
+      +schema: seed_data
+
+    seed_engineering:
+      +schema: seed_engineering
+
+    seed_finance:
+      +schema: seed_finance
+
+    seed_marketing:
+      +schema: seed_marketing
+
+    seed_people:
+      +schema: seed_people
+      director_location_factors:
+        +column_types:
+          valid_to: date # Not behaving well when the column is all null
+
+    seed_product:
+      +schema: seed_product
+
+    seed_sales:
+      +schema: seed_sales
+
 
 # ==================
 # Variable Configs
@@ -77,7 +107,7 @@ vars:
   warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
   valid_at: '{{ run_started_at.strftime("%Y-%m-%d %H:%M:%S%z") }}'
 
-  snowplow:pass_through_columns: ['glm_source','gsc_environment','gsc_extra','gsc_namespace_id','gsc_plan','gsc_google_analytics_client_id','gsc_project_id','gsc_pseudonymized_user_id','gsc_source','gsc_is_gitlab_team_member','cf_formid','cf_elementid','cf_nodename','cf_type','cf_elementclasses','cf_value','sf_formid','sf_formclasses','sf_elements','ff_formid','ff_elementid','ff_nodename','ff_elementtype','ff_elementclasses','ff_value','lc_elementid','lc_elementclasses','lc_elementtarget','lc_targeturl','lc_elementcontent','tt_category','tt_variable','tt_timing','tt_label']
+  snowplow:pass_through_columns: ['glm_source','gsc_environment','gsc_extra','gsc_namespace_id','gsc_plan','gsc_google_analytics_client_id','gsc_project_id','gsc_pseudonymized_user_id','gsc_source','gsc_is_gitlab_team_member','cf_formid','cf_elementid','cf_nodename','cf_type','cf_elementclasses','cf_value','sf_formid','sf_formclasses','sf_elements','ff_formid','ff_elementid','ff_nodename','ff_elementtype','ff_elementclasses','ff_value','lc_elementid','lc_elementclasses','lc_elementtarget','lc_targeturl','lc_elementcontent','tt_category','tt_variable','tt_timing','tt_label','page_referrer', 'page_url AS page_url_original']
   snowplow:page_view_lookback_days: 7
 
   snowplow:
@@ -102,6 +132,7 @@ models:
   +copy_grants: true # Maintain any existing Permifrost grants
   +post-hook:
     - "{{ mask_model() }}"
+    - "{{ create_latest_version_view() }}"
   +query_tag: dbt
 
   # ------------------
@@ -115,6 +146,14 @@ models:
     page_views:
       default:
         snowplow_web_events:
+          +enabled: false
+  # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
+  # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
+    sessions:
+      default:
+        snowplow_sessions_tmp:
+          +enabled: false
+        snowplow_sessions:
           +enabled: false
 
   # ------------------
@@ -150,6 +189,14 @@ models:
     entitlement:
       +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" # PROD
       +schema: entitlement
+
+    # ------------------
+    # Specific
+    # ------------------
+
+    specific:
+      +database: "{{ env_var('SNOWFLAKE_PROD_DATABASE') }}" # PROD
+      +schema: specific
 
     # ------------------
     # Sources
@@ -190,6 +237,10 @@ models:
           +schema: sensitive
           secure: true
 
+      data_classification:
+        +schema: data_classification
+        +tags: ["data_classification"]
+
       data_science:
         +schema: data_science
         +tags: ["data_science"]
@@ -207,7 +258,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -277,6 +332,10 @@ models:
       greenhouse:
         +schema: greenhouse
 
+      hackerone:
+        +materialized: table
+        +schema: hackerone
+
       handbook:
         +schema: handbook
 
@@ -302,10 +361,17 @@ models:
         +tags: ["mnpi"]
 
       level_up:
+        +materialized: table
         +schema: level_up
+        sensitive:
+          +schema: sensitive
+          secure: true
 
       linkedin_ads:
         +schema: linkedin_ads
+
+      mailgun:
+        +schema: sensitive
 
       marketo:
         +schema: marketo
@@ -377,6 +443,9 @@ models:
       tableau_cloud:
         +schema: tableau_cloud
 
+      tableau_fivetran:
+        +schema: tableau_fivetran
+
       thanos:
         +materialized: table
         +schema: prometheus
@@ -394,12 +463,13 @@ models:
       zendesk:
         +schema: zendesk
 
-      zendesk_community_relations:
-        +schema: zendesk_community_relations
-
       zengrc:
         +schema: zengrc
         +materialized: view
+
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
 
       zoominfo:
         +schema: zoominfo
@@ -658,9 +728,10 @@ models:
           +schema: workspace_product
         snowplow:
           +schema: workspace_product
-
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
+        restricted_safe:
+          +schema: restricted_safe_workspace_product
+          +tags: ["safe"]
+          secure: true
 
       workspace_sales:
         +materialized: table
@@ -789,6 +860,9 @@ snapshots:
       +tags: ["daily"]
 
     sheetload:
+      +tags: ["daily"]
+
+    tableau_cloud:
       +tags: ["daily"]
 
     workday:

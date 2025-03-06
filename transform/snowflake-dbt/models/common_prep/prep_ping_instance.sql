@@ -1,13 +1,16 @@
 {{ config(
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
-    unique_key = "dim_ping_instance_id"
+    on_schema_change='sync_all_columns',
+    unique_key = "dim_ping_instance_id",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
 {{ simple_cte([
     ('raw_usage_data', 'version_raw_usage_data_source'),
-    ('automated_instance_service_ping', 'instance_combined_metrics')
+    ('automated_instance_service_ping', 'instance_combined_metrics'),
+    ('internal_installations', 'internal_gitlab_installations')
     ])
 
 }}
@@ -62,23 +65,19 @@
         WHEN original_edition = 'EEP'                                    THEN 'Premium'
         WHEN original_edition = 'EEU'                                    THEN 'Ultimate'
         ELSE NULL END                                                                                                                             AS product_tier,
-      CASE
-        WHEN hostname LIKE ANY ('%gitlab-dedicated.us%', '%gitlab-dedicated.com%', -- Production instances
-                                                                    '%gitlab-dedicated.systems%', '%testpony.net%', '%gitlab-private.org%') -- beta, sandbox, test
-          THEN TRUE
-        ELSE FALSE
-      END                                                                                                                                         AS is_saas_dedicated,
-      -- CASE
-      --   WHEN ping_created_at <= '2023-06-01' AND hostname LIKE ANY ('%gitlab-dedicated.us%', '%gitlab-dedicated.com%', -- Production instances
-      --                                                               '%gitlab-dedicated.systems%', '%testpony.net%', '%gitlab-private.org%') -- beta, sandbox, test
-      --     THEN TRUE
-      --   WHEN ping_created_at > '2023-06-01'  AND COALESCE(raw_usage_data.raw_usage_data_payload, usage_data.raw_usage_data_payload_reconstructed)['gitlab_dedicated']::BOOLEAN = TRUE
-      --     THEN TRUE
-      --   ELSE FALSE
-      -- END                                                                                                                                         AS is_saas_dedicated,
+      NULLIF(
+        COALESCE(
+          raw_usage_data.raw_usage_data_payload,
+          usage_data.raw_usage_data_payload_reconstructed
+        )['gitlab_dedicated'], -1
+      )::BOOLEAN AS is_dedicated_metric,
+      IFF(hostname LIKE ANY ('%gitlab-dedicated.us%', '%gitlab-dedicated.com%', -- Production instances
+                              '%gitlab-dedicated.systems%', '%testpony.net%', '%gitlab-private.org%') -- beta, sandbox, test
+          , TRUE, FALSE)                                                                                                                          AS is_dedicated_hostname,
+      IFF(is_dedicated_metric = TRUE OR is_dedicated_hostname = TRUE, TRUE, FALSE)                                                                AS is_saas_dedicated,
       CASE
         WHEN uuid = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS'
-        WHEN is_saas_dedicated = TRUE THEN 'SaaS' 
+        WHEN is_saas_dedicated = TRUE THEN 'SaaS'
         ELSE 'Self-Managed'
       END                                                                                                                                         AS ping_delivery_type,
       CASE
@@ -87,7 +86,6 @@
         ELSE 'Self-Managed'
       END                                                                                                                                         AS ping_deployment_type,
       COALESCE(raw_usage_data.raw_usage_data_payload, usage_data.raw_usage_data_payload_reconstructed)                                            AS raw_usage_data_payload,
-      IFF(dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7', 'SaaS - Manual', 'Self-Managed') AS ping_type --GitLab SaaS pings here are manual, everything else is SM
     FROM usage_data
     LEFT JOIN raw_usage_data
       ON usage_data.raw_usage_data_id = raw_usage_data.raw_usage_data_id
@@ -172,21 +170,45 @@
         WHEN edition = 'EEU'                  THEN 'Ultimate'
         ELSE NULL
       END AS product_tier,
+      FALSE AS is_dedicated_metric,
+      FALSE AS is_dedicated_hostname,
       FALSE AS is_saas_dedicated,
       'SaaS' AS ping_delivery_type,
       'GitLab.com' AS ping_deployment_type,
-      raw_usage_data_payload,
-      ping_type
+      raw_usage_data_payload
     FROM automated_instance_service_ping
     WHERE created_at >= '2023-02-19' --start using the automated SaaS Service Ping as of 2023-02-19
 
-), final AS (
+), combined_ping AS (
 
     SELECT * FROM joined_ping
 
     UNION ALL
 
     SELECT * FROM automated_service_ping
+
+), final AS (
+
+    SELECT
+      combined_ping.*,
+      raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users,
+      TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
+      (raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
+      raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER     AS umau_value,
+      raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                           AS duo_pro_purchased_seats,
+      raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats,
+      raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
+      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
+      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
+      CASE
+        WHEN combined_ping.hostname ILIKE 'staging.%'
+          OR combined_ping.hostname = 'dr.gitlab.com' THEN TRUE
+        ELSE FALSE 
+      END                                                                              AS is_staging
+
+    FROM combined_ping
+    LEFT JOIN internal_installations
+      ON combined_ping.dim_installation_id = internal_installations.dim_installation_id
 
 )
 
@@ -195,5 +217,5 @@
     created_by="@icooper-acp",
     updated_by="@utkarsh060",
     created_date="2022-03-17",
-    updated_date="2024-05-10"
+    updated_date="2024-10-04"
 ) }}

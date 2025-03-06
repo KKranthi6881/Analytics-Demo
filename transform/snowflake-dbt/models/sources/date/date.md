@@ -25,15 +25,24 @@ Calendar quarter, e.g. '1' for 2019-02-02
 {% enddocs %}
 
 {% docs date_day_of_week %}
-Number of the day of the week, with Sunday = 1 and Saturday = 7
+Number of the day of the week, with Monday = 1 and Sunday = 7
 {% enddocs %}
 
 {% docs date_first_day_of_week %}
-Calendar date of the first Sunday of that week, e.g. '2019-01-27' for 2019-02-02
+Calendar date of the first Monday of that week, e.g. '2019-01-28' for 2019-02-02
 {% enddocs %}
 
 {% docs date_week_of_year %}
 Calendar week of year, e.g. '5' for 2019-02-02
+
+special_considerations:
+  - Week numbers range from 1 to 53.
+  - The first week of the year is the week containing January 1st.
+  - Week numbering is consistent with Snowflake's WEEK function, using WEEK_OF_YEAR_POLICY = 0.
+  - This approach ensures consistent week numbering across year boundaries.
+  - The last few days of December might be part of week 1 of the next year if January 1st falls early in the week.
+  - Similarly, the first few days of January might be part of the last week of the previous year if January 1st falls late in the week.
+
 {% enddocs %}
 
 {% docs date_day_of_month %}
@@ -257,5 +266,13 @@ Example: For current_date = '2023-08-15', then '2023-08-01' would be 0 (same fis
 Calculates how many fiscal years have passed between the current_date and the date_actual.
 
 Example: For current_date = '2023-08-15', then '2023-02-01' would be 0 (same fiscal year), '2024-02-28' would be -1 (in the next fiscal year), '2022-02-20' would be 1 (past fiscal year)
+
+{% enddocs %}
+
+{% docs is_third_business_day_of_fiscal_quarter %}
+
+Boolean flag indicating if the date is the third business day of its fiscal quarter. Business days exclude weekends (Saturday and Sunday) and holidays (based on is_holiday). Returns 1 for the third business day of each fiscal quarter and 0 for all other dates.
+
+This flag enables automated refresh of end-of-quarter reporting on the third business day of the month, ensuring reports are updated as soon as the month-end close process is complete.
 
 {% enddocs %}

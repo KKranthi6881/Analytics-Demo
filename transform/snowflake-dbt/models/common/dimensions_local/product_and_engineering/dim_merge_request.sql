@@ -1,11 +1,12 @@
 {{ config({
     "tags": ["product"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_merge_request_sk', not_null_test_cols = []) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_merge_request_sk', not_null_test_cols = []) }}",
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 WITH prep_merge_request AS (
 
-    SELECT 
+    SELECT
 
       -- SURROGATE KEY
       dim_merge_request_sk,
@@ -61,6 +62,7 @@ WITH prep_merge_request AS (
 
       merged_at,
       first_comment_at,
+      first_commit_at,
       latest_closed_at,
       first_approved_at,
       latest_build_started_at,
@@ -80,7 +82,7 @@ WITH prep_merge_request AS (
 {{ dbt_audit(
     cte_ref="prep_merge_request",
     created_by="@mpeychet_",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2021-06-17",
-    updated_date="2024-07-09"
+    updated_date="2024-11-14"
 ) }}

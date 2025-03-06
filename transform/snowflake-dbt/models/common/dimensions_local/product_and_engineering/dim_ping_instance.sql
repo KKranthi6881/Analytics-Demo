@@ -1,11 +1,13 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    materialized = "table"
+    materialized = "table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),
-    ('prep_ping_instance', 'prep_ping_instance')
+    ('prep_ping_instance', 'prep_ping_instance'),
+    ('current_flags', 'prep_ping_instance_date_flags')
     ])
 
 }},
@@ -19,11 +21,11 @@ usage_data_w_date AS (
     prep_ping_instance.dim_instance_id                                                                            AS dim_instance_id,
     prep_ping_instance.dim_installation_id                                                                        AS dim_installation_id,
     prep_ping_instance.ping_created_at                                                                            AS ping_created_at,
-    TO_DATE(DATEADD('days', -28, prep_ping_instance.ping_created_at))                                             AS ping_created_date_28_days_earlier,
-    TO_DATE(DATE_TRUNC('YEAR', prep_ping_instance.ping_created_at))                                               AS ping_created_date_year,
-    TO_DATE(DATE_TRUNC('MONTH', prep_ping_instance.ping_created_at))                                              AS ping_created_date_month,
-    TO_DATE(DATE_TRUNC('WEEK', prep_ping_instance.ping_created_at))                                               AS ping_created_date_week,
-    TO_DATE(DATE_TRUNC('DAY', prep_ping_instance.ping_created_at))                                                AS ping_created_date,
+    DATEADD('days', -28, dim_date.date_actual) AS ping_created_date_28_days_earlier,
+    dim_date.first_day_of_year AS ping_created_date_year,
+    dim_date.first_day_of_month AS ping_created_date_month,
+    dim_date.first_day_of_week AS ping_created_date_week,
+    dim_date.date_actual AS ping_created_date,
     prep_ping_instance.ip_address_hash                                                                            AS ip_address_hash,
     prep_ping_instance.version                                                                                    AS version,
     prep_ping_instance.instance_user_count                                                                        AS instance_user_count,
@@ -79,52 +81,30 @@ usage_data_w_date AS (
     prep_ping_instance.raw_usage_data_id                                                                          AS raw_usage_data_id,
     prep_ping_instance.container_registry_vendor                                                                  AS container_registry_vendor,
     prep_ping_instance.container_registry_version                                                                 AS container_registry_version,
-    IFF(prep_ping_instance.license_expires_at >= prep_ping_instance.ping_created_at 
+    IFF(prep_ping_instance.license_expires_at >= prep_ping_instance.ping_created_at
         OR prep_ping_instance.license_expires_at IS NULL, prep_ping_instance.main_edition, 'EE Free')             AS cleaned_edition,
+    prep_ping_instance.is_dedicated_metric                                                                        AS is_dedicated_metric,
+    prep_ping_instance.is_dedicated_hostname                                                                      AS is_dedicated_hostname,
     prep_ping_instance.is_saas_dedicated                                                                          AS is_saas_dedicated,
     prep_ping_instance.ping_delivery_type                                                                         AS ping_delivery_type,
     prep_ping_instance.ping_deployment_type                                                                       AS ping_deployment_type,
-    CASE
-      WHEN prep_ping_instance.ping_deployment_type = 'GitLab.com'                 THEN TRUE
-      WHEN prep_ping_instance.installation_type = 'gitlab-development-kit'        THEN TRUE
-      WHEN prep_ping_instance.hostname = 'gitlab.com'                             THEN TRUE
-      WHEN prep_ping_instance.hostname ILIKE '%.gitlab.com'                       THEN TRUE
-      ELSE FALSE END                                                                                              AS is_internal,
-    CASE
-      WHEN prep_ping_instance.hostname ilike 'staging.%'                          THEN TRUE
-      WHEN prep_ping_instance.hostname IN (
-      'staging.gitlab.com',
-      'dr.gitlab.com'
-    )                                                         THEN TRUE
-      ELSE FALSE END                                                                                              AS is_staging,
+    prep_ping_instance.is_internal                                                                                AS is_internal,
+    prep_ping_instance.is_staging                                                                                 AS is_staging,
     -- date flags
-    
-    IFF(ROW_NUMBER() OVER (
-      PARTITION BY prep_ping_instance.uuid, prep_ping_instance.host_id, dim_date.first_day_of_month
-      ORDER BY ping_created_at DESC, prep_ping_instance.id DESC) = 1, TRUE, FALSE) AS last_ping_of_month_flag,
-    IFF(ROW_NUMBER() OVER (
-      PARTITION BY prep_ping_instance.uuid, prep_ping_instance.host_id, dim_date.first_day_of_week
-      ORDER BY ping_created_at DESC, prep_ping_instance.id DESC) = 1, TRUE, FALSE) AS last_ping_of_week_flag,
-    CASE
-      WHEN last_ping_of_month_flag = TRUE                      THEN TRUE
-      ELSE FALSE
-    END                                                                                                           AS is_last_ping_of_month,
-    CASE
-      WHEN last_ping_of_week_flag = TRUE                       THEN TRUE
-      ELSE FALSE
-    END                                                                                                           AS is_last_ping_of_week,
-    LAG(uploaded_at,1,uploaded_at) OVER (
-      PARTITION BY prep_ping_instance.uuid, prep_ping_instance.host_id
-      ORDER BY ping_created_at DESC, prep_ping_instance.id DESC) AS next_ping_uploaded_at,
-    CONDITIONAL_TRUE_EVENT(next_ping_uploaded_at != uploaded_at)
-                           OVER ( PARTITION BY prep_ping_instance.uuid, prep_ping_instance.host_id ORDER BY ping_created_at DESC, prep_ping_instance.id DESC) AS uploaded_group,
+
+    current_flags.last_ping_of_month_flag,
+    current_flags.last_ping_of_week_flag,
+    current_flags.last_ping_of_month_flag                                                                         AS is_last_ping_of_month,
+    current_flags.last_ping_of_week_flag                                                                          AS is_last_ping_of_week,
+    current_flags.next_ping_uploaded_at,
+    current_flags.uploaded_group,
+
     REPLACE(REPLACE(REPLACE(
                         LOWER((prep_ping_instance.raw_usage_data_payload['settings']['collected_data_categories']::VARCHAR)),
                         '"', ''), '[', ''), ']', '')                                                              AS collected_data_categories,
     prep_ping_instance.raw_usage_data_payload,
-    prep_ping_instance.ping_type,
 
-    -- versions 
+    -- versions
     REGEXP_REPLACE(NULLIF(prep_ping_instance.version, ''), '[^0-9.]+')                                            AS cleaned_version,
     IFF(prep_ping_instance.version ILIKE '%-pre', True, False)                                                    AS version_is_prerelease,
     SPLIT_PART(cleaned_version, '.', 1)::NUMBER                                                                   AS major_version,
@@ -135,14 +115,16 @@ usage_data_w_date AS (
 
   FROM prep_ping_instance
   LEFT JOIN dim_date
-    ON ping_created_date = dim_date.date_day
+    ON {{ get_date_id('prep_ping_instance.ping_created_at') }} = dim_date.date_id
+  LEFT JOIN current_flags
+    ON current_flags.dim_ping_instance_id = prep_ping_instance.dim_ping_instance_id
 
 )
 
 {{ dbt_audit(
     cte_ref="usage_data_w_date",
     created_by="@icooper-acp",
-    updated_by="@pempey",
+    updated_by="@mdrussell",
     created_date="2022-03-08",
-    updated_date="2024-04-01"
+    updated_date="2025-01-16"
 ) }}

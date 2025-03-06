@@ -11,7 +11,7 @@ WITH customers_db_licenses AS (
 ), license_md5_subscription_mapping AS (
 
     SELECT *
-    FROM {{ ref('license_md5_to_subscription_mapping_temp') }}
+    FROM {{ ref('sheetload_license_md5_to_subscription_mapping') }}
 
 ), licenses AS (
 

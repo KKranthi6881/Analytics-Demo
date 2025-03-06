@@ -1,31 +1,34 @@
-WITH source as (
+WITH source AS (
 
-	SELECT *
-  	  FROM {{ source('greenhouse', 'jobs') }}
+  SELECT *
+  FROM {{ source('greenhouse', 'jobs') }}
 
-), renamed as (
+),
 
-	SELECT
+renamed AS (
 
-			--keys
-    		id::NUMBER							    AS job_id,
-    		organization_id::NUMBER 		AS organization_id,
-    		requisition_id::varchar			AS requisition_id,
-    		department_id::NUMBER				AS department_id,
+  SELECT
 
-    		--info
-    		name::varchar						    AS job_name,
-    		status::varchar					    AS job_status,
-    		opened_at::timestamp				AS job_opened_at,
-    		closed_at::timestamp				AS job_closed_at,
-    		level::varchar 					    AS job_level,
-    		confidential::boolean				AS is_confidential,
-    		created_at::timestamp				AS job_created_at,
-    		notes::varchar						  AS job_notes,
-    		updated_at::timestamp				AS job_updated_at
+    --keys
+    id::NUMBER              AS job_id,
+    organization_id::NUMBER AS organization_id,
+    requisition_id::VARCHAR AS requisition_id,
+    department_id::NUMBER   AS department_id,
+
+    --info
+    name::VARCHAR           AS job_name,
+    status::VARCHAR         AS job_status,
+    opened_at::TIMESTAMP    AS job_opened_at,
+    closed_at::TIMESTAMP    AS job_closed_at,
+    level::VARCHAR          AS job_level,
+    confidential::BOOLEAN   AS is_confidential,
+    is_template::BOOLEAN    AS is_template,
+    created_at::TIMESTAMP   AS job_created_at,
+    notes::VARCHAR          AS job_notes,
+    updated_at::TIMESTAMP   AS job_updated_at
 
 
-	FROM source
+  FROM source
 
 )
 

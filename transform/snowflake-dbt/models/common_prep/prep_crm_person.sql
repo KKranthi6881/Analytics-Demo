@@ -130,6 +130,9 @@ WITH biz_person AS (
       sfdc_lead_id,
       sfdc_contact_id
     FROM {{ ref('marketo_lead_source') }}
+    LEFT JOIN {{ ref('marketo_activity_delete_lead_source') }}
+      ON marketo_lead_source.marketo_lead_id=marketo_activity_delete_lead_source.lead_id
+    WHERE marketo_activity_delete_lead_source.activity_date IS NULL
     QUALIFY ROW_NUMBER() OVER(PARTITION BY sfdc_lead_id,sfdc_contact_id  ORDER BY updated_at DESC) = 1
 
 ),  crm_person_final AS (
@@ -170,6 +173,8 @@ WITH biz_person AS (
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      NULL AS company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -263,6 +268,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -287,7 +296,40 @@ WITH biz_person AS (
       six_sense_contact_grade                        AS six_sense_person_grade,
       six_sense_contact_profile                      AS six_sense_person_profile,
       six_sense_contact_update_date                  AS six_sense_person_update_date,
-      sfdc_account_source.six_sense_segments,   
+      sfdc_account_source.six_sense_segments, 
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_date,
+      last_worked_by_datetime,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      NULL AS groove_email,
+      groove_flow_completed_date,
+      is_created_by_groove,
+      groove_last_engagement_datetime,
+      groove_last_engagement_type,
+      groove_last_flow_name,
+      groove_last_flow_status,
+      groove_last_flow_step_number,
+      groove_last_flow_step_type,
+      groove_last_step_completed_datetime,
+      groove_last_step_skipped,
+      groove_last_touch_datetime,
+      groove_last_touch_type,
+      groove_log_a_call_url,
+      groove_next_step_due_date,
+      groove_mobile_number,
+      groove_phone_number,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_removed_from_flow_reason,
+      groove_create_opportunity_url,
+      NULL AS groove_email_domain,
+      groove_engagement_score,
+      groove_outbound_email_counter,
+      NULL AS is_groove_converted,  
       lead_score_classification,
       is_defaulted_trial,
       NULL                                           AS zoominfo_company_employee_count,
@@ -298,6 +340,8 @@ WITH biz_person AS (
           THEN TRUE
         ELSE FALSE
       END AS is_bdr_sdr_worked,
+      NULL AS assignment_date,
+      NULL AS assignment_type,
       created_date
 
 
@@ -351,6 +395,8 @@ WITH biz_person AS (
       0                                          AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -373,7 +419,7 @@ WITH biz_person AS (
       sequence_task_due_date,
       sequence_status,
       is_actively_being_sequenced,
-      high_priority_datetime,
+      high_priority_datetime, 
       CASE
         WHEN high_priority_datetime IS NOT NULL
           THEN TRUE
@@ -444,6 +490,10 @@ WITH biz_person AS (
       traction_first_response_time,
       traction_first_response_time_seconds,
       traction_response_time_in_business_hours,
+      usergem_past_account_id,
+      usergem_past_account_type,
+      usergem_past_contact_relationship,
+      usergem_past_company,
       last_transfer_date_time,
       time_from_last_transfer_to_sequence,
       time_from_mql_to_last_transfer,
@@ -468,7 +518,40 @@ WITH biz_person AS (
       six_sense_lead_grade,
       six_sense_lead_profile_fit,
       six_sense_lead_update_date,
-      six_sense_segments,   
+      six_sense_segments,
+      mql_worked_by_user_id,
+      mql_worked_by_user_manager_id,
+      last_worked_by_date,
+      last_worked_by_datetime,
+      last_worked_by_user_manager_id,
+      last_worked_by_user_id,
+      groove_active_flows_count,
+      groove_added_to_flow_date,
+      NULL AS groove_email,
+      groove_flow_completed_date,
+      is_created_by_groove,
+      groove_last_engagement_datetime,
+      groove_last_engagement_type,
+      groove_last_flow_name,
+      groove_last_flow_status,
+      groove_last_flow_step_number,
+      groove_last_flow_step_type,
+      groove_last_step_completed_datetime,
+      groove_last_step_skipped,
+      groove_last_touch_datetime,
+      groove_last_touch_type,
+      groove_log_a_call_url,
+      groove_next_step_due_date,
+      groove_mobile_number,
+      groove_phone_number,
+      groove_overdue_days,
+      groove_removed_from_flow_date,
+      groove_removed_from_flow_reason,
+      NULL AS groove_create_opportunity_url,
+      NULL AS groove_email_domain,
+      NULL AS groove_engagement_score,
+      NULL AS groove_outbound_email_counter,
+      is_groove_converted,
       lead_score_classification,
       is_defaulted_trial,
       zoominfo_company_employee_count,
@@ -479,6 +562,8 @@ WITH biz_person AS (
           THEN TRUE
         ELSE FALSE
       END AS is_bdr_sdr_worked,
+      assignment_date,
+      assignment_type,
       created_date
 
     FROM sfdc_leads
@@ -524,6 +609,13 @@ WITH biz_person AS (
         '-',
         prep_date.fiscal_year
       ) AS dim_account_demographics_hierarchy_sk,
+      CASE
+        WHEN LOWER(email_domain) = 'gitlab.com'
+          THEN TRUE
+        WHEN LOWER(account_demographics_geo) = 'jihu'
+          THEN TRUE
+        ELSE FALSE
+      END AS is_exclude_from_reporting,
 
     --MQL and Most Recent Touchpoint info
       prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
@@ -558,5 +650,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-07-24"
+    updated_date="2025-03-03"
 ) }}

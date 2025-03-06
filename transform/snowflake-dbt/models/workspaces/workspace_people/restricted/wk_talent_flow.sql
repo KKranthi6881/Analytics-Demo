@@ -7,7 +7,8 @@
     ('workday_terminations', 'workday_terminations'),
     ('staffing_history_approved_source', 'staffing_history_approved_source'),
     ('bamboohr_promotions_xf', 'bamboohr_promotions_xf'),
-    ('bamboohr_directionary_bonuses_xf', 'bamboohr_directionary_bonuses_xf')
+    ('bamboohr_directionary_bonuses_xf', 'bamboohr_directionary_bonuses_xf'),
+    ('team_member_job_history', 'prep_team_member_job_history')
     ])
 }},
 
@@ -60,7 +61,8 @@ hire_fut_stage AS (
 
   SELECT
     dir.*,
-    job_role.job_role
+    job_role.job_role,
+    job_role.job_grade
   FROM employee_directory AS dir
   LEFT JOIN max_dir_date ON 1 = 1
   LEFT JOIN job_role ON dir.employee_id = job_role.employee_id
@@ -94,6 +96,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END AS region,
     cost_center,
@@ -101,6 +105,7 @@ eda_all AS (
     department,
     job_title,
     job_role,
+    job_grade,
     reports_to,
     is_promotion
   FROM employee_directory_intermediate
@@ -115,6 +120,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'  
       ELSE region_modified
     END AS region,
     cost_center,
@@ -122,6 +129,7 @@ eda_all AS (
     department,
     job_title,
     job_role,
+    job_grade,
     reports_to,
     is_promotion
   FROM eda_fut
@@ -136,6 +144,8 @@ eda_all AS (
     CASE region_modified
       WHEN 'NORAM'
         THEN 'Americas'
+      WHEN 'JAPAC' 
+        THEN 'APJ'    
       ELSE region_modified
     END     AS region,
     last_cost_center,
@@ -143,6 +153,7 @@ eda_all AS (
     last_department,
     last_job_title,
     job_role,
+    job_grade,
     last_supervisor,
     'FALSE' AS is_promotion
   FROM hire_fut
@@ -289,6 +300,18 @@ staff_hist AS (
 
 ),
 
+job_hist AS (
+
+  SELECT
+   *,
+   COALESCE(LAG(valid_from) OVER (
+     PARTITION BY 
+       employee_id ORDER BY valid_from DESC,
+       valid_to DESC), '2099-01-01') as next_effective_date
+  FROM team_member_job_history
+
+),
+
 transfer AS (
 
   SELECT 
@@ -350,7 +373,8 @@ listing AS (
       ELSE COALESCE(staff_hist.country_current, listing_stage.country)
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
-      WHEN 'NORAM' THEN 'Americas'
+      WHEN 'NORAM' THEN 'Americas'    
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,
@@ -367,8 +391,12 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
-    listing_stage.job_role,
+    COALESCE(job_hist.job_title, listing_stage.job_title)                                                        AS job_title,
+    COALESCE(job_hist.business_title, listing_stage.job_title)                                                   AS business_title,
+    job_hist.job_profile_workday_id                                                                              AS job_id,
+    job_hist.job_family,
+    coalesce(job_hist.job_role, listing_stage.job_role)                                                          AS job_role,
+    coalesce(job_hist.job_grade, listing_stage.job_grade)                                                        AS job_grade,
     listing_stage.is_hire_date,
     listing_stage.is_termination_date,
     ''                                                                                                           AS termination_type,
@@ -396,9 +424,14 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
+  LEFT JOIN job_hist
+    ON listing_stage.employee_id = job_hist.employee_id
+      AND listing_stage.date_actual >= job_hist.valid_from
+      AND listing_stage.date_actual < job_hist.next_effective_date      
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
-      AND listing_stage.date_actual = bonus.bonus_date
+      AND listing_stage.date_actual = bonus.bonus_date     
 
   UNION
 
@@ -413,6 +446,7 @@ listing AS (
     END                                                                                                          AS country,
     CASE COALESCE(staff_hist.region_current, listing_stage.region)
       WHEN 'NORAM' THEN 'Americas'
+      WHEN 'JAPAC' THEN 'APJ'
     ELSE COALESCE(staff_hist.region_current, listing_stage.region)
     END                                                                                                          AS region,
     listing_stage.cost_center,
@@ -429,8 +463,12 @@ listing AS (
         THEN 'CSM'
       ELSE listing_stage.department
     END                                                                                                          AS department,
-    listing_stage.job_title,
-    listing_stage.job_role,
+    COALESCE(job_hist.job_title, listing_stage.job_title)                                                        AS job_title,
+    COALESCE(job_hist.business_title, listing_stage.job_title)                                                   AS business_title,
+    job_hist.job_profile_workday_id                                                                              AS job_id,
+    job_hist.job_family,
+    COALESCE(job_hist.job_role, listing_stage.job_role)                                                          AS job_role,
+    COALESCE(job_hist.job_grade, listing_stage.job_grade)                                                        AS job_grade,
     listing_stage.is_hire_date,
     listing_stage.is_termination_date,
     term_type.type_termination_type                                                                              AS termination_type,
@@ -468,9 +506,14 @@ listing AS (
     ON listing_stage.employee_id = staff_hist.employee_id
       AND listing_stage.date_actual >= staff_hist.effective_date
       AND listing_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= listing_stage.date_actual
+  LEFT JOIN job_hist
+    ON listing_stage.employee_id = job_hist.employee_id
+      AND listing_stage.date_actual >= job_hist.valid_from
+      AND listing_stage.date_actual < job_hist.next_effective_date        
   LEFT JOIN bonus
     ON listing_stage.employee_id = bonus.employee_id
-      AND listing_stage.date_actual = bonus.bonus_date
+      AND listing_stage.date_actual = bonus.bonus_date       
   WHERE is_termination_date = 'True'
 
 ),
@@ -486,9 +529,11 @@ pr AS (
     cost_center   AS pr_cost_center,
     job_title     AS pr_job_title,
     job_role      AS pr_job_role,
+    job_grade     AS pr_job_grade,    
     department    AS pr_department,
     division      AS pr_division,
-    employee_type AS pr_employee_type
+    employee_type AS pr_employee_type,
+    hire_rank     AS pr_hire_rank
   FROM listing
 
 ),
@@ -508,7 +553,7 @@ hist_stage AS (
       WHEN employment_status = 'T'
         THEN cur_date_actual
       ELSE COALESCE(LAG(cur_date_actual) OVER (
-          PARTITION BY employee_id ORDER BY cur_date_actual DESC
+          PARTITION BY employee_id, hire_rank ORDER BY cur_date_actual DESC
         ) - 1, last_date)
     END                 AS end_date,
     reports_to          AS cur_reports_to,
@@ -517,6 +562,7 @@ hist_stage AS (
     cost_center         AS cur_cost_center,
     job_title           AS cur_job_title,
     job_role            AS cur_job_role,
+    job_grade           AS cur_job_grade,    
     department          AS cur_department,
     division            AS cur_division,
     hire_date,
@@ -555,6 +601,8 @@ hist_stage AS (
         THEN 1
       WHEN COALESCE(cur_job_role, '1') != COALESCE(pr_job_role, '1')
         THEN 1
+      WHEN COALESCE(cur_job_grade, '1') != COALESCE(pr_job_grade, '1')
+        THEN 1         
       WHEN COALESCE(cur_employee_type, '1') != COALESCE(pr_employee_type, '1')
         THEN 1
       WHEN cur_is_promotion = 'true'
@@ -570,6 +618,7 @@ hist_stage AS (
   LEFT JOIN pr
     ON cur_id = pr_id
       AND cur_date_actual - 1 = pr_date_actual
+      AND hire_rank = pr_hire_rank
   WHERE filter = 1
   ORDER BY 1, 2 DESC
 
@@ -615,6 +664,8 @@ final AS (
         THEN 'Job Title Change'
       WHEN COALESCE(hist_stage.cur_job_role, '1') != COALESCE(pr_job_role, '1')
         THEN 'Job Role Change'
+      WHEN COALESCE(hist_stage.cur_job_grade, '1') != COALESCE(pr_job_grade, '1')
+        THEN 'Job Grade Change'         
       WHEN COALESCE(hist_stage.cur_reports_to, '1') != COALESCE(pr_reports_to, '1')
         THEN 'Supervisor Change'
       WHEN hist_stage.total_discretionary_bonuses >= 1
@@ -627,6 +678,7 @@ final AS (
     hist_stage.cur_department                AS department,
     hist_stage.cur_job_title                 AS job_title,
     hist_stage.cur_job_role                  AS job_role,
+    hist_stage.cur_job_grade                 AS job_grade,    
     hist_stage.cur_reports_to                AS reports_to,
     hist_stage.hire_date,
     hist_stage.hire_rank,

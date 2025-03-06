@@ -15,9 +15,11 @@ from typing import Any, Dict, List, Tuple
 
 import pandas as pd
 import yaml
+from engine_factory import EngineFactory
 from fire import Fire
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from utils import EngineFactory, Utils
+from utils import Utils
 
 
 class UsagePing:
@@ -212,7 +214,7 @@ class UsagePing:
         """
         try:
             metrics_data = error_data = None
-            query_output = pd.read_sql(sql=sql_query, con=con)
+            query_output = pd.read_sql(sql=text(sql_query), con=con)
             # standardize column case across pandas versions
             query_output.columns = query_output.columns.str.lower()
             # info(query_output)

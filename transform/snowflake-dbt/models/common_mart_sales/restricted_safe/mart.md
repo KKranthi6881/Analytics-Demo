@@ -86,3 +86,49 @@ This CTE amortizes the ARR by month over the effective term of the rate plan cha
 
 {% enddocs %}
 
+{% docs mart_arr_discount %}
+
+## Introduction:
+
+Data mart to explore discount trends with relation to ARR. This model is designed for analyzing sales discounts, partner margins, and related metrics across different dimensions such as product, geography, and sales segments. Data starts in FY23. 
+
+### ERD:
+
+<div style="width: 640px; height: 480px; margin: 10px; position: relative;"><iframe allowfullscreen frameborder="0" style="width:640px; height:480px" src="https://lucid.app/documents/embedded/43b011d2-7efd-4f83-9428-5cf80dc7fe6c" id="Z6Md75a4G~UC"></iframe></div>
+
+The code uses several CTEs to prepare and transform data from various source tables.
+
+### Main data preparation steps
+
+sheetload_partner_discount: Provides maximum discount percent for older opportunities as this was not tracked through a dedicated field earlier.
+discount_prep_step_1: Joins multiple tables to gather relevant information about invoices, charges, accounts, subscriptions, and opportunities.
+discount_prep_step_2: Checks eligibility of use cases to be included in the discount mart and calculates list prices and discounts.
+discount_prep_step_3: Calculates additional metrics for reseller/partner orders.
+discount_prep_step_4: Prepares data for the Sales Analytics - Discount Analysis Dashboard.
+manager_data: Retrieves opportunity owner information for the Revenue & Analytics - Discounting Historicals report.
+
+## Final output
+
+### Key calculations
+
+List price per unit - calculated as list price divided by quantity
+End-user discount - discount given to the end user (excluding reseller discount)
+ARR and ARR including channel margin per invoice item
+Programmatic discount - reseller discount
+Overall discount - end user plus reseller discount
+
+### Categorization
+The code creates various buckets for seats, list prices, and discount percentages to facilitate analysis.
+
+### Filtering
+The data is filtered to include only eligible discounts and fiscal quarters from FY23-Q1 onwards.
+
+### Other fields
+
+dim_parent_crm_account_id - CRM ID of the parent account for subscription owner
+dim_crm_opportunity_id - opportunity ID related to the invoice item
+invoice_item_id - smallest grain of the model, singular item on the invoice
+dim_subscription_id - subscription ID for the subscription version created by the order leading to the invoice creation
+
+{% enddocs %}
+

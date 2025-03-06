@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -13,9 +14,9 @@
 
 , joined AS (
 
-    SELECT 
+    SELECT
       gitlab_dotcom_events_source.id                                                              AS dim_action_id,
-      
+
       -- FOREIGN KEYS
       gitlab_dotcom_events_source.project_id::NUMBER                                              AS dim_project_id,
       prep_project.dim_namespace_id,
@@ -31,7 +32,7 @@
       {{action_type(action_type_id='action')}}::VARCHAR                                           AS event_action_type
     FROM gitlab_dotcom_events_source
     LEFT JOIN prep_project ON gitlab_dotcom_events_source.project_id = prep_project.dim_project_id
-    LEFT JOIN prep_user 
+    LEFT JOIN prep_user
       ON gitlab_dotcom_events_source.author_id = prep_user.dim_user_id
     LEFT JOIN dim_namespace_plan_hist ON prep_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND gitlab_dotcom_events_source.created_at >= dim_namespace_plan_hist.valid_from

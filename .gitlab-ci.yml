@@ -54,7 +54,7 @@ secret_detection:
 
 # Template for cloning databases in Snowflake for use in MRs
 .snowflake_clone_template: &snowflake_clone_template
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:v0.0.13
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12
   tags:
     - analytics
   before_script:
@@ -157,12 +157,6 @@ clone_stop:
     - git clone $CI_REPOSITORY_URL
     - analytics/orchestration/manage_snowflake.py delete_clones
 
-🔑grant_clones:
-  <<: *snowflake_start_clone
-  script:
-    - manage_snowflake.py grant_clones --database prod --role $GRANT_TO_ROLE
-    - manage_snowflake.py grant_clones --database prep --role $GRANT_TO_ROLE
-
 # ======
 # Python Code Checks
 # ======
@@ -171,7 +165,7 @@ clone_stop:
   stage: 🛑🐍 Python Critical
   image: registry.gitlab.com/gitlab-data/ci-python-image:v0.0.4
   before_script:
-    - CHANGED_FILES=$(git diff --name-only ${CI_COMMIT_SHA} origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} | grep '\.py\|\.ipynb'$)
+    - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$)
   tags:
     - analytics
   only:
@@ -186,7 +180,7 @@ clone_stop:
   stage: 🐍 Python
   image: registry.gitlab.com/gitlab-data/ci-python-image:v0.0.4
   before_script:
-    - CHANGED_FILES=$(git diff --name-only ${CI_COMMIT_SHA} origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} | grep '\.py'$)
+    - CHANGED_FILES=$(git diff --name-only --diff-filter=d origin/${CI_MERGE_REQUEST_TARGET_BRANCH_NAME} ${CI_COMMIT_SHA} | grep '\.py'$)
   tags:
     - analytics
   only:
@@ -200,7 +194,7 @@ clone_stop:
   stage: 🐍 Python
   tags:
     - analytics
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.8
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12
   only:
     changes:
       - "**/*.py"
@@ -211,7 +205,8 @@ clone_stop:
 ⚫python_black:
   <<: *python_critical_check
   script:
-    - black --check .
+    - echo "Changed files are $CHANGED_FILES"
+    - black --check $CHANGED_FILES
 
 ✏️python_mypy:
   <<: *python_critical_check
@@ -254,6 +249,18 @@ clone_stop:
     expire_in: 1 day
     when: on_success
 
+📈namespace_metrics_check:
+  <<: *python_testing
+  script:
+    - export GCP_SERVICE_CREDS=$(echo "$ENCODED_GCP" | base64 -d)
+    - python -m pytest ${CI_PROJECT_DIR}/extract/test/test_namespace_metrics_calculation.py -vv -x --junitxml=report.xml
+  only:
+    changes:
+      - "**/usage_ping_namespace_queries.json"
+    refs:
+      - merge_requests
+  allow_failure: true
+
 # ======
 # Snowflake Permissions Validator
 # ======
@@ -267,7 +274,6 @@ clone_stop:
     changes:
       - "permissions/snowflake/roles.yml"
       - "permissions/snowflake/snowflake_usernames.yml"
-      - "extract/tableau_con_man_config/src/*"
     refs:
       - merge_requests
   allow_failure: true
@@ -316,7 +322,7 @@ clone_stop:
 
 .snowflake_provisioning_automation: &snowflake_provisioning_automation
   stage: 🐍 Python
-  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.7
+  image: registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12
   tags:
     - analytics
   before_script:
@@ -334,7 +340,7 @@ clone_stop:
   when: manual
   allow_failure: true
 
-snowflake_provisioning_snowflake_users:
+👥 users_snowflake_provisioning_snowflake:
   <<: *snowflake_provisioning_automation
   rules:
     # only allow trigger if MR approved
@@ -351,7 +357,7 @@ snowflake_provisioning_snowflake_users:
 
     - python3 provision_users/provision_users.py $IS_TEST_RUN_FINAL $IS_DEV_DB_FINAL
 
-snowflake_provisioning_roles_yaml:
+📚 roles_yaml_snowflake_provisioning:
   <<: *snowflake_provisioning_automation
   script:
     # update_roles_yaml.py specific arguments below
@@ -396,7 +402,7 @@ snowflake_provisioning_roles_yaml:
 
 .pages_job_template: &pages_job_template
   stage: 📚 dbt Docs
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.6
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
   variables:
     SNOWFLAKE_ROLE: $SNOWFLAKE_TRANSFORM_ROLE
     SNOWFLAKE_WAREHOUSE: $SNOWFLAKE_TRANSFORM_WAREHOUSE
@@ -414,6 +420,8 @@ snowflake_provisioning_roles_yaml:
     - cd $CI_PROJECT_DIR/transform/snowflake-dbt/
     - rm packages.yml
     - mv docs-packages.yml packages.yml
+    - export DBT_RUNNER="${GITLAB_USER_ID}-0-${CI_JOB_ID}"
+    - echo $DBT_RUNNER
     - dbt deps --profiles-dir profile --target prod
     - dbt docs generate --profiles-dir profile --target prod
     - mkdir -p $CI_PROJECT_DIR/public/
@@ -444,7 +452,7 @@ pages:
       - $DEPLOY_DBT_PAGES
 
 dry-run:triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage
     script:
       - gem install gitlab-triage
@@ -455,7 +463,7 @@ dry-run:triage:
       - schedules
 
 policy:run-triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage
@@ -468,7 +476,7 @@ policy:run-triage:
       - schedules
 
 schedule:run-triage:
-    image: ruby:2.4
+    image: ruby:3.1
     stage: triage run
     script:
       - gem install gitlab-triage

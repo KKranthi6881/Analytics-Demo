@@ -1,3 +1,5 @@
+<!-- CPA Pod Iteration Planning: 202x-xx-xx - 202x-xx-xx -->
+
 The purpose of this issue is to help us be prepared for the next iteration. It is meant to be lightweight and helpful, not laborious or wasteful. The intent is for each AE to spend less than 5 minutes to complete their part of the issue.
 
 # Work days
@@ -9,7 +11,8 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
-| @rbacovic (optional) |  |  |
+| @lisvinueza |  |  |
+| @juwong (optional) |  |  |
 
 # Capacity
 
@@ -20,6 +23,25 @@ How many points do you expect to complete next iteration? Use the above section 
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
+| @lisvinueza |  |  |
+
+# Planned work
+
+### AEs
+```glql
+display: table
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+limit: 20
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x
+```
+
+### DEs
+```glql
+display: table
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+limit: 20
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x
+```
 
 # Personal development
 
@@ -30,5 +52,8 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @mdrussell |  |  |
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
+| @lisvinueza |  |  |
 
 Please leave any questions, comments, or concerns in the comments.
+
+/label ~"Pod::CPA" ~"Iteration Planning"

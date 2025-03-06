@@ -37,6 +37,7 @@
       dim_crm_touchpoint.bizible_landing_page_raw,
       dim_crm_touchpoint.bizible_marketing_channel,
       dim_crm_touchpoint.bizible_marketing_channel_path,
+      dim_crm_touchpoint.marketing_review_channel_grouping,
       dim_crm_touchpoint.bizible_medium,
       dim_crm_touchpoint.bizible_referrer_page,
       dim_crm_touchpoint.bizible_referrer_page_raw,
@@ -81,6 +82,11 @@
       dim_crm_touchpoint.devrel_campaign_type,
       dim_crm_touchpoint.devrel_campaign_description,
       dim_crm_touchpoint.devrel_campaign_influence_type,
+      dim_crm_touchpoint.keystone_content_name,
+      dim_crm_touchpoint.keystone_gitlab_epic,
+      dim_crm_touchpoint.keystone_gtm,
+      dim_crm_touchpoint.keystone_url_slug,
+      dim_crm_touchpoint.keystone_type,
 
       -- person info
       fct_crm_touchpoint.dim_crm_person_id,
@@ -166,6 +172,15 @@
       fct_campaign.count_responses,
       fct_campaign.count_won_opportunities,
       fct_campaign.count_sent,
+
+      --planned values
+      fct_campaign.planned_inquiry,
+      fct_campaign.planned_mql,
+      fct_campaign.planned_pipeline,
+      fct_campaign.planned_sao,
+      fct_campaign.planned_won,
+      fct_campaign.planned_roi,
+      fct_campaign.total_planned_mql,
 
       -- sales rep info
       dim_crm_user.user_name                               AS rep_name,
@@ -360,10 +375,5 @@
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2021-02-18",
-    updated_date="2024-05-30"
-) }}
+SELECT *
+FROM final

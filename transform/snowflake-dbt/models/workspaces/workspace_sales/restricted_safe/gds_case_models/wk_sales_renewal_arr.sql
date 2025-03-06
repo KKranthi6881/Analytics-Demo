@@ -29,7 +29,7 @@ output AS (
   SELECT
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_opportunity.dim_crm_opportunity_id,
-    mart_crm_opportunity.sales_type,
+    mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.close_month,
@@ -75,7 +75,7 @@ output AS (
   LEFT JOIN previous_data AS current_data
     ON mart_crm_opportunity.dim_crm_account_id = current_data.dim_crm_account_id
       AND current_data.arr_month = DATEADD('month', 1, mart_crm_opportunity.close_month)
-  WHERE mart_crm_opportunity.sales_type = 'Renewal'
+  WHERE mart_crm_opportunity.subscription_type = 'Renewal'
     AND mart_crm_opportunity.close_month >= '2022-02-01'
     AND mart_crm_opportunity.close_month < DATE_TRUNC('month', CURRENT_DATE)
     AND mart_crm_opportunity.arr_basis_for_clari > 0

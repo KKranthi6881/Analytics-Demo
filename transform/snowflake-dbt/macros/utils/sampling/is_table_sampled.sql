@@ -1,6 +1,5 @@
 {%- macro is_table_sampled(model_name) -%}
 
-  {% set relation = builtins.ref(model_name) %}
   {% set samples_dict = samples() %}
   {% set model_sample = samples_dict.samples | selectattr("name", "equalto",model_name) | list %} 
 

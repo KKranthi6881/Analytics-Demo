@@ -13,7 +13,7 @@ selectors:
           - method: tag
             value: six_hourly
           - method: path
-            value: models/legacy/sheetload 
+            value: models/legacy/sheetload
           - method: path
             value: models/legacy/snapshots
           - method: path
@@ -38,6 +38,14 @@ selectors:
         - exclude:
           - method: path
             value: models/workspaces
+
+  - name: non_product_models_and_product_models
+    definition:
+      union:
+        - method: selector
+          value: non_product_models
+        - method: selector
+          value: product_models
 
   - name: workspaces
     description: Catch all for workspace models
@@ -115,7 +123,7 @@ selectors:
           parents: true
         - method: path
           value: snapshots/gitlab_dotcom
-      
+
   - name: gitlab_ops_source_models
     description: Selection of source models that are built from the gitlab_ops raw data.
     definition:
@@ -187,3 +195,30 @@ selectors:
               #- method: fqn
                 #value: snowplow_page_views
                 #parents: true
+
+  - name: unsafe_models
+    description: This is a selector used for finding the tables in-between a list of tables
+    definition:
+      union:
+        - 'tag:mnpi+'
+        - exclude:
+          - tag:mnpi_exception
+          - config.database:{{ env_var('SNOWFLAKE_PREP_DATABASE') }}
+          - config.schema:restricted_safe_common
+          - config.schema:restricted_safe_common_mapping
+          - config.schema:restricted_safe_common_mart_finance
+          - config.schema:restricted_safe_common_mart_sales
+          - config.schema:restricted_safe_common_mart_marketing
+          - config.schema:restricted_safe_common_mart_product
+          - config.schema:restricted_safe_common_prep
+          - config.schema:restricted_safe_legacy
+          - config.schema:restricted_safe_workspace_finance
+          - config.schema:restricted_safe_workspace_sales
+          - config.schema:restricted_safe_workspace_marketing
+          - config.schema:restricted_safe_workspace_engineering
+          - config.schema:restricted_safe_workspace_product
+
+  - name: contiguous_list
+    description: This selector designed for use with the `make build-changes` command and will select the intersection of the passed list of models.
+    definition:
+      intersection: [{"union": "{{ var('DOWNSTREAM_LIST','[]').split(',') }}"},{"union": "{{ var('UPSTREAM_LIST','[]').split(',') }}"}]

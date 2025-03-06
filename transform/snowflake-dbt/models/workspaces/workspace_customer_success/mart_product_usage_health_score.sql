@@ -47,6 +47,10 @@
         paid_user_metrics.billable_user_count,
         paid_user_metrics.license_user_count,
         paid_user_metrics.license_user_count_source,
+        paid_user_metrics.duo_pro_license_user_count,
+        paid_user_metrics.duo_pro_billable_user_count,
+        paid_user_metrics.duo_enterprise_license_user_count,
+        paid_user_metrics.duo_enterprise_billable_user_count,
         (CASE WHEN account_age_months < 3 THEN NULL
         WHEN account_age_months >= 3 and account_age_months < 7 THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25
                                                                             WHEN paid_user_metrics.license_utilization > .10 and paid_user_metrics.license_utilization <= .50 THEN 63
@@ -93,10 +97,15 @@
 -- ci metrics --
         paid_user_metrics.ci_pipelines_28_days_user,
         div0(paid_user_metrics.ci_pipelines_28_days_user, paid_user_metrics.billable_user_count) AS ci_pipeline_utilization,
-        CASE WHEN ci_pipeline_utilization IS NULL THEN NULL
-            WHEN ci_pipeline_utilization < .25 THEN 25
-            WHEN ci_pipeline_utilization >= .25 and ci_pipeline_utilization < .50 THEN 63
-            WHEN ci_pipeline_utilization >= .50 THEN 88 end AS ci_pipeline_utilization_score,
+        paid_user_metrics.ci_builds_28_days_user,
+        paid_user_metrics.ci_builds_all_time_user,
+        paid_user_metrics.ci_builds_all_time_event,
+        paid_user_metrics.ci_runners_all_time_event,
+        paid_user_metrics.ci_builds_28_days_event,
+        CASE WHEN ci_pipeline_utilization > 0.333 THEN 88
+                  WHEN ci_pipeline_utilization > 0.1 AND ci_pipeline_utilization <= 0.333 THEN 63
+                  WHEN ci_pipeline_utilization <= 0.1 THEN 25
+                  ELSE NULL END AS ci_pipeline_utilization_score,
         CASE WHEN ci_pipeline_utilization_score IS NULL THEN NULL
             WHEN ci_pipeline_utilization_score = 25 THEN 'Red'
             WHEN ci_pipeline_utilization_score = 63 THEN 'Yellow'
@@ -106,6 +115,7 @@
             WHEN ci_score = 25 THEN 'Red'
             WHEN ci_score = 63 THEN 'Yellow'
             WHEN ci_score = 88 THEN 'Green' end AS ci_color,
+
 
 -- cd metrics --
         paid_user_metrics.deployments_28_days_user,

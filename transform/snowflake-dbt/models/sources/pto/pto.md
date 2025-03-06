@@ -38,14 +38,6 @@ Enum: "AP" "RQ" "DN" "CN"
 {% docs gitlab_pto_employee_day_length %}
 How long this User's "day" is in hours
 {% enddocs %}
-### employee_department
-{% docs gitlab_pto_employee_department %}
-The department of the team member as recorded in BambooHR
-{% enddocs %}
-### employee_division
-{% docs gitlab_pto_employee_division %}
-The division of the team member as recorded in BambooHR
-{% enddocs %}
 ### hr_employee_id
 {% docs gitlab_pto_hr_employee_id %}
 If using an external HRIS, this is the User's ID in that HRIS

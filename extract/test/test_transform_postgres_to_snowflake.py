@@ -3,6 +3,7 @@ Test unit to ensure quality of transformation algorithm
 from Postgres to Snowflake
 """
 
+
 import pytest
 import sqlparse
 from extract.saas_usage_ping.transform_postgres_to_snowflake import (
@@ -73,9 +74,6 @@ def metric_list() -> set:
         "approval_project_rules_with_more_approvers_than_required",
         "approval_project_rules_with_less_approvers_than_required",
         "approval_project_rules_with_exact_required_approvers",
-        "approval_project_rules_with_more_approvers_than_required",
-        "approval_project_rules_with_less_approvers_than_required",
-        "approval_project_rules_with_exact_required_approvers",
     }
 
 
@@ -87,12 +85,12 @@ def test_transform_postgres_snowflake() -> None:
 
     input_query = {"my_metrics": "SELECT 1 from DUAL"}
 
-    actual = dict(
-        my_metrics="SELECT 'my_metrics' AS counter_name,  "
+    actual = {
+        "my_metrics": "SELECT 'my_metrics' AS counter_name,  "
         "1 AS counter_value, "
         "TO_DATE(CURRENT_DATE) AS run_day   "
         "from DUAL"
-    )
+    }
 
     assert actual == transform(input_query)
 
@@ -524,31 +522,119 @@ def test_get_renamed_table_name():
     assert actual == expected
 
 
-def test_is_for_renaming_false():
+@pytest.mark.parametrize(
+    "input_query, expected_result",
+    [
+        (
+            {
+                "test": 'SELECT COUNT("work_item_parent_links"."id") FROM "work_item_parent_links" INNER JOIN "issues" "work_item_parent" ON "work_item_parent"."id" = "work_item_parent_links"."work_item_parent_id" WHERE "work_item_parent"."work_item_type_id" = 91413915'
+            },
+            [
+                "work_item_parent_links",
+                "prep.gitlab_dotcom.gitlab_dotcom_work_item_parent_links_dedupe_source AS work_item_parent_links",
+            ],
+        ),
+        (
+            {
+                "test": 'SELECT COUNT("issue_links"."id") FROM "issue_links" INNER JOIN "issues" "target" ON "target"."id" = "issue_links"."target_id" WHERE "target"."work_item_type_id" = 91413915'
+            },
+            [
+                "issue_links",
+                "prep.gitlab_dotcom.gitlab_dotcom_issues_dedupe_source AS target",
+            ],
+        ),
+        (
+            {
+                "test": 'SELECT COUNT(*) FROM (SELECT COUNT("approval_project_rules"."id") FROM "approval_project_rules" INNER JOIN approval_project_rules_users ON approval_project_rules_users.approval_project_rule_id = approval_project_rules.id WHERE "approval_project_rules"."rule_type" = 0 GROUP BY "approval_project_rules"."id" HAVING (COUNT(approval_project_rules_users) > approvals_required)) subquery'
+            },
+            [
+                "COUNT(*) AS counter_value",
+                "approval_project_rules",
+                "prep.gitlab_dotcom.gitlab_dotcom_approval_project_rules_users_dedupe_source AS approval_project_rules_users",
+            ],
+        ),
+    ],
+)
+def test_special_case_alias(input_query, expected_result):
     """
-    Check is_for_renaming
-
+    Test special cases:
+    - epic_parent
+    - epic
+    as aliases are constructed differently.
     """
 
-    current_token = "FROM"
-    next_token = "prod"
+    actual = list(transform(json_data=input_query).values())
 
-    actual = is_for_renaming(current_token=current_token, next_token=next_token)
-    expected = False
-
-    assert actual == expected
+    for index, query in enumerate(actual):
+        for result in expected_result[index]:
+            assert result in query
 
 
-def test_is_for_renaming_true():
+@pytest.mark.parametrize(
+    "expected",
+    [
+        ("SELECT"),
+        ("'test_short'"),
+        ("TO_DATE(CURRENT_DATE)"),
+        ("prep.gitlab_dotcom.gitlab_dotcom_approval_project_rules_dedupe_source"),
+        ("approval_project_rules"),
+    ],
+)
+def test_short_sql(expected):
     """
-    Check is_for_renaming
-
+    Test test_short_sql
     """
+    input_metrics = {"test_short": 'SELECT COUNT(*) FROM "approval_project_rules"'}
 
-    current_token = "SELECT"
-    next_token = "1"
+    actual = transform(json_data=input_metrics)
 
-    actual = is_for_renaming(current_token=current_token, next_token=next_token)
-    expected = True
+    assert expected in actual["test_short"]
 
-    assert actual == expected
+
+def test_subquery_in_join():
+    """
+    Test case when we have SUBQUERY as a part of join
+    """
+    metrics = {
+        "count_total_projects_using_multiple_compliance_frameworks": 'SELECT COUNT(DISTINCT "project_compliance_framework_settings"."project_id") FROM "project_compliance_framework_settings" INNER JOIN (                SELECT project_id                FROM project_compliance_framework_settings                GROUP BY project_id                HAVING COUNT(*) > 1              ) settings ON project_compliance_framework_settings.project_id = settings.project_id'
+    }
+
+    expected = "SELECT 'count_total_projects_using_multiple_compliance_frameworks' AS counter_name,  COUNT(DISTINCT project_compliance_framework_settings.project_id) AS counter_value, TO_DATE(CURRENT_DATE) AS run_day   FROM prep.gitlab_dotcom.gitlab_dotcom_project_compliance_framework_settings_dedupe_source AS project_compliance_framework_settings INNER JOIN ( SELECT project_id FROM prep.gitlab_dotcom.gitlab_dotcom_project_compliance_framework_settings_dedupe_source AS project_compliance_framework_settings GROUP BY project_id HAVING COUNT(*) > 1 ) settings ON project_compliance_framework_settings.project_id = settings.project_id"
+    actual = transform(json_data=metrics)
+    assert (
+        actual["count_total_projects_using_multiple_compliance_frameworks"] == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "current_token, next_token, expected",
+    [
+        # Basic cases
+        ("SELECT", "users", True),
+        ("FROM", "my_table", True),
+        ("INNER JOIN", "some_table", True),
+        # Cases with schema prefixes
+        ("FROM", "prep.gitlab_dotcom.table", False),
+        ("JOIN", "prod.some_table", False),
+        # Cases with subqueries
+        ("FROM", "(SELECT * FROM table)", False),
+        ("INNER JOIN", "(SELECT * FROM table)", False),
+        # Additional edge cases
+        ("FROM", "", True),
+        ("SELECT", "1", True),
+        ("JOIN", "table AS t", True),
+        ("FROM", "prod", False),
+    ],
+)
+def test_is_for_renaming(current_token, next_token, expected):
+    """
+    Test cases for is_for_renaming function to determine if a table name needs renaming
+
+    Args:
+        current_token (str): The SQL keyword being processed (SELECT, FROM, JOIN etc)
+        next_token (str): The following token to check for renaming
+        expected (bool): Expected result of the is_for_renaming function
+    """
+    assert (
+        is_for_renaming(current_token=current_token, next_token=next_token) == expected
+    )

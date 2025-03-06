@@ -11,7 +11,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.operators.dummy_operator import DummyOperator
 
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_repo_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -469,7 +469,7 @@ def get_check_replica_snapshot_task(dag_name, dag_obj):
     """
     check_replica_snapshot_task = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id="check_replica_snapshot",
         name="check_replica_snapshot",
         secrets=[
@@ -554,7 +554,7 @@ for source_name, config in config_dict.items():
 
                 incremental_extract = KubernetesPodOperator(
                     **gitlab_defaults,
-                    image=DATA_IMAGE,
+                    image=DATA_IMAGE_3_10,
                     task_id=f"{task_identifier}-pgp-extract",
                     name=f"{task_identifier}-pgp-extract",
                     pool=get_task_pool(config["task_name"]),
@@ -583,7 +583,7 @@ for source_name, config in config_dict.items():
 
                     deletes_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=f"{task_identifier}-pgp-extract-deletes",
                         name=f"{task_identifier}-pgp-extract-deletes",
                         pool=get_task_pool(config["task_name"]),
@@ -614,7 +614,7 @@ for source_name, config in config_dict.items():
             default_args=incremental_backfill_dag_args,
             catchup=False,
             schedule_interval=config["incremental_backfill_interval"],
-            concurrency=1,
+            concurrency=2,
             description=config["description_incremental"],
         )
 
@@ -650,7 +650,7 @@ for source_name, config in config_dict.items():
                     )
                     sync_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=task_identifier,
                         name=task_identifier,
                         pool=get_task_pool(config["task_name"]),
@@ -718,7 +718,7 @@ for source_name, config in config_dict.items():
 
                     scd_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=task_identifier,
                         name=task_identifier,
                         pool=get_task_pool(config["task_name"]),

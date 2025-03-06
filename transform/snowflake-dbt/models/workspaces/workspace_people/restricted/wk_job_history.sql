@@ -15,44 +15,10 @@ eda_stage AS (
 
 ),
 
-start_date AS (
-  
-
-  SELECT   
-    employee_id                                                             AS hire_id,
-    date_actual                                                             AS hire_date,
-    ROW_NUMBER() OVER ( PARTITION BY employee_id ORDER BY date_actual ASC ) AS hire_rank
-  FROM eda_stage
-  WHERE is_hire_date
-  AND date_actual <= CURRENT_DATE() 
-
-),
-
-end_date AS (
-  
-  SELECT   
-    employee_id                                                             AS term_id,
-    date_actual                                                             AS term_date,
-    ROW_NUMBER() OVER ( PARTITION BY employee_id ORDER BY date_actual ASC ) AS term_rank
-  FROM eda_stage
-  WHERE is_termination_date 
-  AND date_actual <= CURRENT_DATE() 
-  
-),
-
 start_to_end AS (
 
-  SELECT    
-    hire_id,
-    hire_rank,
-    hire_date,
-    term_date,
-    term_rank,
-    COALESCE(term_date, CURRENT_DATE()) AS last_date
-  FROM start_date
-  LEFT JOIN end_date
-  ON hire_id = term_id
-  AND hire_rank = term_rank 
+  SELECT *
+  FROM {{ ref('prep_team_member_history') }}
 
 ),
 
@@ -149,6 +115,13 @@ staff_hist AS (
   
 ),
 
+team_member_job_history AS (
+
+  SELECT *
+  FROM {{ ref('prep_team_member_job_history')}}
+
+),
+
 transfer AS (
   
   SELECT 
@@ -200,20 +173,22 @@ eda AS (
     CASE
       WHEN date_actual >= sup.cutover_date THEN sup.sup_name
       ELSE reports_to
-    END AS reports_to,
+    END                                                                                                             AS reports_to,
     CASE
       WHEN date_actual >= sup.cutover_date THEN sup.sup_id
       ELSE reports_to_id
-    END AS reports_to_id,
+    END                                                                                                             AS reports_to_id,
+    staff_hist.team_workday_id_current                                                                              AS team_id,
     full_name,
     CASE COALESCE(staff_hist.country_current, country)
       WHEN 'United States' THEN 'United States of America'
       ELSE COALESCE(staff_hist.country_current,country)
-    END as country,
+    END                                                                                                             AS country,
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
-    ELSE COALESCE(staff_hist.region_current, region_modified)
-    END as region,
+      WHEN 'JAPAC' THEN 'APJ'
+      ELSE COALESCE(staff_hist.region_current, region_modified)
+    END                                                                                                             AS region,
     location_factor,
     is_hire_date,
     is_termination_date,
@@ -222,35 +197,39 @@ eda AS (
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     staff_hist.employee_type_current                                                                                AS employee_type,
     cost_center,
-    job_title,
-    jobtitle_speciality,
-    job_role,
-    job_grade,
+    team_member_job_history.job_title,
+    team_member_job_history.business_title,
+    team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
+    team_member_job_history.job_profile_workday_id                                                                  AS job_id,
+    team_member_job_history.job_family,
+    team_member_job_history.job_role,
+    team_member_job_history.job_grade,
+    team_member_job_history.job_combination_id,
     CASE
       WHEN department IN ('TAM (inactive)',
       'TAM') THEN 'CSM'
       ELSE department
-    END AS department,
+    END                                                                                                             AS department,
     CASE division
     WHEN 'Legal' THEN 'LACA'
       ELSE division
-      END AS division,
+      END                                                                                                           AS division,
     CASE
       WHEN date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
       ELSE COALESCE(dr_bhr.total_direct_reports_bhr, 0)
-    END AS total_direct_reports,
-    ''  AS termination_type,
-    ''  AS termination_reason,
-    ''  AS exit_impact,
+    END                                                                                                             AS total_direct_reports,
+    ''                                                                                                              AS termination_type,
+    ''                                                                                                              AS termination_reason,
+    ''                                                                                                              AS exit_impact,
     start_to_end.hire_date,
-    start_to_end.hire_rank,
+    start_to_end.hire_rank_asc                                                                                      AS hire_rank,
     start_to_end.term_date,
-    start_to_end.term_rank,
+    start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses
   FROM eda_stage
   LEFT JOIN start_to_end
-    ON employee_id = hire_id
+    ON eda_stage.employee_id = start_to_end.employee_id
       AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
   LEFT JOIN sup
     ON eda_stage.employee_id = dr_id
@@ -267,10 +246,15 @@ eda AS (
   LEFT JOIN staff_hist
     ON eda_stage.employee_id = staff_hist.employee_id
       AND eda_stage.date_actual >= staff_hist.effective_date
-        AND eda_stage.date_actual < staff_hist.next_effective_date
+      AND eda_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= eda_stage.date_actual
   LEFT JOIN bonus
     ON eda_stage.employee_id = bonus.employee_id
       AND eda_stage.date_actual = bonus.bonus_date
+  LEFT JOIN team_member_job_history
+    ON eda_stage.employee_id = team_member_job_history.employee_id
+      AND eda_stage.date_actual >= team_member_job_history.valid_from
+      AND eda_stage.date_actual <= team_member_job_history.valid_to
   WHERE date_actual <= CURRENT_DATE()
 
   UNION
@@ -281,20 +265,22 @@ eda AS (
     CASE
       WHEN date_actual >= sup.cutover_date THEN sup.sup_name
       ELSE reports_to
-    END AS reports_to,
+    END                                                                                                             AS reports_to,
     CASE
       WHEN date_actual >= sup.cutover_date THEN sup.sup_id
       ELSE reports_to_id
-    END AS reports_to_id,
+    END                                                                                                             AS reports_to_id,
+    staff_hist.team_workday_id_current                                                                              AS team_id,
     full_name,
     CASE COALESCE(staff_hist.country_current, country)
       WHEN 'United States' THEN 'United States of America'
       ELSE COALESCE(staff_hist.country_current,country)
-    END as country,
+    END                                                                                                             AS country,
     CASE COALESCE(staff_hist.region_current, region_modified)
       WHEN 'NORAM' THEN 'Americas'
-    ELSE COALESCE(staff_hist.region_current, region_modified)
-    END as region,
+      WHEN 'JAPAC' THEN 'APJ'
+      ELSE COALESCE(staff_hist.region_current, region_modified)
+    END                                                                                                             AS region,
     location_factor,
     is_hire_date,
     is_termination_date,
@@ -303,69 +289,78 @@ eda AS (
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
     staff_hist.employee_type_current                                                                                AS employee_type,
     cost_center,
-    job_title,
-    jobtitle_speciality,
-    job_role,
-    job_grade,
+    team_member_job_history.job_title,
+    team_member_job_history.business_title,
+    team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
+    team_member_job_history.job_profile_workday_id                                                                  AS job_id,
+    team_member_job_history.job_family,
+    team_member_job_history.job_role,
+    team_member_job_history.job_grade,
+    team_member_job_history.job_combination_id,
     CASE
       WHEN department IN ('TAM (inactive)',
       'TAM') THEN 'CSM'
       ELSE department
-    END AS department,
+    END                                                                                                             AS department,
     CASE division
       WHEN 'Legal' THEN 'LACA'
       ELSE division
-    END AS division,
+    END                                                                                                             AS division,
     CASE
       WHEN date_actual >= sup.cutover_date THEN COALESCE(sup.dr_total_direct_reports, 0)
       ELSE COALESCE(dr_bhr.total_direct_reports_bhr, 0)
-    END                             AS total_direct_reports,
-    term_type.type_termination_type AS termination_type,
+    END                                                                                                             AS total_direct_reports,
+    term_type.type_termination_type                                                                                 AS termination_type,
     term_reason.termination_reason,
     CASE term_reason.exit_impact
       WHEN 'Yes' THEN 'Regrettable'
       WHEN 'No' THEN 'Non-Regrettable'
     ELSE term_reason.exit_impact
-    END AS exit_impact,
+    END                                                                                                             AS exit_impact,
     start_to_end.hire_date,
-    start_to_end.hire_rank,
+    start_to_end.hire_rank_asc                                                                                      AS hire_rank,
     start_to_end.term_date,
-    start_to_end.term_rank,
+    start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses
   FROM eda_stage
   LEFT JOIN start_to_end
-  ON employee_id = hire_id
-  AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
+    ON eda_stage.employee_id = start_to_end.employee_id
+      AND date_actual BETWEEN start_to_end.hire_date AND start_to_end.last_date
   LEFT JOIN term_type
-  ON employee_id = type_id
-  AND date_actual = type_date
-  AND 1 = type_rank
+    ON eda_stage.employee_id = type_id
+      AND date_actual = type_date
+      AND 1 = type_rank
   LEFT JOIN term_reason
-  ON eda_stage.employee_id = term_reason.employee_id
-  AND date_actual = effective_date
-  AND 1 = term_reason_rank
+    ON eda_stage.employee_id = term_reason.employee_id
+      AND date_actual = effective_date
+      AND 1 = term_reason_rank
   LEFT JOIN sup
-  ON eda_stage.employee_id = dr_id
-  AND sup_date = date_actual
+    ON eda_stage.employee_id = dr_id
+      AND sup_date = date_actual
   LEFT JOIN dr_bhr
-  ON eda_stage.employee_id = dr_bhr.reports_to_id_bhr
-  AND date_actual = dr_bhr.sup_date_bhr
+    ON eda_stage.employee_id = dr_bhr.reports_to_id_bhr
+      AND date_actual = dr_bhr.sup_date_bhr
   LEFT JOIN staff_hist_promo
-  ON eda_stage.employee_id = staff_hist_promo.employee_id
-  AND eda_stage.date_actual = staff_hist_promo.effective_date
+    ON eda_stage.employee_id = staff_hist_promo.employee_id
+      AND eda_stage.date_actual = staff_hist_promo.effective_date
   LEFT JOIN transfer
-  ON eda_stage.employee_id = transfer.employee_id
-  AND eda_stage.date_actual = transfer.effective_date
+    ON eda_stage.employee_id = transfer.employee_id
+      AND eda_stage.date_actual = transfer.effective_date
   LEFT JOIN staff_hist
-  ON eda_stage.employee_id = staff_hist.employee_id
-  AND eda_stage.date_actual >= staff_hist.effective_date
-  AND eda_stage.date_actual < staff_hist.next_effective_date
+    ON eda_stage.employee_id = staff_hist.employee_id
+      AND eda_stage.date_actual >= staff_hist.effective_date
+      AND eda_stage.date_actual < staff_hist.next_effective_date
+      AND '2022-06-16' <= eda_stage.date_actual
   LEFT JOIN bonus
-  ON eda_stage.employee_id = bonus.employee_id
-  AND eda_stage.date_actual = bonus.bonus_date
+    ON eda_stage.employee_id = bonus.employee_id
+      AND eda_stage.date_actual = bonus.bonus_date
+  LEFT JOIN team_member_job_history
+    ON eda_stage.employee_id = team_member_job_history.employee_id
+      AND eda_stage.date_actual >= team_member_job_history.valid_from
+      AND eda_stage.date_actual <= team_member_job_history.valid_to
   WHERE is_termination_date
-  AND date_actual <= CURRENT_DATE() 
+    AND date_actual <= CURRENT_DATE() 
 
 ), 
 
@@ -376,6 +371,7 @@ pr AS (
     date_actual                 AS pr_date_actual,
     reports_to                  AS pr_reports_to,
     reports_to_id               AS pr_reports_to_id,
+    team_id                     AS pr_team_id,
     country                     AS pr_country,
     region                      AS pr_region,
     location_factor             AS pr_location_factor,
@@ -383,8 +379,11 @@ pr AS (
     employee_type               AS pr_employee_type,
     job_title                   AS pr_job_title,
     jobtitle_speciality         AS pr_jobtitle_speciality,
+    job_id                      AS pr_job_id,
+    job_family                  AS pr_job_family,
     job_role                    AS pr_job_role,
     job_grade                   AS pr_job_grade,
+    job_combination_id          AS pr_job_combination_id,
     department                  AS pr_department,
     division                    AS pr_division,
     total_direct_reports        AS pr_total_direct_reports,
@@ -405,10 +404,11 @@ hist_stage AS (
     END AS employment_status,
     CASE
       WHEN employment_status = 'T' THEN cur_date_actual
-      ELSE COALESCE(LAG(cur_date_actual) OVER ( PARTITION BY employee_id ORDER BY cur_date_actual DESC, hire_rank DESC ) - 1, CURRENT_DATE())
+      ELSE COALESCE(LAG(cur_date_actual) OVER ( PARTITION BY employee_id, hire_rank ORDER BY cur_date_actual DESC, hire_rank DESC ) - 1, CURRENT_DATE())
     END                  AS end_date,
     reports_to           AS cur_reports_to,
     reports_to_id        AS cur_reports_to_id,
+    team_id              AS cur_team_id,
     country              AS cur_country,
     regiON               AS cur_region,
     location_factor      AS cur_location_factor,
@@ -421,6 +421,9 @@ hist_stage AS (
     job_grade            AS cur_job_grade,
     job_title            AS cur_job_title,
     jobtitle_speciality  AS cur_jobtitle_speciality,
+    job_id               AS cur_job_id,
+    job_family           AS cur_job_family,
+    job_combination_id   AS cur_job_combination_id,
     department           AS cur_department,
     division             AS cur_division,
     total_direct_reports AS cur_total_direct_reports,
@@ -439,6 +442,7 @@ hist_stage AS (
       WHEN term_date + 1 = date_actual THEN 1
       WHEN COALESCE(cur_reports_to, '1') != COALESCE(pr_reports_to, '1') THEN 1
       WHEN COALESCE(cur_reports_to_id, '1') != COALESCE(pr_reports_to_id, '1') THEN 1
+      WHEN COALESCE(cur_team_id, '1') != COALESCE(pr_team_id, '1') THEN 1
       WHEN COALESCE(cur_country, '1') != COALESCE(pr_country, '1') THEN 1
       WHEN COALESCE(cur_region, '1') != COALESCE(pr_region, '1') THEN 1
       WHEN COALESCE(cur_cost_center, '1') != COALESCE(pr_cost_center, '1') THEN 1
@@ -448,6 +452,8 @@ hist_stage AS (
       WHEN COALESCE(cur_total_direct_reports, 0) != COALESCE(pr_total_direct_reports, 0) THEN 1
       WHEN COALESCE(cur_job_role, '1') != COALESCE(pr_job_role, '1') THEN 1
       WHEN COALESCE(cur_jobtitle_speciality, '1') != COALESCE(pr_jobtitle_speciality, '1') THEN 1
+      WHEN COALESCE(cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 1
+      WHEN COALESCE(cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 1
       WHEN COALESCE(cur_location_factor, '1') != COALESCE(pr_location_factor, '1') THEN 1
       WHEN COALESCE(cur_job_grade, '1') != COALESCE(pr_job_grade, '1') THEN 1
       WHEN COALESCE(cur_employee_type, '1') != COALESCE(pr_employee_type, '1') THEN 1
@@ -471,28 +477,45 @@ job_history AS (
 
   SELECT   
     employee_id,
+    hire_rank,
     date_actual,
     job_title,
     job_role,
-    COALESCE(LEAD(job_title) OVER ( PARTITION BY employee_id ORDER BY date_actual DESC ), job_title) AS pr_job_title,
-    LAG(date_actual) OVER ( PARTITION BY employee_id ORDER BY date_actual DESC ),
+    COALESCE(LEAD(job_title) OVER ( PARTITION BY employee_id, hire_rank ORDER BY date_actual DESC ), job_title) AS pr_job_title,
     is_hire_date,
     is_termination_date
-  FROM eda_stage 
+  FROM eda 
   QUALIFY pr_job_title <> job_title OR is_hire_date = 'TRUE' 
 
 ),
 
-job_date AS (
+job_date_stage AS (
   
   SELECT   
     employee_id,
-    date_actual                                                                                                AS job_start_date,
-    COALESCE(lag(date_actual) OVER ( PARTITION BY employee_id ORDER BY date_actual DESC ) - 1, CURRENT_DATE()) AS job_end_date,
+    hire_rank,
+    date_actual                                                                                                           AS job_start_date,
+    COALESCE(lag(date_actual) OVER ( PARTITION BY employee_id, hire_rank ORDER BY date_actual DESC ) - 1, CURRENT_DATE()) AS job_end_date,
     job_title,
     job_role
   FROM job_history
   ORDER BY 1,2 DESC
+
+),
+
+job_date AS (
+
+  SELECT
+    job_date_stage.employee_id,
+    job_date_stage.hire_rank,
+    job_date_stage.job_start_date,
+    job_date_stage.job_end_date,
+    COALESCE(job_date_stage.job_title,eda.job_title) AS job_title, --original job title or day prior if null
+    COALESCE(eda.job_role,job_date_stage.job_role)   AS job_role   --job_role from day prior to title change
+  FROM job_date_stage
+  LEFT JOIN eda on job_date_stage.employee_id = eda.employee_id
+    AND job_date_stage.hire_rank = eda.hire_rank
+    AND job_date_stage.job_end_date = eda.date_actual
 
 )
 
@@ -503,8 +526,8 @@ SELECT
   cur_date_actual AS min_date,
   end_date        AS max_date,
   CASE
-    WHEN hire_date = min_date AND hire_rank = 1 THEN 'Hire'
-    WHEN hire_date = min_date AND hire_rank > 1 THEN 'Rehire'
+    WHEN hire_date = min_date AND hist_stage.hire_rank = 1 THEN 'Hire'
+    WHEN hire_date = min_date AND hist_stage.hire_rank > 1 THEN 'Rehire'
     WHEN hist_stage.employment_status = 'T' THEN 'Termination'
     WHEN cur_is_promotion = 'TRUE' OR min_date = promotion_date::DATE THEN 'Promotion'
     WHEN cur_is_transfer = 'TRUE' AND cur_transfer_job_change = 'TRUE' THEN 'Transfer'
@@ -517,11 +540,14 @@ SELECT
     WHEN COALESCE(hist_stage.cur_job_title, '1') != COALESCE(pr_job_title, '1') THEN 'Job Title Change'
     WHEN COALESCE(hist_stage.cur_reports_to, '1') != COALESCE(pr_reports_to, '1') THEN 'Supervisor Change'
     WHEN COALESCE(hist_stage.cur_reports_to_id, '1') != COALESCE(pr_reports_to_id, '1') THEN 'Supervisor Change'
+    WHEN COALESCE(hist_stage.cur_team_id, '1') != COALESCE(pr_team_id, '1') THEN 'Supervisor Org Change'
     WHEN COALESCE(hist_stage.cur_total_direct_reports, '1') != COALESCE(pr_total_direct_reports, '1') THEN 'Span of Control Change'
     WHEN COALESCE(hist_stage.cur_job_role, '1') != COALESCE(pr_job_role, '1') THEN 'Job Role Change'
     WHEN COALESCE(hist_stage.cur_jobtitle_speciality, '1') != COALESCE(pr_jobtitle_speciality, '1') THEN 'Job Speciality Change'
     WHEN COALESCE(hist_stage.cur_location_factor, '1') != COALESCE(pr_location_factor, '1') THEN 'Location Factor Change'
     WHEN COALESCE(hist_stage.cur_job_grade, '1') != COALESCE(pr_job_grade, '1') THEN 'Job Grade Change'
+    WHEN COALESCE(hist_stage.cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 'Job Title Change'
+    WHEN COALESCE(hist_stage.cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 'Job Family Change'
     WHEN hist_stage.total_discretionary_bonuses >= 1 THEN 'Discretionary Bonus'
     ELSE NULL
   END                                AS job_change_reason,
@@ -535,12 +561,15 @@ SELECT
   hist_stage.cur_job_grade           AS job_grade,
   hist_stage.cur_job_title           AS job_title,
   hist_stage.cur_jobtitle_speciality AS jobtitle_speciality,
+  hist_stage.cur_job_id              AS job_id,
+  hist_stage.cur_job_family          AS job_family,  
   hist_stage.cur_employee_type       AS employee_type,
   cur_reports_to                     AS reports_to,
   cur_reports_to_id                  AS reports_to_id,
+  cur_team_id                        AS team_id,
   cur_total_direct_reports           AS total_direct_reports,
   hire_date,
-  hire_rank,
+  hist_stage.hire_rank,
   last_date,
   term_date + 1                      AS termination_date,
   term_rank,
@@ -560,11 +589,13 @@ LEFT JOIN promo
     AND hist_stage.cur_date_actual = promo.promotion_date::DATE
 LEFT JOIN job_date
   ON hist_stage.cur_id = job_date.employee_id
+    AND hist_stage.hire_rank = job_date.hire_rank
     AND IFF(employment_status = 'T', hist_stage.last_date, hist_stage.cur_date_actual)
     BETWEEN job_date.job_start_date AND job_date.job_end_date
 LEFT JOIN job_date AS pr_job
   ON hist_stage.cur_id = pr_job.employee_id
-  AND DATEADD('d', -1, job_date.job_start_date) BETWEEN pr_job.job_start_date AND pr_job.job_end_date
-  AND pr_job.job_start_date BETWEEN hire_date AND last_date
+    AND hist_stage.hire_rank = pr_job.hire_rank
+    AND DATEADD('d', -1, job_date.job_start_date) BETWEEN pr_job.job_start_date AND pr_job.job_end_date
+    AND pr_job.job_start_date BETWEEN hire_date AND last_date
 WHERE NOT COALESCE(hist_stage.cur_employee_type,'') IN ('Intern (Trainee)')
 ORDER BY  hist_stage.cur_id ASC, min_date DESC

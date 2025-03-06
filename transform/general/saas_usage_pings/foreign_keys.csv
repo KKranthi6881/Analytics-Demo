@@ -183,9 +183,7 @@ gpg_signatures,project_id,projects,id
 gpg_signatures,gpg_key_subkey_id,gpg_key_subkeys,id
 gpg_signatures,gpg_key_id,gpg_keys,id
 geo_node_namespace_links,namespace_id,namespaces,id
-geo_node_namespace_links,geo_node_id,geo_nodes,id
 ci_pipeline_variables,pipeline_id,ci_pipelines,id
-geo_repositories_changed_events,geo_node_id,geo_nodes,id
 events,group_id,namespaces,id
 events,author_id,users,id
 events,project_id,projects,id
@@ -225,7 +223,6 @@ cluster_projects,project_id,projects,id
 cluster_projects,cluster_id,clusters,id
 cluster_platforms_kubernetes,cluster_id,clusters,id
 cluster_providers_gcp,cluster_id,clusters,id
-geo_node_statuses,geo_node_id,geo_nodes,id
 clusters_applications_helm,cluster_id,clusters,id
 clusters_applications_ingress,cluster_id,clusters,id
 geo_hashed_storage_migrated_events,project_id,projects,id

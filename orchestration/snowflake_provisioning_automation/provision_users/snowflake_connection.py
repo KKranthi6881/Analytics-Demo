@@ -9,6 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
 from sqlalchemy.sql import text
 from typing import Any, List, Tuple
+from gitlabdata.orchestration_utils import execute_query_str
 
 
 class SnowflakeConnection:
@@ -44,7 +45,7 @@ class SnowflakeConnection:
 
         with self.engine.connect() as connection:
             query_text = text(query)
-            results = connection.execute(query_text, query_params).fetchall()
+            results = execute_query_str(connection, query_text, query_params).fetchall()
         return results
 
     def run_sql_statement(self, sql_statement: str, query_params: dict = {}):

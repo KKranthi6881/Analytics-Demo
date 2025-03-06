@@ -1,8 +1,7 @@
 /* This table needs to be permanent to allow zero cloning at specific timestamps */
 {{ config({
         "materialized": "table",
-        "transient": false,
-        "alias": "mart_arr"
+        "transient": false
     })
 }}
 
@@ -39,19 +38,23 @@ WITH dim_billing_account AS (
     dim_product_detail_id,
     dim_billing_account_id,
     dim_crm_account_id,
+    dim_charge_id,
     SUM(mrr)                                                                      AS mrr,
     SUM(arr)                                                                      AS arr,
     SUM(quantity)                                                                 AS quantity,
     ARRAY_AGG(DISTINCT unit_of_measure) WITHIN GROUP (ORDER BY unit_of_measure)   AS unit_of_measure
   FROM {{ ref('fct_mrr') }}
   WHERE subscription_status IN ('Active', 'Cancelled')
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=6) }}
 
 ), joined AS (
 
     SELECT
       --primary_key
-      {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 'dim_subscription.subscription_name', 'fct_mrr.dim_product_detail_id']) }}
+      {{ dbt_utils.generate_surrogate_key(['fct_mrr.dim_date_id', 
+                                           'dim_subscription.subscription_name', 
+                                           'fct_mrr.dim_product_detail_id',
+                                           'fct_mrr.dim_charge_id']) }}
                                                                                       AS primary_key,
 
       --date info
@@ -138,9 +141,15 @@ WITH dim_billing_account AS (
       dim_product_detail.product_rate_plan_category                                   AS product_rate_plan_category,
       dim_product_detail.product_ranking                                              AS product_ranking,          
       dim_product_detail.service_type                                                 AS service_type,
+      dim_product_detail.product_rate_plan_charge_name                                AS product_rate_plan_charge_name,
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
+      dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
+      dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
+
+      --charge info
+      fct_mrr.dim_charge_id,
 
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring
@@ -211,7 +220,7 @@ WITH dim_billing_account AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@msendal",
-    updated_by="@rakhireddy",
+    updated_by="@mdrussell",
     created_date="2020-09-04",
-    updated_date="2024-06-01"
+    updated_date="2024-12-17"
 ) }}

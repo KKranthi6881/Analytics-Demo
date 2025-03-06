@@ -65,6 +65,7 @@ params = {
         enum=[
             "TRANSFORMING_XS",
             "TRANSFORMING_S",
+            "TRANSFORMING_M",
             "TRANSFORMING_L",
             "TRANSFORMING_XL",
             "TRANSFORMING_4XL",
@@ -97,7 +98,7 @@ DBT_TYPE_FOR_REFRESH = "{{params.DBT_TYPE_FOR_REFRESH}}"
 dbt_manual_refresh_cmd = f"""
     {dbt_install_deps_and_seed_nosha_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE={SNOWFLAKE_WAREHOUSE_FOR_REFRESH} &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --models {DBT_MODEL_TO_REFRESH} {DBT_TYPE_FOR_REFRESH} ; ret=$?;
+    dbt --no-use-colors run --profiles-dir profile --target prod --select {DBT_MODEL_TO_REFRESH} {DBT_TYPE_FOR_REFRESH} ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """

@@ -1,26 +1,29 @@
-WITH source as (
+WITH source AS (
 
-	SELECT *
-  	  FROM {{ source('greenhouse', 'openings') }}
+  SELECT *
+  FROM {{ source('greenhouse', 'openings') }}
 
-), renamed as (
+),
 
-	SELECT
-            --keys
-            id::NUMBER                      AS job_opening_id,
-            job_id::NUMBER                  AS job_id,
-            opening_id::varchar             AS opening_id,
-            hired_application_id::NUMBER    AS hired_application_id,
+renamed AS (
 
-            --info
-            opened_at::timestamp            AS job_opened_at,
-            closed_at::timestamp            AS job_closed_at,
-            close_reason::varchar           AS close_reason,
-            created_at::timestamp           AS job_opening_created_at,
-            updated_at::timestamp           AS job_opening_updated_at,
-            target_start_date::date         AS target_start_date
+  SELECT
+    --keys
+    id::NUMBER                   AS job_opening_id,
+    job_id::NUMBER               AS job_id,
+    opening_id::VARCHAR          AS opening_id,
+    hired_application_id::NUMBER AS hired_application_id,
 
-	FROM source
+    --info
+    status::VARCHAR              AS opening_status,
+    opened_at::TIMESTAMP         AS job_opened_at,
+    closed_at::TIMESTAMP         AS job_closed_at,
+    close_reason::VARCHAR        AS close_reason,
+    created_at::TIMESTAMP        AS job_opening_created_at,
+    updated_at::TIMESTAMP        AS job_opening_updated_at,
+    target_start_date::DATE      AS target_start_date
+
+  FROM source
 
 )
 

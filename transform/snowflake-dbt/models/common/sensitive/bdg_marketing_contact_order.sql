@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -30,14 +31,14 @@
     GROUP BY 1
 
 ), saas_namespace_subscription AS (
-    
+
     SELECT *
     FROM {{ref('bdg_namespace_order_subscription')}}
     WHERE is_subscription_active = TRUE
       OR dim_subscription_id IS NULL
 
 ), self_managed_namespace_subscription AS (
-    
+
     SELECT *
     FROM {{ref('bdg_self_managed_order_subscription')}}
     WHERE is_subscription_active = TRUE
@@ -45,7 +46,7 @@
 
 ), instance_metric_wave_aggregate AS (
 
-    SELECT 
+    SELECT
       dim_subscription_id,
       umau_28_days_user,
       action_monthly_active_users_project_repo_28_days_user,
@@ -84,22 +85,22 @@
      SELECT DISTINCT
       marketing_contact.dim_marketing_contact_id,
       marketing_contact_role.marketing_contact_role,
-      marketing_contact.email_address, 
-      COALESCE(marketing_contact_role.namespace_id, 
-               saas_namespace.dim_namespace_id, 
-               saas_customer.dim_namespace_id, 
+      marketing_contact.email_address,
+      COALESCE(marketing_contact_role.namespace_id,
+               saas_namespace.dim_namespace_id,
+               saas_customer.dim_namespace_id,
                saas_billing_account.dim_namespace_id)                                         AS dim_namespace_id,
       gitlab_namespaces.namespace_path,
       namespace_lineage.namespace_is_ultimate_parent                                          AS is_ultimate_parent_namespace,
-      CASE 
-        WHEN namespace_lineage.namespace_type = 'User' 
-          THEN 1 
-        ELSE 0 
+      CASE
+        WHEN namespace_lineage.namespace_type = 'User'
+          THEN 1
+        ELSE 0
       END                                                                                     AS is_individual_namespace,
-      CASE 
-        WHEN namespace_lineage.namespace_type = 'Group' 
-          THEN 1 
-        ELSE 0 
+      CASE
+        WHEN namespace_lineage.namespace_type = 'Group'
+          THEN 1
+        ELSE 0
       END                                                                                     AS is_group_namespace,
       namespace_lineage.is_setup_for_company                                                  AS is_setup_for_company,
       namespace_project_visibility.does_namespace_have_public_project                         AS does_namespace_have_public_project,
@@ -146,113 +147,113 @@
         WHEN self_managed_billing_account.customer_id IS NOT NULL
           THEN self_managed_billing_account.subscription_end_date
       END                                                                                     AS subscription_end_date,
-      CASE 
-        WHEN marketing_contact_role.namespace_id IS NOT NULL 
+      CASE
+        WHEN marketing_contact_role.namespace_id IS NOT NULL
           AND saas_namespace.product_tier_name_namespace is NULL
-          THEN 'SaaS - Free' 
+          THEN 'SaaS - Free'
         WHEN marketing_contact_role.marketing_contact_role IN (
                                                                 'Personal Namespace Owner'
                                                                 , 'Group Namespace Owner'
                                                                 , 'Group Namespace Member'
                                                                 , 'Group Namespace Maintainer'
-                                                              ) 
+                                                              )
           THEN saas_namespace.product_tier_name_namespace
         WHEN marketing_contact_role.marketing_contact_role IN (
                                                                 'Customer DB Owner'
-                                                              ) 
-          THEN saas_customer.product_tier_name_with_trial   
+                                                              )
+          THEN saas_customer.product_tier_name_with_trial
         WHEN marketing_contact_role.marketing_contact_role IN (
                                                                 'Zuora Billing Contact'
-                                                              ) 
-          THEN saas_billing_account.product_tier_name_subscription     
+                                                              )
+          THEN saas_billing_account.product_tier_name_subscription
       END                                                                                     AS saas_product_tier,
-      CASE 
+      CASE
         WHEN marketing_contact_role.marketing_contact_role IN (
                                                                 'Customer DB Owner'
-                                                              ) 
-          THEN self_managed_customer.product_tier_name_with_trial   
+                                                              )
+          THEN self_managed_customer.product_tier_name_with_trial
         WHEN marketing_contact_role.marketing_contact_role IN (
                                                                 'Zuora Billing Contact'
-                                                              ) 
-          THEN self_managed_billing_account.product_tier_name_subscription     
+                                                              )
+          THEN self_managed_billing_account.product_tier_name_subscription
       END                                                                                     AS self_managed_product_tier,
-      CASE 
-        WHEN saas_namespace.product_tier_name_with_trial = 'SaaS - Trial: Ultimate' 
-          OR saas_customer.order_is_trial = TRUE 
-          THEN 1 
-        ELSE 0 
+      CASE
+        WHEN saas_namespace.product_tier_name_with_trial = 'SaaS - Trial: Ultimate'
+          OR saas_customer.order_is_trial = TRUE
+          THEN 1
+        ELSE 0
       END                                                                                     AS is_saas_trial,
-      CASE 
-        WHEN saas_customer.order_is_trial 
+      CASE
+        WHEN saas_customer.order_is_trial
           THEN CAST(saas_customer.order_end_date AS DATE)
         WHEN saas_namespace.product_tier_name_with_trial = 'SaaS - Trial: Ultimate'
           THEN CAST(COALESCE(saas_namespace.saas_trial_expired_on, saas_namespace.order_end_date) AS DATE)
-      END                                                                                     AS trial_end_date,    
+      END                                                                                     AS trial_end_date,
       IFF(trial_end_date < CURRENT_DATE, CURRENT_DATE - trial_end_date, NULL)                 AS days_since_saas_trial_ended,
       {{ days_buckets('days_since_saas_trial_ended') }}                                       AS days_since_saas_trial_ended_bucket,
-      CASE 
+      CASE
         WHEN trial_end_date IS NOT NULL AND CURRENT_DATE <= trial_end_date
           THEN trial_end_date - CURRENT_DATE
       END                                                                                     AS days_until_saas_trial_ends,
       {{ days_buckets('days_until_saas_trial_ends') }}                                        AS days_until_saas_trial_ends_bucket,
-      CASE 
-        WHEN saas_product_tier = 'SaaS - Free' 
+      CASE
+        WHEN saas_product_tier = 'SaaS - Free'
           THEN 1
         ELSE 0
       END                                                                                     AS is_saas_free_tier,
-      CASE 
-        WHEN saas_product_tier = 'SaaS - Bronze' THEN 1 
-        ELSE 0 
+      CASE
+        WHEN saas_product_tier = 'SaaS - Bronze' THEN 1
+        ELSE 0
       END                                                                                     AS is_saas_bronze_tier,
-      CASE 
-        WHEN saas_product_tier = 'SaaS - Premium' THEN 1 
-        ELSE 0 
+      CASE
+        WHEN saas_product_tier = 'SaaS - Premium' THEN 1
+        ELSE 0
       END                                                                                     AS is_saas_premium_tier,
-      CASE 
-        WHEN saas_product_tier = 'SaaS - Ultimate' THEN 1 
-        ELSE 0 
-      END                                                                                     AS is_saas_ultimate_tier,       
-      CASE 
-        WHEN self_managed_product_tier = 'Self-Managed - Starter' THEN 1 
-        ELSE 0 
+      CASE
+        WHEN saas_product_tier = 'SaaS - Ultimate' THEN 1
+        ELSE 0
+      END                                                                                     AS is_saas_ultimate_tier,
+      CASE
+        WHEN self_managed_product_tier = 'Self-Managed - Starter' THEN 1
+        ELSE 0
       END                                                                                     AS is_self_managed_starter_tier,
-      CASE 
-        WHEN self_managed_product_tier = 'Self-Managed - Premium' THEN 1 
-        ELSE 0 
+      CASE
+        WHEN self_managed_product_tier = 'Self-Managed - Premium' THEN 1
+        ELSE 0
       END                                                                                     AS is_self_managed_premium_tier,
-      CASE 
-        WHEN self_managed_product_tier = 'Self-Managed - Ultimate' THEN 1 
-        ELSE 0 
+      CASE
+        WHEN self_managed_product_tier = 'Self-Managed - Ultimate' THEN 1
+        ELSE 0
       END                                                                                     AS is_self_managed_ultimate_tier
-    
-    FROM marketing_contact_role 
-    INNER JOIN marketing_contact 
+
+    FROM marketing_contact_role
+    INNER JOIN marketing_contact
       ON marketing_contact.dim_marketing_contact_id = marketing_contact_role.dim_marketing_contact_id
-    LEFT JOIN saas_namespace_subscription saas_namespace 
+    LEFT JOIN saas_namespace_subscription saas_namespace
       ON saas_namespace.dim_namespace_id = marketing_contact_role.namespace_id
-    LEFT JOIN saas_namespace_subscription saas_customer 
+    LEFT JOIN saas_namespace_subscription saas_customer
       ON saas_customer.customer_id = marketing_contact_role.customer_db_customer_id
-    LEFT JOIN saas_namespace_subscription saas_billing_account 
-      ON saas_billing_account.dim_billing_account_id = marketing_contact_role.zuora_billing_account_id   
-    LEFT JOIN self_managed_namespace_subscription self_managed_customer 
+    LEFT JOIN saas_namespace_subscription saas_billing_account
+      ON saas_billing_account.dim_billing_account_id = marketing_contact_role.zuora_billing_account_id
+    LEFT JOIN self_managed_namespace_subscription self_managed_customer
       ON self_managed_customer.customer_id = marketing_contact_role.customer_db_customer_id
-    LEFT JOIN self_managed_namespace_subscription self_managed_billing_account 
-      ON self_managed_billing_account.dim_billing_account_id = marketing_contact_role.zuora_billing_account_id   
-    LEFT JOIN namespace_lineage 
+    LEFT JOIN self_managed_namespace_subscription self_managed_billing_account
+      ON self_managed_billing_account.dim_billing_account_id = marketing_contact_role.zuora_billing_account_id
+    LEFT JOIN namespace_lineage
       ON namespace_lineage.dim_namespace_id = COALESCE(marketing_contact_role.namespace_id,
                                                    saas_namespace.dim_namespace_id,
                                                    saas_customer.dim_namespace_id,
                                                    saas_billing_account.dim_namespace_id)
-    LEFT JOIN gitlab_namespaces 
+    LEFT JOIN gitlab_namespaces
       ON namespace_lineage.dim_namespace_id = gitlab_namespaces.namespace_id
     LEFT JOIN namespace_project_visibility
       ON namespace_lineage.dim_namespace_id = namespace_project_visibility.dim_namespace_id
     LEFT JOIN free_namespace_project_visibility
       ON namespace_lineage.dim_namespace_id = free_namespace_project_visibility.dim_namespace_id
-      
+
 ), final AS (
 
-    SELECT 
+    SELECT
       prep.*,
       instance_metric_wave_aggregate.umau_28_days_user                                                                          AS usage_umau_28_days_user,
       instance_metric_wave_aggregate.action_monthly_active_users_project_repo_28_days_user                                      AS usage_action_monthly_active_users_project_repo_28_days_user,
@@ -288,7 +289,7 @@
       ON instance_metric_wave_aggregate.dim_subscription_id = prep.dim_subscription_id
 
 )
-    
+
 
 {{ dbt_audit(
     cte_ref="final",

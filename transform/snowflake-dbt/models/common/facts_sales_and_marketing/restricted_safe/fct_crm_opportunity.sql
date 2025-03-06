@@ -132,11 +132,7 @@
       {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}                                                     AS dim_crm_account_user_role_level_3_id,
       {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}                                                     AS dim_crm_account_user_role_level_4_id,
       {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}                                                     AS dim_crm_account_user_role_level_5_id,
-      CASE
-        WHEN close_fiscal_year < prep_date.current_fiscal_year
-          THEN dim_crm_user_hierarchy_account_user_sk  -- live account owner hierarchy
-        ELSE {{ get_keyed_nulls('sfdc_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk') }} -- stamped opp owner hierarchy
-      END                                                                                                                         AS dim_crm_current_account_set_hierarchy_sk,
+      sfdc_opportunity.dim_crm_current_account_set_hierarchy_sk,
       CASE
         WHEN close_fiscal_year < prep_date.current_fiscal_year
           THEN dim_crm_account_user_sales_segment_id
@@ -192,7 +188,6 @@
           THEN dim_crm_account_user_role_level_5_id
         ELSE dim_crm_opp_owner_role_level_5_id
       END                                                                                                                         AS dim_crm_current_account_set_role_level_5_id,
-
       sfdc_opportunity.ssp_id,
       sfdc_opportunity.ga_client_id,
 
@@ -265,6 +260,7 @@
       sfdc_opportunity.partner_discount_calc,
       sfdc_opportunity.partner_margin_percentage,
       sfdc_opportunity.comp_channel_neutral,
+      sfdc_opportunity.aggregate_partner,
 
       -- additive fields
       sfdc_opportunity.incremental_acv                                                                                      AS iacv,
@@ -311,7 +307,6 @@
       sfdc_opportunity.days_in_stage,
       sfdc_opportunity.calculated_age_in_days,
       sfdc_opportunity.days_since_last_activity,
-      sfdc_opportunity.pre_military_invasion_arr,
       sfdc_opportunity.won_arr_basis_for_clari,
       sfdc_opportunity.arr_basis_for_clari,
       sfdc_opportunity.forecasted_churn_for_clari,
@@ -328,6 +323,7 @@
       sfdc_opportunity.positive_open_net_arr,
       sfdc_opportunity.closed_deals,
       sfdc_opportunity.closed_net_arr,
+      sfdc_opportunity.number_of_sa_activity_tasks,
 
       -- PTC related fields
       sfdc_opportunity.ptc_predicted_arr,
@@ -374,5 +370,5 @@
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-11-30",
-    updated_date="2024-05-23"
+    updated_date="2024-12-30"
 ) }}

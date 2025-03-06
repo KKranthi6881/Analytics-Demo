@@ -12,6 +12,11 @@ WITH campaign_details AS (
     SELECT *
     FROM {{ ref('prep_crm_touchpoint') }}
 
+), prep_bizible_touchpoint_keystone AS (
+
+    SELECT *
+    FROM {{ ref('prep_bizible_touchpoint_keystone') }}
+
 ), bizible_attribution_touchpoints AS (
 
     SELECT *
@@ -230,6 +235,21 @@ WITH campaign_details AS (
       combined_touchpoints.utm_content_industry,
       combined_touchpoints.bizible_marketing_channel,
       combined_touchpoints.bizible_marketing_channel_path,
+      CASE
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Paid Search', 'Content', 'Paid Social') 
+          THEN 'Paid Demand Gen'
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Event') 
+          THEN 'Events'
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Email') 
+          THEN 'Email Nurture'
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Other','Direct', 'Organic Search', 'Digital', 'Web Referral', 'Social') 
+          THEN 'Inbound Demand'
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('SDR Generated') 
+          THEN 'Outbound Demand'
+        WHEN combined_touchpoints.bizible_marketing_channel IN ('Referral') 
+          THEN 'Partner'
+        ELSE CONCAT('not-grouped - ',combined_touchpoints.bizible_marketing_channel)
+      END AS marketing_review_channel_grouping,
       combined_touchpoints.bizible_medium,
       combined_touchpoints.bizible_referrer_page,
       combined_touchpoints.bizible_referrer_page_raw,
@@ -288,14 +308,21 @@ WITH campaign_details AS (
           THEN TRUE 
           ELSE FALSE 
       END AS is_devrel_influenced_campaign,
-      devrel_influence_campaigns.campaign_type    AS devrel_campaign_type,
-      devrel_influence_campaigns.description      AS devrel_campaign_description,
-      devrel_influence_campaigns.influence_type   AS devrel_campaign_influence_type
+      devrel_influence_campaigns.campaign_type      AS devrel_campaign_type,
+      devrel_influence_campaigns.description        AS devrel_campaign_description,
+      devrel_influence_campaigns.influence_type     AS devrel_campaign_influence_type,
+      prep_bizible_touchpoint_keystone.content_name AS keystone_content_name,
+      prep_bizible_touchpoint_keystone.gitlab_epic  AS keystone_gitlab_epic,
+      prep_bizible_touchpoint_keystone.gtm          AS keystone_gtm,
+      prep_bizible_touchpoint_keystone.url_slug     AS keystone_url_slug,
+      prep_bizible_touchpoint_keystone.type         AS keystone_type
     FROM combined_touchpoints
     LEFT JOIN bizible_campaign_grouping
       ON combined_touchpoints.dim_crm_touchpoint_id = bizible_campaign_grouping.dim_crm_touchpoint_id
     LEFT JOIN devrel_influence_campaigns
       ON combined_touchpoints.bizible_ad_campaign_name = devrel_influence_campaigns.campaign_name
+    LEFT JOIN prep_bizible_touchpoint_keystone
+      ON combined_touchpoints.dim_crm_touchpoint_id=prep_bizible_touchpoint_keystone.dim_crm_touchpoint_id
     WHERE combined_touchpoints.dim_crm_touchpoint_id IS NOT NULL
 )
 
@@ -304,5 +331,5 @@ WITH campaign_details AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2021-01-21",
-    updated_date="2024-05-30" 
+    updated_date="2024-12-19" 
 ) }}

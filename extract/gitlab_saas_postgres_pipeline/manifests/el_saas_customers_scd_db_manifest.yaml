@@ -163,6 +163,7 @@ tables:
       , active_user_count
       , max_historical_user_count
       , license_user_count
+      , add_on_metrics
       , report_timestamp
       , license_starts_on
       , zuora_subscription_name
@@ -243,6 +244,7 @@ tables:
       , gl_namespace_name
       , amendment_type
       , trial
+      , trial_type
       , last_extra_ci_minutes_sync_at
       , zuora_account_id
       , increased_billing_rate_notified_at
@@ -265,6 +267,7 @@ tables:
       , updated_at
       , state_reason
       , subscription_version
+      , contract_effective_date
       FROM provisions
   reconciliations:
     advanced_metadata: true
@@ -356,8 +359,8 @@ tables:
         , updated_at
         , glm_source
         , glm_content
-        , trial_entity
         , trial_type
+        , product_rate_plan_id
       FROM trial_histories
   trials:
     advanced_metadata: true

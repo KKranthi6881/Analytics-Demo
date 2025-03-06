@@ -1,7 +1,9 @@
 {{ config(
     tags=["product", "mnpi_exception"],
     materialized = "incremental",
-    unique_key = "ping_instance_id"
+    on_schema_change='sync_all_columns',
+    unique_key = "ping_instance_id",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -14,7 +16,7 @@
     ('prep_ping_instance', 'prep_ping_instance'),
     ('dim_crm_account','dim_crm_account'),
     ('prep_app_release_major_minor', 'prep_app_release_major_minor'),
-    ('dim_installation', 'dim_installation') 
+    ('dim_installation', 'dim_installation')
     ])
 
 }}
@@ -31,11 +33,7 @@
 ), source AS (
 
     SELECT
-      prep_ping_instance.*,
-      prep_ping_instance.raw_usage_data_payload:license_billable_users::NUMBER                            AS license_billable_users, 
-      TO_DATE(prep_ping_instance.raw_usage_data_payload:license_trial_ends_on::TEXT)                      AS license_trial_ends_on,
-      (prep_ping_instance.raw_usage_data_payload:license_subscription_id::TEXT)                           AS license_subscription_id,
-      prep_ping_instance.raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER     AS umau_value
+      prep_ping_instance.*
     FROM prep_ping_instance
       {% if is_incremental() %}
                   WHERE uploaded_at >= (SELECT MAX(uploaded_at) FROM {{this}})
@@ -78,9 +76,12 @@
       add_country_info_to_usage_ping.historical_max_users                                AS historical_max_users,
       add_country_info_to_usage_ping.license_user_count                                  AS license_user_count,
       add_country_info_to_usage_ping.umau_value                                          AS umau_value,
+      add_country_info_to_usage_ping.duo_pro_purchased_seats                             AS duo_pro_purchased_seats,
+      add_country_info_to_usage_ping.duo_pro_assigned_seats                              AS duo_pro_assigned_seats,
+      add_country_info_to_usage_ping.duo_enterprise_purchased_seats                      AS duo_enterprise_purchased_seats,
+      add_country_info_to_usage_ping.duo_enterprise_assigned_seats                       AS duo_enterprise_assigned_seats,
       add_country_info_to_usage_ping.product_tier                                        AS product_tier,
       add_country_info_to_usage_ping.main_edition                                        AS main_edition,
-      add_country_info_to_usage_ping.ping_type                                           AS ping_type
     FROM add_country_info_to_usage_ping
     LEFT JOIN dim_product_tier
       ON TRIM(LOWER(add_country_info_to_usage_ping.product_tier)) = TRIM(LOWER(dim_product_tier.product_tier_historical_short))
@@ -95,12 +96,12 @@
     -- Adding the QUALIFY statement because of the latest_version CTE. There is rare case when the ping_created_at is right between the last day of a release and when the new one comes out.
     -- This causes two records to be matched and then we have two records per one ping.
     -- The rank statements gets rid of this. Using rank instead row_number since rank will preserve other might be duplicates in the data, while rank only addresses
-    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition. 
-      
+    -- the duplicates that are entered in the data consequence of the latest_version CTE join condition.
+
 ), prep_usage_ping_and_license AS (
 
     SELECT
-      {{ dbt_utils.generate_surrogate_key(['prep_usage_ping_cte.dim_ping_instance_id']) }}                         AS ping_instance_id,
+      {{ dbt_utils.generate_surrogate_key(['prep_usage_ping_cte.dim_ping_instance_id']) }}                AS ping_instance_id,
       prep_usage_ping_cte.dim_ping_instance_id                                                            AS dim_ping_instance_id,
       prep_usage_ping_cte.ping_created_at                                                                 AS ping_created_at,
       prep_usage_ping_cte.uploaded_at                                                                     AS uploaded_at,
@@ -113,7 +114,7 @@
       prep_usage_ping_cte.dim_host_id                                                                     AS dim_host_id,
       prep_usage_ping_cte.dim_installation_id                                                             AS dim_installation_id,
       COALESCE(sha256.dim_license_id, md5.dim_license_id)                                                 AS dim_license_id,
-      prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk, 
+      prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk,
       prep_usage_ping_cte.dim_latest_available_app_release_major_minor_sk                                 AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_cte.license_sha256                                                                  AS license_sha256,
       prep_usage_ping_cte.license_md5                                                                     AS license_md5,
@@ -123,12 +124,15 @@
       prep_usage_ping_cte.license_user_count                                                              AS license_user_count,
       prep_usage_ping_cte.hostname                                                                        AS hostname,
       prep_usage_ping_cte.umau_value                                                                      AS umau_value,
+      prep_usage_ping_cte.duo_pro_purchased_seats                                                         AS duo_pro_purchased_seats,
+      prep_usage_ping_cte.duo_pro_assigned_seats                                                          AS duo_pro_assigned_seats,
+      prep_usage_ping_cte.duo_enterprise_purchased_seats                                                  AS duo_enterprise_purchased_seats,
+      prep_usage_ping_cte.duo_enterprise_assigned_seats                                                   AS duo_enterprise_assigned_seats,
       prep_usage_ping_cte.license_subscription_id                                                         AS dim_subscription_license_id,
       IFF(prep_usage_ping_cte.ping_created_at < prep_usage_ping_cte.license_trial_ends_on, TRUE, FALSE)   AS is_trial,
       prep_usage_ping_cte.product_tier                                                                    AS product_tier,
       prep_usage_ping_cte.main_edition                                                                    AS main_edition_product_tier,
       'VERSION_DB'                                                                                        AS data_source,
-      ping_type                                                                                           AS ping_type
     FROM prep_usage_ping_cte
     LEFT JOIN prep_license AS md5
       ON prep_usage_ping_cte.license_md5 = md5.license_md5
@@ -165,6 +169,10 @@
       prep_usage_ping_and_license.license_user_count                                                         AS license_user_count,
       prep_usage_ping_and_license.hostname                                                                   AS hostname,
       prep_usage_ping_and_license.umau_value                                                                 AS umau_value,
+      prep_usage_ping_and_license.duo_pro_purchased_seats                                                    AS duo_pro_purchased_seats,
+      prep_usage_ping_and_license.duo_pro_assigned_seats                                                     AS duo_pro_assigned_seats,
+      prep_usage_ping_and_license.duo_enterprise_purchased_seats                                             AS duo_enterprise_purchased_seats,
+      prep_usage_ping_and_license.duo_enterprise_assigned_seats                                              AS duo_enterprise_assigned_seats,
       prep_usage_ping_and_license.dim_subscription_license_id                                                AS dim_subscription_license_id,
       prep_usage_ping_and_license.is_trial                                                                   AS is_trial,
       prep_usage_ping_and_license.product_tier                                                               AS product_tier,
@@ -183,7 +191,7 @@
 {{ dbt_audit(
     cte_ref="joined_payload",
     created_by="@icooper-acp",
-    updated_by="@jpeguero",
+    updated_by="@utkarsh060",
     created_date="2022-03-08",
-    updated_date="2023-06-12"
+    updated_date="2024-10-29"
 ) }}

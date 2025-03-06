@@ -22,6 +22,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.opportunity_name,
       prep_crm_opportunity.dim_crm_user_id,
       prep_crm_opportunity.dim_parent_crm_opportunity_id,
+      prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
 
       -- logistical information
       prep_crm_opportunity.generated_source,
@@ -32,10 +33,10 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.net_new_source_categories,
       prep_crm_opportunity.primary_campaign_source_id,
       prep_crm_opportunity.sales_path,
-      prep_crm_opportunity.sales_type,
+      prep_crm_opportunity.subscription_type,
       prep_crm_opportunity.source_buckets,
-      prep_crm_opportunity.opportunity_sales_development_representative,
-      prep_crm_opportunity.opportunity_business_development_representative,
+      prep_crm_opportunity.crm_sales_dev_rep_id,
+      prep_crm_opportunity.crm_business_dev_rep_id,
       prep_crm_opportunity.opportunity_development_representative,
       prep_crm_opportunity.sdr_or_bdr,
       prep_crm_opportunity.iqm_submitted_by_role,
@@ -83,7 +84,6 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.churn_contraction_type,
       prep_crm_opportunity.churn_contraction_net_arr_bucket,
       prep_crm_opportunity.payment_schedule,
-      prep_crm_opportunity.comp_y2_iacv,
       prep_crm_opportunity.opportunity_term,
       prep_crm_opportunity.primary_solution_architect,
       prep_crm_opportunity.growth_type,
@@ -109,6 +109,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.quote_start_date,
       prep_crm_opportunity.subscription_start_date,
       prep_crm_opportunity.subscription_end_date,
+      prep_crm_opportunity.subscription_renewal_date,
       prep_crm_opportunity.resale_partner_name,
       prep_crm_opportunity.record_type_name,
       prep_crm_opportunity.next_steps,
@@ -120,7 +121,8 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.renewal_swing_arr,
       prep_crm_opportunity.renewal_manager, 
       prep_crm_opportunity.renewal_forecast_health,
-      prep_crm_opportunity.renewal_ownership,
+      prep_crm_opportunity.startup_type,
+      prep_crm_opportunity.sales_segment,
 
       --account people attributes
       prep_crm_opportunity.crm_account_owner_sales_segment,
@@ -187,20 +189,11 @@ WITH prep_crm_opportunity AS (
 
       -- Pipeline Velocity Account and Opp Owner Fields and Key Reporting Fields
       prep_crm_opportunity.opportunity_owner_user_segment,
-      prep_crm_opportunity.report_segment,
-      prep_crm_opportunity.report_geo,
-      prep_crm_opportunity.report_region,
-      prep_crm_opportunity.report_area,
-      prep_crm_opportunity.report_role_name,
-      prep_crm_opportunity.report_role_level_1,
-      prep_crm_opportunity.report_role_level_2,
-      prep_crm_opportunity.report_role_level_3,
-      prep_crm_opportunity.report_role_level_4,
-      prep_crm_opportunity.report_role_level_5,
 
       -- channel reporting
       prep_crm_opportunity.dr_partner_deal_type,
       prep_crm_opportunity.dr_partner_engagement,
+      prep_crm_opportunity.aggregate_partner,
 
       -- vsa reporting
       prep_crm_opportunity.vsa_readout,
@@ -208,10 +201,6 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.vsa_url,
       prep_crm_opportunity.vsa_status,
       prep_crm_opportunity.vsa_end_date,
-
-      -- military invasion information
-      prep_crm_opportunity.military_invasion_comments,
-      prep_crm_opportunity.military_invasion_risk_scale,
 
       -- PS related
       prep_crm_opportunity.intended_product_tier,
@@ -232,7 +221,7 @@ WITH prep_crm_opportunity AS (
 {{ dbt_audit(
     cte_ref="layered",
     created_by="@iweeks",
-    updated_by="@rakhireddy",
+    updated_by="@rkohnke",
     created_date="2020-11-20",
-    updated_date="2024-06-12"
+    updated_date="2024-09-20"
 ) }}

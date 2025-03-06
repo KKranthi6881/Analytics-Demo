@@ -215,6 +215,15 @@ WITH map_merged_crm_account AS (
       --executive sponsor field
       executive_sponsor.name AS executive_sponsor,
 
+      --D&B Fields
+      sfdc_account.dnb_match_confidence_score,
+      sfdc_account.dnb_match_grade,
+      sfdc_account.dnb_connect_company_profile_id,
+      sfdc_account.dnb_duns,
+      sfdc_account.dnb_global_ultimate_duns,
+      sfdc_account.dnb_domestic_ultimate_duns,
+      sfdc_account.dnb_exclude_company,
+
       --6 sense fields
       sfdc_account.has_six_sense_6_qa,
       sfdc_account.risk_rate_guid,
@@ -250,6 +259,7 @@ WITH map_merged_crm_account AS (
       -- Add legacy field to support public company metrics reporting: https://gitlab.com/gitlab-data/analytics/-/issues/20290
       sfdc_account.account_sales_segment_legacy                           AS parent_crm_account_sales_segment_legacy,
       sfdc_account.account_geo                                            AS parent_crm_account_geo,
+      IFF(LOWER(sfdc_account.account_sales_segment) = LOWER('pubsec'),CONCAT(sfdc_account.account_geo, '-', UPPER(sfdc_account.account_sales_segment)), sfdc_account.account_geo) AS parent_crm_account_geo_pubsec_segment,
       sfdc_account.account_region                                         AS parent_crm_account_region,
       sfdc_account.account_area                                           AS parent_crm_account_area,
       sfdc_account.account_territory                                      AS parent_crm_account_territory,
@@ -378,7 +388,7 @@ WITH map_merged_crm_account AS (
       END                                                                 AS crm_account_employee_count_band,
       sfdc_account.partner_vat_tax_id,
       sfdc_account.account_manager,
-      sfdc_account.business_development_rep,
+      sfdc_account.crm_business_dev_rep_id,
       sfdc_account.dedicated_service_engineer,
       sfdc_account.account_tier,
       sfdc_account.account_tier_notes,
@@ -397,6 +407,8 @@ WITH map_merged_crm_account AS (
       sfdc_account.demandbase_trending_offsite_intent,
       sfdc_account.demandbase_trending_onsite_engagement,
       sfdc_account.account_domains,
+      sfdc_account.account_domain_1,
+      sfdc_account.account_domain_2,
       sfdc_account.is_locally_managed_account,
       sfdc_account.is_strategic_account,
       sfdc_account.partner_track,
@@ -428,7 +440,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.zoom_info_total_funding                                AS crm_account_zoom_info_total_funding,
       sfdc_account.forbes_2000_rank,
       sfdc_account.parent_account_industry_hierarchy,
-      sfdc_account.sales_development_rep,
+      sfdc_account.crm_sales_dev_rep_id,
       sfdc_account.admin_manual_source_number_of_employees,
       sfdc_account.admin_manual_source_account_address,
       sfdc_account.eoa_sentiment,
@@ -447,6 +459,12 @@ WITH map_merged_crm_account AS (
       sfdc_account.bdr_account_research,
       sfdc_account.bdr_account_strategy,
       sfdc_account.account_bdr_assigned_user_role,
+      sfdc_account.gs_csm_compensation_pool,
+      sfdc_account.groove_notes,
+      sfdc_account.groove_engagement_status,
+      sfdc_account.groove_inferred_status,
+      sfdc_account.compensation_target_account,
+      sfdc_account.pubsec_type,
 
       --degenerative dimensions
       sfdc_account.is_sdr_target_account,
@@ -604,6 +622,9 @@ WITH map_merged_crm_account AS (
       ptc_scores.score                                               AS ptc_score,
       ptc_scores.decile                                              AS ptc_decile,
       ptc_scores.score_group                                         AS ptc_score_group,
+      sfdc_account.ptp_insights                                      AS ptp_insights,
+      sfdc_account.ptp_score_value                                   AS ptp_score_value,
+      sfdc_account.ptp_score                                         AS ptp_score,
 
 
       --metadata

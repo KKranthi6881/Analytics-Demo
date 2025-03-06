@@ -1,11 +1,14 @@
 {{ config(
 
     materialized='incremental',
+    incremental_strategy='delete+insert',
     unique_key='behavior_structured_event_pk',
     tags=['product'],
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
-    cluster_by=['behavior_at::DATE','event_action']
+    cluster_by=['behavior_at::DATE','event_action'],
+    automatic_clustering='true',
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -54,7 +57,18 @@ structured_behavior AS (
     user_region_name,
     user_city,
     user_country,
-    user_timezone_name
+    user_timezone_name,
+    dim_instance_id,
+    host_name,
+    gsc_instance_version,
+    delivery_type,
+    gitlab_global_user_id,
+    gsc_correlation_id,
+    interface,
+    client_type,
+    client_name,
+    client_version,
+    feature_category
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
@@ -98,6 +112,17 @@ report AS (
     structured_behavior.user_city,
     structured_behavior.user_country,
     structured_behavior.user_timezone_name,
+    structured_behavior.dim_instance_id,
+    structured_behavior.host_name,
+    structured_behavior.gsc_instance_version,
+    structured_behavior.gsc_correlation_id,
+    structured_behavior.delivery_type,
+    structured_behavior.gitlab_global_user_id,
+    structured_behavior.interface,
+    structured_behavior.client_name,
+    structured_behavior.client_type,
+    structured_behavior.client_version,
+    structured_behavior.feature_category,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -117,7 +142,7 @@ report AS (
     plan.plan_id_modified,
     plan.plan_name,
     plan.plan_name_modified,
-    structured_behavior.dim_behavior_referrer_page_sk
+    structured_behavior.dim_behavior_referrer_page_sk,
   FROM structured_behavior
   LEFT JOIN event
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
@@ -130,7 +155,7 @@ report AS (
   LEFT JOIN browser
     ON structured_behavior.dim_behavior_browser_sk = browser.dim_behavior_browser_sk
   LEFT JOIN plan
-    ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
+  ON structured_behavior.dim_plan_sk = plan.dim_plan_sk
   LEFT JOIN dates
     ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
 )
@@ -138,7 +163,7 @@ report AS (
 {{ dbt_audit(
     cte_ref="report",
     created_by="@pempey",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-06-17"
+    updated_date="2024-12-04"
 ) }}

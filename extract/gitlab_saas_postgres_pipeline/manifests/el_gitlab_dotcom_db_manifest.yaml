@@ -3281,8 +3281,8 @@ tables:
     import_db: GITLAB_DB
     import_query: |-
       SELECT id
-      , confidence
-      , confidence_overridden
+      , NULL AS confidence
+      , NULL AS confidence_overridden
       , confirmed_at
       , created_at
       , dismissed_at

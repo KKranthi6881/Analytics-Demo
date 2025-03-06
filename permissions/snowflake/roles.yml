@@ -5629,6 +5629,7 @@ roles:
         - customers_db
         - analyst_marketing
         - data_team_analyst
+        - salesforce_sandbox
         - snowflake_analyst_safe
         - xactly
         - zuora_query_api_sandbox

@@ -1,13 +1,18 @@
 version: 2
 
 models:
-  - name: document
+  - name: ecosystems_document
     description: '{{ doc("ecosystems_document") }}'
     columns:
       - name: unique_key
         description: '{{ doc("ecosystems_unique_key") }}'
+        data_tests:
+          - not_null
+          - unique
       - name: account_name
         description: '{{ doc("ecosystems_account_name") }}'
+        data_tests:
+          - not_null
       - name: collaborators
         description: '{{ doc("ecosystems_collaborators") }}'
       - name: crm_account_id
@@ -30,12 +35,16 @@ models:
         description: '{{ doc("ecosystems_demo") }}'
       - name: document_name
         description: '{{ doc("ecosystems_document_name") }}'
+        data_tests:
+          - not_null
       - name: document_status
         description: '{{ doc("ecosystems_document_status") }}'
       - name: id
         description: '{{ doc("ecosystems_id") }}'
+        data_tests:
+          - not_null
       - name: updatehistory_created_at
-        description: '{{ doc("ecosystems_updatehistory_created_ata") }}'
+        description: '{{ doc("ecosystems_updatehistory_created_at") }}'
       - name: updatehistory_created_by_id
         description: '{{ doc("ecosystems_updatehistory_created_by_id") }}'
       - name: updatehistory_created_by_username
@@ -48,44 +57,50 @@ models:
         description: '{{ doc("ecosystems_updatehistory_updated_by_username") }}'
       - name: uploaded_at
         description: '{{ doc("ecosystems_uploaded_at") }}'
-  - name: cva
+        data_tests:
+          - not_null
+  - name: ecosystems_cva
     description: '{{ doc("ecosystems_cva") }}'
     columns:
       - name: account_name 
-        description: '{{ doc("ecosystems_account_name ") }}'
+        description: '{{ doc("ecosystems_account_name") }}'
+        data_tests:
+          - not_null
       - name: active_external_collaborator 
-        description: '{{ doc("ecosystems_active_external_collaborator ") }}'
+        description: '{{ doc("ecosystems_active_external_collaborator") }}'
       - name: active_internal_collaborator 
-        description: '{{ doc("ecosystems_active_internal_collaborator ") }}'
+        description: '{{ doc("ecosystems_active_internal_collaborator") }}'
       - name: active_partner_collaborator 
-        description: '{{ doc("ecosystems_active_partner_collaborator ") }}'
+        description: '{{ doc("ecosystems_active_partner_collaborator") }}'
       - name: crm_opportunity_id 
-        description: '{{ doc("ecosystems_crm_opportunity_id ") }}'
+        description: '{{ doc("ecosystems_crm_opportunity_id") }}'
       - name: collaborators 
-        description: '{{ doc("ecosystems_collaborators ") }}'
+        description: '{{ doc("ecosystems_collaborators") }}'
       - name: count_of_vds_modifieds 
-        description: '{{ doc("ecosystems_count_of_vds_modifieds ") }}'
+        description: '{{ doc("ecosystems_count_of_vds_modifieds") }}'
       - name: discovery_modified 
-        description: '{{ doc("ecosystems_discovery_modified ") }}'
+        description: '{{ doc("ecosystems_discovery_modified") }}'
       - name: document_id 
-        description: '{{ doc("ecosystems_document_id ") }}'
-      - name: effectiveness_score, 
+        description: '{{ doc("ecosystems_document_id") }}'
+      - name: effectiveness_score
         description: '{{ doc("ecosystems_effectiveness_score") }}'
       - name: includes_discovery 
-        description: '{{ doc("ecosystems_includes_discovery ") }}'
-      - name: intertment_modified 
-        description: '{{ doc("ecosystems_intertment_modified ") }}'
-      - name: is_demo 
-        description: '{{ doc("ecosystems_is_demo ") }}'
+        description: '{{ doc("ecosystems_includes_discovery") }}'
+      - name: investment_modified
+        description: '{{ doc("ecosystems_investment_modified") }}'
+      - name: demo
+        description: '{{ doc("ecosystems_demo") }}'
       - name: lasted_edit_date, 
         description: '{{ doc("ecosystems_lasted_edit_date") }}'
       - name: latest_editor 
-        description: '{{ doc("ecosystems_latest_editor ") }}'
+        description: '{{ doc("ecosystems_latest_editor") }}'
       - name: models_edits 
-        description: '{{ doc("ecosystems_models_edits ") }}'
+        description: '{{ doc("ecosystems_models_edits") }}'
       - name: presentation_name 
-        description: '{{ doc("ecosystems_presentation_name ") }}'
+        description: '{{ doc("ecosystems_presentation_name") }}'
+        data_tests:
+          - not_null
       - name: viewer_logs 
-        description: '{{ doc("ecosystems_viewer_logs ") }}'
+        description: '{{ doc("ecosystems_viewer_logs") }}'
       - name: uploaded_at 
-        description: '{{ doc("ecosystems_uploaded_at ") }}'
+        description: '{{ doc("ecosystems_uploaded_at") }}'

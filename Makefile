@@ -114,12 +114,12 @@ update-containers:
 # DBT
 ########################################################################################################################
 prepare-dbt:
-	curl -k -sSL https://install.python-poetry.org/ | python3 - --version 1.5.1
 	python3 -m pip install poetry==1.5.1
 	cd transform/snowflake-dbt/ && poetry install
+	"$(DBT_DEPS)"
 
 prepare-dbt-fix:
-	python3 -m pip install poetry==1.5.1
+	python3 -m pip install poetry==1.5.1 --break-system-packages
 	cd transform/snowflake-dbt/ && poetry install
 	"$(DBT_DEPS)"
 

@@ -3282,7 +3282,7 @@ tables:
     import_query: |-
       SELECT id
       , NULL AS confidence
-      , confidence_overridden
+      , NULL AS confidence_overridden
       , confirmed_at
       , created_at
       , dismissed_at

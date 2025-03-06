@@ -24,7 +24,7 @@ targets_with_dates AS (
       -- Target information
       targets.kpi_name,
       targets.allocated_target,
-      targets.allocated_target / dim_date.days_in_month_count AS daily_allocated_target -- used for targets "to date" i.e. what we should be on by a given date
+      (targets.allocated_target / dim_date.days_in_month_count) AS daily_allocated_target -- used for targets "to date" i.e. what we should be on by a given date
     FROM targets   
     LEFT JOIN dim_date
       ON targets.first_day_of_month = dim_date.first_day_of_month
@@ -59,13 +59,11 @@ targets_daily AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', daily_allocated_target, 0))  AS net_arr_pipeline_created_daily_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', daily_allocated_target, 0))  AS churn_contraction_amount_daily_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=10) }}
-
+  {{ dbt_utils.group_by(n=11) }}
 ),
 
 targets_monthly AS (
   SELECT 
-    target_month_date,
     target_month_date,
     dim_crm_user_hierarchy_sk,
     dim_sales_qualified_source_id,
@@ -85,8 +83,7 @@ targets_monthly AS (
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', allocated_target, 0))    AS churn_contraction_amount_monthly_allocated_target
   FROM targets_with_dates
     WHERE target_date = first_day_of_month -- in this case we only want to sum targets at the start of each month
-
-  {{ dbt_utils.group_by(n=6) }}
+  {{ dbt_utils.group_by(n=5) }}
 ),
 
 -- Quarterly targets
@@ -122,7 +119,7 @@ targets_yearly AS (
     dim_sales_qualified_source_id,
     dim_order_type_id,
     -- Create surrogate key for joining in the final CTE
-    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS year_join_key,
+    {{ dbt_utils.generate_surrogate_key(['fiscal_year', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }}            AS year_join_key,
     -- KPI aggregation
     SUM(IFF(kpi_name = 'Deals', allocated_target, 0))                     AS deals_yearly_allocated_target,
     SUM(IFF(kpi_name = 'New Logos', allocated_target, 0))                 AS new_logos_yearly_allocated_target,
@@ -141,8 +138,8 @@ targets_yearly AS (
 
 targets_to_date AS (
 
-  SELECT 
-    {{ dbt_utils.generate_surrogate_key(['target_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }} AS day_join_key,
+  SELECT DISTINCT
+    {{ dbt_utils.generate_surrogate_key(['target_date_id', 'dim_crm_user_hierarchy_sk', 'dim_sales_qualified_source_id', 'dim_order_type_id']) }}         AS day_join_key,
     
     -- Targets to date: calculating how far we'd need to be by this date in order to meet the target for a given period
     SUM(IFF(kpi_name = 'Deals', daily_allocated_target, 0)) 
@@ -228,7 +225,7 @@ targets_to_date AS (
 
 -- Join all the target date grains together 
 final AS (
-  SELECT DISTINCT -- Still to figure out why we get duplicates
+  SELECT  -- Still to figure out why we get duplicates
     -- Dates targets
     targets_daily.target_date,
     targets_daily.target_month_date,
@@ -242,18 +239,18 @@ final AS (
 
     -- Daily targets
     targets_daily.deals_daily_allocated_target,
-    targets_daily.new_logos_daily_allocated_target,
+    {# targets_daily.new_logos_daily_allocated_target,
     targets_daily.saos_daily_allocated_target,
     targets_daily.net_arr_daily_allocated_target,
     targets_daily.atr_daily_allocated_target,
     targets_daily.partner_net_arr_daily_allocated_target,
     targets_daily.ps_value_daily_allocated_target,
     targets_daily.ps_value_pipeline_created_daily_allocated_target,
-    targets_daily.net_arr_pipeline_created_daily_allocated_target,
+    targets_daily.net_arr_pipeline_created_daily_allocated_target, #}
     
     -- Monthly targets
     targets_monthly.deals_monthly_allocated_target,
-    targets_monthly.new_logos_monthly_allocated_target,
+    {# targets_monthly.new_logos_monthly_allocated_target,
     targets_monthly.saos_monthly_allocated_target,
     targets_monthly.net_arr_monthly_allocated_target,
     targets_monthly.atr_monthly_allocated_target,
@@ -261,11 +258,11 @@ final AS (
     targets_monthly.ps_value_monthly_allocated_target,
     targets_monthly.ps_value_pipeline_created_monthly_allocated_target,
     targets_monthly.net_arr_pipeline_created_monthly_allocated_target,
-    targets_monthly.churn_contraction_amount_monthly_allocated_target,
+    targets_monthly.churn_contraction_amount_monthly_allocated_target, #}
 
     -- Quarterly targets
     targets_quarterly.deals_quarterly_allocated_target,
-    targets_quarterly.new_logos_quarterly_allocated_target,
+    {# targets_quarterly.new_logos_quarterly_allocated_target,
     targets_quarterly.saos_quarterly_allocated_target,
     targets_quarterly.net_arr_quarterly_allocated_target,
     targets_quarterly.atr_quarterly_allocated_target,
@@ -273,27 +270,29 @@ final AS (
     targets_quarterly.ps_value_quarterly_allocated_target,
     targets_quarterly.ps_value_pipeline_created_quarterly_allocated_target,
     targets_quarterly.net_arr_pipeline_created_quarterly_allocated_target,
-    targets_quarterly.churn_contraction_amount_quarterly_allocated_target,
+    targets_quarterly.churn_contraction_amount_quarterly_allocated_target, #}
 
     -- Yearly targets
     targets_yearly.deals_yearly_allocated_target,
-    targets_yearly.new_logos_yearly_allocated_target,
+    {# targets_yearly.new_logos_yearly_allocated_target,
     targets_yearly.saos_yearly_allocated_target,
     targets_yearly.net_arr_yearly_allocated_target,
     targets_yearly.atr_yearly_allocated_target,
     targets_yearly.partner_net_arr_yearly_allocated_target,
     targets_yearly.ps_value_yearly_allocated_target,
     targets_yearly.ps_value_pipeline_created_yearly_allocated_target,
-    targets_yearly.net_arr_pipeline_created_yearly_allocated_target,
+    targets_yearly.net_arr_pipeline_created_yearly_allocated_target, #}
     targets_yearly.churn_contraction_amount_yearly_allocated_target,
+    
+    {# , #}
 
     -- Targets to date (by where we'd need to be on a given date to meet targets)
     targets_to_date.deals_month_to_date_allocated_target,
     targets_to_date.deals_quarter_to_date_allocated_target,
-    targets_to_date.deals_year_to_date_allocated_target,
+    targets_to_date.deals_year_to_date_allocated_target
 
     -- New Logos to date
-    targets_to_date.new_logos_month_to_date_allocated_target,
+    {# targets_to_date.new_logos_month_to_date_allocated_target,
     targets_to_date.new_logos_quarter_to_date_allocated_target,
     targets_to_date.new_logos_year_to_date_allocated_target,
 
@@ -335,7 +334,7 @@ final AS (
     -- Churn/Contraction Amount to date
     targets_to_date.churn_contraction_amount_month_to_date_allocated_target,
     targets_to_date.churn_contraction_amount_quarter_to_date_allocated_target,
-    targets_to_date.churn_contraction_amount_year_to_date_allocated_target
+    targets_to_date.churn_contraction_amount_year_to_date_allocated_target #}
   FROM targets_daily
   LEFT JOIN targets_monthly
     ON targets_daily.month_join_key = targets_monthly.month_join_key
@@ -345,6 +344,7 @@ final AS (
     ON targets_daily.year_join_key = targets_yearly.year_join_key
   LEFT JOIN targets_to_date
     ON targets_daily.day_join_key = targets_to_date.day_join_key
+
 )
 
 SELECT * 
@@ -358,3 +358,13 @@ and target_date = '2023-04-01'
 -- compare targets for each field in PROD for existing tables
 -- remove DISTINCT if possible
 -- check join keys
+
+{# 
+
+DEALS_DAILY_ALLOCATED_TARGET: 0.44022 ✓
+DEALS_MONTHLY_ALLOCATED_TARGET: 13.2066 ✓
+DEALS_QUARTERLY_ALLOCATED_TARGET: 39.6198 ✓
+DEALS_YEARLY_ALLOCATED_TARGET: 159.2198 ✓
+DEALS_MONTH_TO_DATE_ALLOCATED_TARGET: 0.44022 ✓
+DEALS_QUARTER_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓
+DEALS_YEAR_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓ #}

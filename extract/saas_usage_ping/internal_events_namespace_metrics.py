@@ -207,12 +207,12 @@ class InternalEventsNamespaceMetrics:
 
         return res
 
-    def get_metric_names_to_keep(self):
+    def get_metric_names_to_keep(self) -> list:
 
-        metrics_dict = self.util.load_from_yml_file(
+        metric_names = self.util.load_from_yml_file(
             self.util.INTERNAL_NAMESPACE_METRICS_TO_KEEP_FILE
         )
-        return metrics_dict.keys()
+        return metric_names
 
     def filter_metrics(self, metrics: dict) -> list:
         """

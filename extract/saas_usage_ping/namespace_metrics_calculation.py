@@ -11,6 +11,7 @@ import math
 import os
 import sys
 from logging import basicConfig, info
+from typing import List
 
 from fire import Fire
 
@@ -275,7 +276,7 @@ class NamespaceMetricsCalculation:
         connection.close()
         self.engine_factory.dispose()
 
-    def filter_backfill_queries(self, queries: list[dict]) -> list[dict]:
+    def filter_backfill_queries(self, queries: List[dict]) -> List[dict]:
         """
         Filters queries based on what metrics were passed into DAG for backfill
 
@@ -292,7 +293,7 @@ class NamespaceMetricsCalculation:
             and query.get("counter_name") in self.metrics_to_backfill
         ]
 
-    def read_namespace_queries(self, file_name: str) -> dict:
+    def read_namespace_queries(self, file_name: str) -> List[dict]:
         """
         Read in namespace query json file from the file system
         param file_name: str

@@ -82,7 +82,7 @@ class Utils:
                 "table_name": "gitlab_dotcom_namespace",
             },
             "internal_events_namespace_metrics": {
-                "source_file": "_",
+                "source_file": "metrics_and_queries/internal_namespace_metrics_to_keep.yml",
                 "table_name": "internal_events_namespace_metrics",
             },
         }

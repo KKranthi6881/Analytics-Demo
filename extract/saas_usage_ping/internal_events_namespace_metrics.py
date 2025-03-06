@@ -221,7 +221,7 @@ class InternalEventsNamespaceMetrics:
         return [
             metric_dict
             for metric_dict in metrics
-            if metric_dict.get("counter_name") in self.get_metric_names_to_keep()
+            if metric_dict.get("key_path") in self.get_metric_names_to_keep()
             and metric_dict.get("data_source") in self.data_source
             and metric_dict.get("status") in self.metrics_status
         ]

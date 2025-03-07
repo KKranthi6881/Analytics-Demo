@@ -1,5 +1,4 @@
  {{ config({
- {{ config({
         "materialized": "table",
         "transient": false,
         "alias": "mart_arr_all"
@@ -92,5 +91,5 @@ final_table AS (
     created_by="@snalamaru",
     updated_by="@rakhireddy",
     created_date="2023-12-01",
-    updated_date="2025-02-26"
+    updated_date="2025-03-07"
 ) }}

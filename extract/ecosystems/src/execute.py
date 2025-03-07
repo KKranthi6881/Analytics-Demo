@@ -90,7 +90,7 @@ def get_document(endpoint: dict, formatted_start_date, formatted_end_date) -> li
         )
 
         url = construct_url(
-            base=config.base_url, api_path=endpoint.get("api_url"), query_params=params
+            base=config.base_url, api_path=endpoint["api_url"], query_params=params
         )
         response = json_utils.get_response_as_dict(url=url)
 

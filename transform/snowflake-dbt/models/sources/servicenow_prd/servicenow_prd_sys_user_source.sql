@@ -1,6 +1,6 @@
 WITH source AS (
   SELECT *
-  FROM {{ source('servicenow','sys_user') }}
+  FROM {{ source('servicenow_prd','sys_user') }}
 ),
 
 renamed AS (

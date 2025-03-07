@@ -2,7 +2,8 @@
         materialized = "incremental",
         unique_key = "dim_behavior_event_sk",
         tags=['product'],
-        snowflake_warehouse=generate_warehouse_name('XL')
+        snowflake_warehouse=generate_warehouse_name('XL'),
+        on_schema_change='sync_all_columns'
 ) }}
 
 {{ simple_cte([

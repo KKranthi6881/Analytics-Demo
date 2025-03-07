@@ -10907,6 +10907,9 @@ models:
     columns:
       - name: unit_primitive_name
         description: ' {{ doc("cloud_connector_unit_primitive_name") }} '
+        data_tests:
+          - unique
+          - not_null
       - name: unit_primitive_description
         description: ' {{ doc("cloud_connector_unit_primitive_description") }} '
       - name: feature_category

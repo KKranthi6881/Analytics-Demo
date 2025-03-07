@@ -1,3 +1,8 @@
+{{ config({
+    "alias": "dim_crm_account",
+    "post-hook": "{{ missing_member_column(primary_key = 'unit_primitive_pk')}}"
+}) }}
+
 SELECT 
   {{ dbt_utils.generate_surrogate_key(['unit_primitive_name']) }} AS unit_primitive_pk,
   unit_primitive_name,

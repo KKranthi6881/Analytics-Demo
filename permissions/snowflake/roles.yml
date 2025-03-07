@@ -5785,8 +5785,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-      warehouses:
-        - dev_xs
   - kkloss:
       member_of:
         - snowflake_analyst
@@ -6067,6 +6065,11 @@ roles:
           write:
             - ajammers_prep.*.*
             - ajammers_prod.*.*
+      warehouses:
+        - dev_xs
+  - malvarez:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - eludaway:
@@ -7287,6 +7290,10 @@ users:
       can_login: true
       member_of:
         - mkirkevold
+  - malvarez:
+      can_login: true
+      member_of:
+        - malvarez
   - dnel:
       can_login: true
       member_of:

@@ -6441,7 +6441,7 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
-  - hbaker:
+  - hbaker: null
     member_of:
       - snowflake_analyst
     warehouses:

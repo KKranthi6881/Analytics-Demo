@@ -430,6 +430,9 @@ models:
         +materialized: table
         +schema: sirt_alertapp
 
+      servicenow_prd:
+        +schema: servicenow_prd
+
       snowflake:
         +schema: snowflake
 

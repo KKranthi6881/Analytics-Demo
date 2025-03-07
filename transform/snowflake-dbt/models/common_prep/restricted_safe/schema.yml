@@ -183,8 +183,11 @@ models:
     data_tests:
       - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
-              - dim_charge_id
               - date_actual
+              - dim_charge_id
+              - dim_subscription_id
+              - dim_namespace_id
+              - dim_installation_id
     columns:
       - name: date_actual
         description: Date the charge/mrr was effective

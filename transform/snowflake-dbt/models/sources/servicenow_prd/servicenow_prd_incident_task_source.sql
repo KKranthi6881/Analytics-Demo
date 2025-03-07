@@ -5,15 +5,13 @@ WITH source AS (
 
 renamed AS (
   SELECT
-    sys_id::VARCHAR             AS sys_id,
-    incident_id::VARCHAR        AS incident_id,
-    short_description::VARCHAR  AS short_description,
-    state::VARCHAR              AS state,
-    assigned_to::VARCHAR        AS assigned_to,
-    assignment_group::VARCHAR   AS assignment_group,
-    _fivetran_synced::TIMESTAMP AS _fivetran_synced
+    sys_id::VARCHAR                AS sys_id,
+    incident_value::VARCHAR        AS incident_value,
+    sys_created_on::TIMESTAMP      AS sys_created_on,
+    sys_updated_on::TIMESTAMP      AS sys_updated_on,
+    _fivetran_synced::TIMESTAMP    AS _fivetran_synced,
+    _fivetran_deleted::BOOLEAN     AS _fivetran_deleted
   FROM source
 )
 
-SELECT *
-FROM renamed
+SELECT * FROM renamed

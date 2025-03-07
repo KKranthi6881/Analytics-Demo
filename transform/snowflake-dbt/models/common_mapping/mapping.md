@@ -124,7 +124,7 @@ The user name of the snowflake user.  This is different than the user email and 
 
 This model maps namespaces to their most recent paid GitLab.com (SaaS) subscription product, excluding one-time charges and specific product offerings.
 
-It provides a daily snapshot of active subscription product(s) for each namespace by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model. The mapping includes only Active or Cancelled subscription versions to ensure accurate representation of current subscription states.
+It provides a daily snapshot of active subscription product(s) for each namespace by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
 
@@ -132,6 +132,6 @@ It provides a daily snapshot of active subscription product(s) for each namespac
 
 This model maps installations to their most recent paid Self-Managed or Dedicated subscription product, excluding one-time charges and specific product offerings.
 
-It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model. The mapping includes only Active or Cancelled subscription versions to ensure accurate representation of current subscription states.
+It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}

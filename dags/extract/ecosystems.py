@@ -68,8 +68,8 @@ ecosystems_operator = KubernetesPodOperator(
     ],
     env_vars={
         **pod_env_vars,
-        "START_TIME": "{{ logical_date }}",
-        "END_TIME": "{{ next_execution_date }}",
+        "START_TIME": "{{ data_interval_start }}",
+        "END_TIME": "{{ data_interval_end }}",
     },
     affinity=get_affinity("extraction"),
     tolerations=get_toleration("extraction"),

@@ -21,11 +21,17 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 */
 
   SELECT
-    prep_charge_mrr_daily.*
+    prep_charge_mrr_daily.date_actual, 
+    prep_charge_mrr_daily.dim_crm_account_id, 
+    prep_charge_mrr_daily.dim_product_detail_id, 
+    prep_charge_mrr_daily.charge_type, 
+    prep_charge_mrr_daily.dim_subscription_id_original, 
+    SUM(prep_charge_mrr_daily.mrr) AS subscription_mrr
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id
   WHERE prep_subscription.subscription_status IN ('Active', 'Cancelled')
+  GROUP BY 1,2,3,4,5
 
 ), final AS (
 
@@ -60,7 +66,7 @@ between the subscription_created_datetime (adjusted for the first version of a s
     }}                                        AS primary_key,
     prep_date.is_current_date,
     CASE 
-      WHEN prep_charge_mrr_daily_latest.mrr > 0 THEN TRUE 
+      WHEN prep_charge_mrr_daily_latest.subscription_mrr > 0 THEN TRUE 
       ELSE FALSE
     END AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest

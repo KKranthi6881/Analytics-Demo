@@ -7,22 +7,22 @@
 
 WITH base AS (
 
-  SELECT unique_key,
+  SELECT id,
          collaborators
   FROM {{ ref('ecosystems_document') }}
 
 ), extracted AS (
 
-  SELECT unique_key                    AS unique_key,
+  SELECT id                            AS id,
          try_parse_json(collaborators) AS collaborators
     FROM base
 
 ), formatted AS (
 
-  SELECT unique_key                       AS unique_key,
+  SELECT id                               AS id,
+         VALUE:"id"::NUMBER               AS collaborator_id,
          VALUE:"accessLevel"::VARCHAR     AS access_level,
          VALUE:"documentVisible"::BOOLEAN AS document_visible,
-         VALUE:"id"::NUMBER               AS id,
          VALUE:"userId"::NUMBER           as user_id,
          VALUE:"username"::VARCHAR        as user_name
   FROM extracted,

@@ -1064,7 +1064,6 @@ models:
   - name: bvs_ecosystems_document
     description: '{{ doc("bvs_ecosystems_document") }}'
     columns:
-      - name: unique_key
       - name: account_name
         description: '{{ doc("bvs_ecosystems_account_name") }}'
       - name: collaborators
@@ -1151,14 +1150,14 @@ models:
   - name: bvs_ecosystems_document_collaborator
     description: '{{ doc("bvs_ecosystems_document_collaborator") }}'
     columns:
-      - name: unique_key
-        description: '{{ doc("bvs_ecosystems_unique_key") }}'
+      - name: id
+        description: '{{ doc("bvs_ecosystems_id") }}'
       - name: access_level
         description: '{{ doc("bvs_ecosystems_access_level") }}'
       - name: document_visible
         description: '{{ doc("bvs_ecosystems_document_visible") }}'
-      - name: id
-        description: '{{ doc("bvs_ecosystems_id") }}'
+      - name: collaborator_id
+        description: '{{ doc("bvs_ecosystems_collaborator_id") }}'
       - name: user_id
         description: '{{ doc("bvs_ecosystems_user_id") }}'
       - name: user_name

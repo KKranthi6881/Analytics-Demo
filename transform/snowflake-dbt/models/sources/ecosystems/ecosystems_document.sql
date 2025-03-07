@@ -38,10 +38,9 @@ WITH base AS (
 
 ), deduped AS (
 
-  SELECT {{ dbt_utils.generate_surrogate_key(['account_name', 'id', 'document_name']) }}  AS unique_key,
-         formatted.*
+  SELECT *
   FROM formatted
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY unique_key ORDER BY uploaded_at DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY uploaded_at DESC) = 1
 
 )
 

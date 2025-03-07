@@ -4,11 +4,6 @@ models:
   - name: ecosystems_document
     description: '{{ doc("ecosystems_document") }}'
     columns:
-      - name: unique_key
-        description: '{{ doc("ecosystems_unique_key") }}'
-        data_tests:
-          - not_null
-          - unique
       - name: account_name
         description: '{{ doc("ecosystems_account_name") }}'
         data_tests:
@@ -43,6 +38,7 @@ models:
         description: '{{ doc("ecosystems_id") }}'
         data_tests:
           - not_null
+          - unique
       - name: updatehistory_created_at
         description: '{{ doc("ecosystems_updatehistory_created_at") }}'
       - name: updatehistory_created_by_id

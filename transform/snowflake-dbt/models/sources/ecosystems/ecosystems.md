@@ -4,18 +4,6 @@ Search across documents for filtered data. More details in the [document](https:
 
 {% enddocs %}
 
-
-{% docs ecosystems_unique_key %}
-
-Combination of `3` columns to generate unique_key:
-1. account_name
-1. id
-1. document_name
-
-This key will be used to connect `document` and `collaborators`.
-
-{% enddocs %}
-
 {% docs ecosystems_account_name %}
 
 Account name.

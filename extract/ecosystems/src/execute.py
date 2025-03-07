@@ -19,7 +19,7 @@ from gitlabdata.orchestration_utils import (
 )
 
 config_dict = env.copy()
-config = Config.from_env()
+config = Config()
 json_utils = JsonUtils()
 
 

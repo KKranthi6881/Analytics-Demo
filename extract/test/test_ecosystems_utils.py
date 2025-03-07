@@ -20,8 +20,8 @@ from extract.ecosystems.src.ecosystems_utils import Config, JsonUtils
     ],
 )
 def test_config_from_env(attribute, expected_value):
-    """Test Config.from_env() method attributes"""
-    config = Config.from_env()
+    """Test Config() method attributes"""
+    config = Config()
 
     assert isinstance(config, Config)
 

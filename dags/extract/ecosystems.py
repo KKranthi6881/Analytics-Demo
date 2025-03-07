@@ -41,14 +41,11 @@ default_args = {
 dag = DAG(
     "ecosystems_extract",
     default_args=default_args,
-    schedule_interval="0 */24 * * *",
+    schedule_interval="0 0 * * *",
     concurrency=1,
     catchup=True,
 )
 
-
-# Note:
-# don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
 ecosystems_extract_command = (
     f"{clone_and_setup_extraction_cmd} && " f"python ecosystems/src/execute.py"
 )

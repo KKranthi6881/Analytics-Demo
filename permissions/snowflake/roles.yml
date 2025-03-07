@@ -6441,11 +6441,11 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
-  - hbaker: null
-    member_of:
-      - snowflake_analyst
-    warehouses:
-      - dev_xs
+  - hbaker:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
 users:
   - atlan_user:
       can_login: true

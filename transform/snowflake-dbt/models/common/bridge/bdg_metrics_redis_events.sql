@@ -12,11 +12,8 @@ final AS (
       TRIM(events.value['name'], '"'),
       TRIM(data_by_row['options']['event'], '"')
     ) AS redis_event,
-    COALESCE(
-      TRIM(events.value['filter']['label'], '"'),
-      TRIM(events.value['filter']['property'], '"'),
-      TRIM(events.value['filter']['custom_key'], '"')
-    ) AS filter_label,
+    TRIM(events.value['filter']['label'], '"') AS filter_label,
+    TRIM(events.value['filter']['property'], '"') AS filter_property,
     metrics.metrics_status,
     metrics.time_frame,
     metrics.data_source,

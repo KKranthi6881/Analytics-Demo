@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: servicenow_prd
-    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    database: RAW
     schema: servicenow_prd
     loaded_at_field: _fivetran_synced
     loader: fivetran
@@ -14,7 +14,7 @@ sources:
       identifier: false
 
     tables:
-      - name: task
+      - name: incident
       - name: incident_task
       - name: problem
       - name: problem_task

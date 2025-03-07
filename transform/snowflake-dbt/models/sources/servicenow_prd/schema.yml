@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: incident_source
+  - name: servicenow_prd_incident_source
     description: Incident data from service management system
     columns:
       - name: sys_id
@@ -36,7 +36,7 @@ models:
       - name: close_notes
       - name: assigned_to
       
-  - name: incident_task_source
+  - name: servicenow_prd_incident_task_source
     description: Tasks related to incidents
     columns:
       - name: sys_id
@@ -50,7 +50,7 @@ models:
       - name: assigned_to
       - name: assignment_group
 
-  - name: problem_source
+  - name: servicenow_prd_problem_source
     description: Problem records from service management system
     columns:
       - name: sys_id
@@ -85,7 +85,7 @@ models:
       - name: assigned_to_value
       - name: assignment_group_value
 
-  - name: problem_task_source
+  - name: servicenow_prd_problem_task_source
     description: Tasks related to problems
     columns:
       - name: sys_id
@@ -109,7 +109,7 @@ models:
       - name: active
       - name: close_notes
 
-  - name: sla_source
+  - name: servicenow_prd_sla_source
     description: Service Level Agreement data
     columns:
       - name: sys_id
@@ -159,7 +159,7 @@ models:
       - name: business_calendar
       - name: task_value
 
-  - name: sys_user_source
+  - name: servicenow_prd_sys_user_source
     description: User data from the system
     columns:
       - name: sys_id
@@ -198,7 +198,7 @@ models:
       - name: country
       - name: zip
 
-  - name: sys_user_group_source
+  - name: servicenow_prd_sys_user_group_source
     description: User group data from the system
     columns:
       - name: sys_id
@@ -224,7 +224,7 @@ models:
       - name: exclude_manager
       - name: cost_center
 
-  - name: task_source
+  - name: servicenow_prd_task_source
     description: Task data from the system
     columns:
       - name: sys_id

@@ -6441,7 +6441,7 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
-  - hbakergitlab: null
+  - hbaker:
     member_of:
       - snowflake_analyst
     warehouses:
@@ -7327,10 +7327,10 @@ users:
       can_login: true
       member_of:
         - ltickett
-  - hbakergitlab:
+  - hbaker:
       can_login: true
       member_of:
-        - hbakergitlab
+        - hbaker
 warehouses:
   - admin:
       size: x-small

@@ -490,6 +490,8 @@ models:
         description: A visual representation of the Propensity to Purchase score
       - name: pubsec_type
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
+      - name: is_base_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
 
   - name: mart_crm_opportunity
     description:  >-

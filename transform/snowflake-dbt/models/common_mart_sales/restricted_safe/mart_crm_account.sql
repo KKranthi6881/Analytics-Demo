@@ -221,6 +221,7 @@ final AS (
     dim_crm_account.is_zi_aws_cloud_trail_present,
     dim_crm_account.is_zi_circle_ci_present,
     dim_crm_account.is_zi_bit_bucket_present,
+    dim_crm_account.is_base_account,
 
     --dates
     dim_crm_account.crm_account_created_date,

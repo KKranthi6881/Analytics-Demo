@@ -502,6 +502,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common

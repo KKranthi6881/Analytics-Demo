@@ -96,32 +96,7 @@ final AS (
     )                                                        AS report_role_level_3_clean,
     opportunity.report_role_level_4,
     opportunity.report_role_level_5,
-
-    -- Pipeline Council Grouping
-    CASE
-      WHEN opportunity.report_role_level_1 = 'APJ' 
-        THEN 'APJ'
-      WHEN opportunity.report_role_level_1 = 'SMB' 
-        THEN 'SMB'
-      WHEN opportunity.report_role_level_1 = 'PUBSEC' 
-        THEN 'PUBSEC'
-      WHEN opportunity.report_role_level_2 = 'AMER_COMM' 
-        THEN 'AMER COMM'
-      WHEN opportunity.report_role_level_1 = 'AMER' 
-        THEN 'AMER ENT'
-      WHEN opportunity.report_role_level_2 = 'EMEA_COMM' 
-        THEN 'EMEA COMM'
-      WHEN opportunity.report_role_level_2 = 'EMEA_NEUR' 
-        THEN 'EMEA NEUR'
-      WHEN opportunity.report_role_level_2 = 'EMEA_DACH' 
-        THEN 'EMEA DACH'
-      WHEN opportunity.report_role_level_2 = 'EMEA_SEUR' 
-        THEN 'EMEA SEUR'
-      WHEN opportunity.report_role_level_2 = 'EMEA_META' 
-        THEN 'EMEA META'
-      WHEN opportunity.report_role_level_2 = 'EMEA_TELCO' 
-        THEN 'EMEA TELCO'
-    END                                                     AS pipe_council_grouping,
+    opportunity.pipe_council_grouping,
 
     -- Touchpoint Dimensions
     CASE 

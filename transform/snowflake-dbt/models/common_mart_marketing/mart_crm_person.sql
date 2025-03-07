@@ -225,6 +225,8 @@
       dim_crm_person.leandata_matched_account_employee_count,
       dim_crm_person.leandata_matched_account_sales_segment,
       dim_crm_person.employee_bucket,
+      dim_crm_person.number_of_employees,
+      dim_crm_person.company_address_country,
       dim_crm_person.zoominfo_phone_number, 
       dim_crm_person.zoominfo_mobile_phone_number,
       dim_crm_person.zoominfo_do_not_call_direct_phone,

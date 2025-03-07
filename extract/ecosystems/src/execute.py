@@ -115,7 +115,9 @@ def get_cva(endpoint: dict) -> list:
         list: List of dictionaries containing CVA report data, filtered to remove entries with null Document ID
     """
     # Construct full URL from base URL and endpoint
-            base=config.base_url, api_path=endpoint["api_url"], query_params=params
+    base_url = config.base_url
+    api_path = endpoint["api_url"]
+    url = f"{base_url}{api_path}"
 
     response = json_utils.get_response(url=url).text
     reader = csv.reader(response.split("\n"), delimiter=",")

@@ -3,9 +3,10 @@ Utils module for EcoSystems
 """
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from os import environ as env
 from typing import List
-from datetime import datetime
+
 import requests
 
 
@@ -69,12 +70,13 @@ class JsonUtils:
         return self.convert_response_to_json(response=response)
 
 
-class Document():
+class Document:
     """
     Handling Document endpoint
     """
+
     def get_formatted_dates(
-            start_date: datetime.datetime, end_date: datetime.datetime
+        start_date: datetime.datetime, end_date: datetime.datetime
     ) -> dict:
         """
         Format dates for API requests
@@ -92,8 +94,9 @@ class Document():
         }
 
 
-class Cva():
+class Cva:
     """
     Handling cva endpoint
     """
+
     pass

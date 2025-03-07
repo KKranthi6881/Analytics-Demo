@@ -399,3 +399,25 @@ def test_filter_backfill_queries(
     assert (
         len(filtered_backfill_queries) == expected_result
     ), f"Failed for original_queries: {original_queries}"
+
+
+def test_get_namespace_queries_without_backfill(metrics_calculation):
+    # Mock dependencies
+    metrics_calculation.read_namespace_queries = mock.MagicMock(
+        return_value=["query1", "query2", "query3"]
+    )
+    metrics_calculation.utils = mock.MagicMock()
+    metrics_calculation.utils.config = {
+        "some_metrics_type": {"source_file": "some_file.yml"}
+    }
+    metrics_calculation.metrics_type = "some_metrics_type"
+    metrics_calculation.chunks = mock.MagicMock(return_value=(0, 3))
+
+    result = metrics_calculation.get_namespace_queries(run_backfill=False)
+
+    # Assertions
+    metrics_calculation.read_namespace_queries.assert_called_once_with(
+        file_name="some_file.yml"
+    )
+    metrics_calculation.chunks.assert_called_once_with(namespace_size=3)
+    assert result == ["query1", "query2", "query3"]

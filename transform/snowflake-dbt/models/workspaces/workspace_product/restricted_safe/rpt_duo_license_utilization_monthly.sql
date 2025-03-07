@@ -136,7 +136,7 @@ duo_seat_assignments AS (
   */
 
   SELECT
-    reporting_month,
+    snapshot_month AS reporting_month,
     COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
     deployment_type,
     IFF(duo_pro_billable_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,

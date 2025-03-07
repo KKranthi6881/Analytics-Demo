@@ -240,51 +240,10 @@ models:
       - name: iterable_campaign_unique_unsubscribe_rate
         description: The campaign's calculated unique unsubscribe rate
 
-  - name: prep_iterable_campaign
-    description: Prep source for Iterable campaigns. 
-    columns:
-      - name: iterable_campaign_unique_id
-        description: A surrogate unique key for the campaign
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_campaign_id
-        description: Iterable's campaign id.
-        data_tests:
-          - not_null
-      - name: iterable_campaign_updated_at
-        description: The date the campaign was updated
-        data_tests:
-          - not_null
-      - name: iterable_campaign_template_id
-        description: The campaign's template id
-      - name: iterable_recurring_campaign_id
-        description: The id of the recurring campaign
-      - name: iterable_campaign_state
-        description: The current state of the campaign
-      - name: iterable_campaign_created_at
-        description: The date the campaign was created
-      - name: iterable_campaign_created_by_user_id
-        description: The campaign's creator's user id
-      - name: iterable_campaign_ended_at
-        description: The date the campaign ended
-      - name: iterable_campaign_name
-        description: The name of the campaign
-      - name: iterable_campaign_type
-        description: The type of the campaign
-      - name: iterable_campaign_message_medium
-        description: The medium of the campaign's messages
-      - name: iterable_campaign_workflow_id
-        description: The campaign's workflow id
-      - name: iterable_campaign_list_ids
-        description: An array of the campaign's lists
-      - name: iterable_campaign_suppression_list_ids
-        description: An array of the campaign's suppression lists
-
   - name: prep_iterable_email_template
     description: Prep source for Iterable email templates. 
     columns:
-      - name: iterable_unique_email_template_id
+      - name: dim_iterable_template_sk
         description: The email template's unique id - surrogate key of template_id and updated_at
         data_tests:
           - not_null
@@ -346,55 +305,10 @@ models:
       - name: message_template_updated_at_last
         description: The last date the email template was updated
 
-  - name: prep_iterable_event
-    description: Prep source for Iterable events. 
-    columns:
-      - name: iterable_event_unique_id
-        description: Unique ID - surrogate of both fivetran ids
-        data_tests:
-          - not_null
-          - unique
-      - name: iterable_event_fivetran_id
-        description: The event's fivetran id
-      - name: iterable_user_fivtran_id
-        description: The event's user's fivetran id 
-      - name: iterable_event_campaign_id
-        description: The event's campaign id
-      - name: iterable_event_message_id
-        description: The event's message id
-      - name: iterable_event_content_id
-        description: The event's content id
-      - name: iterable_event_created_at
-        description: The event's creation date
-      - name: iterable_event_name
-        description: The event's name
-      - name: iterable_event_ip
-        description: The event's ip
-      - name: is_iterable_custom_event
-        description: If the event is a custom event
-      - name: iterable_event_message_bus_id
-        description: The event's message bus id
-      - name: iterable_event_message_type_id
-        description: The event's message type id
-      - name: iterable_event_recipient_state
-        description: The event's recipient state
-      - name: iterable_event_status
-        description: The event's status
-      - name: iterable_event_unsubscribe_source
-        description: The event's unsubscribe source
-      - name: iterable_event_user_agent
-        description: The event's user agent
-      - name: iterable_event_user_agent_device
-        description: The event's user agent's device
-      - name: iterable_event_transactional_data
-        description: The event's transactional data
-      - name: iterable_event_additional_properties
-        description: The event's additional properties.
-
   - name: prep_iterable_list
     description: Prep source for Iterable lists. 
     columns:
-      - name: iterable_list_unique_id
+      - name: dim_iterable_list_sk
         description: Surrogate unique id for lists
         data_tests:
           - not_null
@@ -443,7 +357,7 @@ models:
   - name: prep_iterable_user
     description: Prep source for Iterable users. 
     columns:
-      - name: iterable_user_unique_id
+      - name: dim_iterable_user_history_sk
         description: Surrogate unique id for users
         data_tests:
           - not_null
@@ -3643,7 +3557,153 @@ models:
         description: The date when the Order was created
       - name: order_updated_at
         description: The date when the Order was updated
+      - name: trial_type
+        description: '{{ doc("trial_type") }}'
+      - name: trial_type_name
+        description: '{{ doc("trial_type_name") }}'
       - name: trial_start_date
         description: The date when the trial period begins for a product rate plan
       - name: trial_end_date
         description: The expiration date of the trial Order, which is usually 30 days from the trial start date
+
+  - name: prep_team_member_job_history
+    columns:
+      - name: team_member_job_pk
+        description: The primary key for each job position of a team member
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Workday Employee Identification 
+      - name: job_profile_workday_id
+        description: A unique ID for workday job profiles
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: job_combination_id
+        description: A unique ID for each team member and their job position information 
+      - name: job_code
+        description: The code of the team member's job position
+      - name: job_family
+        description: The team member's job family
+      - name: job_title
+        description: The team member's job title
+      - name: business_title
+        description: The team member's business title
+      - name: job_role
+        description: The team member's job role
+      - name: job_grade
+        description: The team member's job grade
+        meta:
+          masking_policy: analyst_people_sensitive
+      - name: job_specialty_single
+        description: The team member's job specialty
+      - name: job_specialty_multi
+        description: The team member's job specialty (multi-select).
+      - name: is_last_record
+        description: The latest job record of the team member
+      - name: is_last_employment_record
+      - name: is_active_team_member
+        description: Boolean field showing if the team member is active
+      - name: job_start_date
+        description: The start date of the job position of the team member
+      - name: job_end_date
+        description: The start date of the job position of the team member
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid
+  
+  - name: prep_ci_build_artifact_ratio_daily
+    description: '{{ doc("prep_ci_build_artifact_ratio_daily") }}'
+    columns:
+      - name: snapshot_day
+        description: '{{ doc("snapshot_date") }}'
+      - name: finance_pl_category
+        description: '{{ doc("finance_pl_category") }}'
+      - name: build_artifacts_gb
+        description: Total gigabytes of CI build artifacts generated by each Finance P&L category daily
+      - name: percent_build_artifacts_size
+        description: Daily percent of CI build artifacts bucketed in each Finance P&L category
+  - name: prep_ci_runner_ratio_daily
+    description: '{{ doc("prep_ci_runner_ratio_daily") }}'
+    columns:
+      - name: reporting_day
+        description: '{{doc("snapshot_date")}}'
+      - name: finance_pl_category
+        description: '{{ doc("finance_pl_category") }}'
+      - name: mapping
+      - name: total_ci_minutes
+        description: Total CI minutes generated by each Finance P&L category daily
+      - name: pct_ci_minutes
+        description: Daily percent of CI minutes bucketed in each Finance P&L category
+  - name: prep_repo_storage_ratio_daily
+    description: '{{ doc("prep_repo_storage_ratio_daily") }}'
+    columns:
+      - name: snapshot_day
+        description: '{{doc("snapshot_date")}}'
+      - name: finance_pl_category
+        description: '{{ doc("finance_pl_category") }}'
+      - name: repo_size_gb
+        description: Total gigabytes of repository storage generated by each Finance P&L category daily
+      - name: percent_repo_size_gb
+        description: Daily percent total repository storage in gigabytes bucketed in each Finance P&L category
+  - name: prep_container_registry_ratio_daily
+    description: '{{ doc("prep_container_registry_ratio_daily") }}'
+    columns:
+      - name: snapshot_day
+        description: '{{doc("snapshot_date")}}'
+      - name: finance_pl_category
+        description: '{{ doc("finance_pl_category") }}'
+      - name: container_registry_gb
+        description: Total gigabytes of container registry storage generated by each Finance P&L category daily
+      - name: percent_container_registry_size
+        description: Daily percent of total container storage in gigabytes bucketed in each Finance P&L category
+  - name: prep_gitlab_dotcom_project_statistics_daily_snapshot
+    description: '{{ doc("prep_gitlab_dotcom_project_statistics_daily_snapshot") }}'
+    columns:
+    - name: project_statistics_snapshot_pk
+      description: Unique identifier of the daily project statistics snapshot
+      data_tests:
+        - unique
+        - not_null
+    - name: snapshot_day
+      description: '{{ doc("snapshot_date") }}'
+    - name: project_statistics_id
+      description: Unique identifier of statistics related to a project on a given day
+    - name: project_id
+      description: '{{ doc("dim_project_id") }}'
+    - name: namespace_id
+      description: '{{ doc("dim_namespace_id") }}'
+    - name: ultimate_parent_namespace_id
+      description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+    - name: ultimate_parent_plan_id
+      description: Gitlab plan id for the project's ultimate parent namespace
+    - name: finance_pl_category
+      description: '{{ doc("finance_pl_category") }}'
+    - name: commit_count
+      description: '{{ doc("commit_count") }}'
+    - name: storage_size
+      description: '{{ doc("storage_size") }}'
+    - name: repository_size
+      description: '{{ doc("repository_size") }}'
+    - name: container_registry_size
+      description: '{{ doc("container_registry_size")}}'
+    - name: lfs_objects_size
+      description: '{{ doc("lfs_objects_size") }}'
+    - name: build_artifacts_size
+      description: '{{ doc("build_artifacts_size") }}'
+    - name: packages_size
+      description: '{{ doc("packages_size") }}'
+    - name: wiki_size
+      description: '{{ doc("wiki_size") }}'
+    - name: shared_runners_seconds
+      description: '{{ doc("shared_runners_seconds") }}'
+    - name: build_artifacts_gb
+      description: '{{ doc("build_artifacts_gb") }}'
+    - name: repo_size_gb
+      description: '{{ doc("repo_size_gb") }}'
+    - name: container_registry_gb
+      description: '{{ doc("container_registry_gb") }}'

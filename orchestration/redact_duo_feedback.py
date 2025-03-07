@@ -1,11 +1,10 @@
 import json
 import logging
-import sys
 from os import environ as env
 from typing import List
 
 from fire import Fire
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 from sqlalchemy.engine import Engine
 from snowflake.sqlalchemy import URL
 from sqlalchemy import create_engine
@@ -30,7 +29,7 @@ def update_records_redact_extended_feedback(
             logging.info(f"redacting from event: event_id = {key_value}")
             update_cmd = f"update {fully_qualified_table_ref} set contexts = $${new_column_value}$$ where event_id ='{key_value}'"
             connection = engine.connect()
-            connection.execute(update_cmd)
+            execute_query_str(connection, update_cmd)
 
         except:
             logging.info("Failed to update")
@@ -48,7 +47,7 @@ def get_records_with_extended_feedback(database, schema, table):
     query = f"""
     SELECT event_id, contexts
     FROM {fully_qualified_table_ref}
-    WHERE collector_tstamp <= dateadd(days, -60, current_timestamp) 
+    WHERE collector_tstamp <= dateadd(days, -60, current_timestamp)
     AND se_label ='response_feedback'
     AND contexts like '%"extendedFeedback":%'
     AND contexts not like '%{redaction_str}%'
@@ -57,7 +56,7 @@ def get_records_with_extended_feedback(database, schema, table):
     try:
         logging.info("Getting snowplow events with extended feedback")
         connection = engine.connect()
-        duo_feedback_events = connection.execute(query).fetchall()
+        duo_feedback_events = execute_query_str(connection, query).fetchall()
         record_count = len(duo_feedback_events)
 
         logging.info(f"updating {record_count} records")

@@ -184,3 +184,5 @@ models:
             description: '{{ doc("date_days_in_month_count") }}' 
             data_tests:
               - not_null
+          - name: is_third_business_day_of_fiscal_quarter
+            description: '{{ doc("is_third_business_day_of_fiscal_quarter") }}'

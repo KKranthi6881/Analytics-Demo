@@ -799,7 +799,6 @@ account_blended AS (
     )                                                         AS fy25_renewal,
     mart_crm_opportunity.is_closed,
     mart_crm_opportunity.is_won,
-    mart_crm_opportunity.sales_type,
     mart_crm_opportunity.subscription_type,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.opportunity_term,

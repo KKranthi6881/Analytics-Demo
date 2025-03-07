@@ -9,6 +9,7 @@ from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
 )
 import pandas as pd
+from sqlalchemy import text
 from sqlalchemy.engine.base import Engine
 
 
@@ -17,10 +18,11 @@ def single_query_upload(query: str, table_name: str) -> pd.DataFrame:
     Takes a single query and uploads to raw.snowflake
     """
     snowflake_engine_sysadmin = snowflake_engine_factory(config_dict, "SYSADMIN")
-    connection = snowflake_engine_sysadmin.connect()
-    results = pd.read_sql(sql=query, con=connection)
-    connection.close()
+
+    with snowflake_engine_sysadmin.connect() as conn:
+        results = pd.read_sql(sql=text(query), con=conn)
     snowflake_engine_sysadmin.dispose()
+
     if table_name == "users":
         column_list = [
             "name",
@@ -85,7 +87,7 @@ def iterative_query_upload(
         ref_column = row[column]
 
         query = f"{base_query} {ref_column};"
-        results = pd.read_sql(sql=query, con=connection)
+        results = pd.read_sql(sql=text(query), con=connection)
 
         results_all.append(results)
 

@@ -51,8 +51,17 @@
         paid_user_metrics.license_user_count_source,
         paid_user_metrics.duo_pro_license_user_count,
         paid_user_metrics.duo_pro_billable_user_count,
+        paid_user_metrics.duo_pro_billable_user_count/paid_user_metrics.duo_pro_license_user_count                                                                        AS duo_pro_license_utilization,
         paid_user_metrics.duo_enterprise_license_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count,
+        paid_user_metrics.duo_enterprise_billable_user_count/paid_user_metrics.duo_enterprise_license_user_count                                                          AS duo_enterprise_license_utilization,
+        CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL 
+              AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL THEN NULL
+             ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) END                          AS duo_total_billable_user_count,
+        CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL 
+              AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
+             ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count)+ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) END                            AS duo_total_license_user_count,
+        duo_total_billable_user_count/duo_total_license_user_count                                                                                                        AS duo_total_license_utilization,
         (CASE WHEN account_age_months < 3 THEN NULL
         WHEN account_age_months >= 3 and account_age_months < 7 THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25
                                                                             WHEN paid_user_metrics.license_utilization > .10 and paid_user_metrics.license_utilization <= .50 THEN 63
@@ -104,6 +113,7 @@
         paid_user_metrics.ci_builds_all_time_event,
         paid_user_metrics.ci_runners_all_time_event,
         paid_user_metrics.ci_builds_28_days_event,
+        paid_user_metrics.ci_builds_28_days_event_post_16_9,
         CASE WHEN ci_pipeline_utilization > 0.333 THEN 88
                   WHEN ci_pipeline_utilization > 0.1 AND ci_pipeline_utilization <= 0.333 THEN 63
                   WHEN ci_pipeline_utilization <= 0.1 THEN 25

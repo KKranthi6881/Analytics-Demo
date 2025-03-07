@@ -35,7 +35,7 @@ macros:
     description: '{{ doc("mart_crm_opportunity_snapshot_fields")}}'
   - name: bizible_touchpoint_offer_type
     description: '{{ doc("bizible_touchpoint_offer_type")}}'
-  - name: mart_arr_source
-    description: '{{ doc("mart_arr_source")}}'
+  - name: mart_arr_with_zero_dollar_charges_source
+    description: '{{ doc("mart_arr_with_zero_dollar_charges_source")}}'
   - name: mart_arr_with_zero_dollar_charges_fields
     description: '{{ doc("mart_arr_with_zero_dollar_charges_fields")}}'

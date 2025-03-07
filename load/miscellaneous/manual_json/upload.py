@@ -1,21 +1,16 @@
-import json
 import logging
 import re
 import sys
-import yaml
 import os
-from os.path import join, getsize, dirname
 from os import environ as env
-from subprocess import run
 
-from pathlib import Path
-from time import time
-from typing import Any, Dict, List, Tuple
+from typing import Dict
 
-import pandas as pd
 from snowflake.sqlalchemy import URL as snowflake_URL
 from sqlalchemy import create_engine
 from sqlalchemy.engine.base import Engine
+
+from gitlabdata.orchestration_utils import execute_query_str
 
 
 def snowflake_engine_factory(
@@ -86,7 +81,7 @@ def snowflake_stage_load_copy_remove(
     print(file_date)
     put_query = f"put file://{file} @{stage} auto_compress=true;"
 
-    copy_query = f"""copy into {table_path}(jsontext, uploaded_at) 
+    copy_query = f"""copy into {table_path}(jsontext, uploaded_at)
                     from (select $1, '{file_date} 01:01:01.000'::TIMESTAMP_NTZ as uploaded_at from @{stage})
                     file_format=(type='{type}'),
                     on_error='skip_file';"""
@@ -99,11 +94,11 @@ def snowflake_stage_load_copy_remove(
         connection = engine.connect()
 
         logging.info(f"Clearing {type} files from stage.")
-        remove = connection.execute(remove_query)
+        remove = execute_query_str(connection, remove_query)
         logging.info(remove)
 
         logging.info("Writing to Snowflake.")
-        results = connection.execute(put_query)
+        results = execute_query_str(connection, put_query)
         logging.info(results)
     finally:
         connection.close()
@@ -113,11 +108,11 @@ def snowflake_stage_load_copy_remove(
         connection = engine.connect()
 
         logging.info(f"Copying to Table {table_path}.")
-        copy_results = connection.execute(copy_query)
+        copy_results = execute_query_str(connection, copy_query)
         logging.info(copy_results)
 
         logging.info(f"Removing {file} from stage.")
-        remove = connection.execute(remove_query)
+        remove = execute_query_str(connection, remove_query)
         logging.info(remove)
     finally:
         connection.close()

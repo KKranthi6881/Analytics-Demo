@@ -7,7 +7,6 @@
 WITH source AS (
   SELECT *
   FROM {{ ref('prep_crm_opportunity_calcs') }}
-  WHERE NOT is_deleted
 
 ),
 

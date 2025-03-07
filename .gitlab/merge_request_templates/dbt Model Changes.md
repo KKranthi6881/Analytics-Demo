@@ -4,7 +4,7 @@
 --->
 
 
-Please see the [dbt change workflow](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/dbt-change-workflow/) handbook page for details on these sections.
+Please see the [dbt change workflow](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/dbt-change-workflow/) handbook page for details on these sections.
 
 ## Plan
 
@@ -73,14 +73,14 @@ To be completed by Maintainers
 <details>
 <summary><i>EDM Documentation</i></summary>
 
-Change to EDM models should be reflected on an ERD in the [Lead to Cash ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#lead-to-cash-erds), [Product Release to Adoption ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#product-release-to-adoption-erds), or the [Team Member ERD Library](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/edw/#team-member-erds). Additionally, all columns should be added and defined in the reliant `schema.yml` file.
+Change to EDM models should be reflected on an ERD in the [Lead to Cash ERD Library](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/#lead-to-cash-erds), [Product Release to Adoption ERD Library](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/#product-release-to-adoption-erds), or the [Team Member ERD Library](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/#team-member-erds). Additionally, all columns should be added and defined in the reliant `schema.yml` file.
 
 </details>
 
 <details>
 <summary><i>Testing</i></summary>
 
-[Component testing](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/dbt-change-workflow/#component-tests) should be implemented and documented for every model in a `schema.yml` file. At minimum, unique, not nullable fields, and foreign key constraints should be tested, if applicable.
+[Component testing](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/dbt-change-workflow/#component-tests) should be implemented and documented for every model in a `schema.yml` file. At minimum, unique, not nullable fields, and foreign key constraints should be tested, if applicable.
 Integration testing should be sufficient to be confident of the effect and impact of the changes. System testing should be used to show the effect and impact of the changes. Acceptance testing should be used to show that the changes meet the needs of the requestor requirements.
 
 
@@ -92,8 +92,8 @@ Integration testing should be sufficient to be confident of the effect and impac
 - Field names should all be lowercase.
 - Function names should all be capitalized.
 - All references to existing tables/views/sources (i.e. `{{ ref('...') }}` statements) should be placed in CTEs at the top of the file.
-- [dbt Style Guide](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/dbt-guide/#style-and-usage-guide)
-- [SQL Style Guide](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/sql-style-guide/#sql-style-guide)
+- [dbt Style Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/dbt-guide/#style-and-usage-guide)
+- [SQL Style Guide](https://handbook.gitlab.com/handbook/enterprise-data/platform/sql-style-guide/#sql-style-guide)
 
 </details>
 
@@ -104,9 +104,9 @@ Integration testing should be sufficient to be confident of the effect and impac
 - The `build_changes` job should be used for most changes.
 - Variables can be added to the `build_changes` job to capture more nuance in the build.
 - The `custom_invocation` job can be used to capture anything not covered by the `build_changes` job.
-- [dbt CI Jobs](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#-dbt-run)
+- [dbt CI Jobs](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#-dbt-run)
 
-**Which pipeline job do I run?** See the crosswalk our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#build_changes) on our CI jobs to better understand which job to run base on what changes are being made.
+**Which pipeline job do I run?** See the crosswalk our [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#build_changes) on our CI jobs to better understand which job to run base on what changes are being made.
 
 **What to do for failed pipelines** See our [handbook page](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#what-to-do-if-a-pipeline-fails) 
 

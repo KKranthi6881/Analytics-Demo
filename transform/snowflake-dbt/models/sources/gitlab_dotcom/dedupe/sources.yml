@@ -103,6 +103,8 @@ sources:
         identifier: gitlab_db_ci_sources_pipelines
       - name: ci_stages
         identifier: gitlab_db_ci_stages
+      - name: ci_subscriptions_projects
+        identifier: gitlab_db_ci_subscriptions_projects
       - name: ci_trigger_requests
         identifier: gitlab_db_ci_trigger_requests
       - name: ci_triggers
@@ -279,6 +281,8 @@ sources:
         identifier: gitlab_db_oauth_access_tokens
       - name: packages_packages
         identifier: gitlab_db_packages_packages
+      - name: pipl_users
+        identifier: gitlab_db_pipl_users
       - name: plans
         identifier: gitlab_db_plans
       - name: pages_domains

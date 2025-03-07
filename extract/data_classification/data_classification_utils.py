@@ -1,11 +1,12 @@
 """
 Utils class
 """
+
 import os
 import sys
 from logging import error, info
 
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 from sqlalchemy.engine.base import Engine
 
 
@@ -60,7 +61,7 @@ class ClassificationUtils:
         """
         try:
             connection = self.connect()
-            res = connection.execute(statement=query)
+            res = execute_query_str(connection, query)
 
             # Logging stored procedure result
             if res:
@@ -79,7 +80,7 @@ class ClassificationUtils:
         """
         try:
             connection = self.connect()
-            tables = connection.execute(statement=query).fetchall()
+            tables = execute_query_str(connection, query).fetchall()
 
             return tables
 

@@ -108,7 +108,6 @@ sources:
       - name: sales_dev_targets_fy25
       - name: sales_training_completion_dates
       - name: sales_funnel_targets_matrix
-      - name: sales_funnel_partner_alliance_targets_matrix
       - name: sdr_bdr_metric_targets
       - name: territory_mapping
       - name: scalable_employment_values
@@ -139,3 +138,7 @@ sources:
       - name: license_md5_to_subscription_mapping
       - name: multiple_delivery_types_per_month_charge_ids
       - name: team_health_data
+      - name: hostnames_to_domains
+        description: >
+          This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
+          This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.

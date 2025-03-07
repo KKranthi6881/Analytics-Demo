@@ -9,10 +9,14 @@
 
 weekly_joined AS (
 SELECT 
-* EXCLUDE (dim_charge_id, fiscal_quarter_name_fy,fiscal_year) 
+* EXCLUDE (dim_charge_id, fiscal_quarter_name_fy,fiscal_year, unit_of_measure,mrr,arr,quantity),
+SUM(mrr)                                                                      AS mrr,
+SUM(arr)                                                                      AS arr,
+SUM(quantity)                                                                 AS quantity,
+ARRAY_AGG(DISTINCT unit_of_measure) WITHIN GROUP (ORDER BY unit_of_measure)   AS unit_of_measure
+
 FROM joined
-QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_date_id,subscription_name,dim_product_detail_id ORDER BY dim_date_id,subscription_name,dim_product_detail_id) = 1
-),
+group by all),
 
 weekly_joined_with_primary_key AS (
   SELECT     {{ dbt_utils.generate_surrogate_key(['weekly_joined.dim_date_id', 

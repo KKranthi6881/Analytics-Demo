@@ -352,17 +352,23 @@ final AS (
     ON targets_daily.target_date_id = targets_to_date.target_date_id
     AND targets_daily.target_category_sk = targets_to_date.target_category_sk
 
-  WHERE targets_daily.target_date = targets_daily.last_day_of_fiscal_year -- to be removed after testing
+  {# WHERE targets_daily.target_date = targets_daily.last_day_of_fiscal_year -- to be removed after testing #}
   
 )
+select *
+from final
+{# limit 1 #}
+
+
+
 {# select *
 from final 
 where FISCAL_QUARTER_NAME_FY = 'FY25-Q2'
 limit 2 #}
 
-SELECT sum(new_logos_yearly_allocated_target) 
+{# SELECT sum(new_logos_yearly_allocated_target) 
 FROM final
-WHERE fiscal_year = '2025'
+WHERE fiscal_year = '2025' #}
 
 {# SELECT sum(new_logos_quarterly_allocated_target)
 FROM final
@@ -389,3 +395,4 @@ DEALS_YEARLY_ALLOCATED_TARGET: 159.2198 ✓
 DEALS_MONTH_TO_DATE_ALLOCATED_TARGET: 0.44022 ✓
 DEALS_QUARTER_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓
 DEALS_YEAR_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓ #}
+

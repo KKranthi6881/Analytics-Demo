@@ -10,11 +10,11 @@ WITH project_ancestry AS (
 ), export AS (
 
     SELECT 
-      gcp_billing_line_item.*,
+      fct_gcp_billing_line_item.*,
       project_ancestry.full_path
     FROM {{ ref('fct_gcp_billing_line_item') }}
     INNER JOIN project_ancestry
-      ON source.primary_key = project_ancestry.source_primary_key
+      ON fct_gcp_billing_line_item.gcp_billing_line_item_pk = project_ancestry.source_primary_key
 
 ), infra_labels AS (
 
@@ -116,7 +116,7 @@ WITH project_ancestry AS (
 
   SELECT
     DATE(export.usage_start_time)                                         AS day,
-    export.project_id                                                     AS project_id,
+    COALESCE(export.project_id, 'no_id')                                  AS project_id,
     export.service_description                                            AS service,
     export.sku_description                                                AS sku_description,
     infra_labels.resource_label_value                                     AS infra_label,
@@ -142,23 +142,97 @@ WITH project_ancestry AS (
       AND DATE_TRUNC('day', export.usage_start_time) <= DATEADD('day', -1, DATE_TRUNC('day', full_path.last_updated_at))
   {{ dbt_utils.group_by(n=10) }}
 
+), combined_pl_mapping AS (
+
+    SELECT *
+    FROM {{ ref('prep_gcp_billing_attribute_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_repo_storage_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_container_registry_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_ci_build_artifact_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_ci_runner_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_haproxy_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_pubsub_ratio_daily') }}
+
+), ranked_data AS (
+
+  SELECT
+    billing_base.day AS date_day,
+    billing_base.gcp_project_id,
+    billing_base.gcp_service_description,
+    billing_base.gcp_sku_description,
+    billing_base.infra_label,
+    billing_base.env_label,
+    billing_base.runner_label,
+    billing_base.full_path,
+    COALESCE(combined_pl_mapping.pl_category, 'Unknown') AS pl_category,
+    billing_base.usage_unit,
+    billing_base.pricing_unit,
+    billing_base.usage_amount * COALESCE(combined_pl_mapping.pl_percent, 1) AS usage_amount,
+    billing_base.usage_amount_in_pricing_units * COALESCE(combined_pl_mapping.pl_percent, 1) AS usage_amount_in_pricing_units,
+    billing_base.cost_before_credits * COALESCE(combined_pl_mapping.pl_percent, 1) AS cost_before_credits,
+    billing_base.net_cost * COALESCE(combined_pl_mapping.pl_percent, 1) AS net_cost,
+    COALESCE(combined_pl_mapping.from_mapping, 'Default') AS from_mapping,
+    
+    -- Calculate match score (0 for NULL mapping)
+    CASE 
+      WHEN combined_pl_mapping.date_day IS NULL THEN 0 
+      ELSE
+        IFF(billing_base.full_path IS NOT NULL AND combined_pl_mapping.full_path IS NOT NULL AND billing_base.full_path LIKE combined_pl_mapping.full_path, 64, 0) +
+        IFF(billing_base.gcp_service_description = combined_pl_mapping.gcp_service_description AND combined_pl_mapping.gcp_service_description IS NOT NULL, 32, 0) +
+        IFF(billing_base.gcp_sku_description = combined_pl_mapping.gcp_sku_description AND combined_pl_mapping.gcp_sku_description IS NOT NULL, 16, 0) +
+        IFF(billing_base.infra_label = combined_pl_mapping.infra_label AND combined_pl_mapping.infra_label IS NOT NULL, 8, 0) +
+        IFF(billing_base.env_label = combined_pl_mapping.env_label AND combined_pl_mapping.env_label IS NOT NULL, 4, 0) +
+        IFF(billing_base.runner_label = combined_pl_mapping.runner_label AND combined_pl_mapping.runner_label IS NOT NULL, 2, 0) +
+        IFF(billing_base.gcp_project_id LIKE combined_pl_mapping.gcp_project_id AND combined_pl_mapping.gcp_project_id IS NOT NULL ,1, 0)
+    END AS match_score,
+    
+    -- Rank by match score
+    DENSE_RANK() OVER (
+      PARTITION BY 
+        billing_base.day,
+        billing_base.gcp_project_id,
+        billing_base.gcp_service_description,
+        billing_base.gcp_sku_description,
+        billing_base.infra_label,
+        billing_base.env_label,
+        billing_base.runner_label,
+        billing_base.full_path
+      ORDER BY match_score DESC
+    ) AS priority
+  FROM billing_base
+  LEFT JOIN combined_pl_mapping 
+    ON combined_pl_mapping.date_day = billing_base.day
+    AND (
+      (billing_base.full_path IS NOT NULL AND combined_pl_mapping.full_path IS NOT NULL AND billing_base.full_path LIKE combined_pl_mapping.full_path) 
+      OR (billing_base.gcp_service_description = combined_pl_mapping.gcp_service_description AND combined_pl_mapping.gcp_service_description IS NOT NULL) 
+      OR (billing_base.gcp_sku_description = combined_pl_mapping.gcp_sku_description AND combined_pl_mapping.gcp_sku_description IS NOT NULL) 
+      OR ((billing_base.infra_label = combined_pl_mapping.infra_label) AND combined_pl_mapping.infra_label IS NOT NULL)
+      OR ((billing_base.env_label = combined_pl_mapping.env_label) AND combined_pl_mapping.env_label IS NOT NULL)
+      OR ((billing_base.runner_label = combined_pl_mapping.runner_label) AND combined_pl_mapping.runner_label IS NOT NULL)
+      OR (billing_base.gcp_project_id LIKE combined_pl_mapping.gcp_project_id AND combined_pl_mapping.gcp_project_id IS NOT NULL)
+    )
 )
 
 SELECT
-  billing_base.day                           AS day,
-  COALESCE(billing_base.project_id, 'no_id') AS gcp_project_id,
-  billing_base.service                       AS gcp_service_description,
-  billing_base.sku_description               AS gcp_sku_description,
-  billing_base.infra_label                   AS infra_label,
-  billing_base.env_label                     AS env_label,
-  billing_base.runner_label                  AS runner_label,
-  billing_base.usage_unit,
-  billing_base.pricing_unit,
-  billing_base.full_path                     AS full_path,
-  billing_base.usage_amount                  AS usage_amount,
-  billing_base.usage_amount_in_pricing_units AS usage_amount_in_pricing_units,
-  billing_base.cost_before_credits           AS cost_before_credits,
-  billing_base.net_cost                      AS net_cost,
-  billing_base.usage_amount                  AS usage_amount_in_standard_unit
-FROM billing_base
+  *
+  EXCLUDE(priority)
+  ,
+  {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'pl_category', 'from_mapping']) }} AS combined_pk
+FROM ranked_data
+WHERE priority = 1
+
+
+
 

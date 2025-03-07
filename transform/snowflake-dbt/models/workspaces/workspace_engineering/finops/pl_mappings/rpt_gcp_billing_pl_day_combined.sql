@@ -6,14 +6,33 @@
 
 WITH service_base AS (
 
-  SELECT * FROM {{ ref('rpt_gcp_billing_infra_mapping_day') }}
+  SELECT * FROM {{ ref('fct_gcp_billing_line_item') }}
 
 
 ),
 
 combined_pl_mapping AS (
 
-  SELECT * FROM {{ ref('combined_pl_mapping') }}
+    SELECT *
+    FROM {{ ref('prep_gcp_billing_attribute_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_repo_storage_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_container_registry_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_ci_build_artifact_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_ci_runner_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_haproxy_ratio_daily') }}
+    UNION ALL
+    SELECT *
+    FROM {{ ref('prep_pubsub_ratio_daily') }}
 
 ),
 

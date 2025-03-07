@@ -1,6 +1,6 @@
 {{ config(
     materialized='incremental',
-    unique_key='source_primary_key',
+    unique_key='gcp_billing_line_item_pk',
     on_schema_change='append_new_columns',
     full_refresh=only_force_full_refresh()
     )
@@ -27,7 +27,7 @@ WITH source AS (
 ), renamed as (
 
     SELECT
-      source.primary_key                                             AS source_primary_key,
+      source.primary_key                                             AS gcp_billing_line_item_pk,
       source.billing_account_id                                      AS billing_account_id,
       source.service_id                                              AS service_id,
       source.service_description                                     AS service_description,

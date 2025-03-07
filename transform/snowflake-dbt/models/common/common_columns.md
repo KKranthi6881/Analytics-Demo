@@ -3464,6 +3464,14 @@ Flag indicates if any namespace associated with the Code Suggestion is internal.
 
 {% enddocs %}
 
+{% docs code_suggestions_installation_is_internal %}
+
+Flag indicates if any installation associated with the Code Suggestion is internal to GitLab. Since a Code Suggestion event can be associated with multiple installations (stored in the `dim_installation_ids` array), we evaluate all installations to determine if any are internal.
+
+This flag is derived from the `is_internal` column in the `dim_installation` table and is set to TRUE if at least one installation ID in the array matches an entry in the `internal_gitlab_installations` seed.
+
+{% enddocs %}
+
 {% docs code_suggestions_suggestion_id %}
 
 The unique identifier for the code suggestion. Appears as `event_label` on the Snowplow events
@@ -4159,6 +4167,16 @@ Name of the pipeline. Populated only for internal pipelines.
 {% docs finance_pl_category %}
 
 Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
 
 {% enddocs %}
 

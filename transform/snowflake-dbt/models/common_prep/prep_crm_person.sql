@@ -173,6 +173,8 @@ WITH biz_person AS (
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      NULL AS company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -393,6 +395,8 @@ WITH biz_person AS (
       0                                          AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
+      number_of_employees,
+      company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -415,7 +419,7 @@ WITH biz_person AS (
       sequence_task_due_date,
       sequence_status,
       is_actively_being_sequenced,
-      high_priority_datetime,
+      high_priority_datetime, 
       CASE
         WHEN high_priority_datetime IS NOT NULL
           THEN TRUE
@@ -646,5 +650,5 @@ WITH biz_person AS (
     created_by="@mcooperDD",
     updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2024-12-02"
+    updated_date="2025-03-03"
 ) }}

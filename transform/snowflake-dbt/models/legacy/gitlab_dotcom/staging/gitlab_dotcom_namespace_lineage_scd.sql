@@ -1,5 +1,5 @@
 {{ config(
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('M')
 ) }}
 
 WITH source AS (

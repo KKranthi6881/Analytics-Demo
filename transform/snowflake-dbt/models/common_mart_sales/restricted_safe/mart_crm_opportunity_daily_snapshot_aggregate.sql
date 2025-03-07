@@ -62,6 +62,7 @@ final AS (
     fct_crm_opportunity.stage_name,
     fct_crm_opportunity.deal_path,
     fct_crm_opportunity.subscription_type,
+    fct_crm_opportunity.is_stage_1_plus,
     fct_crm_opportunity.is_stage_3_plus,
     fct_crm_opportunity.is_stage_4_plus,
     
@@ -100,6 +101,7 @@ final AS (
     close_date.first_day_of_fiscal_quarter                                                                AS close_fiscal_quarter_date,
     close_date.fiscal_quarter_name_fy                                                                     AS close_fiscal_quarter_name,
     close_date.fiscal_year                                                                                AS close_fiscal_year,
+    fct_crm_opportunity.close_fiscal_quarter_name_for_pipegen_grouping,
     created_date.first_day_of_fiscal_quarter                                                              AS created_fiscal_quarter_date,
     created_date.fiscal_quarter_name_fy                                                                   AS created_fiscal_quarter_name,
     created_date.fiscal_year                                                                              AS created_fiscal_year,

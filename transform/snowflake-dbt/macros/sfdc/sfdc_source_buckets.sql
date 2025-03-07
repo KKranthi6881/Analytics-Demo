@@ -11,7 +11,7 @@
                            , 'Gated Content - Whitepaper', 'Live Event', 'Newsletter', 'Request - Contact', 'Request - Professional Services', 'Request - Public Sector'
                            , 'Security Newsletter', 'Trial - Enterprise', 'Virtual Sponsorship', 'Web Chat', 'Web Direct', 'Web', 'Webcast')
         THEN 'Marketing/Inbound'
-      WHEN {{ lead_source }} in ('Advertisement', 'Conference', 'Field Event', 'Gong', 'Owned Event','UserGems Contact Tracking','UserGems - Meeting Assistant','UserGems - New Hires & Promotions')
+      WHEN {{ lead_source }} in ('Advertisement', 'Conference', 'Field Event', 'Gong', 'JiffleNow', 'Owned Event','UserGems Contact Tracking','UserGems - Meeting Assistant','UserGems - New Hires & Promotions')
         THEN 'Marketing/Outbound'
       WHEN {{ lead_source }} in ('Clearbit', 'Datanyze','GovWin IQ', 'Leadware', 'LinkedIn', 'Prospecting - LeadIQ', 'Prospecting - General', 'Prospecting', 'SDR Generated')
         THEN 'Prospecting'
@@ -34,7 +34,7 @@
           )
         THEN 'inbound'
       WHEN {{ lead_source }} in (
-          '6sense','AE Generated','Clearbit','Cognism','Datanyze','DiscoverOrg','Gainsight','GovWin IQ','Leadware',
+          '6sense','AE Generated','Clearbit','Cognism','Datanyze','DiscoverOrg','Gainsight','GovWin IQ','JiffleNow','Leadware',
           'LinkedIn','Prospecting','Prospecting - General','Prospecting - LeadIQ','SDR Generated','seamless.ai',
           'UserGems - New Hires & Promotions','UserGems Contact Tracking','Zoominfo', 'Purchased List' 
           )

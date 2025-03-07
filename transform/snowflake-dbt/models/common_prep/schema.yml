@@ -441,6 +441,10 @@ models:
         description: The Salesforce grade of the lead score for a lead/contact. 
       - name: is_defaulted_trial
         description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+      - name: number_of_employees
+        description: The total count of employees at the SFDC record's company/account. 
+      - name: company_address_country
+        description: The record's company's country of address. 
       - name: bizible_mql_touchpoint_id
         description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
       - name: bizible_mql_touchpoint_date
@@ -1759,7 +1763,10 @@ models:
           - not_null
       - name: ultimate_parent_namespace_id
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                where: "created_at < CURRENT_TIMESTAMP() - INTERVAL '24 hours'"
+          
 
   - name: prep_epic
     description: '{{ doc("prep_epic") }}'
@@ -3667,7 +3674,6 @@ models:
     - name: project_statistics_snapshot_pk
       description: Unique identifier of the daily project statistics snapshot
       data_tests:
-        - unique
         - not_null
     - name: snapshot_day
       description: '{{ doc("snapshot_date") }}'

@@ -84,6 +84,7 @@ monthly_categories_distinct AS (
   ON targets.first_day_of_month = dim_date.first_day_of_month 
 ),
 
+-- In this CTE we only need to use MAX rather than SUM because monthly_categories_distinct is already at a date grain 
 targets_monthly AS (
   SELECT 
     target_month_id,
@@ -123,7 +124,6 @@ targets_quarterly AS (
   FROM targets_monthly
   {{ dbt_utils.group_by(n=3) }}
 ),
-
 
 -- Yearly targets
 targets_yearly AS (

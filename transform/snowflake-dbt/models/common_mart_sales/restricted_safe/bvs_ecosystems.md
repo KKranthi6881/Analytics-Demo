@@ -258,6 +258,6 @@ Document collaborator document user name.
 
 {% docs bvs_ecosystems_collaborator_id %}
 
-Collaborator id.
+Collaborator identificator.
 
 {% enddocs %}

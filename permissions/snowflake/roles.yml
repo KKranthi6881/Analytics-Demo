@@ -6441,6 +6441,11 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
+  - hbakergitlab:
+    member_of:
+      - snowflake_analyst
+    warehouses:
+      - dev_xs
 users:
   - atlan_user:
       can_login: true
@@ -7322,6 +7327,10 @@ users:
       can_login: true
       member_of:
         - ltickett
+  - hbakergitlab:
+      can_login: true
+      member_of:
+        - hbakergitlab
 warehouses:
   - admin:
       size: x-small

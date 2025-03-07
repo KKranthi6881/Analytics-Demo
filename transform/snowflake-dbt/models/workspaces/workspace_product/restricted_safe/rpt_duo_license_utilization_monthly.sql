@@ -9,7 +9,7 @@
     ('mart_ping_instance', 'mart_ping_instance'),
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
-    ('rpt_product_usage_health_score_account_calcs', 'rpt_product_usage_health_score_account_calcs'),
+    ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
     ('dim_crm_account', 'dim_crm_account'),
     ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
 
@@ -129,21 +129,28 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
 ),
 
 duo_seat_assignments AS (
+  /* 
+  in this CTE, we are mirroring the logic from the Health Scoring lineage to get Duo license utilization
+  at the subscription level. As discussed in this thread, the License users in this model already tie
+  out, so we are only grabbing billable users.
+  */
+
   SELECT
     reporting_month,
-    dim_subscription_id,
-    dim_crm_account_id,
-    deployment_type,
-    IFF(duo_pro_license_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
     COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
-    COALESCE(duo_pro_license_user_count, duo_enterprise_license_user_count) AS duo_license_user_count,
-    COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count) AS duo_billable_user_count,
-  FROM rpt_product_usage_health_score_account_calcs
-  WHERE duo_pro_license_user_count IS NOT NULL OR duo_enterprise_license_user_count IS NOT NULL
+    deployment_type,
+    IFF(duo_pro_billable_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count) AS duo_billable_user_count
+  FROM rpt_product_usage_health_score
   QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY product_entity_id, add_on_type, reporting_month
-    ORDER BY duo_billable_user_count NULLS LAST
-  ) = 1
+    PARTITION BY 
+      snapshot_month, 
+      dim_subscription_id_original, 
+      delivery_type 
+    ORDER BY 
+      billable_user_count DESC NULLS LAST, 
+      ping_created_at DESC NULLS LAST
+    ) = 1
 ),
 
 all_monthly_duo_seats AS (
@@ -173,7 +180,7 @@ final AS (
     a.is_duo_subscription_paid,
     MAX(a.major_minor_version_id)                                                                  
       AS major_minor_version_id,
-    (MAX(s.duo_license_user_count))                                                               
+    ZEROIFNULL(MAX(a.duo_seats))                                                               
       AS paid_duo_seats,
     MAX(s.duo_billable_user_count) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))

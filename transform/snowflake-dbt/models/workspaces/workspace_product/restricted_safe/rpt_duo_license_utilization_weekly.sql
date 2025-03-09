@@ -5,9 +5,9 @@
 
 {{ simple_cte([
     ('mart_arr_all_weekly','mart_arr_weekly_with_zero_dollar_charges'),
-    ('mart_ping_instance_metric_weekly', 'mart_ping_instance_metric_weekly'),
+    ('mart_ping_instance', 'mart_ping_instance'),
     ('dim_subscription', 'dim_subscription'),
-    ('wk_license_billable_users', 'wk_license_billable_users'),
+    ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
     ('dim_crm_account', 'dim_crm_account'),
@@ -21,6 +21,7 @@ all_duo_weekly_seats AS (
   SELECT 
     arr.arr_week
       AS reporting_week,
+    DATE_TRUNC('month', arr.arr_week) AS reporting_month, --temporary field until we have the ability to calculate "billable installation" by week
     arr.subscription_name,
     arr.dim_subscription_id,
     arr.dim_subscription_id_original,
@@ -83,7 +84,7 @@ duo_and_paired_tier AS ( --tier occurring concurrently with paid duo pro subscri
 
 sm_dedicated_duo_product_info AS ( --CTE purpose is to get product info about sm and dedicated instances even if they don't trigger AI Gateway events
 
-  SELECT DISTINCT
+  SELECT
     duo.*,
     s.dim_installation_id
       AS product_entity_id,
@@ -97,7 +98,7 @@ sm_dedicated_duo_product_info AS ( --CTE purpose is to get product info about sm
   LEFT JOIN map_installation_subscription_product AS s
     ON duo.dim_subscription_id_original = s.dim_subscription_id_original
     AND DATE_TRUNC(week, s.date_actual) = duo.reporting_week
-  LEFT JOIN mart_ping_instance_metric_weekly AS m
+  LEFT JOIN mart_ping_instance AS m
     ON m.dim_installation_id = s.dim_installation_id
     AND m.ping_created_date_week = DATE_TRUNC(week, s.date_actual)
   WHERE duo.product_deployment IN ('Self-Managed', 'Dedicated')
@@ -107,7 +108,7 @@ sm_dedicated_duo_product_info AS ( --CTE purpose is to get product info about sm
 
 dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com namespaces even if they don't trigger AI Gateway events
 
-  SELECT DISTINCT
+  SELECT
     duo.*,
     s.namespace_id
       AS product_entity_id,
@@ -120,8 +121,8 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
   FROM duo_and_paired_tier AS duo
   LEFT JOIN dim_subscription AS s
     ON duo.dim_subscription_id = s.dim_subscription_id
-  LEFT JOIN mart_ping_instance_metric_weekly AS m
-    ON m.ping_created_date_week = reporting_week
+  LEFT JOIN mart_ping_instance AS m
+    ON m.ping_created_date_week = duo.reporting_week
     AND m.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' -- installation id for Gitlab.com
   WHERE duo.product_deployment = 'GitLab.com'
   GROUP BY ALL
@@ -129,18 +130,31 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
 ),
 
 duo_seat_assignments AS (
+  /*
+  When we roll up to the subscription level, we need to show the Duo billable users for the installation on the subscription 
+  with the greatest number of _base tier_ billable users _in each week_. This mirrors our company licensing policy. 
+  We could think of this installation as the "billable installation" on the subscription. Unfortunately, we don't currently 
+  have a data model that makes it easy to find base tier billable users for anything but the last ping of the month. As such,
+  we don't have a good way to select the "billable installation" on any given day. In order to get around this, 
+  in this CTE, we assume that the "billable installation" at the end of the month was the "billable installation"
+  for the entrie month.
+  */
   SELECT
-    reporting_date,
-    DATE_TRUNC('week', reporting_date)::DATE AS reporting_week,
-    IFF(duo_pro_billable_users_coalesced IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    snapshot_month AS reporting_month,
     COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
-    COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced) AS seats_assigned,
-  FROM wk_license_billable_users
-  WHERE enterprise_agile_planning_license_users_zuora IS NULL -- Exclude Agile planning add-on
+    deployment_type,
+    IFF(duo_pro_billable_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count) AS duo_billable_user_count
+  FROM rpt_product_usage_health_score
   QUALIFY ROW_NUMBER() OVER (
-    PARTITION BY product_entity_id, add_on_type, reporting_week
-    ORDER BY reporting_date, seats_assigned NULLS LAST
-  ) = 1
+    PARTITION BY 
+      snapshot_month, 
+      dim_subscription_id_original, 
+      delivery_type 
+    ORDER BY 
+      billable_user_count DESC NULLS LAST, 
+      ping_created_at DESC NULLS LAST
+    ) = 1
 ),
 
 all_weekly_duo_seats AS (
@@ -199,7 +213,7 @@ final AS (
   FROM all_weekly_duo_seats a
   LEFT JOIN duo_seat_assignments AS s
     ON TO_CHAR(s.product_entity_id) = TO_CHAR(a.product_entity_id)
-    AND s.reporting_week = a.reporting_week
+    AND s.reporting_month = a.reporting_month
     AND s.add_on_type = a.add_on_name
     AND s.product_entity_id IS NOT NULL
     AND s.seats_assigned IS NOT NULL

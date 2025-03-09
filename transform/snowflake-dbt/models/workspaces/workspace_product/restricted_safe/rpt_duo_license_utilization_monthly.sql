@@ -133,6 +133,7 @@ duo_seat_assignments AS (
   in this CTE, we are mirroring the logic from the Health Scoring lineage to get Duo license utilization
   at the subscription level. As discussed in this thread, the License users in this model already tie
   out, so we are only grabbing billable users.
+  https://gitlab.com/gitlab-data/analytics/-/merge_requests/11765#note_2384070763
   */
 
   SELECT

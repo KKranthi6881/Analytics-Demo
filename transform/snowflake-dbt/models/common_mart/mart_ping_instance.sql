@@ -119,7 +119,7 @@ license_subscriptions AS (
 joined AS (
 
   SELECT
-    fct_ping_instance.ping_instance_id                                                               AS ping_instance_id,
+    fct_ping_instance.ping_instance_id                                                                      AS ping_instance_id,
     fct_ping_instance.dim_ping_date_id                                                                      AS dim_ping_date_id,
     fct_ping_instance.dim_license_id                                                                        AS dim_license_id,
     fct_ping_instance.dim_installation_id                                                                   AS dim_installation_id,
@@ -186,10 +186,12 @@ joined AS (
     dim_ping_instance.instance_user_count                                                                   AS instance_user_count,
     dim_ping_instance.ping_created_at                                                                       AS ping_created_at,
     dim_date.first_day_of_month                                                                             AS ping_created_date_month,
+    dim_ping_instance.ping_created_date_week                                                                AS ping_created_date_week,
     fct_ping_instance.dim_host_id                                                                           AS dim_host_id,
     fct_ping_instance.dim_instance_id                                                                       AS dim_instance_id,
     dim_ping_instance.host_name                                                                             AS host_name,
     dim_ping_instance.is_last_ping_of_month                                                                 AS is_last_ping_of_month,
+    dim_ping_instance.is_last_ping_of_week                                                                  AS is_last_ping_of_week,
     fct_ping_instance.dim_location_country_id                                                               AS dim_location_country_id,
     dim_location.country_name                                                                               AS country_name,
     dim_location.iso_2_country_code                                                                         AS iso_2_country_code,
@@ -294,7 +296,8 @@ sorted AS (
 
     ping_created_at,
     ping_created_date_month,
-    is_last_ping_of_month
+    is_last_ping_of_month,
+    is_last_ping_of_week
 
   FROM joined
 

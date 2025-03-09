@@ -465,3 +465,23 @@ ZIP_SANDBOX_API_KEY = Secret(
     "airflow",
     "ZIP_SANDBOX_API_KEY",
 )
+
+ZENDESK_API_TOKEN = Secret(
+    "env",
+    "ZENDESK_API_TOKEN",
+    "airflow",
+    "ZENDESK_API_TOKEN",
+)
+
+ZENDESK_API_URL = Secret(
+    "env",
+    "ZENDESK_API_URL",
+    "airflow",
+    "ZENDESK_API_URL",
+)
+ZENDESK_API_EMAIL = Secret(
+    "env",
+    "ZENDESK_API_EMAIL",
+    "airflow",
+    "ZENDESK_API_EMAIL",
+)

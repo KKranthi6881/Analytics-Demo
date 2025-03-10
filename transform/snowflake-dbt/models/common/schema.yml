@@ -11631,3 +11631,39 @@ models:
       description: '{{ doc("repo_size_gb") }}'
     - name: container_registry_gb
       description: '{{ doc("container_registry_gb") }}'
+  - name: dim_ai_gateway_unit_primitives
+    description: '{{ doc("dim_ai_gateway_unit_primitives") }}'
+    columns:
+      - name: unit_primitive_name
+        description: ' {{ doc("cloud_connector_unit_primitive_name") }} '
+        data_tests:
+          - unique
+          - not_null
+      - name: unit_primitive_description
+        description: ' {{ doc("cloud_connector_unit_primitive_description") }} '
+      - name: feature_category
+        description: ' {{ doc("cloud_connector_feature_category") }} '
+      - name: engineering_group
+        description: ' {{ doc("cloud_connector_engineering_group") }} '
+      - name: backend_services
+        description: ' {{ doc("cloud_connector_backend_services") }} '
+      - name: available_to_license_types
+        description: ' {{ doc("cloud_connector_available_to_license_types") }} '
+      - name: available_to_add_ons
+        description: ' {{ doc("cloud_connector_available_to_add_ons") }} '
+      - name: cut_off_date
+        description: ' {{ doc("cloud_connector_cut_off_date") }} '
+      - name: documentation_url
+        description: ' {{ doc("cloud_connector_documentation_url") }} '
+      - name: introduced_by_url
+        description: ' {{ doc("cloud_connector_introduced_by_url") }} '
+      - name: unit_primitive_issue_url
+        description: ' {{ doc("cloud_connector_unit_primitive_issue_url") }} '
+      - name: deprecated_by_url
+        description: ' {{ doc("cloud_connector_deprecated_by_url") }} '
+      - name: deprecation_message
+        description: ' {{ doc("cloud_connector_deprecation_message") }} '
+      - name: min_gitlab_version
+        description: ' {{ doc("cloud_connector_min_gitlab_version") }} '
+      - name: min_gitlab_version_for_free_access
+        description: ' {{ doc("cloud_connector_min_gitlab_version_for_free_access") }} '

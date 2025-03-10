@@ -82,9 +82,9 @@ Document status
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_id %}
+{% docs bvs_ecosystems_document_id %}
 
-Identificator.
+Document id.
 
 {% enddocs %}
 

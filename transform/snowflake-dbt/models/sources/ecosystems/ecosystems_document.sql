@@ -25,7 +25,7 @@ WITH base AS (
          VALUE:"demo"::BOOLEAN                                  AS is_demo,
          VALUE:"documentName"::VARCHAR                          AS document_name,
          VALUE:"documentStatus"::VARCHAR                        AS document_status,
-         VALUE:"id"::NUMBER                                     AS id,
+         VALUE:"id"::NUMBER                                     AS document_id,
          VALUE:"updateHistory":"createdAt"::DATE                AS updatehistory_created_at,
          VALUE:"updateHistory":"createdById"::VARCHAR           AS updatehistory_created_by_id,
          VALUE:"updateHistory":"createdByUsername"::VARCHAR     AS updatehistory_created_by_username,
@@ -40,7 +40,7 @@ WITH base AS (
 
   SELECT *
   FROM formatted
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY uploaded_at DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY document_id ORDER BY uploaded_at DESC) = 1
 
 )
 

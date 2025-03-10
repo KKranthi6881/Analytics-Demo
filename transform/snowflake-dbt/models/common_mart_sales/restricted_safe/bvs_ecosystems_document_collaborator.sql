@@ -13,13 +13,13 @@ WITH base AS (
 
 ), extracted AS (
 
-  SELECT id                            AS id,
+  SELECT document_id                   AS document_id,
          try_parse_json(collaborators) AS collaborators
     FROM base
 
 ), formatted AS (
 
-  SELECT id                               AS document_id,
+  SELECT document_id                      AS document_id,
          VALUE:"id"::NUMBER               AS collaborator_id,
          VALUE:"accessLevel"::VARCHAR     AS access_level,
          VALUE:"documentVisible"::BOOLEAN AS is_document_visible,

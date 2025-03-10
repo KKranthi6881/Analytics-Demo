@@ -34,8 +34,8 @@ models:
           - not_null
       - name: document_status
         description: '{{ doc("ecosystems_document_status") }}'
-      - name: id
-        description: '{{ doc("ecosystems_id") }}'
+      - name: document_id
+        description: '{{ doc("ecosystems_document_id") }}'
         data_tests:
           - not_null
           - unique

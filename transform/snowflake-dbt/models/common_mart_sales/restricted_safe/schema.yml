@@ -1090,8 +1090,8 @@ models:
         description: '{{ doc("bvs_ecosystems_document_name") }}'
       - name: document_status
         description: '{{ doc("bvs_ecosystems_document_status") }}'
-      - name: id
-        description: '{{ doc("bvs_ecosystems_id") }}'
+      - name: document_id
+        description: '{{ doc("bvs_ecosystems_document_id") }}'
       - name: updatehistory_created_at
         description: '{{ doc("bvs_ecosystems_updatehistory_created_at") }}'
       - name: updatehistory_created_by_id
@@ -1151,7 +1151,7 @@ models:
     description: '{{ doc("bvs_ecosystems_document_collaborator") }}'
     columns:
       - name: document_id
-        description: '{{ doc("bvs_ecosystems_id") }}'
+        description: '{{ doc("bvs_ecosystems_document_id") }}'
       - name: access_level
         description: '{{ doc("bvs_ecosystems_access_level") }}'
       - name: is_document_visible

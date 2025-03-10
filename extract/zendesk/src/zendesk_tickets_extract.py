@@ -1,6 +1,6 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the same column structure and processing as the existing zendesk_tickets_refactor.py.
+Fixed to properly handle large volumes of tickets (450k+).
 """
 
 import os
@@ -36,7 +36,7 @@ FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", 
 config_dict = os.environ.copy()
 
 # Constants
-BATCH_SIZE = 100  # Number of tickets per API request
+BATCH_SIZE = 1000  # Increased batch size for faster extraction
 MAX_RETRIES = 5
 RETRY_WAIT_TIME = 60  # seconds to wait between retries
 
@@ -51,7 +51,7 @@ def get_time_filter():
     # If full refresh, use a very old start date to get all tickets
     if FULL_REFRESH:
         logger.info("Full refresh mode enabled - retrieving all tickets")
-        # Start from 5 years ago (adjust as needed for your data volume)
+        # Start from 10 years ago to ensure we get all historical data
         start_time = datetime(2013, 1, 1)
         end_time = datetime.utcnow()
     else:
@@ -69,7 +69,7 @@ def get_time_filter():
     start_time_str = start_time.strftime("%Y-%m-%dT00:00:00Z")
     end_time_str = end_time.strftime("%Y-%m-%dT00:00:00Z")
 
-    return start_time_str, end_time_str
+    return start_time_str, end_time_str, start_time, end_time
 
 
 def create_auth():
@@ -130,9 +130,89 @@ def get_custom_field_values(auth):
     return custom_field_values
 
 
-def get_ticket_ids(start_time, end_time, auth):
+def get_all_ticket_ids(start_time, end_time, start_datetime, end_datetime, auth):
     """
-    Get ticket IDs updated within a specific time range using incremental API with cursor pagination
+    Get ALL ticket IDs updated within a specific time range using incremental API
+    Modified to handle large numbers of tickets by using time slices when needed
+
+    Args:
+        start_time (str): Start time in Zendesk API format
+        end_time (str): End time in Zendesk API format
+        start_datetime (datetime): Start time as datetime object
+        end_datetime (datetime): End time as datetime object
+        auth (tuple): Authentication tuple (username, api_token)
+
+    Returns:
+        list: List of ticket IDs
+    """
+    logger.info(f"Retrieving ALL ticket IDs between {start_time} and {end_time}")
+
+    # For full refresh or long time periods, break into smaller chunks to prevent timeouts
+    if (end_datetime - start_datetime).days > 30 or FULL_REFRESH:
+        logger.info("Long time period detected - splitting into smaller chunks")
+        return get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth)
+    else:
+        # For shorter periods, use normal approach
+        return get_ticket_ids_single_period(start_time, end_time, auth)
+
+
+def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
+    """
+    Get ticket IDs by breaking the time period into smaller chunks
+    This helps prevent timeouts for large date ranges
+
+    Args:
+        start_datetime (datetime): Start time as datetime object
+        end_datetime (datetime): End time as datetime object
+        auth (tuple): Authentication tuple (username, api_token)
+
+    Returns:
+        list: List of ticket IDs
+    """
+    all_ticket_ids = []
+
+    # Break into 14-day chunks for better manageability
+    chunk_size = timedelta(days=14)
+    current_start = start_datetime
+
+    chunk_number = 1
+    total_chunks = ((end_datetime - start_datetime).days // 14) + 1
+    logger.info(
+        f"Breaking retrieval into approximately {total_chunks} chunks of 14 days each"
+    )
+
+    while current_start < end_datetime:
+        current_end = min(current_start + chunk_size, end_datetime)
+
+        # Format for API
+        start_str = current_start.strftime("%Y-%m-%dT00:00:00Z")
+        end_str = current_end.strftime("%Y-%m-%dT00:00:00Z")
+
+        logger.info(
+            f"Processing chunk {chunk_number}/{total_chunks}: {start_str} to {end_str}"
+        )
+
+        # Get ticket IDs for this time slice
+        chunk_ids = get_ticket_ids_single_period(start_str, end_str, auth)
+        all_ticket_ids.extend(chunk_ids)
+
+        # Move to next chunk
+        current_start = current_end
+        chunk_number += 1
+
+        # Short pause between chunks
+        time.sleep(2)
+
+    # Remove duplicates that might occur at chunk boundaries
+    unique_ids = list(set(all_ticket_ids))
+    logger.info(f"Retrieved {len(unique_ids)} unique ticket IDs across all time chunks")
+
+    return unique_ids
+
+
+def get_ticket_ids_single_period(start_time, end_time, auth):
+    """
+    Get ticket IDs for a single time period using incremental API with proper pagination
 
     Args:
         start_time (str): Start time in Zendesk API format
@@ -233,13 +313,13 @@ def get_ticket_ids(start_time, end_time, auth):
         # Sleep between pages to avoid rate limiting
         time.sleep(1)
 
-    logger.info(f"Total unique ticket IDs retrieved: {len(ticket_ids)}")
+    logger.info(f"Total ticket IDs retrieved for period: {len(ticket_ids)}")
     return ticket_ids
 
 
 def extract_tickets(ticket_ids, auth):
     """
-    Extract tickets from Zendesk API
+    Extract tickets from Zendesk API with improved batching for large volumes
 
     Args:
         ticket_ids (list): List of ticket IDs
@@ -250,8 +330,48 @@ def extract_tickets(ticket_ids, auth):
     """
     all_tickets = []
 
+    # For very large sets of tickets, we'll process in manageable chunks
+    if len(ticket_ids) > 10000:
+        logger.info(
+            f"Large ticket set detected ({len(ticket_ids)} tickets). Processing in multi-level batches."
+        )
+        chunk_size = 5000  # Process 5000 tickets at a time
+        for i in range(0, len(ticket_ids), chunk_size):
+            chunk = ticket_ids[i : i + chunk_size]
+            logger.info(
+                f"Processing major chunk {i//chunk_size + 1}/{(len(ticket_ids) + chunk_size - 1)//chunk_size} ({len(chunk)} tickets)"
+            )
+            chunk_tickets = extract_tickets_batch(chunk, auth)
+            all_tickets.extend(chunk_tickets)
+            logger.info(
+                f"Completed major chunk {i//chunk_size + 1}. Total tickets so far: {len(all_tickets)}"
+            )
+
+            # Sleep between major chunks to avoid rate limits
+            time.sleep(5)
+    else:
+        # For smaller sets, process normally
+        all_tickets = extract_tickets_batch(ticket_ids, auth)
+
+    logger.info(f"Total tickets retrieved: {len(all_tickets)}")
+    return all_tickets
+
+
+def extract_tickets_batch(ticket_ids, auth):
+    """
+    Extract tickets from Zendesk API for a batch of ticket IDs
+
+    Args:
+        ticket_ids (list): List of ticket IDs
+        auth (tuple): Authentication tuple (username, api_token)
+
+    Returns:
+        list: List of ticket dictionaries
+    """
+    tickets = []
+
     # Process tickets in batches to avoid rate limiting
-    batch_size = 25  # Smaller batch size for show_many endpoint
+    batch_size = 100  # Zendesk recommends max 100 IDs for show_many endpoint
     total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
 
     for i in range(0, len(ticket_ids), batch_size):
@@ -277,13 +397,15 @@ def extract_tickets(ticket_ids, auth):
 
                 response.raise_for_status()
                 data = response.json()
-                tickets = data.get("tickets", [])
+                batch_tickets = data.get("tickets", [])
 
-                if tickets:
-                    all_tickets.extend(tickets)
+                if batch_tickets:
+                    tickets.extend(batch_tickets)
                     logger.info(
-                        f"Retrieved {len(tickets)} tickets in batch {batch_num}"
+                        f"Retrieved {len(batch_tickets)} tickets in batch {batch_num}"
                     )
+                else:
+                    logger.warning(f"No tickets returned for batch {batch_num}")
 
                 success = True
 
@@ -305,13 +427,12 @@ def extract_tickets(ticket_ids, auth):
         # Sleep between batches to avoid rate limiting
         time.sleep(1)
 
-    logger.info(f"Total tickets retrieved: {len(all_tickets)}")
-    return all_tickets
+    return tickets
 
 
 def process_tickets(tickets, custom_field_values):
     """
-    Process tickets data for loading to Snowflake, matching the existing zendesk_tickets_refactor.py format
+    Process tickets data for loading to Snowflake
 
     Args:
         tickets (list): List of ticket dictionaries
@@ -326,13 +447,73 @@ def process_tickets(tickets, custom_field_values):
         logger.warning("No tickets data to process")
         return pd.DataFrame()
 
+    # For large ticket volumes, process in chunks to avoid memory issues
+    if len(tickets) > 10000:
+        return process_tickets_in_chunks(tickets, custom_field_values)
+
     # Convert list of dictionaries to DataFrame
     df_tickets = pd.DataFrame(tickets)
 
     # Convert column names to uppercase
     df_tickets.columns = map(str.upper, df_tickets.columns)
 
-    # Process tickets and extract fields matching existing implementation
+    # Process tickets and extract fields
+    return transform_tickets_dataframe(df_tickets, custom_field_values)
+
+
+def process_tickets_in_chunks(tickets, custom_field_values):
+    """
+    Process tickets in chunks to avoid memory issues with large datasets
+
+    Args:
+        tickets (list): List of ticket dictionaries
+        custom_field_values (list): List of custom field values
+
+    Returns:
+        pd.DataFrame: Processed DataFrame
+    """
+    logger.info(f"Processing {len(tickets)} tickets in chunks")
+    chunk_size = 5000
+    all_processed_dfs = []
+
+    for i in range(0, len(tickets), chunk_size):
+        chunk = tickets[i : i + chunk_size]
+        logger.info(
+            f"Processing chunk {i//chunk_size + 1}/{(len(tickets) + chunk_size - 1)//chunk_size} ({len(chunk)} tickets)"
+        )
+
+        # Create DataFrame for this chunk
+        df_chunk = pd.DataFrame(chunk)
+        df_chunk.columns = map(str.upper, df_chunk.columns)
+
+        # Process this chunk
+        processed_chunk = transform_tickets_dataframe(df_chunk, custom_field_values)
+        all_processed_dfs.append(processed_chunk)
+
+        logger.info(f"Completed processing chunk {i//chunk_size + 1}")
+
+    # Combine all processed chunks
+    if all_processed_dfs:
+        result_df = pd.concat(all_processed_dfs, ignore_index=True)
+        logger.info(
+            f"Combined {len(all_processed_dfs)} chunks into final dataframe of {len(result_df)} records"
+        )
+        return result_df
+    else:
+        return pd.DataFrame()
+
+
+def transform_tickets_dataframe(df_tickets, custom_field_values):
+    """
+    Transform a dataframe of tickets to match the expected Snowflake format
+
+    Args:
+        df_tickets (pd.DataFrame): DataFrame of tickets
+        custom_field_values (list): List of custom field values
+
+    Returns:
+        pd.DataFrame: Transformed DataFrame
+    """
     output_list = []
 
     logger.info("Transformation in progress...")
@@ -437,7 +618,7 @@ def process_tickets(tickets, custom_field_values):
             "VIA": df_tickets.get("VIA", pd.Series([None] * len(df_tickets)))[ind],
         }
 
-        # Process custom fields like in the original implementation
+        # Process custom fields
         CUSTOM_FIELDS = row_data["CUSTOM_FIELDS"] or []
         CUSTOM_FIELDS_OUT = []
 
@@ -585,15 +766,36 @@ def upload_to_snowflake(df):
             with loader_engine.connect() as connection:
                 connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
 
-        # Upload data to Snowflake using existing utility
-        dataframe_uploader(
-            df,
-            loader_engine,
-            table_name="tickets",
-            schema="tap_zendesk",
-            if_exists="append",
-            add_uploaded_at=True,
-        )
+        # For large dataframes, upload in chunks to avoid timeouts
+        if len(df) > 10000:
+            logger.info(f"Uploading {len(df)} records to Snowflake in chunks")
+            chunk_size = 10000
+            for i in range(0, len(df), chunk_size):
+                chunk = df.iloc[i : i + chunk_size]
+                logger.info(
+                    f"Uploading chunk {i//chunk_size + 1}/{(len(df) + chunk_size - 1)//chunk_size} ({len(chunk)} records)"
+                )
+
+                dataframe_uploader(
+                    chunk,
+                    loader_engine,
+                    table_name="tickets",
+                    schema="tap_zendesk",
+                    if_exists="append",
+                    add_uploaded_at=True,
+                )
+
+                logger.info(f"Completed uploading chunk {i//chunk_size + 1}")
+        else:
+            # Upload data to Snowflake using existing utility
+            dataframe_uploader(
+                df,
+                loader_engine,
+                table_name="tickets",
+                schema="tap_zendesk",
+                if_exists="append",
+                add_uploaded_at=True,
+            )
 
         logger.info("Successfully uploaded tickets data to Snowflake")
 
@@ -605,12 +807,13 @@ def upload_to_snowflake(df):
 def main():
     """
     Main function to orchestrate the ticket extraction and loading process
+    Optimized for handling large volumes of tickets (450k+)
     """
     logger.info("Starting Zendesk tickets extraction and loading")
     logger.info(f"Full refresh mode: {FULL_REFRESH}")
 
     # Get time filter for the API query
-    start_time, end_time = get_time_filter()
+    start_time, end_time, start_datetime, end_datetime = get_time_filter()
 
     # Create authentication for API calls
     auth = create_auth()
@@ -620,10 +823,14 @@ def main():
 
     logger.info(f"Extracting tickets updated between {start_time} and {end_time}")
 
-    # Get ticket IDs
-    ticket_ids = get_ticket_ids(start_time, end_time, auth)
+    # Get ALL ticket IDs with improved method for large volumes
+    ticket_ids = get_all_ticket_ids(
+        start_time, end_time, start_datetime, end_datetime, auth
+    )
 
     if ticket_ids:
+        logger.info(f"Found {len(ticket_ids)} tickets to process")
+
         # Extract tickets from Zendesk API
         tickets = extract_tickets(ticket_ids, auth)
 

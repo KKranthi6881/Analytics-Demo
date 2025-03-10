@@ -69,6 +69,302 @@ targets_daily AS (
   {{ dbt_utils.group_by(n=13) }}
 ),
 
+
+targets_dates_monthly AS (
+
+  SELECT DISTINCT
+    targets.first_day_of_month AS target_month_date,
+    targets.target_month_id AS target_month_date_id,
+    targets.first_day_of_month AS report_target_date,
+    dim_date.fiscal_quarter_name_fy,
+    targets.fiscal_year,
+    targets.dim_crm_user_hierarchy_sk,
+    targets.dim_sales_qualified_source_id,
+    targets.dim_order_type_id,
+    targets.kpi_name,
+    targets.allocated_target
+  FROM targets
+  LEFT JOIN dim_date
+    ON targets.target_month_id = dim_date.date_id
+
+),
+
+pivoted_targets AS (
+
+  SELECT
+    target_month_date,
+    target_month_date_id,
+    fiscal_quarter_name_fy,
+    fiscal_year,
+    dim_crm_user_hierarchy_sk,
+    dim_sales_qualified_source_id,
+    dim_order_type_id,
+    "'Deals'"                       AS deals_created_monthly_allocated_target,
+    "'New Logos'"                   AS new_logos_created_monthly_allocated_target,
+    "'Stage 1 Opportunities'"       AS saos_created_monthly_allocated_target,
+    "'Net ARR'"                     AS net_arr_monthly_allocated_target,
+    "'ATR'"                         AS atr_created_monthly_allocated_target,
+    "'Partner Net ARR'"             AS partner_net_arr_monthly_allocated_target,
+    "'PS Value'"                    AS ps_value_monthly_allocated_target,
+    "'PS Value Pipeline Created'"   AS ps_value_pipeline_created_monthly_allocated_target,
+    "'Net ARR Pipeline Created'"    AS net_arr_pipeline_created_monthly_allocated_target,
+    "'Churn/Contraction Amount'"    AS churn_contraction_amount_monthly_allocated_target
+  FROM (
+    SELECT *
+    FROM targets_dates_monthly
+    PIVOT (
+      SUM(allocated_target)
+      FOR kpi_name IN ('Net ARR', 'Deals', 'New Logos', 'Stage 1 Opportunities', 'Net ARR Pipeline Created', 'Partner Net ARR', 'PS Value Pipeline Created', 'PS Value', 'Churn/Contraction Amount', 'ATR')
+    ) AS pvt
+  )
+
+),
+pivoted_targets_quarter AS (
+
+  SELECT
+    fiscal_quarter_name_fy,
+    dim_crm_user_hierarchy_sk,
+    dim_sales_qualified_source_id,
+    dim_order_type_id,
+    -- need a date to join on for the fiscal quarter
+    MIN(target_month_date_id)                                AS target_quarter_date_id,
+    SUM(deals_created_monthly_allocated_target)              AS deals_quarterly_allocated_target,
+    SUM(new_logos_created_monthly_allocated_target)          AS new_logos_quarterly_allocated_target,
+    SUM(saos_created_monthly_allocated_target)               AS saos_quarterly_allocated_target,
+    SUM(net_arr_monthly_allocated_target)                    AS net_arr_quarterly_allocated_target,
+    SUM(atr_created_monthly_allocated_target)                AS atr_quarterly_allocated_target,
+    SUM(partner_net_arr_monthly_allocated_target)            AS partner_net_arr_quarterly_allocated_target,
+    SUM(ps_value_monthly_allocated_target)                   AS ps_value_quarterly_allocated_target,
+    SUM(ps_value_pipeline_created_monthly_allocated_target)  AS ps_value_pipeline_created_quarterly_allocated_target,
+    SUM(net_arr_pipeline_created_monthly_allocated_target)   AS net_arr_pipeline_created_quarterly_allocated_target,
+    SUM(churn_contraction_amount_monthly_allocated_target)   AS churn_contraction_amount_quarterly_allocated_target
+  FROM pivoted_targets
+  GROUP BY 1, 2, 3, 4
+
+),
+
+pivoted_targets_year AS (
+
+  SELECT
+    fiscal_year,
+    dim_crm_user_hierarchy_sk,
+    dim_sales_qualified_source_id,
+    dim_order_type_id,
+    -- need a date to join on for the fiscal quarter
+    MIN(target_month_date_id)                                AS target_year_date_id,
+    SUM(deals_created_monthly_allocated_target)              AS deals_yearly_allocated_target,
+    SUM(new_logos_created_monthly_allocated_target)          AS new_logos_yearly_allocated_target,
+    SUM(saos_created_monthly_allocated_target)               AS saos_yearly_allocated_target,
+    SUM(net_arr_monthly_allocated_target)                    AS net_arr_yearly_allocated_target,
+    SUM(atr_created_monthly_allocated_target)                AS atr_yearly_allocated_target,
+    SUM(partner_net_arr_monthly_allocated_target)            AS partner_net_arr_yearly_allocated_target,
+    SUM(ps_value_monthly_allocated_target)                   AS ps_value_yearlyallocated_target,
+    SUM(ps_value_pipeline_created_monthly_allocated_target)  AS ps_value_pipeline_created_yearly_allocated_target,
+    SUM(net_arr_pipeline_created_monthly_allocated_target)   AS net_arr_pipeline_created_yearly_allocated_target,
+    SUM(churn_contraction_amount_monthly_allocated_target)   AS churn_contraction_amount_yearly_allocated_target
+  FROM pivoted_targets
+  GROUP BY 1, 2, 3, 4
+
+),
+
+
+targets_to_date AS (
+
+-- STILL WIP AS WE WANT TO TEST A SPECIFIC CASE
+
+  SELECT DISTINCT -- duplicates appear owing to there being a row for each KPI in targets_with_dates so we need to obtain the distinct values
+    target_date_id,
+    target_category_sk,
+    
+    -- Targets to date: calculating how far we'd need to be by this date in order to meet the target for a given period
+    SUM(IFF(kpi_name = 'Deals', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, target_month_date ORDER BY target_date)      AS deals_month_to_date_allocated_target, 
+    SUM(IFF(kpi_name = 'Deals', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, fiscal_quarter_name_fy ORDER BY target_date) AS deals_quarter_to_date_allocated_target,
+    SUM(IFF(kpi_name = 'Deals', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, fiscal_year ORDER BY target_date)            AS deals_year_to_date_allocated_target,
+
+    -- New Logos to date targets
+    SUM(IFF(kpi_name = 'New Logos', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, target_month_date ORDER BY target_date)      AS new_logos_month_to_date_allocated_target, 
+    SUM(IFF(kpi_name = 'New Logos', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, fiscal_quarter_name_fy ORDER BY target_date) AS new_logos_quarter_to_date_allocated_target,
+    SUM(IFF(kpi_name = 'New Logos', daily_allocated_target, 0)) 
+      OVER(PARTITION BY target_category_sk, fiscal_year ORDER BY target_date)            AS new_logos_year_to_date_allocated_target,
+
+    FROM targets_with_dates
+),
+
+final AS (
+
+SELECT
+    targets_daily.target_date,
+    targets_daily.first_day_of_month, 
+    targets_daily.fiscal_quarter_name_fy,
+    targets_daily.last_day_of_fiscal_quarter,
+    targets_daily.last_day_of_fiscal_year,
+
+    pivoted_targets.target_month_date,
+    pivoted_targets.target_month_date_id,
+    {# pivoted_targets.fiscal_quarter_name_fy, #}
+    pivoted_targets.fiscal_year,
+    pivoted_targets.dim_crm_user_hierarchy_sk,
+    pivoted_targets.dim_sales_qualified_source_id,
+    pivoted_targets.dim_order_type_id,
+
+-- Deals Targets
+targets_daily.deals_daily_allocated_target,
+pivoted_targets.deals_created_monthly_allocated_target,
+pivoted_targets_quarter.deals_quarterly_allocated_target,
+pivoted_targets_year.deals_yearly_allocated_target,
+
+-- New Logos Targets
+  targets_daily.new_logos_daily_allocated_target,
+  pivoted_targets.new_logos_created_monthly_allocated_target,
+  pivoted_targets_quarter.new_logos_quarterly_allocated_target,
+  pivoted_targets_year.new_logos_yearly_allocated_target,
+  targets_to_date.new_logos_month_to_date_allocated_target,
+  targets_to_date.new_logos_quarter_to_date_allocated_target,
+  targets_to_date.new_logos_year_to_date_allocated_target, 
+
+-- SAOs Targets
+targets_daily.saos_daily_allocated_target,
+pivoted_targets.saos_created_monthly_allocated_target,
+pivoted_targets_quarter.saos_quarterly_allocated_target,
+pivoted_targets_year.saos_yearly_allocated_target,
+
+-- Net ARR Targets
+targets_daily.net_arr_daily_allocated_target,
+pivoted_targets.net_arr_monthly_allocated_target,
+pivoted_targets_quarter.net_arr_quarterly_allocated_target,
+pivoted_targets_year.net_arr_yearly_allocated_target,
+
+-- ATR Targets
+targets_daily.atr_daily_allocated_target,
+pivoted_targets.atr_created_monthly_allocated_target,
+pivoted_targets_quarter.atr_quarterly_allocated_target,
+pivoted_targets_year.atr_yearly_allocated_target,
+
+-- Partner Net ARR Targets
+targets_daily.partner_net_arr_daily_allocated_target,
+pivoted_targets.partner_net_arr_monthly_allocated_target,
+pivoted_targets_quarter.partner_net_arr_quarterly_allocated_target,
+pivoted_targets_year.partner_net_arr_yearly_allocated_target,
+
+-- PS Value Targets
+targets_daily.ps_value_daily_allocated_target,
+pivoted_targets.ps_value_monthly_allocated_target,
+pivoted_targets_quarter.ps_value_quarterly_allocated_target,
+pivoted_targets_year.ps_value_yearlyallocated_target,
+
+-- PS Value Pipeline Created Targets
+targets_daily.ps_value_pipeline_created_daily_allocated_target,
+pivoted_targets.ps_value_pipeline_created_monthly_allocated_target,
+pivoted_targets_quarter.ps_value_pipeline_created_quarterly_allocated_target,
+pivoted_targets_year.ps_value_pipeline_created_yearly_allocated_target,
+
+-- Net ARR Pipeline Created Targets
+targets_daily.net_arr_pipeline_created_daily_allocated_target,
+pivoted_targets.net_arr_pipeline_created_monthly_allocated_target,
+pivoted_targets_quarter.net_arr_pipeline_created_quarterly_allocated_target,
+pivoted_targets_year.net_arr_pipeline_created_yearly_allocated_target,
+
+-- Churn Contraction Amount Targets
+targets_daily.churn_contraction_amount_daily_allocated_target,
+pivoted_targets.churn_contraction_amount_monthly_allocated_target,
+pivoted_targets_quarter.churn_contraction_amount_quarterly_allocated_target,
+pivoted_targets_year.churn_contraction_amount_yearly_allocated_target
+FROM targets_daily
+LEFT JOIN pivoted_targets
+ON targets_daily.target_month_date = pivoted_targets.target_month_date
+AND targets_daily.dim_order_type_id = pivoted_targets.dim_order_type_id
+AND targets_daily.dim_crm_user_hierarchy_sk = pivoted_targets.dim_crm_user_hierarchy_sk
+AND targets_daily.dim_sales_qualified_source_id = pivoted_targets.dim_sales_qualified_source_id
+LEFT JOIN pivoted_targets_quarter
+ON pivoted_targets.dim_order_type_id = pivoted_targets_quarter.dim_order_type_id
+AND pivoted_targets.dim_crm_user_hierarchy_sk = pivoted_targets_quarter.dim_crm_user_hierarchy_sk
+AND pivoted_targets.dim_sales_qualified_source_id = pivoted_targets_quarter.dim_sales_qualified_source_id
+AND pivoted_targets.fiscal_quarter_name_fy = pivoted_targets_quarter.fiscal_quarter_name_fy
+LEFT JOIN pivoted_targets_year
+ON pivoted_targets.dim_order_type_id = pivoted_targets_year.dim_order_type_id
+AND pivoted_targets.dim_crm_user_hierarchy_sk = pivoted_targets_year.dim_crm_user_hierarchy_sk
+AND pivoted_targets.dim_sales_qualified_source_id = pivoted_targets_year.dim_sales_qualified_source_id
+AND pivoted_targets.fiscal_year = pivoted_targets_year.fiscal_year
+LEFT JOIN targets_to_date
+    ON targets_daily.target_date_id = targets_to_date.target_date_id
+    AND targets_daily.target_category_sk = targets_to_date.target_category_sk
+
+)
+select sum(new_logos_quarterly_allocated_target)
+from final
+where fiscal_quarter_name_fy = 'FY24-Q1'
+AND target_date = last_day_of_fiscal_quarter
+{# SELECT * 
+FROM final
+where dim_crm_user_hierarchy_sk = 'ENTG-APAC-APACCOM-APACCOM-SMB-2024'
+and dim_sales_qualified_source_id = 'fece3146e515e7d76f3b5e4aea101f06'
+and dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1'
+and target_date = '2023-02-07' #}
+
+{# SELECT sum(new_logos_quarterly_allocated_target)
+FROM final
+WHERE FISCAL_QUARTER_NAME_FY = 'FY25-Q2'
+AND target_date = last_day_of_fiscal_quarter #}
+
+
+{# SELECT sum(new_logos_yearly_allocated_target) 
+{# select * #}
+FROM final
+WHERE fiscal_year = 2025
+AND target_date = last_day_of_fiscal_year #}
+
+
+
+
+{# select 
+    new_logos_daily_allocated_target,
+    mtd_new_logos_daily_allocated_target,
+    qtd_new_logos_daily_allocated_target,
+    ytd_new_logos_daily_allocated_target
+from prod.restricted_safe_common_mart_sales.rpt_gtm_pivoted_targets
+where target_date = '2023-02-07'
+and dim_crm_user_hierarchy_sk = 'entg-apac-apaccom-apaccom-smb-2024'
+and dim_sales_qualified_source_id = 'fece3146e515e7d76f3b5e4aea101f06'
+and dim_order_type_id = 'afc8fe87cec7435c0e7d6098d6ed1bb1' #}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{# 
+
+
+
+
 -- Separate CTE required for monthly, quarterly and yearly aggregations so as to avoid overcounting
 monthly_categories_distinct AS (
   SELECT DISTINCT
@@ -396,3 +692,4 @@ DEALS_MONTH_TO_DATE_ALLOCATED_TARGET: 0.44022 ✓
 DEALS_QUARTER_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓
 DEALS_YEAR_TO_DATE_ALLOCATED_TARGET: 26.85342 ✓ #}
 
+-- to test against rpt_gtm_pivoted_targets #}

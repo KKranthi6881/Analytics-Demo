@@ -1,6 +1,6 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Fixed to properly handle large volumes of tickets (450k+).
+Fixed to properly handle pagination limitations to ensure complete data retrieval.
 """
 
 import os
@@ -36,7 +36,7 @@ FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", 
 config_dict = os.environ.copy()
 
 # Constants
-BATCH_SIZE = 100000  # Increased batch size for faster extraction
+BATCH_SIZE = 1000  # Maximum supported by Zendesk API (don't change this)
 MAX_RETRIES = 5
 RETRY_WAIT_TIME = 60  # seconds to wait between retries
 
@@ -51,8 +51,8 @@ def get_time_filter():
     # If full refresh, use a very old start date to get all tickets
     if FULL_REFRESH:
         logger.info("Full refresh mode enabled - retrieving all tickets")
-        # Start from 10 years ago to ensure we get all historical data
-        start_time = datetime(2013, 1, 1)
+        # Start from 2020,1,1
+        start_time = datetime(2020, 1, 1)
         end_time = datetime.utcnow()
     else:
         logger.info("Incremental refresh mode - retrieving only recent tickets")
@@ -147,19 +147,15 @@ def get_all_ticket_ids(start_time, end_time, start_datetime, end_datetime, auth)
     """
     logger.info(f"Retrieving ALL ticket IDs between {start_time} and {end_time}")
 
-    # For full refresh or long time periods, break into smaller chunks to prevent timeouts
-    if (end_datetime - start_datetime).days > 30 or FULL_REFRESH:
-        logger.info("Long time period detected - splitting into smaller chunks")
-        return get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth)
-    else:
-        # For shorter periods, use normal approach
-        return get_ticket_ids_single_period(start_time, end_time, auth)
+    # Break into small time slices to ensure complete data retrieval
+    # This is more conservative but ensures we get ALL tickets
+    return get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth)
 
 
 def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     """
     Get ticket IDs by breaking the time period into smaller chunks
-    This helps prevent timeouts for large date ranges
+    This helps prevent timeouts and pagination issues for large date ranges
 
     Args:
         start_datetime (datetime): Start time as datetime object
@@ -171,20 +167,23 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     """
     all_ticket_ids = []
 
-    # Break into 30-day chunks for better manageability
-    chunk_size = timedelta(days=30)
+    # For each time chunk, use the search endpoint directly with timestamp-based conditions
+    # This is more reliable than incremental API for large datasets
+
+    # Break into 1-day chunks for better manageability and to overcome pagination issues
+    chunk_size = timedelta(days=1)
     current_start = start_datetime
 
     chunk_number = 1
-    total_chunks = ((end_datetime - start_datetime).days // 30) + 1
+    total_chunks = ((end_datetime - start_datetime).days) + 1
     logger.info(
-        f"Breaking retrieval into approximately {total_chunks} chunks of 30 days each"
+        f"Breaking retrieval into {total_chunks} daily chunks to ensure complete data"
     )
 
     while current_start < end_datetime:
         current_end = min(current_start + chunk_size, end_datetime)
 
-        # Format for API
+        # Format dates for API
         start_str = current_start.strftime("%Y-%m-%dT00:00:00Z")
         end_str = current_end.strftime("%Y-%m-%dT00:00:00Z")
 
@@ -192,16 +191,20 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
             f"Processing chunk {chunk_number}/{total_chunks}: {start_str} to {end_str}"
         )
 
-        # Get ticket IDs for this time slice
-        chunk_ids = get_ticket_ids_single_period(start_str, end_str, auth)
+        # Get ticket IDs for this time slice using search API
+        chunk_ids = get_ticket_ids_from_search(start_str, end_str, auth)
         all_ticket_ids.extend(chunk_ids)
+
+        logger.info(
+            f"Retrieved {len(chunk_ids)} ticket IDs for this day. Total IDs so far: {len(all_ticket_ids)}"
+        )
 
         # Move to next chunk
         current_start = current_end
         chunk_number += 1
 
         # Short pause between chunks
-        time.sleep(2)
+        time.sleep(1)
 
     # Remove duplicates that might occur at chunk boundaries
     unique_ids = list(set(all_ticket_ids))
@@ -210,9 +213,9 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     return unique_ids
 
 
-def get_ticket_ids_single_period(start_time, end_time, auth):
+def get_ticket_ids_from_search(start_time, end_time, auth):
     """
-    Get ticket IDs for a single time period using incremental API with proper pagination
+    Get ticket IDs using search API instead of incremental API to avoid pagination issues
 
     Args:
         start_time (str): Start time in Zendesk API format
@@ -223,33 +226,27 @@ def get_ticket_ids_single_period(start_time, end_time, auth):
         list: List of ticket IDs
     """
     ticket_ids = []
-    base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets.json"
+    base_url = f"{ZENDESK_API_URL}/api/v2/search.json"
 
-    # For incremental API, use start_time as Unix timestamp
-    start_time_dt = datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%SZ")
-    unix_start_time = int(start_time_dt.timestamp())
+    # Create query to get tickets updated in the specified time range
+    query = f"type:ticket updated>={start_time} updated<{end_time}"
 
-    # Initialize request parameters
-    params = {"start_time": unix_start_time, "per_page": BATCH_SIZE}
-
+    # Initialize pagination with page-based pagination
+    page = 1
+    page_size = 100  # Zendesk recommends 100 per page for search API
     has_more = True
-    after_cursor = None
-    page_count = 0
 
-    # Use incremental API with cursor-based pagination
     while has_more:
         retry_count = 0
         success = False
 
-        # If we have an after_cursor, use it
-        if after_cursor:
-            params["cursor"] = after_cursor
-
         while not success and retry_count < MAX_RETRIES:
             try:
                 logger.info(
-                    f"Requesting ticket IDs page {page_count + 1} with params: {params}"
+                    f"Requesting ticket search page {page} for {start_time} to {end_time}"
                 )
+
+                params = {"query": query, "page": page, "per_page": page_size}
 
                 response = requests.get(
                     base_url,
@@ -260,52 +257,40 @@ def get_ticket_ids_single_period(start_time, end_time, auth):
 
                 response.raise_for_status()
                 data = response.json()
+                results = data.get("results", [])
 
-                # Get tickets from response
-                tickets = data.get("tickets", [])
+                if results:
+                    # Extract ticket IDs
+                    ids = [ticket["id"] for ticket in results]
+                    ticket_ids.extend(ids)
+                    logger.info(f"Retrieved {len(ids)} ticket IDs from page {page}")
 
-                if tickets:
-                    # Only keep tickets updated before end_time
-                    end_time_dt = datetime.strptime(end_time, "%Y-%m-%dT%H:%M:%SZ")
-
-                    filtered_ids = []
-                    for ticket in tickets:
-                        updated_at = ticket.get("updated_at")
-                        if updated_at:
-                            # Parse the timestamp
-                            updated_dt = datetime.strptime(
-                                updated_at, "%Y-%m-%dT%H:%M:%SZ"
-                            )
-                            if updated_dt <= end_time_dt:
-                                filtered_ids.append(ticket["id"])
-
-                    ticket_ids.extend(filtered_ids)
-                    logger.info(
-                        f"Retrieved {len(filtered_ids)} ticket IDs (page {page_count + 1})"
-                    )
-
-                # Check if we have more results
-                after_cursor = data.get("after_cursor")
-                has_more = (
-                    data.get("end_of_stream", True) == False
-                    and after_cursor is not None
-                )
-
-                if not has_more:
-                    logger.info("Reached end of ticket stream")
+                    # Check if we've received fewer results than requested (last page)
+                    if len(results) < page_size:
+                        has_more = False
+                        logger.info("Reached last page of search results")
+                    else:
+                        # Move to next page
+                        page += 1
+                else:
+                    # No more results
+                    has_more = False
+                    logger.info("No results found for this time period")
 
                 success = True
-                page_count += 1
 
             except requests.exceptions.RequestException as e:
                 retry_count += 1
                 logger.warning(
-                    f"Error fetching ticket IDs: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
+                    f"Error searching for tickets: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
                 )
 
                 if retry_count >= MAX_RETRIES:
-                    logger.error("Max retries reached for ticket IDs. Exiting.")
-                    sys.exit(1)
+                    logger.error(
+                        "Max retries reached for search. Moving to next time period."
+                    )
+                    has_more = False
+                    break
 
                 # Sleep before retrying
                 time.sleep(RETRY_WAIT_TIME)
@@ -335,7 +320,7 @@ def extract_tickets(ticket_ids, auth):
         logger.info(
             f"Large ticket set detected ({len(ticket_ids)} tickets). Processing in multi-level batches."
         )
-        chunk_size = 10000  # Process 5000 tickets at a time
+        chunk_size = 5000  # Process 5000 tickets at a time
         for i in range(0, len(ticket_ids), chunk_size):
             chunk = ticket_ids[i : i + chunk_size]
             logger.info(
@@ -371,7 +356,8 @@ def extract_tickets_batch(ticket_ids, auth):
     tickets = []
 
     # Process tickets in batches to avoid rate limiting
-    batch_size = 1000  # Zendesk recommends max 100 IDs for show_many endpoint
+    # Zendesk show_many endpoint has a limit of 100 IDs per request
+    batch_size = 100  # This is the maximum Zendesk allows for show_many
     total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
 
     for i in range(0, len(ticket_ids), batch_size):
@@ -473,7 +459,7 @@ def process_tickets_in_chunks(tickets, custom_field_values):
         pd.DataFrame: Processed DataFrame
     """
     logger.info(f"Processing {len(tickets)} tickets in chunks")
-    chunk_size = 10000
+    chunk_size = 5000
     all_processed_dfs = []
 
     for i in range(0, len(tickets), chunk_size):

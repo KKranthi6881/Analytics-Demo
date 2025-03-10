@@ -2519,6 +2519,35 @@ roles:
           read:
             - raw.commonroom.*
             - prep.commonroom.*
+  - gong:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prep
+        schemas:
+          read:
+            - prep.gong
+        tables:
+          read:
+            - prep.gong.*
+  - gong_sensitive:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.gong
+            - prep.gong_sensitive
+        tables:
+          read:
+            - raw.gong.*
+            - prep.gong_sensitive.*
   - restricted_workspace_people:
       warehouses:
         - reporting
@@ -4608,6 +4637,8 @@ roles:
         - xactly
         - zendesk
         - sensitive_pii_data_viewer
+        - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:
@@ -4859,6 +4890,8 @@ roles:
         - static_sensitive
         - snowflake_analyst_safe
         - xactly
+        - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
       owns:
@@ -5629,6 +5662,7 @@ roles:
         - customers_db
         - analyst_marketing
         - data_team_analyst
+        - salesforce_sandbox
         - snowflake_analyst_safe
         - xactly
         - zuora_query_api_sandbox
@@ -5749,8 +5783,6 @@ roles:
   - acunskis:
       member_of:
         - snowflake_analyst
-      warehouses:
-        - dev_xs
       warehouses:
         - dev_xs
   - kkloss:
@@ -6033,6 +6065,11 @@ roles:
           write:
             - ajammers_prep.*.*
             - ajammers_prod.*.*
+      warehouses:
+        - dev_xs
+  - malvarez:
+      member_of:
+        - snowflake_analyst
       warehouses:
         - dev_xs
   - eludaway:
@@ -7253,6 +7290,10 @@ users:
       can_login: true
       member_of:
         - mkirkevold
+  - malvarez:
+      can_login: true
+      member_of:
+        - malvarez
   - dnel:
       can_login: true
       member_of:

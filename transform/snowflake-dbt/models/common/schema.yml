@@ -7455,6 +7455,10 @@ models:
   - name: fct_sales_funnel_target_pivoted
     description: A table that pivots out monthly and quarterly targets for each of our Sales targets.
     columns:
+      - name: target_date_category_sk
+        data_tests:
+          - unique
+          - not_null
       - name: target_month_date
         data_tests:
           - not_null

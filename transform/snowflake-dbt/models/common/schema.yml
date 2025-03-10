@@ -7479,6 +7479,7 @@ models:
             - metrics_path
             - redis_event
             - filter_label
+            - filter_property
     columns:
       - name: is_health_scoring_metric
         description: '{{ doc("is_health_score_metric") }}'

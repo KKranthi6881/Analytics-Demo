@@ -8,9 +8,9 @@
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily'),
     ('prep_date', 'prep_date'),
     ('prep_product_detail', 'prep_product_detail')
-]) }}
+]) }},
 
-, prep_charge_mrr_daily_latest AS (
+prep_charge_mrr_daily_latest AS (
 
 /*
 To map the products (dim_product_detail_id) associated with the subscription, we need to look at the charges for the latest subscription version of the associated dim_subscription_id.
@@ -21,19 +21,21 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 */
 
   SELECT
-    prep_charge_mrr_daily.date_actual, 
-    prep_charge_mrr_daily.dim_crm_account_id, 
-    prep_charge_mrr_daily.dim_product_detail_id, 
-    prep_charge_mrr_daily.charge_type, 
-    prep_charge_mrr_daily.dim_subscription_id_original, 
+    prep_charge_mrr_daily.date_actual,
+    prep_charge_mrr_daily.dim_crm_account_id,
+    prep_charge_mrr_daily.dim_product_detail_id,
+    prep_charge_mrr_daily.charge_type,
+    prep_charge_mrr_daily.dim_subscription_id_original,
     SUM(prep_charge_mrr_daily.mrr) AS subscription_mrr
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id
   WHERE prep_subscription.subscription_status IN ('Active', 'Cancelled')
-  GROUP BY 1,2,3,4,5
+  GROUP BY 1, 2, 3, 4, 5
 
-), final AS (
+),
+
+final AS (
 
 /*
 
@@ -49,7 +51,7 @@ between the subscription_created_datetime (adjusted for the first version of a s
     prep_charge_mrr_daily_latest.date_actual,
     prep_subscription.dim_subscription_id,
     prep_subscription.dim_subscription_id_original,
-    prep_subscription.namespace_id                  AS dim_namespace_id,
+    prep_subscription.namespace_id                                                                                                                                                                                                                                                                                                                                                                                                                            AS dim_namespace_id,
     prep_charge_mrr_daily_latest.dim_crm_account_id,
     prep_subscription.subscription_version,
     prep_charge_mrr_daily_latest.dim_product_detail_id,
@@ -63,21 +65,18 @@ between the subscription_created_datetime (adjusted for the first version of a s
           'prep_charge_mrr_daily_latest.dim_product_detail_id'
         ]
       )
-    }}                                        AS primary_key,
+    }} AS primary_key,
     prep_date.is_current_date,
-    CASE 
-      WHEN prep_charge_mrr_daily_latest.subscription_mrr > 0 THEN TRUE 
-      ELSE FALSE
-    END AS is_positive_mrr
+    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)                                                                                                                                                                                                                                                                                                                                                                                       AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN prep_charge_mrr_daily
     ON prep_charge_mrr_daily_latest.dim_subscription_id_original = prep_charge_mrr_daily.dim_subscription_id_original
       AND prep_charge_mrr_daily_latest.date_actual = prep_charge_mrr_daily.date_actual
-        AND prep_charge_mrr_daily_latest.dim_product_detail_id = prep_charge_mrr_daily.dim_product_detail_id
+      AND prep_charge_mrr_daily_latest.dim_product_detail_id = prep_charge_mrr_daily.dim_product_detail_id
   LEFT JOIN prep_subscription
-     ON prep_charge_mrr_daily.subscription_name = prep_subscription.subscription_name
-      AND prep_charge_mrr_daily_latest.date_actual >= prep_subscription.subscription_created_datetime_adjusted::DATE
-      AND prep_charge_mrr_daily_latest.date_actual < prep_subscription.next_subscription_created_datetime::DATE
+    ON prep_charge_mrr_daily.subscription_name = prep_subscription.subscription_name
+      AND prep_charge_mrr_daily_latest.date_actual >= CAST (prep_subscription.subscription_created_datetime_adjusted AS DATE)
+      AND prep_charge_mrr_daily_latest.date_actual < CAST (prep_subscription.next_subscription_created_datetime AS DATE)
   LEFT JOIN prep_date
     ON prep_charge_mrr_daily_latest.date_actual = prep_date.date_actual
   LEFT JOIN prep_product_detail

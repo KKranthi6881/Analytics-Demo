@@ -239,6 +239,7 @@ final AS (
 
     -- Dates 
     targets_daily.target_date,
+    targets_daily.target_date_id,
     targets_daily.target_month_date,
     targets_daily.fiscal_quarter_name_fy,
     targets_daily.fiscal_year,

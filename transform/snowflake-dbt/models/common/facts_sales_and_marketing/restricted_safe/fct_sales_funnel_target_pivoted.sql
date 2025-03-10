@@ -28,7 +28,6 @@ targets_with_dates AS (
 
       -- Target information
       targets.kpi_name,
-      targets.allocated_target, -- this is the monthly target
       (targets.allocated_target / dim_date.days_in_month_count) AS daily_allocated_target -- in order to convert the monthly target into a daily one we divide by the number of days in that target month
     FROM targets   
     LEFT JOIN dim_date

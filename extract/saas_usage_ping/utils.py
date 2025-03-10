@@ -4,6 +4,7 @@ Utils unit for Automated Service ping
 
 import datetime
 import json
+import yaml
 import re
 from hashlib import md5
 from os import environ as env
@@ -63,6 +64,11 @@ class Utils:
         "p_ci_pipelines": "ci_pipelines",
     }
 
+    # used for internal_namespace process
+    INTERNAL_EVENTS_METRICS_TO_KEEP_FILE = (
+        "metrics_and_queries/internal_events_metrics_to_keep.yml"
+    )
+
     def __init__(self):
         config_dict = env.copy()
         self.database = config_dict["SNOWFLAKE_PROD_DATABASE"]
@@ -72,11 +78,11 @@ class Utils:
 
         self.config = {
             "database_namespace_metrics": {
-                "source_file": "database_namespace_queries.json",
+                "source_file": "metrics_and_queries/database_namespace_queries.json",
                 "table_name": "gitlab_dotcom_namespace",
             },
             "internal_events_namespace_metrics": {
-                "source_file": "internal_events_namespace_queries.json",
+                "source_file": self.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE,
                 "table_name": "internal_events_namespace_metrics",
             },
         }
@@ -152,6 +158,10 @@ class Utils:
         """
         with open(file=file_name, mode="r", encoding=self.ENCODING) as file:
             return json.load(file)
+
+    def load_from_yml_file(self, file_name: str):
+        with open(file_name, "r") as file:
+            return yaml.safe_load(file)
 
     @staticmethod
     def get_loaded_metadata(keys: list, values: list) -> dict:

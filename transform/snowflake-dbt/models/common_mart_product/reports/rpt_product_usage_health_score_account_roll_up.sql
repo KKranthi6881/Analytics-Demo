@@ -12,7 +12,7 @@
 
 , duo_aggregates AS (
 
-  SELECT 
+  SELECT
     reporting_month,
     dim_crm_account_id_mart_arr_all                                                 AS dim_crm_account_id,
     SUM(duo_pro_license_user_count)                                                 AS account_level_duo_pro_license_user_count,
@@ -42,60 +42,70 @@
     rpt_product_usage_health_score_account_calcs.account_weighted_user_engagement,
     rpt_product_usage_health_score_account_calcs.account_weighted_scm_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_ci_utilization,
+	rpt_product_usage_health_score_account_calcs.account_weighted_ci_builds_per_billable_user,
     rpt_product_usage_health_score_account_calcs.account_weighted_cd_utilization,
     rpt_product_usage_health_score_account_calcs.account_weighted_security_utilization,
     rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color,
     rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color,
     rpt_product_usage_health_score_account_calcs.account_level_scm_color,
     rpt_product_usage_health_score_account_calcs.account_level_ci_color,
+	rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color,
     rpt_product_usage_health_score_account_calcs.account_level_cd_color,
     rpt_product_usage_health_score_account_calcs.account_level_security_color,
-    CASE 
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Green' 
+    CASE
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_license_utilization_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_license_utilization_color_value,
-    CASE 
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Green' 
+    CASE
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_user_engagement_color_value,
-    CASE 
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Green' 
+    CASE
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_scm_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_scm_color_value,
-    CASE 
+    CASE
       WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_ci_color_value,
-    CASE 
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Green' 
+	CASE
+	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Green'
+		THEN 88
+	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Yellow'
+		THEN 63
+	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Red'
+	 	THEN 25
+	END																										AS gs_ci_lighthouse_color_value,
+    CASE
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_cd_color_value,
-    CASE 
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Green' 
+    CASE
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Green'
         THEN 88
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Yellow' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Yellow'
         THEN 63
-      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Red' 
+      WHEN rpt_product_usage_health_score_account_calcs.account_level_security_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_security_color_value,
     duo_aggregates.account_level_duo_pro_license_user_count,

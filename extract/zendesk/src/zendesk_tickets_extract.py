@@ -51,8 +51,8 @@ def get_time_filter():
     # If full refresh, use a very old start date to get all tickets
     if FULL_REFRESH:
         logger.info("Full refresh mode enabled - retrieving all tickets")
-        # Start from 2024,1,1
-        start_time = datetime(2024, 1, 1)
+        # Start from 2020,1,1
+        start_time = datetime(2025, 1, 1)
         end_time = datetime.utcnow()
     else:
         logger.info("Incremental refresh mode - retrieving only recent tickets")
@@ -170,15 +170,14 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     # For each time chunk, use the search endpoint directly with timestamp-based conditions
     # This is more reliable than incremental API for large datasets
 
-    # Break into 7-day chunks for better manageability and to overcome pagination issues
-    chunk_size = timedelta(days=7)
+    # Break into 1-day chunks for better manageability and to overcome pagination issues
+    chunk_size = timedelta(days=1)
     current_start = start_datetime
 
     chunk_number = 1
-    total_days = (end_datetime - start_datetime).days
-    total_chunks = (total_days // 7) + (1 if total_days % 7 > 0 else 0)
+    total_chunks = ((end_datetime - start_datetime).days) + 1
     logger.info(
-        f"Breaking retrieval into {total_chunks} weekly chunks to ensure complete data"
+        f"Breaking retrieval into {total_chunks} daily chunks to ensure complete data"
     )
 
     while current_start < end_datetime:
@@ -197,7 +196,7 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
         all_ticket_ids.extend(chunk_ids)
 
         logger.info(
-            f"Retrieved {len(chunk_ids)} ticket IDs for this week. Total IDs so far: {len(all_ticket_ids)}"
+            f"Retrieved {len(chunk_ids)} ticket IDs for this day. Total IDs so far: {len(all_ticket_ids)}"
         )
 
         # Move to next chunk

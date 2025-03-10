@@ -296,6 +296,7 @@ sorted AS (
 
     ping_created_at,
     ping_created_date_month,
+    ping_created_date_week,
     is_last_ping_of_month,
     is_last_ping_of_week
 

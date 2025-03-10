@@ -186,7 +186,7 @@ final AS (
       AS major_minor_version_id,
     ZEROIFNULL(MAX(a.duo_seats))                                                               
       AS paid_duo_seats,
-    MAX(seats_assigned) AS count_seats_assigned,
+    MAX(s.duo_billable_user_count) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / paid_duo_seats)
@@ -216,7 +216,6 @@ final AS (
     AND s.reporting_month = a.reporting_month
     AND s.add_on_type = a.add_on_name
     AND s.product_entity_id IS NOT NULL
-    AND s.seats_assigned IS NOT NULL
   LEFT JOIN wk_rpt_ai_gateway_events_flattened_with_features AS aigw_events
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
     AND a.product_deployment = aigw_events.enabled_by_product_deployment_type

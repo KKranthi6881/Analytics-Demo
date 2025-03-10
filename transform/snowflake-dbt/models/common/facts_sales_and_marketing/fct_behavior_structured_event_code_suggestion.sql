@@ -4,10 +4,10 @@
     unique_key='behavior_structured_event_pk',
     tags=["mnpi_exception", "product"],
     on_schema_change='sync_all_columns',
-    snowflake_warehouse=generate_warehouse_name('XL'),
-    post_hook=["{{ update_account_names() }}"]
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 }}
+
 
 {{ simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
@@ -18,7 +18,7 @@
     ('prep_crm_account', 'prep_crm_account'),
     ('dim_installation', 'dim_installation'),
     ('fct_ping_instance_metric', 'fct_ping_instance_metric')
-]) }}
+]) }},
 
 code_suggestion_context AS (
 
@@ -62,11 +62,11 @@ code_suggestion_context AS (
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
-  {% if is_incremental() %}
+    {% if is_incremental() %}
 
       AND fct_behavior_structured_event.behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
 
-  {% endif %}
+    {% endif %}
 
 ),
 
@@ -131,9 +131,7 @@ code_suggestions_with_ultimate_parent_namespaces_and_crm_accounts AS (
     prep_namespace_w_bdg.latest_subscription_name AS subscription_name,
     prep_namespace.namespace_is_internal,
     prep_crm_account.dim_crm_account_id,
-    prep_crm_account.dim_parent_crm_account_id,
-    prep_crm_account.crm_account_name,
-    prep_crm_account.parent_crm_account_name
+    prep_crm_account.dim_parent_crm_account_id
   FROM flattened_namespaces
   LEFT JOIN prep_namespace
     ON flattened_namespaces.namespace_id = prep_namespace.namespace_id
@@ -152,14 +150,10 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas AS (
     ARRAY_AGG(DISTINCT subscription_name) WITHIN GROUP (ORDER BY subscription_name ASC)                   AS subscription_names,
     ARRAY_AGG(DISTINCT dim_crm_account_id) WITHIN GROUP (ORDER BY dim_crm_account_id ASC)                 AS dim_crm_account_ids,
     ARRAY_AGG(DISTINCT dim_parent_crm_account_id) WITHIN GROUP (ORDER BY dim_parent_crm_account_id ASC)   AS dim_parent_crm_account_ids,
-    ARRAY_AGG(DISTINCT crm_account_name) WITHIN GROUP (ORDER BY crm_account_name)                         AS crm_account_names,
-    ARRAY_AGG(DISTINCT parent_crm_account_name) WITHIN GROUP (ORDER BY parent_crm_account_name)           AS parent_crm_account_names,
     ARRAY_SIZE(ultimate_parent_namespace_ids)                                                             AS count_ultimate_parent_namespace_ids,
     ARRAY_SIZE(subscription_names)                                                                        AS count_subscription_names,
     ARRAY_SIZE(dim_crm_account_ids)                                                                       AS count_dim_crm_account_ids,
     ARRAY_SIZE(dim_parent_crm_account_ids)                                                                AS count_dim_parent_crm_account_ids,
-    ARRAY_SIZE(crm_account_names)                                                                         AS count_crm_account_names,
-    ARRAY_SIZE(parent_crm_account_names)                                                                  AS count_parent_crm_account_names,
     MAX(namespace_is_internal)                                                                            AS namespace_is_internal
   FROM code_suggestions_with_ultimate_parent_namespaces_and_crm_accounts
   GROUP BY ALL
@@ -212,9 +206,7 @@ bdg_latest_instance_subscription AS (
     fct_ping_instance_metric.dim_subscription_id,
     prep_subscription.subscription_name,
     prep_subscription.dim_crm_account_id,
-    prep_crm_account.dim_parent_crm_account_id,
-    prep_crm_account.crm_account_name,
-    prep_crm_account.parent_crm_account_name
+    prep_crm_account.dim_parent_crm_account_id
   FROM fct_ping_instance_metric
   LEFT JOIN prep_subscription
     ON fct_ping_instance_metric.dim_subscription_id = prep_subscription.dim_subscription_id
@@ -235,15 +227,11 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm AS (
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.subscription_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.subscription_name ASC)                 AS subscription_names,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_crm_account_id ASC)               AS dim_crm_account_ids,
     ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_parent_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_parent_crm_account_id ASC) AS dim_parent_crm_account_ids,
-    ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.crm_account_name)                       AS crm_account_names,
-    ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.parent_crm_account_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.parent_crm_account_name)         AS parent_crm_account_names,
     COALESCE(context_with_installation_id.is_internal, FALSE)                                                                                                             AS installation_is_internal,
     ARRAY_SIZE(dim_installation_ids)                                                                                                                                      AS count_dim_installation_ids,
     ARRAY_SIZE(subscription_names)                                                                                                                                        AS count_subscription_names,
     ARRAY_SIZE(dim_crm_account_ids)                                                                                                                                       AS count_dim_crm_account_ids,
     ARRAY_SIZE(dim_parent_crm_account_ids)                                                                                                                                AS count_dim_parent_crm_account_ids,
-    ARRAY_SIZE(crm_account_names)                                                                                                                                         AS count_crm_account_names,
-    ARRAY_SIZE(parent_crm_account_names)                                                                                                                                  AS count_parent_crm_account_names,
     ARRAY_SIZE(host_names)                                                                                                                                                AS count_host_names,
     ARRAY_SIZE(product_delivery_types)                                                                                                                                    AS count_product_delivery_types,
     ARRAY_SIZE(product_deployment_types)                                                                                                                                  AS count_product_deployment_types
@@ -266,8 +254,6 @@ combined AS (
     COALESCE(COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.subscription_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.subscription_names), [])                                       AS subscription_names,
     COALESCE(COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.dim_crm_account_ids, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.dim_crm_account_ids), [])                                     AS dim_crm_account_ids,
     COALESCE(COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.dim_parent_crm_account_ids, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.dim_parent_crm_account_ids), [])                       AS dim_parent_crm_account_ids,
-    COALESCE(COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.crm_account_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.crm_account_names), [])                                         AS crm_account_names,
-    COALESCE(COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.parent_crm_account_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.parent_crm_account_names), [])                           AS parent_crm_account_names,
     COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.dim_installation_ids, [])                                                                                                                                    AS dim_installation_ids,
     COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.host_names, [])                                                                                                                                              AS host_names,
     COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.product_delivery_types, [])                                                                                                                                  AS product_delivery_types,
@@ -284,14 +270,6 @@ combined AS (
       COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.count_subscription_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_subscription_names) = 1,
       COALESCE(GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.subscription_names, 0), GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.subscription_names, 0))::VARCHAR, NULL
     )                                                                                                                                                                                                                                    AS subscription_name,
-    IFF(
-      COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.count_crm_account_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_crm_account_names) = 1,
-      COALESCE(GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.crm_account_names, 0), GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.crm_account_names, 0))::VARCHAR, NULL
-    )                                                                                                                                                                                                                                    AS crm_account_name,
-    IFF(
-      COALESCE(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.count_parent_crm_account_names, code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_parent_crm_account_names) = 1,
-      COALESCE(GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.parent_crm_account_names, 0), GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.parent_crm_account_names, 0))::VARCHAR, NULL
-    )                                                                                                                                                                                                                                    AS parent_crm_account_name,
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.count_ultimate_parent_namespace_ids = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas.ultimate_parent_namespace_ids, 0)::VARCHAR, NULL) AS ultimate_parent_namespace_id,
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_dim_installation_ids = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.dim_installation_ids, 0)::VARCHAR, NULL)                       AS dim_installation_id,
     IFF(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.count_host_names = 1, GET(code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm.host_names, 0)::VARCHAR, NULL)                                           AS installation_host_name,

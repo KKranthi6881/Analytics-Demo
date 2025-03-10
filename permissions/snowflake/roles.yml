@@ -6448,7 +6448,10 @@ roles:
         - dev_xs
   - clarussell:
       member_of:
-        - snowflake_analyst
+        - analyst_sales
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
 users:

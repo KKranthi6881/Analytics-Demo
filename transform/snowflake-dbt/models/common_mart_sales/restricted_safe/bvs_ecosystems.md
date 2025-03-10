@@ -88,37 +88,37 @@ Document id.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_created_at %}
+{% docs bvs_ecosystems_update_history_created_at %}
 
 Update history created at date.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_created_by_id %}
+{% docs bvs_ecosystems_update_history_created_by_id %}
 
 Update history created by id.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_created_by_username %}
+{% docs bvs_ecosystems_update_history_created_by_username %}
 
 Update history created by username.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_last_updated_at %}
+{% docs bvs_ecosystems_update_history_last_updated_at %}
 
 Update history last updated at.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_updated_by_id %}
+{% docs bvs_ecosystems_update_history_updated_by_id %}
 
 Update history last updated by id.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_updatehistory_updated_by_username %}
+{% docs bvs_ecosystems_update_history_updated_by_username %}
 
 Update history last updated by username.
 
@@ -166,12 +166,6 @@ Count of VDS modified.
 {% docs bvs_ecosystems_is_discovery_modified %}
 
 Discovery modified.
-
-{% enddocs %}
-
-{% docs bvs_ecosystems_document_id %}
-
-Document identificator.
 
 {% enddocs %}
 

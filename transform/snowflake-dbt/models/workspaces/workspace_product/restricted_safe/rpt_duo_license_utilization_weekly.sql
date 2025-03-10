@@ -101,6 +101,7 @@ sm_dedicated_duo_product_info AS ( --CTE purpose is to get product info about sm
   LEFT JOIN mart_ping_instance AS m
     ON m.dim_installation_id = s.dim_installation_id
     AND m.ping_created_date_week = DATE_TRUNC(week, s.date_actual)
+    AND m.is_last_ping_of_week = TRUE
   WHERE duo.product_deployment IN ('Self-Managed', 'Dedicated')
   GROUP BY ALL
 
@@ -124,6 +125,7 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
   LEFT JOIN mart_ping_instance AS m
     ON m.ping_created_date_week = duo.reporting_week
     AND m.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' -- installation id for Gitlab.com
+    AND m.is_last_ping_of_week = TRUE
   WHERE duo.product_deployment = 'GitLab.com'
   GROUP BY ALL
 

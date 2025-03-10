@@ -1,5 +1,4 @@
 {{ config({
-    "alias": "dim_crm_account",
     "post-hook": "{{ missing_member_column(primary_key = 'unit_primitive_pk')}}"
 }) }}
 

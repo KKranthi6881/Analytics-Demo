@@ -23,7 +23,7 @@ filtered_source as (
         event_id,
         derived_tstamp::DATE AS derived_tstamp_date,
         TRY_PARSE_JSON(contexts) AS contexts
-    {% if target.name in ("prod") -%}
+    {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
 

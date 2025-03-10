@@ -162,6 +162,7 @@ suggestion_level AS (
     requested.dim_crm_account_ids,
     requested.crm_account_names,
     requested.namespace_is_internal,
+    requested.installation_is_internal,
     requested.product_deployment_type,
     requested.gsc_instance_version,
     requested.total_context_size_bytes,

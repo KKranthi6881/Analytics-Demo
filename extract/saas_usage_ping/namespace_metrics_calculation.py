@@ -11,6 +11,7 @@ import math
 import os
 import sys
 from logging import basicConfig, info
+from typing import List
 
 from fire import Fire
 
@@ -32,7 +33,7 @@ class NamespaceMetricsCalculation:
         ping_date=None,
         chunk_no=0,
         number_of_tasks=0,
-        namespace_metrics_filter=None,
+        metrics_to_backfill=None,
         metrics_type="database_namespace_metrics",
     ):
         if ping_date is not None:
@@ -42,10 +43,10 @@ class NamespaceMetricsCalculation:
 
         self.start_date_28 = self.end_date - datetime.timedelta(28)
 
-        if namespace_metrics_filter is not None:
-            self.metrics_backfill_filter = namespace_metrics_filter
+        if metrics_to_backfill is not None:
+            self.metrics_to_backfill = metrics_to_backfill
         else:
-            self.metrics_backfill_filter = []
+            self.metrics_to_backfill = []
 
         self.metrics_type = metrics_type.replace("_backfill", "")
 
@@ -70,22 +71,6 @@ class NamespaceMetricsCalculation:
             "ping_date, "
             "_uploaded_at) "
         )
-
-    def get_queries(self, file_name: str) -> dict:
-        """
-        Load metadata from .json file from the file system
-        param file_name: str
-        return: dict
-        """
-        full_path = os.path.join(os.path.dirname(__file__), file_name)
-
-        return self.utils.load_from_json_file(file_name=full_path)
-
-    def get_filter(self) -> list:
-        """
-        getter for metrics filter
-        """
-        return self.metrics_backfill_filter
 
     @staticmethod
     def filter_metrics(filter_list: list):
@@ -262,26 +247,19 @@ class NamespaceMetricsCalculation:
 
         self.upload(query_dict=query_dict, conn=connection)
 
-        info(f"...End loading metrics: {metric_name}")
+        info(f"...End loading metric: {metric_name}")
 
     @staticmethod
-    def get_metrics_no(
-        queries: dict, metrics_filter=lambda _: True, run_backfill: bool = False
-    ) -> int:
+    def get_query_count(queries: dict, run_backfill: bool = False) -> int:
         """
         Get number of metrics
         """
-        if run_backfill:
-            res = len([x for x in queries if metrics_filter(x)])
-            info(f"BACKFILL: Will process: {res} queries")
-        else:
-            res = len(queries)
-            info(f"REGULAR: Will process: {res} queries")
-        return res
+        run_type = "BACKFILL" if run_backfill else "REGULAR"
+        query_count = len(queries)
+        info(f"{run_type}: Will process: {query_count} queries")
+        return query_count
 
-    def calculate(
-        self, queries: dict, metrics_filter=lambda _: True, run_backfill: bool = False
-    ) -> None:
+    def calculate(self, queries: dict, run_backfill: bool = False) -> None:
         """
         Get the list of queries in json file format
         and execute it on Snowflake to calculate
@@ -289,35 +267,70 @@ class NamespaceMetricsCalculation:
         """
         connection = self.engine_factory.connect()
 
-        metrics_no = self.get_metrics_no(
-            queries=queries, metrics_filter=metrics_filter, run_backfill=run_backfill
-        )
-        i: int = 0
+        query_count = self.get_query_count(queries=queries, run_backfill=run_backfill)
 
-        for instance_namespace_query in queries:
-
-            if metrics_filter(instance_namespace_query):
-                i += 1
-                info(f"...Metrics counter: {i}/{metrics_no}")
-
-                self.process(query_dict=instance_namespace_query, connection=connection)
+        for i, query_dict in enumerate(queries):
+            info(f"...Query counter: {i}/{query_count}")
+            self.process(query_dict=query_dict, connection=connection)
 
         connection.close()
         self.engine_factory.dispose()
 
-    def run(self, metrics_filter=lambda _: True, run_backfill: bool = False):
+    def filter_backfill_queries(self, queries: List[dict]) -> List[dict]:
         """
-        Run metrics calculation.
-        Take a dictionary of the following type and run each
-        query to then upload to a table in raw.
-        {
-            ping_name:
-            {
-              query_base: sql_query,
-              level: namespace,
-              between: true
-            }
-        }
+        Filters queries based on what metrics were passed into DAG for backfill
+
+        Args:
+            queries: List of query dictionaries to filter
+
+        Returns:
+            List of filtered query dictionaries that match backfill criteria
+        """
+        return [
+            query
+            for query in queries
+            if query.get("time_window_query")
+            and query.get("counter_name") in self.metrics_to_backfill
+        ]
+
+    def read_namespace_queries(self, file_name: str) -> List[dict]:
+        """
+        Read in namespace query json file from the file system
+        param file_name: str
+        return: dict
+        """
+        full_path = os.path.join(os.path.dirname(__file__), file_name)
+
+        return self.utils.load_from_json_file(file_name=full_path)
+
+    def get_namespace_queries(self, run_backfill: bool):
+        """
+        Read in namespace file
+        If backfilling, filter for only the metrics passed via Airflow
+        Lastly, return only the query chunk corresponding to the Airflow task
+        """
+        namespace_queries = self.read_namespace_queries(
+            file_name=self.utils.config[self.metrics_type]["source_file"]
+        )
+
+        if run_backfill:
+            namespace_queries = self.filter_backfill_queries(namespace_queries)
+
+        info(f"\nNumber of namespace_queries in total: {len(namespace_queries)}")
+        start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
+        namespace_queries = namespace_queries[start_slice:end_slice]
+        info(f"\nNumber of namespace_queries in this chunk: {len(namespace_queries)}")
+        return namespace_queries
+
+    def run(self, run_backfill: bool = False):
+        """
+        The main function in this module
+
+        Does the following:
+        1. If internal namespace, create the namespace query file
+            - For database namespace, the namespace query file already exists in the repo
+        2. read in the namespace query file
+        3. Run each query in Snowflake and upload the results in a Snowflake table
         """
 
         info("<<<START PROCESSING>>>")
@@ -328,18 +341,13 @@ class NamespaceMetricsCalculation:
 
         if self.metrics_type == "internal_events_namespace_metrics":
             internal_events = InternalEventsNamespaceMetrics()
+            # for internal_namespace create file that looks like database_namespace_queries.json
             internal_events.generate(is_backfill=run_backfill)
 
-        namespace_queries = self.get_queries(
-            file_name=self.utils.config[self.metrics_type]["source_file"]
-        )
-
-        start_slice, end_slice = self.chunks(namespace_size=len(namespace_queries))
-        namespace_queries = namespace_queries[start_slice:end_slice]
+        namespace_queries = self.get_namespace_queries(run_backfill)
 
         self.calculate(
             queries=namespace_queries,
-            metrics_filter=metrics_filter,
             run_backfill=run_backfill,
         )
 
@@ -350,14 +358,7 @@ class NamespaceMetricsCalculation:
         Routine to back-filling
         data for instance_namespace_metrics ping
         """
-
-        # pick up metrics from the parameter list
-        # and only if time_window_query == False
-        namespace_filter_list = self.get_filter()
-
-        namespace_filter = self.filter_metrics(filter_list=namespace_filter_list)
-
-        self.run(metrics_filter=namespace_filter, run_backfill=True)
+        self.run(run_backfill=True)
 
 
 if __name__ == "__main__":

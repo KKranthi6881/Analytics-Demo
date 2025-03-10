@@ -430,6 +430,9 @@ models:
         +materialized: table
         +schema: sirt_alertapp
 
+      servicenow_prd:
+        +schema: servicenow_prd
+
       snowflake:
         +schema: snowflake
 
@@ -502,6 +505,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common
@@ -740,6 +750,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance

@@ -100,6 +100,7 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.installation_host_name,
     code_suggestions_context.product_deployment_type,
     code_suggestions_context.namespace_is_internal,
+    code_suggestions_context.installation_is_internal,
     code_suggestions_context.gsc_instance_version,
     code_suggestions_context.total_context_size_bytes,
     code_suggestions_context.content_above_cursor_size_bytes,
@@ -113,7 +114,6 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.debounce_interval,
     code_suggestions_context.region,
     code_suggestions_context.resolution_strategy
-
   FROM code_suggestions_context
   INNER JOIN fct_behavior_structured_event
     ON code_suggestions_context.behavior_structured_event_pk = fct_behavior_structured_event.behavior_structured_event_pk

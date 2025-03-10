@@ -3171,6 +3171,8 @@ models:
       - name: dim_ci_runner_id
         description: ID of the runner with which the CI build has been run.
       - name: dim_ci_stage_id
+      - name: scheduling_type
+        description: '{{ doc("scheduling_type") }}'
 
   - name: dim_issue
     description: '{{ doc("dim_issue") }}'
@@ -7477,6 +7479,7 @@ models:
             - metrics_path
             - redis_event
             - filter_label
+            - filter_property
     columns:
       - name: is_health_scoring_metric
         description: '{{ doc("is_health_score_metric") }}'
@@ -11326,6 +11329,8 @@ models:
       description: '{{ doc("code_suggestions_installation_host_name") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: suggestion_source
       description: ' {{ doc("code_suggestions_suggestion_source") }} '
     - name: is_invoked

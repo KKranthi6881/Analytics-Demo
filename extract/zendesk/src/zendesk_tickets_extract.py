@@ -171,14 +171,14 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     """
     all_ticket_ids = []
 
-    # Break into 14-day chunks for better manageability
-    chunk_size = timedelta(days=14)
+    # Break into 30-day chunks for better manageability
+    chunk_size = timedelta(days=30)
     current_start = start_datetime
 
     chunk_number = 1
-    total_chunks = ((end_datetime - start_datetime).days // 14) + 1
+    total_chunks = ((end_datetime - start_datetime).days // 30) + 1
     logger.info(
-        f"Breaking retrieval into approximately {total_chunks} chunks of 14 days each"
+        f"Breaking retrieval into approximately {total_chunks} chunks of 30 days each"
     )
 
     while current_start < end_datetime:

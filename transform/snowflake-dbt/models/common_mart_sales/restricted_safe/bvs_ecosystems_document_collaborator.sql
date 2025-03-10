@@ -19,7 +19,7 @@ WITH base AS (
 
 ), formatted AS (
 
-  SELECT id                               AS id,
+  SELECT id                               AS document_id,
          VALUE:"id"::NUMBER               AS collaborator_id,
          VALUE:"accessLevel"::VARCHAR     AS access_level,
          VALUE:"documentVisible"::BOOLEAN AS document_visible,

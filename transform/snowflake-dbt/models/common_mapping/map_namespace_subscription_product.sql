@@ -67,7 +67,7 @@ between the subscription_created_datetime (adjusted for the first version of a s
       )
     }} AS primary_key,
     prep_date.is_current_date,
-    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)                                                                                                                                                                                                                                                                                                                                                                                       AS is_positive_mrr
+    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)       AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN prep_charge_mrr_daily
     ON prep_charge_mrr_daily_latest.dim_subscription_id_original = prep_charge_mrr_daily.dim_subscription_id_original

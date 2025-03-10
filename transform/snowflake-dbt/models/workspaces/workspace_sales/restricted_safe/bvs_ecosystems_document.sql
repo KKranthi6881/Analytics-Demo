@@ -7,7 +7,7 @@
 WITH base AS (
 
   SELECT * EXCLUDE collaborators
-  FROM {{ ref('ecosystems_document') }}
+  FROM {{ ref("ecosystems_document_source") }}
 
 )
 

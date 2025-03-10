@@ -7,7 +7,7 @@
 WITH base AS (
 
   SELECT *
-  FROM {{ ref('ecosystems_cva') }}
+  FROM {{ ref("ecosystems_collaborative_value_assessment_source") }}
 
 )
 

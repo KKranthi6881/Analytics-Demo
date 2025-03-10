@@ -136,6 +136,8 @@ Timestamp when the record is extracted.
 A CSV report providing ViViEN Analytics for every CVA document, similar to ViViEN insights portal within the Ecosystems platform.
 More details in the [document](https://www.ecosystems.us/clients/eco/EcoPublicAPIs.pdf).
 
+Documentation [Collaborative Value Assessment](https://www.ecosystems.io/collaborative-value-assessment).
+
 {% enddocs %}
 
 

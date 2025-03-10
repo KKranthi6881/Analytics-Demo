@@ -9,7 +9,7 @@ WITH base AS (
 
   SELECT document_id,
          collaborators
-  FROM {{ ref('ecosystems_document') }}
+  FROM {{ ref("ecosystems_document_source") }}
 
 ), extracted AS (
 

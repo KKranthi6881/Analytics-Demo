@@ -168,7 +168,7 @@ models:
         description: '{{ doc("bvs_ecosystems_update_history_updated_by_username") }}'
       - name: uploaded_at
         description: '{{ doc("bvs_ecosystems_uploaded_at") }}'
-  - name: bvs_ecosystems_cva
+  - name: bvs_ecosystems_collaborative_value_assessment
     description: '{{ doc("bvs_ecosystems_cva") }}'
     columns:
       - name: account_name

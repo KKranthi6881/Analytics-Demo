@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: ecosystems_document
+  - name: ecosystems_document_source
     description: '{{ doc("ecosystems_document") }}'
     columns:
       - name: account_name
@@ -55,7 +55,7 @@ models:
         description: '{{ doc("ecosystems_uploaded_at") }}'
         data_tests:
           - not_null
-  - name: ecosystems_cva
+  - name: ecosystems_collaborative_value_assessment_source
     description: '{{ doc("ecosystems_cva") }}'
     columns:
       - name: account_name 

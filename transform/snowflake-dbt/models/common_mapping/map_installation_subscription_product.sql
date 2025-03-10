@@ -169,11 +169,11 @@ between the subscription_created_datetime (adjusted for the first version of a s
 
   SELECT DISTINCT
     prep_charge_mrr_daily_latest.date_actual,
-    COALESCE(subscriptions_ping.dim_subscription_id, subscriptions_charge.dim_subscription_id)                                                                                                                                                                                                                                                                                                                                                                                                                 AS dim_subscription_id,
-    COALESCE(subscriptions_ping.dim_subscription_id_original, subscriptions_charge.dim_subscription_id_original)                                                                                                                                                                                                                                                                                                                                                                                               AS dim_subscription_id_original,
+    COALESCE(subscriptions_ping.dim_subscription_id, subscriptions_charge.dim_subscription_id)                    AS dim_subscription_id,
+    COALESCE(subscriptions_ping.dim_subscription_id_original, subscriptions_charge.dim_subscription_id_original)  AS dim_subscription_id_original,
     joined.dim_installation_id,
     subscriptions_ping.dim_crm_account_id,
-    COALESCE(subscriptions_ping.subscription_version, subscriptions_charge.subscription_version)                                                                                                                                                                                                                                                                                                                                                                                                               AS subscription_version,
+    COALESCE(subscriptions_ping.subscription_version, subscriptions_charge.subscription_version)                  AS subscription_version,
     prep_charge_mrr_daily_latest.dim_product_detail_id,
     prep_charge_mrr_daily_latest.charge_type,
     {{ dbt_utils.generate_surrogate_key([
@@ -182,9 +182,9 @@ between the subscription_created_datetime (adjusted for the first version of a s
         'COALESCE(subscriptions_ping.dim_subscription_id, subscriptions_charge.dim_subscription_id)',
         'prep_charge_mrr_daily_latest.dim_product_detail_id'
       ]) 
-    }} AS primary_key,
+    }}                                                                                                            AS primary_key,
     prep_date.is_current_date,
-    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)                                                                                                                                                                                                                                                                                                                                                                                                                                        AS is_positive_mrr
+    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)                                           AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN joined
     ON prep_charge_mrr_daily_latest.dim_subscription_id_original = joined.dim_subscription_id_original

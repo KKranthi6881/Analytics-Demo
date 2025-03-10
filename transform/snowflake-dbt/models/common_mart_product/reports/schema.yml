@@ -1580,7 +1580,9 @@ models:
     - name: namespace_creator_jtbd
       description: JTBD selected indicated by the creator of the ultimate parent namespace.  
     - name: namespace_creator_is_first_order_person
-      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from dim_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+    - name: namespace_creator_sales_segment
+      description: Functional analytics team owner is Marketing Analytics. Sales Segment Name field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. This join is ultimately is created by matching email addresses.
     - name: days_since_namespace_creation_at_first_plan_event_date
       description: Date difference in days between ultimate parent namespace creation and first Gitlab.com event triggered in Stage. This does not include events triggered in Learn GitLab projects.
     - name: days_since_namespace_creation_at_first_secure_event_date

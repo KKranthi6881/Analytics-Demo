@@ -36,7 +36,7 @@ FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", 
 config_dict = os.environ.copy()
 
 # Constants
-BATCH_SIZE = 1000  # Increased batch size for faster extraction
+BATCH_SIZE = 100000  # Increased batch size for faster extraction
 MAX_RETRIES = 5
 RETRY_WAIT_TIME = 60  # seconds to wait between retries
 
@@ -335,7 +335,7 @@ def extract_tickets(ticket_ids, auth):
         logger.info(
             f"Large ticket set detected ({len(ticket_ids)} tickets). Processing in multi-level batches."
         )
-        chunk_size = 5000  # Process 5000 tickets at a time
+        chunk_size = 10000  # Process 5000 tickets at a time
         for i in range(0, len(ticket_ids), chunk_size):
             chunk = ticket_ids[i : i + chunk_size]
             logger.info(
@@ -371,7 +371,7 @@ def extract_tickets_batch(ticket_ids, auth):
     tickets = []
 
     # Process tickets in batches to avoid rate limiting
-    batch_size = 100  # Zendesk recommends max 100 IDs for show_many endpoint
+    batch_size = 1000  # Zendesk recommends max 100 IDs for show_many endpoint
     total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
 
     for i in range(0, len(ticket_ids), batch_size):
@@ -473,7 +473,7 @@ def process_tickets_in_chunks(tickets, custom_field_values):
         pd.DataFrame: Processed DataFrame
     """
     logger.info(f"Processing {len(tickets)} tickets in chunks")
-    chunk_size = 5000
+    chunk_size = 10000
     all_processed_dfs = []
 
     for i in range(0, len(tickets), chunk_size):

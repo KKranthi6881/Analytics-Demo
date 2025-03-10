@@ -1,6 +1,6 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Includes proper cursor-based pagination for Zendesk API searches.
+Uses the same column structure and processing as the existing zendesk_tickets_refactor.py.
 """
 
 import os
@@ -86,92 +86,53 @@ def create_auth():
     return (f"{ZENDESK_API_EMAIL}/token", ZENDESK_API_TOKEN)
 
 
-def extract_tickets(start_time, end_time, auth):
+def get_custom_field_values(auth):
     """
-    Extract tickets from Zendesk API with proper pagination handling
+    Get custom field values for the Transaction issue type field
 
     Args:
-        start_time (str): Start time in Zendesk API format
-        end_time (str): End time in Zendesk API format
         auth (tuple): Authentication tuple (username, api_token)
 
     Returns:
-        list: List of ticket dictionaries
+        list: List of custom field values
     """
-    all_tickets = []
+    logger.info("Retrieving custom field values")
+    custom_field_values = []
 
-    # Fixed approach for extracting tickets using proper cursor pagination
-    # First get all ticket IDs in the given time range
-    ticket_ids = get_ticket_ids(start_time, end_time, auth)
+    try:
+        # Get the ticket field with ID 360020421853 (Transaction issue type)
+        url = f"{ZENDESK_API_URL}/api/v2/ticket_fields/360020421853.json"
 
-    if not ticket_ids:
-        logger.info("No tickets found in the specified time range")
-        return []
-
-    # Then retrieve full ticket details for each ID
-    logger.info(f"Retrieving full details for {len(ticket_ids)} tickets")
-
-    # Process tickets in batches to avoid rate limiting
-    batch_size = 25  # Smaller batch size for show_many endpoint
-    for i in range(0, len(ticket_ids), batch_size):
-        batch = ticket_ids[i : i + batch_size]
-        batch_num = i // batch_size + 1
-        total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
-
-        logger.info(
-            f"Processing batch {batch_num}/{total_batches} (tickets {i+1}-{min(i+batch_size, len(ticket_ids))})"
+        response = requests.get(
+            url, auth=auth, headers={"Content-Type": "application/json"}
         )
 
-        retry_count = 0
-        success = False
+        response.raise_for_status()
+        data = response.json()
+        ticket_field = data.get("ticket_field", {})
 
-        while not success and retry_count < MAX_RETRIES:
-            try:
-                # Use show_many endpoint to get multiple tickets at once
-                comma_separated_ids = ",".join(map(str, batch))
-                url = f"{ZENDESK_API_URL}/api/v2/tickets/show_many.json?ids={comma_separated_ids}"
+        # Extract custom field options
+        custom_field_options = ticket_field.get("custom_field_options", [])
 
-                response = requests.get(
-                    url, auth=auth, headers={"Content-Type": "application/json"}
-                )
+        if custom_field_options:
+            for option in custom_field_options:
+                if "value" in option:
+                    custom_field_values.append(option["value"])
 
-                response.raise_for_status()
-                data = response.json()
-                tickets = data.get("tickets", [])
+            logger.info(f"Retrieved {len(custom_field_values)} custom field values")
+        else:
+            logger.info("No custom field options found for Transaction issue type")
 
-                if tickets:
-                    all_tickets.extend(tickets)
-                    logger.info(
-                        f"Retrieved {len(tickets)} tickets in batch {batch_num}"
-                    )
+    except requests.exceptions.RequestException as e:
+        logger.warning(f"Error fetching custom field values: {str(e)}")
+        logger.info("Continuing without custom field values")
 
-                success = True
-
-            except requests.exceptions.RequestException as e:
-                retry_count += 1
-                logger.warning(
-                    f"Error fetching tickets batch {batch_num}: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
-                )
-
-                if retry_count >= MAX_RETRIES:
-                    logger.error(
-                        f"Max retries reached for batch {batch_num}. Skipping."
-                    )
-                    break
-
-                # Sleep before retrying
-                time.sleep(RETRY_WAIT_TIME)
-
-        # Sleep between batches to avoid rate limiting
-        time.sleep(1)
-
-    logger.info(f"Total tickets retrieved: {len(all_tickets)}")
-    return all_tickets
+    return custom_field_values
 
 
 def get_ticket_ids(start_time, end_time, auth):
     """
-    Get ticket IDs updated within a specific time range using cursor pagination
+    Get ticket IDs updated within a specific time range using incremental API with cursor pagination
 
     Args:
         start_time (str): Start time in Zendesk API format
@@ -276,57 +237,328 @@ def get_ticket_ids(start_time, end_time, auth):
     return ticket_ids
 
 
-def process_tickets(tickets):
+def extract_tickets(ticket_ids, auth):
     """
-    Process tickets data for loading to Snowflake
+    Extract tickets from Zendesk API
+
+    Args:
+        ticket_ids (list): List of ticket IDs
+        auth (tuple): Authentication tuple (username, api_token)
+
+    Returns:
+        list: List of ticket dictionaries
+    """
+    all_tickets = []
+
+    # Process tickets in batches to avoid rate limiting
+    batch_size = 25  # Smaller batch size for show_many endpoint
+    total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
+
+    for i in range(0, len(ticket_ids), batch_size):
+        batch = ticket_ids[i : i + batch_size]
+        batch_num = i // batch_size + 1
+
+        logger.info(
+            f"Processing batch {batch_num}/{total_batches} (tickets {i+1}-{min(i+batch_size, len(ticket_ids))})"
+        )
+
+        retry_count = 0
+        success = False
+
+        while not success and retry_count < MAX_RETRIES:
+            try:
+                # Use show_many endpoint to get multiple tickets at once
+                comma_separated_ids = ",".join(map(str, batch))
+                url = f"{ZENDESK_API_URL}/api/v2/tickets/show_many.json?ids={comma_separated_ids}"
+
+                response = requests.get(
+                    url, auth=auth, headers={"Content-Type": "application/json"}
+                )
+
+                response.raise_for_status()
+                data = response.json()
+                tickets = data.get("tickets", [])
+
+                if tickets:
+                    all_tickets.extend(tickets)
+                    logger.info(
+                        f"Retrieved {len(tickets)} tickets in batch {batch_num}"
+                    )
+
+                success = True
+
+            except requests.exceptions.RequestException as e:
+                retry_count += 1
+                logger.warning(
+                    f"Error fetching tickets batch {batch_num}: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
+                )
+
+                if retry_count >= MAX_RETRIES:
+                    logger.error(
+                        f"Max retries reached for batch {batch_num}. Skipping."
+                    )
+                    break
+
+                # Sleep before retrying
+                time.sleep(RETRY_WAIT_TIME)
+
+        # Sleep between batches to avoid rate limiting
+        time.sleep(1)
+
+    logger.info(f"Total tickets retrieved: {len(all_tickets)}")
+    return all_tickets
+
+
+def process_tickets(tickets, custom_field_values):
+    """
+    Process tickets data for loading to Snowflake, matching the existing zendesk_tickets_refactor.py format
 
     Args:
         tickets (list): List of ticket dictionaries
+        custom_field_values (list): List of custom field values for Transaction issue type
 
     Returns:
         pd.DataFrame: Processed DataFrame ready for Snowflake
     """
     logger.info("Processing tickets data")
 
-    # Convert list of dictionaries to DataFrame
-    df = pd.DataFrame(tickets)
-
-    if df.empty:
+    if not tickets:
         logger.warning("No tickets data to process")
-        return df
+        return pd.DataFrame()
 
-    # Make column names uppercase to match existing pattern
-    df.columns = map(str.upper, df.columns)
+    # Convert list of dictionaries to DataFrame
+    df_tickets = pd.DataFrame(tickets)
 
-    # Handle nested JSON fields
-    for column in df.columns:
-        # Convert list columns to JSON strings
-        if df[column].apply(lambda x: isinstance(x, list)).any():
-            df[column] = df[column].apply(
-                lambda x: json.dumps(x) if isinstance(x, list) else x
-            )
+    # Convert column names to uppercase
+    df_tickets.columns = map(str.upper, df_tickets.columns)
 
-        # Convert dict columns to JSON strings
-        if df[column].apply(lambda x: isinstance(x, dict)).any():
-            df[column] = df[column].apply(
-                lambda x: json.dumps(x) if isinstance(x, dict) else x
-            )
+    # Process tickets and extract fields matching existing implementation
+    output_list = []
 
-    output_list_ticket_field = []
-    # Process custom fields (keeping the format consistent with existing code)
-    if "CUSTOM_FIELDS" in df.columns:
-        # Process any specific custom fields if needed
-        pass
+    logger.info("Transformation in progress...")
+    for ind in df_tickets.index:
+        # Extract all fields in the same order as the existing implementation
+        # Use get() method to handle missing columns gracefully
+        row_data = {
+            "ALLOW_ATTACHMENTS": df_tickets.get(
+                "ALLOW_ATTACHMENTS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "ALLOW_CHANNELBACK": df_tickets.get(
+                "ALLOW_CHANNELBACK", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "ASSIGNEE_ID": df_tickets.get(
+                "ASSIGNEE_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "BRAND_ID": df_tickets.get("BRAND_ID", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "COLLABORATOR_IDS": df_tickets.get(
+                "COLLABORATOR_IDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "CREATED_AT": df_tickets.get(
+                "CREATED_AT", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "CUSTOM_FIELDS": df_tickets.get(
+                "CUSTOM_FIELDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "DESCRIPTION": df_tickets.get(
+                "DESCRIPTION", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "DUE_AT": df_tickets.get("DUE_AT", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "EMAIL_CC_IDS": df_tickets.get(
+                "EMAIL_CC_IDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "EXTERNAL_ID": df_tickets.get(
+                "EXTERNAL_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "FOLLOWER_IDS": df_tickets.get(
+                "FOLLOWER_IDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "FOLLOWUP_IDS": df_tickets.get(
+                "FOLLOWUP_IDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "FORUM_TOPIC_ID": df_tickets.get(
+                "FORUM_TOPIC_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "GENERATED_TIMESTAMP": df_tickets.get(
+                "GENERATED_TIMESTAMP", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "GROUP_ID": df_tickets.get("GROUP_ID", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "HAS_INCIDENTS": df_tickets.get(
+                "HAS_INCIDENTS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "ID": df_tickets.get("ID", pd.Series([None] * len(df_tickets)))[ind],
+            "IS_PUBLIC": df_tickets.get(
+                "IS_PUBLIC", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "ORGANIZATION_ID": df_tickets.get(
+                "ORGANIZATION_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "PRIORITY": df_tickets.get("PRIORITY", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "PROBLEM_ID": df_tickets.get(
+                "PROBLEM_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "RECIPIENT": df_tickets.get(
+                "RECIPIENT", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "REQUESTER_ID": df_tickets.get(
+                "REQUESTER_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "SATISFACTION_RATING": df_tickets.get(
+                "SATISFACTION_RATING", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "SHARING_AGREEMENT_IDS": df_tickets.get(
+                "SHARING_AGREEMENT_IDS", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "STATUS": df_tickets.get("STATUS", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "SUBJECT": df_tickets.get("SUBJECT", pd.Series([None] * len(df_tickets)))[
+                ind
+            ],
+            "SUBMITTER_ID": df_tickets.get(
+                "SUBMITTER_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "TAGS": df_tickets.get("TAGS", pd.Series([None] * len(df_tickets)))[ind],
+            "TICKET_FORM_ID": df_tickets.get(
+                "TICKET_FORM_ID", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "TYPE": df_tickets.get("TYPE", pd.Series([None] * len(df_tickets)))[ind],
+            "UPDATED_AT": df_tickets.get(
+                "UPDATED_AT", pd.Series([None] * len(df_tickets))
+            )[ind],
+            "URL": df_tickets.get("URL", pd.Series([None] * len(df_tickets)))[ind],
+            "VIA": df_tickets.get("VIA", pd.Series([None] * len(df_tickets)))[ind],
+        }
 
-    # Ensure sensitive fields are removed/redacted
-    if "DESCRIPTION" in df.columns:
-        df["DESCRIPTION"] = None
+        # Process custom fields like in the original implementation
+        CUSTOM_FIELDS = row_data["CUSTOM_FIELDS"] or []
+        CUSTOM_FIELDS_OUT = []
 
-    if "SUBJECT" in df.columns:
-        df["SUBJECT"] = None
+        for key in CUSTOM_FIELDS:
+            if key.get("id") is None and key.get("value") is None:
+                continue
+            else:
+                # Check if the value matches any of the custom field values we're interested in
+                if key.get("value") in custom_field_values:
+                    CUSTOM_FIELDS_DICT_REC = {
+                        "id": key.get("id"),
+                        "value": key.get("value"),
+                    }
+                    CUSTOM_FIELDS_OUT.append(CUSTOM_FIELDS_DICT_REC)
 
-    logger.info(f"Processed {len(df)} tickets records")
-    return df
+        # Ensure we have at least one custom field entry, even if empty
+        if len(CUSTOM_FIELDS_OUT) == 0:
+            CUSTOM_FIELDS_OUT = [{}]
+
+        # Create the row list in the exact same order as the original implementation
+        row_list = [
+            row_data["ALLOW_ATTACHMENTS"],
+            row_data["ALLOW_CHANNELBACK"],
+            row_data["ASSIGNEE_ID"],
+            row_data["BRAND_ID"],
+            row_data["COLLABORATOR_IDS"],
+            row_data["CREATED_AT"],
+            CUSTOM_FIELDS_OUT,
+            None,  # DESCRIPTION - explicitly set to None as in original
+            row_data["DUE_AT"],
+            row_data["EMAIL_CC_IDS"],
+            row_data["EXTERNAL_ID"],
+            row_data["FOLLOWER_IDS"],
+            row_data["FOLLOWUP_IDS"],
+            row_data["FORUM_TOPIC_ID"],
+            row_data["GENERATED_TIMESTAMP"],
+            row_data["GROUP_ID"],
+            row_data["HAS_INCIDENTS"],
+            row_data["ID"],
+            row_data["IS_PUBLIC"],
+            row_data["ORGANIZATION_ID"],
+            row_data["PRIORITY"],
+            row_data["PROBLEM_ID"],
+            row_data["RECIPIENT"],
+            row_data["REQUESTER_ID"],
+            row_data["SATISFACTION_RATING"],
+            row_data["SHARING_AGREEMENT_IDS"],
+            row_data["STATUS"],
+            None,  # SUBJECT - explicitly set to None as in original
+            row_data["SUBMITTER_ID"],
+            row_data["TAGS"],
+            row_data["TICKET_FORM_ID"],
+            row_data["TYPE"],
+            row_data["UPDATED_AT"],
+            row_data["URL"],
+            row_data["VIA"],
+        ]
+
+        output_list.append(row_list)
+
+    # Create output DataFrame with the exact same column names as original implementation
+    output_df = pd.DataFrame(
+        output_list,
+        columns=[
+            "ALLOW_ATTACHMENTS",
+            "ALLOW_CHANNELBACK",
+            "ASSIGNEE_ID",
+            "BRAND_ID",
+            "COLLABORATOR_IDS",
+            "CREATED_AT",
+            "CUSTOM_FIELDS",
+            "DESCRIPTION",
+            "DUE_AT",
+            "EMAIL_CC_IDS",
+            "EXTERNAL_ID",
+            "FOLLOWER_IDS",
+            "FOLLOWUP_IDS",
+            "FORUM_TOPIC_ID",
+            "GENERATED_TIMESTAMP",
+            "GROUP_ID",
+            "HAS_INCIDENTS",
+            "ID",
+            "IS_PUBLIC",
+            "ORGANIZATION_ID",
+            "PRIORITY",
+            "PROBLEM_ID",
+            "RECIPIENT",
+            "REQUESTER_ID",
+            "SATISFACTION_RATING",
+            "SHARING_AGREEMENT_IDS",
+            "STATUS",
+            "SUBJECT",
+            "SUBMITTER_ID",
+            "TAGS",
+            "TICKET_FORM_ID",
+            "TYPE",
+            "UPDATED_AT",
+            "URL",
+            "VIA",
+        ],
+    )
+
+    # Transform None to Null in dictionaries, matching the original implementation
+    for index, row in output_df.iterrows():
+        # Process SATISFACTION_RATING
+        rating = row["SATISFACTION_RATING"]
+        if isinstance(rating, dict):
+            for key in rating:
+                if rating[key] is None:
+                    rating[key] = "null"
+            output_df.at[index, "SATISFACTION_RATING"] = rating
+
+        # Process VIA
+        via = row["VIA"]
+        if via is not None:
+            via = str(via)
+            via = via.replace("None", "'null'")
+            output_df.at[index, "VIA"] = via
+
+    logger.info(f"Processed {len(output_df)} tickets records")
+    return output_df
 
 
 def upload_to_snowflake(df):
@@ -383,19 +615,28 @@ def main():
     # Create authentication for API calls
     auth = create_auth()
 
+    # Get custom field values for Transaction issue type
+    custom_field_values = get_custom_field_values(auth)
+
     logger.info(f"Extracting tickets updated between {start_time} and {end_time}")
 
-    # Extract tickets from Zendesk API
-    tickets = extract_tickets(start_time, end_time, auth)
+    # Get ticket IDs
+    ticket_ids = get_ticket_ids(start_time, end_time, auth)
 
-    if tickets:
-        # Process the tickets data
-        df = process_tickets(tickets)
+    if ticket_ids:
+        # Extract tickets from Zendesk API
+        tickets = extract_tickets(ticket_ids, auth)
 
-        # Upload to Snowflake
-        upload_to_snowflake(df)
+        if tickets:
+            # Process the tickets data
+            df = process_tickets(tickets, custom_field_values)
+
+            # Upload to Snowflake
+            upload_to_snowflake(df)
+        else:
+            logger.info("No tickets to process")
     else:
-        logger.info("No tickets to process")
+        logger.info("No ticket IDs found to process")
 
     logger.info("Zendesk tickets extraction and loading completed successfully")
 

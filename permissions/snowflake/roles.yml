@@ -1503,6 +1503,7 @@ roles:
             - prod.workspace_people
             - prod.workspace_product
             - prod.workspace_sales
+            - prod.workspace_security
         tables:
           read:
             - prod.common.*
@@ -1524,6 +1525,7 @@ roles:
             - prod.workspace_people.*
             - prod.workspace_product.*
             - prod.workspace_sales.*
+            - prod.workspace_security.*
   - prod_reporting_safe:
       privileges:
         databases:
@@ -1631,6 +1633,7 @@ roles:
             - prod.workspace_marketing
             - prod.workspace_product
             - prod.workspace_sales
+            - prod.workspace_security
             - prod.workspace_engineering
             - prod.workspace_people
             - prep.dbt
@@ -1664,6 +1667,7 @@ roles:
             - prod.workspace_marketing.*
             - prod.workspace_product.*
             - prod.workspace_sales.*
+            - prod.workspace_security.*
             - prod.workspace_engineering.*
             - prod.workspace_people.*
             - prep.dbt.*

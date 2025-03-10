@@ -6155,7 +6155,7 @@ roles:
       owns:
         databases:
           - tgupta_prep
-          - jtgupta_prod
+          - tgupta_prod
         schemas:
           - tgupta_prep.*
           - tgupta_prod.*

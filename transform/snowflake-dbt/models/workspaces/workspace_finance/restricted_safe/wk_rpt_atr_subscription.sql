@@ -127,14 +127,14 @@ ramp_deals AS (
         prep.product_delivery_type,
         prep.opportunity_term_group,
         prep.dim_crm_opportunity_id,
-        mart_crm_opportunity.sales_type,
+        mart_crm_opportunity.subscription_type,
         mart_crm_opportunity.opportunity_category,
         prep.dim_crm_account_id, 
         prep.parent_crm_account_name,
         CASE 
             WHEN opportunity_term_prep.opportunity_term_prep IS NULL 
                 THEN prep.current_term
-            WHEN (mart_crm_opportunity.opportunity_category = 'Standard' AND IFNULL(mart_crm_opportunity.sales_type, 'Renewal') IN ('New Business', 'Renewal'))
+            WHEN (mart_crm_opportunity.opportunity_category = 'Standard' AND IFNULL(mart_crm_opportunity.subscription_type, 'Renewal') IN ('New Business', 'Renewal'))
                 OR mart_crm_opportunity.opportunity_category LIKE '%Ramp Deal%' 
                 THEN opportunity_term_prep.opportunity_term_prep 
             ELSE prep.current_term 

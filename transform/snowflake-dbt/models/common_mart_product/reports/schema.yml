@@ -812,6 +812,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1182,6 +1184,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1732,6 +1736,8 @@ models:
       description: The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
     - name: ci_pipelines_28_days_user
       description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: ci_pipeline_utilization
       description: The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
     - name: ci_pipeline_utilization_score
@@ -2051,6 +2057,8 @@ models:
       description: '{{ doc("code_suggestions_crm_account_names") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: product_deployment_type
       description: ' {{ doc("product_deployment_type") }} '
     - name: gsc_instance_version
@@ -2077,6 +2085,8 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2180,6 +2190,8 @@ models:
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_ids") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: dim_crm_account_ids
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: crm_account_names

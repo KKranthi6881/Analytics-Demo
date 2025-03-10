@@ -120,7 +120,8 @@ models:
 
   - name: wk_rpt_l2r_cohort_model
     description: The basis of marketing/sales cohort analyses built from L2R, with pre-defined conversion dates at a per-record granularity. 
-
+  - name: wk_prep_person_email_activity
+    description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk) in Snowflake. Grain is at the individual email activity level, where each record represents a unique email event (identified by email_id and activity timestamp), and a single email can have multiple associated activities.
   - name: wk_prep_person_email
     description: The SSoT model for all email-based person records from GitLab's Tech Stack systems that contain Person records with email addresses. 
     columns:
@@ -142,16 +143,26 @@ models:
         description: The Person's Street Address. 
       - name: city
         description: The Person's Addresses' City
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: state
         description: The Person's Addresses' State.
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: country
         description: The Person's Addresses' Country.
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: postal_code
         description: The Person's Addresses' Postal Code. 
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: account_name
         description: The Person's Account/Company Name. 
       - name: phone
         description: The Person's Phone number. 
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: is_opted_out
         description: Boolean - Is the Person opted out of email communication. 
       - name: is_gldc_opted_in
@@ -202,3 +213,6 @@ models:
         description: Boolean - Is the person in LevelUp.
       - name: source_system_array
         description: An Array of all Source Systems this Person is in. 
+
+  - name: rpt_product_usage_marketing
+    description: Product usage, Trial, and Namespace data combined together.

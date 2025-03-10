@@ -2,8 +2,8 @@ import os
 import logging
 import sys
 from datetime import datetime
-from logging import info, error
 import pandas as pd
+from sqlalchemy import text
 from sqlalchemy.engine.base import Engine
 from gitlabdata.orchestration_utils import (
     dataframe_uploader,
@@ -21,7 +21,8 @@ def __query_results_generator(query: str, engine: Engine) -> pd.DataFrame:
     """
 
     try:
-        query_df_iterator = pd.read_sql(sql=query, con=engine)
+        with engine.connect() as conn:
+            query_df_iterator = pd.read_sql(sql=text(query), con=conn)
     except Exception as e:
         logging.exception(e)
         sys.exit(1)

@@ -1,7 +1,6 @@
 """ This file contains common operators/functions to be used across multiple DAGs """
 
 import os
-import pathlib
 import urllib.parse
 from datetime import date, datetime, timedelta
 from typing import Dict, List
@@ -30,8 +29,8 @@ else:
 SSH_REPO = "git@gitlab.com:gitlab-data/analytics.git"
 HTTP_REPO = "https://gitlab.com/gitlab-data/analytics.git"
 DATA_IMAGE = "registry.gitlab.com/gitlab-data/data-image/data-image:v1.0.31"
-DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.9"
-DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.7"
+DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12"
+DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.0.9"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
 
 
@@ -244,7 +243,8 @@ def number_of_dbt_threads_argument(number_of_threads):
 
 
 container_resources = k8s.V1ResourceRequirements(
-    requests={"memory": "1Gi", "cpu": "500m"}
+    requests={"memory": "2Gi", "cpu": "1000m"},
+    limits={"memory": "20Gi", "cpu": "2000m"},
 )
 
 # GitLab default settings for all DAGs
@@ -380,54 +380,60 @@ service_ping_default_pod_env_vars = {
     "SNOWFLAKE_LOAD_WAREHOUSE": "USAGE_PING",
 }
 
+namespace_metrics_base_cmd = (
+    "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py"
+)
+
 service_ping_dag_config = {
-    "base_run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py run",
-    "saas_usage_ping": {
+    "database_instance_combined_metrics": {
         "NUMBER_OF_TASKS": 30,
-        "DAG_NAME": "saas_usage_ping",
-        "DAG_DESCRIPTION": (
-            "This DAG run to calculate 2 types of metrics: "
-            "1) instance_combined_metrics and "
-            "2) instance_namespace_metrics "
-        ),
-        "task_name": "saas-namespace-usage-ping-chunk",
-        "task_name_usage_ping": "saas-instance-usage-ping-combined-metrics",
-        "affinity": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
-        "toleration": {"usage_ping": "extraction", "namespace": "extraction_highmem"},
+        "DAG_NAME": "service_ping_database_instance_combined_metrics",
+        "DAG_DESCRIPTION": "This DAG calculates instance combined metrics",
+        "task_name": "instance-combined-metrics",
+        "affinity": "extraction",
+        "toleration": "extraction",
+    },
+    "database_namespace_metrics": {
+        "NUMBER_OF_TASKS": 30,
+        "DAG_NAME": "service_ping_database_namespace_metrics",
+        "DAG_DESCRIPTION": "This DAG calculates database_namespace_metrics",
+        "task_name": "database-namespace-metrics-chunk",
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
     "internal_events_namespace_metrics": {
         "NUMBER_OF_TASKS": 30,
-        "DAG_NAME": "internal_events_namespace_metrics",
+        "DAG_NAME": "service_ping_internal_events_namespace_metrics",
         "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
-        "task_name": "internal-event-namespace-usage-ping-chunk",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "task_name": "internal-events-namespace-metrics-chunk",
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
-    "saas_usage_ping_backfill": {
-        "DAG_NAME": "saas_usage_ping_backfill",
+    "database_namespace_metrics_backfill": {
+        "DAG_NAME": "service_ping_database_namespace_metrics_backfill",
         "DAG_DESCRIPTION": (
             "This DAG runs on demand to do a backfill "
-            "for namespace metrics. "
+            "for database namespace metrics. "
             "In order to have this DAG run properly, "
             "the variable NAMESPACE_BACKFILL_VAR should be filled"
         ),
-        "task_name": "namespace",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "task_name": "database-namespace-metrics-backfill",
+        "run_command": f"{namespace_metrics_base_cmd} backfill",
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
     "internal_events_namespace_metrics_backfill": {
-        "DAG_NAME": "internal_events_namespace_metrics_backfill",
+        "DAG_NAME": "service_ping_internal_events_namespace_metrics_backfill",
         "DAG_DESCRIPTION": (
             "This DAG runs on demand to do a backfill "
             "for internal_events_namespace_metrics_backfill metrics. "
             "In order to have this DAG run properly, "
             "the variable NAMESPACE_BACKFILL_VAR should be filled"
         ),
-        "task_name": "internal_events_backfill",
-        "run_command": "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py backfill",
-        "affinity": {"namespace": "extraction_highmem"},
-        "toleration": {"namespace": "extraction_highmem"},
+        "task_name": "internal-events-namespace-metrics-backfill",
+        "run_command": f"{namespace_metrics_base_cmd} backfill",
+        "affinity": "extraction_highmem",
+        "toleration": "extraction_highmem",
     },
 }
 
@@ -448,7 +454,7 @@ def generate_service_ping_command(
     """
     Generate command to run instance_namespace_metrics (per chunk)
     """
-    full_run_command = f"{service_ping_dag_config['base_run_command']} --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}"
+    full_run_command = f"{namespace_metrics_base_cmd} run --ping_date=$RUN_DATE --chunk_no={chunk_no} --number_of_tasks={number_of_tasks} --metrics_type={metrics_type}"
     return f"""{clone_repo_cmd} && {full_run_command}"""
 
 
@@ -474,7 +480,7 @@ def generate_namespace_task(
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,
@@ -482,12 +488,8 @@ def generate_namespace_task(
         arguments=[command],
         dag=dag,
         retries=3,
-        affinity=get_affinity(
-            service_ping_dag_config[metrics_type]["affinity"]["namespace"]
-        ),
-        tolerations=get_toleration(
-            service_ping_dag_config[metrics_type]["toleration"]["namespace"]
-        ),
+        affinity=get_affinity(service_ping_dag_config[metrics_type]["affinity"]),
+        tolerations=get_toleration(service_ping_dag_config[metrics_type]["toleration"]),
     )
 
 
@@ -499,7 +501,7 @@ def get_backfill_command(metrics_type: str):
     """
     cmd = f"""
             {clone_repo_cmd} &&
-            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --namespace_metrics_filter=$METRICS_BACKFILL --metrics_type={metrics_type}
+            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --metrics_to_backfill=$METRICS_BACKFILL --metrics_type={metrics_type}
         """
     return cmd
 
@@ -526,7 +528,7 @@ def get_run_dates(start: date, end: date) -> list:
     res = []
     curr_date = start
 
-    while curr_date < end:
+    while curr_date <= end:
         res.append(curr_date.date())
 
         curr_date += timedelta(days=7)
@@ -575,7 +577,7 @@ def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> N
 
     return KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id=task_id,
         name=task_name,
         secrets=service_ping_dag_secrets,

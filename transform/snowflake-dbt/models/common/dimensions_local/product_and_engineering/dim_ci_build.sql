@@ -51,7 +51,8 @@ WITH prep_ci_build AS (
       failure_reason,
       failure_reason_id,
       scheduled_at,
-      upstream_pipeline_id
+      upstream_pipeline_id,
+      scheduling_type
     FROM {{ ref('prep_ci_build') }}
 
 )

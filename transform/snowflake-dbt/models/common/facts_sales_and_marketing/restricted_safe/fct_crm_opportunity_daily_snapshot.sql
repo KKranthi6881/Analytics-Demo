@@ -138,6 +138,7 @@ final AS (
     prep_crm_opportunity.parent_crm_account_geo_live,
     prep_crm_opportunity.order_type_live,
     prep_crm_opportunity.order_type_grouped_live,
+    prep_crm_opportunity.close_fiscal_quarter_name_live,
 
     prep_crm_opportunity.order_type,
     prep_crm_opportunity.opportunity_term_base,
@@ -198,7 +199,6 @@ final AS (
     prep_crm_opportunity.sales_path,
     prep_crm_opportunity.sales_qualified_date,
     prep_crm_opportunity.iqm_submitted_by_role,
-    prep_crm_opportunity.sales_type,
     prep_crm_opportunity.subscription_type,
     prep_crm_opportunity.net_new_source_categories,
     prep_crm_opportunity.source_buckets,
@@ -388,7 +388,6 @@ final AS (
     prep_crm_opportunity.dbt_valid_from,
     prep_crm_opportunity.dbt_valid_to,
     prep_crm_opportunity.is_live,
-    prep_crm_opportunity.primary_key,
     prep_crm_opportunity.created_date_id,
     prep_crm_opportunity.sales_accepted_date_id,
     prep_crm_opportunity.close_date_id,
@@ -408,6 +407,7 @@ final AS (
     prep_crm_opportunity.subscription_end_date_id,
     prep_crm_opportunity.sales_qualified_date_id,
     prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.close_fiscal_quarter_name,
     prep_crm_opportunity.close_day_of_fiscal_quarter_normalised,
     prep_crm_opportunity.close_fiscal_year,
     prep_crm_opportunity.arr_created_date_id,
@@ -426,7 +426,11 @@ final AS (
     prep_crm_opportunity.landing_quarter_relative_to_snapshot_date,
     prep_crm_opportunity.snapshot_to_close_diff,
     prep_crm_opportunity.arr_created_to_close_diff,
-
+    CASE 
+      WHEN prep_crm_opportunity.arr_created_date >= prep_date.current_first_day_of_fiscal_quarter
+        THEN prep_crm_opportunity.close_fiscal_quarter_name_live
+      ELSE prep_crm_opportunity.close_fiscal_quarter_name
+    END AS close_fiscal_quarter_name_for_pipegen_grouping,
 
     -- Flags
     prep_crm_opportunity.is_abm_tier_sao,

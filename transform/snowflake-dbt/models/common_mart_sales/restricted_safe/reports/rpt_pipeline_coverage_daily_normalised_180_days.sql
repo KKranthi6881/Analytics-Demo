@@ -25,7 +25,7 @@ dim_date_for_close_quarters as (
 opportunity_live_base AS (
 
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }} 
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
 
@@ -79,9 +79,6 @@ open_pipeline AS (
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
-    
-    -- until the invalid net_arr issue is fixed in the upstream model, we would need to exclude problematic opportunity_id
-    AND opportunity_snapshot_base.dim_crm_opportunity_id != '0068X00001GNxnNQAT'
 
 ),
 
@@ -223,6 +220,7 @@ final AS (
     hierarchy.crm_user_role_level_2                                                                        AS report_role_level_2,
     hierarchy.crm_user_role_level_3                                                                        AS report_role_level_3,
 
+    dim_date.day_of_fiscal_quarter                                                                         AS snapshot_day_of_fiscal_quarter,
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
     today_date.current_day_of_fiscal_quarter_normalised,                                           
@@ -231,7 +229,13 @@ final AS (
     -- This field facilitates the calculation of coverage for future quarters in Tableau
     LAST_VALUE(base.snapshot_date_normalised_180_days) 
       OVER (ORDER BY base.close_fiscal_quarter_name, base.snapshot_date ASC)                               AS future_quarters_current_date_normalised_180_days,
-    
+
+    -- The following fields facilitate selecting the most recent snapshot normalised day across multiple quarters
+    FIRST_VALUE(base.snapshot_date_normalised_180_days) 
+      OVER (ORDER BY base.snapshot_date DESC, base.snapshot_date_normalised_180_days DESC)                 AS most_recent_snapshot_date_normalised_180_days,
+    MAX(base.snapshot_date)
+      OVER ()                                                                                              AS most_recent_snapshot_date,
+
     SUM(total_targets.net_arr_total_quarter_target)                                                        AS net_arr_total_quarter_target,
     SUM(daily_actuals.booked_net_arr)                                                                      AS coverage_booked_net_arr,
     SUM(daily_actuals.open_1plus_net_arr)                                                                  AS coverage_open_1plus_net_arr,

@@ -1590,6 +1590,8 @@ models:
       description: '{{ doc("code_suggestions_installation_host_name") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: suggestion_source
       description: ' {{ doc("code_suggestions_suggestion_source") }} '
     - name: is_invoked
@@ -1628,3 +1630,5 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategy
+      description: ' {{ doc("code_suggestions_resolution_strategy") }}'

@@ -9,7 +9,6 @@ How many days do you plan on working next iteration? We want this to be transpar
 | Team member | Working days | Notes (if you are taking PTO, please indicate the days) |
 |-------------|--------------|---------------------------------------------------------|
 | @chrissharp |              |                                                         |
-| @lisvinueza |              |                                                         |
 | @j_kim      |              |                                                         |
 | @dantenel   |              |                                                         |
 | @annie-analyst |              |                                                         |
@@ -24,7 +23,6 @@ How many points do you expect to complete next iteration? Use the above section 
 | Team member | Planned points | Notes |
 |-------------|----------------|-------|
 | @chrissharp |                |       |
-| @lisvinueza |                |       |
 | @j_kim      |                |       |
 | @dantenel   |                |       |
 | @annie-analyst |                |       |
@@ -57,7 +55,6 @@ Do you have any personal development time planned in the next iteration? Remembe
 | Team member | Yes/No | Notes |
 |-------------|--------|-------|
 | @chrissharp |        |       |
-| @lisvinueza |        |       |
 | @j_kim      |        |       |
 | @dantenel   |        |       |
 | @annie-analyst |        |       |

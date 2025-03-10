@@ -1,6 +1,10 @@
 {{ config(
     tags=["product", "mnpi_exception"],
-    snowflake_warehouse=generate_warehouse_name('XL')
+    materialized='incremental',
+    unique_key='ping_instance_metric_id',
+  on_schema_change='sync_all_columns',
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    post_hook=["{{ rolling_window_delete('ping_created_date','month',6) }}", "{{'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' if not is_incremental() }}"]
 ) }}
 
 WITH fct_ping_instance_metric_rolling_6_months AS (
@@ -9,13 +13,11 @@ WITH fct_ping_instance_metric_rolling_6_months AS (
       {{ dbt_utils.star(from=ref('fct_ping_instance_metric_rolling_13_months'), except=['CREATED_BY', 'UPDATED_BY', 'MODEL_CREATED_DATE', 'MODEL_UPDATED_DATE', 'DBT_CREATED_AT', 'DBT_UPDATED_AT']) }}
     FROM {{ ref('fct_ping_instance_metric_rolling_13_months') }}
     WHERE DATE_TRUNC(MONTH, fct_ping_instance_metric_rolling_13_months.ping_created_date) >= DATEADD(MONTH, -6, DATE_TRUNC(MONTH,CURRENT_DATE))
+    {% if is_incremental() %}
+      AND uploaded_at >= (SELECT MAX(uploaded_at) FROM {{ this }})
+    {% endif %}
 
 )
 
-{{ dbt_audit(
-    cte_ref="fct_ping_instance_metric_rolling_6_months",
-    created_by="@iweeks",
-    updated_by="@iweeks",
-    created_date="2022-07-20",
-    updated_date="2022-07-29"
-) }}
+SELECT *
+FROM fct_ping_instance_metric_rolling_6_months

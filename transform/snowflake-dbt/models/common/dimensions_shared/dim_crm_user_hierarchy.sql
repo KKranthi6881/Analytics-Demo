@@ -35,7 +35,8 @@ WITH source AS (
     crm_user_role_level_5,
     dim_crm_user_role_level_5_id,
     pipe_council_grouping,
-    is_current_crm_user_hierarchy
+    is_current_crm_user_hierarchy,
+    crm_user_geo_pubsec_segment
   FROM {{ ref('prep_crm_user_hierarchy') }}
 
 )

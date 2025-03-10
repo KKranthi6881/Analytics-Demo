@@ -2327,13 +2327,13 @@ The surrogate key of `prep_namespace_order_trial` model. Currently identified by
 
 {% docs trial_type %}
 
-Indicates the type of trial offering, such as Premium/Ultimate subscription or GitLab Duo Pro add-on. The default value is 1 for both Premium and Ultimate trials, and 2 for GitLab DuoPro trials.
+Represents the numerical identifier for different trial offerings in the GitLab product suite as per [this mapping](https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping). This field is used to categorize trials based on the product or combination of products being tested. It includes trials for various GitLab tiers (e.g., Premium, Ultimate) and add-ons (e.g., Duo Pro, Duo Enterprise), as well as combinations of these offerings.
 
 {% enddocs %}
 
 {% docs trial_type_name %}
 
-Specifies the name of the trial offering type. The value 1 corresponds to Premium/Ultimate trials, while 2 corresponds to GitLab Duo Pro trials.
+Provides a human-readable name corresponding to the trial_type. This field translates the numerical trial_type into descriptive labels that clearly identify the nature of each trial offering. It includes names for standalone product trials as well as combination trials that include multiple GitLab tiers or add-ons.
 
 {% enddocs %}
 
@@ -2521,6 +2521,18 @@ Number of days since created date of opportunity till its closure. For renewal o
 {% docs is_health_score_metric %}
 
  Boolean flag set to True if the metric is used in Gainsight for customer health scoring.
+
+{% enddocs %}
+
+{% docs is_lighthouse_metric %}
+
+ Boolean flag set to True if the metric is a [Lightouse Metric](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
+{% docs is_leading_indicator_metric %}
+
+ Boolean flag set to True if the metric is a [Leading Indicator](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
 
 {% enddocs %}
 
@@ -3049,6 +3061,12 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
+{% docs code_suggestions_resolution_strategy %}
+
+Strategy used to resolve the context item
+
+{% enddocs %}
+
 {% docs code_suggestions_context_items_count %}
 
 The count of context items sent to AI Gateway
@@ -3446,6 +3464,14 @@ Flag indicates if any namespace associated with the Code Suggestion is internal.
 
 {% enddocs %}
 
+{% docs code_suggestions_installation_is_internal %}
+
+Flag indicates if any installation associated with the Code Suggestion is internal to GitLab. Since a Code Suggestion event can be associated with multiple installations (stored in the `dim_installation_ids` array), we evaluate all installations to determine if any are internal.
+
+This flag is derived from the `is_internal` column in the `dim_installation` table and is set to TRUE if at least one installation ID in the array matches an entry in the `internal_gitlab_installations` seed.
+
+{% enddocs %}
+
 {% docs code_suggestions_suggestion_id %}
 
 The unique identifier for the code suggestion. Appears as `event_label` on the Snowplow events
@@ -3638,33 +3664,27 @@ Calculated field based on the [mapping](https://gitlab.com/gitlab-org/gitlab/-/b
 
 {% enddocs %}
 
-{% docs cloud_connector_environment_name %}
-
-Name of the source environment, such as `production` or `staging`
-
-{% enddocs %}
-
-{% docs cloud_connector_backend %}
+{% docs cloud_connector_backend_services %}
 
 Name of the backend who is serving the feature.
 
 {% enddocs %}
 
-{% docs cloud_connector_feature_name %}
+{% docs cloud_connector_feature_category %}
 
 Name of the cloud connector feature such as code_suggestions, duo_chat etc.
-
-{% enddocs %}
-
-{% docs cloud_connector_bundled_with_add_on_name %}
-
-Name of the add-on under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
 
 {% enddocs %}
 
 {% docs cloud_connector_unit_primitive_name %}
 
 Name of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_description %}
+
+Description of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
 
 {% enddocs %}
 
@@ -3683,6 +3703,53 @@ Minimum required GitLab version to use the feature.
 {% docs cloud_connector_min_gitlab_version_for_free_access %}
 
 Minimum required GitLab version to use the feature during free_access period (beta). If it's not set, the feature is available for all GitLab versions.
+
+{% enddocs %}
+{% docs cloud_connector_engineering_group %}
+
+Engineering group who maintains the unit primitive.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_license_types %}
+
+Name of the license(s) under which the group of unit primitives are bundled and sold together.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_add_ons %}
+
+Name of the add-on(s) under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
+
+{% enddocs %}
+
+{% docs cloud_connector_documentation_url %}
+
+URL linking to unit primitive documentation.
+
+{% enddocs %}
+
+{% docs cloud_connector_introduced_by_url %}
+
+URL linking to MR where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_issue_url %}
+
+URL linking to issue where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecated_by_url %}
+
+URL linking to MR where unit primitive was deprecated
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecation_message %}
+
+ Describes unit primitive deprecation
 
 {% enddocs %}
 
@@ -4141,5 +4208,93 @@ Name of the pipeline. Populated only for internal pipelines.
 {% docs finance_pl_category %}
 
 Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
+
+{% enddocs %}
+
+{% docs commit_count %}
+
+Total commits associated with a project
+
+{% enddocs %}
+
+{% docs storage_size %}
+
+Amount of storage used by a project
+
+{% enddocs %}
+
+{% docs repository_size %}
+
+Total repository size of a project
+
+{% enddocs %}
+
+{% docs container_registry_size %}
+
+Total container registry size of a project
+
+{% enddocs %}
+
+{% docs lfs_objects_size %}
+
+Total Git Large Files size of a project
+
+{% enddocs %}
+
+{% docs build_artifacts_size %}
+
+Total build artifacts size of a project
+
+{% enddocs %}
+
+{% docs packages_size %}
+
+Total packages size of a project
+
+{% enddocs %}
+
+{% docs wiki_size %}
+
+Total wiki size of a project
+
+{% enddocs %}
+
+{% docs shared_runners_seconds %}
+
+Number of shared runner seconds used by a project
+
+{% enddocs %}
+
+{% docs build_artifacts_gb %}
+
+Total build artifacts size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs repo_size_gb %}
+
+Total repository size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs container_registry_gb %}
+
+Total container registry size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs scheduling_type %}
+
+[Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
 
 {% enddocs %}

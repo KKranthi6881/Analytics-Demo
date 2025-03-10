@@ -161,7 +161,8 @@ filtered_source as (
             {'field':'context_tokens_sent', 'data_type':'int'},
             {'field':'context_tokens_used', 'data_type':'int'},
             {'field':'debounce_interval', 'data_type':'int'},
-            {'field':'region'}
+            {'field':'region'},
+            {'field': 'resolution_strategy', 'formula':"context_items[0]:resolution_strategy", 'alias': 'resolution_strategy'}
             ]
         )
       }},

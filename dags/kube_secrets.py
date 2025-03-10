@@ -89,6 +89,9 @@ CUSTOMERS_DB_PASS = Secret("env", "CUSTOMERS_DB_PASS", "airflow", "CUSTOMERS_DB_
 CUSTOMERS_DB_HOST = Secret("env", "CUSTOMERS_DB_HOST", "airflow", "CUSTOMERS_DB_HOST")
 CUSTOMERS_DB_NAME = Secret("env", "CUSTOMERS_DB_NAME", "airflow", "CUSTOMERS_DB_NAME")
 
+ECOSYSTEMS_API_KEY = Secret(
+    "env", "ECOSYSTEMS_API_KEY", "airflow", "ECOSYSTEMS_API_KEY"
+)
 
 # GitLab Profiler DB
 GITLAB_COM_DB_USER = Secret(
@@ -263,6 +266,8 @@ CLEARBIT_API_KEY = Secret("env", "CLEARBIT_API_KEY", "airflow", "CLEARBIT_API_KE
 GITLAB_COM_API_TOKEN = Secret(
     "env", "GITLAB_COM_API_TOKEN", "airflow", "GITLAB_COM_API_TOKEN"
 )
+
+MAILGUN_API_KEY = Secret("env", "MAILGUN_API_KEY", "airflow", "MAILGUN_API_KEY")
 
 QUALTRICS_API_TOKEN = Secret(
     "env", "QUALTRICS_API_TOKEN", "airflow", "QUALTRICS_API_TOKEN"
@@ -455,4 +460,11 @@ LEVEL_UP_METADATA_SCHEMA = Secret(
     "LEVEL_UP_METADATA_SCHEMA",
     "airflow",
     "LEVEL_UP_METADATA_SCHEMA",
+)
+
+ZIP_SANDBOX_API_KEY = Secret(
+    "env",
+    "ZIP_SANDBOX_API_KEY",
+    "airflow",
+    "ZIP_SANDBOX_API_KEY",
 )

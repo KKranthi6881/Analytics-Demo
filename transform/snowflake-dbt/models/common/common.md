@@ -137,8 +137,9 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% enddocs %}
 
-{% docs dim_crm_opportunity_owner_stamped_at_sao %}
-Contains columns for opportunities indicating who the opportunity owner was along with their role and geography at the time when the opportunity became a Sales Accepted Opportunity.
+{% docs dim_crm_opportunity_partner %}
+
+Contains information about partners that assisted in either bringing in or closing an opportunity.
 
 {% enddocs %}
 
@@ -2137,5 +2138,17 @@ Contains the team members' employment history.
 {% docs fct_ping_namespace_metric %}
 
 Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
+
+{% enddocs %}
+
+{% docs fct_project_statistics_daily_snapshot %}
+
+Daily snapshot of metrics related to a GitLab project
+
+{% enddocs %}
+
+{% docs dim_ai_gateway_unit_primitives %}
+
+Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
 
 {% enddocs %}

@@ -72,6 +72,7 @@ final AS (
     prep_crm_account.parent_crm_account_industry,
     prep_crm_account.parent_crm_account_business_unit,
     prep_crm_account.parent_crm_account_geo,
+    prep_crm_account.parent_crm_account_geo_pubsec_segment,
     prep_crm_account.parent_crm_account_region,
     prep_crm_account.parent_crm_account_area,
     prep_crm_account.parent_crm_account_territory,
@@ -240,6 +241,7 @@ final AS (
     prep_crm_account.is_zi_circle_ci_present,
     prep_crm_account.is_zi_bit_bucket_present,
     prep_crm_account.is_excluded_from_zoom_info_enrich,
+    prep_crm_account.is_base_prospect_account,
 
     --dates
     prep_crm_account.crm_account_created_date,

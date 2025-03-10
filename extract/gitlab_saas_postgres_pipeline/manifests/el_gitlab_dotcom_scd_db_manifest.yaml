@@ -175,20 +175,6 @@ tables:
       , approval_project_rule_id
       , user_id
       FROM approval_project_rules_users
-  award_emoji:
-    is_incremental: False
-    database_type: main
-    export_schema: 'gitlab_com'
-    export_table: 'award_emoji'
-    export_table_primary_key: id
-    import_db: GITLAB_DB
-    import_query: |-
-      SELECT id
-      , name
-      , user_id
-      , awardable_id
-      , awardable_type
-      FROM award_emoji
   board_assignees:
     dbt_source_model: true
     is_incremental: False

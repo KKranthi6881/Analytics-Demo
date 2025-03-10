@@ -26,12 +26,12 @@ WITH base AS (
          VALUE:"documentName"::VARCHAR                           AS document_name,
          VALUE:"documentStatus"::VARCHAR                         AS document_status,
          VALUE:"id"::NUMBER                                      AS document_id,
-         VALUE:"update_history":"createdAt"::DATE                AS update_history_created_at,
-         VALUE:"update_history":"createdById"::VARCHAR           AS update_history_created_by_id,
-         VALUE:"update_history":"createdByUsername"::VARCHAR     AS update_history_created_by_username,
-         VALUE:"update_history":"lastUpdatedAt"::DATE            AS update_history_last_updated_at,
-         VALUE:"update_history":"lastUpdatedById"::VARCHAR       AS update_history_updated_by_id,
-         VALUE:"update_history":"lastUpdatedByUsername"::VARCHAR AS update_history_updated_by_username,
+         VALUE:"updateHistory":"createdAt"::DATE                AS update_history_created_at,
+         VALUE:"updateHistory":"createdById"::VARCHAR           AS update_history_created_by_id,
+         VALUE:"updateHistory":"createdByUsername"::VARCHAR     AS update_history_created_by_username,
+         VALUE:"updateHistory":"lastUpdatedAt"::DATE            AS update_history_last_updated_at,
+         VALUE:"updateHistory":"lastUpdatedById"::VARCHAR       AS update_history_updated_by_id,
+         VALUE:"updateHistory":"lastUpdatedByUsername"::VARCHAR AS update_history_updated_by_username,
          uploaded_at::TIMESTAMP                                  AS uploaded_at
   FROM extracted,
   LATERAL FLATTEN(INPUT => json_text)

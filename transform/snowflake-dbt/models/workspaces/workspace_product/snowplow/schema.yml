@@ -115,5 +115,3 @@ models:
         description: ' {{ doc("gsc_is_gitlab_team_member") }}'
       - name: is_paid_duo
         description: ' {{ doc("is_paid_duo") }}'
-
-      

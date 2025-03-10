@@ -135,3 +135,9 @@ This model maps installations to their most recent paid Self-Managed subscriptio
 It provides a daily snapshot of active subscription product(s) for each namespace by expanding the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
+
+{% docs is_positive_mrr %}
+
+Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
+
+{% enddocs %}

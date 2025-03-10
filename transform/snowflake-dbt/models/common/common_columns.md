@@ -4243,3 +4243,9 @@ Total repository size of a project in gigabytes
 Total container registry size of a project in gigabytes
 
 {% enddocs %}
+
+{% docs is_paid_duo %}
+
+Boolean flag set to TRUE when the event is associated with a namespace or installation that has an active GitLab Duo subscription with positive MRR
+
+{% enddocs %}

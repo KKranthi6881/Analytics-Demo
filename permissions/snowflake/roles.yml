@@ -6342,6 +6342,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - prsharma:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ltickett:
       member_of:
         - snowflake_analyst
@@ -7222,6 +7227,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - prsharma:
+      can_login: true
+      member_of:
+        - prsharma
   - balasankar:
       can_login: true
       member_of:

@@ -72,12 +72,12 @@ dag = DAG(
 # Define the commands for each task
 extract_tickets_command = (
     f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk_api_extract/extract_tickets.py"
+    f"python zendesk/src/zendesk_tickets_extract.py"
 )
 
 extract_ticket_audits_command = (
     f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk_api_extract/extract_ticket_audits.py"
+    f"python zendesk/src/extract_ticket_audits.py"
 )
 
 # Task to extract tickets from Zendesk API and load to Snowflake

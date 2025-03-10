@@ -25,7 +25,7 @@ WITH base AS (
          VALUE:"Includes Discovery"::BOOLEAN            AS includes_discovery,
          VALUE:"Investment Modified"::BOOLEAN           AS investment_modified,
          VALUE:"Is Demo"::BOOLEAN                       AS demo,
-         NULLIF(VALUE:"Latest Edit Date",'')::TIMESTAMP AS lasted_edit_date,
+         NULLIF(VALUE:"Latest Edit Date",'')::TIMESTAMP AS updated_at,
          VALUE:"Latest Editor"::VARCHAR                 AS latest_editor,
          VALUE:"Model Edits"::NUMBER                    AS models_edits,
          VALUE:"Presentation Name"::VARCHAR             AS presentation_name,

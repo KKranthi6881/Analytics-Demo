@@ -204,6 +204,7 @@ final as (
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -386,6 +387,7 @@ final as (
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_date,
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_name,
     dates_fields_for_opportunities.subscription_end_fiscal_year,
+    dates_fields_for_opportunities.subscription_renewal_date,
     dates_fields_for_opportunities.sales_qualified_date,
     dates_fields_for_opportunities.sales_qualified_month,
     dates_fields_for_opportunities.sales_qualified_fiscal_quarter_date,
@@ -437,6 +439,7 @@ final as (
     fct_crm_opportunity.calculated_age_in_days,
     fct_crm_opportunity.days_in_sao,
     fct_crm_opportunity.days_since_last_activity,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     -- Technical Evalutation fields
     fct_crm_opportunity.sa_tech_evaluation_close_status,
@@ -539,6 +542,14 @@ final as (
     AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
   LEFT JOIN dim_crm_account AS partner_account
     ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
+    
 )
-SELECT *
-FROM final
+
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@dnel",
+    updated_by="@dnel",
+    created_date="2025-02-01",
+    updated_date="2025-03-06"
+  ) }}

@@ -64,7 +64,7 @@ CRM opportunity phone.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_demo %}
+{% docs bvs_ecosystems_is_demo %}
 
 Is demo record.
 
@@ -163,7 +163,7 @@ Count of VDS modified.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_discovery_modified %}
+{% docs bvs_ecosystems_is_discovery_modified %}
 
 Discovery modified.
 
@@ -181,22 +181,22 @@ Effectiveness score.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_includes_discovery %}
+{% docs bvs_ecosystems_does_include_discovery %}
 
-Includes discovery.
-
-{% enddocs %}
-
-{% docs bvs_ecosystems_investment_modified %}
-
-Investment modified.
+Includes discovery or not (boolean value: TRUE/FALSE).
 
 {% enddocs %}
 
+{% docs bvs_ecosystems_is_investment_modified %}
 
-{% docs bvs_ecosystems_lasted_edit_date, %}
+Investment modified or not (boolean value: TRUE/FALSE).
 
-Latest edit date
+{% enddocs %}
+
+
+{% docs bvs_ecosystems_updated_at %}
+
+Latest edit date when the record was updated.
 
 {% enddocs %}
 
@@ -237,7 +237,7 @@ Acess level.
 
 {% enddocs %}
 
-{% docs bvs_ecosystems_document_visible %}
+{% docs bvs_ecosystems_is_document_visible %}
 
 Is document visible or not.
 

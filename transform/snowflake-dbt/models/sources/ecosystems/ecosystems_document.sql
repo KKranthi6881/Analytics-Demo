@@ -22,7 +22,7 @@ WITH base AS (
          VALUE:"crmOpportunity":"name"::VARCHAR                 AS crm_opportunity_name,
          VALUE:"crmOpportunity":"ownerEmail"::VARCHAR           AS crm_opportunity_owner_email,
          VALUE:"crmOpportunity":"phone"::VARCHAR                AS crm_opportunity_phone,
-         VALUE:"demo"::BOOLEAN                                  AS demo,
+         VALUE:"demo"::BOOLEAN                                  AS is_demo,
          VALUE:"documentName"::VARCHAR                          AS document_name,
          VALUE:"documentStatus"::VARCHAR                        AS document_status,
          VALUE:"id"::NUMBER                                     AS id,

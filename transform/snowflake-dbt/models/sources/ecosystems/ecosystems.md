@@ -64,9 +64,9 @@ CRM opportunity phone.
 
 {% enddocs %}
 
-{% docs ecosystems_demo %}
+{% docs ecosystems_is_demo %}
 
-Is demo record.
+Is demo record or production one.
 
 {% enddocs %}
 
@@ -163,9 +163,9 @@ Count of VDS modified.
 
 {% enddocs %}
 
-{% docs ecosystems_discovery_modified %}
+{% docs ecosystems_is_discovery_modified %}
 
-Discovery modified.
+Is discovery modified.
 
 {% enddocs %}
 
@@ -181,22 +181,22 @@ Effectiveness score.
 
 {% enddocs %}
 
-{% docs ecosystems_includes_discovery %}
+{% docs ecosystems_does_include_discovery %}
 
-Includes discovery.
-
-{% enddocs %}
-
-{% docs ecosystems_investment_modified %}
-
-Investment modified.
+Includes discovery or not (boolean value TRUE/FALSE).
 
 {% enddocs %}
 
+{% docs ecosystems_is_investment_modified %}
 
-{% docs ecosystems_lasted_edit_date, %}
+Investment modified or not (boolean value TRUE/FALSE).
 
-Latest edit date
+{% enddocs %}
+
+
+{% docs ecosystems_updated_at %}
+
+Latest edit date when the record was updated.
 
 {% enddocs %}
 

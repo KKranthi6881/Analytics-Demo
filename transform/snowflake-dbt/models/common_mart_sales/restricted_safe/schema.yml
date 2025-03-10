@@ -1084,8 +1084,8 @@ models:
         description: '{{ doc("bvs_ecosystems_crm_opportunity_owner_email") }}'
       - name: crm_opportunity_phone
         description: '{{ doc("bvs_ecosystems_crm_opportunity_phone") }}'
-      - name: demo
-        description: '{{ doc("bvs_ecosystems_demo") }}'
+      - name: is_demo
+        description: '{{ doc("bvs_ecosystems_is_demo") }}'
       - name: document_name
         description: '{{ doc("bvs_ecosystems_document_name") }}'
       - name: document_status
@@ -1123,20 +1123,20 @@ models:
         description: '{{ doc("bvs_ecosystems_collaborators") }}'
       - name: count_of_vds_modifieds
         description: '{{ doc("bvs_ecosystems_count_of_vds_modifieds") }}'
-      - name: discovery_modified
-        description: '{{ doc("bvs_ecosystems_discovery_modified") }}'
+      - name: is_discovery_modified
+        description: '{{ doc("bvs_ecosystems_is_discovery_modified") }}'
       - name: document_id
         description: '{{ doc("bvs_ecosystems_document_id") }}'
       - name: effectiveness_score
         description: '{{ doc("bvs_ecosystems_effectiveness_score") }}'
-      - name: includes_discovery
-        description: '{{ doc("bvs_ecosystems_includes_discovery") }}'
-      - name: investment_modified
-        description: '{{ doc("bvs_ecosystems_investment_modified") }}'
-      - name: demo
-        description: '{{ doc("bvs_ecosystems_demo") }}'
-      - name: lasted_edit_date,
-        description: '{{ doc("bvs_ecosystems_lasted_edit_date") }}'
+      - name: does_include_discovery
+        description: '{{ doc("bvs_ecosystems_does_include_discovery") }}'
+      - name: is_investment_modified
+        description: '{{ doc("bvs_ecosystems_is_investment_modified") }}'
+      - name: is_demo
+        description: '{{ doc("bvs_ecosystems_is_demo") }}'
+      - name: updated_at,
+        description: '{{ doc("bvs_ecosystems_updated_at") }}'
       - name: latest_editor
         description: '{{ doc("bvs_ecosystems_latest_editor") }}'
       - name: models_edits
@@ -1154,8 +1154,8 @@ models:
         description: '{{ doc("bvs_ecosystems_id") }}'
       - name: access_level
         description: '{{ doc("bvs_ecosystems_access_level") }}'
-      - name: document_visible
-        description: '{{ doc("bvs_ecosystems_document_visible") }}'
+      - name: is_document_visible
+        description: '{{ doc("bvs_ecosystems_is_document_visible") }}'
       - name: collaborator_id
         description: '{{ doc("bvs_ecosystems_collaborator_id") }}'
       - name: user_id

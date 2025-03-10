@@ -6441,6 +6441,16 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
+  - kniechajewicz:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - clarussell:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
 users:
   - atlan_user:
       can_login: true
@@ -7258,6 +7268,14 @@ users:
       can_login: true
       member_of:
         - jenshin
+  - kniechajewicz:
+      can_login: true
+      member_of:
+        - kniechajewicz
+  - clarussell:
+      can_login: true
+      member_of:
+        - clarussell
   - vmishra:
       can_login: true
       member_of:

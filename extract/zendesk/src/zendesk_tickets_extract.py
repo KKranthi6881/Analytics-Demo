@@ -316,22 +316,7 @@ def process_tickets(tickets):
     # Process custom fields (keeping the format consistent with existing code)
     if "CUSTOM_FIELDS" in df.columns:
         # Process any specific custom fields if needed
-        for ind in df.index:
-            CUSTOM_FIELD_OPTIONS = df["custom_field_options"][ind]
-            # print(CUSTOM_FIELD_OPTIONS)
-            id = df["id"][ind]
-            if (
-                type(CUSTOM_FIELD_OPTIONS) is not float
-            ):  # When the data is null CUSTOM_FIELD_OPTIONS is a float
-                for key in CUSTOM_FIELD_OPTIONS:
-                    # print(key['value'])
-                    if (
-                        id == 360020421853
-                    ):  # We are only bringing the values related to this id which is the Transaction issue type custom field id(more here https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.zendesk_tickets_xf)
-                        ticket_field_value = key["value"]
-                        output_list_ticket_field.append(ticket_field_value)
-            else:
-                continue
+        pass
 
     # Ensure sensitive fields are removed/redacted
     if "DESCRIPTION" in df.columns:

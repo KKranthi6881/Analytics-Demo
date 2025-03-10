@@ -497,7 +497,6 @@ models:
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
     versions:
       - v: 1
-        defined_in: mart_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             data_tests:
@@ -603,7 +602,7 @@ models:
             data_tests:
               - not_null
               - unique
-    latest_version: 1
+    latest_version: 2
     
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.

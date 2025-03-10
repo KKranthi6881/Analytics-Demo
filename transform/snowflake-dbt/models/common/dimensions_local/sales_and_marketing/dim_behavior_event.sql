@@ -2,7 +2,8 @@
         materialized = "incremental",
         unique_key = "dim_behavior_event_sk",
         tags=['product'],
-        snowflake_warehouse=generate_warehouse_name('XL')
+        snowflake_warehouse=generate_warehouse_name('XL'),
+        on_schema_change='sync_all_columns'
 ) }}
 
 {{ simple_cte([
@@ -23,6 +24,7 @@
       event_label,
       clean_event_label,
       event_property,
+      SPLIT_PART(event_action, 'request_', 2) AS unit_primitive,
       MAX(behavior_at)   AS max_timestamp
     FROM events
 
@@ -38,7 +40,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@chrissharp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-09-20",
-    updated_date="2024-05-08"
+    updated_date="2025-02-28"
 ) }}

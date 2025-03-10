@@ -5785,8 +5785,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-      warehouses:
-        - dev_xs
   - kkloss:
       member_of:
         - snowflake_analyst
@@ -6069,6 +6067,11 @@ roles:
             - ajammers_prod.*.*
       warehouses:
         - dev_xs
+  - malvarez:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - eludaway:
       member_of:
         - snowflake_analyst_safe
@@ -6339,6 +6342,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - prsharma:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ltickett:
       member_of:
         - snowflake_analyst
@@ -7219,6 +7227,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - prsharma:
+      can_login: true
+      member_of:
+        - prsharma
   - balasankar:
       can_login: true
       member_of:
@@ -7287,6 +7299,10 @@ users:
       can_login: true
       member_of:
         - mkirkevold
+  - malvarez:
+      can_login: true
+      member_of:
+        - malvarez
   - dnel:
       can_login: true
       member_of:

@@ -2597,6 +2597,22 @@ roles:
           read:
             - prep.sfdc.*
             - raw.salesforce_stitch_sandbox_v2.*
+  - servicenow_prd:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.servicenow_prd
+            - prep.servicenow_prd
+        tables:
+          read:
+            - raw.servicenow_prd.*   
+            - prep.servicenow_prd.*
   - share:
       privileges:
         databases:

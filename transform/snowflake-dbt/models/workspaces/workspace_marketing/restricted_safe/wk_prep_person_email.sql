@@ -309,10 +309,12 @@
     FROM email_unioned_base
     group by email
     
-), final AS (
+), coalesce_stage AS (
 
     SELECT DISTINCT
         email_unioned.email,
+        SPLIT_PART(email_unioned.email, '@', 2) AS email_domain,
+        {{ email_domain_type("split_part(email,'@',2)", 'leadsource') }} AS email_domain_type,
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title
@@ -538,9 +540,16 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=39)}}
+    {{dbt_utils.group_by(n=41)}}
 
-)
+),
 
-SELECT *
+final AS (
+SELECT * EXCLUDE(full_name),
+IFF(full_name IS NULL and first_name IS NOT NULL,CONCAT(first_name,' ',last_name),full_name) AS full_name
+FROM coalesce_stage)
+
+SELECT * 
 FROM final
+
+

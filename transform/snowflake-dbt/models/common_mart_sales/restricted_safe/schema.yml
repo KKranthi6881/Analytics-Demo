@@ -480,7 +480,7 @@ models:
         description: Indicates the status of CUSTOMER engagement such as email opens, phone conversations or meetings. The threshold between "recent" and "past" can be customized
       - name: groove_inferred_status
         description: Indicates the account status in the typical customer life cycle of an account. The status is automatically inferred by looking at activities, engagement signals and opportunities
-      - name: compensation_target_account
+      - name: is_compensation_target_account
         description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
       - name: ptp_insights
         description: Provides detailed insights about factors influencing an account's Propensity to Purchase
@@ -596,7 +596,7 @@ models:
             description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-          - name: compensation_target_account
+          - name: is_compensation_target_account
             description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
           - name: is_base_prospect_account
             description: Boolean field to indicate if the account is a base prospect account in SFDC.

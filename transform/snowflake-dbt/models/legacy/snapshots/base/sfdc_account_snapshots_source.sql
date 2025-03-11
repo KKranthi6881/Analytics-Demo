@@ -107,7 +107,7 @@ renamed AS (
     domains__c                                                                        AS account_domains,
     dascoopcomposer__domain_1__c                                                      AS account_domain_1,
     dascoopcomposer__domain_2__c                                                      AS account_domain_2,
-    fy22_new_logo_target_list__c                                                      AS compensation_target_account,
+    fy22_new_logo_target_list__c                                                      AS is_compensation_target_account,
     split_hierarchy__c                                                                AS is_split_hierarchy,
 
     --6 Sense Fields

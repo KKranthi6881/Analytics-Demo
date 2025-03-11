@@ -4704,6 +4704,7 @@ roles:
         - data_team_analyst
         - dbt_local_developer
         - commonroom_sensitive
+        - servicenow_prd
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6313,6 +6314,7 @@ roles:
         - atlan_user
         - data_team_analyst
         - salesforce
+        - servicenow_prd
         - snowflake_analyst_safe
         - tableau_backend
       warehouses:

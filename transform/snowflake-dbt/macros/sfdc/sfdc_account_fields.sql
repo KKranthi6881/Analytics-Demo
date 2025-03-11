@@ -265,6 +265,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_territory                                      AS parent_crm_account_territory,
       sfdc_account.account_business_unit                                  AS parent_crm_account_business_unit,
       sfdc_account.account_role_type                                      AS parent_crm_account_role_type,
+      sfdc_account.is_base_prospect_account,
 
       {%- if model_type == 'live' %}
         CONCAT(

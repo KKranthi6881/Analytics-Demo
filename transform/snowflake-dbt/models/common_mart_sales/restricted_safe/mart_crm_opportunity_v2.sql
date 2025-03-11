@@ -200,6 +200,7 @@ final as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
+    dim_crm_account.is_base_prospect_account,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,

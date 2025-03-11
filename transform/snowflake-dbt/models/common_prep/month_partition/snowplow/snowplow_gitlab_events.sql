@@ -172,8 +172,7 @@ filtered_source as (
     INNER JOIN clean_events
       ON event_id = clean_events.clean_event_id
       AND uploaded_at = clean_events.last_uploaded_at
-    WHERE TRUE
-      AND app_id IS NOT NULL
+    WHERE app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
       AND derived_tstamp >= '{{ get_start_date() }}'  
       AND derived_tstamp < '{{ get_end_date() }}'
@@ -227,10 +226,9 @@ filtered_source as (
 
     SELECT *
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
-    WHERE TRUE
     {% if is_incremental() %}
 
-      AND derived_tstamp_date > (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
+    WHERE derived_tstamp_date > (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
 
     {% endif %}
 

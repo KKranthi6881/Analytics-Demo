@@ -89,6 +89,12 @@ WITH filtered_source as (
             {'field':'client_name'},
             {'field':'client_version'},
             {'field':'feature_category'}
+            {'field':'input_tokens', 'data_type':'int', 'alias':'gsc_input_tokens'},
+            {'field':'output_tokens', 'data_type':'int', 'alias':'gsc_output_tokens'},
+            {'field':'total_tokens', 'data_type':'int'}
+            {'field':'model_engine','alias':'gsc_model_engine'},
+            {'field':'model_name','alias':'gsc_model_name'},
+            {'field':'model_provider'}
             ]
         )
       }},
@@ -276,6 +282,8 @@ SELECT
   MAX(column_selection.client_name)                           AS client_name,
   MAX(column_selection.client_version)                        AS client_version,
   MAX(column_selection.feature_category)                      AS feature_category,
+  MAX(column_selection.total_tokens)                          AS total_tokens,
+  MAX(column_selection.model_provider)                        AS model_provider,
 
   MAX(column_selection.web_page_context)                      AS web_page_context,
   MAX(column_selection.web_page_context_schema)               AS web_page_context_schema,
@@ -293,8 +301,10 @@ SELECT
   MAX(column_selection.code_suggestions_context)              AS code_suggestions_context,
   MAX(column_selection.code_suggestions_context_schema)       AS code_suggestions_context_schema,
   MAX(column_selection.has_code_suggestions_context)          AS has_code_suggestions_context,
-  MAX(column_selection.model_engine)                          AS model_engine,
-  MAX(column_selection.model_name)                            AS model_name,
+  COALESCE(MAX(column_selection.gsc_model_engine), MAX(column_selection.model_engine))
+                                                              AS model_engine,
+  COALESCE(MAX(column_selection.gsc_model_name), MAX(column_selection.model_name))
+                                                              AS model_name,
   MAX(column_selection.prefix_length)                         AS prefix_length,
   MAX(column_selection.suffix_length)                         AS suffix_length,
   MAX(column_selection.language)                              AS language,
@@ -323,8 +333,10 @@ SELECT
   MAX(column_selection.content_below_cursor_size_bytes)       AS content_below_cursor_size_bytes,
   MAX(column_selection.context_items)                         AS context_items,
   ARRAY_SIZE(MAX(column_selection.context_items))             AS context_items_count,
-  MAX(column_selection.input_tokens)                          AS input_tokens,
-  MAX(column_selection.output_tokens)                         AS output_tokens,
+  COALESCE(MAX(column_selection.gsc_input_tokens), MAX(column_selection.input_tokens))
+                                                              AS input_tokens,
+  COALESCE(MAX(column_selection.gsc_output_tokens), MAX(column_selection.output_tokens))
+                                                              AS output_tokens,
   MAX(column_selection.context_tokens_sent)                   AS context_tokens_sent,
   MAX(column_selection.context_tokens_used)                   AS context_tokens_used,
   MAX(column_selection.debounce_interval)                     AS debounce_interval,

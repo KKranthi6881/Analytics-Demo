@@ -83,9 +83,9 @@ models:
         - name: has_code_suggestions_context
           description: ' {{ doc("has_code_suggestions_context") }} '
         - name: model_engine
-          description: ' {{ doc("code_suggestions_model_engine") }} '
+          description: ' {{ doc("model_engine") }} '
         - name: model_name
-          description: ' {{ doc("code_suggestions_model_name") }} '
+          description: ' {{ doc("model_name") }} '
         - name: prefix_length
           description: ' {{ doc("code_suggestions_prefix_length") }} '
         - name: suffix_length
@@ -219,9 +219,9 @@ models:
         - name: context_items_count
           description: ' {{ doc("code_suggestions_context_items_count") }}'
         - name: input_tokens
-          description: ' {{ doc("code_suggestions_input_tokens") }}'
+          description: ' {{ doc("input_tokens") }}'
         - name: output_tokens
-          description: ' {{ doc("code_suggestions_output_tokens") }}'
+          description: ' {{ doc("output_tokens") }}'
         - name: context_tokens_sent
           description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
         - name: context_tokens_used
@@ -242,3 +242,7 @@ models:
           description: ' {{ doc("code_suggestions_region") }}'
         - name: resolution_strategy
           description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+        - name: model_provider
+          description: ' {{ doc("model_provider") }}'
+        - name: resolution_strategy
+          description: ' {{ doc("total_tokens") }}'

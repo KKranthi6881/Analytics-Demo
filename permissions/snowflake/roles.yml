@@ -1507,6 +1507,7 @@ roles:
             - prod.workspace_people
             - prod.workspace_product
             - prod.workspace_sales
+            - prod.workspace_security
         tables:
           read:
             - prod.common.*
@@ -1528,6 +1529,7 @@ roles:
             - prod.workspace_people.*
             - prod.workspace_product.*
             - prod.workspace_sales.*
+            - prod.workspace_security.*
   - prod_reporting_safe:
       privileges:
         databases:
@@ -1635,6 +1637,7 @@ roles:
             - prod.workspace_marketing
             - prod.workspace_product
             - prod.workspace_sales
+            - prod.workspace_security
             - prod.workspace_engineering
             - prod.workspace_people
             - prep.dbt
@@ -1668,6 +1671,7 @@ roles:
             - prod.workspace_marketing.*
             - prod.workspace_product.*
             - prod.workspace_sales.*
+            - prod.workspace_security.*
             - prod.workspace_engineering.*
             - prod.workspace_people.*
             - prep.dbt.*
@@ -2597,6 +2601,22 @@ roles:
           read:
             - prep.sfdc.*
             - raw.salesforce_stitch_sandbox_v2.*
+  - servicenow_prd:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - raw
+            - prep
+        schemas:
+          read:
+            - raw.servicenow_prd
+            - prep.servicenow_prd
+        tables:
+          read:
+            - raw.servicenow_prd.*   
+            - prep.servicenow_prd.*
   - share:
       privileges:
         databases:
@@ -4688,6 +4708,7 @@ roles:
         - data_team_analyst
         - dbt_local_developer
         - commonroom_sensitive
+        - servicenow_prd
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
@@ -6329,6 +6350,7 @@ roles:
         - atlan_user
         - data_team_analyst
         - salesforce
+        - servicenow_prd
         - snowflake_analyst_safe
         - tableau_backend
       warehouses:

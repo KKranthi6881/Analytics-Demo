@@ -200,7 +200,7 @@ final as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
-    dim_crm_account.compensation_target_account,
+    dim_crm_account.is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
 
     -- User Hierarchy fields

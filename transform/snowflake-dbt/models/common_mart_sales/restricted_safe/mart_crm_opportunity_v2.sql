@@ -216,6 +216,16 @@ final as (
           AND dim_crm_account.is_base_prospect_account = FALSE 
           THEN dim_crm_user_hierarchy.crm_user_sales_segment
         END                                                       AS base_account_report_segment,
+    CASE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                              AS is_mid_market_enterprise,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,

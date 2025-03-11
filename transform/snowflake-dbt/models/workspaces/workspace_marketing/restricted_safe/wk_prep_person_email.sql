@@ -322,6 +322,7 @@
         email_unioned.email,
         SPLIT_PART(email_unioned.email, '@', 2) AS email_domain,
         {{ email_domain_type("split_part(email,'@',2)", 'leadsource') }} AS email_domain_type,
+        {{ sfdc_source_buckets('leadsource') }},
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title

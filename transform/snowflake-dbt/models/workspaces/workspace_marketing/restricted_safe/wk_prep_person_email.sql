@@ -16,6 +16,7 @@
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
+    ('personal_email_domains','personal_email_domains'),
     ('level_up_users_source','level_up_users_source'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
@@ -311,18 +312,27 @@
 
     SELECT DISTINCT
         email,
+        SPLIT_PART(email, '@', 2) AS email_domain,
+        REGEXP_REPLACE(email_domain, '\.[^.]*$', '') as domain_name,
         LISTAGG(source_system, ', ')
      WITHIN GROUP (ORDER BY source_rank ASC) AS source_system_array
     FROM email_unioned_base
-    group by email
+    group by email,email_domain,domain_name
     
 ), coalesce_stage AS (
 
     SELECT DISTINCT
         email_unioned.email,
-        SPLIT_PART(email_unioned.email, '@', 2) AS email_domain,
-        {{ email_domain_type("split_part(email,'@',2)", 'leadsource') }} AS email_domain_type,
-        {{ sfdc_source_buckets('leadsource') }},
+        email_unioned.domain_name, 
+    CASE 
+        WHEN EXISTS (
+            SELECT 1 
+            FROM personal_email_domains
+            WHERE email_unioned.domain_name ILIKE REGEXP_REPLACE(personal_email_domain, '\.[^.]*$', '')
+        ) 
+        THEN 'Personal' 
+        ELSE 'Others' 
+    END AS domain_type ,
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title
@@ -548,7 +558,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=41)}}
+    {{dbt_utils.group_by(n=42)}}
 
 ),
 

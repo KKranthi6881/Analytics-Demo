@@ -6487,6 +6487,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - hbaker:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - clarussell:
       member_of:
         - analyst_sales

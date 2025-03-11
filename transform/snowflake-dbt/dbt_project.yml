@@ -413,6 +413,10 @@ models:
       rspec:
         +schema: rspec
 
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
+
       saas_usage_ping:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]

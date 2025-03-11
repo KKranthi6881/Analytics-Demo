@@ -490,6 +490,8 @@ models:
         description: A visual representation of the Propensity to Purchase score
       - name: pubsec_type
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
+      - name: is_base_prospect_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
 
   - name: mart_crm_opportunity
     description:  >-
@@ -497,7 +499,6 @@ models:
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
     versions:
       - v: 1
-        defined_in: mart_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             data_tests:
@@ -595,6 +596,8 @@ models:
             description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+          - name: is_base_prospect_account
+            description: Boolean field to indicate if the account is a base prospect account in SFDC.
           - name: pipe_council_grouping
             description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
       - v: 2
@@ -603,7 +606,7 @@ models:
             data_tests:
               - not_null
               - unique
-    latest_version: 1
+    latest_version: 2
     
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.

@@ -6388,6 +6388,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jhope:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - karmstrong:
       member_of:
         - snowflake_analyst
@@ -7304,6 +7309,10 @@ users:
       can_login: true
       member_of:
         - alasch
+  - jhope:
+      can_login: true
+      member_of:
+        - jhope
   - ahaider:
       can_login: true
       member_of:

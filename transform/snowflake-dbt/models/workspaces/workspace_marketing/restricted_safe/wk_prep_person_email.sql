@@ -129,7 +129,7 @@
     SELECT 
        'Gitlab.com' AS source_system,
         email,
-        gitlab_dotcom_users_source.user_id                                                        AS dim_user_id,
+        gitlab_dotcom_users_source.user_id                                          AS dim_user_id,
         SPLIT_PART(users_name, ' ', 1)                                              AS first_name,
         SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
         user_name                                                                   AS full_name,
@@ -139,7 +139,7 @@
         gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS is_opted_in
     FROM gitlab_dotcom_users_source
     LEFT JOIN gitlab_dotcom_user_details_source
-        ON gitlab_dotcom_users_source.dim_user_id=gitlab_dotcom_user_details_source.user_id
+        ON gitlab_dotcom_users_source.user_id=gitlab_dotcom_user_details_source.user_id
     WHERE email IS NOT NULL
     AND email != ''
     AND state = 'active'

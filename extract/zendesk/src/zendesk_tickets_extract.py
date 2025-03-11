@@ -52,7 +52,7 @@ def get_time_filter():
     if FULL_REFRESH:
         logger.info("Full refresh mode enabled - retrieving all tickets")
         # Start from 2013,9,1 when zendesk was launched
-        start_time = datetime(2021, 1, 25)
+        start_time = datetime(2013, 9, 1)
         end_time = datetime.utcnow()
     else:
         logger.info("Incremental refresh mode - retrieving only recent tickets")

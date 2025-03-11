@@ -102,8 +102,8 @@ extract_tickets_task = KubernetesPodOperator(
         "NEXT_EXECUTION_DATE": "{{ next_ds }}",
         "FULL_REFRESH": "{{ params.full_refresh }}",
     },
-    affinity=get_affinity("extraction"),
-    tolerations=get_toleration("extraction"),
+    affinity=get_affinity("extraction_highmem"),
+    tolerations=get_toleration("extraction_highmem"),
     arguments=[extract_tickets_command],
     dag=dag,
 )
@@ -130,8 +130,8 @@ extract_ticket_audits_task = KubernetesPodOperator(
         "NEXT_EXECUTION_DATE": "{{ next_ds }}",
         "FULL_REFRESH": "{{ params.full_refresh }}",
     },
-    affinity=get_affinity("extraction"),
-    tolerations=get_toleration("extraction"),
+    affinity=get_affinity("extraction_highmem"),
+    tolerations=get_toleration("extraction_highmem"),
     arguments=[extract_ticket_audits_command],
     dag=dag,
 )

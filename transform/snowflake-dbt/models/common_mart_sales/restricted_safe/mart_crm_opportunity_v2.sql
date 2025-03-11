@@ -214,7 +214,7 @@ final as (
         THEN 'Base - Mid-Market'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND dim_crm_account.is_base_prospect_account = FALSE 
-      THEN `SMB - minus base` END                                 AS base_prospect_report_segment,
+      THEN 'SMB - minus base' END                                 AS base_prospect_report_segment,
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 

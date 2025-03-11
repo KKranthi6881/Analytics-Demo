@@ -225,7 +225,7 @@ final as (
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND dim_crm_account.is_base_prospect_account = FALSE 
         THEN FALSE
-      ELSE FALSE END                                              AS is_mid_market_enterprise,
+      ELSE FALSE END                                              AS is_mid_market_plus,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,

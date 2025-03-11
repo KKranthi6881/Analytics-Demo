@@ -231,6 +231,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:
@@ -429,6 +432,9 @@ models:
       sirt_alertapp:
         +materialized: table
         +schema: sirt_alertapp
+
+      servicenow_prd:
+        +schema: servicenow_prd
 
       snowflake:
         +schema: snowflake
@@ -747,6 +753,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance

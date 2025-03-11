@@ -204,6 +204,10 @@ databases:
       shared: false
   - syasonik_prep:
       shared: false
+  - tgupta_prod:
+      shared: false
+  - tgupta_prep:
+      shared: false
   - usinghal_prod:
       shared: false
   - usinghal_prep:
@@ -6148,6 +6152,38 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+      owns:
+        databases:
+          - tgupta_prep
+          - tgupta_prod
+        schemas:
+          - tgupta_prep.*
+          - tgupta_prod.*
+        tables:
+          - tgupta_prep.*.*
+          - tgupta_prod.*.*
+      privileges:
+        databases:
+          read:
+            - tgupta_prep
+            - tgupta_prod
+          write:
+            - tgupta_prep
+            - tgupta_prod
+        schemas:
+          read:
+            - tgupta_prep.*
+            - tgupta_prod.*
+          write:
+            - tgupta_prep.*
+            - tgupta_prod.*
+        tables:
+          read:
+            - tgupta_prep.*.*
+            - tgupta_prod.*.*
+          write:
+            - tgupta_prep.*.*
+            - tgupta_prod.*.*
   - lsalmas:
       member_of:
         - analyst_marketing_sensitive
@@ -6342,6 +6378,11 @@ roles:
         - snowflake_db
       warehouses:
         - reporting
+  - prsharma:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ltickett:
       member_of:
         - snowflake_analyst
@@ -6441,9 +6482,17 @@ roles:
         - level_up_sensitive
       warehouses:
         - dev_xs
-  - hbaker:
+  - kniechajewicz:
       member_of:
         - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - clarussell:
+      member_of:
+        - analyst_sales
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
 users:
@@ -7227,6 +7276,10 @@ users:
       can_login: true
       member_of:
         - lpeesapati
+  - prsharma:
+      can_login: true
+      member_of:
+        - prsharma
   - balasankar:
       can_login: true
       member_of:
@@ -7263,6 +7316,14 @@ users:
       can_login: true
       member_of:
         - jenshin
+  - kniechajewicz:
+      can_login: true
+      member_of:
+        - kniechajewicz
+  - clarussell:
+      can_login: true
+      member_of:
+        - clarussell
   - vmishra:
       can_login: true
       member_of:

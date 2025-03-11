@@ -45,3 +45,4 @@ sources:
       - name: ux_department_pi
       - name: cloud_connector
       - name: content_keystone
+      - name: cloud_connector_unit_primitives

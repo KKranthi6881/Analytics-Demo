@@ -201,6 +201,21 @@ final as (
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
     dim_crm_account.is_base_prospect_account,
+    CASE
+        WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+          THEN dim_crm_user_hierarchy.crm_user_sales_segment
+        WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          AND dim_crm_account.is_base_prospect_account = TRUE
+          AND dim_crm_account.crm_account_employee_count >= 4000 
+          THEN 'Base - Large'
+        WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          AND dim_crm_account.is_base_prospect_account = TRUE
+          AND dim_crm_account.crm_account_employee_count < 4000 
+          THEN 'Base - Mid-Market'
+        WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          AND dim_crm_account.is_base_prospect_account = FALSE 
+          THEN dim_crm_user_hierarchy.crm_user_sales_segment
+        END                                                       AS base_account_report_segment,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,

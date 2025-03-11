@@ -18,7 +18,7 @@ WITH base AS (
          VALUE:"Active Partner Collaborators"::NUMBER   AS active_partner_collaborator,
          VALUE:"CRM Opp ID"::VARCHAR                    AS crm_opportunity_id,
          VALUE:"Collaborators"::VARCHAR                 AS collaborators,
-         VALUE:"Count of VDs Modified"::NUMBER          AS count_of_vds_modifieds,
+         VALUE:"Count of VDs Modified"::NUMBER          AS count_of_value_drivers_modified,
          VALUE:"Discovery Modified"::BOOLEAN            AS is_discovery_modified,
          VALUE:"Document ID"::NUMBER                    AS document_id,
          VALUE:"Effectiveness Score"::FLOAT             AS effectiveness_score,

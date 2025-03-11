@@ -183,8 +183,8 @@ models:
         description: '{{ doc("bvs_ecosystems_crm_opportunity_id") }}'
       - name: collaborators
         description: '{{ doc("bvs_ecosystems_collaborators") }}'
-      - name: count_of_vds_modifieds
-        description: '{{ doc("bvs_ecosystems_count_of_vds_modifieds") }}'
+      - name: count_of_value_drivers_modified
+        description: '{{ doc("bvs_ecosystems_count_of_value_drivers_modified") }}'
       - name: is_discovery_modified
         description: '{{ doc("bvs_ecosystems_is_discovery_modified") }}'
       - name: document_id

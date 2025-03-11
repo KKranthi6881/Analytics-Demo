@@ -159,7 +159,7 @@ Active partner collaborator.
 
 {% enddocs %}
 
-{% docs ecosystems_count_of_vds_modifieds %}
+{% docs ecosystems_count_of_value_drivers_modified %}
 
 Count of VDS modified.
 

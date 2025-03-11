@@ -596,6 +596,8 @@ models:
             description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+          - name: compensation_target_account
+            description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
           - name: is_base_prospect_account
             description: Boolean field to indicate if the account is a base prospect account in SFDC.
           - name: pipe_council_grouping

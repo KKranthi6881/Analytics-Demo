@@ -464,7 +464,7 @@ WITH map_merged_crm_account AS (
       sfdc_account.groove_notes,
       sfdc_account.groove_engagement_status,
       sfdc_account.groove_inferred_status,
-      sfdc_account.is_compensation_target_account,
+      sfdc_account.compensation_target_account,
       sfdc_account.pubsec_type,
 
       --degenerative dimensions

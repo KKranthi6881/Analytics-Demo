@@ -28,7 +28,7 @@
 
 {% enddocs %}
 
-{% docs wk_license_billable_users %}
+{% docs rpt_license_billable_users_daily %}
 
 **Description:**
 This model provides a comprehensive view of license and billable users for GitLab Duo Pro, GitLab Duo Enterprise, and Enterprise Agile Planning add-ons across different data sources (Zuora, Seat Link, Service Ping, and Postgres Assignment tables for GitLab.com). It combines data to offer insights for Self-Managed, Dedicated and GitLab.com deployments, including daily license and billable user counts for GitLab.com Duo Pro and Duo Enterprise add-ons.

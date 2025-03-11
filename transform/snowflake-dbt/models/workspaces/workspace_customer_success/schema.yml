@@ -348,8 +348,8 @@ models:
             - hostname
             - dim_namespace_id
 
-  - name: wk_license_billable_users
-    description: '{{ doc("wk_license_billable_users") }}'
+  - name: rpt_license_billable_users_daily
+    description: '{{ doc("rpt_license_billable_users_daily") }}'
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:

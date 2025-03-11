@@ -159,15 +159,14 @@ WITH prep_crm_user_daily_snapshot AS (
         sheetload_sales_dev_role_hierarchy_source.role_level_1,
         sheetload_sales_dev_role_hierarchy_source.role_level_2,
         sheetload_sales_dev_role_hierarchy_source.role_level_3,
-        sheetload_sales_dev_role_hierarchy_source.fiscal_year AS hierarchy_fiscal_year,
-        ROW_NUMBER() OVER (
-        PARTITION BY sales_dev_rep_employee_number, snapshot_fiscal_year
-           ORDER BY sheetload_sales_dev_role_hierarchy_source.fiscal_year DESC 
-    ) AS hierarchy_sort   
+        sheetload_sales_dev_role_hierarchy_source.fiscal_year AS hierarchy_fiscal_year
     FROM sales_dev_hierarchy_prep
     INNER JOIN PREP.sheetload.sheetload_sales_dev_role_hierarchy_source
       ON sales_dev_hierarchy_prep.sales_dev_rep_role_name=sheetload_sales_dev_role_hierarchy_source.user_role_name
-    QUALIFY hierarchy_sort = 1 
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY sales_dev_rep_employee_number, snapshot_fiscal_year
+           ORDER BY sheetload_sales_dev_role_hierarchy_source.fiscal_year DESC 
+    )  = 1 
 
 ), final AS (
 

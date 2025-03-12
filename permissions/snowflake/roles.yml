@@ -3965,6 +3965,7 @@ roles:
         - snapshots
         - snowplow
         - version_db
+        - zendesk
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox

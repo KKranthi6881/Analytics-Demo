@@ -1068,4 +1068,3 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
-

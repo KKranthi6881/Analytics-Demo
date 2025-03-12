@@ -58,7 +58,18 @@ code_suggestion_context AS (
     fct_behavior_structured_event.context_tokens_used,
     fct_behavior_structured_event.debounce_interval,
     fct_behavior_structured_event.region,
-    fct_behavior_structured_event.resolution_strategy
+    fct_behavior_structured_event.resolution_strategy,
+    fct_behavior_structured_event.extension_name,
+    fct_behavior_structured_event.extension_version,
+    fct_behavior_structured_event.ide_name,
+    fct_behavior_structured_event.ide_vendor,
+    fct_behavior_structured_event.ide_version,
+    fct_behavior_structured_event.language_server_version,
+    fct_behavior_structured_event.contexts,
+    fct_behavior_structured_event.ide_extension_version_context,
+    fct_behavior_structured_event.has_code_suggestions_context,
+    fct_behavior_structured_event.has_ide_extension_version_context,
+    fct_behavior_structured_event.app_id
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
@@ -146,10 +157,10 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas AS (
 
   SELECT
     behavior_structured_event_pk,
-    ARRAY_AGG(DISTINCT ultimate_parent_namespace_id) WITHIN GROUP (ORDER BY ultimate_parent_namespace_id) AS ultimate_parent_namespace_ids,
-    ARRAY_AGG(DISTINCT subscription_name) WITHIN GROUP (ORDER BY subscription_name ASC)                   AS subscription_names,
-    ARRAY_AGG(DISTINCT dim_crm_account_id) WITHIN GROUP (ORDER BY dim_crm_account_id ASC)                 AS dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT dim_parent_crm_account_id) WITHIN GROUP (ORDER BY dim_parent_crm_account_id ASC)   AS dim_parent_crm_account_ids,
+    ARRAY_UNIQUE_AGG(ultimate_parent_namespace_id) AS ultimate_parent_namespace_ids,
+    ARRAY_UNIQUE_AGG(subscription_name) AS subscription_names,
+    ARRAY_UNIQUE_AGG(dim_crm_account_id) AS dim_crm_account_ids,
+    ARRAY_UNIQUE_AGG(dim_parent_crm_account_id) AS dim_parent_crm_account_ids,
     ARRAY_SIZE(ultimate_parent_namespace_ids)                                                             AS count_ultimate_parent_namespace_ids,
     ARRAY_SIZE(subscription_names)                                                                        AS count_subscription_names,
     ARRAY_SIZE(dim_crm_account_ids)                                                                       AS count_dim_crm_account_ids,
@@ -220,13 +231,13 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm AS (
 
   SELECT
     context_with_installation_id.behavior_structured_event_pk,
-    ARRAY_AGG(DISTINCT context_with_installation_id.dim_installation_id) WITHIN GROUP (ORDER BY context_with_installation_id.dim_installation_id ASC)                     AS dim_installation_ids,
-    ARRAY_AGG(DISTINCT context_with_installation_id.host_name) WITHIN GROUP (ORDER BY context_with_installation_id.host_name)                                             AS host_names,
-    ARRAY_AGG(DISTINCT context_with_installation_id.product_delivery_type) WITHIN GROUP (ORDER BY context_with_installation_id.product_delivery_type ASC)                 AS product_delivery_types,
-    ARRAY_AGG(DISTINCT context_with_installation_id.product_deployment_type) WITHIN GROUP (ORDER BY context_with_installation_id.product_deployment_type ASC)             AS product_deployment_types,
-    ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.subscription_name) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.subscription_name ASC)                 AS subscription_names,
-    ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_crm_account_id ASC)               AS dim_crm_account_ids,
-    ARRAY_AGG(DISTINCT bdg_latest_instance_subscription.dim_parent_crm_account_id) WITHIN GROUP (ORDER BY bdg_latest_instance_subscription.dim_parent_crm_account_id ASC) AS dim_parent_crm_account_ids,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.dim_installation_id)                       AS dim_installation_ids,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.host_name)                                                AS host_names,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.product_delivery_type)                AS product_delivery_types,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.product_deployment_type)             AS product_deployment_types,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.subscription_name)                  AS subscription_names,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_crm_account_id)                AS dim_crm_account_ids,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_parent_crm_account_id)    AS dim_parent_crm_account_ids,
     COALESCE(context_with_installation_id.is_internal, FALSE)                                                                                                             AS installation_is_internal,
     ARRAY_SIZE(dim_installation_ids)                                                                                                                                      AS count_dim_installation_ids,
     ARRAY_SIZE(subscription_names)                                                                                                                                        AS count_subscription_names,

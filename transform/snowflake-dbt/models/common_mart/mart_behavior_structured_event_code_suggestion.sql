@@ -1,22 +1,18 @@
 {{ config(
-
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
-  )
-
-}}
-
+  )}}
 
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
     ('dim_behavior_event', 'dim_behavior_event'),
-    ('prep_crm_account', 'prep_crm_account'),
-    ('prep_crm_account_daily_snapshot', 'prep_crm_account_daily_snapshot'),
+    ('dim_crm_account', 'dim_crm_account'),
+    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
 ]) }}
-
+{# 
 {% if is_incremental() %} 
 account_history AS (
     SELECT 
@@ -33,7 +29,7 @@ account_history AS (
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS name_change_group,
       CONDITIONAL_TRUE_EVENT(COALESCE(parent_crm_account_name,'') != COALESCE(previous_parent_name,''))
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS parent_name_change_group
-    FROM prep_crm_account_daily_snapshot
+    FROM dim_crm_account_daily_snapshot
     WHERE snapshot_date >= COALESCE(
       (SELECT MAX(last_run_at) FROM {{ this }}), 
       DATEADD(day, -3, CURRENT_DATE())
@@ -69,28 +65,19 @@ records_to_update AS (
   INNER JOIN name_changes
     ON existing.dim_parent_crm_account_id = name_changes.dim_parent_crm_account_id
 ),
-{% endif %}
+{% endif %} #}
 
-, fct_behavior_structured_event AS (
 
- SELECT
-  {{ dbt_utils.star(from=ref('fct_behavior_structured_event'), except=["CREATED_BY",
-    "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT",
-    "MODEL_ENGINE","MODEL_NAME","PREFIX_LENGTH","SUFFIX_LENGTH","LANGUAGE","USER_AGENT","DELIVERY_TYPE","API_STATUS_CODE","NAMESPACE_IDS","DIM_INSTANCE_ID","HOST_NAME"]) }}
-  FROM {{ ref('fct_behavior_structured_event') }}
-  WHERE behavior_at >= '2023-08-25'
-    AND has_code_suggestions_context = TRUE
-    AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
-    AND NOT (IFNULL(ide_name, '') = 'Visual Studio Code' AND IFNULL(extension_version, '') = '3.76.0') --exclude IDE events from VS Code extension version 3.76.0 (which sent duplicate events)
-
-),
-
-code_suggestions_context AS (
+, code_suggestions_context AS (
 
   SELECT
     {{ dbt_utils.star(from=ref('fct_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM fct_behavior_structured_event_code_suggestion
+  WHERE behavior_at >= '2023-08-25'
+    AND has_code_suggestions_context = TRUE
+    AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
+    AND NOT (IFNULL(ide_name, '') = 'Visual Studio Code' AND IFNULL(extension_version, '') = '3.76.0') 
   {% if is_incremental() %}
       AND (
         behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
@@ -108,34 +95,36 @@ flattened_ids AS (
     f.value AS dim_crm_account_id
   FROM fct_behavior_structured_event_code_suggestion,
   LATERAL FLATTEN(input => dim_crm_account_ids) AS f
+  WHERE dim_crm_account_ids IS NOT NULL
+    AND ARRAY_SIZE(dim_crm_account_ids) > 0
 ),
 
 account_names AS (
   SELECT 
     flattened_ids.behavior_structured_event_pk,
-    prep_crm_account.crm_account_name,
-    prep_crm_account.parent_crm_account_name
+    dim_crm_account.crm_account_name,
+    dim_crm_account.parent_crm_account_name
   FROM flattened_ids
-  LEFT JOIN prep_crm_account
-    ON flattened_ids.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+  LEFT JOIN dim_crm_account
+    ON flattened_ids.dim_crm_account_id = dim_crm_account.dim_crm_account_id
 ), 
 
 derived_account_names AS (
 
   SELECT 
     behavior_structured_event_pk,
-    ARRAY_AGG(DISTINCT crm_account_name)        AS crm_account_names,
-    ARRAY_AGG(DISTINCT parent_crm_account_name) AS parent_crm_account_names,
-    ARRAY_SIZE(crm_account_names)               AS count_crm_account_names,
-    ARRAY_SIZE(parent_crm_account_names)        AS count_parent_crm_account_names,
+    ARRAY_AGG(DISTINCT crm_account_name) WITHIN GROUP (ORDER BY crm_account_name)               AS crm_account_names,
+    ARRAY_AGG(DISTINCT parent_crm_account_name) WITHIN GROUP (ORDER BY parent_crm_account_name) AS parent_crm_account_names,
+    ARRAY_SIZE(crm_account_names)                                                               AS count_crm_account_names,
+    ARRAY_SIZE(parent_crm_account_names)                                                        AS count_parent_crm_account_names,
     IFF(
       count_crm_account_names = 1,
       GET(crm_account_names, 0)::VARCHAR, NULL
-    )                                           AS crm_account_name,
+    )                                                                                           AS crm_account_name,
     IFF(
       count_parent_crm_account_names = 1,
       GET(parent_crm_account_names, 0)::VARCHAR, NULL
-    )                                           AS parent_crm_account_name,
+    )                                                                                           AS parent_crm_account_name,
   FROM account_names
   GROUP BY behavior_structured_event_pk
 ),
@@ -147,7 +136,7 @@ filtered_code_suggestion_events AS (
     CURRENT_TIMESTAMP()                        AS last_run_at,
     code_suggestions_context.behavior_at,
     code_suggestions_context.behavior_at::DATE AS behavior_date,
-    fct_behavior_structured_event.app_id,
+    code_suggestions_context.app_id,
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
     dim_behavior_event.event_label,
@@ -159,17 +148,17 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.prefix_length,
     code_suggestions_context.suffix_length,
     code_suggestions_context.api_status_code,
-    fct_behavior_structured_event.extension_name,
-    fct_behavior_structured_event.extension_version,
-    fct_behavior_structured_event.ide_name,
-    fct_behavior_structured_event.ide_vendor,
-    fct_behavior_structured_event.ide_version,
-    fct_behavior_structured_event.language_server_version,
-    fct_behavior_structured_event.contexts,
+    code_suggestions_context.extension_name,
+    code_suggestions_context.extension_version,
+    code_suggestions_context.ide_name,
+    code_suggestions_context.ide_vendor,
+    code_suggestions_context.ide_version,
+    code_suggestions_context.language_server_version,
+    code_suggestions_context.contexts,
     code_suggestions_context.code_suggestions_context,
-    fct_behavior_structured_event.ide_extension_version_context,
-    fct_behavior_structured_event.has_code_suggestions_context,
-    fct_behavior_structured_event.has_ide_extension_version_context,
+    code_suggestions_context.ide_extension_version_context,
+    code_suggestions_context.has_code_suggestions_context,
+    code_suggestions_context.has_ide_extension_version_context,
     code_suggestions_context.dim_instance_id,
     code_suggestions_context.host_name,
     code_suggestions_context.is_streaming,
@@ -214,10 +203,8 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.region,
     code_suggestions_context.resolution_strategy
   FROM code_suggestions_context
-  INNER JOIN fct_behavior_structured_event
-    ON code_suggestions_context.behavior_structured_event_pk = fct_behavior_structured_event.behavior_structured_event_pk
   LEFT JOIN dim_behavior_event
-    ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
+    ON code_suggestions_context.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN derived_account_names
     ON code_suggestions_context.behavior_structured_event_pk = derived_account_names.behavior_structured_event_pk
 

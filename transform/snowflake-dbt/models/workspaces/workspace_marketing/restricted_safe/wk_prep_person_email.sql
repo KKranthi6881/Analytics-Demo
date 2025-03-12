@@ -558,7 +558,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=42)}}
+    {{dbt_utils.group_by(n=41)}}
 
 ),
 

@@ -284,9 +284,9 @@ WITH map_merged_crm_account AS (
         -- Check for regional exclusions
         WHEN sfdc_account.account_geo = 'APJ' 
             THEN 'Not Base Prospect - APJ'
-        WHEN sfdc_account.account_upa_country IN ('RUS', 'EGC', 'META', 'LATAM') 
+        WHEN sfdc_account.account_upa_country_name IN ('RUS', 'EGC', 'META', 'LATAM') 
             THEN 'Not Base Prospect - Excluded Region'
-        WHEN sfdc_account.account_upa_country IN ('Israel', 'Italy', 'Spain', 'Portugal') -- to compare with account_upa_country_name 
+        WHEN sfdc_account.account_upa_country_name IN ('Israel', 'Italy', 'Spain', 'Portugal') 
             THEN 'Not Base Prospect - ITIB/IL'
         WHEN sfdc_account.account_geo = 'AMER' 
           AND sfdc_account.parent_account_industry_hierarchy = 'Finance' 
@@ -294,7 +294,7 @@ WITH map_merged_crm_account AS (
         WHEN sfdc_account.account_region = 'TELCO' 
             THEN 'Not Base Prospect - TELCO'
         
-        -- Check for target industry (inverting the logic from your flowchart)
+        -- Check for target industry 
         WHEN sfdc_account.parent_account_industry_hierarchy NOT IN (
           'Aerospace & Defense', 'Automotive', 'Banking', 'Business Services', 'Education',
           'Finance', 'Government', 'Hospitality', 'Insurance', 'Internet Software & Services',
@@ -302,13 +302,9 @@ WITH map_merged_crm_account AS (
           'Technology', 'Telecommunications', 'Transportation') 
             THEN 'Not Base Prospect - Non-Target Industry'
         
-        -- For larger companies (4000+ employees)
+        -- For larger companies (4000+ employees) - note that we lack IT spend to differentiate these
         WHEN sfdc_account.account_max_family_employee >= 4000 
-          -- AND (sfdc_account.it_spend IS NULL OR sfdc_account.it_spend < 250000) -- currently we lack IT spend
             THEN 'Base - Large'
-        -- WHEN sfdc_account.account_max_family_employee >= 4000 
-          -- AND sfdc_account.it_spend >= 250000 -- currently we lack IT spend
-            -- THEN 'Not Base Prospect - High IT Spend'
         
         -- For mid-sized companies (250-3999 employees)
         WHEN sfdc_account.account_max_family_employee BETWEEN 250 AND 3999 
@@ -320,7 +316,7 @@ WITH map_merged_crm_account AS (
         
         -- Catch all, to be determined what we call this
         ELSE 'TBD' 
-      END AS base_prospect_report_segment_historical,
+      END AS base_prospect_type_historical,
 
 
       {%- if model_type == 'live' %}

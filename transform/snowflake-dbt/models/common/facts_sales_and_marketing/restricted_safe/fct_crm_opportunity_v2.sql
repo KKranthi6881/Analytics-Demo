@@ -124,6 +124,7 @@ prep_crm_opportunity AS (
     other_non_recurring_amount,
     renewal_amount,
     total_contract_value,
+    professional_services_value,
     calculated_discount,
 
     -- ARR Metrics

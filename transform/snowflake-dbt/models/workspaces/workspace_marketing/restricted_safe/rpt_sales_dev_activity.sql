@@ -2,6 +2,7 @@
 
 {{ simple_cte([
     ('mart_crm_opportunity','mart_crm_opportunity'),
+    ('mart_crm_opportunity_snapshot_daily','mart_crm_opportunity_snapshot_daily'),
     ('dim_crm_user','dim_crm_user'),
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),
@@ -16,13 +17,56 @@
   ]) 
 }}
 
-, sales_dev_opps AS (
+, snapshot_dates AS (
+--Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
+  SELECT
+    date_day,
+    LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
+    LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
+    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
+  FROM dim_date 
+  WHERE (day_of_fiscal_quarter = 3 OR (current_day_of_fiscal_quarter-1 < 3 AND fiscal_quarters_ago = 0))
+    AND date_day BETWEEN '2023-01-31' AND current_date-1
+  QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
+  
+  UNION 
+--Latest snapshot for current quarter
+  SELECT DISTINCT
+  date_day,
+  fiscal_year,
+  fiscal_quarter,
+  fiscal_quarter_name_fy
+  FROM dim_date 
+  WHERE day_of_fiscal_quarter > 3 
+    AND date_day = CURRENT_DATE-1
+  ORDER BY 1 DESC
+
+), opportunity_snapshot_base AS (
+
+  SELECT
+    mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
+    mart_crm_opportunity_daily_snapshot.order_type,
+    mart_crm_opportunity_daily_snapshot.net_arr,
+    mart_crm_opportunity_daily_snapshot.snapshot_date,
+    dim_date.date_day                            AS pipeline_created_date_day,
+    dim_date.day_of_fiscal_quarter_normalised    AS pipeline_created_day_of_fiscal_quarter_normalised,
+    dim_date.day_of_fiscal_year_normalised       AS pipeline_created_day_of_fiscal_year_normalised
+  FROM mart_crm_opportunity_daily_snapshot
+  INNER JOIN snapshot_dates
+    ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
+  LEFT JOIN dim_date 
+    ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
+  WHERE mart_crm_opportunity_daily_snapshot.fiscal_quarter_name_fy = snapshot.pipeline_created_fiscal_quarter_name 
+    AND mart_crm_opportunity_daily_snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
+
+) , sales_dev_opps AS (
 
   SELECT 
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     mart_crm_opportunity.dim_crm_opportunity_id,
-    mart_crm_opportunity.net_arr,
+    opportunity_snapshot_base.net_arr AS snapshot_pipeline_net_arr,
+    mart_crm_opportunity.net_arr
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,
@@ -70,6 +114,7 @@
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.created_date AS opp_created_date,
     mart_crm_opportunity.close_date,
+    opportunity_snapshot_base.order_type AS snapshot_pipeline_order_type,
     mart_crm_opportunity.order_type,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name,
@@ -103,6 +148,8 @@
     END AS sales_dev_bdr_or_sdr,
     COALESCE(mart_crm_opportunity.crm_business_dev_rep_id,mart_crm_opportunity.crm_sales_dev_rep_id) AS sdr_bdr_user_id
     FROM mart_crm_opportunity
+    LEFT JOIN opportunity_snapshot_base
+      ON  mart_crm_opportunity.dim_crm_opportunity_id= opportunity_snapshot_base.dim_crm_opportunity_id
     LEFT JOIN dim_date 
       ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
     LEFT JOIN mart_crm_account 
@@ -362,6 +409,7 @@
     mart_crm_account.actively_working_start_date,
     opp_to_lead.dim_crm_opportunity_id,
     opp_to_lead.sdr_bdr_user_id,
+    opp_to_lead.snapshot_pipeline_net_arr,
     opp_to_lead.net_arr,
     opp_to_lead.net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_1,
@@ -406,6 +454,7 @@
     opp_to_lead.opp_created_date,
     opp_to_lead.close_date,
     opp_to_lead.activity_to_sao_days,
+    opp_to_lead.snapshot_pipeline_order_type,
     opp_to_lead.order_type,
     opp_to_lead.opportunity_category,
     opp_to_lead.stage_name,
@@ -582,6 +631,7 @@
     mart_crm_account.actively_working_start_date,
     opps_missing_link.dim_crm_opportunity_id,
     opps_missing_link.sdr_bdr_user_id,
+    opps_missing_link.snapshot_pipeline_net_arr,
     opps_missing_link.net_arr,
     opps_missing_link.net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_1,
@@ -626,6 +676,7 @@
     opps_missing_link.opp_created_date,
     opps_missing_link.close_date,
     opps_missing_link.activity_to_sao_days,
+    opps_missing_link.snapshot_pipeline_order_type,
     opps_missing_link.order_type,
     opps_missing_link.opportunity_category,
     opps_missing_link.stage_name,

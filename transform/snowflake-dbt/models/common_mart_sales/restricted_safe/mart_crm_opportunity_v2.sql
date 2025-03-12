@@ -111,6 +111,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
+    dim_crm_opportunity.how_many_seats_are_they_interested_in,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,

@@ -6134,7 +6134,7 @@ roles:
         - sensitive_pii_data_viewer
         - gong_sensitive
         - gong
-        warehouses:
+      warehouses:
         - dev_xs
   - jdleon:
       member_of:

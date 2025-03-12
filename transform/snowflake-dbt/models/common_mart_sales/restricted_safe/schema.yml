@@ -492,6 +492,8 @@ models:
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
+      - name: how_many_seats_are_they_interested_in
+        description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
 
   - name: mart_crm_opportunity
     description:  >-

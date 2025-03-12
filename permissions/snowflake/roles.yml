@@ -6514,6 +6514,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - hbaker:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - clarussell:
       member_of:
         - analyst_sales
@@ -7419,6 +7424,10 @@ users:
       can_login: true
       member_of:
         - ltickett
+  - hbaker:
+      can_login: true
+      member_of:
+        - hbaker
 warehouses:
   - admin:
       size: x-small

@@ -6125,8 +6125,16 @@ roles:
         - dev_xs
   - egriffin:
       member_of:
-        - snowflake_analyst
-      warehouses:
+        - analyst_sales
+        - clari
+        - dbt_local_developer
+        - snowflake_analyst_safe
+        - xactly
+        - zendesk
+        - sensitive_pii_data_viewer
+        - gong_sensitive
+        - gong
+        warehouses:
         - dev_xs
   - jdleon:
       member_of:

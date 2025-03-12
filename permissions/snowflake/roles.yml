@@ -2615,7 +2615,7 @@ roles:
             - prep.servicenow_prd
         tables:
           read:
-            - raw.servicenow_prd.*   
+            - raw.servicenow_prd.*
             - prep.servicenow_prd.*
   - share:
       privileges:
@@ -3965,6 +3965,7 @@ roles:
         - snapshots
         - snowplow
         - version_db
+        - zendesk
         - zuora
         - zuora_api_sandbox_stitch
         - zuora_central_sandbox
@@ -6055,6 +6056,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - jobauer:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - ajammers:
       member_of:
         - analytics_engineer_core
@@ -6097,11 +6103,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - eludaway:
-      member_of:
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - abrandl:
       member_of:
         - snowflake_analyst
@@ -6120,6 +6121,19 @@ roles:
   - dkim:
       member_of:
         - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - egriffin:
+      member_of:
+        - analyst_sales
+        - clari
+        - dbt_local_developer
+        - snowflake_analyst_safe
+        - xactly
+        - zendesk
+        - sensitive_pii_data_viewer
+        - gong_sensitive
+        - gong
       warehouses:
         - dev_xs
   - jdleon:
@@ -6406,6 +6420,16 @@ roles:
       warehouses:
         - dev_xs
   - ltickett:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - tvik:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
+  - jhorn:
       member_of:
         - snowflake_analyst
       warehouses:
@@ -7172,10 +7196,6 @@ users:
       can_login: true
       member_of:
         - jkim
-  - eludaway:
-      can_login: true
-      member_of:
-        - eludaway
   - gholtz:
       can_login: true
       member_of:
@@ -7344,6 +7364,10 @@ users:
       can_login: true
       member_of:
         - ahaider
+  - jobauer:
+      can_login: true
+      member_of:
+        - jobauer
   - swiskow:
       can_login: true
       member_of:
@@ -7356,10 +7380,22 @@ users:
       can_login: true
       member_of:
         - kniechajewicz
+  - tvik:
+      can_login: true
+      member_of:
+        - tvik
+  - jhorn:
+      can_login: true
+      member_of:
+        - jhorn
   - clarussell:
       can_login: true
       member_of:
         - clarussell
+  - egriffin:
+      can_login: true
+      member_of:
+        - egriffin
   - vmishra:
       can_login: true
       member_of:

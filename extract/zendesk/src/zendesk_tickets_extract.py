@@ -1,6 +1,6 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Fixed to properly handle pagination limitations to ensure complete data retrieval.
+Fixed to properly handle pagination limitations and upload in incremental batches of 30K records.
 """
 
 import os
@@ -39,6 +39,9 @@ config_dict = os.environ.copy()
 BATCH_SIZE = 1000  # Maximum supported by Zendesk API (don't change this)
 MAX_RETRIES = 5
 RETRY_WAIT_TIME = 60  # seconds to wait between retries
+UPLOAD_THRESHOLD = (
+    30000  # Number of records to accumulate before uploading to Snowflake
+)
 
 
 def get_time_filter():
@@ -302,44 +305,90 @@ def get_ticket_ids_from_search(start_time, end_time, auth):
     return ticket_ids
 
 
-def extract_tickets(ticket_ids, auth):
+def extract_and_process_tickets(ticket_ids, auth, custom_field_values):
     """
-    Extract tickets from Zendesk API with improved batching for large volumes
+    Extract tickets from Zendesk API with incremental uploads to Snowflake
+
+    Extracts, processes, and uploads tickets in batches of UPLOAD_THRESHOLD size
 
     Args:
         ticket_ids (list): List of ticket IDs
         auth (tuple): Authentication tuple (username, api_token)
+        custom_field_values (list): List of custom field values for Transaction issue type
 
     Returns:
-        list: List of ticket dictionaries
+        int: Total number of tickets uploaded
     """
-    all_tickets = []
+    total_uploaded = 0
+    accumulated_tickets = []
 
-    # For very large sets of tickets, we'll process in manageable chunks
-    if len(ticket_ids) > 10000:
+    # For full refresh, truncate the table before starting
+    if FULL_REFRESH:
+        logger.info("Full refresh mode: truncating existing ticket data")
+        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+        with loader_engine.connect() as connection:
+            connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
+
+    # Process tickets in manageable chunks
+    batch_size = 5000  # Size of major chunks for processing
+    for i in range(0, len(ticket_ids), batch_size):
+        chunk = ticket_ids[i : i + batch_size]
+        batch_num = i // batch_size + 1
+        total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
+
         logger.info(
-            f"Large ticket set detected ({len(ticket_ids)} tickets). Processing in multi-level batches."
+            f"Processing major chunk {batch_num}/{total_batches} ({len(chunk)} tickets)"
         )
-        chunk_size = 5000  # Process 5000 tickets at a time
-        for i in range(0, len(ticket_ids), chunk_size):
-            chunk = ticket_ids[i : i + chunk_size]
+
+        # Extract tickets for this chunk
+        chunk_tickets = extract_tickets_batch(chunk, auth)
+        accumulated_tickets.extend(chunk_tickets)
+
+        logger.info(
+            f"Retrieved {len(chunk_tickets)} tickets in chunk {batch_num}. Total accumulated: {len(accumulated_tickets)}"
+        )
+
+        # If we've accumulated enough tickets, process and upload them
+        if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
             logger.info(
-                f"Processing major chunk {i//chunk_size + 1}/{(len(ticket_ids) + chunk_size - 1)//chunk_size} ({len(chunk)} tickets)"
-            )
-            chunk_tickets = extract_tickets_batch(chunk, auth)
-            all_tickets.extend(chunk_tickets)
-            logger.info(
-                f"Completed major chunk {i//chunk_size + 1}. Total tickets so far: {len(all_tickets)}"
+                f"Reached upload threshold of {UPLOAD_THRESHOLD} tickets. Processing and uploading batch."
             )
 
-            # Sleep between major chunks to avoid rate limits
-            time.sleep(5)
-    else:
-        # For smaller sets, process normally
-        all_tickets = extract_tickets_batch(ticket_ids, auth)
+            # Process tickets
+            df = process_tickets(accumulated_tickets, custom_field_values)
 
-    logger.info(f"Total tickets retrieved: {len(all_tickets)}")
-    return all_tickets
+            # Upload to Snowflake
+            upload_to_snowflake(df)
+
+            # Update metrics
+            total_uploaded += len(accumulated_tickets)
+            logger.info(
+                f"Uploaded {len(accumulated_tickets)} tickets. Total uploaded so far: {total_uploaded}"
+            )
+
+            # Clear accumulated tickets to free memory
+            accumulated_tickets = []
+
+        # Sleep between major chunks to avoid rate limits
+        time.sleep(5)
+
+    # Process and upload any remaining tickets
+    if accumulated_tickets:
+        logger.info(
+            f"Processing and uploading final batch of {len(accumulated_tickets)} tickets"
+        )
+
+        # Process tickets
+        df = process_tickets(accumulated_tickets, custom_field_values)
+
+        # Upload to Snowflake
+        upload_to_snowflake(df)
+
+        # Update metrics
+        total_uploaded += len(accumulated_tickets)
+
+    logger.info(f"Total tickets uploaded to Snowflake: {total_uploaded}")
+    return total_uploaded
 
 
 def extract_tickets_batch(ticket_ids, auth):
@@ -740,17 +789,10 @@ def upload_to_snowflake(df):
         return
 
     try:
-        logger.info("Uploading tickets data to Snowflake")
+        logger.info(f"Uploading {len(df)} records to Snowflake")
 
         # Create Snowflake engine using existing utility
         loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-
-        # For full refresh, truncate the table first
-        if FULL_REFRESH:
-            # Using raw SQL execution to truncate the table
-            logger.info("Full refresh mode: truncating existing ticket data")
-            with loader_engine.connect() as connection:
-                connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
 
         # For large dataframes, upload in chunks to avoid timeouts
         if len(df) > 10000:
@@ -793,7 +835,7 @@ def upload_to_snowflake(df):
 def main():
     """
     Main function to orchestrate the ticket extraction and loading process
-    Optimized for handling large volumes of tickets (450k+)
+    Optimized for handling large volumes of tickets (450k+) with incremental uploads
     """
     logger.info("Starting Zendesk tickets extraction and loading")
     logger.info(f"Full refresh mode: {FULL_REFRESH}")
@@ -817,17 +859,12 @@ def main():
     if ticket_ids:
         logger.info(f"Found {len(ticket_ids)} tickets to process")
 
-        # Extract tickets from Zendesk API
-        tickets = extract_tickets(ticket_ids, auth)
+        # Extract, process and upload in batches of UPLOAD_THRESHOLD
+        total_uploaded = extract_and_process_tickets(
+            ticket_ids, auth, custom_field_values
+        )
 
-        if tickets:
-            # Process the tickets data
-            df = process_tickets(tickets, custom_field_values)
-
-            # Upload to Snowflake
-            upload_to_snowflake(df)
-        else:
-            logger.info("No tickets to process")
+        logger.info(f"Total tickets processed and uploaded: {total_uploaded}")
     else:
         logger.info("No ticket IDs found to process")
 

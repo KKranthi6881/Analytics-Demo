@@ -6123,6 +6123,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - egriffin:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - jdleon:
       member_of:
         - adaptive
@@ -7379,6 +7384,10 @@ users:
       can_login: true
       member_of:
         - clarussell
+  - egriffin:
+      can_login: true
+      member_of:
+        - egriffin
   - vmishra:
       can_login: true
       member_of:

@@ -25,7 +25,8 @@
     LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
   FROM dim_date 
-  WHERE (day_of_fiscal_quarter = 3 OR (current_day_of_fiscal_quarter-1 < 3 AND fiscal_quarters_ago = 0))
+  WHERE (is_third_business_day_of_fiscal_quarter = 1 
+      AND date_day <= current_date_actual) 
     AND date_day BETWEEN '2023-01-31' AND current_date-1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
   

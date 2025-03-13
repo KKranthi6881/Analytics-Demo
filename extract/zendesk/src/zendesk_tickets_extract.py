@@ -1,6 +1,6 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Fixed to properly handle pagination limitations and upload in incremental batches of 30K records.
+Uses the Export Search Results endpoint to handle large volumes of tickets.
 """
 
 import os
@@ -36,7 +36,7 @@ FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", 
 config_dict = os.environ.copy()
 
 # Constants
-BATCH_SIZE = 1000  # Maximum supported by Zendesk API (don't change this)
+BATCH_SIZE = 100  # Maximum recommended for Zendesk API show_many endpoint
 MAX_RETRIES = 5
 RETRY_WAIT_TIME = 60  # seconds to wait between retries
 UPLOAD_THRESHOLD = (
@@ -135,8 +135,8 @@ def get_custom_field_values(auth):
 
 def get_all_ticket_ids(start_time, end_time, start_datetime, end_datetime, auth):
     """
-    Get ALL ticket IDs updated within a specific time range using incremental API
-    Modified to handle large numbers of tickets by using time slices when needed
+    Get ALL ticket IDs updated within a specific time range
+    Uses time slicing with the export endpoint for complete data retrieval
 
     Args:
         start_time (str): Start time in Zendesk API format
@@ -150,15 +150,15 @@ def get_all_ticket_ids(start_time, end_time, start_datetime, end_datetime, auth)
     """
     logger.info(f"Retrieving ALL ticket IDs between {start_time} and {end_time}")
 
-    # Break into small time slices to ensure complete data retrieval
-    # This is more conservative but ensures we get ALL tickets
+    # Break into time slices for controlled processing
+    # With export endpoint, we can use larger time slices
     return get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth)
 
 
 def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
     """
-    Get ticket IDs by breaking the time period into smaller chunks
-    This helps prevent timeouts and pagination issues for large date ranges
+    Get ticket IDs by breaking the time period into manageable chunks
+    Using the export endpoint allows us to use larger time chunks than before
 
     Args:
         start_datetime (datetime): Start time as datetime object
@@ -169,38 +169,80 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
         list: List of ticket IDs
     """
     all_ticket_ids = []
+    accumulated_tickets = []
+    total_uploaded = 0
 
-    # For each time chunk, use the search endpoint directly with timestamp-based conditions
-    # This is more reliable than incremental API for large datasets
+    # Initialize Snowflake connection for uploads
+    if FULL_REFRESH:
+        logger.info("Full refresh mode: truncating existing ticket data")
+        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+        with loader_engine.connect() as connection:
+            connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
 
-    # Break into 1-day chunks for better manageability and to overcome pagination issues
+    # With the export endpoint, we can use larger time chunks
+    # Using 1-day chunks instead of 6-hour since the export endpoint can handle >1000 results
     chunk_size = timedelta(days=1)
     current_start = start_datetime
 
     chunk_number = 1
-    total_chunks = ((end_datetime - start_datetime).days) + 1
+    total_chunks = (
+        (end_datetime - start_datetime).total_seconds() // chunk_size.total_seconds()
+    ) + 1
+    total_chunks = int(total_chunks)
     logger.info(
-        f"Breaking retrieval into {total_chunks} daily chunks to ensure complete data"
+        f"Breaking retrieval into approximately {total_chunks} 1-day chunks for controlled processing"
     )
 
     while current_start < end_datetime:
         current_end = min(current_start + chunk_size, end_datetime)
 
         # Format dates for API
-        start_str = current_start.strftime("%Y-%m-%dT00:00:00Z")
-        end_str = current_end.strftime("%Y-%m-%dT00:00:00Z")
+        start_str = current_start.strftime("%Y-%m-%dT%H:%M:%SZ")
+        end_str = current_end.strftime("%Y-%m-%dT%H:%M:%SZ")
 
         logger.info(
             f"Processing chunk {chunk_number}/{total_chunks}: {start_str} to {end_str}"
         )
 
-        # Get ticket IDs for this time slice using search API
-        chunk_ids = get_ticket_ids_from_search(start_str, end_str, auth)
+        # Get ticket IDs for this time slice using the export search API
+        chunk_ids = get_ticket_ids_from_search_export(start_str, end_str, auth)
         all_ticket_ids.extend(chunk_ids)
 
         logger.info(
-            f"Retrieved {len(chunk_ids)} ticket IDs for this day. Total IDs so far: {len(all_ticket_ids)}"
+            f"Retrieved {len(chunk_ids)} ticket IDs for this time chunk. Total IDs so far: {len(all_ticket_ids)}"
         )
+
+        # If we have enough IDs, process and upload a batch immediately
+        if len(chunk_ids) > 0:
+            # Extract tickets for these IDs
+            chunk_tickets = extract_tickets_batch(chunk_ids, auth)
+            accumulated_tickets.extend(chunk_tickets)
+
+            logger.info(
+                f"Retrieved {len(chunk_tickets)} tickets in this chunk. Total accumulated: {len(accumulated_tickets)}"
+            )
+
+            # If we've accumulated enough tickets, process and upload them
+            if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
+                logger.info(
+                    f"Reached upload threshold of {UPLOAD_THRESHOLD} tickets. Processing and uploading batch."
+                )
+
+                # Process tickets
+                custom_field_values = get_custom_field_values(auth)
+                df = process_tickets(accumulated_tickets, custom_field_values)
+
+                # Upload to Snowflake
+                upload_to_snowflake(df)
+
+                # Update metrics
+                total_uploaded += len(accumulated_tickets)
+                logger.info(
+                    f"Uploaded {len(accumulated_tickets)} tickets. Total uploaded so far: {total_uploaded}"
+                )
+
+                # Clear accumulated tickets to free memory
+                accumulated_tickets = []
 
         # Move to next chunk
         current_start = current_end
@@ -209,16 +251,36 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
         # Short pause between chunks
         time.sleep(1)
 
-    # Remove duplicates that might occur at chunk boundaries
+    # Process and upload any remaining tickets
+    if accumulated_tickets:
+        logger.info(
+            f"Processing and uploading final batch of {len(accumulated_tickets)} tickets"
+        )
+
+        # Process tickets
+        custom_field_values = get_custom_field_values(auth)
+        df = process_tickets(accumulated_tickets, custom_field_values)
+
+        # Upload to Snowflake
+        upload_to_snowflake(df)
+
+        # Update metrics
+        total_uploaded += len(accumulated_tickets)
+        logger.info(
+            f"Uploaded final batch of {len(accumulated_tickets)} tickets. Total uploaded: {total_uploaded}"
+        )
+
+    # Return just the unique IDs for reference
     unique_ids = list(set(all_ticket_ids))
     logger.info(f"Retrieved {len(unique_ids)} unique ticket IDs across all time chunks")
+    logger.info(f"Total tickets uploaded to Snowflake: {total_uploaded}")
 
     return unique_ids
 
 
-def get_ticket_ids_from_search(start_time, end_time, auth):
+def get_ticket_ids_from_search_export(start_time, end_time, auth):
     """
-    Get ticket IDs using search API instead of incremental API to avoid pagination issues
+    Get ticket IDs using the search export API to overcome the 1000 results limitation
 
     Args:
         start_time (str): Start time in Zendesk API format
@@ -229,27 +291,32 @@ def get_ticket_ids_from_search(start_time, end_time, auth):
         list: List of ticket IDs
     """
     ticket_ids = []
-    base_url = f"{ZENDESK_API_URL}/api/v2/search.json"
+    base_url = f"{ZENDESK_API_URL}/api/v2/search/export"
 
     # Create query to get tickets updated in the specified time range
-    query = f"type:ticket updated>={start_time} updated<{end_time}"
+    query = f"updated>={start_time} updated<{end_time}"
 
-    # Initialize pagination with page-based pagination
-    page = 1
-    page_size = 100  # Zendesk recommends 100 per page for search API
+    # Initialize for cursor-based pagination
+    params = {"query": query, "filter[type]": "ticket"}  # Required for export endpoint
+
     has_more = True
+    cursor = None
+    batch_count = 0
 
     while has_more:
         retry_count = 0
         success = False
 
+        # Add cursor to params if we have one
+        if cursor:
+            params["cursor"] = cursor
+
         while not success and retry_count < MAX_RETRIES:
             try:
+                batch_count += 1
                 logger.info(
-                    f"Requesting ticket search page {page} for {start_time} to {end_time}"
+                    f"Requesting ticket search export batch {batch_count} for {start_time} to {end_time}"
                 )
-
-                params = {"query": query, "page": page, "per_page": page_size}
 
                 response = requests.get(
                     base_url,
@@ -266,19 +333,22 @@ def get_ticket_ids_from_search(start_time, end_time, auth):
                     # Extract ticket IDs
                     ids = [ticket["id"] for ticket in results]
                     ticket_ids.extend(ids)
-                    logger.info(f"Retrieved {len(ids)} ticket IDs from page {page}")
+                    logger.info(
+                        f"Retrieved {len(ids)} ticket IDs from batch {batch_count}"
+                    )
 
-                    # Check if we've received fewer results than requested (last page)
-                    if len(results) < page_size:
-                        has_more = False
-                        logger.info("Reached last page of search results")
+                    # Get the next cursor if available
+                    after_cursor = data.get("after_cursor")
+                    if after_cursor:
+                        cursor = after_cursor
+                        logger.info(f"Found cursor for next batch: {cursor[:20]}...")
                     else:
-                        # Move to next page
-                        page += 1
+                        has_more = False
+                        logger.info("No more results to fetch (no cursor returned)")
                 else:
                     # No more results
                     has_more = False
-                    logger.info("No results found for this time period")
+                    logger.info("No results found in this batch")
 
                 success = True
 
@@ -289,106 +359,18 @@ def get_ticket_ids_from_search(start_time, end_time, auth):
                 )
 
                 if retry_count >= MAX_RETRIES:
-                    logger.error(
-                        "Max retries reached for search. Moving to next time period."
-                    )
+                    logger.error("Max retries reached for search. Moving on.")
                     has_more = False
                     break
 
                 # Sleep before retrying
                 time.sleep(RETRY_WAIT_TIME)
 
-        # Sleep between pages to avoid rate limiting
+        # Sleep between batches to avoid rate limiting
         time.sleep(1)
 
     logger.info(f"Total ticket IDs retrieved for period: {len(ticket_ids)}")
     return ticket_ids
-
-
-def extract_and_process_tickets(ticket_ids, auth, custom_field_values):
-    """
-    Extract tickets from Zendesk API with incremental uploads to Snowflake
-
-    Extracts, processes, and uploads tickets in batches of UPLOAD_THRESHOLD size
-
-    Args:
-        ticket_ids (list): List of ticket IDs
-        auth (tuple): Authentication tuple (username, api_token)
-        custom_field_values (list): List of custom field values for Transaction issue type
-
-    Returns:
-        int: Total number of tickets uploaded
-    """
-    total_uploaded = 0
-    accumulated_tickets = []
-
-    # For full refresh, truncate the table before starting
-    if FULL_REFRESH:
-        logger.info("Full refresh mode: truncating existing ticket data")
-        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-        with loader_engine.connect() as connection:
-            connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
-
-    # Process tickets in manageable chunks
-    batch_size = 5000  # Size of major chunks for processing
-    for i in range(0, len(ticket_ids), batch_size):
-        chunk = ticket_ids[i : i + batch_size]
-        batch_num = i // batch_size + 1
-        total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
-
-        logger.info(
-            f"Processing major chunk {batch_num}/{total_batches} ({len(chunk)} tickets)"
-        )
-
-        # Extract tickets for this chunk
-        chunk_tickets = extract_tickets_batch(chunk, auth)
-        accumulated_tickets.extend(chunk_tickets)
-
-        logger.info(
-            f"Retrieved {len(chunk_tickets)} tickets in chunk {batch_num}. Total accumulated: {len(accumulated_tickets)}"
-        )
-
-        # If we've accumulated enough tickets, process and upload them
-        if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
-            logger.info(
-                f"Reached upload threshold of {UPLOAD_THRESHOLD} tickets. Processing and uploading batch."
-            )
-
-            # Process tickets
-            df = process_tickets(accumulated_tickets, custom_field_values)
-
-            # Upload to Snowflake
-            upload_to_snowflake(df)
-
-            # Update metrics
-            total_uploaded += len(accumulated_tickets)
-            logger.info(
-                f"Uploaded {len(accumulated_tickets)} tickets. Total uploaded so far: {total_uploaded}"
-            )
-
-            # Clear accumulated tickets to free memory
-            accumulated_tickets = []
-
-        # Sleep between major chunks to avoid rate limits
-        time.sleep(5)
-
-    # Process and upload any remaining tickets
-    if accumulated_tickets:
-        logger.info(
-            f"Processing and uploading final batch of {len(accumulated_tickets)} tickets"
-        )
-
-        # Process tickets
-        df = process_tickets(accumulated_tickets, custom_field_values)
-
-        # Upload to Snowflake
-        upload_to_snowflake(df)
-
-        # Update metrics
-        total_uploaded += len(accumulated_tickets)
-
-    logger.info(f"Total tickets uploaded to Snowflake: {total_uploaded}")
-    return total_uploaded
 
 
 def extract_tickets_batch(ticket_ids, auth):
@@ -835,7 +817,7 @@ def upload_to_snowflake(df):
 def main():
     """
     Main function to orchestrate the ticket extraction and loading process
-    Optimized for handling large volumes of tickets (450k+) with incremental uploads
+    This updated version uses the Export Search Results endpoint to handle large volumes
     """
     logger.info("Starting Zendesk tickets extraction and loading")
     logger.info(f"Full refresh mode: {FULL_REFRESH}")
@@ -851,20 +833,16 @@ def main():
 
     logger.info(f"Extracting tickets updated between {start_time} and {end_time}")
 
-    # Get ALL ticket IDs with improved method for large volumes
+    # Get ALL ticket IDs with improved method using Export Search Results
+    # This function now also handles extraction, processing and uploading in batches
     ticket_ids = get_all_ticket_ids(
         start_time, end_time, start_datetime, end_datetime, auth
     )
 
     if ticket_ids:
-        logger.info(f"Found {len(ticket_ids)} tickets to process")
-
-        # Extract, process and upload in batches of UPLOAD_THRESHOLD
-        total_uploaded = extract_and_process_tickets(
-            ticket_ids, auth, custom_field_values
+        logger.info(
+            f"Completed extraction with {len(ticket_ids)} unique ticket IDs processed"
         )
-
-        logger.info(f"Total tickets processed and uploaded: {total_uploaded}")
     else:
         logger.info("No ticket IDs found to process")
 

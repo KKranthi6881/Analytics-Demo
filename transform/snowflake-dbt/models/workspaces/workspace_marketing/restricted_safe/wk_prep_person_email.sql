@@ -323,16 +323,7 @@
 
     SELECT DISTINCT
         email_unioned.email,
-        email_unioned.domain_name, 
-    CASE 
-        WHEN EXISTS (
-            SELECT 1 
-            FROM personal_email_domains
-            WHERE email_unioned.domain_name ILIKE REGEXP_REPLACE(personal_email_domain, '\.[^.]*$', '')
-        ) 
-        THEN 'Personal' 
-        ELSE 'Others' 
-    END AS domain_type ,
+        email_unioned.domain_name,
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title
@@ -558,7 +549,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=41)}}
+    {{dbt_utils.group_by(n=40)}}
 
 ),
 

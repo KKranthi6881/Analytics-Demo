@@ -129,12 +129,6 @@ models:
         description: The Person's email address. 
       - name: email_domain
         description: The domain of the person's email address
-      - name: email_domain_type
-        description: This field classifies email_domain into 4 buckets-
-                1. Bulk load or list purchase or spam impacted- Based on the lead_source.
-                2. Personal email domain- Based on full and partial matching using a list of personal email domains returned by the get_personal_email_domain_list macro.
-                3. Business email domain- All non NULL email_domains that do not classify as Bulk or Personal.
-                4. Missing email domain- Empty email_domains.
       - name: job_title
         description: The Person's Job Title. 
       - name: first_name

@@ -75,7 +75,7 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2025, 2, 25),
+    "start_date": datetime(2022, 1, 1),
 }
 
 dag = DAG(

@@ -88,10 +88,10 @@ WITH filtered_source as (
             {'field':'client_type'},
             {'field':'client_name'},
             {'field':'client_version'},
-            {'field':'feature_category'}
+            {'field':'feature_category'},
             {'field':'input_tokens', 'data_type':'int', 'alias':'gsc_input_tokens'},
             {'field':'output_tokens', 'data_type':'int', 'alias':'gsc_output_tokens'},
-            {'field':'total_tokens', 'data_type':'int'}
+            {'field':'total_tokens', 'data_type':'int'},
             {'field':'model_engine','alias':'gsc_model_engine'},
             {'field':'model_name','alias':'gsc_model_name'},
             {'field':'model_provider'}

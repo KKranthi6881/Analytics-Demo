@@ -2,7 +2,7 @@
 
 {{ simple_cte([
     ('mart_crm_opportunity','mart_crm_opportunity'),
-    ('mart_crm_opportunity_snapshot_daily','mart_crm_opportunity_snapshot_daily'),
+    ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
     ('dim_crm_user','dim_crm_user'),
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),

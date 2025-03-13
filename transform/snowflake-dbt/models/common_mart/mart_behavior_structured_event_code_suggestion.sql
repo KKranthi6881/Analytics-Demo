@@ -4,7 +4,7 @@
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
-  )}}
+  ) }}
 
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
@@ -13,58 +13,58 @@
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
 ]) }}
 ,
-{% if is_incremental() %} 
-account_history AS (
-    SELECT 
+{% if is_incremental() %}
+  account_history AS (
+    SELECT
       dim_crm_account_id,
       dim_parent_crm_account_id,
       crm_account_name,
       parent_crm_account_name,
       snapshot_date,
-      LAG(crm_account_name, 1, crm_account_name) 
+      LAG(crm_account_name, 1, crm_account_name)
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS previous_name,
-      LAG(parent_crm_account_name, 1, parent_crm_account_name) 
+      LAG(parent_crm_account_name, 1, parent_crm_account_name)
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS previous_parent_name,
       CONDITIONAL_TRUE_EVENT(crm_account_name != previous_name)
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS name_change_group,
-      CONDITIONAL_TRUE_EVENT(COALESCE(parent_crm_account_name,'') != COALESCE(previous_parent_name,''))
+      CONDITIONAL_TRUE_EVENT(COALESCE(parent_crm_account_name, '') != COALESCE(previous_parent_name, ''))
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS parent_name_change_group
     FROM dim_crm_account_daily_snapshot
     QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date DESC) = 1
-),
+  ),
 
-name_changes AS (
-  SELECT
-    dim_crm_account_id,
-    dim_parent_crm_account_id
-  FROM account_history
-  -- Only include accounts where either name changed 
-  WHERE 
-    name_change_group > 0 OR parent_name_change_group > 0
+  name_changes AS (
+    SELECT
+      dim_crm_account_id,
+      dim_parent_crm_account_id
+    FROM account_history
+    -- Only include accounts where either name changed 
+    WHERE
+      name_change_group > 0 OR parent_name_change_group > 0
 
-),
+  ),
 
--- Get all records in our model that need updating based on account changes
-records_to_update AS (
-  
-  -- Records where the direct account ID has changed
-  SELECT behavior_structured_event_pk
-  FROM {{ this }} existing
-  INNER JOIN name_changes
-    ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
-  
-  UNION 
-  
-  -- Records where the parent account ID has changed
-  SELECT behavior_structured_event_pk
-  FROM {{ this }} existing
-  INNER JOIN name_changes
-    ON existing.dim_parent_crm_account_id = name_changes.dim_parent_crm_account_id
-),
+  -- Get all records in our model that need updating based on account name changes
+  records_to_update AS (
+
+  -- Records where the account ID has changed
+    SELECT behavior_structured_event_pk
+    FROM {{ this }} AS existing
+    INNER JOIN name_changes
+      ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
+
+    UNION
+
+    -- Records where the parent account ID has changed
+    SELECT behavior_structured_event_pk
+    FROM {{ this }} AS existing
+    INNER JOIN name_changes
+      ON existing.dim_parent_crm_account_id = name_changes.dim_parent_crm_account_id
+  ),
 {% endif %}
 
 
- code_suggestions_context AS (
+code_suggestions_context AS (
 
   SELECT
     {{ dbt_utils.star(from=ref('fct_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
@@ -73,41 +73,41 @@ records_to_update AS (
   WHERE behavior_at >= '2023-08-25'
     AND has_code_suggestions_context = TRUE
     AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
-    AND NOT (IFNULL(ide_name, '') = 'Visual Studio Code' AND IFNULL(extension_version, '') = '3.76.0') 
-  {% if is_incremental() %}
+    AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
+    {% if is_incremental() %}
       AND (
         behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
         -- OR condition for records with account name changes 
         OR behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM records_to_update)
       )
 
-  {% endif %}
+    {% endif %}
 
 ),
 
 flattened_ids AS (
-  SELECT 
+  SELECT
     behavior_structured_event_pk,
     f.value AS dim_crm_account_id
   FROM code_suggestions_context,
-  LATERAL FLATTEN(input => dim_crm_account_ids) AS f
+    LATERAL FLATTEN(input => dim_crm_account_ids) AS f
   WHERE dim_crm_account_ids IS NOT NULL
     AND ARRAY_SIZE(dim_crm_account_ids) > 0
 ),
 
 account_names AS (
-  SELECT 
+  SELECT
     flattened_ids.behavior_structured_event_pk,
     dim_crm_account.crm_account_name,
     dim_crm_account.parent_crm_account_name
   FROM flattened_ids
   LEFT JOIN dim_crm_account
     ON flattened_ids.dim_crm_account_id = dim_crm_account.dim_crm_account_id
-), 
+),
 
 derived_account_names AS (
 
-  SELECT 
+  SELECT
     behavior_structured_event_pk,
     ARRAY_AGG(DISTINCT crm_account_name) WITHIN GROUP (ORDER BY crm_account_name)               AS crm_account_names,
     ARRAY_AGG(DISTINCT parent_crm_account_name) WITHIN GROUP (ORDER BY parent_crm_account_name) AS parent_crm_account_names,
@@ -120,7 +120,7 @@ derived_account_names AS (
     IFF(
       count_parent_crm_account_names = 1,
       GET(parent_crm_account_names, 0)::VARCHAR, NULL
-    )                                                                                           AS parent_crm_account_name,
+    )                                                                                           AS parent_crm_account_name
   FROM account_names
   GROUP BY behavior_structured_event_pk
 ),

@@ -159,14 +159,14 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_saas AS (
   SELECT
     behavior_structured_event_pk,
     ARRAY_UNIQUE_AGG(ultimate_parent_namespace_id) AS ultimate_parent_namespace_ids,
-    ARRAY_UNIQUE_AGG(subscription_name) AS subscription_names,
-    ARRAY_UNIQUE_AGG(dim_crm_account_id) AS dim_crm_account_ids,
-    ARRAY_UNIQUE_AGG(dim_parent_crm_account_id) AS dim_parent_crm_account_ids,
-    ARRAY_SIZE(ultimate_parent_namespace_ids)                                                             AS count_ultimate_parent_namespace_ids,
-    ARRAY_SIZE(subscription_names)                                                                        AS count_subscription_names,
-    ARRAY_SIZE(dim_crm_account_ids)                                                                       AS count_dim_crm_account_ids,
-    ARRAY_SIZE(dim_parent_crm_account_ids)                                                                AS count_dim_parent_crm_account_ids,
-    MAX(namespace_is_internal)                                                                            AS namespace_is_internal
+    ARRAY_UNIQUE_AGG(subscription_name)            AS subscription_names,
+    ARRAY_UNIQUE_AGG(dim_crm_account_id)           AS dim_crm_account_ids,
+    ARRAY_UNIQUE_AGG(dim_parent_crm_account_id)    AS dim_parent_crm_account_ids,
+    ARRAY_SIZE(ultimate_parent_namespace_ids)      AS count_ultimate_parent_namespace_ids,
+    ARRAY_SIZE(subscription_names)                 AS count_subscription_names,
+    ARRAY_SIZE(dim_crm_account_ids)                AS count_dim_crm_account_ids,
+    ARRAY_SIZE(dim_parent_crm_account_ids)         AS count_dim_parent_crm_account_ids,
+    MAX(namespace_is_internal)                     AS namespace_is_internal
   FROM code_suggestions_with_ultimate_parent_namespaces_and_crm_accounts
   GROUP BY ALL
 
@@ -232,21 +232,21 @@ code_suggestions_with_multiple_ultimate_parent_crm_accounts_sm AS (
 
   SELECT
     context_with_installation_id.behavior_structured_event_pk,
-    ARRAY_UNIQUE_AGG(context_with_installation_id.dim_installation_id)                       AS dim_installation_ids,
-    ARRAY_UNIQUE_AGG(context_with_installation_id.host_name)                                                AS host_names,
-    ARRAY_UNIQUE_AGG(context_with_installation_id.product_delivery_type)                AS product_delivery_types,
-    ARRAY_UNIQUE_AGG(context_with_installation_id.product_deployment_type)             AS product_deployment_types,
-    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.subscription_name)                  AS subscription_names,
-    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_crm_account_id)                AS dim_crm_account_ids,
-    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_parent_crm_account_id)    AS dim_parent_crm_account_ids,
-    COALESCE(context_with_installation_id.is_internal, FALSE)                                                                                                             AS installation_is_internal,
-    ARRAY_SIZE(dim_installation_ids)                                                                                                                                      AS count_dim_installation_ids,
-    ARRAY_SIZE(subscription_names)                                                                                                                                        AS count_subscription_names,
-    ARRAY_SIZE(dim_crm_account_ids)                                                                                                                                       AS count_dim_crm_account_ids,
-    ARRAY_SIZE(dim_parent_crm_account_ids)                                                                                                                                AS count_dim_parent_crm_account_ids,
-    ARRAY_SIZE(host_names)                                                                                                                                                AS count_host_names,
-    ARRAY_SIZE(product_delivery_types)                                                                                                                                    AS count_product_delivery_types,
-    ARRAY_SIZE(product_deployment_types)                                                                                                                                  AS count_product_deployment_types
+    ARRAY_UNIQUE_AGG(context_with_installation_id.dim_installation_id)           AS dim_installation_ids,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.host_name)                     AS host_names,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.product_delivery_type)         AS product_delivery_types,
+    ARRAY_UNIQUE_AGG(context_with_installation_id.product_deployment_type)       AS product_deployment_types,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.subscription_name)         AS subscription_names,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_crm_account_id)        AS dim_crm_account_ids,
+    ARRAY_UNIQUE_AGG(bdg_latest_instance_subscription.dim_parent_crm_account_id) AS dim_parent_crm_account_ids,
+    COALESCE(context_with_installation_id.is_internal, FALSE)                    AS installation_is_internal,
+    ARRAY_SIZE(dim_installation_ids)                                             AS count_dim_installation_ids,
+    ARRAY_SIZE(subscription_names)                                               AS count_subscription_names,
+    ARRAY_SIZE(dim_crm_account_ids)                                              AS count_dim_crm_account_ids,
+    ARRAY_SIZE(dim_parent_crm_account_ids)                                       AS count_dim_parent_crm_account_ids,
+    ARRAY_SIZE(host_names)                                                       AS count_host_names,
+    ARRAY_SIZE(product_delivery_types)                                           AS count_product_delivery_types,
+    ARRAY_SIZE(product_deployment_types)                                         AS count_product_deployment_types
   FROM context_with_installation_id
   LEFT JOIN bdg_latest_instance_subscription
     ON context_with_installation_id.dim_installation_id = bdg_latest_instance_subscription.dim_installation_id

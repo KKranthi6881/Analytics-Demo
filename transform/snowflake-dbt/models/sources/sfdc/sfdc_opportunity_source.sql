@@ -137,7 +137,7 @@ renamed AS (
     renewal_manager,
     renewal_forecast_health,
     startup_type,
-    how_many_seats_are_they_interested_in,
+    potential_seat_count,
 
     -- dates in stage fields
     days_in_0_pending_acceptance,

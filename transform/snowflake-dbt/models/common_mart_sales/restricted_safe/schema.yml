@@ -604,7 +604,7 @@ models:
             description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
           - name: base_account_report_segment
             description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
-          - name: how_many_seats_are_they_interested_in
+          - name: potential_seat_count
             description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
       - v: 2
         columns:

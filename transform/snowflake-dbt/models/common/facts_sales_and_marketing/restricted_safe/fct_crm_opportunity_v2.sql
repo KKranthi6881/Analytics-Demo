@@ -190,7 +190,7 @@ prep_crm_opportunity AS (
     override_arr_basis_clari,  
 
     -- Other
-    how_many_seats_are_they_interested_in
+    potential_seat_count
 
   FROM prep_crm_opportunity
   LEFT JOIN dim_sales_qualified_source

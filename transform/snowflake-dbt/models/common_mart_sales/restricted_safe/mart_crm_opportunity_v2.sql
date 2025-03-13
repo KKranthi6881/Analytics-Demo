@@ -532,7 +532,7 @@ final as (
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
     fct_crm_opportunity.override_arr_basis_clari,
-    fct_crm_opportunity.how_many_seats_are_they_interested_in
+    fct_crm_opportunity.potential_seat_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

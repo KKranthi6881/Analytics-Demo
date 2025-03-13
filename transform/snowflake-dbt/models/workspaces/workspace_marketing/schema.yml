@@ -127,7 +127,7 @@ models:
     columns:
       - name: email
         description: The Person's email address. 
-      - name: email_domain
+      - name: domain_name
         description: The domain of the person's email address
       - name: job_title
         description: The Person's Job Title. 

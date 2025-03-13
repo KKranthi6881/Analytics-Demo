@@ -312,12 +312,11 @@
 
     SELECT DISTINCT
         email,
-        SPLIT_PART(email, '@', 2) AS email_domain,
-        REGEXP_REPLACE(email_domain, '\.[^.]*$', '') as domain_name,
+        REGEXP_REPLACE(SPLIT_PART(email, '@', 2) , '\.[^.]*$', '') as domain_name,
         LISTAGG(source_system, ', ')
      WITHIN GROUP (ORDER BY source_rank ASC) AS source_system_array
     FROM email_unioned_base
-    group by email,email_domain,domain_name
+    group by email,domain_name
     
 ), coalesce_stage AS (
 

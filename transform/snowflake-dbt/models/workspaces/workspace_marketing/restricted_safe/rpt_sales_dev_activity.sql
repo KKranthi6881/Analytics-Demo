@@ -66,7 +66,7 @@
     mart_crm_account.bdr_prospecting_status,
     mart_crm_opportunity.dim_crm_opportunity_id,
     opportunity_snapshot_base.net_arr AS snapshot_pipeline_net_arr,
-    mart_crm_opportunity.net_arr
+    mart_crm_opportunity.net_arr,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_3,

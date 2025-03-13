@@ -121,12 +121,7 @@
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.product_details,
     mart_crm_opportunity.products_purchased,
-    mart_crm_opportunity.crm_account_focus_account, /* 
-    mart_crm_opportunity.crm_opp_owner_sales_segment_stamped,
-    mart_crm_opportunity.crm_opp_owner_business_unit_stamped,
-    mart_crm_opportunity.crm_opp_owner_geo_stamped,
-    mart_crm_opportunity.crm_opp_owner_region_stamped,
-    mart_crm_opportunity.crm_opp_owner_area_stamped,*/
+    mart_crm_opportunity.crm_account_focus_account,
     mart_crm_opportunity.is_sao,
     mart_crm_opportunity.is_net_arr_closed_deal,
     mart_crm_opportunity.is_net_arr_pipeline_created,

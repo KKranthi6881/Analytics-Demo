@@ -69,7 +69,6 @@ WITH pipeline_info AS (
     ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   JOIN pipeline_info
     ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_info.dim_ci_pipeline_id
-    AND DATE_TRUNC('month',ci_build_started_at) = pipeline_info.reporting_month
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
     AND namespace_is_internal = FALSE
@@ -101,7 +100,7 @@ SELECT
   dim_user_id, 
   plan_title, 
   runner_type,
-  ci_pipeline_source
+  ci_pipeline_source,
   ci_runner_machine_type,
   count_of_runners,
   count_of_pipelines,

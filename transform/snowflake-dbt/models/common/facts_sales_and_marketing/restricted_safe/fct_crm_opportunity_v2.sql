@@ -187,7 +187,10 @@ prep_crm_opportunity AS (
     -- Clari Specific Fields
     won_arr_basis_for_clari,
     arr_basis_for_clari,
-    override_arr_basis_clari  
+    override_arr_basis_clari,  
+
+    -- Other
+    how_many_seats_are_they_interested_in
 
   FROM prep_crm_opportunity
   LEFT JOIN dim_sales_qualified_source

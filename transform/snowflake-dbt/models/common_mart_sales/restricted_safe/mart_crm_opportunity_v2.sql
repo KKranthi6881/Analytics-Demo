@@ -111,7 +111,6 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
-    dim_crm_opportunity.how_many_seats_are_they_interested_in,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -532,7 +531,8 @@ final as (
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
-    fct_crm_opportunity.override_arr_basis_clari
+    fct_crm_opportunity.override_arr_basis_clari,
+    fct_crm_opportunity.how_many_seats_are_they_interested_in
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

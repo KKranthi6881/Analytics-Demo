@@ -40,7 +40,6 @@ WITH prep_crm_opportunity AS (
     edu_services_value,
     investment_services_value,
     primary_solution_architect,
-    how_many_seats_are_they_interested_in,
 
     -- Product info, to be distinguished from line items
     product_category,

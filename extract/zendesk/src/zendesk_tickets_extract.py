@@ -1,7 +1,5 @@
 """
-Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the Incremental Export API for reliable ticket extraction.
-Supports full refresh from a specific start date.
+Script to extract tickets data from Zendesk API.
 """
 
 import os
@@ -47,6 +45,9 @@ RETRY_WAIT_TIME = 60  # seconds to wait between retries
 UPLOAD_THRESHOLD = (
     30000  # Number of records to accumulate before uploading to Snowflake
 )
+SCHEMA_NAME = "tap_zendesk"
+TABLE_NAME = "tickets"
+TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
 
 
 def get_time_filter():
@@ -70,14 +71,14 @@ def get_time_filter():
                 logger.warning(
                     f"Invalid FULL_REFRESH_START_DATE format: {FULL_REFRESH_START_DATE}. Expected YYYY-MM-DD. Using default start date."
                 )
-                # Default to beginning of 2023 if custom date is invalid
-                start_time = datetime(2023, 1, 1)
+                # Default to beginning of 2013 if custom date is invalid
+                start_time = datetime(2013, 1, 1)
                 logger.info(
                     f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
                 )
         else:
-            # Default to beginning of 2023 if no custom date
-            start_time = datetime(2023, 1, 1)
+            # Default to beginning of 2013 if no custom date
+            start_time = datetime(2013, 1, 1)
             logger.info(
                 f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
             )
@@ -163,8 +164,132 @@ def get_custom_field_values(auth):
     return custom_field_values
 
 
+def setup_target_table():
+    """
+    Set up the target table based on refresh mode.
+    If full refresh, create or truncate a temp table.
+    If incremental, use the main table directly.
+
+    Returns:
+        tuple: (schema_name, table_name, loader_engine)
+    """
+    loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+    target_schema = SCHEMA_NAME
+
+    if FULL_REFRESH:
+        # For full refresh, always use temporary table
+        target_table = TEMP_TABLE_NAME
+        logger.info(
+            f"Full refresh mode: Using temporary table {target_schema}.{target_table}"
+        )
+
+        with loader_engine.connect() as connection:
+            # Check if temp table exists
+            result = connection.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.TABLES
+                WHERE TABLE_SCHEMA = '{target_schema}'
+                AND TABLE_NAME = '{target_table}'
+            """
+            ).fetchone()
+
+            if result[0] > 0:
+                # Truncate existing temp table
+                logger.info(
+                    f"Truncating existing temporary table {target_schema}.{target_table}"
+                )
+                connection.execute(f"TRUNCATE TABLE {target_schema}.{target_table}")
+            else:
+                # Create temp table like the main table
+                logger.info(f"Creating temporary table {target_schema}.{target_table}")
+                connection.execute(
+                    f"""
+                    CREATE TABLE IF NOT EXISTS {target_schema}.{target_table}
+                    LIKE {target_schema}.{TABLE_NAME}
+                """
+                )
+    else:
+        # For incremental refresh, use the main table directly
+        target_table = TABLE_NAME
+        logger.info(
+            f"Incremental refresh mode: Using main table {target_schema}.{target_table}"
+        )
+
+    return target_schema, target_table, loader_engine
+
+
+def swap_tables(loader_engine):
+    """
+    Swap the temporary table with the main table
+
+    Args:
+        loader_engine: Snowflake engine for executing SQL
+    """
+    if not FULL_REFRESH:
+        # No need to swap for incremental updates
+        return
+
+    try:
+        logger.info(f"Starting table swap: {TEMP_TABLE_NAME} -> {TABLE_NAME}")
+
+        with loader_engine.connect() as connection:
+            # Begin transaction
+            connection.execute("BEGIN")
+
+            # Rename existing table to _old
+            logger.info(f"Renaming {TABLE_NAME} to {TABLE_NAME}_old")
+            connection.execute(
+                f"""
+                ALTER TABLE {SCHEMA_NAME}.{TABLE_NAME} 
+                RENAME TO {TABLE_NAME}_old
+            """
+            )
+
+            # Rename temp table to main table
+            logger.info(f"Renaming {TEMP_TABLE_NAME} to {TABLE_NAME}")
+            connection.execute(
+                f"""
+                ALTER TABLE {SCHEMA_NAME}.{TEMP_TABLE_NAME}
+                RENAME TO {TABLE_NAME}
+            """
+            )
+
+            # Drop old table
+            logger.info(f"Dropping {TABLE_NAME}_old")
+            connection.execute(
+                f"""
+                DROP TABLE {SCHEMA_NAME}.{TABLE_NAME}_old
+            """
+            )
+
+            # Commit transaction
+            connection.execute("COMMIT")
+
+            logger.info("Table swap completed successfully")
+    except Exception as e:
+        logger.error(f"Error during table swap: {str(e)}")
+
+        # Try to rollback
+        try:
+            with loader_engine.connect() as connection:
+                connection.execute("ROLLBACK")
+                logger.info("Transaction rolled back")
+        except Exception as rollback_error:
+            logger.error(f"Error during rollback: {str(rollback_error)}")
+
+        sys.exit(1)
+
+
 def get_all_ticket_ids(
-    start_time_str, end_time_str, start_timestamp, end_timestamp, auth
+    start_time_str,
+    end_time_str,
+    start_timestamp,
+    end_timestamp,
+    auth,
+    target_schema,
+    target_table,
+    loader_engine,
 ):
     """
     Get ALL ticket IDs updated within a specific time range using incremental API
@@ -175,6 +300,9 @@ def get_all_ticket_ids(
         start_timestamp (int): Start time as Unix timestamp
         end_timestamp (int): End time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
+        target_schema (str): Target schema name
+        target_table (str): Target table name
+        loader_engine: Snowflake engine
 
     Returns:
         list: List of ticket IDs
@@ -182,13 +310,6 @@ def get_all_ticket_ids(
     logger.info(
         f"Retrieving ALL ticket IDs between {start_time_str} and {end_time_str}"
     )
-
-    # Initialize Snowflake connection for uploads if full refresh
-    if FULL_REFRESH:
-        logger.info("Full refresh mode: truncating existing ticket data")
-        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-        with loader_engine.connect() as connection:
-            connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
 
     # Use incremental API with appropriate parameters
     # The incremental API is more reliable for getting all updates
@@ -258,7 +379,7 @@ def get_all_ticket_ids(
                 )
 
                 # Upload to Snowflake
-                upload_to_snowflake(df)
+                upload_to_snowflake(df, target_schema, target_table, loader_engine)
 
                 # Update metrics
                 total_uploaded += len(accumulated_tickets)
@@ -282,7 +403,7 @@ def get_all_ticket_ids(
         df = process_tickets_direct(accumulated_tickets, get_custom_field_values(auth))
 
         # Upload to Snowflake
-        upload_to_snowflake(df)
+        upload_to_snowflake(df, target_schema, target_table, loader_engine)
 
         # Update metrics
         total_uploaded += len(accumulated_tickets)
@@ -686,27 +807,26 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
             via = str(via)
             via = via.replace("None", "'null'")
             output_df.at[index, "VIA"] = via
-
-    logger.info(f"Processed {len(output_df)} tickets records")
+        logger.info(f"Processed {len(output_df)} tickets records")
     return output_df
 
 
-def upload_to_snowflake(df):
+def upload_to_snowflake(df, schema_name, table_name, loader_engine):
     """
     Upload processed data to Snowflake using the existing utilities
 
     Args:
         df (pd.DataFrame): DataFrame to upload
+        schema_name (str): Schema name
+        table_name (str): Table name
+        loader_engine: Snowflake engine
     """
     if df.empty:
         logger.warning("No data to upload to Snowflake")
         return
 
     try:
-        logger.info(f"Uploading {len(df)} records to Snowflake")
-
-        # Create Snowflake engine using existing utility
-        loader_engine = snowflake_engine_factory(config_dict, "LOADER")
+        logger.info(f"Uploading {len(df)} records to {schema_name}.{table_name}")
 
         # For large dataframes, upload in chunks to avoid timeouts
         if len(df) > 10000:
@@ -721,8 +841,8 @@ def upload_to_snowflake(df):
                 dataframe_uploader(
                     chunk,
                     loader_engine,
-                    table_name="tickets",
-                    schema="tap_zendesk",
+                    table_name=table_name,
+                    schema=schema_name,
                     if_exists="append",
                     add_uploaded_at=True,
                 )
@@ -733,13 +853,13 @@ def upload_to_snowflake(df):
             dataframe_uploader(
                 df,
                 loader_engine,
-                table_name="tickets",
-                schema="tap_zendesk",
+                table_name=table_name,
+                schema=schema_name,
                 if_exists="append",
                 add_uploaded_at=True,
             )
 
-        logger.info("Successfully uploaded tickets data to Snowflake")
+        logger.info(f"Successfully uploaded tickets data to {schema_name}.{table_name}")
 
     except Exception as e:
         logger.error(f"Error uploading to Snowflake: {str(e)}")
@@ -749,12 +869,14 @@ def upload_to_snowflake(df):
 def main():
     """
     Main function to orchestrate the ticket extraction and loading process
-    This updated version uses the Incremental API for reliable ticket extraction
-    and supports full refresh from a specific start date
+    This updated version:
+    1. Uses Incremental API for reliable ticket extraction
+    2. Supports full refresh from a specific start date
+    3. Automatically uses temporary table with swap for full refreshes
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
-    # Log full refresh mode and custom start date if applicable
+    # Log execution mode details
     if FULL_REFRESH:
         if FULL_REFRESH_START_DATE:
             logger.info(
@@ -771,13 +893,23 @@ def main():
     # Create authentication for API calls
     auth = create_auth()
 
+    # Set up target table (temporary for full refresh or main table for incremental)
+    target_schema, target_table, loader_engine = setup_target_table()
+
     logger.info(
         f"Extracting tickets updated between {start_time_str} and {end_time_str}"
     )
 
-    # Get ALL ticket IDs using the Incremental API
+    # Get ALL ticket IDs using the Incremental API and load to target table
     ticket_ids = get_all_ticket_ids(
-        start_time_str, end_time_str, start_timestamp, end_timestamp, auth
+        start_time_str,
+        end_time_str,
+        start_timestamp,
+        end_timestamp,
+        auth,
+        target_schema,
+        target_table,
+        loader_engine,
     )
 
     if ticket_ids:
@@ -786,6 +918,10 @@ def main():
         )
     else:
         logger.info("No ticket IDs found to process")
+
+    # If full refresh, swap temp table with the main table
+    if FULL_REFRESH:
+        swap_tables(loader_engine)
 
     logger.info("Zendesk tickets extraction and loading completed successfully")
 

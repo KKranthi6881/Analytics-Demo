@@ -30,7 +30,7 @@ WITH pipeline_info AS (
               WHEN dag_pipelines.dim_ci_pipeline_id IS NOT NULL
               THEN 'dag_pipeline'
               ELSE ci_pipeline_source END AS ci_pipeline_source,
-      FROM {{ ref('dim_ci_pipeline') as dim_ci_pipeline}}
+      FROM {{ ref('dim_ci_pipeline') }} as dim_ci_pipeline
       LEFT JOIN dag_pipelines ON 
           dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
       WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)

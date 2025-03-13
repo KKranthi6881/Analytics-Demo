@@ -99,7 +99,7 @@ WITH bizible_attribution_touchpoint_source AS (
 ), final_touchpoint_join AS (
 
   SELECT
-    eliminate_problem_records.dim_crm_attribution_touchpoint_id
+    eliminate_problem_records.dim_crm_attribution_touchpoint_id,
     dim_crm_touchpoint_id AS dim_crm_buyer_touchpoint_id
   FROM eliminate_problem_records
   LEFT JOIN touchpoint_mapping

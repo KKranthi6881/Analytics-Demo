@@ -6,7 +6,8 @@
 
 WITH service_base AS (
 
-  SELECT * FROM {{ ref('fct_gcp_billing_line_item') }}
+  SELECT * 
+  FROM {{ ref('rpt_gcp_billing_infra_mapping_day') }}
 
 
 ),

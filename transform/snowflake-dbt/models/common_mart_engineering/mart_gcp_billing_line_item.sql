@@ -104,11 +104,11 @@ WITH project_ancestry AS (
 ), full_path AS (
 
   SELECT
-    project_id,
+    gcp_project_id,
     full_path,
     MIN(usage_start_time) AS first_created_at,
     MAX(usage_start_time) AS last_updated_at,
-    iff(row_number() over (partition by project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
+    iff(row_number() over (partition by gcp_project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
   FROM export
   GROUP BY 1, 2
 
@@ -116,9 +116,9 @@ WITH project_ancestry AS (
 
   SELECT
     DATE(export.usage_start_time)                                         AS day,
-    COALESCE(export.project_id, 'no_id')                                  AS project_id,
-    export.service_description                                            AS service,
-    export.sku_description                                                AS sku_description,
+    COALESCE(export.gcp_project_id, 'no_id')                              AS gcp_project_id,
+    export.gcp_service_description                                        AS gcp_service_description,
+    export.gcp_sku_description                                            AS gcp_sku_description,
     infra_labels.resource_label_value                                     AS infra_label,
     env_labels.resource_label_value                                       AS env_label,
     runner_labels.resource_label_value                                    AS runner_label,
@@ -131,13 +131,13 @@ WITH project_ancestry AS (
     SUM(export.net_cost)                                                  AS net_cost
   FROM export
   LEFT JOIN infra_labels
-    ON export.source_primary_key = infra_labels.source_primary_key
+    ON export.gcp_billing_line_item_pk = infra_labels.source_primary_key
   LEFT JOIN env_labels
-    ON export.source_primary_key = env_labels.source_primary_key
+    ON export.gcp_billing_line_item_pk = env_labels.source_primary_key
   LEFT JOIN runner_labels
-    ON export.source_primary_key = runner_labels.source_primary_key
+    ON export.gcp_billing_line_item_pk = runner_labels.source_primary_key
   LEFT JOIN full_path
-    ON export.project_id = full_path.project_id 
+    ON export.gcp_project_id = full_path.gcp_project_id 
       AND DATE_TRUNC('day', export.usage_start_time) >= DATE_TRUNC('day', full_path.first_created_at) 
       AND DATE_TRUNC('day', export.usage_start_time) <= DATEADD('day', -1, DATE_TRUNC('day', full_path.last_updated_at))
   {{ dbt_utils.group_by(n=10) }}
@@ -184,45 +184,35 @@ WITH project_ancestry AS (
     billing_base.cost_before_credits * COALESCE(combined_pl_mapping.pl_percent, 1) AS cost_before_credits,
     billing_base.net_cost * COALESCE(combined_pl_mapping.pl_percent, 1) AS net_cost,
     COALESCE(combined_pl_mapping.from_mapping, 'Default') AS from_mapping,
-    
-    -- Calculate match score (0 for NULL mapping)
-    CASE 
-      WHEN combined_pl_mapping.date_day IS NULL THEN 0 
-      ELSE
-        IFF(billing_base.full_path IS NOT NULL AND combined_pl_mapping.full_path IS NOT NULL AND billing_base.full_path LIKE combined_pl_mapping.full_path, 64, 0) +
-        IFF(billing_base.gcp_service_description = combined_pl_mapping.gcp_service_description AND combined_pl_mapping.gcp_service_description IS NOT NULL, 32, 0) +
-        IFF(billing_base.gcp_sku_description = combined_pl_mapping.gcp_sku_description AND combined_pl_mapping.gcp_sku_description IS NOT NULL, 16, 0) +
-        IFF(billing_base.infra_label = combined_pl_mapping.infra_label AND combined_pl_mapping.infra_label IS NOT NULL, 8, 0) +
-        IFF(billing_base.env_label = combined_pl_mapping.env_label AND combined_pl_mapping.env_label IS NOT NULL, 4, 0) +
-        IFF(billing_base.runner_label = combined_pl_mapping.runner_label AND combined_pl_mapping.runner_label IS NOT NULL, 2, 0) +
-        IFF(billing_base.gcp_project_id LIKE combined_pl_mapping.gcp_project_id AND combined_pl_mapping.gcp_project_id IS NOT NULL ,1, 0)
-    END AS match_score,
-    
     -- Rank by match score
-    DENSE_RANK() OVER (
-      PARTITION BY 
-        billing_base.day,
-        billing_base.gcp_project_id,
-        billing_base.gcp_service_description,
-        billing_base.gcp_sku_description,
-        billing_base.infra_label,
-        billing_base.env_label,
-        billing_base.runner_label,
-        billing_base.full_path
-      ORDER BY match_score DESC
-    ) AS priority
+    DENSE_RANK() OVER (PARTITION BY billing_base.day,
+      billing_base.gcp_project_id,
+      billing_base.gcp_service_description,
+      billing_base.gcp_sku_description,
+      billing_base.infra_label,
+      billing_base.env_label,
+      billing_base.runner_label,
+      billing_base.full_path
+      ORDER BY
+        (CASE WHEN combined_pl_mapping.full_path IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.gcp_service_description IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.gcp_sku_description IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.infra_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.env_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.runner_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
+        (CASE WHEN combined_pl_mapping.gcp_project_id IS NOT NULL THEN 1 ELSE 0 END) DESC
+    )                                                                                        AS priority
   FROM billing_base
   LEFT JOIN combined_pl_mapping 
     ON combined_pl_mapping.date_day = billing_base.day
-    AND (
-      (billing_base.full_path IS NOT NULL AND combined_pl_mapping.full_path IS NOT NULL AND billing_base.full_path LIKE combined_pl_mapping.full_path) 
-      OR (billing_base.gcp_service_description = combined_pl_mapping.gcp_service_description AND combined_pl_mapping.gcp_service_description IS NOT NULL) 
-      OR (billing_base.gcp_sku_description = combined_pl_mapping.gcp_sku_description AND combined_pl_mapping.gcp_sku_description IS NOT NULL) 
-      OR ((billing_base.infra_label = combined_pl_mapping.infra_label) AND combined_pl_mapping.infra_label IS NOT NULL)
-      OR ((billing_base.env_label = combined_pl_mapping.env_label) AND combined_pl_mapping.env_label IS NOT NULL)
-      OR ((billing_base.runner_label = combined_pl_mapping.runner_label) AND combined_pl_mapping.runner_label IS NOT NULL)
-      OR (billing_base.gcp_project_id LIKE combined_pl_mapping.gcp_project_id AND combined_pl_mapping.gcp_project_id IS NOT NULL)
-    )
+     AND COALESCE(billing_base.gcp_project_id, 'null') LIKE COALESCE(combined_pl_mapping.gcp_project_id, COALESCE(billing_base.gcp_project_id, ''))
+     AND COALESCE(combined_pl_mapping.gcp_service_description, billing_base.gcp_service_description) = billing_base.gcp_service_description
+     AND COALESCE(combined_pl_mapping.gcp_sku_description, billing_base.gcp_sku_description) = billing_base.gcp_sku_description
+     AND COALESCE(combined_pl_mapping.infra_label, COALESCE(billing_base.infra_label, '')) = COALESCE(billing_base.infra_label, '')
+     AND COALESCE(combined_pl_mapping.env_label, COALESCE(billing_base.env_label, '')) = COALESCE(billing_base.env_label, '')
+     AND COALESCE(combined_pl_mapping.runner_label, COALESCE(billing_base.runner_label, '')) = COALESCE(billing_base.runner_label, '')
+     AND COALESCE(billing_base.full_path, '') LIKE COALESCE(combined_pl_mapping.full_path, COALESCE(billing_base.full_path, ''))
+
 )
 
 SELECT

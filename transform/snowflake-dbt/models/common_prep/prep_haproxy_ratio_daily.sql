@@ -32,7 +32,7 @@ WITH haproxy_pl_mapping AS (
     NULL                                                                      AS env_label,
     NULL                                                                      AS runner_label,
     NULL                                                                      AS full_path,
-    type                                                                      AS pl_category,
+    LOWER(type)                                                               AS pl_category,
     percent_backend_ratio * allocation                                        AS pl_percent,
     CONCAT('haproxy-cpn-', backend_category)                                  AS from_mapping
   FROM ha_proxy_ratio_with_pl
@@ -48,7 +48,7 @@ WITH haproxy_pl_mapping AS (
     NULL                                                                      AS env_label,
     NULL                                                                      AS runner_label,
     NULL                                                                      AS full_path,
-    type                                                                      AS pl_category,
+    LOWER(type)                                                               AS pl_category,
     percent_backend_ratio * allocation                                        AS pl_percent,
     CONCAT('haproxy-inter-egress-', backend_category)                         AS from_mapping
   FROM ha_proxy_ratio_with_pl
@@ -63,7 +63,7 @@ WITH haproxy_pl_mapping AS (
     NULL                                                                      AS env_label,
     NULL                                                                      AS runner_label,
     NULL                                                                      AS full_path,
-    type                                                                      AS pl_category,
+    LOWER(type)                                                               AS pl_category,
     percent_backend_ratio * allocation                                        AS pl_percent,
     CONCAT('haproxy-inter-egress-', backend_category)                         AS from_mapping
   FROM ha_proxy_ratio_with_pl
@@ -79,7 +79,7 @@ WITH haproxy_pl_mapping AS (
     NULL                                                                      AS env_label,
     NULL                                                                      AS runner_label,
     NULL                                                                      AS full_path,
-    type                                                                      AS pl_category,
+    LOWER(type)                                                               AS pl_category,
     percent_backend_ratio * allocation                                        AS pl_percent,
     CONCAT('haproxy-inter-egress-', backend_category)                         AS from_mapping
   FROM ha_proxy_ratio_with_pl
@@ -95,7 +95,7 @@ WITH haproxy_pl_mapping AS (
     NULL                                                                      AS env_label,
     NULL                                                                      AS runner_label,
     NULL                                                                      AS full_path,
-    type                                                                      AS pl_category,
+    LOWER(type)                                                               AS pl_category,
     percent_backend_ratio * allocation                                        AS pl_percent,
     CONCAT('haproxy-cdn-', backend_category)                                  AS from_mapping
   FROM ha_proxy_ratio_with_pl

@@ -557,6 +557,11 @@ models:
       +schema: common_mart
       +tags: ["product"]
 
+    common_mart_engineering:
+      +materialized: table
+      +schema: common_mart_engineering
+      +tags: ["product"]
+
     common_mart_product:
       +materialized: table
       +schema: common_mart_product

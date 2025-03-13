@@ -2,17 +2,13 @@ WITH ci_minutes AS (
 
   SELECT
     DATE_TRUNC('day', ci_build_started_at)::DATE AS reporting_day,
+
     CASE
-      WHEN plan_name_modified LIKE '%trial%'
-        THEN 'free'
-      WHEN (plan_name_modified = 'ultimate' AND dim_namespace.namespace_is_internal = FALSE)
-        THEN 'paid'
-      WHEN (plan_name_modified = 'ultimate' AND dim_namespace.namespace_is_internal = TRUE)
-        THEN 'internal'
-      WHEN plan_name_modified = 'premium'
-        THEN 'paid'
-      WHEN plan_name_modified = 'default'
-        THEN 'free'
+      WHEN plan_name_modified LIKE '%trial%' THEN 'free'
+      WHEN (plan_name_modified = 'ultimate' AND dim_namespace.namespace_is_internal = FALSE) THEN 'paid'
+      WHEN (plan_name_modified = 'ultimate' AND dim_namespace.namespace_is_internal = TRUE) THEN 'internal'
+      WHEN plan_name_modified = 'premium' THEN 'paid'
+      WHEN plan_name_modified = 'default' THEN 'free'
       WHEN plan_title = 'Bronze' THEN 'paid'
       WHEN plan_title = 'Open Source Program' THEN 'free'
       WHEN plan_title = 'Free' THEN 'free'
@@ -22,33 +18,29 @@ WITH ci_minutes AS (
       WHEN ci_runner_type_summary = 'shared' THEN 'Shared Runners'
       ELSE 'Self-Managed Runners'
     END                                          AS runner_type,
+
     CASE
-      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-medium-amd64-gpu%' 
-        THEN '%-_.saas-linux-medium-amd64-gpu'
-      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-large-amd64-gpu%' 
-        THEN '%-_.saas-linux-large-amd64-gpu'
-      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-medium-amd64%' 
-        THEN '%-_.saas-linux-medium-amd64'
-      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-large-amd64%' 
-        THEN '%-_.saas-linux-large-amd64'
-      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-small-amd64%' 
-        THEN '%.saas-linux-small-amd64'
-      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-xlarge-amd64%' 
-        THEN '%.saas-linux-xlarge-amd64'
-      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-2xlarge-amd64%'
-         THEN '%.saas-linux-2xlarge-amd64'
-      WHEN LOWER(ci_runner_description) LIKE 'macos shared%' OR LOWER(ci_runner_description) LIKE '%.saas-macos-medium-m1.runners-manager%' 
-        THEN 'macos shared runners'
+      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-medium-amd64-gpu%' THEN '%-_.saas-linux-medium-amd64-gpu'
+      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-large-amd64-gpu%' THEN '%-_.saas-linux-large-amd64-gpu'
+      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-medium-amd64%' THEN '%-_.saas-linux-medium-amd64'
+      WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-large-amd64%' THEN '%-_.saas-linux-large-amd64'
+      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-small-amd64%' THEN '%.saas-linux-small-amd64'
+      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-xlarge-amd64%' THEN '%.saas-linux-xlarge-amd64'
+      WHEN LOWER(ci_runner_description) LIKE '%.saas-linux-2xlarge-amd64%' THEN '%.saas-linux-2xlarge-amd64'
+      WHEN LOWER(ci_runner_description) LIKE 'macos shared%' OR LOWER(ci_runner_description) LIKE '%.saas-macos-medium-m1.runners-manager%' THEN 'macos shared runners'
       ELSE ci_runner_manager
     END                                          AS ci_runner_manager,
+
     is_paid_by_gitlab,
+
     SUM(ci_build_duration_in_s) / 60             AS ci_build_minutes
-  FROM {{ ref('fct_ci_runner_activity') }} 
-  INNER JOIN {{ ref('dim_ci_runner') }}
+
+  FROM {{ ref('fct_ci_runner_activity') }} --common.fct_ci_runner_activity 
+  INNER JOIN {{ ref('dim_ci_runner') }} --common.dim_ci_runner
     ON fct_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
-  INNER JOIN {{ ref('dim_namespace') }}
+  INNER JOIN {{ ref('dim_namespace') }} --common.dim_namespace
     ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
-  INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
+  INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }} --common_prep.prep_gitlab_dotcom_plan
     ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   WHERE DATE_TRUNC('month', ci_build_started_at) >= '2023-02-01' -- FY23 start date for data recency and accuracy purposes
     AND ci_build_finished_at IS NOT NULL
@@ -57,78 +49,57 @@ WITH ci_minutes AS (
 
 ), mapped as (
 
-  SELECT
-    reporting_day,
-    CASE
-      WHEN runner_type = 'Self-Managed Runners' AND ci_runner_manager = 'private-runner-mgr' 
-        THEN '6 - private internal runners'
-      WHEN runner_type = 'Self-Managed Runners' AND is_paid_by_gitlab = TRUE 
-        THEN '6 - private internal runners'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'shared-gitlab-org-runner-mgr' 
-        THEN '1 - shared gitlab org runners'
-      WHEN ci_runner_manager LIKE '%gpu%' THEN
-        CASE 
-          WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-medium-amd64-gpu' 
-            THEN '8 - shared saas runners gpu - medium'
-          WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-large-amd64-gpu' 
-            THEN '9 - shared saas runners gpu - large'
+    SELECT
+      reporting_day,
+      CASE
+        WHEN runner_type = 'Self-Managed Runners' AND ci_runner_manager = 'private-runner-mgr' THEN '6 - private internal runners'
+        WHEN runner_type = 'Self-Managed Runners' AND is_paid_by_gitlab = TRUE THEN '6 - private internal runners'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'shared-gitlab-org-runner-mgr' THEN '1 - shared gitlab org runners'
+        WHEN ci_runner_manager LIKE '%gpu%' THEN
+          CASE WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-medium-amd64-gpu' THEN '8 - shared saas runners gpu - medium'
+               WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-large-amd64-gpu' THEN '9 - shared saas runners gpu - large'
           END
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-small-amd64' 
-        THEN '2 - shared saas runners - small'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-medium-amd64' 
-        THEN '3 - shared saas runners - medium'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-large-amd64' 
-        THEN '4 - shared saas runners - large'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-xlarge-amd64' 
-        THEN '10 - shared saas runners - xlarge'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-2xlarge-amd64' 
-        THEN '11 - shared saas runners - 2xlarge'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'macos shared runners' 
-        THEN '5 - shared saas macos runners'
-      WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'windows-runner-mgr' 
-        THEN '7 - shared saas windows runners'
-    END                                                                                   AS mapping,
-    pl,
-    SUM(ci_build_minutes)                                                                 AS ci_build_minutes
-FROM ci_minutes
-WHERE mapping IS NOT NULL
-GROUP BY 1, 2, 3
-ORDER BY 1, mapping DESC
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-small-amd64' THEN '2 - shared saas runners - small'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-medium-amd64' THEN '3 - shared saas runners - medium'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%-_.saas-linux-large-amd64' THEN '4 - shared saas runners - large'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-xlarge-amd64' THEN '10 - shared saas runners - xlarge'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = '%.saas-linux-2xlarge-amd64' THEN '11 - shared saas runners - 2xlarge'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'macos shared runners' THEN '5 - shared saas macos runners'
+        WHEN runner_type = 'Shared Runners' AND ci_runner_manager = 'windows-runner-mgr' THEN '7 - shared saas windows runners'
+      END                                                                                   AS mapping,
+      pl,
+      SUM(ci_build_minutes)                                                                 AS ci_build_minutes
+    FROM ci_minutes
+    WHERE mapping IS NOT NULL
+    GROUP BY 1, 2, 3
+    ORDER BY 1, mapping DESC
 
 ), final AS (
 
-  SELECT 
+    SELECT 
     reporting_day,
     mapping,
     pl AS finance_pl_category,
     CASE
-      WHEN mapping = '1 - shared gitlab org runners' 
-        THEN SUM(ci_build_minutes) 
-      WHEN mapping = '2 - shared saas runners - small' 
-        THEN SUM(ci_build_minutes) 
-      WHEN mapping = '3 - shared saas runners - medium' 
-        THEN SUM(ci_build_minutes) * 2
-      WHEN mapping = '4 - shared saas runners - large' 
-        THEN SUM(ci_build_minutes) * 3
-      WHEN mapping = '5 - shared saas macos runners' 
-        THEN SUM(ci_build_minutes) * 6
-      WHEN mapping = '6 - private internal runners' 
-        THEN SUM(ci_build_minutes) 
-      WHEN mapping = '7 - shared saas windows runners' 
-        THEN SUM(ci_build_minutes)
-      WHEN mapping = '8 - shared saas runners gpu - medium' 
-        THEN SUM(ci_build_minutes) * 7
-      WHEN mapping = '10 - shared saas runners - xlarge' 
-        THEN SUM(ci_build_minutes) * 6
-      WHEN mapping = '11 - shared saas runners - 2xlarge' 
-        THEN SUM(ci_build_minutes) * 12
-    END                                                                                   AS total_ci_minutes,
-    RATIO_TO_REPORT(total_ci_minutes) OVER(PARTITION BY reporting_day, mapping)           AS pct_ci_minutes
+    WHEN mapping = '1 - shared gitlab org runners' THEN SUM(ci_build_minutes) 
+    WHEN mapping = '2 - shared saas runners - small' THEN SUM(ci_build_minutes) 
+    WHEN mapping = '3 - shared saas runners - medium' THEN SUM(ci_build_minutes) * 2
+    WHEN mapping = '4 - shared saas runners - large' THEN SUM(ci_build_minutes) * 3
+    WHEN mapping = '5 - shared saas macos runners' THEN SUM(ci_build_minutes) * 6
+    WHEN mapping = '6 - private internal runners' THEN SUM(ci_build_minutes) 
+    WHEN mapping = '7 - shared saas windows runners' THEN SUM(ci_build_minutes)
+    WHEN mapping = '8 - shared saas runners gpu - medium' THEN SUM(ci_build_minutes) * 7
+    WHEN mapping = '10 - shared saas runners - xlarge' THEN SUM(ci_build_minutes) * 6
+    WHEN mapping = '11 - shared saas runners - 2xlarge' THEN SUM(ci_build_minutes) * 12
+  END
+  AS total_ci_minutes,
+  RATIO_TO_REPORT(total_ci_minutes) OVER(PARTITION BY reporting_day, mapping)           AS pct_ci_minutes
   FROM mapped
-  {{ dbt_utils.group_by(n=3)}}
+  group by 1,2,3
 
-), runner_shared_gitlab_org AS (-- shared gitlab org runner
+), runner_shared_gitlab_org AS (
 
+  -- shared gitlab org runner
   SELECT DISTINCT
     reporting_day                      AS date_day,
     NULL                               AS gcp_project_id,
@@ -144,8 +115,9 @@ ORDER BY 1, mapping DESC
   FROM final
   WHERE mapping = '1 - shared gitlab org runners'
 
-), runner_saas_small AS ( -- small saas runners with small infra label
+), runner_saas_small AS (
 
+  -- small saas runners with small infra label
   SELECT
     reporting_day                      AS date_day,
     NULL                               AS gcp_project_id,
@@ -161,7 +133,8 @@ ORDER BY 1, mapping DESC
   FROM final
   WHERE mapping = '2 - shared saas runners - small'
 
-), runner_saas_small_ext AS ( -- extension: applying same split to remaining resources in gitlab-ci-plan-free-* projects
+), runner_saas_small_ext AS (
+  -- extension: applying same split to remaining resources in gitlab-ci-plan-free-* projects
 
   SELECT DISTINCT
     reporting_day                      AS date_day,
@@ -172,8 +145,8 @@ ORDER BY 1, mapping DESC
     NULL                               AS env_label,
     NULL                               AS runner_label,
     NULL                               AS full_path,
-    finance_pl_category             AS pl_category,
-    pct_ci_minutes AS pl_percent,
+    finance_pl_category                AS pl_category,
+    pct_ci_minutes                     AS pl_percent,
     'ci_runner_pl_daily - 2'           AS from_mapping
   FROM final
   CROSS JOIN (
@@ -305,17 +278,17 @@ ORDER BY 1, mapping DESC
 ), runner_saas_2xlarge_ext AS (
 
   SELECT DISTINCT
-    reporting_day                      AS date_day,
-    'gitlab-r-saas-l-2xl-amd64-_'      AS gcp_project_id,
-    NULL                               AS gcp_service_description,
-    NULL                               AS gcp_sku_description,
-    NULL                               AS infra_label,
-    NULL                               AS env_label,
-    NULL                               AS runner_label,
-    NULL                               AS full_path,
-    finance_pl_category                AS pl_category,
-    pct_ci_minutes                     AS pl_percent,
-    'ci_runner_pl_daily - 11'          AS from_mapping
+    reporting_day                       AS date_day,
+    'gitlab-r-saas-l-2xl-amd64-_'       AS gcp_project_id,
+    NULL                                AS gcp_service_description,
+    NULL                                AS gcp_sku_description,
+    NULL                                AS infra_label,
+    NULL                                AS env_label,
+    NULL                                AS runner_label,
+    NULL                                AS full_path,
+    finance_pl_category                 AS pl_category,
+    pct_ci_minutes                      AS pl_percent,
+    'ci_runner_pl_daily - 11'           AS from_mapping
   FROM final
   WHERE mapping = '11 - shared saas runners - 2xlarge'
 

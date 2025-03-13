@@ -12,7 +12,7 @@
     ('dim_crm_account', 'dim_crm_account'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
 ]) }}
-{# 
+,
 {% if is_incremental() %} 
 account_history AS (
     SELECT 
@@ -30,10 +30,6 @@ account_history AS (
       CONDITIONAL_TRUE_EVENT(COALESCE(parent_crm_account_name,'') != COALESCE(previous_parent_name,''))
         OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS parent_name_change_group
     FROM dim_crm_account_daily_snapshot
-    WHERE snapshot_date >= COALESCE(
-      (SELECT MAX(last_run_at) FROM {{ this }}), 
-      DATEADD(day, -3, CURRENT_DATE())
-    )
     QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date DESC) = 1
 ),
 
@@ -65,10 +61,10 @@ records_to_update AS (
   INNER JOIN name_changes
     ON existing.dim_parent_crm_account_id = name_changes.dim_parent_crm_account_id
 ),
-{% endif %} #}
+{% endif %}
 
 
-, code_suggestions_context AS (
+ code_suggestions_context AS (
 
   SELECT
     {{ dbt_utils.star(from=ref('fct_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
@@ -93,7 +89,7 @@ flattened_ids AS (
   SELECT 
     behavior_structured_event_pk,
     f.value AS dim_crm_account_id
-  FROM fct_behavior_structured_event_code_suggestion,
+  FROM code_suggestions_context,
   LATERAL FLATTEN(input => dim_crm_account_ids) AS f
   WHERE dim_crm_account_ids IS NOT NULL
     AND ARRAY_SIZE(dim_crm_account_ids) > 0
@@ -133,7 +129,6 @@ filtered_code_suggestion_events AS (
 
   SELECT
     code_suggestions_context.behavior_structured_event_pk,
-    CURRENT_TIMESTAMP()                        AS last_run_at,
     code_suggestions_context.behavior_at,
     code_suggestions_context.behavior_at::DATE AS behavior_date,
     code_suggestions_context.app_id,

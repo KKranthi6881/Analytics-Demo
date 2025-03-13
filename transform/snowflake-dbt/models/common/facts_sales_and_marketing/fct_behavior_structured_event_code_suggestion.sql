@@ -24,6 +24,7 @@ code_suggestion_context AS (
 
   SELECT
     fct_behavior_structured_event.behavior_structured_event_pk,
+    fct_behavior_structured_event.dim_behavior_event_sk,
     fct_behavior_structured_event.behavior_at,
     fct_behavior_structured_event.code_suggestions_context,
     fct_behavior_structured_event.model_engine,

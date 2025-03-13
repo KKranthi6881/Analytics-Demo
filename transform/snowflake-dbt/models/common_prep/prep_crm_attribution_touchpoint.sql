@@ -66,7 +66,7 @@ WITH prep_crm_person AS (
   SELECT
     touchpoint_id AS dim_crm_touchpoint_id,
     prep_crm_person.dim_crm_person_id,
-    bizible_touchpoint_date_time,
+    bizible_touchpoint_date,
     bizible_touchpoint_position,
     bizible_marketing_channel,
     bizible_marketing_channel_path,
@@ -111,7 +111,7 @@ WITH prep_crm_person AS (
         bizible_attribution_touchpoint_source.dim_crm_attribution_touchpoint_id,
         bizible_attribution_touchpoint_source.dim_crm_person_id AS attr_person_id,
         bizible_attribution_touchpoint_source.touchpoint_composite_key,
-        bizible_attribution_touchpoint_source.bizible_touchpoint_date_time AS attr_date_time,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_date AS attr_date_time,
         bizible_attribution_touchpoint_source.bizible_touchpoint_position AS attr_position,
         bizible_attribution_touchpoint_source.bizible_marketing_channel AS attr_channel,
         bizible_attribution_touchpoint_source.bizible_marketing_channel_path AS attr_channel_path,
@@ -119,12 +119,12 @@ WITH prep_crm_person AS (
         bizible_attribution_touchpoint_source.bizible_form_url_raw,
         bizible_touchpoint_source_base.dim_crm_touchpoint_id,
         bizible_touchpoint_source_base.dim_crm_person_id AS touch_person_id,
-        bizible_touchpoint_source_base.bizible_touchpoint_date_time AS touch_date_time,
+        bizible_touchpoint_source_base.bizible_touchpoint_date AS touch_date_time,
         bizible_touchpoint_source_base.bizible_touchpoint_position AS touch_position,
         bizible_touchpoint_source_base.bizible_marketing_channel AS touch_channel,
         bizible_touchpoint_source_base.bizible_marketing_channel_path AS touch_channel_path,
         bizible_touchpoint_source_base.bizible_touchpoint_source AS touch_source,
-        DATEDIFF('second',IFNULL(bizible_touchpoint_source_base.bizible_touchpoint_date_time,bizible_attribution_touchpoint_source.bizible_touchpoint_date_time),bizible_attribution_touchpoint_source.bizible_touchpoint_date_time) AS time_diff
+        DATEDIFF('second',IFNULL(bizible_touchpoint_source_base.bizible_touchpoint_date,bizible_attribution_touchpoint_source.bizible_touchpoint_date),bizible_attribution_touchpoint_source.bizible_touchpoint_date) AS time_diff
     FROM bizible_attribution_touchpoint_source 
     LEFT JOIN bizible_touchpoint_source_base 
         ON bizible_attribution_touchpoint_source.touchpoint_composite_key = bizible_touchpoint_source_base.touchpoint_composite_key

@@ -39,7 +39,7 @@ supervisory_org_stage AS (
 worker_id_map AS (
     SELECT
       id           AS worker_id,
-      user_id      AS employee_id,
+      employee_id      AS employee_id,
       first_name   AS preferred_first_name,
       last_name    AS preferred_last_name
     FROM workday_hcm_worker_source
@@ -112,36 +112,9 @@ hierarchy_path AS (
 -- Final result with all hierarchy levels
 final AS (
     SELECT 
-        h.team_id,
-        h.team_code,
-        h.team_name,
-        h.team_manager_employee_id,
-        h.team_manager_name,
-        h.is_team_active,
-        h.hierarchy_level,
         -- Macro to handle up to 10 levels dynamically
-        workday_current_hierarchy_loop(0)
+        {{ workday_current_hierarchy_loop('0') }} 
     FROM hierarchy_path h
-    -- Join to get level 1 details (index 0 in path array)
-    LEFT JOIN all_teams l1 ON l1.team_id = h.team_ids[0]
-    -- Join to get level 2 details (if exists)
-    LEFT JOIN all_teams l2 ON ARRAY_SIZE(h.team_ids) >= 2 AND l2.team_id = h.team_ids[1]
-    -- Join to get level 3 details (if exists)
-    LEFT JOIN all_teams l3 ON ARRAY_SIZE(h.team_ids) >= 3 AND l3.team_id = h.team_ids[2]
-    -- Join to get level 4 details (if exists)
-    LEFT JOIN all_teams l4 ON ARRAY_SIZE(h.team_ids) >= 4 AND l4.team_id = h.team_ids[3]
-    -- Join to get level 5 details (if exists)
-    LEFT JOIN all_teams l5 ON ARRAY_SIZE(h.team_ids) >= 5 AND l5.team_id = h.team_ids[4]
-    -- Join to get level 6 details (if exists)
-    LEFT JOIN all_teams l6 ON ARRAY_SIZE(h.team_ids) >= 6 AND l6.team_id = h.team_ids[5]
-    -- Join to get level 7 details (if exists)
-    LEFT JOIN all_teams l7 ON ARRAY_SIZE(h.team_ids) >= 7 AND l7.team_id = h.team_ids[6]
-    -- Join to get level 8 details (if exists)
-    LEFT JOIN all_teams l8 ON ARRAY_SIZE(h.team_ids) >= 8 AND l8.team_id = h.team_ids[7]
-    -- Join to get level 9 details (if exists)
-    LEFT JOIN all_teams l9 ON ARRAY_SIZE(h.team_ids) >= 9 AND l9.team_id = h.team_ids[8]
-    -- Join to get level 10 details (if exists)
-    LEFT JOIN all_teams l10 ON ARRAY_SIZE(h.team_ids) >= 10 AND l10.team_id = h.team_ids[9]
 )
 
 SELECT * FROM final

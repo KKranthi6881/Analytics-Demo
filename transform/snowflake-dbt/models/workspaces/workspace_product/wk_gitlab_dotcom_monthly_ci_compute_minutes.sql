@@ -4,7 +4,39 @@
     })
 }}
 
-WITH pipeline_activity AS (
+WITH pipeline_info AS (
+
+  WITH dag_pipelines AS (
+
+      SELECT 
+          dim_ci_pipeline_id,
+          scheduling_type
+      FROM {{ ref('fct_ci_runner_activity') }} as fct_ci_runner_activity
+      INNER JOIN {{ ref('dim_ci_build') }} as dim_ci_build
+          ON dim_ci_build.dim_ci_build_id = fct_ci_runner_activity.dim_ci_build_id
+      WHERE scheduling_type = 1
+
+      )
+      
+      SELECT 
+          date_trunc('month', created_at) as reporting_month,
+          dim_ci_pipeline.dim_ci_pipeline_id,
+          CASE WHEN ref LIKE '%/merge' AND ci_pipeline_source = 'merge_request_event'
+              THEN 'merged_results'
+              WHEN ref LIKE '%/train' AND ci_pipeline_source = 'merge_request_event'
+              THEN 'merge_train'
+              WHEN ci_pipeline_source = 'merge_request_event'
+              THEN 'detached_merge_request'
+              WHEN dag_pipelines.dim_ci_pipeline_id IS NOT NULL
+              THEN 'dag_pipeline'
+              ELSE ci_pipeline_source END AS ci_pipeline_source,
+      FROM {{ ref('dim_ci_pipeline') as dim_ci_pipeline}}
+      LEFT JOIN dag_pipelines ON 
+          dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
+      WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)
+      GROUP BY ALL
+
+), pipeline_activity AS (
 
   SELECT
     DATE_TRUNC('month',ci_build_started_at)::DATE AS reporting_month,
@@ -22,6 +54,7 @@ WITH pipeline_activity AS (
       WHEN ci_runner_type_summary = 'shared' THEN 'Shared Runners'
       ELSE 'Self-Managed Runners'
     END AS runner_type,
+    ci_pipeline_source,
     ci_runner_machine_type,
     cost_factor,
     COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id) as count_of_runners,
@@ -34,6 +67,9 @@ WITH pipeline_activity AS (
     ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
   JOIN {{ ref('prep_gitlab_dotcom_plan') }} as prep_gitlab_dotcom_plan
     ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
+  JOIN pipeline_info
+    ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_info.dim_ci_pipeline_id
+    AND DATE_TRUNC('month',ci_build_started_at) = pipeline_info.reporting_month
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
     AND namespace_is_internal = FALSE
@@ -65,6 +101,7 @@ SELECT
   dim_user_id, 
   plan_title, 
   runner_type,
+  ci_pipeline_source
   ci_runner_machine_type,
   count_of_runners,
   count_of_pipelines,
@@ -91,6 +128,6 @@ SELECT
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2024-01-02",
-    updated_date="2024-05-22"
+    updated_date="2025-03-13"
 ) }}
 

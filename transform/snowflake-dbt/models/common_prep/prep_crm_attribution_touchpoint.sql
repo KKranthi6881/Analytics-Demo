@@ -64,7 +64,7 @@ WITH prep_crm_person AS (
 ), bizible_touchpoint_source_base AS (
 
   SELECT
-    dim_crm_touchpoint_id,
+    touchpoint_id AS dim_crm_touchpoint_id,
     prep_crm_person.dim_crm_person_id,
     bizible_touchpoint_date_time,
     bizible_touchpoint_position,

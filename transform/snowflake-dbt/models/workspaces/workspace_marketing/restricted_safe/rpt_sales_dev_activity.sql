@@ -228,6 +228,7 @@ activity_base AS (
   LEFT JOIN dim_date
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
   WHERE activity_date >= '2023-01-01'
+--we are restricting the entire datasource to the last 2 years of tasks and opportunities for size purposes, as usually last 2 fiscal years is all that is relevant for analysis.
 
 ),
 

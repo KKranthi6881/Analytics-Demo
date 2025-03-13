@@ -5,7 +5,20 @@
 
 WITH bizible_attribution_touchpoint_source AS (
 
-    SELECT *
+    SELECT 
+      sfdc_bizible_attribution_touchpoint_source.*,
+       {{ dbt_utils.generate_surrogate_key([
+        'dim_crm_person_id',
+        'bizible_marketing_channel',
+        'bizible_ad_campaign_name',
+        'bizible_touchpoint_source',
+        'bizible_touchpoint_source_type',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'bizible_form_url'
+    ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
     WHERE is_deleted = 'FALSE'
 
@@ -22,19 +35,87 @@ WITH bizible_attribution_touchpoint_source AS (
   LEFT JOIN {{ ref('prep_campaign') }}
       ON bizible_attribution_touchpoint_source.campaign_id = prep_campaign.dim_campaign_id
 
+), bizible_touchpoint_source_base AS (
+
+  SELECT
+    dim_crm_touchpoint_id,
+    dim_crm_person_id,
+    bizible_touchpoint_date_time,
+    bizible_touchpoint_position,
+    bizible_marketing_channel,
+    bizible_marketing_channel_path,
+    bizible_touchpoint_source,
+    -- Create a comprehensive composite key using all relevant fields
+    {{ dbt_utils.generate_surrogate_key([
+        'dim_crm_person_id',
+        'bizible_marketing_channel',
+        'bizible_ad_campaign_name',
+        'bizible_touchpoint_source',
+        'bizible_touchpoint_source_type',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_content',
+        'bizible_form_url'
+    ]) }} AS touchpoint_composite_key
+    FROM {{ ref('sfdc_bizible_touchpoint_source') }}
+    WHERE bizible_touchpoint_date >= '2023-02-01'
+
+-- Map attribution touchpoints to base touchpoints
+), touchpoint_mapping AS (
+
+  SELECT
+        bizible_attribution_touchpoint_source.dim_crm_attribution_touchpoint_id,
+        bizible_attribution_touchpoint_source.dim_crm_person_id AS attr_person_id,
+        bizible_attribution_touchpoint_source.touchpoint_composite_key,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_date_time AS attr_date_time,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_position AS attr_position,
+        bizible_attribution_touchpoint_source.bizible_marketing_channel AS attr_channel,
+        bizible_attribution_touchpoint_source.bizible_marketing_channel_path AS attr_channel_path,
+        bizible_attribution_touchpoint_source.bizible_touchpoint_source AS attr_source,
+        bizible_attribution_touchpoint_source.bizible_form_url_raw,
+        bizible_touchpoint_source_base.dim_crm_touchpoint_id,
+        bizible_touchpoint_source_base.dim_crm_person_id AS touch_person_id,
+        bizible_touchpoint_source_base.bizible_touchpoint_date_time AS touch_date_time,
+        bizible_touchpoint_source_base.bizible_touchpoint_position AS touch_position,
+        bizible_touchpoint_source_base.bizible_marketing_channel AS touch_channel,
+        bizible_touchpoint_source_base.bizible_marketing_channel_path AS touch_channel_path,
+        bizible_touchpoint_source_base.bizible_touchpoint_source AS touch_source,
+        DATEDIFF(SECOND,IFNULL(bizible_touchpoint_source_base.bizible_touchpoint_date_time,bizible_attribution_touchpoint_source.bizible_touchpoint_date_time),bizible_attribution_touchpoint_source.bizible_touchpoint_date_time) AS time_diff
+    FROM bizible_attribution_touchpoint_source 
+    LEFT JOIN bizible_touchpoint_source_base 
+        ON bizible_attribution_touchpoint_source.touchpoint_composite_key = bizible_touchpoint_source_base.touchpoint_composite_key
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY bizible_attribution_touchpoint_source.dim_crm_attribution_touchpoint_id ORDER BY ABS(time_diff) ASC) = 1
+
+), eliminate_problem_records AS (
+
+  SELECT 
+    dim_crm_attribution_touchpoint_id,
+    COUNT(DISTINCT dim_crm_touchpoint_id) AS match_count
+  FROM touchpoint_mapping
+  GROUP BY 1
+  HAVING match_count = 1
+
+), final_touchpoint_join AS (
+
+  SELECT
+    eliminate_problem_records.dim_crm_attribution_touchpoint_id
+    dim_crm_touchpoint_id AS dim_crm_buyer_touchpoint_id
+  FROM eliminate_problem_records
+  LEFT JOIN touchpoint_mapping
+    ON eliminate_problem_records.dim_crm_attribution_touchpoint_id = touchpoint_mapping.dim_crm_attribution_touchpoint_id
+
 ), final AS (
 
   SELECT
     bizible_attribution_touchpoint_base.*,
+    final_touchpoint_join.dim_crm_buyer_touchpoint_id,
     {{ bizible_touchpoint_offer_type('bizible_touchpoint_type', 'bizible_ad_campaign_name', 'bizible_form_url_clean', 'bizible_marketing_channel', 'type', 'pathfactory_content_type') }}
   FROM bizible_attribution_touchpoint_base
+  LEFT JOIN final_touchpoint_join
+    ON bizible_attribution_touchpoint_base.dim_crm_touchpoint_id=final_touchpoint_join.dim_crm_attribution_touchpoint_id
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@rkohnke",
-    updated_by="@rkohnke",
-    created_date="2024-01-31",
-    updated_date="2024-12-18"
-) }}
+SELECT *
+FROM final

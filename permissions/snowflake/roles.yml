@@ -2290,6 +2290,17 @@ roles:
         tables:
           read:
             - prep.sensitive.level_up_users_source
+  - level_up:
+      privileges:
+        databases:
+          read:
+            - raw
+        schemas:
+          read:
+            - raw.level_up
+        tables:
+          read:
+            - raw.level_up.*
   - linkedin_ads:
       privileges:
         databases:
@@ -5086,6 +5097,7 @@ roles:
         - gitlab_dotcom
         - iterable
         - level_up_sensitive
+        - level_up
         - mailgun
         - marketo
         - pto
@@ -5238,6 +5250,7 @@ roles:
         - sensitive_marketing
         - zendesk
         - level_up_sensitive
+        - level_up
         - gainsight
         - gainsight_customer_success
         - qualtrics_sensitive
@@ -5417,6 +5430,7 @@ roles:
         - zuora_stitch_rest_api
         - zendesk
         - level_up_sensitive
+        - level_up
         - gainsight
         - gainsight_customer_success
         - qualtrics_sensitive
@@ -6501,6 +6515,7 @@ roles:
         - xactly
         - zendesk
         - level_up_sensitive
+        - level_up
         - gainsight
         - gainsight_customer_success
         - qualtrics_sensitive

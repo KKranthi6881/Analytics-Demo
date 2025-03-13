@@ -1,6 +1,7 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the Export Search Results endpoint to handle large volumes of tickets.
+Uses the Incremental Export API for reliable ticket extraction.
+Supports full refresh from a specific start date.
 """
 
 import os
@@ -32,6 +33,10 @@ NEXT_EXECUTION_DATE = os.environ.get("NEXT_EXECUTION_DATE")
 # Check if we should do a full refresh
 FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", "t")
 
+# Get custom start date for full refresh (format: YYYY-MM-DD)
+# This allows running a full refresh from a specific date rather than from the beginning
+FULL_REFRESH_START_DATE = os.environ.get("FULL_REFRESH_START_DATE")
+
 # Environment configuration dictionary
 config_dict = os.environ.copy()
 
@@ -47,15 +52,36 @@ UPLOAD_THRESHOLD = (
 def get_time_filter():
     """
     Create a time filter for the Zendesk API based on execution date and refresh mode
+    Supports custom start date for full refresh
 
     Returns:
         tuple: (start_time, end_time) in the format required by Zendesk API
     """
-    # If full refresh, use a very old start date to get all tickets
+    # If full refresh, use the custom start date if provided, otherwise use default
     if FULL_REFRESH:
-        logger.info("Full refresh mode enabled - retrieving all tickets")
-        # Start from 2013,9,1 when zendesk was launched
-        start_time = datetime(2013, 9, 1)
+        if FULL_REFRESH_START_DATE:
+            try:
+                # Parse the custom start date
+                start_time = datetime.strptime(FULL_REFRESH_START_DATE, "%Y-%m-%d")
+                logger.info(
+                    f"Full refresh mode enabled - retrieving tickets from custom date: {FULL_REFRESH_START_DATE}"
+                )
+            except ValueError:
+                logger.warning(
+                    f"Invalid FULL_REFRESH_START_DATE format: {FULL_REFRESH_START_DATE}. Expected YYYY-MM-DD. Using default start date."
+                )
+                # Default to beginning of 2023 if custom date is invalid
+                start_time = datetime(2023, 1, 1)
+                logger.info(
+                    f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
+                )
+        else:
+            # Default to beginning of 2023 if no custom date
+            start_time = datetime(2023, 1, 1)
+            logger.info(
+                f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
+            )
+
         end_time = datetime.utcnow()
     else:
         logger.info("Incremental refresh mode - retrieving only recent tickets")
@@ -68,11 +94,15 @@ def get_time_filter():
             start_time = datetime.strptime(EXECUTION_DATE, "%Y-%m-%d")
             end_time = datetime.strptime(NEXT_EXECUTION_DATE, "%Y-%m-%d")
 
-    # Format for Zendesk API: YYYY-MM-DDThh:mm:ssZ
-    start_time_str = start_time.strftime("%Y-%m-%dT00:00:00Z")
-    end_time_str = end_time.strftime("%Y-%m-%dT00:00:00Z")
+    # Convert to Unix timestamp for Incremental API
+    start_timestamp = int(start_time.timestamp())
+    end_timestamp = int(end_time.timestamp())
 
-    return start_time_str, end_time_str, start_time, end_time
+    # Also create string versions for logging
+    start_time_str = start_time.strftime("%Y-%m-%dT%H:%M:%SZ")
+    end_time_str = end_time.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    return start_time_str, end_time_str, start_timestamp, end_timestamp
 
 
 def create_auth():
@@ -133,94 +163,88 @@ def get_custom_field_values(auth):
     return custom_field_values
 
 
-def get_all_ticket_ids(start_time, end_time, start_datetime, end_datetime, auth):
+def get_all_ticket_ids(
+    start_time_str, end_time_str, start_timestamp, end_timestamp, auth
+):
     """
-    Get ALL ticket IDs updated within a specific time range
-    Uses time slicing with the export endpoint for complete data retrieval
+    Get ALL ticket IDs updated within a specific time range using incremental API
 
     Args:
-        start_time (str): Start time in Zendesk API format
-        end_time (str): End time in Zendesk API format
-        start_datetime (datetime): Start time as datetime object
-        end_datetime (datetime): End time as datetime object
+        start_time_str (str): Start time in Zendesk API format (for logging)
+        end_time_str (str): End time in Zendesk API format (for logging)
+        start_timestamp (int): Start time as Unix timestamp
+        end_timestamp (int): End time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
 
     Returns:
         list: List of ticket IDs
     """
-    logger.info(f"Retrieving ALL ticket IDs between {start_time} and {end_time}")
+    logger.info(
+        f"Retrieving ALL ticket IDs between {start_time_str} and {end_time_str}"
+    )
 
-    # Break into time slices for controlled processing
-    # With export endpoint, we can use larger time slices
-    return get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth)
-
-
-def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
-    """
-    Get ticket IDs by breaking the time period into manageable chunks
-    Using the export endpoint allows us to use larger time chunks than before
-
-    Args:
-        start_datetime (datetime): Start time as datetime object
-        end_datetime (datetime): End time as datetime object
-        auth (tuple): Authentication tuple (username, api_token)
-
-    Returns:
-        list: List of ticket IDs
-    """
-    all_ticket_ids = []
-    accumulated_tickets = []
-    total_uploaded = 0
-
-    # Initialize Snowflake connection for uploads
+    # Initialize Snowflake connection for uploads if full refresh
     if FULL_REFRESH:
         logger.info("Full refresh mode: truncating existing ticket data")
         loader_engine = snowflake_engine_factory(config_dict, "LOADER")
         with loader_engine.connect() as connection:
             connection.execute("TRUNCATE TABLE tap_zendesk.tickets")
 
-    # With the export endpoint, we can use larger time chunks
-    # Using 1-day chunks instead of 6-hour since the export endpoint can handle >1000 results
-    chunk_size = timedelta(days=1)
-    current_start = start_datetime
+    # Use incremental API with appropriate parameters
+    # The incremental API is more reliable for getting all updates
+    ticket_ids = []
 
-    chunk_number = 1
-    total_chunks = (
-        (end_datetime - start_datetime).total_seconds() // chunk_size.total_seconds()
-    ) + 1
-    total_chunks = int(total_chunks)
-    logger.info(
-        f"Breaking retrieval into approximately {total_chunks} 1-day chunks for controlled processing"
-    )
+    # Process in manageable time chunks to avoid timeouts
+    # This is especially important for very large date ranges
+    chunk_duration = 30 * 24 * 60 * 60  # 30 days in seconds
 
-    while current_start < end_datetime:
-        current_end = min(current_start + chunk_size, end_datetime)
+    # Calculate the number of chunks needed
+    time_range = end_timestamp - start_timestamp
+    num_chunks = max(1, (time_range + chunk_duration - 1) // chunk_duration)
 
-        # Format dates for API
-        start_str = current_start.strftime("%Y-%m-%dT%H:%M:%SZ")
-        end_str = current_end.strftime("%Y-%m-%dT%H:%M:%SZ")
+    logger.info(f"Breaking retrieval into {num_chunks} time chunks")
 
-        logger.info(
-            f"Processing chunk {chunk_number}/{total_chunks}: {start_str} to {end_str}"
+    accumulated_tickets = []
+    total_uploaded = 0
+
+    for chunk_index in range(num_chunks):
+        chunk_start = start_timestamp + chunk_index * chunk_duration
+        chunk_end = min(
+            start_timestamp + (chunk_index + 1) * chunk_duration, end_timestamp
         )
 
-        # Get ticket IDs for this time slice using the export search API
-        chunk_ids = get_ticket_ids_from_search_export(start_str, end_str, auth)
-        all_ticket_ids.extend(chunk_ids)
+        # Convert timestamps back to readable format for logging
+        chunk_start_str = datetime.fromtimestamp(chunk_start).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        chunk_end_str = datetime.fromtimestamp(chunk_end).strftime("%Y-%m-%d %H:%M:%S")
 
         logger.info(
-            f"Retrieved {len(chunk_ids)} ticket IDs for this time chunk. Total IDs so far: {len(all_ticket_ids)}"
+            f"Processing chunk {chunk_index+1}/{num_chunks}: {chunk_start_str} to {chunk_end_str}"
         )
 
-        # If we have enough IDs, process and upload a batch immediately
-        if len(chunk_ids) > 0:
-            # Extract tickets for these IDs
-            chunk_tickets = extract_tickets_batch(chunk_ids, auth)
-            accumulated_tickets.extend(chunk_tickets)
+        chunk_ids = get_ticket_ids_from_incremental(chunk_start, auth)
 
-            logger.info(
-                f"Retrieved {len(chunk_tickets)} tickets in this chunk. Total accumulated: {len(accumulated_tickets)}"
-            )
+        # Filter by end timestamp (incremental API doesn't have end time parameter)
+        filtered_tickets = []
+        for ticket in chunk_ids["tickets"]:
+            updated_at = ticket.get("updated_at")
+            if updated_at:
+                # Convert ISO format to timestamp
+                updated_time = datetime.strptime(updated_at, "%Y-%m-%dT%H:%M:%SZ")
+                updated_timestamp = int(updated_time.timestamp())
+
+                if updated_timestamp <= chunk_end:
+                    filtered_tickets.append(ticket)
+
+        ticket_ids.extend([ticket["id"] for ticket in filtered_tickets])
+        logger.info(
+            f"Retrieved {len(filtered_tickets)} tickets for this time chunk. Total IDs so far: {len(ticket_ids)}"
+        )
+
+        # If we have enough tickets, process and upload a batch
+        if filtered_tickets:
+            accumulated_tickets.extend(filtered_tickets)
 
             # If we've accumulated enough tickets, process and upload them
             if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
@@ -228,9 +252,10 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
                     f"Reached upload threshold of {UPLOAD_THRESHOLD} tickets. Processing and uploading batch."
                 )
 
-                # Process tickets
-                custom_field_values = get_custom_field_values(auth)
-                df = process_tickets(accumulated_tickets, custom_field_values)
+                # Process tickets directly since we already have the full ticket data
+                df = process_tickets_direct(
+                    accumulated_tickets, get_custom_field_values(auth)
+                )
 
                 # Upload to Snowflake
                 upload_to_snowflake(df)
@@ -244,11 +269,7 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
                 # Clear accumulated tickets to free memory
                 accumulated_tickets = []
 
-        # Move to next chunk
-        current_start = current_end
-        chunk_number += 1
-
-        # Short pause between chunks
+        # Sleep between chunks to avoid rate limiting
         time.sleep(1)
 
     # Process and upload any remaining tickets
@@ -258,8 +279,7 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
         )
 
         # Process tickets
-        custom_field_values = get_custom_field_values(auth)
-        df = process_tickets(accumulated_tickets, custom_field_values)
+        df = process_tickets_direct(accumulated_tickets, get_custom_field_values(auth))
 
         # Upload to Snowflake
         upload_to_snowflake(df)
@@ -270,195 +290,107 @@ def get_ticket_ids_with_time_slicing(start_datetime, end_datetime, auth):
             f"Uploaded final batch of {len(accumulated_tickets)} tickets. Total uploaded: {total_uploaded}"
         )
 
-    # Return just the unique IDs for reference
-    unique_ids = list(set(all_ticket_ids))
-    logger.info(f"Retrieved {len(unique_ids)} unique ticket IDs across all time chunks")
+    # Return unique IDs for reference
+    unique_ids = list(set(ticket_ids))
+    logger.info(f"Retrieved {len(unique_ids)} unique ticket IDs")
     logger.info(f"Total tickets uploaded to Snowflake: {total_uploaded}")
 
     return unique_ids
 
 
-def get_ticket_ids_from_search_export(start_time, end_time, auth):
+def get_ticket_ids_from_incremental(start_time, auth):
     """
-    Get ticket IDs using the search export API to overcome the 1000 results limitation
+    Get ticket IDs using the incremental API which reliably returns ALL updates
 
     Args:
-        start_time (str): Start time in Zendesk API format
-        end_time (str): End time in Zendesk API format
+        start_time (int): Start time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
 
     Returns:
-        list: List of ticket IDs
+        dict: Dictionary containing tickets and next_page URL
     """
-    ticket_ids = []
-    base_url = f"{ZENDESK_API_URL}/api/v2/search/export"
+    all_tickets = []
+    base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets.json"
 
-    # Create query to get tickets updated in the specified time range
-    query = f"updated>={start_time} updated<{end_time}"
+    # Initialize with the start_time parameter
+    params = {
+        "start_time": start_time,
+        "include": "comment_count",  # Keep minimal to reduce payload size
+    }
 
-    # Initialize for cursor-based pagination
-    params = {"query": query, "filter[type]": "ticket"}  # Required for export endpoint
+    next_page = True
+    next_page_url = None
+    page_count = 0
 
-    has_more = True
-    cursor = None
-    batch_count = 0
-
-    while has_more:
+    while next_page:
         retry_count = 0
         success = False
 
-        # Add cursor to params if we have one
-        if cursor:
-            params["cursor"] = cursor
-
         while not success and retry_count < MAX_RETRIES:
             try:
-                batch_count += 1
+                page_count += 1
+
+                # Use next_page_url if available, otherwise use base URL with params
+                if next_page_url:
+                    response = requests.get(next_page_url, auth=auth)
+                else:
+                    response = requests.get(base_url, params=params, auth=auth)
+
+                response.raise_for_status()
+                data = response.json()
+
+                # Get tickets from this page
+                tickets = data.get("tickets", [])
+                all_tickets.extend(tickets)
                 logger.info(
-                    f"Requesting ticket search export batch {batch_count} for {start_time} to {end_time}"
+                    f"Retrieved {len(tickets)} tickets from incremental API (page {page_count})"
                 )
 
-                response = requests.get(
-                    base_url,
-                    params=params,
-                    auth=auth,
-                    headers={"Content-Type": "application/json"},
-                )
-
-                response.raise_for_status()
-                data = response.json()
-                results = data.get("results", [])
-
-                if results:
-                    # Extract ticket IDs
-                    ids = [ticket["id"] for ticket in results]
-                    ticket_ids.extend(ids)
-                    logger.info(
-                        f"Retrieved {len(ids)} ticket IDs from batch {batch_count}"
-                    )
-
-                    # Get the next cursor if available
-                    after_cursor = data.get("after_cursor")
-                    if after_cursor:
-                        cursor = after_cursor
-                        logger.info(f"Found cursor for next batch: {cursor[:20]}...")
-                    else:
-                        has_more = False
-                        logger.info("No more results to fetch (no cursor returned)")
+                # Check for the next_page URL
+                next_page_url = data.get("next_page")
+                if next_page_url:
+                    logger.info(f"Found next page URL")
                 else:
-                    # No more results
-                    has_more = False
-                    logger.info("No results found in this batch")
+                    next_page = False
+                    logger.info("No more pages to fetch")
 
                 success = True
 
             except requests.exceptions.RequestException as e:
                 retry_count += 1
                 logger.warning(
-                    f"Error searching for tickets: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
-                )
-
-                if retry_count >= MAX_RETRIES:
-                    logger.error("Max retries reached for search. Moving on.")
-                    has_more = False
-                    break
-
-                # Sleep before retrying
-                time.sleep(RETRY_WAIT_TIME)
-
-        # Sleep between batches to avoid rate limiting
-        time.sleep(1)
-
-    logger.info(f"Total ticket IDs retrieved for period: {len(ticket_ids)}")
-    return ticket_ids
-
-
-def extract_tickets_batch(ticket_ids, auth):
-    """
-    Extract tickets from Zendesk API for a batch of ticket IDs
-
-    Args:
-        ticket_ids (list): List of ticket IDs
-        auth (tuple): Authentication tuple (username, api_token)
-
-    Returns:
-        list: List of ticket dictionaries
-    """
-    tickets = []
-
-    # Process tickets in batches to avoid rate limiting
-    # Zendesk show_many endpoint has a limit of 100 IDs per request
-    batch_size = 100  # This is the maximum Zendesk allows for show_many
-    total_batches = (len(ticket_ids) + batch_size - 1) // batch_size
-
-    for i in range(0, len(ticket_ids), batch_size):
-        batch = ticket_ids[i : i + batch_size]
-        batch_num = i // batch_size + 1
-
-        logger.info(
-            f"Processing batch {batch_num}/{total_batches} (tickets {i+1}-{min(i+batch_size, len(ticket_ids))})"
-        )
-
-        retry_count = 0
-        success = False
-
-        while not success and retry_count < MAX_RETRIES:
-            try:
-                # Use show_many endpoint to get multiple tickets at once
-                comma_separated_ids = ",".join(map(str, batch))
-                url = f"{ZENDESK_API_URL}/api/v2/tickets/show_many.json?ids={comma_separated_ids}"
-
-                response = requests.get(
-                    url, auth=auth, headers={"Content-Type": "application/json"}
-                )
-
-                response.raise_for_status()
-                data = response.json()
-                batch_tickets = data.get("tickets", [])
-
-                if batch_tickets:
-                    tickets.extend(batch_tickets)
-                    logger.info(
-                        f"Retrieved {len(batch_tickets)} tickets in batch {batch_num}"
-                    )
-                else:
-                    logger.warning(f"No tickets returned for batch {batch_num}")
-
-                success = True
-
-            except requests.exceptions.RequestException as e:
-                retry_count += 1
-                logger.warning(
-                    f"Error fetching tickets batch {batch_num}: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
+                    f"Error fetching incremental tickets: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
                 )
 
                 if retry_count >= MAX_RETRIES:
                     logger.error(
-                        f"Max retries reached for batch {batch_num}. Skipping."
+                        "Max retries reached for incremental API. Stopping pagination."
                     )
+                    next_page = False
                     break
 
                 # Sleep before retrying
                 time.sleep(RETRY_WAIT_TIME)
 
-        # Sleep between batches to avoid rate limiting
+        # Sleep between pages to avoid rate limiting
         time.sleep(1)
 
-    return tickets
+    logger.info(f"Total tickets retrieved from incremental API: {len(all_tickets)}")
+    return {"tickets": all_tickets, "next_page": next_page_url}
 
 
-def process_tickets(tickets, custom_field_values):
+def process_tickets_direct(tickets, custom_field_values):
     """
-    Process tickets data for loading to Snowflake
+    Process tickets directly from the incremental API response
 
     Args:
         tickets (list): List of ticket dictionaries
-        custom_field_values (list): List of custom field values for Transaction issue type
+        custom_field_values (list): List of custom field values
 
     Returns:
-        pd.DataFrame: Processed DataFrame ready for Snowflake
+        pd.DataFrame: Processed DataFrame
     """
-    logger.info("Processing tickets data")
+    logger.info(f"Processing {len(tickets)} tickets from incremental API")
 
     if not tickets:
         logger.warning("No tickets data to process")
@@ -817,26 +749,35 @@ def upload_to_snowflake(df):
 def main():
     """
     Main function to orchestrate the ticket extraction and loading process
-    This updated version uses the Export Search Results endpoint to handle large volumes
+    This updated version uses the Incremental API for reliable ticket extraction
+    and supports full refresh from a specific start date
     """
     logger.info("Starting Zendesk tickets extraction and loading")
-    logger.info(f"Full refresh mode: {FULL_REFRESH}")
+
+    # Log full refresh mode and custom start date if applicable
+    if FULL_REFRESH:
+        if FULL_REFRESH_START_DATE:
+            logger.info(
+                f"Full refresh mode: TRUE (from custom date: {FULL_REFRESH_START_DATE})"
+            )
+        else:
+            logger.info("Full refresh mode: TRUE (from default date)")
+    else:
+        logger.info("Full refresh mode: FALSE (incremental mode)")
 
     # Get time filter for the API query
-    start_time, end_time, start_datetime, end_datetime = get_time_filter()
+    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter()
 
     # Create authentication for API calls
     auth = create_auth()
 
-    # Get custom field values for Transaction issue type
-    custom_field_values = get_custom_field_values(auth)
+    logger.info(
+        f"Extracting tickets updated between {start_time_str} and {end_time_str}"
+    )
 
-    logger.info(f"Extracting tickets updated between {start_time} and {end_time}")
-
-    # Get ALL ticket IDs with improved method using Export Search Results
-    # This function now also handles extraction, processing and uploading in batches
+    # Get ALL ticket IDs using the Incremental API
     ticket_ids = get_all_ticket_ids(
-        start_time, end_time, start_datetime, end_datetime, auth
+        start_time_str, end_time_str, start_timestamp, end_timestamp, auth
     )
 
     if ticket_ids:

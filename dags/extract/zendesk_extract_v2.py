@@ -1,6 +1,6 @@
 """
 Airflow DAG to extract Zendesk tickets and ticket_audits data directly from the Zendesk API.
-Includes a parameter to control full refresh vs incremental extraction.
+Includes parameters to control full refresh vs incremental extraction and custom start date.
 """
 
 import os
@@ -48,13 +48,19 @@ default_args = {
     "description": "Extract Zendesk tickets and ticket_audits data directly from the Zendesk API",
 }
 
-# Set up full_refresh parameter with default value of False (incremental extraction)
-# This can be overridden via Airflow Variables or UI
+# Set up parameters with default values
+# Both can be overridden via Airflow UI when triggering the DAG
 params = {
     "full_refresh": Param(
         False,
         type="boolean",
-    )
+        description="Whether to perform a full refresh instead of incremental extraction",
+    ),
+    "full_refresh_start_date": Param(
+        "",
+        type="string",
+        description="Custom start date for full refresh in YYYY-MM-DD format (e.g., 2023-01-01). Leave empty to use default.",
+    ),
 }
 
 # Define the DAG
@@ -66,7 +72,7 @@ dag = DAG(
     catchup=False,
     max_active_runs=1,
     concurrency=2,
-    params=params,  # Make parameter available in templates
+    params=params,  # Make parameters available in templates
 )
 
 # Define the commands for each task
@@ -101,6 +107,7 @@ extract_tickets_task = KubernetesPodOperator(
         "EXECUTION_DATE": "{{ ds }}",
         "NEXT_EXECUTION_DATE": "{{ next_ds }}",
         "FULL_REFRESH": "{{ params.full_refresh }}",
+        "FULL_REFRESH_START_DATE": "{{ params.full_refresh_start_date }}",
     },
     affinity=get_affinity("extraction_highmem"),
     tolerations=get_toleration("extraction_highmem"),
@@ -129,6 +136,7 @@ extract_ticket_audits_task = KubernetesPodOperator(
         "EXECUTION_DATE": "{{ ds }}",
         "NEXT_EXECUTION_DATE": "{{ next_ds }}",
         "FULL_REFRESH": "{{ params.full_refresh }}",
+        "FULL_REFRESH_START_DATE": "{{ params.full_refresh_start_date }}",
     },
     affinity=get_affinity("extraction_highmem"),
     tolerations=get_toleration("extraction_highmem"),

@@ -5,7 +5,7 @@
 }}
 
 SELECT *
-FROM {{ source('gitlab_dotcom', 'gitlab_db_approval_project_rules_protected_branches') }}
+FROM {{ source('gitlab_dotcom', 'approval_project_rules_protected_branches') }}
 {% if is_incremental() %}
 
 WHERE _uploaded_at >= (SELECT MAX(_uploaded_at) FROM {{this}})

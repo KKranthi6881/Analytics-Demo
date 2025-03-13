@@ -2152,3 +2152,22 @@ Daily snapshot of metrics related to a GitLab project
 Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
 
 {% enddocs %}
+
+{% docs dim_channel_type %}
+
+Dimension table representing each Channel Type. Channel Type is derived from `sqs_bucket_engagement` and `order_type` of each Opportunity.
+
+{% enddocs %}
+
+{% docs dim_partner_category %}
+
+Dimension table representing each Partner Category. Partner Category is derived from `sales_qualified_source` and `fulfillment_partner_name`.
+
+{% enddocs %}
+
+{% docs fct_crm_opportunity_daily_snapshot_aggregate %}
+
+Derived fact table from `fct_crm_opportunity_daily_snapshot`.
+This query aggregates key sales metrics and attributes from the actuals table to the daily grain and across multiple dimensions like sales source, order type, hierarchy, stage, deal path. It can be used as a base for Pipeline and Bookings reporting with faster performance.
+
+{% enddocs %}

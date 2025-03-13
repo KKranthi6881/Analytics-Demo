@@ -56,7 +56,7 @@
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
   LEFT JOIN dim_date 
     ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
-  WHERE mart_crm_opportunity_daily_snapshot.fiscal_quarter_name_fy = snapshot.pipeline_created_fiscal_quarter_name 
+  WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name 
     AND mart_crm_opportunity_daily_snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
 
 ) , sales_dev_opps AS (

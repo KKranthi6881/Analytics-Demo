@@ -101,7 +101,7 @@ WITH prep_crm_person AS (
     ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_touchpoint_source') }}
     LEFT JOIN prep_crm_person
-      ON COALESCE(sfdc_bizible_touchpoint_source.bizible_contact,sfdc_bizible_touchpoint_source.bizible_lead)=prep_crm_person.sfdc_record_id
+      ON sfdc_bizible_touchpoint_source.bizible_contact=prep_crm_person.sfdc_record_id
     WHERE bizible_touchpoint_date >= '2023-02-01'
 
 -- Map attribution touchpoints to base touchpoints

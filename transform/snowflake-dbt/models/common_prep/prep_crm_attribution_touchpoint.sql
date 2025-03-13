@@ -3,12 +3,20 @@
     materialized="table"
 ) }}
 
-WITH bizible_attribution_touchpoint_source AS (
+WITH prep_crm_person AS (
+
+  SELECT
+    dim_crm_person_id,
+    sfdc_record_id
+  FROM {{ ref('prep_crm_person') }}
+
+), bizible_attribution_touchpoint_source AS (
 
     SELECT 
       sfdc_bizible_attribution_touchpoint_source.*,
+      prep_crm_person.dim_crm_person_id,
        {{ dbt_utils.generate_surrogate_key([
-        'dim_crm_person_id',
+        'prep_crm_person.dim_crm_person_id',
         'bizible_marketing_channel',
         'bizible_ad_campaign_name',
         'bizible_touchpoint_source',
@@ -20,7 +28,9 @@ WITH bizible_attribution_touchpoint_source AS (
         'bizible_form_url'
     ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-    WHERE is_deleted = 'FALSE'
+    LEFT JOIN prep_crm_person
+      ON sfdc_bizible_attribution_touchpoint_source.bizible_contact=prep_crm_person.sfdc_record_id
+    WHERE sfdc_bizible_attribution_touchpoint_source.is_deleted = 'FALSE'
 
 ), bizible_attribution_touchpoint_base AS (
 
@@ -39,7 +49,7 @@ WITH bizible_attribution_touchpoint_source AS (
 
   SELECT
     dim_crm_touchpoint_id,
-    dim_crm_person_id,
+    prep_crm_person.dim_crm_person_id,
     bizible_touchpoint_date_time,
     bizible_touchpoint_position,
     bizible_marketing_channel,
@@ -47,7 +57,7 @@ WITH bizible_attribution_touchpoint_source AS (
     bizible_touchpoint_source,
     -- Create a comprehensive composite key using all relevant fields
     {{ dbt_utils.generate_surrogate_key([
-        'dim_crm_person_id',
+        'prep_crm_person.dim_crm_person_id',
         'bizible_marketing_channel',
         'bizible_ad_campaign_name',
         'bizible_touchpoint_source',
@@ -59,6 +69,8 @@ WITH bizible_attribution_touchpoint_source AS (
         'bizible_form_url'
     ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_touchpoint_source') }}
+    LEFT JOIN prep_crm_person
+      ON COALESCE(sfdc_bizible_touchpoint_source.bizible_contact,sfdc_bizible_touchpoint_source.bizible_lead)=prep_crm_person.sfdc_record_id
     WHERE bizible_touchpoint_date >= '2023-02-01'
 
 -- Map attribution touchpoints to base touchpoints

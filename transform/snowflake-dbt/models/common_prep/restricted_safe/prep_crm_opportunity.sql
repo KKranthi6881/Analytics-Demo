@@ -985,7 +985,7 @@ final AS (
       FALSE)                                                                                           AS is_base_prospect_account_2024,
     COALESCE(
         IFF(prep_base_prospect_account_2024.base_prospect_type_2024 IN ('Base - Mid-Market', 'Base - Large'),
-        base.user_segment_stamped,'Not base account in 2024'), 
+        base.opportunity_owner_user_segment,'Not base account in 2024'), 
       'Not base account in 2024')                                                                      AS base_prospect_account_2024_segment
 
   FROM base

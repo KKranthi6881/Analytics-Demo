@@ -267,7 +267,6 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_role_type                                      AS parent_crm_account_role_type,
       sfdc_account.is_base_prospect_account,
 
-
       {%- if model_type == 'live' %}
         CONCAT(
                UPPER(account_owner_role),

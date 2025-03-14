@@ -6,35 +6,13 @@
 
 WITH pipeline_info AS (
 
-  WITH dag_pipelines AS (
-
       SELECT 
+          date_trunc('month', ci_pipeline_created_at) as reporting_month,
           dim_ci_pipeline_id,
-          scheduling_type
-      FROM {{ ref('fct_ci_runner_activity') }} as fct_ci_runner_activity
-      INNER JOIN {{ ref('dim_ci_build') }} as dim_ci_build
-          ON dim_ci_build.dim_ci_build_id = fct_ci_runner_activity.dim_ci_build_id
-      WHERE scheduling_type = 1
-
-      )
-      
-      SELECT 
-          date_trunc('month', created_at) as reporting_month,
-          dim_ci_pipeline.dim_ci_pipeline_id,
-          CASE WHEN ref LIKE '%/merge' AND ci_pipeline_source = 'merge_request_event'
-              THEN 'merged_results'
-              WHEN ref LIKE '%/train' AND ci_pipeline_source = 'merge_request_event'
-              THEN 'merge_train'
-              WHEN ci_pipeline_source = 'merge_request_event'
-              THEN 'detached_merge_request'
-              WHEN dag_pipelines.dim_ci_pipeline_id IS NOT NULL
-              THEN 'dag_pipeline'
-              ELSE ci_pipeline_source END AS ci_pipeline_source,
-      FROM {{ ref('dim_ci_pipeline') }} as dim_ci_pipeline
-      LEFT JOIN dag_pipelines ON 
-          dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
-      WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)
-      GROUP BY ALL
+          ci_pipeline_source,
+      FROM {{ ref('mart_ci_runner_activity') }}
+      WHERE date_trunc('month', ci_pipeline_created_at) < date_trunc('month', CURRENT_DATE)
+        AND scheduling_type = 1
 
 ), pipeline_activity AS (
 

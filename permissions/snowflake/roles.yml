@@ -6292,6 +6292,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ofalk:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - swiskow:
       member_of:
         - snowflake_analyst
@@ -7387,6 +7392,10 @@ users:
       can_login: true
       member_of:
         - clarussell
+  - ofalk:
+      can_login: true
+      member_of:
+        - ofalk
   - egriffin:
       can_login: true
       member_of:

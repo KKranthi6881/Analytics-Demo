@@ -3398,6 +3398,7 @@ roles:
   - bbutterfield:
       member_of:
         - analyst_sales
+        - gitlab_dotcom_prep
         - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
@@ -4450,6 +4451,7 @@ roles:
   - marntz:
       member_of:
         - analyst_sales
+        - gitlab_dotcom_prep
         - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
@@ -5721,11 +5723,6 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
-  - vnagy:
-      member_of:
-        - snowflake_analyst
-      warehouses:
-        - dev_xs
   - vprakash:
       member_of:
         - engineer
@@ -6309,6 +6306,11 @@ roles:
         - snowflake_analyst
       warehouses:
         - dev_xs
+  - ofalk:
+      member_of:
+        - snowflake_analyst_safe
+      warehouses:
+        - dev_xs
   - swiskow:
       member_of:
         - snowflake_analyst
@@ -6336,6 +6338,7 @@ roles:
   - iwoodhouse:
       member_of:
         - analyst_sales
+        - gitlab_dotcom_prep
         - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
@@ -6466,6 +6469,7 @@ roles:
   - dgonzalez:
       member_of:
         - analyst_sales
+        - gitlab_dotcom_prep
         - level_up_sensitive
         - snowflake_analyst_safe
         - static_sensitive
@@ -7105,10 +7109,6 @@ users:
       member_of:
         - accountadmin
         - vprakash
-  - vnagy:
-      can_login: true
-      member_of:
-        - vnagy
   - vwilson:
       can_login: true
       member_of:
@@ -7407,6 +7407,10 @@ users:
       can_login: true
       member_of:
         - clarussell
+  - ofalk:
+      can_login: true
+      member_of:
+        - ofalk
   - egriffin:
       can_login: true
       member_of:

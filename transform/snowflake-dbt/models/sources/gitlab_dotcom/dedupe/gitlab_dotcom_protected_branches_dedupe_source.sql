@@ -1,8 +1,14 @@
-WITH base AS (
+{{ config({
+    "materialized": "incremental",
+    "unique_key": "id"
+    })
+}}
 
-    SELECT *
-    FROM {{ source('gitlab_dotcom', 'protected_branches') }}
+SELECT *
+FROM {{ source('gitlab_dotcom', 'protected_branches') }}
+{% if is_incremental() %}
 
-)
+WHERE updated_at >= (SELECT MAX(updated_at) FROM {{this}})
 
-{{ scd_latest_state() }}
+{% endif %}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1

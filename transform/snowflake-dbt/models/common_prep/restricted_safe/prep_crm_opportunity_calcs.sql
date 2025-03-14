@@ -331,7 +331,7 @@ calculations AS (
       ELSE 0
     END                                                                                                             AS calculated_new_logo_count,
 
-    -- use calculated_new_logo_count for historical records for new_logo_count https://gitlab.com/gitlab-data/analytics/-/issues/23173
+    -- to calculate the new_logo_count for historic records, use calculated_new_logo_count https://gitlab.com/gitlab-data/analytics/-/issues/23173
     CASE
       WHEN
         updated_source_with_net_arr_logic.dbt_valid_from <= '2025-03-05'

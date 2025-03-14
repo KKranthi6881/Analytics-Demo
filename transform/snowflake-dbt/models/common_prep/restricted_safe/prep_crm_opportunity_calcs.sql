@@ -322,7 +322,8 @@ calculations AS (
       WHEN
         order_type  = '1. New - First Order'
         AND is_edu_oss != 1
-        AND opportunity_category NOT IN ('Decommission', 'Decommissioned', 'Decomission')
+        AND (opportunity_category NOT IN ('Decommission', 'Decommissioned', 'Decomission')
+            OR opportunity_category IS NULL)
       THEN 1
       WHEN
         order_type_of_decommissioned_opportunity = '1. New - First Order'

@@ -48,7 +48,7 @@ order_type_of_decommissioned_opportunity AS (
 
   FROM source
   LEFT JOIN source AS decommissioned_opportunity
-    ON source.opportunity_id = decommissioned_opportunity.opportunity_id
+    ON source.opportunity_id_to_decommission = decommissioned_opportunity.opportunity_id
     AND source.dbt_valid_from = decommissioned_opportunity.dbt_valid_from
     AND source.dbt_valid_to = decommissioned_opportunity.dbt_valid_to
 

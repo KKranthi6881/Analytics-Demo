@@ -266,57 +266,6 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_business_unit                                  AS parent_crm_account_business_unit,
       sfdc_account.account_role_type                                      AS parent_crm_account_role_type,
       sfdc_account.is_base_prospect_account,
-       
-      -- separate account segmentation for historic accounts because is_base_prospect_account only works for live accounts
-      CASE
-        -- First check: Less than 250 employees
-        WHEN sfdc_account.account_max_family_employee < 250 
-            THEN 'Not Base Prospect - <250 Employees'
-        
-        -- Check for exclusions - customer status
-        WHEN sfdc_account.account_type = 'Customer' 
-            THEN 'Not Base Prospect - Existing Customer'
-        
-        -- Check for exclusions - public sector
-        WHEN sfdc_account.pubsec_type IS NOT NULL 
-            THEN 'Not Base Prospect - PubSec'
-        
-        -- Check for regional exclusions
-        WHEN sfdc_account.account_geo = 'APJ' 
-            THEN 'Not Base Prospect - APJ'
-        WHEN sfdc_account.account_upa_country_name IN ('RUS', 'EGC', 'META', 'LATAM') 
-            THEN 'Not Base Prospect - Excluded Region'
-        WHEN sfdc_account.account_upa_country_name IN ('Israel', 'Italy', 'Spain', 'Portugal') 
-            THEN 'Not Base Prospect - ITIB/IL'
-        WHEN sfdc_account.account_geo = 'AMER' 
-          AND sfdc_account.parent_account_industry_hierarchy = 'Finance' 
-            THEN 'Not Base Prospect - AMER FinServ'
-        WHEN sfdc_account.account_region = 'TELCO' 
-            THEN 'Not Base Prospect - TELCO'
-        
-        -- Check for target industry 
-        WHEN sfdc_account.parent_account_industry_hierarchy NOT IN (
-          'Aerospace & Defense', 'Automotive', 'Banking', 'Business Services', 'Education',
-          'Finance', 'Government', 'Hospitality', 'Insurance', 'Internet Software & Services',
-          'Machinery', 'Manufacturing', 'Media', 'Other', 'Retail',
-          'Technology', 'Telecommunications', 'Transportation') 
-            THEN 'Not Base Prospect - Non-Target Industry'
-        
-        -- For larger companies (4000+ employees) - note that we lack IT spend to differentiate these
-        WHEN sfdc_account.account_max_family_employee >= 4000 
-            THEN 'Base - Large'
-        
-        -- For mid-sized companies (250-3999 employees)
-        WHEN sfdc_account.account_max_family_employee BETWEEN 250 AND 3999 
-          AND (sfdc_account.lam_dev_count IS NULL OR sfdc_account.lam_dev_count < 80)
-            THEN 'Base - Mid-Market'
-        WHEN sfdc_account.account_max_family_employee BETWEEN 250 AND 3999 
-          AND sfdc_account.lam_dev_count >= 80
-            THEN 'Not Base Prospect - High LAM Dev Count'
-        
-        -- Catch all, to be determined what we call this
-        ELSE 'TBD' 
-      END AS base_prospect_type_historical,
 
 
       {%- if model_type == 'live' %}

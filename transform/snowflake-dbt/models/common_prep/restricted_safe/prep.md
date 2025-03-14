@@ -1,3 +1,9 @@
+{% docs prep_base_prospect_account_2024 %}
+
+This model performs a once-off classification of the accounts that existed in the Salesforce account snapshot taken on 2024-02-01 to determine if they were base prospects. The definition for this is contained in the issue https://gitlab.com/gitlab-data/analytics/-/issues/23214
+
+{% enddocs %}
+
 {% docs prep_charge_mrr %}
 
 Prep model that takes prep_charge and perform the necessary filtering of the model to later be used to derive fct_mrr.

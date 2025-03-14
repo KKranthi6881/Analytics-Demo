@@ -128,7 +128,7 @@ WITH prep_crm_person AS (
     FROM bizible_attribution_touchpoint_source 
     LEFT JOIN bizible_touchpoint_source_base 
         ON bizible_attribution_touchpoint_source.touchpoint_composite_key = bizible_touchpoint_source_base.touchpoint_composite_key
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY bizible_attribution_touchpoint_source.dim_crm_attribution_touchpoint_id ORDER BY ABS(time_diff) ASC) = 1
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY bizible_attribution_touchpoint_source.touchpoint_id ORDER BY ABS(time_diff) ASC) = 1
 
 ), eliminate_problem_records AS (
 

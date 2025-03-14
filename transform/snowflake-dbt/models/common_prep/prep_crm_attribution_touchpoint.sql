@@ -19,18 +19,15 @@ WITH prep_crm_person AS (
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_campaign']::VARCHAR    AS bizible_landing_page_utm_campaign,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_medium']::VARCHAR      AS bizible_landing_page_utm_medium,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_source']::VARCHAR      AS bizible_landing_page_utm_source,
-    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_content']::VARCHAR     AS bizible_landing_page_utm_content,
     --UTMs not captured by the Bizible - Form Page
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_campaign']::VARCHAR        AS bizible_form_page_utm_campaign,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_medium']::VARCHAR          AS bizible_form_page_utm_medium,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_source']::VARCHAR          AS bizible_form_page_utm_source,
-    PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
 
     --Final UTM Parameters
     COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
     COALESCE(bizible_landing_page_utm_medium, bizible_form_page_utm_medium)       AS utm_medium,
     COALESCE(bizible_landing_page_utm_source, bizible_form_page_utm_source)       AS utm_source,
-    COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content,
        {{ dbt_utils.generate_surrogate_key([
         'prep_crm_person.dim_crm_person_id',
         'bizible_marketing_channel',
@@ -74,18 +71,15 @@ WITH prep_crm_person AS (
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_campaign']::VARCHAR    AS bizible_landing_page_utm_campaign,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_medium']::VARCHAR      AS bizible_landing_page_utm_medium,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_source']::VARCHAR      AS bizible_landing_page_utm_source,
-    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_content']::VARCHAR     AS bizible_landing_page_utm_content,
     --UTMs not captured by the Bizible - Form Page
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_campaign']::VARCHAR        AS bizible_form_page_utm_campaign,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_medium']::VARCHAR          AS bizible_form_page_utm_medium,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_source']::VARCHAR          AS bizible_form_page_utm_source,
-    PARSE_URL(bizible_form_url_raw)['parameters']['utm_content']::VARCHAR         AS bizible_form_page_utm_content,
 
     --Final UTM Parameters
     COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
     COALESCE(bizible_landing_page_utm_medium, bizible_form_page_utm_medium)       AS utm_medium,
     COALESCE(bizible_landing_page_utm_source, bizible_form_page_utm_source)       AS utm_source,
-    COALESCE(bizible_landing_page_utm_content, bizible_form_page_utm_content)     AS utm_content,
     -- Create a comprehensive composite key using all relevant fields
     {{ dbt_utils.generate_surrogate_key([
         'prep_crm_person.dim_crm_person_id',

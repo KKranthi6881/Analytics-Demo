@@ -318,8 +318,8 @@ final AS (
     COALESCE((
       base.new_logo_count = 1
       OR base.new_logo_count = -1
-    )
-    AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL), FALSE)              AS is_new_logo_first_order,
+      ), FALSE
+    )                                                                                                 AS is_new_logo_first_order,
     -- align is_booked_net_arr with fpa_master_bookings_flag definition from salesforce: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
     -- coalesce both flags so we don't have NULL values for records before the fpa_master_bookings_flag was created
     COALESCE(

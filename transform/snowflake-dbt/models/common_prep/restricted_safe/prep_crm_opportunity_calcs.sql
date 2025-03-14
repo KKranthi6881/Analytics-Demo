@@ -37,13 +37,30 @@ updated_source_with_net_arr_logic AS (
 
 ),
 
+-- order_type_of_decommissioned_opportunity is required to re-calculate new_logo_count for historic records
+order_type_of_decommissioned_opportunity AS (
+
+  SELECT
+    source.opportunity_id,
+    source.dbt_valid_from,
+    source.dbt_valid_to,
+    decommissioned_opportunity.order_type_stamped                                                                  AS order_type_of_decommissioned_opportunity
+
+  FROM source
+  LEFT JOIN source AS decommissioned_opportunity
+    ON source.opportunity_id = decommissioned_opportunity.opportunity_id
+    AND source.dbt_valid_from = decommissioned_opportunity.dbt_valid_from
+    AND source.dbt_valid_to = decommissioned_opportunity.dbt_valid_to
+
+),
+
 calculations AS (
 
   SELECT
     -- Pull all fields from the source table
     {{ dbt_utils.star(
         from=ref('sfdc_opportunity_snapshots_source'), 
-        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees'],
+        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees', 'new_logo_count', 'dbt_valid_from', 'dbt_valid_to'],
       ) 
     }},
     CASE
@@ -300,9 +317,36 @@ calculations AS (
     IFF(CONTAINS(updated_source_with_net_arr_logic.competitors, 'Bamboo'), 1, 0)                                    AS competitors_bamboo_flag,
     IFF(CONTAINS(updated_source_with_net_arr_logic.competitors, 'AWS'), 1, 0)                                       AS competitors_aws_flag,
 
+    -- replicate the updated new_logo_count logic for historical data https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/7757
+    CASE
+      WHEN
+        order_type  = '1. New - First Order'
+        AND is_edu_oss != 1
+        AND opportunity_category NOT IN ('Decommission', 'Decommissioned', 'Decomission')
+      THEN 1
+      WHEN
+        order_type_of_decommissioned_opportunity = '1. New - First Order'
+      THEN -1
+      ELSE 0
+    END                                                                                                             AS calculated_new_logo_count,
+
+    -- use calculated_new_logo_count for historical records for new_logo_count https://gitlab.com/gitlab-data/analytics/-/issues/23173
+    CASE
+      WHEN
+        updated_source_with_net_arr_logic.dbt_valid_from <= '2025-03-05'
+      THEN calculated_new_logo_count
+      ELSE new_logo_count
+    END                                                                                                             AS new_logo_count,
+
     --metadata 
+    updated_source_with_net_arr_logic.dbt_valid_from,
+    updated_source_with_net_arr_logic.dbt_valid_to,
     CONVERT_TIMEZONE('America/Los_Angeles', CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP()))                           AS _last_dbt_run
   FROM updated_source_with_net_arr_logic
+  LEFT JOIN order_type_of_decommissioned_opportunity
+    ON updated_source_with_net_arr_logic.opportunity_id = order_type_of_decommissioned_opportunity.opportunity_id
+    AND updated_source_with_net_arr_logic.dbt_valid_from = order_type_of_decommissioned_opportunity.dbt_valid_from
+    AND updated_source_with_net_arr_logic.dbt_valid_to = order_type_of_decommissioned_opportunity.dbt_valid_to
 
 )
 

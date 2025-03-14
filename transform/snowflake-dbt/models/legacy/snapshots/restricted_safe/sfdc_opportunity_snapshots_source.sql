@@ -145,6 +145,7 @@ renamed AS (
     sales_segmentation_employees_o__c::VARCHAR                AS sales_segmentation_employees,
     ultimate_parent_sales_segment_emp_o__c::VARCHAR           AS ultimate_parent_sales_segment_emp,
     deal_path__c::VARCHAR                                     AS deal_path,
+    opportunity_to_decommission__c::VARCHAR                   AS opportunity_id_to_decommission,
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,

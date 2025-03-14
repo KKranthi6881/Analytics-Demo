@@ -168,23 +168,22 @@ WITH project_ancestry AS (
 ), ranked_data AS (
 
   SELECT
-    billing_base.day AS date_day,
-    billing_base.gcp_project_id,
+    billing_base.day                                                                         AS date_day,
+    billing_base.gcp_project_id                                                              AS gcp_project_id,
     billing_base.gcp_service_description,
     billing_base.gcp_sku_description,
     billing_base.infra_label,
     billing_base.env_label,
     billing_base.runner_label,
     billing_base.full_path,
-    COALESCE(combined_pl_mapping.pl_category, 'Unknown') AS pl_category,
+    combined_pl_mapping.pl_category,
     billing_base.usage_unit,
     billing_base.pricing_unit,
-    billing_base.usage_amount * COALESCE(combined_pl_mapping.pl_percent, 1) AS usage_amount,
+    billing_base.usage_amount * COALESCE(combined_pl_mapping.pl_percent, 1)                  AS usage_amount,
     billing_base.usage_amount_in_pricing_units * COALESCE(combined_pl_mapping.pl_percent, 1) AS usage_amount_in_pricing_units,
-    billing_base.cost_before_credits * COALESCE(combined_pl_mapping.pl_percent, 1) AS cost_before_credits,
-    billing_base.net_cost * COALESCE(combined_pl_mapping.pl_percent, 1) AS net_cost,
-    COALESCE(combined_pl_mapping.from_mapping, 'Default') AS from_mapping,
-    -- Rank by match score
+    billing_base.cost_before_credits * COALESCE(combined_pl_mapping.pl_percent, 1)           AS cost_before_credits,
+    billing_base.net_cost * COALESCE(combined_pl_mapping.pl_percent, 1)                      AS net_cost,
+    combined_pl_mapping.from_mapping,
     DENSE_RANK() OVER (PARTITION BY billing_base.day,
       billing_base.gcp_project_id,
       billing_base.gcp_service_description,
@@ -202,17 +201,17 @@ WITH project_ancestry AS (
         (CASE WHEN combined_pl_mapping.runner_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
         (CASE WHEN combined_pl_mapping.gcp_project_id IS NOT NULL THEN 1 ELSE 0 END) DESC
     )                                                                                        AS priority
-  FROM billing_base
+  FROM
+    billing_base
   LEFT JOIN combined_pl_mapping 
     ON combined_pl_mapping.date_day = billing_base.day
-     AND COALESCE(billing_base.gcp_project_id, 'null') LIKE COALESCE(combined_pl_mapping.gcp_project_id, COALESCE(billing_base.gcp_project_id, ''))
-     AND COALESCE(combined_pl_mapping.gcp_service_description, billing_base.gcp_service_description) = billing_base.gcp_service_description
-     AND COALESCE(combined_pl_mapping.gcp_sku_description, billing_base.gcp_sku_description) = billing_base.gcp_sku_description
-     AND COALESCE(combined_pl_mapping.infra_label, COALESCE(billing_base.infra_label, '')) = COALESCE(billing_base.infra_label, '')
-     AND COALESCE(combined_pl_mapping.env_label, COALESCE(billing_base.env_label, '')) = COALESCE(billing_base.env_label, '')
-     AND COALESCE(combined_pl_mapping.runner_label, COALESCE(billing_base.runner_label, '')) = COALESCE(billing_base.runner_label, '')
-     AND COALESCE(billing_base.full_path, '') LIKE COALESCE(combined_pl_mapping.full_path, COALESCE(billing_base.full_path, ''))
-
+    AND COALESCE(billing_base.gcp_project_id, 'null') LIKE COALESCE(combined_pl_mapping.gcp_project_id, COALESCE(billing_base.gcp_project_id, ''))
+    AND COALESCE(combined_pl_mapping.gcp_service_description, billing_base.gcp_service_description) = billing_base.gcp_service_description
+    AND COALESCE(combined_pl_mapping.gcp_sku_description, billing_base.gcp_sku_description) = billing_base.gcp_sku_description
+    AND COALESCE(combined_pl_mapping.infra_label, COALESCE(billing_base.infra_label, '')) = COALESCE(billing_base.infra_label, '')
+    AND COALESCE(combined_pl_mapping.env_label, COALESCE(billing_base.env_label, '')) = COALESCE(billing_base.env_label, '')
+    AND COALESCE(combined_pl_mapping.runner_label, COALESCE(billing_base.runner_label, '')) = COALESCE(billing_base.runner_label, '')
+    AND COALESCE(billing_base.full_path, '') LIKE COALESCE(combined_pl_mapping.full_path, COALESCE(billing_base.full_path, ''))
 )
 
 SELECT

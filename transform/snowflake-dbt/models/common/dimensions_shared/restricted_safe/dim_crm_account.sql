@@ -242,7 +242,6 @@ final AS (
     prep_crm_account.is_zi_bit_bucket_present,
     prep_crm_account.is_excluded_from_zoom_info_enrich,
     prep_crm_account.is_base_prospect_account,
-    prep_crm_account.base_prospect_type_historical, -- consider merging with is_base_prospect_account to make this field historical. 
 
     --dates
     prep_crm_account.crm_account_created_date,

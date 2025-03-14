@@ -108,7 +108,7 @@ WITH prep_crm_person AS (
 ), touchpoint_mapping AS (
 
   SELECT
-        bizible_attribution_touchpoint_source.dim_crm_attribution_touchpoint_id,
+        bizible_attribution_touchpoint_source.touchpoint_id AS dim_crm_attribution_touchpoint_id,
         bizible_attribution_touchpoint_source.dim_crm_person_id AS attr_person_id,
         bizible_attribution_touchpoint_source.touchpoint_composite_key,
         bizible_attribution_touchpoint_source.bizible_touchpoint_date AS attr_date_time,

@@ -191,7 +191,7 @@ prep_crm_opportunity AS (
 
   FROM prep_crm_opportunity
   LEFT JOIN dim_sales_qualified_source
-    ON prep_crm_opportunity.sales_qualified_source_targets = dim_sales_qualified_source.sales_qualified_source_name
+    ON prep_crm_opportunity.target_sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
   LEFT JOIN dim_order_type 
     ON prep_crm_opportunity.order_type = dim_order_type.order_type_name
   LEFT JOIN dim_order_type as dim_order_type_current

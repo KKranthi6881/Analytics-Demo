@@ -3093,7 +3093,7 @@ Total output tokens received from model provider
 
 {% docs total_tokens %}
 
-Total output tokens received from model provider and total input tokens used in request to model provider
+Sum of total output tokens received from model provider and total input tokens used in request to model provider
 
 {% enddocs %}
 

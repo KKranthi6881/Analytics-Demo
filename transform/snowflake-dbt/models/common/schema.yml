@@ -11672,3 +11672,9 @@ models:
         description: ' {{ doc("cloud_connector_min_gitlab_version") }} '
       - name: min_gitlab_version_for_free_access
         description: ' {{ doc("cloud_connector_min_gitlab_version_for_free_access") }} '
+  - name: dim_channel_type
+    description: ' {{ doc("dim_channel_type") }} '
+  - name: dim_partner_category
+    description: ' {{ doc("dim_partner_category") }} '
+  - name: fct_crm_opportunity_daily_snapshot_aggregate
+    description: ' {{ doc("fct_crm_opportunity_daily_snapshot_aggregate") }} '

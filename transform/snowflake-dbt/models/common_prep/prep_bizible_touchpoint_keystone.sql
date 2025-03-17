@@ -248,7 +248,7 @@ WITH parse_keystone AS (
             form_urls.content_name,
             landing_pages.content_name,
             pathfactory_slug.content_name,
-            -- create_content_code_online.content_key,
+            create_content_code_online.content_key,
             create_content_code_offline.content_key
         ) AS content_name,
         COALESCE(

@@ -22,6 +22,7 @@ WITH source AS (
         source_primary_key                               AS source_primary_key,
         SUM(IFNULL(credit_amount,0))                     AS total_credits
     FROM {{ ref('prep_gcp_billing_credit') }}
+    WHERE LOWER(credit_description) != 'migration-credit-1-1709765302259' --excluding migration credit between march 7th and March 27th: https://gitlab.com/gitlab-org/quality/engineering-analytics/finops/finops-analysis/-/issues/142
     GROUP BY 1
 
 ), renamed as (

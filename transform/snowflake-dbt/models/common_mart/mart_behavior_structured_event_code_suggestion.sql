@@ -113,7 +113,7 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.context_tokens_used,
     code_suggestions_context.debounce_interval,
     code_suggestions_context.region,
-    code_suggestions_context.resolution_strategy
+    code_suggestions_context.resolution_strategies
   FROM code_suggestions_context
   INNER JOIN fct_behavior_structured_event
     ON code_suggestions_context.behavior_structured_event_pk = fct_behavior_structured_event.behavior_structured_event_pk

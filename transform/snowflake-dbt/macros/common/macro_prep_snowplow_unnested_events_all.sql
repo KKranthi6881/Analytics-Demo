@@ -218,7 +218,7 @@ SELECT
   client_version                                                                                                    AS client_version,
   feature_category                                                                                                  AS feature_category,
   region                                                                                                            AS region,
-  resolution_strategy                                                                                               AS resolution_strategy
+  resolution_strategies                                                                                             AS resolution_strategies
 FROM unioned_view
 
 {% endmacro %}

@@ -3061,9 +3061,9 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_resolution_strategy %}
+{% docs code_suggestions_resolution_strategies %}
 
-Strategy used to resolve the context item
+Strategies used to resolve the context item
 
 {% enddocs %}
 

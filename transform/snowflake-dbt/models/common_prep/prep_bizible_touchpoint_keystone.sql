@@ -169,26 +169,30 @@ WITH parse_keystone AS (
             bizible_ad_campaign_name,
             POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
         ) AS full_content_string,
-        SPLIT_PART(full_content_string, '_', 1) AS content_type,
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_string, '_', 2)
-            WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 2 THEN
-                NULL
-        END AS content_language,
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_string, '_', 3)
-            WHEN ARRAY_SIZE(SPLIT(full_content_string, '_')) = 2 THEN
-                SPLIT_PART(full_content_string, '_', 2)
-        END AS content_key
+
+        REPLACE(REPLACE(search_string, '/', ''), '-', '') as content_type,
+
+        CASE WHEN content_languages.search_language IS NULL
+            THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
+
+        case when content_languages.search_language is null then 
+            REPLACE(full_content_string, search_string, '')
+        else 
+            trim(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '-')
+        end as content_key
+
     FROM prep_crm_unioned_touchpoint
     JOIN content_types
         ON CONTAINS(bizible_ad_campaign_name, search_string)
+    LEFT JOIN content_languages
+        ON CONTAINS(bizible_form_url, search_language) 
+            OR CONTAINS(bizible_landing_page, search_language)
     WHERE
     bizible_form_url IS NULL
     // we created the content code mapping system at the start of FY26
     AND bizible_touchpoint_date > '2025-02-01'
 
-), CREATE_content_code_online AS (
+), create_content_code_online AS (
     SELECT 
         dim_crm_touchpoint_id,
 
@@ -202,25 +206,25 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_form_url) + LENGTH(search_string)
         ) AS full_content_form_string,
         
-        REPLACE(REPLACE(search_string, '/', ''), '-', '') as content_type,
+        REPLACE(REPLACE(search_string, '/', ''), '-', '') AS content_type,
 
         CASE WHEN content_languages.search_language IS NULL
             THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
 
-        case when content_languages.search_language is null then 
+        CASE WHEN content_languages.search_language IS NULL THEN 
             REPLACE(full_content_landing_string, search_string, '')
-        else 
-            trim(REPLACE(REPLACE(full_content_landing_string, search_string, ''), content_language, ''), '-')
-        end as content_key_landing_prep,
-        case when contains(content_key_landing_prep, '/') then null else content_key_landing_prep end as content_key_landing,
+        ELSE 
+            TRIM(REPLACE(REPLACE(full_content_landing_string, search_string, ''), content_language, ''), '-')
+        END AS content_key_landing_prep,
+        CASE WHEN CONTAINS(content_key_landing_prep, '/') THEN NULL ELSE content_key_landing_prep END AS content_key_landing,
 
-        case when content_languages.search_language is null then 
+        CASE WHEN content_languages.search_language IS NULL THEN 
             REPLACE(full_content_form_string, search_string, '')
-        else 
-            trim(REPLACE(REPLACE(full_content_form_string, search_string, ''), content_language, ''), '-')
-        end as content_key_form_prep,
-        case when contains(content_key_form_prep, '/') then null else content_key_form_prep end as content_key_form,
-        coalesce(content_key_form, content_key_landing) as content_key
+        ELSE 
+            TRIM(REPLACE(REPLACE(full_content_form_string, search_string, ''), content_language, ''), '-')
+        END AS content_key_form_prep,
+        CASE WHEN CONTAINS(content_key_form_prep, '/') THEN NULL ELSE content_key_form_prep END AS content_key_form,
+        COALESCE(content_key_form, content_key_landing) AS content_key
 
         FROM prep_crm_unioned_touchpoint
         JOIN content_types
@@ -232,7 +236,8 @@ WITH parse_keystone AS (
     WHERE
     -- we created the content code mapping system at the start of FY26
     bizible_touchpoint_date > '2025-02-01'
-    AND bizible_form_url IS NOT NULL
+    AND content_key IS NOT NULL
+
  ), combined_model AS (
  
     SELECT
@@ -243,7 +248,7 @@ WITH parse_keystone AS (
             form_urls.content_name,
             landing_pages.content_name,
             pathfactory_slug.content_name,
-            create_content_code_online.content_key,
+            -- create_content_code_online.content_key,
             create_content_code_offline.content_key
         ) AS content_name,
         COALESCE(
@@ -306,7 +311,7 @@ WITH parse_keystone AS (
     LEFT JOIN create_content_code_offline
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
-        ON create_content_code_online.dim_crm_touchpoint_id = create_content_code_online.dim_crm_touchpoint_id
+        ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
 
 )
 

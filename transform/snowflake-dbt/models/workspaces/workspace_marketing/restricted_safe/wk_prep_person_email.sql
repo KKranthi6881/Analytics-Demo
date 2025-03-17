@@ -336,7 +336,9 @@
 ), final AS (
 
     SELECT DISTINCT
+        {{ dbt_utils.generate_surrogate_key(['email_unioned.email']) }}                                AS dim_marketing_contact_id,
         email_unioned.email,
+        SPLIT_PART(email_unioned.email, '@', 2)                                                       AS email_domain,
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title

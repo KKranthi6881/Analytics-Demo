@@ -6542,6 +6542,7 @@ roles:
         - analyst_marketing_sensitive
         - entitlement
         - just_global_campaigns
+        - sheetload
         - snowflake_analyst_safe
       warehouses:
         - dev_xs

@@ -51,7 +51,7 @@
         paid_user_metrics.license_user_count_source,
         paid_user_metrics.duo_pro_license_user_count,
         paid_user_metrics.duo_pro_billable_user_count,
-        paid_user_metrics.duo_pro_billable_user_count/paid_user_metrics.duo_pro_license_user_count                                                                        AS duo_pro_license_utilization,
+        DIV0(paid_user_metrics.duo_pro_billable_user_count/paid_user_metrics.duo_pro_license_user_count)                                                                        AS duo_pro_license_utilization,
         paid_user_metrics.duo_enterprise_license_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count,
         paid_user_metrics.duo_enterprise_billable_user_count/paid_user_metrics.duo_enterprise_license_user_count                                                          AS duo_enterprise_license_utilization,

@@ -182,11 +182,11 @@ final AS (
       AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
-    ZEROIFNULL(duo_active_users / paid_duo_seats)
+    ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats,0))
       AS pct_usage_seat_utilization,
     IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)
       AS standard_pct_usage_seat_utilization,
-    count_seats_assigned / paid_duo_seats
+    ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))
       AS pct_assignment_seat_utilization,
     IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)
       AS standard_pct_assignment_seat_utilization,

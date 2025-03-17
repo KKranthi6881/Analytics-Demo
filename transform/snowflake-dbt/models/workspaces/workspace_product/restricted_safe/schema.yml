@@ -37,7 +37,11 @@ models:
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting month.
       - name: count_seats_assigned
-        description: The maximum number of Duo seats assigned to users for a given product entity in the reporting period. This value is derived from the first recent record in `wk_license_billable_users` for each month, using COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced).
+        description: >
+          The maximum number of Duo seats assigned to users for a given product entity in the reporting month.
+          This value is derived from the `rpt_product_usage_health_score` model, using the installation
+          with the highest base tier billable user count for each subscription at the end of the month.
+          This approach aligns with GitLab's licensing policy for calculating billable users across multiple instances.
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -131,7 +135,12 @@ models:
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting week.
       - name: count_seats_assigned
-        description: The maximum number of Duo seats assigned to users for a given product entity in the reporting period. This value is derived from the first recent record in wk_license_billable_users for each week, using COALESCE(duo_pro_billable_users_coalesced, duo_enterprise_billable_users_coalesced).
+        description: >
+          The maximum number of Duo seats assigned to users for a given product entity in the reporting week.
+          Due to current data model limitations, this uses the same "billable installation" identified at the end of the month
+          for all weeks within that month. The billable installation is the one with the highest base tier billable user count
+          for each subscription. This approach approximates GitLab's licensing policy for calculating billable users across
+          multiple instances, with plans to refine to true weekly data in the future.
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users

@@ -63,7 +63,7 @@ joined AS (
         AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
       ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count)
     END                                                                                                                                                                                                                                 AS duo_total_license_user_count,
-    duo_total_billable_user_count / duo_total_license_user_count                                                                                                                                                                        AS duo_total_license_utilization,
+    DIV0(duo_total_billable_user_count, duo_total_license_user_count)                                                                                                                                                                   AS duo_total_license_utilization,
     (CASE WHEN account_age_months < 3 THEN NULL
       WHEN account_age_months >= 3 AND account_age_months < 7
         THEN (CASE WHEN paid_user_metrics.license_utilization <= .10 THEN 25

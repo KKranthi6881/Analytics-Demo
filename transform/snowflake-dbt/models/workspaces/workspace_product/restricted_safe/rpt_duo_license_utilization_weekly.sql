@@ -75,7 +75,7 @@ duo_and_paired_tier AS ( --tier occurring concurrently with paid duo pro subscri
     ON duo.reporting_week = tier.arr_week
     AND duo.dim_crm_account_id = tier.dim_crm_account_id
     AND duo.dim_subscription_id = tier.dim_subscription_id -- add on will be on the same subscription as the tier
-    AND tier.product_category = 'Base Products'
+    AND tier.is_licensed_user_base_product = TRUE
   LEFT JOIN dim_product_detail AS detail
     ON detail.dim_product_detail_id = tier.dim_product_detail_id
   GROUP BY ALL
@@ -188,7 +188,7 @@ final AS (
       AS major_minor_version_id,
     ZEROIFNULL(MAX(a.duo_seats))                                                               
       AS paid_duo_seats,
-    MAX(s.duo_billable_user_count) AS count_seats_assigned,
+    ZEROIFNULL(MAX(s.duo_billable_user_count)) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / paid_duo_seats)

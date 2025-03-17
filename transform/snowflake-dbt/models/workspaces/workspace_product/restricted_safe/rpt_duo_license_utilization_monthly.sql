@@ -183,7 +183,7 @@ final AS (
       AS major_minor_version_id,
     ZEROIFNULL(MAX(a.duo_seats))                                                               
       AS paid_duo_seats,
-    MAX(s.duo_billable_user_count) AS count_seats_assigned,
+    ZEROIFNULL(MAX(s.duo_billable_user_count)) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / paid_duo_seats)

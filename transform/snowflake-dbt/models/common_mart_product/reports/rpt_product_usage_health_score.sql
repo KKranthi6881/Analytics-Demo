@@ -51,7 +51,7 @@ joined AS (
     paid_user_metrics.license_user_count_source,
     paid_user_metrics.duo_pro_license_user_count,
     paid_user_metrics.duo_pro_billable_user_count,
-    DIV0(paid_user_metrics.duo_pro_billable_user_count / paid_user_metrics.duo_pro_license_user_count)                                                                                                                                  AS duo_pro_license_utilization,
+    DIV0(paid_user_metrics.duo_pro_billable_user_count, paid_user_metrics.duo_pro_license_user_count)                                                                                                                                  AS duo_pro_license_utilization,
     paid_user_metrics.duo_enterprise_license_user_count,
     paid_user_metrics.duo_enterprise_billable_user_count,
     paid_user_metrics.duo_enterprise_billable_user_count / paid_user_metrics.duo_enterprise_license_user_count                                                                                                                          AS duo_enterprise_license_utilization,
@@ -441,10 +441,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@snalamaru",
-    updated_by="@bbutterfield",
-    created_date="2023-12-10",
-    updated_date="2025-03-05"
-) }}
+SELECT * 
+FROM final

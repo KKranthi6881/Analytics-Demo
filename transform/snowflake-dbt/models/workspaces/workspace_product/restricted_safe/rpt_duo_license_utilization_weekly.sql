@@ -217,10 +217,5 @@ final AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@eneuberger",
-    updated_by="@eneuberger",
-    created_date="2024-07-22",
-    updated_date="2024-02-03"
-) }}
+SELECT * 
+FROM final

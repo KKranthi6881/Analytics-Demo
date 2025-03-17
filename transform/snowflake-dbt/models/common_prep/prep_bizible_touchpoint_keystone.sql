@@ -133,8 +133,32 @@ WITH parse_keystone AS (
     SELECT '/comparison_' UNION ALL
     SELECT '/assessment_' UNION ALL
     SELECT '/blog_' UNION ALL
-    SELECT '/presentation' UNION ALL
-    SELECT '/whitepaper_'
+    SELECT '/presentation_' UNION ALL
+    SELECT '/whitepaper_' UNION ALL
+    SELECT '/thesource-pf_' UNION ALL
+
+    SELECT '/ebook-' UNION ALL
+    SELECT '/report-' UNION ALL 
+    SELECT '/onepager-' UNION ALL
+    SELECT '/comparison-' UNION ALL
+    SELECT '/assessment-' UNION ALL
+    SELECT '/blog-'      UNION ALL
+    SELECT '/presentation-' UNION ALL
+    SELECT '/whitepaper-' UNION ALL
+    SELECT '/thesource-pf-'
+
+), content_languages as (
+    SELECT '-fr-fr-' as search_language UNION ALL
+    SELECT '-ja-jp-' UNION ALL
+    SELECT '-it-it-' UNION ALL
+    SELECT '-es-'    UNION ALL
+    SELECT '-de-de-' UNION ALL
+    SELECT '-pt-br-' UNION ALL
+    SELECT '-ko-kr-' UNION ALL
+    SELECT '-ru-ru-' UNION ALL
+    SELECT '-zh-cn-' UNION ALL
+    SELECT '-zh-tw-' UNION ALL
+    SELECT '-zh-hk-'
 
 ), create_content_code_offline as (
     //offline touchpoints
@@ -178,40 +202,33 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_form_url) + LENGTH(search_string)
         ) AS full_content_form_string,
         
-        REPLACE(COALESCE(SPLIT_PART(full_content_landing_string, '_', 1), SPLIT_PART(full_content_form_string, '_', 1)), '/','') AS content_type,
+        REPLACE(REPLACE(search_string, '/', ''), '-', '') as content_type,
 
-        --content language landing
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_landing_string, '_', 2)
-            WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 2 THEN
-                NULL
-        END AS content_language_landing,
-       --content language form
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_form_string, '_', 3)
-            WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 2 THEN
-                SPLIT_PART(full_content_form_string, '_', 2)
-        END AS content_language_form,
-        COALESCE(content_language_landing, content_language_form) AS content_language,
+        CASE WHEN content_languages.search_language IS NULL
+            THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
 
-        --content key landing
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_landing_string, '_', 2)
-            WHEN ARRAY_SIZE(SPLIT(full_content_landing_string, '_')) = 2 THEN
-                NULL
-        END AS content_key_landing,
-        --content key form
-        CASE WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 3 THEN
-                SPLIT_PART(full_content_form_string, '_', 3)
-            WHEN ARRAY_SIZE(SPLIT(full_content_form_string, '_')) = 2 THEN
-                SPLIT_PART(full_content_form_string, '_', 2)
-        END AS content_key_form,
-        COALESCE(content_key_landing, content_key_form) AS content_key
+        case when content_languages.search_language is null then 
+            REPLACE(full_content_landing_string, search_string, '')
+        else 
+            trim(REPLACE(REPLACE(full_content_landing_string, search_string, ''), content_language, ''), '-')
+        end as content_key_landing_prep,
+        case when contains(content_key_landing_prep, '/') then null else content_key_landing_prep end as content_key_landing,
 
-    FROM prep_crm_unioned_touchpoint
-    JOIN content_types
-        ON CONTAINS(bizible_form_url, search_string) 
-            OR CONTAINS(bizible_landing_page, search_string)
+        case when content_languages.search_language is null then 
+            REPLACE(full_content_form_string, search_string, '')
+        else 
+            trim(REPLACE(REPLACE(full_content_form_string, search_string, ''), content_language, ''), '-')
+        end as content_key_form_prep,
+        case when contains(content_key_form_prep, '/') then null else content_key_form_prep end as content_key_form,
+        coalesce(content_key_form, content_key_landing) as content_key
+
+        FROM prep_crm_unioned_touchpoint
+        JOIN content_types
+            ON CONTAINS(bizible_form_url, search_string) 
+                OR CONTAINS(bizible_landing_page, search_string)
+        LEFT JOIN content_languages
+            ON CONTAINS(bizible_form_url, search_language) 
+                OR CONTAINS(bizible_landing_page, search_language)
     WHERE
     -- we created the content code mapping system at the start of FY26
     bizible_touchpoint_date > '2025-02-01'

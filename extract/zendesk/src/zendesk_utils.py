@@ -27,7 +27,7 @@ UPLOAD_THRESHOLD = (
     30000  # Number of records to accumulate before uploading to Snowflake
 )
 MAX_EMPTY_PAGES = 3  # Maximum number of consecutive empty pages before stopping
-SCHEMA_NAME = "tap_zendesk"
+SCHEMA_NAME = "zendesk"
 
 
 def get_logger(name):

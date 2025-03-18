@@ -1,16 +1,8 @@
-{{ config({
-    "materialized": "incremental",
-    "unique_key": "id"
-    })
-}}
+WITH base AS (
 
-SELECT *
-FROM {{ source('gitlab_dotcom', 'approval_project_rules_protected_branches') }}
-{% if is_incremental() %}
+    SELECT *
+    FROM {{ source('gitlab_dotcom', 'approval_project_rules_protected_branches') }}
 
-WHERE _uploaded_at >= (SELECT MAX(_uploaded_at) FROM {{this}})
+)
 
-{% endif %}
-QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _uploaded_at DESC) = 1
-
-
+{{ scd_latest_state() }}

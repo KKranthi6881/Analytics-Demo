@@ -1,21 +1,3 @@
-echo "Downloading python 3.10.3"
-curl https://www.python.org/ftp/python/3.10.3/python-3.10.3-macos11.pkg >> python-3.10.3-macos11.pkg
-
-echo "Installing python 3.10.3"
-sudo installer -pkg python-3.10.3-macos11.pkg -target /
-
-echo "Setting up SSL links for your new version of python"
-ln -s /etc/ssl/* /Library/Frameworks/Python.framework/Versions/3.10/etc/openssl
-
-echo "Setting up path links for your new version of python"
-export PATH="$HOME/Library/Python/3.10/bin":"$PATH" >> ~/.zshrc
-export PATH="$HOME/bin:/usr/local/bin:$PATH" >> ~/.zshrc
-export PATH="$HOME/.poetry/bin:$PATH" >> ~/.zshrc
-## export PATH=/Library/Frameworks/Python.framework/Versions/3.10/bin:$PATH ##Resolves the Poetry installation in DBT
-
-rm python-3.10.3-macos11.pkg
-echo "Python succesfully installed"
-
 ## Install homebrew
 ## Check if exists
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -26,6 +8,24 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 echo "Adding homebrew link for m1 macs"
 echo "export PATH=$PATH:/opt/homebrew/bin" >> ~/.zshrc
+
+## Use brew to setup pyenv and python
+brew update
+brew install pyenv
+
+echo "Downloading python 3.10.3"
+pyenv install 3.10.3
+pyenv global 3.10.3
+
+echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zshrc
+echo '[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"'>> ~/.zshrc
+echo 'eval "$(pyenv init -)"'  >> ~/.zshrc
+
+echo 'export PYENV_ROOT="$HOME/.pyenv"' >> ~/.zprofile
+echo '[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"'>> ~/.zprofile
+echo 'eval "$(pyenv init -)"'  >> ~/.zprofile
+
+echo "Python succesfully installed"
 
 ## install git
 echo "Installing git.."

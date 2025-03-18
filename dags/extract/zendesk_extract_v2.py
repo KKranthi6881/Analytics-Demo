@@ -42,7 +42,7 @@ default_args = {
     "on_failure_callback": slack_failed_task,
     "owner": "airflow",
     "retry_delay": timedelta(minutes=5),
-    "retries": 3,
+    "retries": 2,
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
     "description": "Extract Zendesk tickets and ticket_audits data directly from the Zendesk API",
@@ -70,7 +70,7 @@ dag = DAG(
     schedule_interval="0 3 * * *",  # Run daily at 3 AM UTC
     start_date=datetime(2025, 3, 6),
     catchup=False,
-    max_active_runs=2,
+    max_active_runs=1,
     concurrency=2,
     params=params,
 )

@@ -208,14 +208,14 @@ final as (
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count >= 4000 
-        THEN 'Base - Large'
+        THEN 'BASE - LARGE'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count < 4000 
-        THEN 'Base - Mid-Market'
+        THEN 'BASE - MID-MARKET'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND dim_crm_account.is_base_prospect_account = FALSE 
-      THEN 'SMB - minus base' END                                 AS base_prospect_report_segment,
+      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 

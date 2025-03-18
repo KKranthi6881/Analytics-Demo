@@ -385,68 +385,15 @@ namespace_metrics_base_cmd = (
     "cd analytics/extract/saas_usage_ping/ && python3 namespace_metrics_calculation.py"
 )
 
-service_ping_dag_config = {
-    "database_instance_combined_metrics": {
-        "NUMBER_OF_TASKS": 30,
-        "DAG_NAME": "service_ping_database_instance_combined_metrics",
-        "DAG_DESCRIPTION": "This DAG calculates instance combined metrics",
-        "task_name": "instance-combined-metrics",
-        "affinity": "extraction",
-        "toleration": "extraction",
-    },
-    "database_namespace_metrics": {
-        "NUMBER_OF_TASKS": 30,
-        "DAG_NAME": "service_ping_database_namespace_metrics",
-        "DAG_DESCRIPTION": "This DAG calculates database_namespace_metrics",
-        "task_name": "database-namespace-metrics-chunk",
-        "affinity": "extraction_highmem",
-        "toleration": "extraction_highmem",
-    },
-    "internal_events_namespace_metrics": {
-        "NUMBER_OF_TASKS": 30,
-        "DAG_NAME": "service_ping_internal_events_namespace_metrics",
-        "DAG_DESCRIPTION": "This DAG run to calculate metrics: Internal events namespace metrics",
-        "task_name": "internal-events-namespace-metrics-chunk",
-        "affinity": "extraction_highmem",
-        "toleration": "extraction_highmem",
-    },
-    "database_namespace_metrics_backfill": {
-        "DAG_NAME": "service_ping_database_namespace_metrics_backfill",
-        "DAG_DESCRIPTION": (
-            "This DAG runs on demand to do a backfill "
-            "for database namespace metrics. "
-            "In order to have this DAG run properly, "
-            "the variable NAMESPACE_BACKFILL_VAR should be filled"
-        ),
-        "task_name": "database-namespace-metrics-backfill",
-        "run_command": f"{namespace_metrics_base_cmd} backfill",
-        "affinity": "extraction_highmem",
-        "toleration": "extraction_highmem",
-    },
-    "internal_events_namespace_metrics_backfill": {
-        "DAG_NAME": "service_ping_internal_events_namespace_metrics_backfill",
-        "DAG_DESCRIPTION": (
-            "This DAG runs on demand to do a backfill "
-            "for internal_events_namespace_metrics_backfill metrics. "
-            "In order to have this DAG run properly, "
-            "the variable NAMESPACE_BACKFILL_VAR should be filled"
-        ),
-        "task_name": "internal-events-namespace-metrics-backfill",
-        "run_command": f"{namespace_metrics_base_cmd} backfill",
-        "affinity": "extraction_highmem",
-        "toleration": "extraction_highmem",
-    },
-}
-
 
 def get_service_ping_task_name(
-    metrics_type: str, current_chunk: int, number_of_tasks: int
+    current_chunk: int, number_of_tasks: int, task_name: str
 ) -> str:
     """
     Generate task name
     """
 
-    return f"{service_ping_dag_config[metrics_type]['task_name']}-{current_chunk:02}-{number_of_tasks:02}"
+    return f"{task_name}-{current_chunk:02}-{number_of_tasks:02}"
 
 
 def generate_service_ping_command(
@@ -460,21 +407,23 @@ def generate_service_ping_command(
 
 
 def generate_namespace_task(
-    dag, metrics_type: str, current_chunk: int, number_of_tasks: int
+    dag,
+    metrics_type: str,
+    current_chunk: int,
+    number_of_tasks: int,
+    task_name: str,
 ) -> KubernetesPodOperator:
     """
     Generate tasks for namespace
     """
     task_id = task_name = get_service_ping_task_name(
-        metrics_type=metrics_type,
-        current_chunk=current_chunk,
-        number_of_tasks=number_of_tasks,
+        current_chunk, number_of_tasks, task_name
     )
 
     command = generate_service_ping_command(
-        metrics_type=metrics_type,
-        chunk_no=current_chunk,
-        number_of_tasks=number_of_tasks,
+        metrics_type,
+        current_chunk,
+        number_of_tasks,
     )
 
     pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
@@ -487,22 +436,22 @@ def generate_namespace_task(
         secrets=service_ping_dag_secrets,
         env_vars=pod_env_vars,
         arguments=[command],
-        dag=dag,
         retries=3,
-        affinity=get_affinity(service_ping_dag_config[metrics_type]["affinity"]),
-        tolerations=get_toleration(service_ping_dag_config[metrics_type]["toleration"]),
+        affinity=get_affinity("extraction_highmem"),
+        tolerations=get_toleration("extraction_highmem"),
+        dag=dag,
     )
 
 
 # Backfill routines
-def get_backfill_command(metrics_type: str):
+def get_backfill_command(metrics_type: str, run_command: str):
     """
     Namespace, Group, Project, User Level Usage Ping
     Generate execution command to call Python code
     """
     cmd = f"""
             {clone_repo_cmd} &&
-            {service_ping_dag_config[metrics_type]["run_command"]} --ping_date=$RUN_DATE --metrics_to_backfill=$METRICS_BACKFILL --metrics_type={metrics_type}
+            {run_command} --ping_date=$RUN_DATE --metrics_to_backfill=$METRICS_BACKFILL --metrics_type={metrics_type}
         """
     return cmd
 
@@ -514,12 +463,12 @@ def date_to_str(input_date: date) -> str:
     return input_date.strftime("%Y%m%d")
 
 
-def get_backfill_task_name(metrics_type: str, run_date: date) -> str:
+def get_backfill_task_name(run_date: date, task_name: str) -> str:
     """
     Generate task name
     """
     start_monday = date_to_str(input_date=run_date)
-    return f"{service_ping_dag_config[metrics_type]['task_name']}-{start_monday}"
+    return f"{task_name}-{start_monday}"
 
 
 def get_run_dates(start: date, end: date) -> list:
@@ -557,7 +506,14 @@ def get_date(parameters, date_param: str) -> datetime:
     return datetime.strptime(res, "%Y-%m-%d")
 
 
-def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> None:
+def generate_backfill_task(
+    dag,
+    metrics_type: str,
+    metrics_to_backfill,
+    run_date: date,
+    run_command: str,
+    task_name: str,
+) -> None:
     """
     Generate tasks for back-filling DAG start from Monday,
     as the original pipeline run on Monday
@@ -566,15 +522,13 @@ def generate_backfill_task(dag, metrics_type: str, metrics, run_date: date) -> N
     pod_env_vars = service_ping_default_pod_env_vars
     # override default parameters
     pod_env_vars["RUN_DATE"] = run_date.isoformat()
-    pod_env_vars["METRICS_BACKFILL"] = metrics
+    pod_env_vars["METRICS_BACKFILL"] = metrics_to_backfill
 
     pod_env_vars = {**gitlab_pod_env_vars, **pod_env_vars}
 
-    task_id = task_name = get_backfill_task_name(
-        metrics_type=metrics_type, run_date=run_date
-    )
+    task_id = task_name = get_backfill_task_name(run_date, task_name)
 
-    command = get_backfill_command(metrics_type=metrics_type)
+    command = get_backfill_command(metrics_type, run_command)
 
     return KubernetesPodOperator(
         **gitlab_defaults,

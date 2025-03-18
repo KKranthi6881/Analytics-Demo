@@ -66,9 +66,11 @@ prep_crm_opportunity AS (
 
     -- Key Process Dates
     created_date_id,
+    created_date,
     sales_accepted_date_id,
     sales_qualified_date_id,
     close_date_id,
+    close_date,
     arr_created_date_id,
     last_activity_date_id,
     sales_last_activity_date_id,

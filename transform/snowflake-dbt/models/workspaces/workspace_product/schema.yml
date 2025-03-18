@@ -48,6 +48,9 @@ models:
       - name: _uploaded_at
         description: Timestamp when record is inserted in the RAW layer
 
+  - name: wek_dedicated_runner_logs
+    description: Runner usage logs from dedicated customers for usage monitoring on dedicated runners
+
   - name: wk_rpt_event_namespace_plan_monthly
     description: '{{ doc("wk_rpt_event_namespace_plan_monthly") }}'
     columns:

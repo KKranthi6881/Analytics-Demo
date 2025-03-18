@@ -2580,6 +2580,22 @@ roles:
         tables:
           read:
             - prod.restricted_workspace_people.*
+  - runner_usage:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prep
+            - raw
+        schemas:
+          read:
+            - prep.runner_usage
+            - raw.runner_usage
+        tables:
+          read:
+            - prep.runner_usage.*
+            - raw.runner_usage.*
   - salesforce:
       warehouses:
         - dev_xs
@@ -4785,6 +4801,7 @@ roles:
   - nhervas:
       member_of:
         - analyst_growth
+        - runner_usage
         - dbt_local_developer
         - snowflake_analyst_safe
         - sensitive_marketing

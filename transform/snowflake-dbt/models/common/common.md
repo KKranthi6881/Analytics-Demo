@@ -2146,3 +2146,21 @@ Unions together Gitlabdotcom Namespace Service Ping prep data for both database 
 Daily snapshot of metrics related to a GitLab project
 
 {% enddocs %}
+
+{% docs dim_ai_gateway_unit_primitives %}
+
+Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
+
+{% enddocs %}
+
+{% docs dim_channel_type %}
+
+Dimension table representing each Channel Type. Channel Type is derived from `sqs_bucket_engagement` and `order_type` of each Opportunity.
+
+{% enddocs %}
+
+{% docs dim_partner_category %}
+
+Dimension table representing each Partner Category. Partner Category is derived from `sales_qualified_source` and `fulfillment_partner_name`.
+
+{% enddocs %}

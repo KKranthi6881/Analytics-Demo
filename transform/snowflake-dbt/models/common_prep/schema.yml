@@ -441,6 +441,10 @@ models:
         description: The Salesforce grade of the lead score for a lead/contact. 
       - name: is_defaulted_trial
         description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+      - name: number_of_employees
+        description: The total count of employees at the SFDC record's company/account. 
+      - name: company_address_country
+        description: The record's company's country of address. 
       - name: bizible_mql_touchpoint_id
         description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
       - name: bizible_mql_touchpoint_date
@@ -1666,6 +1670,8 @@ models:
       - name: dim_ci_stage_id
       - name: failure_reason
         description: The reason for build failure as defined in [commit_status.rb](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/enums/ci/commit_status.rb)
+      - name: scheduling_type
+        description: '{{ doc("scheduling_type") }}'
 
   - name: prep_ci_runner
     description: '{{ doc("prep_ci_runner") }}'

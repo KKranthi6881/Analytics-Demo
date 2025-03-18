@@ -111,6 +111,7 @@ subscription_level_calculations AS (
     (production_usage_data.user_engagement) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                          AS subscription_user_engagement_dollars,
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                  AS subscription_ci_utilization_dollars,
+	(production_usage_data.ci_builds_per_billable_user_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)																		 AS subscription_ci_builds_per_billable_user_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                 AS subscription_cd_utilization_dollars,
     IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
     production_usage_data.duo_pro_license_user_count,
@@ -158,6 +159,7 @@ account_rollup_calculations AS (
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_user_engagement_dollars), account_arr_reporting_usage_data))                        AS account_weighted_user_engagement,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_scm_utilization_dollars), account_arr_reporting_usage_data))                        AS account_weighted_scm_utilization,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_ci_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_ci_utilization,
+	IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_ci_builds_per_billable_user_dollars), account_arr_reporting_usage_data))			 AS account_weighted_ci_builds_per_billable_user,
     IFF(pct_of_account_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_cd_utilization_dollars), account_arr_reporting_usage_data))                         AS account_weighted_cd_utilization,
     IFF(pct_of_account_ultimate_arr_reporting_usage_data = 0, NULL, DIV0(SUM(subscription_security_utilization_dollars), account_ultimate_arr_reporting_usage_data)) AS account_weighted_security_utilization,
     (CASE WHEN account_age_months < 3 THEN NULL
@@ -195,6 +197,11 @@ account_rollup_calculations AS (
       WHEN account_weighted_ci_utilization <= 0.10 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_ci_color,
+    CASE WHEN account_weighted_ci_builds_per_billable_user > 75 THEN 'Green'
+        WHEN account_weighted_ci_builds_per_billable_user > 50 AND account_weighted_ci_builds_per_billable_user <=75 THEN 'Yellow'
+        WHEN account_weighted_ci_builds_per_billable_user <= 50 THEN 'Red'
+        ELSE 'No Data'
+    END																																								 AS account_level_ci_lighthouse_color,
     CASE WHEN account_weighted_cd_utilization > 75 THEN 'Green'
       WHEN account_weighted_cd_utilization > 50 AND account_weighted_cd_utilization <= 75 THEN 'Yellow'
       WHEN account_weighted_cd_utilization <= 50 THEN 'Red'
@@ -216,12 +223,12 @@ final AS (
 
   SELECT
     rpt_product_usage_health_score.* EXCLUDE (
-        created_by, 
-        updated_by, 
-        model_created_date, 
-        model_updated_date, 
-        dbt_updated_at, 
-        dbt_created_at, 
+        created_by,
+        updated_by,
+        model_created_date,
+        model_updated_date,
+        dbt_updated_at,
+        dbt_created_at,
         primary_key
         ),
     COALESCE(account_rollup_calculations.arr_month,rpt_product_usage_health_score.snapshot_month) AS reporting_month,
@@ -246,12 +253,14 @@ final AS (
     account_rollup_calculations.account_weighted_user_engagement,
     account_rollup_calculations.account_weighted_scm_utilization,
     account_rollup_calculations.account_weighted_ci_utilization,
+	account_rollup_calculations.account_weighted_ci_builds_per_billable_user,
     account_rollup_calculations.account_weighted_cd_utilization,
     account_rollup_calculations.account_weighted_security_utilization,
     account_rollup_calculations.account_level_license_utilization_color,
     account_rollup_calculations.account_level_user_engagement_color,
     account_rollup_calculations.account_level_scm_color,
     account_rollup_calculations.account_level_ci_color,
+	account_rollup_calculations.account_level_ci_lighthouse_color,
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
     account_rollup_calculations.max_ping_created_at,
@@ -274,6 +283,8 @@ final AS (
 SELECT *,
    LAG(account_level_ci_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_ci_color_previous_month,
    LAG(account_level_ci_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_ci_color_previous_3_month,
+   LAG(account_level_ci_lighthouse_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_ci_lighthouse_color_previous_month,
+   LAG(account_level_ci_lighthouse_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_ci_lighthouse_color_previous_3_month,
    LAG(account_level_scm_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_scm_color_previous_month,
    LAG(account_level_scm_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_scm_color_previous_3_month,
    LAG(account_level_cd_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_cd_color_previous_month,

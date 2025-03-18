@@ -331,3 +331,15 @@ The `union_tables` macro is derived from the `dbt_utils.union_relations` macro. 
 This macro also casts numeric columns to NUMBER to avoid overflow issues.
 
 {% enddocs %}
+
+{% docs get_dates %}
+This macro calculates a date range for a given year and month. If no year or month is provided, it defaults to the current year and month minus one day. It returns a list with two dates: the start of the month and the start of the next month.
+{% enddocs %}
+
+{% docs get_start_date %}
+This macro returns the start date of the month calculated by the `get_dates` macro.
+{% enddocs %}
+
+{% docs get_end_date %}
+This macro returns the end date (which is actually the start of the next month) calculated by the `get_dates` macro.
+{% enddocs %}

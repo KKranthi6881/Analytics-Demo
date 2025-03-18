@@ -10,8 +10,7 @@
             'inactive',
             'job_family',
             'management_level',
-            'job_level',
-            '_fivetran_deleted']
+            'job_level']
         )
     }}
     

@@ -113,7 +113,6 @@ final as (
     dim_crm_opportunity.renewal_forecast_health,
   
     -- Useful flags
-    dim_crm_opportunity_flags.is_live,
     dim_crm_opportunity_flags.is_won,
     dim_crm_opportunity_flags.is_closed,
     dim_crm_opportunity_flags.is_lost,
@@ -201,10 +200,38 @@ final as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
+    dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
+    dim_crm_account.is_base_prospect_account,
+    CASE
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND dim_crm_account.crm_account_employee_count >= 4000 
+        THEN 'BASE - LARGE'
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND dim_crm_account.crm_account_employee_count < 4000 
+        THEN 'BASE - MID-MARKET'
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
+
+    CASE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                              AS is_mid_market_plus,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -387,6 +414,7 @@ final as (
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_date,
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_name,
     dates_fields_for_opportunities.subscription_end_fiscal_year,
+    dates_fields_for_opportunities.subscription_renewal_date,
     dates_fields_for_opportunities.sales_qualified_date,
     dates_fields_for_opportunities.sales_qualified_month,
     dates_fields_for_opportunities.sales_qualified_fiscal_quarter_date,
@@ -438,6 +466,7 @@ final as (
     fct_crm_opportunity.calculated_age_in_days,
     fct_crm_opportunity.days_in_sao,
     fct_crm_opportunity.days_since_last_activity,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     -- Technical Evalutation fields
     fct_crm_opportunity.sa_tech_evaluation_close_status,
@@ -502,7 +531,8 @@ final as (
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
-    fct_crm_opportunity.override_arr_basis_clari
+    fct_crm_opportunity.override_arr_basis_clari,
+    fct_crm_opportunity.potential_seat_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 
@@ -540,6 +570,14 @@ final as (
     AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
   LEFT JOIN dim_crm_account AS partner_account
     ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
+    
 )
-SELECT *
-FROM final
+
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@dnel",
+    updated_by="@dnel",
+    created_date="2025-02-01",
+    updated_date="2025-03-06"
+  ) }}

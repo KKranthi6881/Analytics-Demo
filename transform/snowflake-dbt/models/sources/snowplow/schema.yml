@@ -19,7 +19,12 @@ models:
     - name: snowplow_gitlab_bad_events_source
       description: This is the source table for bad event data sent to GitLab's infrastructure.
 
-    - name: snowplow_duplicate_events_source
-      description: This is a table that contains the duplicated event ids across the entire data set and is used to remove them from downstream models.
+    - name: snowplow_event_counts
+      description: This model counts the number of occurrences for each unique event ID in the Snowplow GitLab good events source. It is materialized incrementally and uses a merge strategy to update event counts.
       columns:
-          - name: event_id
+        - name: clean_event_id
+          description: A cleaned version of the event ID, ensuring it matches the UUID format.
+        - name: event_count
+          description: The number of times each unique event ID appears in the source data.
+        - name: last_checked
+          description: Timestamp indicating when the count was last updated.

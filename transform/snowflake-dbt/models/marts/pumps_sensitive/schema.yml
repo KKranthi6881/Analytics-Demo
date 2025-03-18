@@ -160,13 +160,9 @@ models:
       - name: CASE_TRIGGER
         data_tests:
           - not_null
-      - name: AMER_COUNT
-      - name: EMEA_COUNT
       - name: ACCOUNT_ID
         data_tests:
           - not_null
-      - name: ACCOUNT_TIER
-      - name: TEAM
       - name: CURRENT_OPEN_CASES
       - name: CASE_TRIGGER_ID
         data_tests:
@@ -175,9 +171,6 @@ models:
       - name: CASE_ORIGIN
       - name: TYPE
       - name: CASE_SUBJECT
-        data_tests:
-          - not_null
-      - name: OWNER_ID
         data_tests:
           - not_null
       - name: CASE_REASON

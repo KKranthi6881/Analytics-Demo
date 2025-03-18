@@ -4,7 +4,6 @@
     ('dim_order_type','dim_order_type'),
     ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'), 
     ('dim_alliance_type', 'dim_alliance_type_scd'),
-    ('dim_channel_type', 'dim_channel_type'),
     ('dim_date', 'dim_date'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
@@ -34,14 +33,14 @@
       mart_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
       
       --surrogate keys
-      dim_crm_account.dim_parent_crm_account_id,
+      mart_crm_opportunity.dim_parent_crm_account_id,
       mart_crm_opportunity.dim_crm_user_id,
       mart_crm_opportunity.duplicate_opportunity_id,
       mart_crm_opportunity.contract_reset_opportunity_id,
       mart_crm_opportunity.merged_crm_opportunity_id,
       mart_crm_opportunity.record_type_id,
       mart_crm_opportunity.ssp_id,
-      dim_crm_account.dim_crm_account_id,
+      mart_crm_opportunity.dim_crm_account_id,
 
       -- opportunity attributes
       mart_crm_opportunity.opportunity_name,
@@ -108,16 +107,16 @@
       mart_crm_opportunity.dim_crm_user_id AS owner_id,
       mart_crm_opportunity.resale_partner_name,
       mart_crm_opportunity.deal_path_name,
-      dim_order_type.order_type_name                                       AS order_type,
-      dim_order_type.order_type_grouped,
-      dim_order_type_current.order_type_name                                  AS order_type_current,
+      mart_crm_opportunity.order_type,
+      mart_crm_opportunity.order_type_grouped,
+      mart_crm_opportunity.order_type_current,
       mart_crm_opportunity.dr_partner_engagement_name,
       dim_alliance_type_current.alliance_type_name,
       dim_alliance_type_current.alliance_type_short_name,
-      dim_channel_type.channel_type_name,
-      dim_sales_qualified_source.sales_qualified_source_name,
-      dim_sales_qualified_source.sales_qualified_source_grouped,
-      dim_sales_qualified_source.sqs_bucket_engagement,
+      mart_crm_opportunity.channel_type_name,
+      mart_crm_opportunity.sales_qualified_source_name,
+      mart_crm_opportunity.sales_qualified_source_grouped,
+      mart_crm_opportunity.sqs_bucket_engagement,
       mart_crm_opportunity.record_type_name,
       mart_crm_opportunity.next_steps,
       mart_crm_opportunity.auto_renewal_status,
@@ -130,26 +129,26 @@
       mart_crm_opportunity.renewal_forecast_health,
 
        -- Account fields
-      dim_crm_account.crm_account_name,
-      dim_crm_account.parent_crm_account_name,
-      dim_crm_account.parent_crm_account_sales_segment,
-      dim_crm_account.parent_crm_account_territory,
-      dim_crm_account.parent_crm_account_geo,
-      dim_crm_account.parent_crm_account_region,
-      dim_crm_account.parent_crm_account_area,
-      dim_crm_account.parent_crm_account_max_family_employee,
-      dim_crm_account.parent_crm_account_upa_country,
-      dim_crm_account.parent_crm_account_upa_state,
-      dim_crm_account.parent_crm_account_upa_city,
-      dim_crm_account.parent_crm_account_upa_street,
-      dim_crm_account.parent_crm_account_upa_postal_code,
-      dim_crm_account.parent_crm_account_business_unit,
-      dim_crm_account.parent_crm_account_role_type,
-      dim_crm_account.crm_account_employee_count,
-      dim_crm_account.crm_account_gtm_strategy,
-      dim_crm_account.crm_account_focus_account,
-      dim_crm_account.crm_account_zi_technologies,
-      dim_crm_account.is_jihu_account,
+      mart_crm_opportunity.crm_account_name,
+      mart_crm_opportunity.parent_crm_account_name,
+      mart_crm_opportunity.parent_crm_account_sales_segment,
+      mart_crm_opportunity.parent_crm_account_territory,
+      mart_crm_opportunity.parent_crm_account_geo,
+      mart_crm_opportunity.parent_crm_account_region,
+      mart_crm_opportunity.parent_crm_account_area,
+      mart_crm_opportunity.parent_crm_account_max_family_employee,
+      mart_crm_opportunity.parent_crm_account_upa_country,
+      mart_crm_opportunity.parent_crm_account_upa_state,
+      mart_crm_opportunity.parent_crm_account_upa_city,
+      mart_crm_opportunity.parent_crm_account_upa_street,
+      mart_crm_opportunity.parent_crm_account_upa_postal_code,
+      mart_crm_opportunity.parent_crm_account_business_unit,
+      mart_crm_opportunity.parent_crm_account_role_type,
+      mart_crm_opportunity.crm_account_employee_count,
+      mart_crm_opportunity.crm_account_gtm_strategy,
+      mart_crm_opportunity.crm_account_focus_account,
+      mart_crm_opportunity.crm_account_zi_technologies,
+      mart_crm_opportunity.is_jihu_account,
 
       -- Flags
       mart_crm_opportunity.is_won,
@@ -367,7 +366,7 @@
       mart_crm_opportunity.dr_primary_registration,
       mart_crm_opportunity.influence_partner,
       mart_crm_opportunity.fulfillment_partner,
-      fulfillment_partner.crm_account_name AS fulfillment_partner_name,
+      mart_crm_opportunity.fulfillment_partner_name,
       mart_crm_opportunity.platform_partner,
       mart_crm_opportunity.partner_track,
       mart_crm_opportunity.resale_partner_track,
@@ -616,8 +615,6 @@
       ON fct_crm_opportunity.dim_order_type_current_id = dim_order_type_current.dim_order_type_id
     LEFT JOIN dim_alliance_type AS dim_alliance_type_current
       ON fct_crm_opportunity.dim_alliance_type_current_id = dim_alliance_type_current.dim_alliance_type_id
-    LEFT JOIN dim_channel_type
-      ON fct_crm_opportunity.dim_channel_type_id = dim_channel_type.dim_channel_type_id
     LEFT JOIN dim_date AS dim_date_close_date
       ON mart_crm_opportunity.close_date = dim_date_close_date.date_day
     LEFT JOIN dim_crm_user_hierarchy AS report_hierarchy
@@ -634,8 +631,6 @@
       ON fct_crm_opportunity.close_date_id = close_date.date_id
     LEFT JOIN dim_crm_account AS partner_account
       ON mart_crm_opportunity.partner_account = partner_account.dim_crm_account_id 
-    LEFT JOIN dim_crm_account AS fulfillment_partner
-      ON mart_crm_opportunity.fulfillment_partner = fulfillment_partner.dim_crm_account_id
     LEFT JOIN sales_rep AS sales_rep_account
       ON dim_crm_account.dim_crm_user_id = sales_rep_account.dim_crm_user_id
 

@@ -303,7 +303,7 @@ sixsense_6qa_lead_flag_base AS (
 
 final AS (
 
-  SELECT
+  SELECT DISTINCT
     mart_crm_person.dim_crm_person_id,
     mart_crm_person.sfdc_record_id,
     COALESCE(opp_to_lead.dim_crm_account_id, mart_crm_person.dim_crm_account_id)                           AS dim_crm_account_id,

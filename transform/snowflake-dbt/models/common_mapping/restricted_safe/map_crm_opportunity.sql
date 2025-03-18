@@ -29,21 +29,17 @@
       fct_crm_opportunity.dim_crm_account_id,
       fct_crm_opportunity.dim_crm_user_id,
       dim_crm_opportunity_deal.deal_path,
-      order_type.order_type_name                          AS order_type,
-      dim_crm_user_hierarchy.crm_user_sales_segment       AS sales_segment,
+      dim_crm_opportunity.order_type,
+      dim_crm_opportunity.sales_segment,
       sales_qualified_source.sales_qualified_source_name  AS sales_qualified_source
     FROM dim_crm_opportunity
     LEFT JOIN fct_crm_opportunity
       ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
     LEFT JOIN dim_crm_opportunity_deal
       ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
-    LEFT JOIN order_type
-      ON fct_crm_opportunity.dim_order_type_id = order_type.dim_order_type_id
-    LEFT JOIN dim_crm_user_hierarchy
-      ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
     LEFT JOIN sales_qualified_source
       ON fct_crm_opportunity.dim_sales_qualified_source_id = sales_qualified_source.dim_sales_qualified_source_id
-
+      
 ), opportunities_with_keys AS (
 
     SELECT

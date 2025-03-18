@@ -26,7 +26,7 @@ from zendesk_utils import (
     filter_items_by_timestamp,
     MAX_EMPTY_PAGES,
     UPLOAD_THRESHOLD,
-    SCHEMA_NAME
+    SCHEMA_NAME,
 )
 
 # Set up logger

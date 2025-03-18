@@ -65,14 +65,14 @@ params = {
 
 # Define the DAG
 dag = DAG(
-    "zendesk_api_extraction",
+    "el_zendesk",
     default_args=default_args,
     schedule_interval="0 3 * * *",  # Run daily at 3 AM UTC
     start_date=datetime(2025, 3, 6),
     catchup=False,
-    max_active_runs=1,
+    max_active_runs=2,
     concurrency=2,
-    params=params,  # Make parameters available in templates
+    params=params,
 )
 
 # Define the commands for each task
@@ -144,5 +144,4 @@ extract_ticket_audits_task = KubernetesPodOperator(
     dag=dag,
 )
 
-# Define task dependencies
 extract_tickets_task >> extract_ticket_audits_task

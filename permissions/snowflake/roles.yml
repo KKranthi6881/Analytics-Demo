@@ -6562,6 +6562,12 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - wleidheiser:
+      member_of:
+        - reporter
+        - snowflake_analyst_safe
+        - rally
+        - gitlab_dotcom
 users:
   - atlan_user:
       can_login: true
@@ -7471,6 +7477,10 @@ users:
       can_login: true
       member_of:
         - hbaker
+  - wleidheiser:
+      can_login: true
+      member_of:
+        - wleidheiser
 warehouses:
   - admin:
       size: x-small

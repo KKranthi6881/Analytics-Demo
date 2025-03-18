@@ -73,15 +73,12 @@ renamed AS (
     include_private_contributions::BOOLEAN                                             AS include_private_contributions,
     group_view::NUMBER                                                                 AS group_view,
     managing_group_id::NUMBER                                                          AS managing_group_id,
-    -- bot_type::NUMBER  // removed from prod
-    role::NUMBER                                                                       AS role_id,
-    {{ user_role_mapping(user_role='role') }}::VARCHAR                                                                       AS role, -- noqa:L029
     username::VARCHAR                                                                  AS user_name,
     first_name::VARCHAR                                                                AS first_name,
     last_name::VARCHAR                                                                 AS last_name,
     name::VARCHAR                                                                      AS users_name,
     user_type::NUMBER                                                                  AS user_type_id,
-    {{ user_type_mapping('user_type') }}                                                                                AS user_type
+    {{ user_type_mapping('user_type') }}                                               AS user_type
 
   FROM source
 
@@ -91,7 +88,6 @@ final AS (
 
   SELECT
     renamed.*,
-    {{ it_job_title_hierarchy('role') }},
     IFF(user_type IN (
       'Alert Bot',
       'Project Bot',

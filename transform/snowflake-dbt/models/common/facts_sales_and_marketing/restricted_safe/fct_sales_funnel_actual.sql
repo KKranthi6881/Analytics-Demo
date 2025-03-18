@@ -9,16 +9,16 @@
     ('prep_date', 'prep_date'),
     ('prep_order_type', 'prep_order_type'),
     ('dim_date', 'dim_date')
-]) }},
+]) }}
 
-fct_crm_opportunity AS (
+, fct_crm_opportunity AS (
 
   SELECT *
   FROM {{ ref('fct_crm_opportunity', v=2) }}
 
-),
+)
 
-dim_crm_opportunity AS (
+, dim_crm_opportunity AS (
 
   SELECT *
   FROM {{ ref('dim_crm_opportunity', v=2) }}

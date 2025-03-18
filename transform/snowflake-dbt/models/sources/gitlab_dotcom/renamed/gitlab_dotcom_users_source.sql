@@ -13,8 +13,6 @@ renamed AS (
     sign_in_count::NUMBER                                                              AS sign_in_count,
     current_sign_in_at::TIMESTAMP                                                      AS current_sign_in_at,
     last_sign_in_at::TIMESTAMP                                                         AS last_sign_in_at,
-    -- current_sign_in_ip   // hidden for privacy
-    -- last_sign_in_ip   // hidden for privacy
     created_at::TIMESTAMP                                                              AS created_at,
     updated_at::TIMESTAMP                                                              AS updated_at,
     admin::BOOLEAN                                                                     AS is_admin,
@@ -32,11 +30,8 @@ renamed AS (
     IFF(LOWER(avatar) = 'nan', FALSE, TRUE)                                            AS has_avatar,
     confirmed_at::TIMESTAMP                                                            AS confirmed_at,
     confirmation_sent_at::TIMESTAMP                                                    AS confirmation_sent_at,
-    -- unconfirmed_email // hidden for privacy
     hide_no_ssh_key::BOOLEAN                                                           AS has_hide_no_ssh_key_enabled,
     admin_email_unsubscribed_at::TIMESTAMP                                             AS admin_email_unsubscribed_at,
-    -- Coalesced to match application behavior
-    -- https://gitlab.com/gitlab-data/analytics/-/issues/12046#note_863577705
     COALESCE(notification_email, email)::VARCHAR                                       AS notification_email,
     SPLIT_PART(COALESCE(notification_email, email), '@', 2)                            AS notification_email_domain,
     hide_no_password::BOOLEAN                                                          AS has_hide_no_password_enabled,
@@ -56,7 +51,6 @@ renamed AS (
     consumed_timestep::NUMBER                                                          AS consumed_timestep,
     layout::NUMBER                                                                     AS layout,
     hide_project_limit::BOOLEAN                                                        AS has_hide_project_limit_enabled,
-    -- note // hidden for privacy
     otp_grace_period_started_at::TIMESTAMP                                             AS otp_grace_period_started_at,
     external::BOOLEAN                                                                  AS is_external_user,
     NULL                                                                               AS organization,
@@ -78,6 +72,8 @@ renamed AS (
     last_name::VARCHAR                                                                 AS last_name,
     name::VARCHAR                                                                      AS users_name,
     user_type::NUMBER                                                                  AS user_type_id,
+    NULL                                                                               AS role_id,
+    NULL                                                                               AS role,
     {{ user_type_mapping('user_type') }}                                               AS user_type
 
   FROM source
@@ -88,6 +84,7 @@ final AS (
 
   SELECT
     renamed.*,
+    NULL                                                                              AS it_job_title_hierarchy,
     IFF(user_type IN (
       'Alert Bot',
       'Project Bot',

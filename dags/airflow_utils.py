@@ -256,6 +256,7 @@ gitlab_defaults = dict(
     namespace=os.environ["NAMESPACE"],
     container_resources=container_resources,
     cmds=["/bin/bash", "-c"],
+    execution_timeout=timedelta(hours=23),
 )
 
 # GitLab default environment variables for worker pods

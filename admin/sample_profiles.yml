@@ -1,5 +1,3 @@
-config:
-  partial_parse: true
 gitlab-snowflake:
   target: dev
   outputs:

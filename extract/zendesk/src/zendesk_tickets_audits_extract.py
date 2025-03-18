@@ -1,8 +1,5 @@
 """
-Script to extract ticket audit data from Zendesk API and load directly to Snowflake.
-Uses the Incremental Export API for reliable ticket audit extraction.
-Supports full refresh from a specific start date.
-Automatically uses temporary table with final swap for full refreshes.
+Script to extract ticket audit data from Zendesk API.
 """
 
 import logging
@@ -581,6 +578,8 @@ def get_all_ticket_audits(
     next_page = True
     next_page_url = None
     page_count = 0
+    empty_pages_count = 0
+    MAX_EMPTY_PAGES = 3  # Maximum number of consecutive empty pages before stopping
 
     # Process each page from the API
     while next_page:
@@ -598,15 +597,36 @@ def get_all_ticket_audits(
         # Filter by end timestamp
         filtered_audits = filter_audits_by_timestamp(audits, end_timestamp)
 
-        # Add to our collection
-        accumulated_audits.extend(filtered_audits)
+        # Check if we got any audits after filtering
+        if len(filtered_audits) == 0:
+            empty_pages_count += 1
+            logger.info(
+                "Retrieved 0 audits (Page %s). Empty pages in a row: %s",
+                page_count,
+                empty_pages_count,
+            )
 
-        logger.info(
-            "Retrieved %s audits (Page %s). Total accumulated: %s",
-            len(filtered_audits),
-            page_count,
-            len(accumulated_audits),
-        )
+            # If we've hit our limit of empty pages, stop
+            if empty_pages_count >= MAX_EMPTY_PAGES:
+                logger.info(
+                    "Received %s empty pages in a row. Stopping extraction.",
+                    MAX_EMPTY_PAGES,
+                )
+                next_page = False
+                continue
+        else:
+            # Reset empty pages counter when we find data
+            empty_pages_count = 0
+
+            # Add to our collection
+            accumulated_audits.extend(filtered_audits)
+
+            logger.info(
+                "Retrieved %s audits (Page %s). Total accumulated: %s",
+                len(filtered_audits),
+                page_count,
+                len(accumulated_audits),
+            )
 
         # If we've accumulated enough audits, process and upload them
         if len(accumulated_audits) >= UPLOAD_THRESHOLD:

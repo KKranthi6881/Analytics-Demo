@@ -1,8 +1,5 @@
 """
-Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the Incremental Export API for reliable ticket extraction.
-Supports full refresh from a specific start date.
-Automatically uses temporary table with final swap for full refreshes.
+Script to extract tickets data from Zendesk API.
 """
 
 import logging
@@ -312,11 +309,15 @@ def get_all_tickets(
     Returns:
         list: List of ticket IDs
     """
-    logger.info(f"Retrieving ALL tickets between {start_time_str} and {end_time_str}")
+    logger.info(
+        "Retrieving ALL tickets between %s and %s", start_time_str, end_time_str
+    )
 
     ticket_ids = []
     accumulated_tickets = []
     total_uploaded = 0
+    empty_pages_count = 0
+    MAX_EMPTY_PAGES = 3  # Maximum number of consecutive empty pages before stopping
 
     # Use the incremental API starting from start_timestamp
     base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets.json"
@@ -337,7 +338,7 @@ def get_all_tickets(
         while not success and retry_count < MAX_RETRIES:
             try:
                 page_count += 1
-                logger.info(f"Retrieving page {page_count} of tickets")
+                logger.info("Retrieving page %s of tickets", page_count)
 
                 # Use next_page_url if available, otherwise use base URL with params
                 if next_page_url:
@@ -364,18 +365,43 @@ def get_all_tickets(
                         if updated_timestamp <= end_timestamp:
                             filtered_tickets.append(ticket)
 
-                # Add to our collection
-                ticket_ids.extend([ticket["id"] for ticket in filtered_tickets])
-                accumulated_tickets.extend(filtered_tickets)
+                # Check if we got any tickets after filtering
+                if len(filtered_tickets) == 0:
+                    empty_pages_count += 1
+                    logger.info(
+                        "Retrieved 0 tickets (Page %s). Empty pages in a row: %s",
+                        page_count,
+                        empty_pages_count,
+                    )
 
-                logger.info(
-                    f"Retrieved {len(filtered_tickets)} tickets (Page {page_count}). Total accumulated: {len(accumulated_tickets)}"
-                )
+                    # If we've hit our limit of empty pages, stop
+                    if empty_pages_count >= MAX_EMPTY_PAGES:
+                        logger.info(
+                            "Received %s empty pages in a row. Stopping extraction.",
+                            MAX_EMPTY_PAGES,
+                        )
+                        next_page = False
+                        break
+                else:
+                    # Reset empty pages counter when we find data
+                    empty_pages_count = 0
+
+                    # Add to our collection
+                    ticket_ids.extend([ticket["id"] for ticket in filtered_tickets])
+                    accumulated_tickets.extend(filtered_tickets)
+
+                    logger.info(
+                        "Retrieved %s tickets (Page %s). Total accumulated: %s",
+                        len(filtered_tickets),
+                        page_count,
+                        len(accumulated_tickets),
+                    )
 
                 # If we've accumulated enough tickets, process and upload them
                 if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
                     logger.info(
-                        f"Reached upload threshold of {UPLOAD_THRESHOLD} tickets. Processing and uploading batch."
+                        "Reached upload threshold of %s tickets. Processing and uploading batch.",
+                        UPLOAD_THRESHOLD,
                     )
 
                     # Process tickets directly since we already have the full ticket data
@@ -389,7 +415,9 @@ def get_all_tickets(
                     # Update metrics
                     total_uploaded += len(accumulated_tickets)
                     logger.info(
-                        f"Uploaded {len(accumulated_tickets)} tickets. Total uploaded so far: {total_uploaded}"
+                        "Uploaded %s tickets. Total uploaded so far: %s",
+                        len(accumulated_tickets),
+                        total_uploaded,
                     )
 
                     # Clear accumulated tickets to free memory
@@ -401,14 +429,17 @@ def get_all_tickets(
                     next_page = False
                     logger.info("No more pages to fetch")
                 else:
-                    logger.info(f"Found next page URL")
+                    logger.info("Found next page URL")
 
                 success = True
 
-            except requests.exceptions.RequestException as e:
+            except requests.exceptions.RequestException as request_error:
                 retry_count += 1
                 logger.warning(
-                    f"Error fetching tickets: {str(e)}. Retry {retry_count}/{MAX_RETRIES}"
+                    "Error fetching tickets: %s. Retry %s/%s",
+                    str(request_error),
+                    retry_count,
+                    MAX_RETRIES,
                 )
 
                 if retry_count >= MAX_RETRIES:
@@ -425,7 +456,8 @@ def get_all_tickets(
     # Process and upload any remaining tickets
     if accumulated_tickets:
         logger.info(
-            f"Processing and uploading final batch of {len(accumulated_tickets)} tickets"
+            "Processing and uploading final batch of %s tickets",
+            len(accumulated_tickets),
         )
 
         # Process tickets
@@ -437,13 +469,15 @@ def get_all_tickets(
         # Update metrics
         total_uploaded += len(accumulated_tickets)
         logger.info(
-            f"Uploaded final batch of {len(accumulated_tickets)} tickets. Total uploaded: {total_uploaded}"
+            "Uploaded final batch of %s tickets. Total uploaded: %s",
+            len(accumulated_tickets),
+            total_uploaded,
         )
 
     # Return unique IDs for reference
     unique_ids = list(set(ticket_ids))
-    logger.info(f"Retrieved {len(unique_ids)} unique ticket IDs")
-    logger.info(f"Total tickets uploaded to Snowflake: {total_uploaded}")
+    logger.info("Retrieved %s unique ticket IDs", len(unique_ids))
+    logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 
     return unique_ids
 

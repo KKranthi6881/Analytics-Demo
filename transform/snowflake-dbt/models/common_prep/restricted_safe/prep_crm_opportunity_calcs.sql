@@ -17,6 +17,13 @@ WITH source AS (
 
 ),
 
+order_type_of_decommissioned_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('prep_crm_opportunity_order_type_decommissioned_opportunity_ids') }}
+
+),
+
 updated_source_with_net_arr_logic AS (
 
   SELECT
@@ -34,75 +41,6 @@ updated_source_with_net_arr_logic AS (
       ELSE net_arr
     END                                                                                                             AS net_arr_updated
   FROM source
-
-),
-
-/*
-The following 4 CTEs (aggregated_source_decommissioned_opps, order_type_of_decommissioned_opportunity_cte_prep, 
-order_type_of_decommissioned_opportunity_cte, joined_with_decommissioning_opp_order_type) are required to re-calculate new_logo_count for historic records.
-*/
-
--- Source is filtered for only relevant opportunities and aggregated to reduce rows to the minimum required.
-aggregated_source_decommissioned_opps AS (
-
-  SELECT
-    opportunity_id,
-    opportunity_id_to_decommission,
-    MIN(dbt_valid_from)                                                                                             AS dbt_valid_from,
-    MAX({{ coalesce_to_infinity('dbt_valid_to') }})                                                                 AS dbt_valid_to
-  FROM source
-  WHERE opportunity_id_to_decommission IS NOT NULL
-  GROUP BY 1, 2
-
-),
-
--- order_type of decommissioned opportunity_id is retrieved by joining the source table with the aggregated cte above.
-order_type_of_decommissioned_opportunity_cte_prep AS (
-
-  SELECT
-    filtered.opportunity_id,
-    order_type_of_decommissioned_opps.dbt_valid_from,
-    order_type_of_decommissioned_opps.dbt_valid_to,
-    order_type_of_decommissioned_opps.order_type_stamped                                                           AS order_type_of_decommissioned_opportunity
-
-  FROM aggregated_source_decommissioned_opps AS filtered
-  LEFT JOIN source AS order_type_of_decommissioned_opps
-    ON filtered.opportunity_id_to_decommission = order_type_of_decommissioned_opps.opportunity_id
-    AND filtered.dbt_valid_from <= order_type_of_decommissioned_opps.dbt_valid_from
-    AND filtered.dbt_valid_to >= {{ coalesce_to_infinity('order_type_of_decommissioned_opps.dbt_valid_to') }}
-
-),
-
--- order_type_of_decommissioned_opportunity_cte_prep is aggregated as the non-equi join would produce more rows than the source.
-order_type_of_decommissioned_opportunity_cte AS (
-
-  SELECT
-    opportunity_id,
-    order_type_of_decommissioned_opportunity,
-    MIN(dbt_valid_from)                                                                                             AS dbt_valid_from,
-    MAX({{ coalesce_to_infinity('dbt_valid_to') }})                                                                 AS dbt_valid_to
-  FROM order_type_of_decommissioned_opportunity_cte_prep
-  GROUP BY 1, 2
-
-),
-
--- LAST_VALUE function and SELECT DISTINCT is performed as one decommissioned opportunity_id may be associated with multiple order_type during the same time period. 
-joined_with_decommissioning_opp_order_type  AS (
-
-  SELECT DISTINCT
-    source.opportunity_id,
-    source.dbt_valid_from,
-    source.dbt_valid_to,
-    LAST_VALUE(order_type_of_decommissioned_opportunity) OVER (
-      PARTITION BY source.opportunity_id
-      ORDER BY source.dbt_valid_from ASC
-      ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-    )                                                                                                               AS order_type_of_decommissioned_opportunity
-  FROM source
-  LEFT JOIN order_type_of_decommissioned_opportunity_cte AS decommissioned_opps
-    ON source.opportunity_id = decommissioned_opps.opportunity_id
-    AND source.dbt_valid_from <= decommissioned_opps.dbt_valid_from
-    AND {{ coalesce_to_infinity('source.dbt_valid_to') }} >= decommissioned_opps.dbt_valid_to
 
 ),
 
@@ -378,7 +316,7 @@ calculations AS (
             OR opportunity_category IS NULL)
       THEN 1
       WHEN
-        order_type_of_decommissioned_opportunity = '1. New - First Order'
+        decommissioned_opps_order_type.order_type_of_decommissioned_opportunity = '1. New - First Order'
       THEN -1
       ELSE 0
     END                                                                                                             AS calculated_new_logo_count,
@@ -396,11 +334,11 @@ calculations AS (
     updated_source_with_net_arr_logic.dbt_valid_to,
     CONVERT_TIMEZONE('America/Los_Angeles', CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP()))                           AS _last_dbt_run
   FROM updated_source_with_net_arr_logic
-  LEFT JOIN joined_with_decommissioning_opp_order_type AS joined
-    ON updated_source_with_net_arr_logic.opportunity_id = joined.opportunity_id
-    AND updated_source_with_net_arr_logic.dbt_valid_from = joined.dbt_valid_from
+  LEFT JOIN order_type_of_decommissioned_opportunity AS decommissioned_opps_order_type
+    ON updated_source_with_net_arr_logic.opportunity_id = decommissioned_opps_order_type.opportunity_id
+    AND updated_source_with_net_arr_logic.dbt_valid_from = decommissioned_opps_order_type.dbt_valid_from
     AND {{ coalesce_to_infinity('updated_source_with_net_arr_logic.dbt_valid_to') }} 
-        = {{ coalesce_to_infinity('joined.dbt_valid_to') }}
+        = {{ coalesce_to_infinity('decommissioned_opps_order_type.dbt_valid_to') }}
 )
 
 SELECT *

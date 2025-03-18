@@ -186,7 +186,7 @@ final AS (
     a.is_duo_subscription_paid,
     MAX(a.major_minor_version_id)                                                                  
       AS major_minor_version_id,
-    ZEROIFNULL(MAX(a.duo_seats))                                                               
+    NULLIF(MAX(a.duo_seats), 0)                                                               
       AS paid_duo_seats,
     ZEROIFNULL(MAX(s.duo_billable_user_count)) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
@@ -195,7 +195,7 @@ final AS (
       AS pct_usage_seat_utilization,
     IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)
       AS standard_pct_usage_seat_utilization,
-    count_seats_assigned / paid_duo_seats
+    ZEROIFNULL(count_seats_assigned / paid_duo_seats)
       AS pct_assignment_seat_utilization,
     IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)
       AS standard_pct_assignment_seat_utilization,

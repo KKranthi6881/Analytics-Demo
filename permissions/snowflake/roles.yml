@@ -4918,7 +4918,7 @@ roles:
   - nveenhof:
       member_of:
         - commonroom_sensitive
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - reporting
   - nwingfield:
@@ -5834,15 +5834,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - fmcwilliams:
-      member_of:
-        - analyst_sales
-        - xactly
-        - restricted_safe
-        - clari
-        - zendesk
-      warehouses:
-        - dev_xs
   - vmishra:
       member_of:
         - analyst_core
@@ -6573,6 +6564,12 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - wleidheiser:
+      member_of:
+        - reporter
+        - snowflake_analyst_safe
+        - rally
+        - gitlab_dotcom
 users:
   - atlan_user:
       can_login: true
@@ -7146,10 +7143,6 @@ users:
       can_login: true
       member_of:
         - mdunleavy
-  - fmcwilliams:
-      can_login: true
-      member_of:
-        - fmcwilliams
   - tganga:
       can_login: true
       member_of:
@@ -7486,6 +7479,10 @@ users:
       can_login: true
       member_of:
         - hbaker
+  - wleidheiser:
+      can_login: true
+      member_of:
+        - wleidheiser
 warehouses:
   - admin:
       size: x-small

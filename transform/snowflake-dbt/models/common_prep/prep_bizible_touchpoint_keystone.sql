@@ -85,11 +85,11 @@ WITH parse_keystone AS (
         bizible_ad_campaign_name,
         bizible_form_url,
         bizible_landing_page,
-        CASE WHEN contains(bizible_landing_page, 'learn.gitlab.com/') AND split_part(bizible_landing_page, '/', 3) = '' 
+        CASE WHEN CONTAINS(bizible_landing_page, 'learn.gitlab.com/') AND split_part(bizible_landing_page, '/', 3) = '' 
             THEN null
             ELSE split_part(bizible_landing_page, '/', 3)
         END AS path_factory_slug_landing_page,
-        CASE WHEN contains(bizible_form_url, 'learn.gitlab.com/') AND split_part(bizible_form_url, '/', 3) = '' 
+        CASE WHEN CONTAINS(bizible_form_url, 'learn.gitlab.com/') AND split_part(bizible_form_url, '/', 3) = '' 
             THEN null
             ELSE split_part(bizible_form_url, '/', 3)
         END AS path_factory_slug_form_url,
@@ -109,11 +109,11 @@ WITH parse_keystone AS (
         bizible_ad_campaign_name,
         bizible_form_url,
         bizible_landing_page,
-        CASE WHEN contains(bizible_landing_page, 'learn.gitlab.com/') AND split_part(bizible_landing_page, '/', 3) = '' 
+        CASE WHEN CONTAINS(bizible_landing_page, 'learn.gitlab.com/') AND split_part(bizible_landing_page, '/', 3) = '' 
             THEN null
             ELSE split_part(bizible_landing_page, '/', 3)
         END AS path_factory_slug_landing_page,
-        CASE WHEN contains(bizible_form_url, 'learn.gitlab.com/') AND split_part(bizible_form_url, '/', 3) = '' 
+        CASE WHEN CONTAINS(bizible_form_url, 'learn.gitlab.com/') AND split_part(bizible_form_url, '/', 3) = '' 
             THEN null
             ELSE split_part(bizible_form_url, '/', 3)
         END AS path_factory_slug_form_url,
@@ -175,11 +175,11 @@ WITH parse_keystone AS (
         CASE WHEN content_languages.search_language IS NULL
             THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
 
-        case when content_languages.search_language is null then 
+        CASE WHEN content_languages.search_language IS NULL THEN
             REPLACE(full_content_string, search_string, '')
-        else 
-            trim(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '-')
-        end as content_key
+        ELSE 
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '-')
+        END AS content_key
 
     FROM prep_crm_unioned_touchpoint
     JOIN content_types
@@ -189,7 +189,7 @@ WITH parse_keystone AS (
             OR CONTAINS(bizible_landing_page, search_language)
     WHERE
     bizible_form_url IS NULL
-    // we created the content code mapping system at the start of FY26
+    -- we created the content code mapping system at the start of FY26
     AND bizible_touchpoint_date > '2025-02-01'
 
 ), create_content_code_online AS (

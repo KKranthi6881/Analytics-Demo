@@ -104,10 +104,3 @@ It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `op
 This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.
 
 {% enddocs %}
-
-{% docs prep_crm_opportunity_order_type_decommissioned_opportunity_ids %}
-
-This model returns the `order_type` of decommissioned opportunity_id to support the updated `new_logo_count` calculation in Opportunity snapshot models.
-`The opportunity_id_to_decommission` field references another opportunity_id for decommissioning. `sfdc_opportunity_snapshots_source` is then joined to retrieve the `order_type` of the decommissioned `opportunity_id`.
-
-{% enddocs %}

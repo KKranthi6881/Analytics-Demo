@@ -813,19 +813,6 @@ models:
       - name: xdr_net_arr_stage_3
       - name: _last_dbt_run
 
-  - name: prep_crm_opportunity_order_type_decommissioned_opportunity_ids
-    description: '{{ doc("prep_crm_opportunity_order_type_decommissioned_opportunity_ids") }}'
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - opportunity_id
-            - dbt_valid_from     
-    columns:
-      - name: opportunity_id
-      - name: order_type_of_decommissioned_opportunity
-      - name: dbt_valid_from
-      - name: dbt_valid_to
-
   - name: prep_crm_opportunity_calcs
     description: '{{ doc("prep_crm_opportunity_calcs") }}'
     data_tests:

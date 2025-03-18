@@ -16,6 +16,13 @@ dim_crm_opportunity AS (
 
 ),
 
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+
 segment AS (
 
 /* Determine purchase segment of open invoices monthly */

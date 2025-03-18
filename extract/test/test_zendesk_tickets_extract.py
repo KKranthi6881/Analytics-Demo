@@ -1,5 +1,6 @@
 """
-Tests for the Zendesk tickets extraction script.
+Tests for the Zendesk tickets extraction scripts.
+Includes tests for both the core functions and the utility module.
 """
 
 import os
@@ -9,8 +10,10 @@ import pandas as pd
 from datetime import datetime, timedelta
 from unittest.mock import patch, MagicMock, call, ANY
 
-# Import the module to be tested
+# Import the modules to be tested
 import zendesk_tickets_extract as zte
+import zendesk_utils as utils
+import zendesk_tickets_audits_extract as audits
 
 
 @pytest.fixture
@@ -98,7 +101,7 @@ def sample_custom_field_values():
 
 
 class TestGetTimeFilter:
-    """Tests for the get_time_filter function."""
+    """Tests for the get_time_filter function in the utils module."""
 
     @patch.dict(
         os.environ,
@@ -110,13 +113,13 @@ class TestGetTimeFilter:
     )
     def test_incremental_refresh_with_execution_dates(self):
         """Test get_time_filter with incremental refresh and execution dates set."""
+        # Create mock logger
+        mock_logger = MagicMock()
+        
         # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = zte.get_time_filter()
+        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
+            mock_logger, False, None, "2025-03-01", "2025-03-02"
+        )
 
         # Print values for debugging
         print(f"\nDebug - start_time_str: {start_time_str}")
@@ -133,18 +136,15 @@ class TestGetTimeFilter:
         assert start_timestamp > one_year_ago  # Should be within the last year
         assert end_timestamp <= now  # Should not be in the future
 
-    @patch.dict(
-        os.environ, {"FULL_REFRESH": "True", "FULL_REFRESH_START_DATE": "2024-01-01"}
-    )
     def test_full_refresh_custom_start_date(self):
         """Test get_time_filter with full refresh and custom start date."""
+        # Create mock logger
+        mock_logger = MagicMock()
+        
         # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = zte.get_time_filter()
+        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
+            mock_logger, True, "2024-01-01", None, None
+        )
 
         # Basic timestamp order check
         assert end_timestamp > start_timestamp
@@ -158,18 +158,15 @@ class TestGetTimeFilter:
         assert end_timestamp <= now
         assert end_timestamp > now - 86400  # Within last day
 
-    @patch.dict(
-        os.environ, {"FULL_REFRESH": "True", "FULL_REFRESH_START_DATE": "invalid_date"}
-    )
     def test_full_refresh_invalid_custom_date(self):
         """Test get_time_filter with full refresh and invalid custom date."""
+        # Create mock logger
+        mock_logger = MagicMock()
+        
         # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = zte.get_time_filter()
+        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
+            mock_logger, True, "invalid_date", None, None
+        )
 
         # Print values for debugging
         print(f"\nDebug - start_time_str: {start_time_str}")
@@ -252,19 +249,12 @@ class TestProcessTickets:
         for col in expected_columns:
             assert col in transformed_df.columns
 
-
-class TestGetAllTickets:
-    """Tests for the get_all_tickets function."""
-
-    @patch("zendesk_tickets_extract.ZENDESK_API_URL", "https://example.zendesk.com")
+class TestFetchApiPage:
+    """Tests for the fetch_api_page function in the utils module."""
+    
     @patch("requests.get")
-    @patch("zendesk_tickets_extract.process_tickets_direct")
-    @patch("zendesk_tickets_extract.upload_to_snowflake")
-    @patch("zendesk_tickets_extract.get_custom_field_values")
-    def test_get_all_tickets_single_page(
-        self, mock_custom_fields, mock_upload, mock_process, mock_get
-    ):
-        """Test get_all_tickets with single page of results."""
+    def test_fetch_api_page_success(self, mock_get):
+        """Test fetch_api_page with successful response."""
         # Setup mock response
         mock_response = MagicMock()
         mock_response.raise_for_status.return_value = None
@@ -273,178 +263,77 @@ class TestGetAllTickets:
                 {"id": 1, "updated_at": "2025-03-01T10:00:00Z"},
                 {"id": 2, "updated_at": "2025-03-01T11:00:00Z"},
             ],
-            "next_page": None,
+            "next_page": "https://example.com/next",
         }
         mock_get.return_value = mock_response
-
-        # Setup mock processing
-        mock_process.return_value = pd.DataFrame({"ID": [1, 2]})
-
-        # Setup mock custom fields
-        mock_custom_fields.return_value = ["API Error", "Login Issue"]
-
-        # Execute function
-        auth = ("test@example.com/token", "fake_token")
-        target_schema = "test_schema"
-        target_table = "test_table"
-        loader_engine = MagicMock()
-
-        start_time_str = "2025-03-01T00:00:00Z"
-        end_time_str = "2025-03-02T00:00:00Z"
-        start_timestamp = 1740960000
-        end_timestamp = 1741046400
-
-        ticket_ids = zte.get_all_tickets(
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-            auth,
-            target_schema,
-            target_table,
-            loader_engine,
+        
+        mock_logger = MagicMock()
+        
+        # Call the function
+        items, next_page_url, success = utils.fetch_api_page(
+            mock_logger,
+            None,
+            "https://example.com/api",
+            {"param": "value"},
+            ("user", "pass"),
+            1,
+            "ticket"
         )
-
-        # Verify that get was called (without checking exact URL)
+        
+        # Verify results
+        assert success is True
+        assert len(items) == 2
+        assert next_page_url == "https://example.com/next"
         assert mock_get.called
 
-        # Check that parameters were passed correctly
-        args, kwargs = mock_get.call_args
-        assert "auth" in kwargs
-        assert kwargs["auth"] == auth
-
-        # Check for params if present in kwargs
-        if "params" in kwargs:
-            assert "start_time" in kwargs["params"]
-            assert kwargs["params"]["start_time"] == start_timestamp
-
-        # Check processing and upload calls
-        assert mock_process.called
-        assert mock_upload.called
-
-    @patch("zendesk_tickets_extract.ZENDESK_API_URL", "https://example.zendesk.com")
-    @patch("requests.get")
-    @patch("zendesk_tickets_extract.process_tickets_direct")
-    @patch("zendesk_tickets_extract.upload_to_snowflake")
-    @patch("zendesk_tickets_extract.get_custom_field_values")
-    def test_get_all_tickets_multiple_pages(
-        self, mock_custom_fields, mock_upload, mock_process, mock_get
-    ):
-        """Test get_all_tickets with multiple pages of results."""
-        # Setup mock responses for pagination
-        first_response = MagicMock()
-        first_response.raise_for_status.return_value = None
-        first_response.json.return_value = {
-            "tickets": [{"id": 1, "updated_at": "2025-03-01T10:00:00Z"}],
-            "next_page": "https://example.zendesk.com/api/v2/incremental/tickets.json?page=2",
-        }
-
-        second_response = MagicMock()
-        second_response.raise_for_status.return_value = None
-        second_response.json.return_value = {
-            "tickets": [{"id": 2, "updated_at": "2025-03-01T11:00:00Z"}],
-            "next_page": None,
-        }
-
-        mock_get.side_effect = [first_response, second_response]
-
-        # Setup mock processing
-        mock_process.return_value = pd.DataFrame({"ID": [1, 2]})
-
-        # Setup mock custom fields
-        mock_custom_fields.return_value = ["API Error", "Login Issue"]
-
-        # Execute function
-        auth = ("test@example.com/token", "fake_token")
-        target_schema = "test_schema"
-        target_table = "test_table"
-        loader_engine = MagicMock()
-
-        start_time_str = "2025-03-01T00:00:00Z"
-        end_time_str = "2025-03-02T00:00:00Z"
-        start_timestamp = 1740960000
-        end_timestamp = 1741046400
-
-        ticket_ids = zte.get_all_tickets(
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-            auth,
-            target_schema,
-            target_table,
-            loader_engine,
-        )
-
-        # Verify two API calls were made
-        assert mock_get.call_count == 2
-
-        # Verify both calls used the correct auth
-        for call_args in mock_get.call_args_list:
-            _, kwargs = call_args
-            assert "auth" in kwargs
-            assert kwargs["auth"] == auth
-
-        # Verify at least one call included the start_time parameter
-        params_check = False
-        for call_args in mock_get.call_args_list:
-            _, kwargs = call_args
-            if "params" in kwargs and "start_time" in kwargs["params"]:
-                params_check = True
-                break
-        assert params_check
-
-        # Verify processing was called for each page
-        assert mock_process.call_count >= 1
-
-        # Verify upload was called for each page
-        assert mock_upload.call_count >= 1
-
-
-class TestUploadToSnowflake:
-    """Tests for the upload_to_snowflake function."""
-
-    @patch("zendesk_tickets_extract.dataframe_uploader")
-    def test_upload_to_snowflake_normal(self, mock_uploader):
-        """Test upload_to_snowflake with normal-sized DataFrame."""
-        df = pd.DataFrame({"ID": [1, 2, 3], "SUBJECT": ["Test 1", "Test 2", "Test 3"]})
-
-        schema = "test_schema"
-        table = "test_table"
-        engine = MagicMock()
-
-        zte.upload_to_snowflake(df, schema, table, engine)
-
-        # Check uploader call
-        mock_uploader.assert_called_once()
-
-    @patch("zendesk_tickets_extract.dataframe_uploader")
-    def test_upload_to_snowflake_large_df(self, mock_uploader):
-        """Test upload_to_snowflake with large DataFrame that requires chunking."""
-        # Create a large DataFrame that should be chunked
-        large_df = pd.DataFrame(
-            {"ID": list(range(15000)), "SUBJECT": [f"Test {i}" for i in range(15000)]}
-        )
-
-        schema = "test_schema"
-        table = "test_table"
-        engine = MagicMock()
-
-        zte.upload_to_snowflake(large_df, schema, table, engine)
-
-        # Should call uploader multiple times for chunks
-        assert mock_uploader.call_count > 1
-
-    def test_upload_to_snowflake_empty_df(self):
-        """Test upload_to_snowflake with empty DataFrame."""
-        df = pd.DataFrame()
-
-        schema = "test_schema"
-        table = "test_table"
-        engine = MagicMock()
-
-        # Should not raise exception with empty DataFrame
-        zte.upload_to_snowflake(df, schema, table, engine)
-
-        # Should log warning but not call uploader
-        assert not engine.connect.called
+class TestTicketAuditsProcessing:
+    """Tests for ticket audits processing functions in the audits module."""
+    
+    @pytest.fixture
+    def sample_audits_data(self):
+        """Fixture to provide sample audit data."""
+        return [
+            {
+                "id": 1,
+                "ticket_id": 101,
+                "created_at": "2025-03-01T10:00:00Z",
+                "author_id": 201,
+                "via": {"channel": "web"},
+                "events": [
+                    {"field_name": "priority", "type": "Change", "value": "high", "id": 1001},
+                    {"field_name": "status", "type": "Change", "value": "open", "id": 1002},
+                    {"field_name": "is_public", "type": "Change", "value": "true", "id": 1003},
+                ]
+            },
+            {
+                "id": 2,
+                "ticket_id": 102,
+                "created_at": "2025-03-01T11:00:00Z",
+                "author_id": 202,
+                "via": {"channel": "email"},
+                "events": [
+                    {"field_name": "sla_policy", "type": "Change", "value": "standard", "id": 2001},
+                    {"field_name": "priority", "type": "Change", "value": "urgent", "id": 2002},
+                ]
+            }
+        ]
+        
+    @patch("json.dumps")
+    def test_process_audits(self, mock_json_dumps, sample_audits_data):
+        """Test process_audits function with sample data."""
+        
+        # Mock JSON dumps to return a predictable string
+        mock_json_dumps.return_value = '{"mocked":"json"}'
+        
+        # Call the function
+        result_df = audits.process_audits(sample_audits_data)
+        
+        # Verify the DataFrame
+        assert isinstance(result_df, pd.DataFrame)
+        assert len(result_df) == len(sample_audits_data)
+        assert "author_id" in result_df.columns
+        assert "created_at" in result_df.columns
+        assert "events" in result_df.columns
+        assert "id" in result_df.columns
+        assert "ticket_id" in result_df.columns
+        assert "via" in result_df.columns

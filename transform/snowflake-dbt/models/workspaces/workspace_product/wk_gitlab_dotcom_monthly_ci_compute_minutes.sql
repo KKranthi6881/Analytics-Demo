@@ -7,17 +7,15 @@
 WITH dag_pipelines AS (
 
   SELECT 
-      date_trunc('month', ci_pipeline_created_at) as reporting_month,
       dim_ci_pipeline_id,
       ci_pipeline_source,
   FROM {{ ref('mart_ci_runner_activity') }}
-  WHERE date_trunc('month', ci_pipeline_created_at) < date_trunc('month', CURRENT_DATE)
-    AND scheduling_type = 1
+  WHERE scheduling_type = 1
 
 ), pipeline_info AS (
 
   SELECT
-    date_trunc('month', created_at) as reporting_month,
+    date_trunc('month', created_at)     AS reporting_month,
     dim_ci_pipeline.dim_ci_pipeline_id,
     dag_pipelines.ci_pipeline_source,
   FROM {{ ref('dim_ci_pipeline') }}
@@ -30,17 +28,21 @@ WITH dag_pipelines AS (
 ), pipeline_activity AS (
 
   SELECT
-    DATE_TRUNC('month',ci_build_started_at)::DATE AS reporting_month,
+    DATE_TRUNC('month',ci_build_started_at)::DATE                   AS reporting_month,
     dim_namespace.ultimate_parent_namespace_id,
     dim_project_id, 
     dim_user_id,
     CASE 
-      WHEN plan_name_modified LIKE '%trial%' THEN 'Trial' --plan_name_modified maps to current plan names
-      WHEN plan_name_modified = 'ultimate' THEN 'Ultimate'
-      WHEN plan_name_modified = 'premium' THEN 'Premium'
-      WHEN plan_name_modified = 'default' THEN 'Free'
+      WHEN plan_name_modified LIKE '%trial%' 
+        THEN 'Trial' --plan_name_modified maps to current plan names
+      WHEN plan_name_modified = 'ultimate' 
+        THEN 'Ultimate'
+      WHEN plan_name_modified = 'premium' 
+        THEN 'Premium'
+      WHEN plan_name_modified = 'default' 
+        THEN 'Free'
       ELSE plan_title
-    END AS plan_title,
+    END                                                             AS plan_title,
     CASE
       WHEN ci_runner_type_summary = 'shared' THEN 'Shared Runners'
       ELSE 'Self-Managed Runners'
@@ -48,17 +50,17 @@ WITH dag_pipelines AS (
     ci_pipeline_source,
     ci_runner_machine_type,
     cost_factor,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id) as count_of_runners,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_pipeline_id) as count_of_pipelines,
-    SUM(ci_build_duration_in_s) / 60 AS ci_build_minutes
-  FROM {{ ref('fct_ci_runner_activity') }} as fct_ci_runner_activity
-  JOIN {{ ref ('dim_ci_runner') }} as dim_ci_runner
+    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
+    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
+    SUM(ci_build_duration_in_s) / 60                                AS ci_build_minutes
+  FROM {{ ref('fct_ci_runner_activity') }}
+  INNER JOIN {{ ref ('dim_ci_runner') }}
     ON fct_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
-  JOIN {{ ref ('dim_namespace') }} as dim_namespace
+  INNER JOIN {{ ref ('dim_namespace') }}
     ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
-  JOIN {{ ref('prep_gitlab_dotcom_plan') }} as prep_gitlab_dotcom_plan
+  INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
     ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
-  JOIN pipeline_info
+  INNER JOIN pipeline_info
     ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_info.dim_ci_pipeline_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
@@ -69,9 +71,9 @@ WITH dag_pipelines AS (
 ), purchased_minutes AS (
 
   SELECT
-    date_trunc('month', effective_start_date) as reporting_month,
-    namespace_id AS ultimate_parent_namespace_id,
-    COUNT(DISTINCT dim_charge.dim_charge_id) as total_purchases
+    date_trunc('month', effective_start_date)         AS reporting_month,
+    namespace_id                                      AS ultimate_parent_namespace_id,
+    COUNT(DISTINCT dim_charge.dim_charge_id)          AS total_purchases
   FROM {{ref ('fct_charge') }}
   INNER JOIN {{ ref('dim_subscription') }}
     ON fct_charge.dim_subscription_id = dim_subscription.dim_subscription_id
@@ -83,29 +85,39 @@ WITH dag_pipelines AS (
 
 ), final AS (
 
-SELECT 
-  {{ dbt_utils.generate_surrogate_key(['pipeline_activity.reporting_month', 'pipeline_activity.ultimate_parent_namespace_id']) }} as namespace_reporting_month_pk,
-  pipeline_activity.reporting_month, 
-  pipeline_activity.ultimate_parent_namespace_id, 
-  dim_project_id,
-  dim_user_id, 
-  plan_title, 
-  runner_type,
-  ci_pipeline_source,
-  ci_runner_machine_type,
-  count_of_runners,
-  count_of_pipelines,
-  ci_build_minutes,
-  CASE WHEN cost_factor = 0 THEN ci_build_minutes
-       ELSE ci_build_minutes * cost_factor
-       END AS compute_minutes_with_cost_factor,
-  CASE 
-    WHEN plan_title = 'Free' THEN 400
-    WHEN plan_title = 'Premium' THEN 10000
-    WHEN plan_title = 'Ultimate' THEN 50000
-    ELSE 400
-    END as included_compute_credits,
-  total_purchases
+  SELECT 
+   {{ dbt_utils.generate_surrogate_key(
+      [
+        'pipeline_activity.reporting_month',
+        'pipeline_activity.ultimate_parent_namespace_id'
+      ]
+   ) }}                                                       AS namespace_reporting_month_pk,
+   pipeline_activity.reporting_month, 
+   pipeline_activity.ultimate_parent_namespace_id, 
+   dim_project_id,
+   dim_user_id, 
+   plan_title, 
+   runner_type,
+   ci_pipeline_source,
+   ci_runner_machine_type,
+   count_of_runners,
+   count_of_pipelines,
+   ci_build_minutes,
+   CASE 
+     WHEN cost_factor = 0 
+       THEN ci_build_minutes
+     ELSE ci_build_minutes * cost_factor
+   END                                                         AS compute_minutes_with_cost_factor,
+   CASE 
+     WHEN plan_title = 'Free' 
+       THEN 400
+     WHEN plan_title = 'Premium' 
+       THEN 10000
+     WHEN plan_title = 'Ultimate' 
+       THEN 50000
+     ELSE 400
+   END                                                         AS included_compute_credits,
+   total_purchases
   FROM pipeline_activity
   LEFT JOIN purchased_minutes
     ON pipeline_activity.ultimate_parent_namespace_id = purchased_minutes.ultimate_parent_namespace_id

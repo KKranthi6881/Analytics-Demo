@@ -83,7 +83,7 @@ extract_tickets_command = (
 
 extract_ticket_audits_command = (
     f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/extract_ticket_audits.py"
+    f"python zendesk/src/zendesk_tickets_audits_extract.py"
 )
 
 # Task to extract tickets from Zendesk API and load to Snowflake

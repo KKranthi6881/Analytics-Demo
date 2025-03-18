@@ -2951,9 +2951,11 @@ roles:
         schemas:
           read:
             - raw.tap_xactly
+            - raw.xactly_fivetran
         tables:
           read:
             - raw.tap_xactly.*
+            - raw.xactly_fivetran.*
   - zendesk:
       warehouses:
         - dev_xs

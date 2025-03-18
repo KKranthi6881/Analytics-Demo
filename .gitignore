@@ -59,5 +59,4 @@ models_with_dependencies.csv
 /transform/snowflake-dbt/safe_models.json
 /transform/upstream_models.json
 /transform/snowflake-dbt/upstream_models.json
-sales_analytics_notebooks/daily/202307_tableau_consolidation/.ipynb_checkpoints/tableau_table_consolidation-checkpoint.ipynb
 .ipynb_checkpoints/*

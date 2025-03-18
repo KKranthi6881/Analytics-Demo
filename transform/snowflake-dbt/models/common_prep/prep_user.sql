@@ -74,7 +74,7 @@ user_details AS (
     registration_objective,
     role,
     role_id, 
-    setup_for_company,
+    COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
     it_job_title_hierarchy
   FROM gitlab_dotcom_user_details
 

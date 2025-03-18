@@ -67,13 +67,13 @@ renamed AS (
     include_private_contributions::BOOLEAN                                             AS include_private_contributions,
     group_view::NUMBER                                                                 AS group_view,
     managing_group_id::NUMBER                                                          AS managing_group_id,
+    NULL                                                                               AS role_id,
+    NULL                                                                               AS role,
     username::VARCHAR                                                                  AS user_name,
     first_name::VARCHAR                                                                AS first_name,
     last_name::VARCHAR                                                                 AS last_name,
     name::VARCHAR                                                                      AS users_name,
     user_type::NUMBER                                                                  AS user_type_id,
-    NULL                                                                               AS role_id,
-    NULL                                                                               AS role,
     {{ user_type_mapping('user_type') }}                                               AS user_type
 
   FROM source

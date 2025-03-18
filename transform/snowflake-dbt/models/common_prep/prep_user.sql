@@ -203,10 +203,5 @@ renamed AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="renamed",
-    created_by="@mpeychet",
-    updated_by="@lisvinueza",
-    created_date="2021-05-31",
-    updated_date="2024-10-25"
-) }}
+SELECT * 
+FROM renamed

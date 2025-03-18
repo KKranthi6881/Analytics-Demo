@@ -259,7 +259,7 @@ SELECT
   COALESCE(global_user_id, gitlab_global_user_id)           AS gitlab_global_user_id,
   ARRAY_SIZE(context_items)                                 AS context_items_count,
   COALESCE(gsc_model_engine, model_engine)                  AS model_engine,
-  COALESE(gsc_model_name, model_name)                       AS model_name,
+  COALESCE(gsc_model_name, model_name)                      AS model_name,
   COALESCE(gsc_input_tokens, input_tokens)                  AS input_tokens,
   COALESCE(gsc_output_tokens, output_tokens)                AS output_tokens
 FROM column_selection

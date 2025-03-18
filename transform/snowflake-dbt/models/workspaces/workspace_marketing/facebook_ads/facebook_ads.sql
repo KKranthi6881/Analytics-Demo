@@ -29,7 +29,19 @@ WITH find_current_ads AS (
   WHERE is_latest
 
 ), basic_all_levels as (
-    select * FROM {{ ref('facebook_ads_basic_all_levels_source') }}
+
+    SELECT * 
+    FROM {{ ref('facebook_ads_basic_all_levels_source') }}
+
+), fb_pixel_source as (
+
+    SELECT 
+      ad_id,
+      date,
+      value
+    FROM {{ ref('facebook_ads_basic_all_levels_actions_source') }}
+    WHERE action_type = 'offsite_conversion.fb_pixel_custom'
+
 )
 
 select
@@ -57,7 +69,13 @@ select
     basic_all_levels.ad_date         AS campaign_day,
     basic_all_levels.impressions,
     basic_all_levels.inline_link_clicks,
-    basic_all_levels.spend
+    basic_all_levels.spend,
+    fb_pixel_source.value         AS fb_pixel_value,
+    fb_pixel_source.date          AS fb_pixel_date
 FROM basic_all_levels
-    LEFT JOIN current_ads ON basic_all_levels.ad_id = current_ads.ad_id
-    LEFT JOIN current_creatives ON current_ads.CREATIVE_ID = current_creatives.CREATIVE_ID
+LEFT JOIN current_ads 
+  ON basic_all_levels.ad_id = current_ads.ad_id
+LEFT JOIN current_creatives 
+  ON current_ads.CREATIVE_ID = current_creatives.CREATIVE_ID
+LEFT JOIN fb_pixel_source
+  ON basic_all_levels.ad_id = fb_pixel_source.ad_id

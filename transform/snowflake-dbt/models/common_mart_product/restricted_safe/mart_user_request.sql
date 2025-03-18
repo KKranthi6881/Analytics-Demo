@@ -27,7 +27,7 @@
   SELECT *
   FROM {{ ref('fct_crm_opportunity', v=2) }}
 
-),
+)
 
 , dim_crm_opportunity AS (
 

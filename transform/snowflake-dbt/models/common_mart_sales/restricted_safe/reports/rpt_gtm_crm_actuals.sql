@@ -3,21 +3,28 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_crm_opportunity','fct_crm_opportunity'),
     ('dim_date','dim_date'),
-    ('mart_crm_opportunity', 'mart_crm_opportunity')
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
 
 created_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    arr_created_date AS actual_date,
-    CASE WHEN is_net_arr_pipeline_created = TRUE
-        AND arr_created_date IS NOT NULL
-        THEN net_arr
+    fct_crm_opportunity.dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_order_type_id,
+    fct_crm_opportunity.dim_sales_qualified_source_id,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    dim_date_created.date_actual AS actual_date,
+    CASE WHEN dim_crm_opportunity_flags.is_net_arr_pipeline_created = TRUE
+        AND fct_crm_opportunity.arr_created_date_id IS NOT NULL
+        THEN fct_crm_opportunity.net_arr
     END              AS net_arr_pipeline_created,
     NULL             AS net_arr_closed,
     NULL             AS new_logo_count_closed,
@@ -25,55 +32,67 @@ created_actuals AS (
     NULL             AS sao_net_arr,
     NULL             AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  WHERE is_net_arr_pipeline_created = TRUE
-    AND arr_created_date IS NOT NULL
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_date dim_date_created
+    ON fct_crm_opportunity.arr_created_date_id = dim_date_created.date_id
+  WHERE dim_crm_opportunity_flags.is_net_arr_pipeline_created = TRUE
+    AND fct_crm_opportunity.arr_created_date_id IS NOT NULL
 ),
 
 closed_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    close_date AS actual_date,
+    fct_crm_opportunity.dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_order_type_id,
+    fct_crm_opportunity.dim_sales_qualified_source_id,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    dim_date_closed.date_actual AS actual_date,
     NULL       AS net_arr_pipeline_created,
     CASE
-      WHEN fpa_master_bookings_flag = TRUE
-        THEN booked_net_arr
+      WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+        THEN fct_crm_opportunity.booked_net_arr
     END        AS net_arr_closed,
     CASE
-      WHEN is_new_logo_first_order = TRUE
-        THEN new_logo_count
+      WHEN dim_crm_opportunity_flags.is_new_logo_first_order = TRUE
+        THEN fct_crm_opportunity.new_logo_count
     END        AS new_logo_count_closed,
     CASE
-      WHEN new_logo_count >= 0
+      WHEN fct_crm_opportunity.new_logo_count >= 0
         THEN 1
-      WHEN new_logo_count = -1 THEN -1
+      WHEN fct_crm_opportunity.new_logo_count = -1 THEN -1
     END        AS deal_ids_count,
     NULL       AS sao_net_arr,
     NULL       AS sao_opportunity_id_count
   FROM fct_crm_opportunity
-  WHERE fpa_master_bookings_flag = TRUE
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_date dim_date_closed
+    ON fct_crm_opportunity.close_date_id = dim_date_closed.date_id
+  WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
 ),
 
 sao_actuals AS (
   SELECT
-    dim_crm_opportunity_id,
-    dim_order_type_id,
-    dim_sales_qualified_source_id,
-    dim_crm_current_account_set_hierarchy_sk,
-    sales_accepted_date AS actual_date,
+    fct_crm_opportunity.dim_crm_opportunity_id,
+    fct_crm_opportunity.dim_order_type_id,
+    fct_crm_opportunity.dim_sales_qualified_source_id,
+    fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    dim_date_sao.date_actual AS actual_date,
     NULL                AS net_arr_pipeline_created,
     NULL                AS net_arr_closed,
     NULL                AS new_logo_count_closed,
     NULL                AS deal_ids_count,
-    CASE WHEN fpa_master_bookings_flag = TRUE
-        THEN net_arr
+    CASE WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+        THEN fct_crm_opportunity.net_arr
     END                 AS sao_net_arr,
-    CASE WHEN is_sao = TRUE
+    CASE WHEN dim_crm_opportunity_flags.is_sao = TRUE
         THEN 1
     END                 AS sao_opportunity_id_count
   FROM fct_crm_opportunity
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_date dim_date_sao
+    ON fct_crm_opportunity.sales_accepted_date_id = dim_date_sao.date_id
 ),
 
 --union
@@ -116,7 +135,7 @@ main_actuals AS (
     ON unioned_actuals.actual_date = dim_date.date_actual
   LEFT JOIN mart_crm_opportunity
     ON unioned_actuals.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
-  WHERE fiscal_year > 2019
+  WHERE dim_date.fiscal_year > 2019
   ORDER BY 1 DESC
 )
 

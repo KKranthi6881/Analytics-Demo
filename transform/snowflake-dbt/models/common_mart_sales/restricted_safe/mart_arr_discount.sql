@@ -11,14 +11,30 @@
     ('fct_charge', 'fct_charge'),
     ('dim_crm_account', 'dim_crm_account'),
     ('dim_subscription', 'dim_subscription'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_order_type', 'dim_order_type'),
     ('dim_deal_path', 'dim_deal_path'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+  
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
 
 sheetload_partner_discount AS (
 
@@ -96,17 +112,18 @@ discount_prep_step_1 AS (
     dim_product_detail.product_rate_plan_charge_name,
     dim_product_detail.is_oss_or_edu_rate_plan,
     dim_crm_opportunity.dim_crm_opportunity_id,
-    dim_crm_opportunity.subscription_type,
-    dim_crm_opportunity.resale_partner_name,
+    dim_crm_opportunity_source_and_path.subscription_type,
+    dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity.opportunity_category,
-    fct_crm_opportunity.partner_margin_percentage,
+    dim_crm_opportunity_partner.partner_margin_percentage,
     CASE
       WHEN dim_order_type.order_type_name = '1. New - First Order'
         THEN 'First Order'
       ELSE 'Growth'
     END                                                                                                        AS order_type,
-    COALESCE(dim_deal_path.deal_path_name, 'Other')                                                            AS deal_path_name,
-    COALESCE(sheetload_partner_discount.partner_margin, (fct_crm_opportunity.partner_margin_percentage / 100)) AS partner_margin
+    COALESCE(dim_crm_opportunity_deal.deal_path, 'Other')                                                      AS deal_path_name,
+    COALESCE(sheetload_partner_discount.partner_margin, 
+            (dim_crm_opportunity_partner.partner_margin_percentage / 100))                                     AS partner_margin
   FROM fct_invoice_item
   LEFT JOIN dim_charge
     ON fct_invoice_item.charge_id = dim_charge.dim_charge_id
@@ -121,11 +138,15 @@ discount_prep_step_1 AS (
   LEFT JOIN dim_crm_opportunity
     ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN fct_crm_opportunity
-    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+    ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
-  LEFT JOIN dim_deal_path
-    ON fct_crm_opportunity.dim_deal_path_id = dim_deal_path.dim_deal_path_id
+  LEFT JOIN dim_crm_opportunity_deal
+    ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+  LEFT JOIN dim_crm_opportunity_partner
+    ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
+  LEFT JOIN dim_crm_opportunity_source_and_path
+    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
   LEFT JOIN sheetload_partner_discount
     ON dim_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
   WHERE fct_invoice_item.invoice_date > '2022-01-31'

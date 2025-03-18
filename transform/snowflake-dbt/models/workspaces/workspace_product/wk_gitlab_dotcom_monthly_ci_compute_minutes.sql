@@ -4,15 +4,28 @@
     })
 }}
 
-WITH pipeline_info AS (
+WITH dag_pipelines AS (
 
-      SELECT 
-          date_trunc('month', ci_pipeline_created_at) as reporting_month,
-          dim_ci_pipeline_id,
-          ci_pipeline_source,
-      FROM {{ ref('mart_ci_runner_activity') }}
-      WHERE date_trunc('month', ci_pipeline_created_at) < date_trunc('month', CURRENT_DATE)
-        AND scheduling_type = 1
+  SELECT 
+      date_trunc('month', ci_pipeline_created_at) as reporting_month,
+      dim_ci_pipeline_id,
+      ci_pipeline_source,
+  FROM {{ ref('mart_ci_runner_activity') }}
+  WHERE date_trunc('month', ci_pipeline_created_at) < date_trunc('month', CURRENT_DATE)
+    AND scheduling_type = 1
+
+), pipeline_info AS (
+
+  SELECT
+    date_trunc('month', created_at) as reporting_month,
+    dim_ci_pipeline.dim_ci_pipeline_id,
+    dag_pipelines.ci_pipeline_source,
+  FROM {{ ref('dim_ci_pipeline') }}
+  LEFT JOIN dag_pipelines 
+    ON dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
+  WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)
+  GROUP BY ALL
+
 
 ), pipeline_activity AS (
 

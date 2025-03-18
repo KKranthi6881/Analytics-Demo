@@ -19,7 +19,7 @@
       fct_ci_runner_activity.*,
       dim_date.date_day          AS ci_build_created_date,
     FROM {{ ref('fct_ci_runner_activity') }}
-    INNER JOIN dim_date
+    LEFT JOIN dim_date
       ON fct_ci_runner_activity.ci_build_created_date_id = dim_date.date_id
     {% if is_incremental() %}
 
@@ -79,15 +79,15 @@
      END                                                                AS ci_pipeline_source
 
    FROM ci_runner_activity
-   INNER JOIN dim_project
+   LEFT JOIN dim_project
      ON ci_runner_activity.dim_project_id = dim_project.dim_project_id
-   INNER JOIN dim_namespace
+   LEFT JOIN dim_namespace
      ON ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
    LEFT JOIN dim_ci_build
      ON ci_runner_activity.dim_ci_build_id = dim_ci_build.dim_ci_build_id
    LEFT JOIN dim_ci_pipeline
      ON ci_runner_activity.dim_ci_pipeline_id = dim_ci_pipeline.dim_ci_pipeline_id
-   INNER JOIN dim_date
+   LEFT JOIN dim_date
       ON TO_DATE(ci_runner_activity.ci_build_started_at) = dim_date.date_day
 
 )

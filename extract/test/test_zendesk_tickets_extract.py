@@ -115,11 +115,14 @@ class TestGetTimeFilter:
         """Test get_time_filter with incremental refresh and execution dates set."""
         # Create mock logger
         mock_logger = MagicMock()
-        
+
         # Call the function
-        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
-            mock_logger, False, None, "2025-03-01", "2025-03-02"
-        )
+        (
+            start_time_str,
+            end_time_str,
+            start_timestamp,
+            end_timestamp,
+        ) = utils.get_time_filter(mock_logger, False, None, "2025-03-01", "2025-03-02")
 
         # Print values for debugging
         print(f"\nDebug - start_time_str: {start_time_str}")
@@ -140,11 +143,14 @@ class TestGetTimeFilter:
         """Test get_time_filter with full refresh and custom start date."""
         # Create mock logger
         mock_logger = MagicMock()
-        
+
         # Call the function
-        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
-            mock_logger, True, "2024-01-01", None, None
-        )
+        (
+            start_time_str,
+            end_time_str,
+            start_timestamp,
+            end_timestamp,
+        ) = utils.get_time_filter(mock_logger, True, "2024-01-01", None, None)
 
         # Basic timestamp order check
         assert end_timestamp > start_timestamp
@@ -162,11 +168,14 @@ class TestGetTimeFilter:
         """Test get_time_filter with full refresh and invalid custom date."""
         # Create mock logger
         mock_logger = MagicMock()
-        
+
         # Call the function
-        start_time_str, end_time_str, start_timestamp, end_timestamp = utils.get_time_filter(
-            mock_logger, True, "invalid_date", None, None
-        )
+        (
+            start_time_str,
+            end_time_str,
+            start_timestamp,
+            end_timestamp,
+        ) = utils.get_time_filter(mock_logger, True, "invalid_date", None, None)
 
         # Print values for debugging
         print(f"\nDebug - start_time_str: {start_time_str}")
@@ -249,9 +258,10 @@ class TestProcessTickets:
         for col in expected_columns:
             assert col in transformed_df.columns
 
+
 class TestFetchApiPage:
     """Tests for the fetch_api_page function in the utils module."""
-    
+
     @patch("requests.get")
     def test_fetch_api_page_success(self, mock_get):
         """Test fetch_api_page with successful response."""
@@ -266,9 +276,9 @@ class TestFetchApiPage:
             "next_page": "https://example.com/next",
         }
         mock_get.return_value = mock_response
-        
+
         mock_logger = MagicMock()
-        
+
         # Call the function
         items, next_page_url, success = utils.fetch_api_page(
             mock_logger,
@@ -277,18 +287,19 @@ class TestFetchApiPage:
             {"param": "value"},
             ("user", "pass"),
             1,
-            "ticket"
+            "ticket",
         )
-        
+
         # Verify results
         assert success is True
         assert len(items) == 2
         assert next_page_url == "https://example.com/next"
         assert mock_get.called
 
+
 class TestTicketAuditsProcessing:
     """Tests for ticket audits processing functions in the audits module."""
-    
+
     @pytest.fixture
     def sample_audits_data(self):
         """Fixture to provide sample audit data."""
@@ -300,10 +311,25 @@ class TestTicketAuditsProcessing:
                 "author_id": 201,
                 "via": {"channel": "web"},
                 "events": [
-                    {"field_name": "priority", "type": "Change", "value": "high", "id": 1001},
-                    {"field_name": "status", "type": "Change", "value": "open", "id": 1002},
-                    {"field_name": "is_public", "type": "Change", "value": "true", "id": 1003},
-                ]
+                    {
+                        "field_name": "priority",
+                        "type": "Change",
+                        "value": "high",
+                        "id": 1001,
+                    },
+                    {
+                        "field_name": "status",
+                        "type": "Change",
+                        "value": "open",
+                        "id": 1002,
+                    },
+                    {
+                        "field_name": "is_public",
+                        "type": "Change",
+                        "value": "true",
+                        "id": 1003,
+                    },
+                ],
             },
             {
                 "id": 2,
@@ -312,22 +338,32 @@ class TestTicketAuditsProcessing:
                 "author_id": 202,
                 "via": {"channel": "email"},
                 "events": [
-                    {"field_name": "sla_policy", "type": "Change", "value": "standard", "id": 2001},
-                    {"field_name": "priority", "type": "Change", "value": "urgent", "id": 2002},
-                ]
-            }
+                    {
+                        "field_name": "sla_policy",
+                        "type": "Change",
+                        "value": "standard",
+                        "id": 2001,
+                    },
+                    {
+                        "field_name": "priority",
+                        "type": "Change",
+                        "value": "urgent",
+                        "id": 2002,
+                    },
+                ],
+            },
         ]
-        
+
     @patch("json.dumps")
     def test_process_audits(self, mock_json_dumps, sample_audits_data):
         """Test process_audits function with sample data."""
-        
+
         # Mock JSON dumps to return a predictable string
         mock_json_dumps.return_value = '{"mocked":"json"}'
-        
+
         # Call the function
         result_df = audits.process_audits(sample_audits_data)
-        
+
         # Verify the DataFrame
         assert isinstance(result_df, pd.DataFrame)
         assert len(result_df) == len(sample_audits_data)

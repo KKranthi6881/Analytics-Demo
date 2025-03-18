@@ -1,24 +1,28 @@
-{% set year_value = var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) | int %}
-{% set month_value = var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) | int %}
-{% set start_date = modules.datetime.datetime(year_value, month_value, 1) %}
-{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %}
-
 {{config({
     "materialized":"incremental",
     "unique_key":['event_id', 'derived_tstamp_date'],
     "cluster_by":['derived_tstamp_date'],
     "on_schema_change":"sync_all_columns",
     "full_refresh": only_force_full_refresh(),
+    "tmp_relation_type": "view",
     "snowflake_warehouse": generate_warehouse_name('XL')
   })
 }}
 
-WITH filtered_source as (
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+filtered_source as (
 
     SELECT
         event_id,
         derived_tstamp::DATE AS derived_tstamp_date,
-        contexts
+        TRY_PARSE_JSON(contexts) AS contexts
     {% if target.name not in ("prod") -%}
 
     FROM {{ ref('snowplow_gitlab_good_events_sample_source') }}
@@ -28,40 +32,31 @@ WITH filtered_source as (
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
 
     {%- endif %}
-
-    WHERE TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ start_date }}'
-      AND derived_tstamp < '{{ end_date }}'
-      AND uploaded_at < '{{ run_started_at }}'
+    INNER JOIN clean_events
+      ON event_id = clean_events.clean_event_id
+      AND uploaded_at = clean_events.last_uploaded_at
+    WHERE true
+      AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
+      AND derived_tstamp >= '{{ get_start_date() }}'  
+      AND derived_tstamp < '{{ get_end_date() }}'
     {% if is_incremental() %}
 
-      AND TRY_TO_TIMESTAMP(derived_tstamp) > (SELECT MAX(derived_tstamp_date) FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp_date)::VARCHAR FROM {{ this }})
 
     {% endif %}
 )
 
 , base AS (
 
-    SELECT DISTINCT *
+    SELECT *
     FROM filtered_source
-
-)
-
-, events_with_context_flattened AS (
-
-    SELECT
-      base.*,
-      f.value['schema']::TEXT     AS context_data_schema,
-      f.value['data']             AS context_data
-    FROM base,
-    lateral flatten(input => TRY_PARSE_JSON(contexts), path => 'data') f
 
 )
 
 , column_selection AS (
 
     SELECT
-      events_with_context_flattened.*,
+      base.*,
       -- GitLab Standard Context Columns
       {{
         snowplow_schema_field_aliasing(
@@ -69,7 +64,7 @@ WITH filtered_source as (
           context_name='gitlab_standard',
           field_alias_datatype_list=[
             {'field':'environment'},
-            {'field':'extra', 'formula':"TRY_PARSE_JSON(context_data['extra'])", 'data_type':'variant'},
+            {'field':'extra', 'formula':"TRY_PARSE_JSON(gitlab_standard_context['extra'])", 'data_type':'variant'},
             {'field':'namespace_id', 'data_type':'number'},
             {'field':'plan'},
             {'field':'google_analytics_id'},
@@ -131,7 +126,7 @@ WITH filtered_source as (
             {'field':'experiment', 'alias':'experiment_name'},
             {'field':'key', 'alias':'experiment_context_key'},
             {'field':'variant', 'alias':'experiment_variant'},
-            {'field':'migration_keys', 'formula':"ARRAY_TO_STRING(context_data['migration_keys']::VARIANT, ', ')", 'alias':'experiment_migration_keys'}
+            {'field':'migration_keys', 'formula':"ARRAY_TO_STRING(gitlab_experiment_context['migration_keys']::VARIANT, ', ')", 'alias':'experiment_migration_keys'}
             ]
         )
       }},
@@ -158,7 +153,7 @@ WITH filtered_source as (
             {'field':'gitlab_global_user_id'},
             {'field':'suggestion_source'},
             {'field':'is_invoked', 'data_type':'boolean'},
-            {'field':'options_count', 'formula':"NULLIF(context_data['options_count']::VARCHAR, 'null')", 'data_type':'number', 'alias':'options_count'},
+            {'field':'options_count', 'formula':"NULLIF(code_suggestions_context['options_count']::VARCHAR, 'null')", 'data_type':'number', 'alias':'options_count'},
             {'field':'accepted_option', 'data_type':'int'},
             {'field':'has_advanced_context', 'data_type':'boolean'},
             {'field':'is_direct_connection', 'data_type':'boolean'},
@@ -251,140 +246,20 @@ WITH filtered_source as (
         )
       }}
 
-    FROM events_with_context_flattened
+    FROM base
 
 )
 
-SELECT
-
-  column_selection.event_id,
-  column_selection.derived_tstamp_date,
-
-  MAX(column_selection.gitlab_standard_context)               AS gitlab_standard_context,
-  MAX(column_selection.gitlab_standard_context_schema)        AS gitlab_standard_context_schema,
-  MAX(column_selection.has_gitlab_standard_context)           AS has_gitlab_standard_context,
-  MAX(column_selection.environment)                           AS environment,
-  MAX(column_selection.extra)                                 AS extra,
-  MAX(column_selection.namespace_id)                          AS namespace_id,
-  MAX(column_selection.plan)                                  AS plan,
-  MAX(column_selection.google_analytics_id)                   AS google_analytics_id,
-  MAX(column_selection.google_analytics_client_id)            AS google_analytics_client_id,
-  MAX(column_selection.project_id)                            AS project_id,
-  MAX(column_selection.pseudonymized_user_id)                 AS pseudonymized_user_id,
-  MAX(column_selection.source)                                AS source,
-  MAX(column_selection.is_gitlab_team_member)                 AS is_gitlab_team_member,
-  MAX(column_selection.feature_enabled_by_namespace_ids)      AS feature_enabled_by_namespace_ids,
-  COALESCE(MAX(column_selection.instance_version), MAX(column_selection.gitlab_instance_version))
-                                                              AS instance_version,
-  MAX(column_selection.correlation_id)                        AS correlation_id,
-  MAX(column_selection.interface)                             AS interface,
-  MAX(column_selection.client_type)                           AS client_type,
-  MAX(column_selection.client_name)                           AS client_name,
-  MAX(column_selection.client_version)                        AS client_version,
-  MAX(column_selection.feature_category)                      AS feature_category,
-  MAX(column_selection.total_tokens)                          AS total_tokens,
-  MAX(column_selection.model_provider)                        AS model_provider,
-
-  MAX(column_selection.web_page_context)                      AS web_page_context,
-  MAX(column_selection.web_page_context_schema)               AS web_page_context_schema,
-  MAX(column_selection.has_web_page_context)                  AS has_web_page_context,
-  MAX(column_selection.web_page_id)                           AS web_page_id,
-
-  MAX(column_selection.gitlab_experiment_context)             AS gitlab_experiment_context,
-  MAX(column_selection.gitlab_experiment_context_schema)      AS gitlab_experiment_context_schema,
-  MAX(column_selection.has_gitlab_experiment_context)         AS has_gitlab_experiment_context,
-  MAX(column_selection.experiment_name)                       AS experiment_name,
-  MAX(column_selection.experiment_context_key)                AS experiment_context_key,
-  MAX(column_selection.experiment_variant)                    AS experiment_variant,
-  MAX(column_selection.experiment_migration_keys)             AS experiment_migration_keys,
-
-  MAX(column_selection.code_suggestions_context)              AS code_suggestions_context,
-  MAX(column_selection.code_suggestions_context_schema)       AS code_suggestions_context_schema,
-  MAX(column_selection.has_code_suggestions_context)          AS has_code_suggestions_context,
-  COALESCE(MAX(column_selection.gsc_model_engine), MAX(column_selection.model_engine))
-                                                              AS model_engine,
-  COALESCE(MAX(column_selection.gsc_model_name), MAX(column_selection.model_name))
-                                                              AS model_name,
-  MAX(column_selection.prefix_length)                         AS prefix_length,
-  MAX(column_selection.suffix_length)                         AS suffix_length,
-  MAX(column_selection.language)                              AS language,
-  MAX(column_selection.user_agent)                            AS user_agent,
-  COALESCE(MAX(column_selection.gsc_delivery_type),MAX(column_selection.delivery_type))
-                                                              AS delivery_type,
-  MAX(column_selection.api_status_code)                       AS api_status_code,
-  MAX(column_selection.duo_namespace_ids)                     AS duo_namespace_ids,
-  MAX(column_selection.saas_namespace_ids)                    AS saas_namespace_ids,
-  MAX(column_selection.namespace_ids)                         AS namespace_ids,
-  COALESCE(MAX(column_selection.gsc_instance_id),MAX(column_selection.instance_id))
-                                                              AS instance_id,
-  COALESCE(MAX(column_selection.gsc_host_name), MAX(column_selection.host_name))
-                                                              AS host_name,
-  MAX(column_selection.is_streaming)                          AS is_streaming,
-  COALESCE(MAX(column_selection.global_user_id), MAX(column_selection.gitlab_global_user_id))
-                                                              AS gitlab_global_user_id,
-  MAX(column_selection.suggestion_source)                     AS suggestion_source,
-  MAX(column_selection.is_invoked)                            AS is_invoked,
-  MAX(column_selection.options_count)                         AS options_count,
-  MAX(column_selection.accepted_option)                       AS accepted_option,
-  MAX(column_selection.has_advanced_context)                  AS has_advanced_context,
-  MAX(column_selection.is_direct_connection)                  AS is_direct_connection,
-  MAX(column_selection.total_context_size_bytes)              AS total_context_size_bytes,
-  MAX(column_selection.content_above_cursor_size_bytes)       AS content_above_cursor_size_bytes,
-  MAX(column_selection.content_below_cursor_size_bytes)       AS content_below_cursor_size_bytes,
-  MAX(column_selection.context_items)                         AS context_items,
-  ARRAY_SIZE(MAX(column_selection.context_items))             AS context_items_count,
-  COALESCE(MAX(column_selection.gsc_input_tokens), MAX(column_selection.input_tokens))
-                                                              AS input_tokens,
-  COALESCE(MAX(column_selection.gsc_output_tokens), MAX(column_selection.output_tokens))
-                                                              AS output_tokens,
-  MAX(column_selection.context_tokens_sent)                   AS context_tokens_sent,
-  MAX(column_selection.context_tokens_used)                   AS context_tokens_used,
-  MAX(column_selection.debounce_interval)                     AS debounce_interval,
-  MAX(column_selection.region)                                AS region,
-  MAX(column_selection.resolution_strategy)                   AS resolution_strategy,
-
-  MAX(column_selection.ide_extension_version_context)         AS ide_extension_version_context,
-  MAX(column_selection.ide_extension_version_context_schema)  AS ide_extension_version_context_schema,
-  MAX(column_selection.has_ide_extension_version_context)     AS has_ide_extension_version_context,
-  MAX(column_selection.extension_name)                        AS extension_name,
-  MAX(column_selection.extension_version)                     AS extension_version,
-  MAX(column_selection.ide_name)                              AS ide_name,
-  MAX(column_selection.ide_vendor)                            AS ide_vendor,
-  MAX(column_selection.ide_version)                           AS ide_version,
-  MAX(column_selection.language_server_version)               AS language_server_version,
-
-  MAX(column_selection.gitlab_service_ping_context)           AS gitlab_service_ping_context,
-  MAX(column_selection.gitlab_service_ping_context_schema)    AS gitlab_service_ping_context_schema,
-  MAX(column_selection.has_gitlab_service_ping_context)       AS has_gitlab_service_ping_context,
-  MAX(column_selection.redis_event_name)                      AS redis_event_name,
-  MAX(column_selection.key_path)                              AS key_path,
-  MAX(column_selection.data_source)                           AS data_source,
-
-  MAX(column_selection.performance_timing_context)            AS performance_timing_context,
-  MAX(column_selection.performance_timing_context_schema)     AS performance_timing_context_schema,
-  MAX(column_selection.has_performance_timing_context)        AS has_performance_timing_context,
-  MAX(column_selection.connect_end)                           AS connect_end,
-  MAX(column_selection.connect_start)                         AS connect_start,
-  MAX(column_selection.dom_complete)                          AS dom_complete,
-  MAX(column_selection.dom_content_loaded_event_end)          AS dom_content_loaded_event_end,
-  MAX(column_selection.dom_content_loaded_event_start)        AS dom_content_loaded_event_start,
-  MAX(column_selection.dom_interactive)                       AS dom_interactive,
-  MAX(column_selection.dom_loading)                           AS dom_loading,
-  MAX(column_selection.domain_lookup_end)                     AS domain_lookup_end,
-  MAX(column_selection.domain_lookup_start)                   AS domain_lookup_start,
-  MAX(column_selection.fetch_start)                           AS fetch_start,
-  MAX(column_selection.load_event_end)                        AS load_event_end,
-  MAX(column_selection.load_event_start)                      AS load_event_start,
-  MAX(column_selection.navigation_start)                      AS navigation_start,
-  MAX(column_selection.redirect_end)                          AS redirect_end,
-  MAX(column_selection.redirect_start)                        AS redirect_start,
-  MAX(column_selection.request_start)                         AS request_start,
-  MAX(column_selection.response_end)                          AS response_end,
-  MAX(column_selection.response_start)                        AS response_start,
-  MAX(column_selection.secure_connection_start)               AS secure_connection_start,
-  MAX(column_selection.unload_event_end)                      AS unload_event_end,
-  MAX(column_selection.unload_event_start)                    AS unload_event_start
-
+SELECT 
+  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens),
+  COALESCE(instance_version, gitlab_instance_version)       AS instance_version,
+  COALESCE(gsc_delivery_type, delivery_type)                AS delivery_type,
+  COALESCE(gsc_instance_id, instance_id)                    AS instance_id,
+  COALESCE(gsc_host_name, host_name)                        AS host_name,
+  COALESCE(global_user_id, gitlab_global_user_id)           AS gitlab_global_user_id,
+  ARRAY_SIZE(context_items)                                 AS context_items_count,
+  COALESCE(gsc_model_engine, model_engine)                  AS model_engine,
+  COALESE(gsc_model_name, model_name)                       AS model_name,
+  COALESCE(gsc_input_tokens, input_tokens)                  AS input_tokens,
+  COALESCE(gsc_output_tokens, output_tokens)                AS output_tokens
 FROM column_selection
-GROUP BY 1,2
-

@@ -1,24 +1,34 @@
 """
-Script to extract tickets data from Zendesk API.
+Script to extract tickets data from Zendesk API and load directly to Snowflake.
+Uses the Incremental Export API for reliable ticket extraction.
+Supports full refresh from a specific start date.
+Automatically uses temporary table with final swap for full refreshes.
 """
 
-import logging
 import os
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import pandas as pd
 import requests
-from gitlabdata.orchestration_utils import dataframe_uploader, snowflake_engine_factory
+from gitlabdata.orchestration_utils import dataframe_uploader
 
-# Set up logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[logging.StreamHandler(sys.stdout)],
+from zendesk_utils import (
+    get_logger,
+    get_time_filter,
+    create_auth,
+    setup_target_table,
+    swap_tables,
+    upload_to_snowflake,
+    fetch_api_page,
+    filter_items_by_timestamp,
+    MAX_EMPTY_PAGES,
+    UPLOAD_THRESHOLD,
 )
-logger = logging.getLogger("zendesk_tickets_extraction")
+
+# Set up logger
+logger = get_logger("zendesk_tickets_extraction")
 
 # Get environment variables
 ZENDESK_API_URL = os.environ.get("ZENDESK_API_URL")
@@ -38,85 +48,9 @@ FULL_REFRESH_START_DATE = os.environ.get("FULL_REFRESH_START_DATE")
 config_dict = os.environ.copy()
 
 # Constants
-BATCH_SIZE = 100  # Maximum recommended for Zendesk API show_many endpoint
-MAX_RETRIES = 5
-RETRY_WAIT_TIME = 60  # seconds to wait between retries
-UPLOAD_THRESHOLD = (
-    30000  # Number of records to accumulate before uploading to Snowflake
-)
 SCHEMA_NAME = "tap_zendesk"
 TABLE_NAME = "tickets"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
-
-
-def get_time_filter():
-    """
-    Create a time filter for the Zendesk API based on execution date and refresh mode
-    Supports custom start date for full refresh
-
-    Returns:
-        tuple: (start_time, end_time) in the format required by Zendesk API
-    """
-    # If full refresh, use the custom start date if provided, otherwise use default
-    if FULL_REFRESH:
-        if FULL_REFRESH_START_DATE:
-            try:
-                # Parse the custom start date
-                start_time = datetime.strptime(FULL_REFRESH_START_DATE, "%Y-%m-%d")
-                logger.info(
-                    f"Full refresh - retrieving tickets from custom date: {FULL_REFRESH_START_DATE}"
-                )
-            except ValueError:
-                logger.warning(
-                    f"Invalid FULL_REFRESH_START_DATE format: {FULL_REFRESH_START_DATE}. Expected YYYY-MM-DD. Using default start date."
-                )
-                # Default to beginning of 2013 if custom date is invalid
-                start_time = datetime(2013, 1, 1)
-                logger.info(
-                    f"Full refresh mode, retrieving tickets from date: {start_time.strftime('%Y-%m-%d')}"
-                )
-        else:
-            # Default to beginning of 2013 if no custom date
-            start_time = datetime(2013, 1, 1)
-            logger.info(
-                f"Full refresh mode - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
-            )
-
-        end_time = datetime.utcnow()
-    else:
-        logger.info("Incremental refresh mode - retrieving only recent tickets")
-        if not EXECUTION_DATE or not NEXT_EXECUTION_DATE:
-            # Default to last 24 hours if execution dates are not provided
-            end_time = datetime.utcnow()
-            start_time = end_time - timedelta(days=1)
-        else:
-            # Use Airflow execution dates
-            start_time = datetime.strptime(EXECUTION_DATE, "%Y-%m-%d")
-            end_time = datetime.strptime(NEXT_EXECUTION_DATE, "%Y-%m-%d")
-
-    # Convert to Unix timestamp for Incremental API
-    start_timestamp = int(start_time.timestamp())
-    end_timestamp = int(end_time.timestamp())
-
-    # Also create string versions for logging
-    start_time_str = start_time.strftime("%Y-%m-%dT%H:%M:%SZ")
-    end_time_str = end_time.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    return start_time_str, end_time_str, start_timestamp, end_timestamp
-
-
-def create_auth():
-    """
-    Create the authentication tuple for the Zendesk API
-
-    Returns:
-        tuple: (username, api_token)
-    """
-    if not ZENDESK_API_EMAIL or not ZENDESK_API_TOKEN:
-        logger.error("Zendesk API credentials are not set")
-        sys.exit(1)
-
-    return (f"{ZENDESK_API_EMAIL}/token", ZENDESK_API_TOKEN)
 
 
 def get_custom_field_values(auth):
@@ -152,134 +86,15 @@ def get_custom_field_values(auth):
                 if "value" in option:
                     custom_field_values.append(option["value"])
 
-            logger.info(f"Retrieved {len(custom_field_values)} custom field values")
+            logger.info("Retrieved %s custom field values", len(custom_field_values))
         else:
             logger.info("No custom field options found for Transaction issue type")
 
-    except requests.exceptions.RequestException as e:
-        logger.warning(f"Error fetching custom field values: {str(e)}")
+    except requests.exceptions.RequestException as request_error:
+        logger.warning("Error fetching custom field values: %s", str(request_error))
         logger.info("Continuing without custom field values")
 
     return custom_field_values
-
-
-def setup_target_table():
-    """
-    Set up the target table based on refresh mode.
-    If full refresh, create or truncate a temp table.
-    If incremental, use the main table directly.
-
-    Returns:
-        tuple: (schema_name, table_name, loader_engine)
-    """
-    loader_engine = snowflake_engine_factory(config_dict, "LOADER")
-    target_schema = SCHEMA_NAME
-
-    if FULL_REFRESH:
-        # For full refresh, always use temporary table
-        target_table = TEMP_TABLE_NAME
-        logger.info(
-            f"Full refresh mode: Using temporary table {target_schema}.{target_table}"
-        )
-
-        with loader_engine.connect() as connection:
-            # Check if temp table exists
-            result = connection.execute(
-                f"""
-                SELECT COUNT(*)
-                FROM INFORMATION_SCHEMA.TABLES
-                WHERE TABLE_SCHEMA = '{target_schema}'
-                AND TABLE_NAME = '{target_table}'
-            """
-            ).fetchone()
-
-            if result[0] > 0:
-                # Truncate existing temp table
-                logger.info(
-                    f"Truncating existing temporary table {target_schema}.{target_table}"
-                )
-                connection.execute(f"TRUNCATE TABLE {target_schema}.{target_table}")
-            else:
-                # Create temp table like the main table
-                logger.info(f"Creating temporary table {target_schema}.{target_table}")
-                connection.execute(
-                    f"""
-                    CREATE TABLE IF NOT EXISTS {target_schema}.{target_table}
-                    LIKE {target_schema}.{TABLE_NAME}
-                """
-                )
-    else:
-        # For incremental refresh, use the main table directly
-        target_table = TABLE_NAME
-        logger.info(
-            f"Incremental refresh mode: Using main table {target_schema}.{target_table}"
-        )
-
-    return target_schema, target_table, loader_engine
-
-
-def swap_tables(loader_engine):
-    """
-    Swap the temporary table with the main table
-
-    Args:
-        loader_engine: Snowflake engine for executing SQL
-    """
-    if not FULL_REFRESH:
-        # No need to swap for incremental updates
-        return
-
-    try:
-        logger.info(f"Starting table swap: {TEMP_TABLE_NAME} -> {TABLE_NAME}")
-
-        with loader_engine.connect() as connection:
-
-            connection.execute(f"USE SCHEMA {SCHEMA_NAME}")
-            # Begin transaction
-            connection.execute("BEGIN")
-
-            # Rename existing table to _old
-            logger.info(f"Renaming {TABLE_NAME} to {TABLE_NAME}_old")
-            connection.execute(
-                f"""
-                ALTER TABLE {SCHEMA_NAME}.{TABLE_NAME} 
-                RENAME TO {TABLE_NAME}_old
-            """
-            )
-
-            # Rename temp table to main table
-            logger.info(f"Renaming {TEMP_TABLE_NAME} to {TABLE_NAME}")
-            connection.execute(
-                f"""
-                ALTER TABLE {SCHEMA_NAME}.{TEMP_TABLE_NAME}
-                RENAME TO {TABLE_NAME}
-            """
-            )
-
-            # Drop old table
-            logger.info(f"Dropping {TABLE_NAME}_old")
-            connection.execute(
-                f"""
-                DROP TABLE {SCHEMA_NAME}.{TABLE_NAME}_old
-            """
-            )
-
-            # Commit transaction
-            connection.execute("COMMIT")
-
-            logger.info("Table swap completed successfully")
-    except Exception as e:
-        logger.error(f"Error during table swap: {str(e)}")
-
-        # Try to rollback
-        try:
-            with loader_engine.connect() as connection:
-                connection.execute("ROLLBACK")
-                logger.info("Transaction rolled back")
-        except Exception as rollback_error:
-            logger.error(f"Error during rollback: {str(rollback_error)}")
-
-        sys.exit(1)
 
 
 def get_all_tickets(
@@ -317,7 +132,6 @@ def get_all_tickets(
     accumulated_tickets = []
     total_uploaded = 0
     empty_pages_count = 0
-    MAX_EMPTY_PAGES = 3  # Maximum number of consecutive empty pages before stopping
 
     # Use the incremental API starting from start_timestamp
     base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets.json"
@@ -332,123 +146,88 @@ def get_all_tickets(
 
     # Process each page from the API
     while next_page:
-        retry_count = 0
-        success = False
+        # Fetch a page of tickets
+        tickets, next_page_url, success = fetch_api_page(
+            logger, next_page_url, base_url, params, auth, page_count + 1, "ticket"
+        )
 
-        while not success and retry_count < MAX_RETRIES:
-            try:
-                page_count += 1
-                logger.info("Retrieving page %s of tickets", page_count)
+        if not success:
+            next_page = False
+            continue
 
-                # Use next_page_url if available, otherwise use base URL with params
-                if next_page_url:
-                    response = requests.get(next_page_url, auth=auth)
-                else:
-                    response = requests.get(base_url, params=params, auth=auth)
+        page_count += 1
 
-                response.raise_for_status()
-                data = response.json()
+        # Filter by end timestamp
+        filtered_tickets = filter_items_by_timestamp(
+            tickets, end_timestamp, "updated_at"
+        )
 
-                # Get tickets from this page
-                tickets = data.get("tickets", [])
+        # Check if we got any tickets after filtering
+        if len(filtered_tickets) == 0:
+            empty_pages_count += 1
+            logger.info(
+                "Retrieved 0 tickets (Page %s). Empty pages in a row: %s",
+                page_count,
+                empty_pages_count,
+            )
 
-                # Filter by end timestamp
-                filtered_tickets = []
-                for ticket in tickets:
-                    updated_at = ticket.get("updated_at")
-                    if updated_at:
-                        updated_time = datetime.strptime(
-                            updated_at, "%Y-%m-%dT%H:%M:%SZ"
-                        )
-                        updated_timestamp = int(updated_time.timestamp())
-
-                        if updated_timestamp <= end_timestamp:
-                            filtered_tickets.append(ticket)
-
-                # Check if we got any tickets after filtering
-                if len(filtered_tickets) == 0:
-                    empty_pages_count += 1
-                    logger.info(
-                        "Retrieved 0 tickets (Page %s). Empty pages in a row: %s",
-                        page_count,
-                        empty_pages_count,
-                    )
-
-                    # If we've hit our limit of empty pages, stop
-                    if empty_pages_count >= MAX_EMPTY_PAGES:
-                        logger.info(
-                            "Received %s empty pages in a row. Stopping extraction.",
-                            MAX_EMPTY_PAGES,
-                        )
-                        next_page = False
-                        break
-                else:
-                    # Reset empty pages counter when we find data
-                    empty_pages_count = 0
-
-                    # Add to our collection
-                    ticket_ids.extend([ticket["id"] for ticket in filtered_tickets])
-                    accumulated_tickets.extend(filtered_tickets)
-
-                    logger.info(
-                        "Retrieved %s tickets (Page %s). Total accumulated: %s",
-                        len(filtered_tickets),
-                        page_count,
-                        len(accumulated_tickets),
-                    )
-
-                # If we've accumulated enough tickets, process and upload them
-                if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
-                    logger.info(
-                        "Reached upload threshold of %s tickets. Processing and uploading batch.",
-                        UPLOAD_THRESHOLD,
-                    )
-
-                    # Process tickets directly since we already have the full ticket data
-                    df = process_tickets_direct(
-                        accumulated_tickets, get_custom_field_values(auth)
-                    )
-
-                    # Upload to Snowflake
-                    upload_to_snowflake(df, target_schema, target_table, loader_engine)
-
-                    # Update metrics
-                    total_uploaded += len(accumulated_tickets)
-                    logger.info(
-                        "Uploaded %s tickets. Total uploaded so far: %s",
-                        len(accumulated_tickets),
-                        total_uploaded,
-                    )
-
-                    # Clear accumulated tickets to free memory
-                    accumulated_tickets = []
-
-                # Check for the next_page URL
-                next_page_url = data.get("next_page")
-                if not next_page_url:
-                    next_page = False
-                    logger.info("No more pages to fetch")
-                else:
-                    logger.info("Found next page URL")
-
-                success = True
-
-            except requests.exceptions.RequestException as request_error:
-                retry_count += 1
-                logger.warning(
-                    "Error fetching tickets: %s. Retry %s/%s",
-                    str(request_error),
-                    retry_count,
-                    MAX_RETRIES,
+            # If we've hit our limit of empty pages, stop
+            if empty_pages_count >= MAX_EMPTY_PAGES:
+                logger.info(
+                    "Received %s empty pages in a row. Stopping extraction.",
+                    MAX_EMPTY_PAGES,
                 )
+                next_page = False
+                continue
+        else:
+            # Reset empty pages counter when we find data
+            empty_pages_count = 0
 
-                if retry_count >= MAX_RETRIES:
-                    logger.error("Max retries reached. Moving on.")
-                    next_page = False
-                    break
+            # Add to our collection
+            ticket_ids.extend([ticket["id"] for ticket in filtered_tickets])
+            accumulated_tickets.extend(filtered_tickets)
 
-                # Sleep before retrying
-                time.sleep(RETRY_WAIT_TIME)
+            logger.info(
+                "Retrieved %s tickets (Page %s). Total accumulated: %s",
+                len(filtered_tickets),
+                page_count,
+                len(accumulated_tickets),
+            )
+
+        # If we've accumulated enough tickets, process and upload them
+        if len(accumulated_tickets) >= UPLOAD_THRESHOLD:
+            logger.info(
+                "Reached upload threshold of %s tickets. Processing and uploading batch.",
+                UPLOAD_THRESHOLD,
+            )
+
+            # Process tickets directly since we already have the full ticket data
+            df = process_tickets_direct(
+                accumulated_tickets, get_custom_field_values(auth)
+            )
+
+            # Upload to Snowflake
+            uploaded_count = upload_to_snowflake(
+                logger, df, target_schema, target_table, loader_engine
+            )
+
+            # Update metrics
+            total_uploaded += uploaded_count
+            logger.info(
+                "Uploaded %s tickets. Total uploaded so far: %s",
+                uploaded_count,
+                total_uploaded,
+            )
+
+            # Clear accumulated tickets to free memory
+            accumulated_tickets = []
+
+        # Check if we're done
+        if not next_page_url:
+            next_page = False
+            logger.info("No more pages to fetch")
+        else:
+            logger.info("Found next page URL")
 
         # Sleep between pages to avoid rate limiting
         time.sleep(1)
@@ -464,13 +243,15 @@ def get_all_tickets(
         df = process_tickets_direct(accumulated_tickets, get_custom_field_values(auth))
 
         # Upload to Snowflake
-        upload_to_snowflake(df, target_schema, target_table, loader_engine)
+        uploaded_count = upload_to_snowflake(
+            logger, df, target_schema, target_table, loader_engine
+        )
 
         # Update metrics
-        total_uploaded += len(accumulated_tickets)
+        total_uploaded += uploaded_count
         logger.info(
             "Uploaded final batch of %s tickets. Total uploaded: %s",
-            len(accumulated_tickets),
+            uploaded_count,
             total_uploaded,
         )
 
@@ -493,7 +274,7 @@ def process_tickets_direct(tickets, custom_field_values):
     Returns:
         pd.DataFrame: Processed DataFrame
     """
-    logger.info(f"Processing {len(tickets)} tickets from incremental API")
+    logger.info("Processing %s tickets from incremental API", len(tickets))
 
     if not tickets:
         logger.warning("No tickets data to process")
@@ -524,14 +305,17 @@ def process_tickets_in_chunks(tickets, custom_field_values):
     Returns:
         pd.DataFrame: Processed DataFrame
     """
-    logger.info(f"Processing {len(tickets)} tickets in chunks")
+    logger.info("Processing %s tickets in chunks", len(tickets))
     chunk_size = 5000
     all_processed_dfs = []
 
     for i in range(0, len(tickets), chunk_size):
         chunk = tickets[i : i + chunk_size]
         logger.info(
-            f"Processing chunk {i//chunk_size + 1}/{(len(tickets) + chunk_size - 1)//chunk_size} ({len(chunk)} tickets)"
+            "Processing chunk %s/%s (%s tickets)",
+            i // chunk_size + 1,
+            (len(tickets) + chunk_size - 1) // chunk_size,
+            len(chunk),
         )
 
         # Create DataFrame for this chunk
@@ -542,17 +326,19 @@ def process_tickets_in_chunks(tickets, custom_field_values):
         processed_chunk = transform_tickets_dataframe(df_chunk, custom_field_values)
         all_processed_dfs.append(processed_chunk)
 
-        logger.info(f"Completed processing chunk {i//chunk_size + 1}")
+        logger.info("Completed processing chunk %s", i // chunk_size + 1)
 
     # Combine all processed chunks
     if all_processed_dfs:
         result_df = pd.concat(all_processed_dfs, ignore_index=True)
         logger.info(
-            f"Combined {len(all_processed_dfs)} chunks into final dataframe of {len(result_df)} records"
+            "Combined %s chunks into final dataframe of %s records",
+            len(all_processed_dfs),
+            len(result_df),
         )
         return result_df
-    else:
-        return pd.DataFrame()
+
+    return pd.DataFrame()
 
 
 def transform_tickets_dataframe(df_tickets, custom_field_values):
@@ -671,24 +457,24 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
         }
 
         # Process custom fields
-        CUSTOM_FIELDS = row_data["CUSTOM_FIELDS"] or []
-        CUSTOM_FIELDS_OUT = []
+        custom_fields = row_data["CUSTOM_FIELDS"] or []
+        custom_fields_out = []
 
-        for key in CUSTOM_FIELDS:
+        for key in custom_fields:
             if key.get("id") is None and key.get("value") is None:
                 continue
-            else:
-                # Check if the value matches any of the custom field values we're interested in
-                if key.get("value") in custom_field_values:
-                    CUSTOM_FIELDS_DICT_REC = {
-                        "id": key.get("id"),
-                        "value": key.get("value"),
-                    }
-                    CUSTOM_FIELDS_OUT.append(CUSTOM_FIELDS_DICT_REC)
+
+            # Check if the value matches any of the custom field values we're interested in
+            if key.get("value") in custom_field_values:
+                custom_field_dict = {
+                    "id": key.get("id"),
+                    "value": key.get("value"),
+                }
+                custom_fields_out.append(custom_field_dict)
 
         # Ensure we have at least one custom field entry, even if empty
-        if len(CUSTOM_FIELDS_OUT) == 0:
-            CUSTOM_FIELDS_OUT = [{}]
+        if len(custom_fields_out) == 0:
+            custom_fields_out = [{}]
 
         # Create the row list in the exact same order as the original implementation
         row_list = [
@@ -698,7 +484,7 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
             row_data["BRAND_ID"],
             row_data["COLLABORATOR_IDS"],
             row_data["CREATED_AT"],
-            CUSTOM_FIELDS_OUT,
+            custom_fields_out,
             None,  # DESCRIPTION - explicitly set to None as in original
             row_data["DUE_AT"],
             row_data["EMAIL_CC_IDS"],
@@ -790,63 +576,8 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
             via = via.replace("None", "'null'")
             output_df.at[index, "VIA"] = via
 
-    logger.info(f"Processed {len(output_df)} tickets records")
+    logger.info("Processed %s tickets records", len(output_df))
     return output_df
-
-
-def upload_to_snowflake(df, schema_name, table_name, loader_engine):
-    """
-    Upload processed data to Snowflake using the existing utilities
-
-    Args:
-        df (pd.DataFrame): DataFrame to upload
-        schema_name (str): Schema name
-        table_name (str): Table name
-        loader_engine: Snowflake engine
-    """
-    if df.empty:
-        logger.warning("No data to upload to Snowflake")
-        return
-
-    try:
-        logger.info(f"Uploading {len(df)} records to {schema_name}.{table_name}")
-
-        # For large dataframes, upload in chunks to avoid timeouts
-        if len(df) > 10000:
-            logger.info(f"Uploading {len(df)} records to Snowflake in chunks")
-            chunk_size = 10000
-            for i in range(0, len(df), chunk_size):
-                chunk = df.iloc[i : i + chunk_size]
-                logger.info(
-                    f"Uploading chunk {i//chunk_size + 1}/{(len(df) + chunk_size - 1)//chunk_size} ({len(chunk)} records)"
-                )
-
-                dataframe_uploader(
-                    chunk,
-                    loader_engine,
-                    table_name=table_name,
-                    schema=schema_name,
-                    if_exists="append",
-                    add_uploaded_at=True,
-                )
-
-                logger.info(f"Completed uploading chunk {i//chunk_size + 1}")
-        else:
-            # Upload data to Snowflake using existing utility
-            dataframe_uploader(
-                df,
-                loader_engine,
-                table_name=table_name,
-                schema=schema_name,
-                if_exists="append",
-                add_uploaded_at=True,
-            )
-
-        logger.info(f"Successfully uploaded tickets data to {schema_name}.{table_name}")
-
-    except Exception as e:
-        logger.error(f"Error uploading to Snowflake: {str(e)}")
-        sys.exit(1)
 
 
 def main():
@@ -856,6 +587,7 @@ def main():
     1. Uses Incremental API for reliable ticket extraction with improved pagination
     2. Supports full refresh from a specific start date
     3. Automatically uses temporary table with swap for full refreshes
+    4. Stops after encountering multiple empty pages in a row
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
@@ -863,7 +595,8 @@ def main():
     if FULL_REFRESH:
         if FULL_REFRESH_START_DATE:
             logger.info(
-                f"Full refresh mode: TRUE (from custom date: {FULL_REFRESH_START_DATE})"
+                "Full refresh mode: TRUE (from custom date: %s)",
+                FULL_REFRESH_START_DATE,
             )
         else:
             logger.info("Full refresh mode: TRUE (from default date)")
@@ -871,16 +604,24 @@ def main():
         logger.info("Full refresh mode: FALSE (incremental mode)")
 
     # Get time filter for the API query
-    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter()
+    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
+        logger,
+        FULL_REFRESH,
+        FULL_REFRESH_START_DATE,
+        EXECUTION_DATE,
+        NEXT_EXECUTION_DATE,
+    )
 
     # Create authentication for API calls
-    auth = create_auth()
+    auth = create_auth(logger, ZENDESK_API_EMAIL, ZENDESK_API_TOKEN)
 
     # Set up target table (temporary for full refresh or main table for incremental)
-    target_schema, target_table, loader_engine = setup_target_table()
+    target_schema, target_table, loader_engine = setup_target_table(
+        logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
+    )
 
     logger.info(
-        f"Extracting tickets updated between {start_time_str} and {end_time_str}"
+        "Extracting tickets updated between %s and %s", start_time_str, end_time_str
     )
 
     # Get ALL tickets using the Incremental API with improved pagination
@@ -898,14 +639,21 @@ def main():
 
     if ticket_ids:
         logger.info(
-            f"Completed extraction with {len(ticket_ids)} unique ticket IDs processed"
+            "Completed extraction with %s unique ticket IDs processed", len(ticket_ids)
         )
     else:
         logger.info("No ticket IDs found to process")
 
     # If full refresh, swap temp table with the main table
     if FULL_REFRESH:
-        swap_tables(loader_engine)
+        swap_tables(
+            logger,
+            loader_engine,
+            SCHEMA_NAME,
+            TABLE_NAME,
+            TEMP_TABLE_NAME,
+            FULL_REFRESH,
+        )
 
     logger.info("Zendesk tickets extraction and loading completed successfully")
 

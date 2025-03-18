@@ -84,6 +84,7 @@ prep_crm_opportunity AS (
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
     {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
 
+
     -- Stage info 
     stage_name,
     stage_name_3plus,
@@ -174,6 +175,7 @@ prep_crm_opportunity AS (
     booked_churned_contraction_deal_count,
     booked_churned_contraction_net_arr,
     forecasted_churn_for_clari,
+    probability,
 
     -- Incremental AND Ratio Metrics
     incremental_acv                                                                    AS iacv,

@@ -5832,15 +5832,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - fmcwilliams:
-      member_of:
-        - analyst_sales
-        - xactly
-        - restricted_safe
-        - clari
-        - zendesk
-      warehouses:
-        - dev_xs
   - vmishra:
       member_of:
         - analyst_core
@@ -7144,10 +7135,6 @@ users:
       can_login: true
       member_of:
         - mdunleavy
-  - fmcwilliams:
-      can_login: true
-      member_of:
-        - fmcwilliams
   - tganga:
       can_login: true
       member_of:

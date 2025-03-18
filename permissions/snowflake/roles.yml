@@ -4916,7 +4916,7 @@ roles:
   - nveenhof:
       member_of:
         - commonroom_sensitive
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - reporting
   - nwingfield:

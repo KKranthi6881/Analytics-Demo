@@ -4,10 +4,24 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
+    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_date', 'dim_date')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+  
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
 
 basis AS (
 
@@ -15,15 +29,19 @@ basis AS (
 
   SELECT
     DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
-    dim_crm_opportunity.subscription_type                     AS subscription_type,
-    SUM(fct_crm_opportunity.amount)                           AS opportunity_amount,
-    COUNT(fct_crm_opportunity.amount)                         AS opportunity_count
+    dim_crm_opportunity_source_and_path.subscription_type AS subscription_type,
+    SUM(fct_crm_opportunity.amount)                 AS opportunity_amount,
+    COUNT(fct_crm_opportunity.amount)               AS opportunity_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity 
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-  WHERE dim_crm_opportunity.is_won = TRUE
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_crm_opportunity_source_and_path
+    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
+  WHERE dim_crm_opportunity_flags.is_won = TRUE
   {{ dbt_utils.group_by(n=2)}}
-  ORDER BY period, dim_crm_opportunity.subscription_type
+  ORDER BY period, subscription_type
 
 ),
 
@@ -52,9 +70,9 @@ final AS (
 )
 
 {{ dbt_audit(
-cte_ref="final",
-created_by="@apiaseczna",
-updated_by="@apiaseczna",
-created_date="2024-05-08",
-updated_date="2024-05-08"
+    cte_ref="final",
+    created_by="@apiaseczna",
+    updated_by="@apiaseczna",
+    created_date="2024-05-08",
+    updated_date="2024-05-08"
 ) }}

@@ -4,25 +4,44 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_date', 'dim_date')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+  
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
 
 standard_booking AS (
 
 /* Prepaid sales_assisted non-ramp booking */
 
   SELECT
-    DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
-    COUNT(fct_crm_opportunity.amount)                         AS standard_booking_count
+    DATE(DATE_TRUNC('month', dim_date.date_actual)) AS period,
+    COUNT(fct_crm_opportunity.amount)               AS standard_booking_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity 
     ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_date
+    ON fct_crm_opportunity.close_date_id = dim_date.date_id
   WHERE dim_crm_opportunity.opportunity_category = 'Standard'
-    AND (dim_crm_opportunity.payment_schedule = 'Prepaid' OR dim_crm_opportunity.payment_schedule = 'AWS Prepay' OR dim_crm_opportunity.payment_schedule = 'GCP Prepay')
-    AND dim_crm_opportunity.is_won = TRUE
-    AND dim_crm_opportunity.is_web_portal_purchase = FALSE
+    AND (dim_crm_opportunity.payment_schedule = 'Prepaid' 
+         OR dim_crm_opportunity.payment_schedule = 'AWS Prepay' 
+         OR dim_crm_opportunity.payment_schedule = 'GCP Prepay')
+    AND dim_crm_opportunity_flags.is_won = TRUE
+    AND dim_crm_opportunity_flags.is_web_portal_purchase = FALSE
   GROUP BY period
   ORDER BY period
 
@@ -33,15 +52,16 @@ all_bookings AS (
 
 /* Select all sales-assisted bookings */
 
-
   SELECT
-    DATE(DATE_TRUNC('month', fct_crm_opportunity.close_date)) AS period,
-    COUNT(fct_crm_opportunity.amount)                         AS all_sales_assisted_booking_count
+    DATE(DATE_TRUNC('month', dim_date.date_actual)) AS period,
+    COUNT(fct_crm_opportunity.amount)               AS all_sales_assisted_booking_count
   FROM fct_crm_opportunity
-  LEFT JOIN dim_crm_opportunity 
-    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
-  WHERE dim_crm_opportunity.is_won = TRUE
-    AND dim_crm_opportunity.is_web_portal_purchase = FALSE
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  LEFT JOIN dim_date
+    ON fct_crm_opportunity.close_date_id = dim_date.date_id
+  WHERE dim_crm_opportunity_flags.is_won = TRUE
+    AND dim_crm_opportunity_flags.is_web_portal_purchase = FALSE
   GROUP BY period
   ORDER BY period
 
@@ -75,9 +95,9 @@ final AS (
 
 
 {{ dbt_audit(
-cte_ref="final",
-created_by="@apiaseczna",
-updated_by="@apiaseczna",
-created_date="2024-05-08",
-updated_date="2024-05-08"
+    cte_ref="final",
+    created_by="@apiaseczna",
+    updated_by="@apiaseczna",
+    created_date="2024-05-08",
+    updated_date="2024-05-08"
 ) }}

@@ -48,6 +48,7 @@
         country,
         postal_code,
         city,
+        COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive,
         created_at::DATE AS created_date
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
@@ -528,6 +529,7 @@
         crm_person.is_cognism_enriched,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
+        marketo_person.is_marketo_person_inactive,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
         commonroom_person.commonroom_id,
@@ -576,7 +578,7 @@
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
     LEFT JOIN rally_person
       ON email_unioned.email=rally_person.email
-    {{dbt_utils.group_by(n=44)}}
+    {{dbt_utils.group_by(n=45)}}
 
 )
 

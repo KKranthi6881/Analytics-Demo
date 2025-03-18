@@ -25,6 +25,7 @@ from zendesk_utils import (
     filter_items_by_timestamp,
     MAX_EMPTY_PAGES,
     UPLOAD_THRESHOLD,
+    SCHEMA_NAME
 )
 
 # Set up logger
@@ -48,7 +49,6 @@ FULL_REFRESH_START_DATE = os.environ.get("FULL_REFRESH_START_DATE")
 config_dict = os.environ.copy()
 
 # Constants
-SCHEMA_NAME = "tap_zendesk"
 TABLE_NAME = "tickets"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
 

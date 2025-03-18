@@ -5,11 +5,10 @@ Supports full refresh from a specific start date.
 Automatically uses temporary table with final swap for full refreshes.
 """
 
+import logging
 import os
 import sys
-import json
 import time
-import logging
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -68,7 +67,7 @@ def get_time_filter():
                 # Parse the custom start date
                 start_time = datetime.strptime(FULL_REFRESH_START_DATE, "%Y-%m-%d")
                 logger.info(
-                    f"Full refresh mode enabled - retrieving tickets from custom date: {FULL_REFRESH_START_DATE}"
+                    f"Full refresh - retrieving tickets from custom date: {FULL_REFRESH_START_DATE}"
                 )
             except ValueError:
                 logger.warning(
@@ -77,13 +76,13 @@ def get_time_filter():
                 # Default to beginning of 2013 if custom date is invalid
                 start_time = datetime(2013, 1, 1)
                 logger.info(
-                    f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
+                    f"Full refresh mode, retrieving tickets from date: {start_time.strftime('%Y-%m-%d')}"
                 )
         else:
             # Default to beginning of 2013 if no custom date
             start_time = datetime(2013, 1, 1)
             logger.info(
-                f"Full refresh mode enabled - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
+                f"Full refresh mode - retrieving tickets from default date: {start_time.strftime('%Y-%m-%d')}"
             )
 
         end_time = datetime.utcnow()
@@ -237,6 +236,8 @@ def swap_tables(loader_engine):
         logger.info(f"Starting table swap: {TEMP_TABLE_NAME} -> {TABLE_NAME}")
 
         with loader_engine.connect() as connection:
+
+            connection.execute(f"USE SCHEMA {SCHEMA_NAME}")
             # Begin transaction
             connection.execute("BEGIN")
 

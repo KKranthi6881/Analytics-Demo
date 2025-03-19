@@ -9,8 +9,7 @@
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
     ('dim_behavior_event', 'dim_behavior_event'),
-    ('dim_crm_account', 'dim_crm_account'),
-    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
+    ('dim_crm_account', 'dim_crm_account')
 ]) }}
 ,
 

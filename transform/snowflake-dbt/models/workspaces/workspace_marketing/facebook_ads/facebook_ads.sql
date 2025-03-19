@@ -12,7 +12,7 @@
     MAX(
       updated_time
     ) OVER (PARTITION BY ad_id ORDER BY updated_time DESC) AS latest_update,
-    latest_update = updated_time AS is_latest
+    IFF(latest_update = updated_time, TRUE, FALSE) AS is_latest
   FROM facebook_ads_ad_history_source
 
 ),current_ads AS (
@@ -25,9 +25,9 @@
   SELECT
     *,
     MAX(
-      _FIVETRAN_SYNCED
-    ) OVER (PARTITION BY creative_id ORDER BY _FIVETRAN_SYNCED DESC) AS latest_update,
-    latest_update = _FIVETRAN_SYNCED AS is_latest
+      _fivetran_synced
+    ) OVER (PARTITION BY creative_id ORDER BY _fivetran_synced DESC) AS latest_update,
+    IFF(latest_update = _fivetran_synced, TRUE, FALSE) AS is_latest
   FROM facebook_ads_creative_history_source
 
 ),current_creatives AS (
@@ -67,7 +67,7 @@ select
     /* Creative Info */
 
     current_creatives.creative_name,
-    current_creatives.OBJECT_TYPE      AS creative_type,
+    current_creatives.object_type      AS creative_type,
     current_creatives.creative_status  AS creative_status,
     current_creatives.page_link,
     current_creatives.body        AS text_ad_text,
@@ -84,6 +84,6 @@ FROM basic_all_levels
 LEFT JOIN current_ads 
   ON basic_all_levels.ad_id = current_ads.ad_id
 LEFT JOIN current_creatives 
-  ON current_ads.CREATIVE_ID = current_creatives.CREATIVE_ID
+  ON current_ads.creative_id = current_creatives.creative_id
 LEFT JOIN fb_pixel_source
   ON basic_all_levels.ad_id = fb_pixel_source.ad_id

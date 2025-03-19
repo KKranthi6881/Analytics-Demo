@@ -6154,6 +6154,18 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  -  ntarinda:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
   - aruhaak:
       member_of:
         - adaptive
@@ -7189,6 +7201,10 @@ users:
       can_login: true
       member_of:
         - ndular
+  - ntarinda:
+      can_login: true
+      member_of:
+        - ntarinda
   - jdleon:
       can_login: true
       member_of:

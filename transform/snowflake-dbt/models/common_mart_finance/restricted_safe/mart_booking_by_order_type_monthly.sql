@@ -68,11 +68,5 @@ final AS (
   LEFT JOIN dim_date ON basis.period = dim_date.date_actual
 
 )
-
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@apiaseczna",
-    updated_by="@apiaseczna",
-    created_date="2024-05-08",
-    updated_date="2024-05-08"
-) }}
+SELECT *
+FROM final

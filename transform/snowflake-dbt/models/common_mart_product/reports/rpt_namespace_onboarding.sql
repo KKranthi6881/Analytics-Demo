@@ -386,7 +386,7 @@ user_registration AS (
 
 ),
 
-ai_wg AS (
+ai_gw AS (
 
   SELECT *
   FROM {{ ref('wk_mart_behavior_structured_event_ai_gateway_flattened') }}

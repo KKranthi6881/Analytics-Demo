@@ -36,7 +36,7 @@ snapshot_dates AS (
 
 opportunity_snapshot_base AS (
 
-  SELECT
+  SELECT DISTINCT
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,

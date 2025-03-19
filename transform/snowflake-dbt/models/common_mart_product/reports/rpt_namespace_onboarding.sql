@@ -386,6 +386,49 @@ user_registration AS (
 
 ),
 
+ai_wg AS (
+
+  SELECT *
+  FROM {{ ref('wk_mart_behavior_structured_event_ai_gateway_flattened') }}
+  WHERE behavior_at::DATE >= '2024-08-03' --date of AI GW data becomes SSOT
+
+),
+
+feature_adoption AS (
+
+  SELECT 
+    namespaces.ultimate_parent_namespace_id,
+    ai_gw.feature_category,
+    MIN(behavior_at::DATE) AS first_feature_adoption_date,
+    DATEDIFF('DAY', namespace_created_date, first_feature_adoption_date) AS days_since_namespace_creation_at_feature_adoption_date
+  FROM namespaces
+  JOIN ai_gw ON ai_gw.enabled_by_ultimate_parent_namespace_id = namespaces.ultimate_parent_namespace_id
+  GROUP BY ALL
+
+),
+
+feature_adoption_grouping AS (
+
+  SELECT
+    ultimate_parent_namespace_id,
+    ARRAY_AGG(
+      OBJECT_CONSTRUCT(
+        'feature_category',
+        feature_category,
+        'first_feature_adoption_date',
+        first_feature_adoption_date,
+        'days_since_namespace_creation_at_feature_adoption_date',
+        days_since_namespace_creation_at_feature_adoption_date
+      )
+    ) WITHIN GROUP (
+      ORDER BY
+        feature_category
+    ) AS features_adoption
+  FROM feature_adoption
+  GROUP BY ALL
+
+),
+
 base AS (
 
   SELECT DISTINCT
@@ -469,6 +512,7 @@ base AS (
       AS days_since_latest_release_event_date,
     stage_adoption_order,
     COALESCE(total_stages_adopted, 0)                                                              AS total_stages_adopted, --stages per ultimate namespace up to current
+    feature_adoption_grouping.features_adoption,--array that includes all features' adoption per namespace
     billable_members.billable_member_count                                                         AS current_billable_member_count,
     storage.storage_gib                                                                            AS current_month_storage_gib,
     first_last_activity.min_event_date                                                             AS first_activity_date,
@@ -503,13 +547,15 @@ base AS (
     ON namespaces.ultimate_parent_namespace_id = team_activation.ultimate_parent_namespace_id
   LEFT JOIN user_registration
     ON namespaces.creator_id = user_registration.user_id
+  LEFT JOIN feature_adoption_grouping
+    ON namespaces.ultimate_parent_namespace_id = feature_adoption_grouping.ultimate_parent_namespace_id
 
 )
 
 {{ dbt_audit(
     cte_ref="base",
     created_by="@snalamaru",
-    updated_by="@cbraza",
+    updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2025-03-10"
+    updated_date="2025-03-19"
 ) }}

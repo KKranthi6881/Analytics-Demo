@@ -334,7 +334,7 @@
       fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.is_mgp_channel_based,
       dim_crm_opportunity_deal.deal_path                                    AS deal_path_name,
-      fct_crm_opportunity.dim_order_type,                                  
+      dim_order_type.order_type_name                                        AS order_type,                                  
       dim_crm_opportunity_source_and_path.sales_qualified_source            AS sales_qualified_source_name,
       dim_crm_opportunity_source_and_path.subscription_type,
       fct_crm_opportunity.closed_buckets,

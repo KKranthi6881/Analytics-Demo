@@ -470,7 +470,9 @@ filtered_source as (
       events_with_flattened_context.client_version,
       events_with_flattened_context.feature_category,
       events_with_flattened_context.region,
-      events_with_flattened_context.resolution_strategies
+      events_with_flattened_context.resolution_strategies,
+      events_with_flattened_context.total_tokens,
+      events_with_flattened_context.model_provider
 
     FROM base
     LEFT JOIN events_with_flattened_context

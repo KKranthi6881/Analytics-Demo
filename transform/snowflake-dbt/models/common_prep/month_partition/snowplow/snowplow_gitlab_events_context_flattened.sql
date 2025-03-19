@@ -83,7 +83,13 @@ filtered_source as (
             {'field':'client_type'},
             {'field':'client_name'},
             {'field':'client_version'},
-            {'field':'feature_category'}
+            {'field':'feature_category'},
+            {'field':'input_tokens', 'data_type':'int', 'alias':'gsc_input_tokens'},
+            {'field':'output_tokens', 'data_type':'int', 'alias':'gsc_output_tokens'},
+            {'field':'total_tokens', 'data_type':'int'},
+            {'field':'model_engine','alias':'gsc_model_engine'},
+            {'field':'model_name','alias':'gsc_model_name'},
+            {'field':'model_provider'}
             ]
         )
       }},
@@ -245,11 +251,15 @@ filtered_source as (
 )
 
 SELECT 
-  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id),
-  COALESCE(instance_version, gitlab_instance_version) AS instance_version,
-  COALESCE(gsc_delivery_type, delivery_type) AS delivery_type,
-  COALESCE(gsc_instance_id, instance_id) AS instance_id,
-  COALESCE(gsc_host_name, host_name) AS host_name,
-  COALESCE(global_user_id, gitlab_global_user_id) AS gitlab_global_user_id,
-  ARRAY_SIZE(context_items)             AS context_items_count
+  * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens),
+  COALESCE(instance_version, gitlab_instance_version)       AS instance_version,
+  COALESCE(gsc_delivery_type, delivery_type)                AS delivery_type,
+  COALESCE(gsc_instance_id, instance_id)                    AS instance_id,
+  COALESCE(gsc_host_name, host_name)                        AS host_name,
+  COALESCE(global_user_id, gitlab_global_user_id)           AS gitlab_global_user_id,
+  ARRAY_SIZE(context_items)                                 AS context_items_count,
+  COALESCE(gsc_model_engine, model_engine)                  AS model_engine,
+  COALESCE(gsc_model_name, model_name)                      AS model_name,
+  COALESCE(gsc_input_tokens, input_tokens)                  AS input_tokens,
+  COALESCE(gsc_output_tokens, output_tokens)                AS output_tokens
 FROM column_selection

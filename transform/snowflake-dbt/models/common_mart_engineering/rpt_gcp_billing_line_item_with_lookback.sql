@@ -272,10 +272,30 @@ For every new category breakout, a new cte is created to join with the previous 
     gcp_billing_hierarchy.level_4
   FROM join_finance_component
   LEFT JOIN {{ ref('gcp_billing_hierarchy')}}
-    ON COALESCE(join_finance_component.full_path, '') LIKE COALESCE(gcp_billing_hierarchy.full_path, '')
-      AND COALESCE(join_finance_component.from_mapping, '') = COALESCE(gcp_billing_hierarchy.from_mapping, '')
-      AND (COALESCE(join_finance_component.infra_label, '') = COALESCE(gcp_billing_hierarchy.infra_label, '') OR gcp_billing_hierarchy.infra_label IS NULL)
-      AND (COALESCE(join_finance_component.gcp_project_id, '') = COALESCE(gcp_billing_hierarchy.gcp_project_id, '') OR gcp_billing_hierarchy.gcp_project_id IS NULL)
+    ON
+        -- Match on project ID (if specified in mapping)
+        (
+            join_finance_component.gcp_project_id IS NULL 
+            OR gcp_billing_hierarchy.gcp_project_id LIKE join_finance_component.gcp_project_id
+        )
+        
+        -- Match on from_mapping (if specified in mapping)
+        AND (
+            join_finance_component.from_mapping IS NULL 
+            OR gcp_billing_hierarchy.from_mapping = join_finance_component.from_mapping
+        )
+      
+        -- Match on infrastructure label (if specified in mapping)
+        AND (
+            join_finance_component.infra_label IS NULL 
+            OR COALESCE(gcp_billing_hierarchy.infra_label, '') = join_finance_component.infra_label
+        )
+        
+        -- Match on full path (with wildcard support if specified in mapping)
+        AND (
+            join_finance_component.full_path IS NULL 
+            OR COALESCE(gcp_billing_hierarchy.full_path, '') LIKE join_finance_component.full_path
+        )
 
 )
 

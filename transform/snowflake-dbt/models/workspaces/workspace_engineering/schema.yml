@@ -548,20 +548,6 @@ models:
         description: Ratio of mrs to employees
       - name: granularity_level
         description: Department or group
-  - name: rpt_gcp_billing_infra_mapping_day
-    description: '{{ doc("finops_pipeline_desc_infra") }}'
-  - name: rpt_gcp_billing_pl_day
-    description: '{{ doc("finops_pipeline_desc_pl_day") }}'
-  - name: combined_pl_mapping
-    description: '{{ doc("finops_pipeline_desc_combined") }}'
-  - name: haproxy_backend_pl
-    description: '{{ doc("finops_pipeline_desc_haproxy_backend_pl") }}'
-  - name: haproxy_backend_ratio_daily
-    description: '{{ doc("finops_pipeline_desc_haproxy_backend_ratio") }}'
-  - name: infralabel_pl
-    description: '{{ doc("finops_pipeline_desc_infralabel_pl") }}'
-  - name: projects_pl
-    description: '{{ doc("finops_pipeline_desc_projects_pl") }}'
   - name: internal_notes
     description: Table containing Gitlab.com notes from Epics, Issues and Merge
       Requests. It includes the namespace ID and the ultimate parent namespace

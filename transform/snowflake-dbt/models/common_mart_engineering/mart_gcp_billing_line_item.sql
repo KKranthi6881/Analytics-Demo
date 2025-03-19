@@ -186,14 +186,51 @@ WITH export AS (
     )                                                                                        AS priority
   FROM billing_base
   LEFT JOIN combined_pl_mapping 
-    ON combined_pl_mapping.date_day = billing_base.day
-      AND COALESCE(billing_base.gcp_project_id, 'null') LIKE COALESCE(combined_pl_mapping.gcp_project_id, COALESCE(billing_base.gcp_project_id, ''))
-        AND COALESCE(combined_pl_mapping.gcp_service_description, billing_base.gcp_service_description) = billing_base.gcp_service_description
-         AND COALESCE(combined_pl_mapping.gcp_sku_description, billing_base.gcp_sku_description) = billing_base.gcp_sku_description
-           AND COALESCE(combined_pl_mapping.infra_label, COALESCE(billing_base.infra_label, '')) = COALESCE(billing_base.infra_label, '')
-             AND COALESCE(combined_pl_mapping.env_label, COALESCE(billing_base.env_label, '')) = COALESCE(billing_base.env_label, '')
-               AND COALESCE(combined_pl_mapping.runner_label, COALESCE(billing_base.runner_label, '')) = COALESCE(billing_base.runner_label, '')
-                 AND COALESCE(billing_base.full_path, '') LIKE COALESCE(combined_pl_mapping.full_path, COALESCE(billing_base.full_path, ''))
+    ON
+        -- Match on date (required)
+         billing_base.day = combined_pl_mapping.date_day
+        
+        -- Match on project ID (if specified in mapping)
+        AND (
+            combined_pl_mapping.gcp_project_id IS NULL 
+            OR billing_base.gcp_project_id LIKE combined_pl_mapping.gcp_project_id
+        )
+        
+        -- Match on service description (if specified in mapping)
+        AND (
+            combined_pl_mapping.gcp_service_description IS NULL 
+            OR billing_base.gcp_service_description = combined_pl_mapping.gcp_service_description
+        )
+        
+        -- Match on SKU description (if specified in mapping)
+        AND (
+            combined_pl_mapping.gcp_sku_description IS NULL 
+            OR billing_base.gcp_sku_description = combined_pl_mapping.gcp_sku_description
+        )
+        
+        -- Match on infrastructure label (if specified in mapping)
+        AND (
+            combined_pl_mapping.infra_label IS NULL 
+            OR COALESCE(billing_base.infra_label, '') = combined_pl_mapping.infra_label
+        )
+        
+        -- Match on environment label (if specified in mapping)
+        AND (
+            combined_pl_mapping.env_label IS NULL 
+            OR COALESCE(billing_base.env_label, '') = combined_pl_mapping.env_label
+        )
+        
+        -- Match on runner label (if specified in mapping)
+        AND (
+            combined_pl_mapping.runner_label IS NULL 
+            OR COALESCE(billing_base.runner_label, '') = combined_pl_mapping.runner_label
+        )
+        
+        -- Match on full path (with wildcard support if specified in mapping)
+        AND (
+            combined_pl_mapping.full_path IS NULL 
+            OR COALESCE(billing_base.full_path, '') LIKE combined_pl_mapping.full_path
+        )
 )
 
 SELECT

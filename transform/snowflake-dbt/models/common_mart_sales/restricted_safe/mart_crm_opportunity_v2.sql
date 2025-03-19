@@ -86,7 +86,7 @@ final as (
     dim_crm_opportunity.next_steps,
     dim_crm_opportunity.competitors,
     dim_crm_opportunity.solutions_to_be_replaced,
-    dim_crm_opportunity.professional_services_value,
+    fct_crm_opportunity.professional_services_value,
     dim_crm_opportunity.edu_services_value,
     dim_crm_opportunity.investment_services_value,
     dim_crm_opportunity.primary_solution_architect,

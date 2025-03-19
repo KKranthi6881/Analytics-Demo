@@ -86,7 +86,7 @@
       {{ get_keyed_nulls('sfdc_opportunity.dim_crm_user_id') }}                                                                   AS dim_crm_user_id,
       {{ get_keyed_nulls('prep_crm_account.dim_crm_user_id') }}                                                                   AS dim_crm_account_user_id,
       {{ get_keyed_nulls('order_type.dim_order_type_id') }}                                                                       AS dim_order_type_id,
-      {{ get_keyed_nulls('order_type_current.dim_order_type_id') }}                                                                  AS dim_order_type_current_id,
+      {{ get_keyed_nulls('order_type_current.dim_order_type_id') }}                                                               AS dim_order_type_current_id,
       {{ get_keyed_nulls('dr_partner_engagement.dim_dr_partner_engagement_id') }}                                                 AS dim_dr_partner_engagement_id,
       {{ get_keyed_nulls('alliance_type.dim_alliance_type_id') }}                                                                 AS dim_alliance_type_id,
       {{ get_keyed_nulls('alliance_type_current.dim_alliance_type_id') }}                                                         AS dim_alliance_type_current_id,
@@ -304,6 +304,7 @@
       sfdc_opportunity.booked_churned_contraction_net_arr,
       sfdc_opportunity.renewal_amount,
       sfdc_opportunity.total_contract_value,
+      sfdc_opportunity.professional_services_value,
       sfdc_opportunity.days_in_stage,
       sfdc_opportunity.calculated_age_in_days,
       sfdc_opportunity.days_since_last_activity,
@@ -368,7 +369,7 @@
 {{ dbt_audit(
     cte_ref="final_opportunities",
     created_by="@mcooperDD",
-    updated_by="@rkohnke",
+    updated_by="@chrissharp",
     created_date="2020-11-30",
-    updated_date="2024-12-30"
+    updated_date="2025-03-12"
 ) }}

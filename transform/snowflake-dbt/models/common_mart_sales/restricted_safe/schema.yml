@@ -604,6 +604,8 @@ models:
             description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
           - name: base_account_report_segment
             description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+          - name: potential_seat_count
+            description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
       - v: 2
         columns:
           - name: dim_crm_opportunity_id
@@ -969,6 +971,7 @@ models:
               field: targets_actuals_weekly_snapshot_pk
 
   - name: mart_crm_opportunity_7th_day_weekly_snapshot
+    description: mart model derived from `fct_targets_actuals_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
@@ -979,6 +982,7 @@ models:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot')
               field: crm_opportunity_snapshot_id
   - name: mart_crm_opportunity_7th_day_weekly_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_weekly_snapshot_aggregate_pk
         data_tests:
@@ -989,6 +993,7 @@ models:
               field: opportunity_weekly_snapshot_aggregate_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_daily_snapshot_aggregate_pk
         data_tests:
@@ -1068,4 +1073,5 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
-
+  - name: mart_crm_opportunity_snapshot_vs_live
+    description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.

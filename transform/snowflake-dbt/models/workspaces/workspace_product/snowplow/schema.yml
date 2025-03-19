@@ -121,3 +121,15 @@ models:
         description: ' {{ doc("cloud_connector_engineering_group") }} '
       - name: backend_services
         description: ' {{ doc("cloud_connector_backend_services") }} '
+      - name: input_tokens
+        description: ' {{ doc("input_tokens") }}'
+      - name: output_tokens
+        description: ' {{ doc("output_tokens") }}'
+      - name: total_tokens
+        description: ' {{ doc("total_tokens") }}'
+      - name: model_engine
+        description: ' {{ doc("model_engine") }}'
+      - name: model_name
+        description: ' {{ doc("model_name") }}'
+      - name: model_provider
+        description: ' {{ doc("model_provider") }}'

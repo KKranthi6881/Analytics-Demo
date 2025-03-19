@@ -2608,10 +2608,12 @@ roles:
           read:
             - prep.sfdc
             - raw.salesforce_stitch_sandbox_v2
+            - raw.salesforce_stitch_sandbox_test2
         tables:
           read:
             - prep.sfdc.*
             - raw.salesforce_stitch_sandbox_v2.*
+            - raw.salesforce_stitch_sandbox_test2.*
   - servicenow_prd:
       warehouses:
         - dev_xs

@@ -17,7 +17,6 @@ from airflow_utils import (
     get_date,
     get_monday,
     get_run_dates,
-    service_ping_dag_config,
     service_ping_default_args,
     namespace_metrics_base_cmd,
 )

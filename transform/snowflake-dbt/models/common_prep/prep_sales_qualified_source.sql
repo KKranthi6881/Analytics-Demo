@@ -36,14 +36,6 @@ WITH source_data AS (
       sqs_bucket_engagement
     FROM sheetload
 
-    UNION ALL
-
-    SELECT
-      MD5('-1')                                                                    AS dim_sales_qualified_source_id,
-      'Missing sales_qualified_source_name'                                        AS sales_qualified_source_name,
-      'Web Direct Generated'                                                       AS sales_qualified_source_grouped,
-      'Co-sell'                                                                    AS sqs_bucket_engagement
-
 )
 
 {{ dbt_audit(

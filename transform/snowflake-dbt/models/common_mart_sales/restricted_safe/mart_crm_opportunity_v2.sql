@@ -208,14 +208,14 @@ final as (
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count >= 4000 
-        THEN 'Base - Large'
+        THEN 'BASE - LARGE'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count < 4000 
-        THEN 'Base - Mid-Market'
+        THEN 'BASE - MID-MARKET'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND dim_crm_account.is_base_prospect_account = FALSE 
-      THEN 'SMB - minus base' END                                 AS base_prospect_report_segment,
+      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
@@ -531,7 +531,8 @@ final as (
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
-    fct_crm_opportunity.override_arr_basis_clari
+    fct_crm_opportunity.override_arr_basis_clari,
+    fct_crm_opportunity.potential_seat_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

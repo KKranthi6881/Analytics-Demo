@@ -11,22 +11,19 @@ from airflow_utils import (
     clone_repo_cmd,
     gitlab_defaults,
     gitlab_pod_env_vars,
-    service_ping_dag_config,
     service_ping_dag_secrets,
     service_ping_default_args,
     service_ping_default_pod_env_vars,
 )
 from kubernetes_helpers import get_affinity, get_toleration
 
-config = service_ping_dag_config["database_instance_combined_metrics"]
-NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
 pod_env_vars = {**gitlab_pod_env_vars, **service_ping_default_pod_env_vars}
 
 dag = DAG(
-    config["DAG_NAME"],
+    "service_ping_database_instance_combined_metrics",
     default_args=service_ping_default_args,
     concurrency=5,
-    description=config["DAG_DESCRIPTION"],
+    description="This DAG calculates instance combined metrics",
     schedule_interval="0 7 * * 1",
     catchup=False,
 )
@@ -42,12 +39,12 @@ instance_combined_metrics_cmd = f"""
 instance_combined_metrics_ping = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
-    task_id=config["task_name"],
-    name=config["task_name"],
+    task_id="instance-combined-metrics",
+    name="instance-combined-metrics",
     secrets=service_ping_dag_secrets,
     env_vars=pod_env_vars,
     arguments=[instance_combined_metrics_cmd],
-    affinity=get_affinity(config["affinity"]),
-    tolerations=get_toleration(config["toleration"]),
+    affinity=get_affinity("extraction"),
+    tolerations=get_toleration("extraction"),
     dag=dag,
 )

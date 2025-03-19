@@ -40,7 +40,6 @@ opportunity_snapshot_base AS (
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
-    mart_crm_opportunity_daily_snapshot.snapshot_date,
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised

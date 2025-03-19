@@ -1,11 +1,19 @@
-WITH find_current_ads AS (
+{{ simple_cte([
+    ('facebook_ads_ad_history_source','facebook_ads_ad_history_source'),
+    ('facebook_ads_creative_history_source','facebook_ads_creative_history_source'),
+    ('facebook_ads_basic_all_levels_source','facebook_ads_basic_all_levels_source'),
+    ('facebook_ads_basic_all_levels_actions_source','facebook_ads_basic_all_levels_actions_source')
+  ]) 
+}}
+
+, find_current_ads AS (
   SELECT
     *,
     MAX(
       updated_time
     ) OVER (PARTITION BY ad_id ORDER BY updated_time DESC) AS latest_update,
     latest_update = updated_time AS is_latest
-  FROM {{ ref('facebook_ads_ad_history_source') }}
+  FROM facebook_ads_ad_history_source
 
 ),current_ads AS (
   SELECT
@@ -20,7 +28,7 @@ WITH find_current_ads AS (
       _FIVETRAN_SYNCED
     ) OVER (PARTITION BY creative_id ORDER BY _FIVETRAN_SYNCED DESC) AS latest_update,
     latest_update = _FIVETRAN_SYNCED AS is_latest
-  FROM {{ ref('facebook_ads_creative_history_source') }}
+  FROM facebook_ads_creative_history_source
 
 ),current_creatives AS (
   SELECT
@@ -31,7 +39,7 @@ WITH find_current_ads AS (
 ), basic_all_levels as (
 
     SELECT * 
-    FROM {{ ref('facebook_ads_basic_all_levels_source') }}
+    FROM facebook_ads_basic_all_levels_source
 
 ), fb_pixel_source as (
 
@@ -39,7 +47,7 @@ WITH find_current_ads AS (
       ad_id,
       ad_date,
       value
-    FROM {{ ref('facebook_ads_basic_all_levels_actions_source') }}
+    FROM facebook_ads_basic_all_levels_actions_source
     WHERE action_type = 'offsite_conversion.fb_pixel_custom'
 
 )

@@ -39,7 +39,7 @@ WITH find_current_ads AS (
       ad_id,
       date,
       value
-    FROM {{ ref('facebook_ads_basic_all_levels_source_actions') }}
+    FROM {{ ref('facebook_ads_basic_all_levels_actions_source') }}
     WHERE action_type = 'offsite_conversion.fb_pixel_custom'
 
 )

@@ -1,6 +1,7 @@
-{{ config(
-    tags=["mnpi_exception"]
-) }}
+{{ config({
+    "tags": ["mnpi_exception"],
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_sales_qualified_source_id', not_null_test_cols = []) }}"
+}) }}
 
 WITH sales_qualified_source AS (
 
@@ -16,7 +17,7 @@ WITH sales_qualified_source AS (
 {{ dbt_audit(
     cte_ref="sales_qualified_source",
     created_by="@paul_armstrong",
-    updated_by="@jpeguero",
+    updated_by="@chrissharp",
     created_date="2020-10-26",
-    updated_date="2021-09-09"
+    updated_date="2025-03-19"
 ) }}

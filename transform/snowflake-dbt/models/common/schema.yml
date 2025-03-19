@@ -11332,10 +11332,6 @@ models:
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: dim_parent_crm_account_ids
       description: '{{ doc("code_suggestions_dim_parent_crm_account_ids") }}'
-    - name: crm_account_names
-      description: '{{ doc("code_suggestions_crm_account_names") }}'
-    - name: parent_crm_account_names
-      description: '{{ doc("code_suggestions_parent_crm_account_names") }}'
     - name: dim_installation_ids
       description: '{{ doc("code_suggestions_dim_installation_ids") }}'
     - name: host_names
@@ -11346,10 +11342,6 @@ models:
       description: '{{ doc("code_suggestions_dim_parent_crm_account_id") }}'
     - name: subscription_name
       description: '{{ doc("code_suggestions_subscription_name") }}'
-    - name: crm_account_name
-      description: '{{ doc("code_suggestions_crm_account_name") }}'
-    - name: parent_crm_account_name
-      description: ' {{ doc("code_suggestions_parent_crm_account_name") }}'
     - name: ultimate_parent_namespace_id
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_id") }}'
     - name: dim_installation_id

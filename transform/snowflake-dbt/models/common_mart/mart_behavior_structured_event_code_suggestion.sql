@@ -69,7 +69,7 @@ derived_account_names AS (
   FROM account_names
   GROUP BY behavior_structured_event_pk
 ),
-z
+
 filtered_code_suggestion_events AS (
 
   SELECT

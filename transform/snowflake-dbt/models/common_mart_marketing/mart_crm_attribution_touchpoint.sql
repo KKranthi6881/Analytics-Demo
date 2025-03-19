@@ -14,7 +14,8 @@
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_order_type', 'dim_order_type')
 ]) }}
 
 , fct_crm_opportunity AS (
@@ -333,19 +334,14 @@
       fct_crm_attribution_touchpoint.is_mgp_opportunity,
       fct_crm_attribution_touchpoint.is_mgp_channel_based,
       dim_crm_opportunity_deal.deal_path                                    AS deal_path_name,
-      fct_crm_opportunity.dim_order_type_id,
+      fct_crm_opportunity.dim_order_type,                                  
       dim_crm_opportunity_source_and_path.sales_qualified_source            AS sales_qualified_source_name,
       dim_crm_opportunity_source_and_path.subscription_type,
       fct_crm_opportunity.closed_buckets,
       dim_crm_opportunity_source_and_path.source_buckets                    AS opportunity_source_buckets,
-      -- Using fields directly from dimension table
-      dim_crm_opportunity.opportunity_owner_role                            AS crm_sales_dev_rep_id,
-      dim_crm_opportunity.opportunity_owner_role                            AS crm_business_dev_rep_id,
-      CASE
-        WHEN dim_crm_opportunity.opportunity_owner_role LIKE '%SDR%' THEN 'SDR'
-        WHEN dim_crm_opportunity.opportunity_owner_role LIKE '%BDR%' THEN 'BDR'
-        ELSE NULL
-      END                                                                   AS sdr_or_bdr,
+      fct_crm_opportunity.crm_sales_dev_rep_id,
+      fct_crm_opportunity.crm_business_dev_rep_id,
+      dim_crm_opportunity_source_and_path.sdr_or_bdr,
       dim_crm_opportunity.opportunity_owner_role                            AS opportunity_development_representative,
       dim_crm_opportunity_flags.is_web_portal_purchase,
       fct_crm_opportunity.count_crm_attribution_touchpoints                AS crm_attribution_touchpoints_per_opp,
@@ -431,6 +427,8 @@
       ON fct_crm_opportunity.created_date_id = dim_date_created.date_id
     LEFT JOIN dim_date dim_date_arr_created
       ON fct_crm_opportunity.arr_created_date_id = dim_date_arr_created.date_id
+    LEFT JOIN dim_order_type
+      ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
 
 ), linear_base AS ( --the number of touches a given opp has in total
     --linear attribution Net_Arr of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)

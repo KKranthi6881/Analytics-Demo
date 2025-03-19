@@ -124,6 +124,7 @@ prep_crm_opportunity AS (
     other_non_recurring_amount,
     renewal_amount,
     total_contract_value,
+    professional_services_value,
     calculated_discount,
 
     -- ARR Metrics
@@ -187,7 +188,10 @@ prep_crm_opportunity AS (
     -- Clari Specific Fields
     won_arr_basis_for_clari,
     arr_basis_for_clari,
-    override_arr_basis_clari  
+    override_arr_basis_clari,  
+
+    -- Other
+    potential_seat_count
 
   FROM prep_crm_opportunity
   LEFT JOIN dim_sales_qualified_source

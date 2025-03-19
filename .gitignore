@@ -1,32 +1,56 @@
+# Python bytecode and cache
 */__pycache__
+*.pyc
+*.egg-info
+.pytest_cache
+.mypy*
+
+# Env files
+*/*.env
+.env
+
+# Pyenv
+.python-version
+
+# System files
+*.DS_Store
+.vscode/
+*.idea
+
+# Log files
+*.log
+
+# Configuration and sensitive files
 */config/environment.conf
 */config/dbconfig.py
 */config/mailcfg.py
-*/data-integration/system/karaf/caches/*
-*.log
-*.pyc
-*.DS_Store
-*.idea
-*.csv
-!/transform/snowflake-dbt/data/*/*.csv
-!/transform/snowflake-dbt/seeds/*/*.csv
-*.csv.gz
-tmp_log.txt
-*/*.env
-.vscode/
 gapi_keyfile.json
 gcp_credentials.json
-.pytest_cache
-.meltano/
-.mypy*
-*.egg-info
 config.json
+
+# Build and temporary files
+.meltano/
+tmp_log.txt
+snowsql_rt.log_bootstrap
+
+# Generated CSV data (with specific exceptions)
+*.csv
+*.csv.gz
+models_to_check.csv
+models_with_dependencies.csv
+
+# CSV files to include
+!/transform/snowflake-dbt/data/*/*.csv
+!/transform/snowflake-dbt/seeds/*/*.csv
 !ping_metrics_to_stage_mapping_data.csv
 !engineering_productivity_metrics_projects_to_include.csv
 !projects_part_of_product.csv
 !cost_center_division_department_mapping.csv
 !excluded.csv
-.ipynb_checkpoints/*
+!test_iter_csv.csv
+
+# Specific application paths
+*/data-integration/system/karaf/caches/*
 /transform/snowflake-dbt/*.ipynb
 /transform/snowflake-dbt/dbt_modules/*
 /transform/snowflake-dbt/dbt_packages/*
@@ -35,10 +59,4 @@ config.json
 /transform/snowflake-dbt/safe_models.json
 /transform/upstream_models.json
 /transform/snowflake-dbt/upstream_models.json
-.env
-snowsql_rt.log_bootstrap
-.python-version
-sales_analytics_notebooks/daily/202307_tableau_consolidation/.ipynb_checkpoints/tableau_table_consolidation-checkpoint.ipynb
-!test_iter_csv.csv
-models_to_check.csv
-models_with_dependencies.csv
+.ipynb_checkpoints/*

@@ -3057,10 +3057,12 @@ roles:
           read:
             - prep.zuora_central_sandbox
             - raw.zuora_central_sandbox_fivetran
+            - raw.zuora_central_sandbox_2
         tables:
           read:
             - prep.zuora_central_sandbox.*
             - raw.zuora_central_sandbox_fivetran.*
+            - raw.zuora_central_sandbox_2.*
   - zuora_dev_sandbox:
       warehouses:
         - dev_xs

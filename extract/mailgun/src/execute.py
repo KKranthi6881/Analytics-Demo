@@ -6,7 +6,7 @@ import json
 import sys
 import time
 from email import utils
-from logging import basicConfig, error, getLogger, info
+from logging import basicConfig, error, info
 from os import environ as env
 from typing import Dict, Iterator, List
 
@@ -46,7 +46,6 @@ def get_mailgun_events(
     :param formatted_end_date:
     :return:
     """
-
     return requests.get(
         url=f"{mailgun_config.base_url}/{domain}/events",
         auth=("api", str(mailgun_config.api_key)),
@@ -154,15 +153,12 @@ def extract_mailgun_events(
         List of event log dictionaries
     """
 
-
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
     all_results: List[Dict] = []
 
     for domain in mailgun_config.domains:
         page_token = None
-
-
         while True:
             if page_token:
                 response = get_paginated_response(page_token)
@@ -180,7 +176,7 @@ def extract_mailgun_events(
                         break
                 else:
                     break
-            info(F"....DOMAIN: {domain}, ITEMS: {len(items)}")
+            info(f"....DOMAIN: {domain}, ITEMS: {len(items)}")
             if items:
 
                 first_timestamp = items[0].get("timestamp")
@@ -193,7 +189,7 @@ def extract_mailgun_events(
                     json_utils.enrich_json(x, ("domain", domain)) for x in items
                 ]
                 all_results.extend(enriched_items)
-                info(F"... LENGTH all_results: {len(all_results)}")
+                info(f"... LENGTH all_results: {len(all_results)}")
             if not page_token:
                 break
 

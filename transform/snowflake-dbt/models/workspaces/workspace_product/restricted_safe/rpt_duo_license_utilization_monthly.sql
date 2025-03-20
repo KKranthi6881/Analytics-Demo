@@ -200,7 +200,6 @@ final AS (
     a.parent_crm_account_geo,
     a.parent_crm_account_sales_segment,
     a.parent_crm_account_industry,
-    a.parent_crm_account_industry,
     a.technical_account_manager,
     a.turn_on_cloud_licensing,
     a.license_type,

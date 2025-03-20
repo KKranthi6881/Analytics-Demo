@@ -25,7 +25,7 @@ WITH pl_combined AS (
     pl_combined.cost_before_credits * COALESCE(lookback_pl_mappings.pl_percent, 1)           AS cost_before_credits,
     pl_combined.net_cost * COALESCE(lookback_pl_mappings.pl_percent, 1)                      AS net_cost,
     COALESCE(lookback_pl_mappings.from_mapping, pl_combined.from_mapping)                    AS from_mapping,
-    combined_pk,
+    gcp_billing_pl_allocation_pk,
     DENSE_RANK() OVER (PARTITION BY pl_combined.date_day,
       pl_combined.gcp_project_id,
       pl_combined.gcp_service_description,
@@ -57,7 +57,7 @@ WITH pl_combined AS (
 ), grouping AS (
 
   SELECT
-    combined_pk,
+    gcp_billing_pl_allocation_pk,
     date_day,
     gcp_project_id,
     gcp_service_description,

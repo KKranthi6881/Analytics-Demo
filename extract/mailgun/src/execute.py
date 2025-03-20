@@ -92,7 +92,7 @@ def handle_empty_response(page_token: str) -> tuple:
         Tuple containing list of items and next page token
     """
     info("Empty response received, retrying")
-    time.sleep(60)
+    time.sleep(30)
     response = requests.get(
         page_token,
         auth=("api", mailgun_config.api_key),
@@ -178,8 +178,9 @@ def extract_mailgun_events(
                         break
                 else:
                     break
-
+            info(F"....DOMAIN: {domain}, ITEMS: {len(items)}")
             if items:
+
                 first_timestamp = items[0].get("timestamp")
                 str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
                     "%d-%m-%Y %H:%M:%S.%f"
@@ -228,7 +229,7 @@ def check_response(
             formatted_end_date=formatted_end_date,
         )
 
-        info(f"Response Status for domain {domain}: {response.status_code}")
+        info(f"Response Status for domain {domain}: Status({response.status_code})")
 
         if response.status_code != 200:
             error(

@@ -135,9 +135,10 @@ charges AS ( --First paid subscription for ultimate namespace
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     charges.subscription_start_date                                           AS first_paid_subscription_start_date,
-    DATEDIFF('days', namespace_created_date, charges.subscription_start_date)
+    DATEDIFF('DAYS', namespace_created_date, charges.subscription_start_date)
       AS days_since_namespace_creation_at_first_paid_subscription,
     SPLIT_PART(charges.product_tier_name, ' - ', 2)                           AS first_paid_plan_name, --product_category: SaaS - Premium, SaaS - Ultimate, etc
+    charges.subscription_sales_type                                           AS first_paid_subscription_sales_type,
     IFF(
       charges.subscription_created_by_id IN ('2c92a0fd55822b4d015593ac264767f2', '2c92a0107bde3653017bf00cd8a86d5a'),
       TRUE, FALSE
@@ -476,6 +477,7 @@ base AS (
     charges.first_paid_subscription_start_date,
     charges.days_since_namespace_creation_at_first_paid_subscription,
     charges.first_paid_plan_name,
+    charges.first_paid_subscription_sales_type,
     COALESCE(charges.first_paid_plan_purchased_through_subscription_portal, FALSE)
       AS is_first_paid_plan_purchased_through_subscription_portal,
     DATEDIFF(DAYS, namespaces.namespace_created_date, team_activation.team_activation_date)
@@ -557,5 +559,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2025-03-19"
+    updated_date="2025-03-20"
 ) }}

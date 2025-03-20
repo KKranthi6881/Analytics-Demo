@@ -2146,3 +2146,9 @@ Unions together Gitlabdotcom Namespace Service Ping prep data for both database 
 Daily snapshot of metrics related to a GitLab project
 
 {% enddocs %}
+
+{% docs fct_gcp_billing_line_item %}
+
+GCP billing line items with credits
+
+{% enddocs %}

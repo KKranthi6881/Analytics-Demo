@@ -235,7 +235,7 @@ WITH export AS (
 
 SELECT
   * EXCLUDE(priority),
-  {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'pl_category', 'from_mapping']) }} AS combined_pk
+  {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'pl_category', 'from_mapping']) }} AS gcp_billing_pl_allocation_pk
 FROM split_by_pl_pct
 WHERE priority = 1
 

@@ -78,14 +78,6 @@ WITH pl_combined AS (
   WHERE priority = 1
   {{ dbt_utils.group_by(n=13) }}
 
-), pl_day AS (
-
-
-  SELECT
-    *,
-    {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'pl_category', 'from_mapping']) }} AS pl_pk
-  FROM grouping
-
 ), join_product_component AS (
 
 /*
@@ -125,8 +117,8 @@ For every new category breakout, a new cte is created to join with the previous 
               THEN 'WIP: Unallocated Production costs' 
           END
       ELSE CONCAT(infra_label, '-', from_mapping)
-    END AS product_component
-  FROM pl_day
+    END                                                                                             AS product_component
+  FROM grouping
 
 ), join_finance_component AS (
 

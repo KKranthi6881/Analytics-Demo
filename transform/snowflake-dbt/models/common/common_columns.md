@@ -4162,6 +4162,12 @@ Finance allocation for Profit & Loss reporting. This buckets internal costs into
 
 {% enddocs %}
 
+{% docs finance_pl_percent %}
+
+Percent of net cost in GCP attributed to a P&L category for Profit & Loss reporting based on usage.
+
+{% enddocs %}
+
 {% docs commit_count %}
 
 Total commits associated with a project
@@ -4233,3 +4239,244 @@ Total repository size of a project in gigabytes
 Total container registry size of a project in gigabytes
 
 {% enddocs %}
+
+{% docs date_actual %}
+
+Date written in YYYY-MM-DD format
+
+{% enddocs %}
+
+{% docs gcp_project_id %}
+
+The ID of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_name %}
+
+The name of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_labels %}
+
+Labels associated with a GCP line item related to the project
+
+{% enddocs %}
+
+{% docs gcp_service_description %}
+
+The Google Cloud service that reported the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_sku_id %}
+
+The ID of the resource used by the service in GCP.
+
+{% enddocs %}
+
+{% docs gcp_sku_description %}
+
+A description of the resource type used by the service. For example, a resource type for Cloud Storage is Standard Storage US.
+
+{% enddocs %}
+
+{% docs gcp_infra_label %}
+
+Infrastructure label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_env_label %}
+
+Environment label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_runner_label %}
+
+Runner label used in GCP 
+
+{% enddocs %}
+
+{% docs gcp_full_path %}
+
+Full path of the GCP project
+
+{% enddocs %}
+
+{% docs gcp_usage_unit %}
+
+The base unit in which resource usage is measured. For example, the base unit for standard storage is byte-seconds.
+
+{% enddocs %}
+
+{% docs gcp_pricing_unit %}
+
+The unit in which resource usage is measured, according to the Cloud Billing Catalog API.
+
+{% enddocs %}
+
+{% docs gcp_from_mapping %}
+
+Helper dimension to track where allocation splits come from in GCP Billing allocation pipeline
+
+{% enddocs %}
+
+{% docs gcp_usage_start_time %}
+
+The start time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_end_time %}
+
+The end time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_amount %}
+
+The quantity of usage unit used in Google Cloud
+
+{% enddocs %}
+
+{% docs gcp_usage_amount_in_pricing_units %}
+
+The quantity of pricing unit used in GCP service
+
+{% enddocs %}
+
+{% docs gcp_cost_before_credits %}
+
+The cost of the GCP usage before any credits, to a precision of up to six decimal places. To get the total cost including credits, any credits should be added to cost.
+
+{% enddocs %}
+
+{% docs gcp_net_cost %}
+
+Cost of GCP service usage after credits are applied
+
+{% enddocs %}
+
+{% docs gcp_product_component %}
+
+Field constructed based on the source of the allocation, infrastructure labels, or GCP project ids to group the allocated lines by product component.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_type %}
+
+Field constructed based on GCP service or SKU description to broadly group the allocated lines by a SKU used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_subtype %}
+
+Field constructed based on GCP service description to broadly group the allocated lines by a SKU subtype used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_level_0 %}
+
+First level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_1 %}
+
+Second level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_2 %}
+
+Third level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_3 %}
+
+Fourth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_4 %}
+
+Fifth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_folder_id %}
+
+Unique identifier of a GCP folder used to organize projects.
+
+{% enddocs %}
+
+{% docs gcp_resource_location %}
+
+Location of GCP usage at the level of a multi-region, country, region, or zone; or global for resources don't have a specific location.
+
+{% enddocs %}
+
+{% docs gcp_resource_zone %}
+
+When resource location is a zone, this field is the zone of GCP usage, e.g. us-central1-a.
+
+{% enddocs %}
+
+{% docs gcp_resource_region %}
+
+When GCP resource location is a region or zone, this field is the region of usage, e.g. us-central1.
+
+{% enddocs %}
+
+{% docs gcp_resource_country %}
+
+When GCP resource location is a country, region, or zone, this field is the country of usage, e.g. US.
+
+{% enddocs %}
+
+{% docs gcp_resource_labels %}
+
+The GCP label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_system_labels %}
+
+The GCP system-generated label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_currency %}
+
+The currency that the GCP cost is billed in.
+
+{% enddocs %}
+
+{% docs gcp_currency_conversion_rate %}
+
+The exchange rate from US dollars to the local currency used in GCP to determine costs. That is, cost ÷ currency_conversion_rate is the cost in US dollars.
+
+{% enddocs %}
+
+{% docs gcp_cost_type %}
+
+The type of cost this GCP line item represents: regular, tax, adjustment, or rounding error.
+
+{% enddocs %}
+
+{% docs gcp_credits %}
+
+Value of the credits associated with Google Cloud and Google Maps Platform SKUs
+
+{% enddocs %}
+
+{% docs gcp_service_id %}
+
+The ID of the GCP service that the usage is associated with.
+
+{% enddocs %}
+

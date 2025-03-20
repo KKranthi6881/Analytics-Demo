@@ -1,4 +1,3 @@
-
 {% docs finops_pipeline_desc_infra %}
 
 **rpt_gcp_billing_infra_mapping_day**

@@ -6457,7 +6457,14 @@ roles:
         - dev_xs
   - jhorn:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
   - jhope:

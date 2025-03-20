@@ -73,7 +73,7 @@ sao_actuals AS (
     fct_crm_opportunity.dim_order_type_id,
     fct_crm_opportunity.dim_sales_qualified_source_id,
     fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    fct_crm_opportunity.sales_last_activity_date                        AS actual_date,
+    fct_crm_opportunity.sales_accepted_date                        AS actual_date,
     NULL                AS net_arr_pipeline_created,
     NULL                AS net_arr_closed,
     NULL                AS new_logo_count_closed,

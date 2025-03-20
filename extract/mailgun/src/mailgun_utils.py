@@ -30,7 +30,7 @@ class Config:
         return cls(
             api_key=env.get("MAILGUN_API_KEY"),
             domains=[
-                # "customers.gitlab.com",
+                "customers.gitlab.com",
                 "mg.release.gitlab.net",
                 "gitlab.io",
                 "users.noreply.gitlab.com",

@@ -36,7 +36,7 @@ default_args = {
     "retry_delay": timedelta(minutes=1),
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "start_date": datetime(2025, 3, 18),
+    "start_date": datetime(2025, 1, 10),
 }
 
 dag = DAG(
@@ -62,7 +62,7 @@ for e in events:
     # don't add a newline at the end of this because it gets added to in the K8sPodOperator arguments
     mailgun_extract_command = (
         f"{clone_and_setup_extraction_cmd} && "
-        f"python mailgun/src/execute.py load_event_logs --event {e} --full_refresh True"
+        f"python mailgun/src/execute.py load_event_logs --event {e} --full_refresh False"
     )
 
     mailgun_operator = KubernetesPodOperator(

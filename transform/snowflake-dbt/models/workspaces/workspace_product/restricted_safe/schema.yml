@@ -9,8 +9,6 @@ models:
             - reporting_month
             - dim_subscription_id
             - add_on_name
-            - product_deployment
-            - paired_tier
     columns:
       - name: reporting_month
         description: Month of reported seats associated with Duo subscription and usage behavior.
@@ -107,8 +105,6 @@ models:
             - reporting_week
             - dim_subscription_id
             - add_on_name
-            - product_deployment
-            - paired_tier
     columns:
       - name: reporting_week
         description: Week of reported seats associated with Duo subscription and usage behavior starting on Monday.

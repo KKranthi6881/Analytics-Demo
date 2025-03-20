@@ -152,10 +152,10 @@ def extract_mailgun_events(
     Returns:
         List of event log dictionaries
     """
+    all_results: List[Dict] = []
 
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
-    all_results: List[Dict] = []
 
     for domain in mailgun_config.domains:
         page_token = None
@@ -189,7 +189,6 @@ def extract_mailgun_events(
                     json_utils.enrich_json(x, ("domain", domain)) for x in items
                 ]
                 all_results.extend(enriched_items)
-                info(f"... LENGTH all_results: {len(all_results)}")
             if not page_token:
                 break
 

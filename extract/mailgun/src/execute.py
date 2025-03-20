@@ -305,8 +305,8 @@ def load_event_logs(event: str, full_refresh: bool = False):
 
 
 if __name__ == "__main__":
-    info("Start.")
+
     basicConfig(stream=sys.stdout, level=20)
-    getLogger("snowflake.connector.cursor").disabled = True
-    Fire({"load_event_logs": load_event_logs})
+    info("Start.")
+    Fire(load_event_logs)
     info("Complete.")

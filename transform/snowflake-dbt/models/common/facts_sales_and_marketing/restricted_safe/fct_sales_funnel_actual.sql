@@ -27,7 +27,7 @@
 
   SELECT
     fct_crm_opportunity.close_date_id                              AS actual_date_id,
-    fct_crm_opportunity.close_date                                 AS actual_date,
+    fct_crm_opportunity.close_date::DATE                           AS actual_date,
     'Net ARR'                                                      AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -63,7 +63,7 @@
 
   SELECT
     fct_crm_opportunity.close_date_id                              AS actual_date_id,
-    fct_crm_opportunity.close_date                                 AS actual_date,
+    fct_crm_opportunity.close_date::DATE                           AS actual_date,
     'Deals'                                                        AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -99,7 +99,7 @@
 
   SELECT
     fct_crm_opportunity.close_date_id                              AS actual_date_id,
-    fct_crm_opportunity.close_date                                 AS actual_date,
+    fct_crm_opportunity.close_date::DATE                           AS actual_date,
     'New Logos'                                                    AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -135,7 +135,7 @@
 
   SELECT
     fct_crm_opportunity.sales_accepted_date_id                     AS actual_date_id,
-    fct_crm_opportunity.sales_accepted_date                        AS actual_date,
+    fct_crm_opportunity.sales_accepted_date::DATE                  AS actual_date,
     'Stage 1 Opportunities'                                        AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -170,7 +170,7 @@
 
   SELECT
     fct_crm_opportunity.arr_created_date_id                        AS actual_date_id,
-    fct_crm_opportunity.arr_created_date                           AS actual_date,
+    fct_crm_opportunity.arr_created_date::DATE                     AS actual_date,
     'Net ARR Pipeline Created'                                     AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -243,7 +243,7 @@
 
   SELECT
     fct_crm_person.created_date_pt_id                           AS actual_date_id,
-    dim_date.date_actual                                       AS actual_date,
+    dim_date.date_actual                                        AS actual_date,
     'Trials'                                                    AS sales_funnel_kpi_name,
 
     {{ get_keyed_nulls('NULL') }}                               AS dim_crm_opportunity_id,

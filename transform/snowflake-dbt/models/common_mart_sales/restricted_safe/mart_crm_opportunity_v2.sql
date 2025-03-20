@@ -254,7 +254,7 @@ final as (
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-    dim_sales_qualified_source_unmodified.sales_qualified_source_name AS original_sales_qualified_source_name,
+    dim_sales_qualified_source_original.sales_qualified_source_name AS original_sales_qualified_source_name,
     dim_order_type.order_type_name                                    AS order_type,
     dim_order_type.order_type_grouped,
     dim_order_type_current.order_type_name                            AS order_type_current,

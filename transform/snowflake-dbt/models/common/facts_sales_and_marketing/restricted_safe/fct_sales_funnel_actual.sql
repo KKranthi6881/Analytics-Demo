@@ -125,8 +125,6 @@
     fct_crm_opportunity.net_arr
 
   FROM fct_crm_opportunity
-  LEFT JOIN dim_date
-    ON fct_crm_opportunity.close_date_id = dim_date.date_id
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   LEFT JOIN dim_crm_user_hierarchy
@@ -136,8 +134,8 @@
 ), saos AS (
 
   SELECT
-    fct_crm_opportunity.close_date_id                              AS actual_date_id,
-    fct_crm_opportunity.close_date                                 AS actual_date,
+    fct_crm_opportunity.sales_accepted_date_id                     AS actual_date_id,
+    fct_crm_opportunity.sales_accepted_date                        AS actual_date,
     'Stage 1 Opportunities'                                        AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -162,8 +160,6 @@
     fct_crm_opportunity.new_logo_count,
     fct_crm_opportunity.net_arr
   FROM fct_crm_opportunity
-  LEFT JOIN dim_date
-    ON fct_crm_opportunity.sales_accepted_date_id = dim_date.date_id
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   LEFT JOIN dim_crm_user_hierarchy
@@ -173,8 +169,8 @@
 ), pipeline_created AS (
 
   SELECT
-    fct_crm_opportunity.close_date_id                              AS actual_date_id,
-    fct_crm_opportunity.close_date                                 AS actual_date,
+    fct_crm_opportunity.arr_created_date_id                        AS actual_date_id,
+    fct_crm_opportunity.arr_created_date                           AS actual_date,
     'Net ARR Pipeline Created'                                     AS sales_funnel_kpi_name,
     fct_crm_opportunity.dim_crm_opportunity_id,
     fct_crm_opportunity.dim_crm_account_id,
@@ -199,8 +195,6 @@
     fct_crm_opportunity.new_logo_count,
     fct_crm_opportunity.net_arr
   FROM fct_crm_opportunity
-  LEFT JOIN dim_date
-    ON fct_crm_opportunity.arr_created_date_id = dim_date.date_id
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   LEFT JOIN dim_crm_user_hierarchy

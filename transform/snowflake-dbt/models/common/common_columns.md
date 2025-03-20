@@ -4310,3 +4310,112 @@ Total container registry size of a project in gigabytes
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
 
 {% enddocs %}
+
+{% docs dim_ci_build_id %}
+
+Unique identifier of a CI build
+
+{% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+Unique identifier of a CI runner
+
+{% enddocs %}
+
+{% docs dim_ci_pipeline_id %}
+
+Unique identifier of a CI pipeline
+
+{% enddocs %}
+
+{% docs dim_ci_stage_id %}
+
+Unique identifier of a CI stage
+
+{% enddocs %}
+
+{% docs ci_build_created_date %}
+
+Date a CI build was created
+
+{% enddocs %}
+
+{% docs ci_build_created_date_id %} 
+
+Date id a CI build was created which can be joined to `dim_date`
+
+{% enddocs %}
+
+{% docs ci_build_start_date %} 
+
+Date a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_started_at %} 
+
+Time a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_finished_at %} 
+
+Time a CI build finished running
+
+{% enddocs %}
+
+{% docs ci_pipeline_created_at %} 
+
+Time a CI pipeline was created
+
+{% enddocs %}
+
+{% docs ci_build_duration_in_s %} 
+
+Difference between the CI build's start and finish time, in seconds
+
+{% enddocs %}
+
+{% docs public_projects_minutes_cost_factor %} 
+
+Cost factor for public projects for CI runners
+
+{% enddocs %}
+
+{% docs private_projects_minutes_cost_factor %} 
+
+Cost factor for private projects for CI runners
+
+{% enddocs %}
+
+{% docs is_paid_by_gitlab %} 
+
+Flag indicating if a CI runner is internal, thus paid for by GitLab
+
+{% enddocs %}
+
+{% docs project_visibility_level %} 
+
+Visibility (public/private/etc.) of a project
+
+{% enddocs %}
+
+{% docs project_path %} 
+
+Path of a GitLab project
+
+{% enddocs %}
+
+{% docs ci_pipeline_source %} 
+
+Source of a CI pipeline (ex. push, merge, trigger, etc.)
+
+{% enddocs %}
+
+{% docs ultimate_parent_plan_title %} 
+
+GitLab plan of a namespace's ultimate parent
+
+{% enddocs %}
+

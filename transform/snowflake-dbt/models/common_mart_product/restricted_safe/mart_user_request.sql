@@ -89,9 +89,7 @@
       ON dim_order_type.dim_order_type_id = fct_crm_opportunity.dim_order_type_id
     INNER JOIN dim_crm_opportunity
       ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
-    INNER JOIN dim_date
-      ON fct_crm_opportunity.close_date_id = dim_date.date_id
-    WHERE dim_date.date_actual >= '2019-02-01' -- Net ARR is only good after 2019-02-01
+    WHERE fct_crm_opportunity.close_date >= '2019-02-01' -- Net ARR is only good after 2019-02-01
 
 ), account_lost_opp_arr AS (
 
@@ -563,7 +561,7 @@
       -- CRM Opportunity attributes
       fct_crm_opportunity.stage_name                                              AS crm_opp_stage_name,
       dim_crm_opportunity_flags.is_closed                                         AS crm_opp_is_closed,
-      dim_date.date_actual                                                        AS crm_opp_close_date,
+      fct_crm_opportunity.close_date                                              AS crm_opp_close_date,
       dim_order_type.order_type_name                                              AS crm_opp_order_type,
       dim_order_type.order_type_grouped                                           AS crm_opp_order_type_grouped,
       primary_solution_architect.dim_crm_user_id                                  AS primary_solution_architect_id,
@@ -604,8 +602,6 @@
       ON fct_crm_opportunity.dim_crm_opportunity_id = user_request.dim_crm_opportunity_id
     LEFT JOIN dim_crm_opportunity_flags
       ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
-    LEFT JOIN dim_date
-      ON fct_crm_opportunity.close_date_id = dim_date.date_id
     LEFT JOIN dim_order_type
       ON dim_order_type.dim_order_type_id = fct_crm_opportunity.dim_order_type_id
     LEFT JOIN dim_crm_opportunity
@@ -745,7 +741,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@jpeguero",
-    updated_by="@michellecooper",
+    updated_by="@dnel",
     created_date="2021-10-22",
-    updated_date="2023-09-29",
+    updated_date="2025-03-20",
   ) }}

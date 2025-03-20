@@ -30,10 +30,10 @@ class Config:
         return cls(
             api_key=env.get("MAILGUN_API_KEY"),
             domains=[
-                #"customers.gitlab.com",
                 "mg.release.gitlab.net",
-                #"gitlab.io",
-                # "users.noreply.gitlab.com",
+                "gitlab.io",
+                "users.noreply.gitlab.com",
+                "customers.gitlab.com",
             ],
             base_url="https://api.mailgun.net/v3",
             request_timeout=120,

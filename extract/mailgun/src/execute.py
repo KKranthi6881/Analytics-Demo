@@ -46,6 +46,8 @@ def get_mailgun_events(
     :param formatted_end_date:
     :return:
     """
+    info(F"formatted_start_date: {formatted_start_date}")}
+    info(F"formatted_end_date: {formatted_end_date}")}
     return requests.get(
         url=f"{mailgun_config.base_url}/{domain}/events",
         auth=("api", str(mailgun_config.api_key)),

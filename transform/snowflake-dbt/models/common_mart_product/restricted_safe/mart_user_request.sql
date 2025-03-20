@@ -59,7 +59,7 @@
     WHERE dim_quote.is_primary_quote = TRUE
       AND dim_product_detail.product_tier_name IN ('Plus', 'GitHost', 'Standard', 'Self-Managed - Starter', 'Self-Managed - Premium',
         'SaaS - Premium', 'SaaS - Bronze', 'Basic', 'Self-Managed - Ultimate', 'SaaS - Ultimate', 'Dedicated - Ultimate')
-      AND fct_crm_opportunity.close_date_id >= 20190201
+      AND fct_crm_opportunity.close_date >= '2019-02-01'
     {{ dbt_utils.group_by(5) }}
 
 ), account_open_fo_opp_seats AS (

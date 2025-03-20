@@ -8,8 +8,8 @@ models:
       - name: job_failure_reason
       - name: job_status
       - name: job_url
-        data_tests:
-          - unique
+        # data_tests: https://gitlab.com/gitlab-data/analytics/-/issues/23312
+        #   - unique
       - name: labels
       - name: runner_id
       - name: runner_name

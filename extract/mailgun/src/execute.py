@@ -46,8 +46,7 @@ def get_mailgun_events(
     :param formatted_end_date:
     :return:
     """
-    info(F"formatted_start_date: {formatted_start_date}")
-    info(F"formatted_end_date: {formatted_end_date}")
+
     return requests.get(
         url=f"{mailgun_config.base_url}/{domain}/events",
         auth=("api", str(mailgun_config.api_key)),
@@ -158,10 +157,12 @@ def extract_mailgun_events(
 
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
-
+    all_results: List[Dict] = []
+    
     for domain in mailgun_config.domains:
         page_token = None
-        all_results: List[Dict] = []
+
+
         while True:
             if page_token:
                 response = get_paginated_response(page_token)

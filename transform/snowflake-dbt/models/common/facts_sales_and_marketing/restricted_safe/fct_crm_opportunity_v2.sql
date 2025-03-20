@@ -66,12 +66,16 @@ prep_crm_opportunity AS (
 
     -- Key Process Dates
     created_date_id,
+    prep_crm_opportunity.created_date,
     sales_accepted_date_id,
     sales_qualified_date_id,
     close_date_id,
+    prep_crm_opportunity.close_date,
     arr_created_date_id,
+    prep_crm_opportunity.arr_created_date,
     last_activity_date_id,
     sales_last_activity_date_id,
+    prep_crm_opportunity.sales_last_activity_date,
     subscription_start_date_id,
     subscription_end_date_id,
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,

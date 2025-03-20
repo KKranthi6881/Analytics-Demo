@@ -982,5 +982,10 @@
 {% endfor -%}
 
 )
-SELECT *
-FROM unioned
+{{ dbt_audit(
+    cte_ref="unioned",
+    created_by="@michellecooper",
+    updated_by="@dnel",
+    created_date="2021-12-06",
+    updated_date="2025-03-20"
+) }}

@@ -1,6 +1,10 @@
 version: 2
 
 models:
+  
+  - name: rpt_base_account_historic_2024
+    description: A report of comparing base accounts YoY.
+  
   - name: rpt_delta_arr_parent_month_8th_calendar_day
     description: '{{ doc("rpt_delta_arr_parent_month_8th_calendar_day") }}'
 

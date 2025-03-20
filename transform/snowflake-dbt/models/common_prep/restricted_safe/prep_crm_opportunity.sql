@@ -12,9 +12,7 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
-    ('prep_base_prospect_account_2024','prep_base_prospect_account_2024')
-    
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')  
 ]) }},
 
 sfdc_opportunity AS (
@@ -976,18 +974,7 @@ final AS (
       AND base.is_deleted = FALSE
         THEN TRUE
       ELSE FALSE 
-    END                                                                                                  AS is_live,
-
-  -- Base prospect fields
-    COALESCE(
-        IFF(prep_base_prospect_account_2024.base_prospect_type_2024 IN ('Base - Mid-Market', 'Base - Large'), 
-        TRUE, FALSE), 
-      FALSE)                                                                                           AS is_base_prospect_account_2024,
-    COALESCE(
-        IFF(prep_base_prospect_account_2024.base_prospect_type_2024 IN ('Base - Mid-Market', 'Base - Large'),
-        base.opportunity_owner_user_segment,'Not base account in 2024'), 
-      'Not base account in 2024')                                                                      AS base_prospect_account_2024_segment
-
+    END                                                                                                  AS is_live
   FROM base
   INNER JOIN sfdc_opportunity_stage
     ON base.stage_name = sfdc_opportunity_stage.primary_label
@@ -1014,8 +1001,6 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-  LEFT JOIN prep_base_prospect_account_2024
-    ON base.dim_crm_account_id = prep_base_prospect_account_2024.dim_crm_account_id
 )
 
 SELECT *

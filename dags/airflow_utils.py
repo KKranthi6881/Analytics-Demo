@@ -283,7 +283,9 @@ gitlab_pod_env_vars = {
         if GIT_BRANCH == "master"
         else f"{GIT_BRANCH.upper()}"
     ),
-    "DBT_EXCLUDE_RESOURCE_TYPES": ("unit_test" if GIT_BRANCH == "master" else ""),
+    "DBT_EXCLUDE_RESOURCE_TYPES": (
+        "unit_test" if GIT_BRANCH == "master" else "unit_test"
+    ),
 }
 
 # git commands

@@ -281,6 +281,12 @@ Filters:
     flattened_with_installation_id.feature_category,
     flattened_with_installation_id.engineering_group,
     flattened_with_installation_id.backend_services,
+    flattened_with_installation_id.input_tokens,
+    flattened_with_installation_id.output_tokens,
+    flattened_with_installation_id.total_tokens,
+    flattened_with_installation_id.model_engine,
+    flattened_with_installation_id.model_name,
+    flattened_with_installation_id.model_provider,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -391,6 +397,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2025-02-24"
+    updated_date="2025-03-11"
 ) }}
 

@@ -2608,10 +2608,12 @@ roles:
           read:
             - prep.sfdc
             - raw.salesforce_stitch_sandbox_v2
+            - raw.salesforce_stitch_sandbox_test2
         tables:
           read:
             - prep.sfdc.*
             - raw.salesforce_stitch_sandbox_v2.*
+            - raw.salesforce_stitch_sandbox_test2.*
   - servicenow_prd:
       warehouses:
         - dev_xs
@@ -3057,10 +3059,12 @@ roles:
           read:
             - prep.zuora_central_sandbox
             - raw.zuora_central_sandbox_fivetran
+            - raw.zuora_central_sandbox_2
         tables:
           read:
             - prep.zuora_central_sandbox.*
             - raw.zuora_central_sandbox_fivetran.*
+            - raw.zuora_central_sandbox_2.*
   - zuora_dev_sandbox:
       warehouses:
         - dev_xs
@@ -6152,6 +6156,18 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  -  ntarinda:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
   - aruhaak:
       member_of:
         - adaptive
@@ -6441,7 +6457,14 @@ roles:
         - dev_xs
   - jhorn:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
   - jhope:
@@ -7187,6 +7210,10 @@ users:
       can_login: true
       member_of:
         - ndular
+  - ntarinda:
+      can_login: true
+      member_of:
+        - ntarinda
   - jdleon:
       can_login: true
       member_of:

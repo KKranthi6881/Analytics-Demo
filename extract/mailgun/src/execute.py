@@ -308,5 +308,5 @@ if __name__ == "__main__":
 
     basicConfig(stream=sys.stdout, level=20)
     info("Start.")
-    Fire(load_event_logs)
+    Fire({"load_event_logs": load_event_logs})
     info("Complete.")

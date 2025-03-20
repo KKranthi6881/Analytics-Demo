@@ -254,10 +254,10 @@ final as (
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-    dim_sales_qualified_source_unmodified.sales_qualified_source_name AS sales_qualified_source_name_unmodified,
-    dim_order_type.order_type_name                                AS order_type,
+    dim_sales_qualified_source_unmodified.sales_qualified_source_name AS original_sales_qualified_source_name,
+    dim_order_type.order_type_name                                    AS order_type,
     dim_order_type.order_type_grouped,
-    dim_order_type_current.order_type_name                        AS order_type_current,
+    dim_order_type_current.order_type_name                            AS order_type_current,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,
@@ -556,8 +556,8 @@ final as (
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_sales_qualified_source
     ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_unmodified
-    ON fct_crm_opportunity.dim_sales_qualified_source_id_unmodified = dim_sales_qualified_source_unmodified.dim_sales_qualified_source_id
+  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_original
+    ON fct_crm_opportunity.dim_sales_qualified_source_id_unmodified = dim_sales_qualified_source_original.dim_sales_qualified_source_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
   LEFT JOIN dim_order_type AS dim_order_type_current
@@ -580,7 +580,7 @@ final as (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@dnel",
-    updated_by="@dnel",
+    updated_by="@chrissharp",
     created_date="2025-02-01",
-    updated_date="2025-03-06"
+    updated_date="2025-03-20"
   ) }}

@@ -90,7 +90,7 @@ def handle_empty_response(page_token: str) -> tuple:
         Tuple containing list of items and next page token
     """
     info("Empty response received, retrying")
-    time.sleep(30)
+    time.sleep(60)
     response = requests.get(
         page_token,
         auth=("api", mailgun_config.api_key),

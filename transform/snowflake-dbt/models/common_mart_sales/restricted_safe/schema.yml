@@ -490,6 +490,8 @@ models:
         description: A visual representation of the Propensity to Purchase score
       - name: pubsec_type
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
+      - name: is_base_prospect_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
 
   - name: mart_crm_opportunity
     description:  >-
@@ -497,7 +499,6 @@ models:
       `mart_crm_opportunity_stamped_hierarchy_hist` should be used for year-over-year comparisons as it accounts for yearly changes in the sales hierarchy, views all account hierarchies through the lens of the current year hierarchy, and it reflects how the sales hierarchy is applied in practice (ie. Hybrid users are assigned to the account's hierarchy)
     versions:
       - v: 1
-        defined_in: mart_crm_opportunity.sql
         columns:
           - name: dim_crm_opportunity_id
             data_tests:
@@ -595,15 +596,25 @@ models:
             description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
           - name: startup_type
             description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+          - name: is_compensation_target_account
+            description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+          - name: is_base_prospect_account
+            description: Boolean field to indicate if the account is a base prospect account in SFDC.
           - name: pipe_council_grouping
             description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+          - name: base_account_report_segment
+            description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+          - name: potential_seat_count
+            description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
       - v: 2
         columns:
           - name: dim_crm_opportunity_id
             data_tests:
               - not_null
               - unique
-    latest_version: 1
+          - name: original_sales_qualified_source_name
+            description: This field contains the granular sales_qualified_source_name. From FY26 the default was to group into `Non-SDR Generated` and `SDR Generated` but the granular values are still required for some reporting.
+    latest_version: 2
     
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -962,6 +973,7 @@ models:
               field: targets_actuals_weekly_snapshot_pk
 
   - name: mart_crm_opportunity_7th_day_weekly_snapshot
+    description: mart model derived from `fct_targets_actuals_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
@@ -972,6 +984,7 @@ models:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot')
               field: crm_opportunity_snapshot_id
   - name: mart_crm_opportunity_7th_day_weekly_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_weekly_snapshot_aggregate_pk
         data_tests:
@@ -982,6 +995,7 @@ models:
               field: opportunity_weekly_snapshot_aggregate_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_daily_snapshot_aggregate_pk
         data_tests:
@@ -1061,4 +1075,5 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
-
+  - name: mart_crm_opportunity_snapshot_vs_live
+    description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.

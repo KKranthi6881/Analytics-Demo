@@ -14,7 +14,9 @@ Downstream Airflow tasks or dbt models that were skipped: <!-- None -->
 
 ## DE Triage Guidelines
 
+* Document this issue's resolution in the comments so that this error can be searchable for future triagers.
 * See the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/#triage-common-issues) for common triage issues.
+
 
 <details>
 <summary><b>Source freshness failures</b></summary>

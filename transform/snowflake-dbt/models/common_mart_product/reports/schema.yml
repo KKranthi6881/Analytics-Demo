@@ -1580,7 +1580,9 @@ models:
     - name: namespace_creator_jtbd
       description: JTBD selected indicated by the creator of the ultimate parent namespace.  
     - name: namespace_creator_is_first_order_person
-      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from dim_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+    - name: namespace_creator_sales_segment
+      description: Functional analytics team owner is Marketing Analytics. Sales Segment Name field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. This join is ultimately is created by matching email addresses.
     - name: days_since_namespace_creation_at_first_plan_event_date
       description: Date difference in days between ultimate parent namespace creation and first Gitlab.com event triggered in Stage. This does not include events triggered in Learn GitLab projects.
     - name: days_since_namespace_creation_at_first_secure_event_date
@@ -1962,9 +1964,9 @@ models:
       accepted_values:
         values: ['Self-Managed', 'SaaS']
     - name: model_engine
-      description: '{{ doc("code_suggestions_model_engine") }}'
+      description: '{{ doc("model_engine") }}'
     - name: model_name
-      description: '{{ doc("code_suggestions_model_name") }}'
+      description: '{{ doc("model_name") }}'
     - name: prefix_length
       description: '{{ doc("code_suggestions_prefix_length") }}'
     - name: suffix_length
@@ -2057,6 +2059,8 @@ models:
       description: '{{ doc("code_suggestions_crm_account_names") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: product_deployment_type
       description: ' {{ doc("product_deployment_type") }} '
     - name: gsc_instance_version
@@ -2072,9 +2076,9 @@ models:
     - name: context_items_count
       description: ' {{ doc("code_suggestions_context_items_count") }}'
     - name: input_tokens
-      description: ' {{ doc("code_suggestions_input_tokens") }}'
+      description: ' {{ doc("input_tokens") }}'
     - name: output_tokens
-      description: ' {{ doc("code_suggestions_output_tokens") }}'
+      description: ' {{ doc("output_tokens") }}'
     - name: context_tokens_sent
       description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
     - name: context_tokens_used
@@ -2188,6 +2192,8 @@ models:
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_ids") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: dim_crm_account_ids
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: crm_account_names

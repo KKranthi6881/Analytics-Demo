@@ -2813,6 +2813,12 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs model_provider %}
+
+Source of the model (Amazon Q, self-hosted, etc.)
+
+{% enddocs %}
+
 {% docs interface %}
 
 Interface where the Snowplow request originates from, e.g. Duo Chat
@@ -2927,13 +2933,13 @@ Flag indicating the Snowplow event includes fields from the [Code Suggestions Co
 
 {% enddocs %}
 
-{% docs code_suggestions_model_engine %}
+{% docs model_engine %}
 
 Model engine used for the completions.
 
 {% enddocs %}
 
-{% docs code_suggestions_model_name %}
+{% docs model_name %}
 
 Model name used for the completions.
 
@@ -3073,15 +3079,21 @@ The count of context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_input_tokens %}
+{% docs input_tokens %}
 
 Total tokens used in request to model provider
 
 {% enddocs %}
 
-{% docs code_suggestions_output_tokens %}
+{% docs output_tokens %}
 
 Total output tokens received from model provider
+
+{% enddocs %}
+
+{% docs total_tokens %}
+
+Sum of total output tokens received from model provider and total input tokens used in request to model provider
 
 {% enddocs %}
 
@@ -3464,6 +3476,14 @@ Flag indicates if any namespace associated with the Code Suggestion is internal.
 
 {% enddocs %}
 
+{% docs code_suggestions_installation_is_internal %}
+
+Flag indicates if any installation associated with the Code Suggestion is internal to GitLab. Since a Code Suggestion event can be associated with multiple installations (stored in the `dim_installation_ids` array), we evaluate all installations to determine if any are internal.
+
+This flag is derived from the `is_internal` column in the `dim_installation` table and is set to TRUE if at least one installation ID in the array matches an entry in the `internal_gitlab_installations` seed.
+
+{% enddocs %}
+
 {% docs code_suggestions_suggestion_id %}
 
 The unique identifier for the code suggestion. Appears as `event_label` on the Snowplow events
@@ -3656,33 +3676,27 @@ Calculated field based on the [mapping](https://gitlab.com/gitlab-org/gitlab/-/b
 
 {% enddocs %}
 
-{% docs cloud_connector_environment_name %}
-
-Name of the source environment, such as `production` or `staging`
-
-{% enddocs %}
-
-{% docs cloud_connector_backend %}
+{% docs cloud_connector_backend_services %}
 
 Name of the backend who is serving the feature.
 
 {% enddocs %}
 
-{% docs cloud_connector_feature_name %}
+{% docs cloud_connector_feature_category %}
 
 Name of the cloud connector feature such as code_suggestions, duo_chat etc.
-
-{% enddocs %}
-
-{% docs cloud_connector_bundled_with_add_on_name %}
-
-Name of the add-on under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
 
 {% enddocs %}
 
 {% docs cloud_connector_unit_primitive_name %}
 
 Name of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_description %}
+
+Description of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
 
 {% enddocs %}
 
@@ -3701,6 +3715,53 @@ Minimum required GitLab version to use the feature.
 {% docs cloud_connector_min_gitlab_version_for_free_access %}
 
 Minimum required GitLab version to use the feature during free_access period (beta). If it's not set, the feature is available for all GitLab versions.
+
+{% enddocs %}
+{% docs cloud_connector_engineering_group %}
+
+Engineering group who maintains the unit primitive.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_license_types %}
+
+Name of the license(s) under which the group of unit primitives are bundled and sold together.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_add_ons %}
+
+Name of the add-on(s) under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
+
+{% enddocs %}
+
+{% docs cloud_connector_documentation_url %}
+
+URL linking to unit primitive documentation.
+
+{% enddocs %}
+
+{% docs cloud_connector_introduced_by_url %}
+
+URL linking to MR where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_issue_url %}
+
+URL linking to issue where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecated_by_url %}
+
+URL linking to MR where unit primitive was deprecated
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecation_message %}
+
+ Describes unit primitive deprecation
 
 {% enddocs %}
 
@@ -4162,6 +4223,16 @@ Finance allocation for Profit & Loss reporting. This buckets internal costs into
 
 {% enddocs %}
 
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
+
+{% enddocs %}
+
 {% docs finance_pl_percent %}
 
 Percent of net cost in GCP attributed to a P&L category for Profit & Loss reporting based on usage.
@@ -4237,6 +4308,120 @@ Total repository size of a project in gigabytes
 {% docs container_registry_gb %}
 
 Total container registry size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs scheduling_type %}
+
+[Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
+
+{% enddocs %}
+
+{% docs dim_ci_build_id %}
+
+Unique identifier of a CI build
+
+{% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+Unique identifier of a CI runner
+
+{% enddocs %}
+
+{% docs dim_ci_pipeline_id %}
+
+Unique identifier of a CI pipeline
+
+{% enddocs %}
+
+{% docs dim_ci_stage_id %}
+
+Unique identifier of a CI stage
+
+{% enddocs %}
+
+{% docs ci_build_created_date %}
+
+Date a CI build was created
+
+{% enddocs %}
+
+{% docs ci_build_created_date_id %} 
+
+Date id a CI build was created which can be joined to `dim_date`
+
+{% enddocs %}
+
+{% docs ci_build_start_date %} 
+
+Date a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_started_at %} 
+
+Time a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_finished_at %} 
+
+Time a CI build finished running
+
+{% enddocs %}
+
+{% docs ci_pipeline_created_at %} 
+
+Time a CI pipeline was created
+
+{% enddocs %}
+
+{% docs ci_build_duration_in_s %} 
+
+Difference between the CI build's start and finish time, in seconds
+
+{% enddocs %}
+
+{% docs public_projects_minutes_cost_factor %} 
+
+Cost factor for public projects for CI runners
+
+{% enddocs %}
+
+{% docs private_projects_minutes_cost_factor %} 
+
+Cost factor for private projects for CI runners
+
+{% enddocs %}
+
+{% docs is_paid_by_gitlab %} 
+
+Flag indicating if a CI runner is internal, thus paid for by GitLab
+
+{% enddocs %}
+
+{% docs project_visibility_level %} 
+
+Visibility (public/private/etc.) of a project
+
+{% enddocs %}
+
+{% docs project_path %} 
+
+Path of a GitLab project
+
+{% enddocs %}
+
+{% docs ci_pipeline_source %} 
+
+Source of a CI pipeline (ex. push, merge, trigger, etc.)
+
+{% enddocs %}
+
+{% docs ultimate_parent_plan_title %} 
+
+GitLab plan of a namespace's ultimate parent
 
 {% enddocs %}
 

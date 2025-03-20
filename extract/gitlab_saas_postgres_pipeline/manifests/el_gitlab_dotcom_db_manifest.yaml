@@ -331,6 +331,26 @@ tables:
       FROM ci_runners
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  ci_runner_machines:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: ci
+    export_schema: 'gitlab_com'
+    export_table: ci_runner_machines
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , runner_id
+      , executor_type
+      , created_at
+      , updated_at
+      , version
+      , runner_type
+      FROM ci_runner_machines
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   ci_subscriptions_projects:
     dbt_source_model: true
     deletes_exempt: True
@@ -3281,8 +3301,8 @@ tables:
     import_db: GITLAB_DB
     import_query: |-
       SELECT id
-      , confidence
-      , confidence_overridden
+      , NULL AS confidence
+      , NULL AS confidence_overridden
       , confirmed_at
       , created_at
       , dismissed_at

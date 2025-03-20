@@ -18,7 +18,7 @@
 	('mart_event_valid', 'mart_event_valid'),
 	('fct_usage_storage', 'fct_usage_storage'),
   ('dim_marketing_contact_no_pii', 'dim_marketing_contact_no_pii'),
-  ('dim_crm_person', 'dim_crm_person')
+  ('mart_crm_person', 'mart_crm_person')
     ])
 }},
 
@@ -301,17 +301,18 @@ creator_attributes AS ( --ultimate namespace creator attributes
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     dim_marketing_contact_no_pii.sfdc_record_id,
-    role            AS namespace_creator_role,
-    jobs_to_be_done AS namespace_creator_jtbd,
+    role               AS namespace_creator_role,
+    jobs_to_be_done    AS namespace_creator_jtbd,
     is_first_order_person,
-    is_defaulted_trial
+    is_defaulted_trial,
+    sales_segment_name AS namespace_creator_sales_segment
   FROM namespaces
   INNER JOIN dim_user -- including all users with a membership to the ultimate parent regardless of creator status
     ON namespaces.creator_id = dim_user.dim_user_id
   LEFT JOIN dim_marketing_contact_no_pii -- Join on PQL information from PQL information
     ON namespaces.creator_id = dim_marketing_contact_no_pii.gitlab_dotcom_user_id
-  LEFT JOIN dim_crm_person -- Get is_first_order_person
-    ON dim_marketing_contact_no_pii.sfdc_record_id = dim_crm_person.sfdc_record_id
+  LEFT JOIN mart_crm_person -- Get is_first_order_person, is_defaulted_trial, sales_segment
+    ON dim_marketing_contact_no_pii.sfdc_record_id = mart_crm_person.sfdc_record_id
 
 ),
 
@@ -450,6 +451,7 @@ base AS (
     creator_attributes.namespace_creator_role,
     creator_attributes.namespace_creator_jtbd,
     creator_attributes.is_first_order_person                                                       AS namespace_creator_is_first_order_person, -- SFDC is_first_order from the lead / contact record
+    creator_attributes.namespace_creator_sales_segment,
     days_since_namespace_creation_at_first_plan_event_date,
     days_since_namespace_creation_at_first_secure_event_date,
     days_since_namespace_creation_at_first_create_event_date,
@@ -509,5 +511,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@cbraza",
     created_date="2023-11-10",
-    updated_date="2024-12-31"
+    updated_date="2025-03-10"
 ) }}

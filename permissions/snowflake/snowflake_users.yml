@@ -16,6 +16,7 @@
 - ahorvath
 - aruhaak
 - atlan_user
+- balasankar
 - bslee
 - ddavison
 - bfulton
@@ -53,17 +54,16 @@
 - dnel
 - dvanrooijen
 - ekim
-- eludaway
 - gholtz
 - ebajao
 - dkim
 - eneuberger
-- fmcwilliams
 - former_msendal
 - frose
 - gsodhi
 - gweaver
 - ahaider
+- hbaker
 - hkacmarski
 - hmuralidhar
 - hselim
@@ -77,6 +77,7 @@
 - jdleon
 - jfernandes
 - jhackamack
+- jhope
 - jjanes
 - jlarsen
 - jli
@@ -98,6 +99,8 @@
 - kkloss
 - kmagda
 - kmckern
+- kniechajewicz
+- clarussell
 - kushal
 - kvasireddy
 - krichardson
@@ -114,6 +117,7 @@
 - lzhao
 - lionel
 - lvarathan
+- malvarez
 - marin
 - marntz
 - mbruemmer
@@ -140,6 +144,7 @@
 - nraisinghani
 - nscoville
 - nveenhof
+- ntarinda
 - nhertz
 - nwingfield
 - ofalkenhof
@@ -147,6 +152,7 @@
 - pempey
 - pleitzen
 - plopez
+- prsharma
 - pthote
 - rakreddy
 - rbacovic
@@ -157,7 +163,6 @@
 - rohara
 - sbeckham
 - schaturvedi
-- sguyon
 - skhan
 - scosentino
 - smccormack
@@ -179,11 +184,16 @@
 - vlu
 - vli
 - vmairet
-- vnagy
 - vmaheshwari
 - vmishra
 - vwilson
 - sgladchun
 - alasch
+- tvik
+- jhorn
+- jobauer
+- egriffin
+- ofalk
+- wleidheiser
 - zapier
 #### do not insert users below this line ####

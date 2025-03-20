@@ -86,7 +86,7 @@ final as (
     dim_crm_opportunity.next_steps,
     dim_crm_opportunity.competitors,
     dim_crm_opportunity.solutions_to_be_replaced,
-    dim_crm_opportunity.professional_services_value,
+    fct_crm_opportunity.professional_services_value,
     dim_crm_opportunity.edu_services_value,
     dim_crm_opportunity.investment_services_value,
     dim_crm_opportunity.primary_solution_architect,
@@ -200,10 +200,38 @@ final as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
+    dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
+    dim_crm_account.is_base_prospect_account,
+    CASE
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND dim_crm_account.crm_account_employee_count >= 4000 
+        THEN 'BASE - LARGE'
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND dim_crm_account.crm_account_employee_count < 4000 
+        THEN 'BASE - MID-MARKET'
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
+
+    CASE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                              AS is_mid_market_plus,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
     dim_crm_user_hierarchy.crm_user_geo                           AS report_geo,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment            AS report_geo_pubsec_segment,
     dim_crm_user_hierarchy.crm_user_region                        AS report_region,
     dim_crm_user_hierarchy.crm_user_area                          AS report_area,
     dim_crm_user_hierarchy.crm_user_business_unit                 AS report_business_unit,
@@ -226,9 +254,10 @@ final as (
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-    dim_order_type.order_type_name                                AS order_type,
+    dim_sales_qualified_source_original.sales_qualified_source_name AS original_sales_qualified_source_name,
+    dim_order_type.order_type_name                                    AS order_type,
     dim_order_type.order_type_grouped,
-    dim_order_type_current.order_type_name                        AS order_type_current,
+    dim_order_type_current.order_type_name                            AS order_type_current,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,
@@ -386,6 +415,7 @@ final as (
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_date,
     dates_fields_for_opportunities.subscription_end_fiscal_quarter_name,
     dates_fields_for_opportunities.subscription_end_fiscal_year,
+    dates_fields_for_opportunities.subscription_renewal_date,
     dates_fields_for_opportunities.sales_qualified_date,
     dates_fields_for_opportunities.sales_qualified_month,
     dates_fields_for_opportunities.sales_qualified_fiscal_quarter_date,
@@ -437,6 +467,7 @@ final as (
     fct_crm_opportunity.calculated_age_in_days,
     fct_crm_opportunity.days_in_sao,
     fct_crm_opportunity.days_since_last_activity,
+    fct_crm_opportunity.number_of_sa_activity_tasks,
 
     -- Technical Evalutation fields
     fct_crm_opportunity.sa_tech_evaluation_close_status,
@@ -501,7 +532,8 @@ final as (
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
-    fct_crm_opportunity.override_arr_basis_clari
+    fct_crm_opportunity.override_arr_basis_clari,
+    fct_crm_opportunity.potential_seat_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 
@@ -524,6 +556,8 @@ final as (
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_sales_qualified_source
     ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
+  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_original
+    ON fct_crm_opportunity.dim_sales_qualified_source_id_unmodified = dim_sales_qualified_source_original.dim_sales_qualified_source_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
   LEFT JOIN dim_order_type AS dim_order_type_current
@@ -539,6 +573,14 @@ final as (
     AND dates_fields_for_opportunities.stage_1_discovery_date = dim_sales_dev_user_hierarchy.snapshot_date
   LEFT JOIN dim_crm_account AS partner_account
     ON dim_crm_opportunity_partner.partner_account = partner_account.dim_crm_account_id
+    
 )
-SELECT *
-FROM final
+
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@dnel",
+    updated_by="@chrissharp",
+    created_date="2025-02-01",
+    updated_date="2025-03-20"
+  ) }}

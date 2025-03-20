@@ -245,6 +245,7 @@ final AS (
 
     -- date fields
     close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
+    close_date.fiscal_quarter_name_fy                                                                 AS close_fiscal_quarter_name,
     90 - DATEDIFF(DAY, base.snapshot_date, close_date.last_day_of_fiscal_quarter)                     AS close_day_of_fiscal_quarter_normalised,
     arr_created_date.fiscal_quarter_name_fy                                                           AS arr_created_fiscal_quarter_name,
     arr_created_date.first_day_of_fiscal_quarter                                                      AS arr_created_fiscal_quarter_date,
@@ -597,6 +598,12 @@ final AS (
         AND base.sales_qualified_source_live != 'Partner Generated'
         THEN 'Partner Co-Sell'
     END                                                                                               AS deal_path_engagement,
+    CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
+      WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
+        THEN 'Non-SDR Generated'
+      ELSE base.sales_qualified_source 
+    END                                                                                               AS target_sales_qualified_source_name,
+    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source'])}}                                 AS dim_sales_qualified_source_id_unmodified,
 
     -- counts and arr totals by pipeline stage
     CASE
@@ -948,6 +955,9 @@ final AS (
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+
+    {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
+    close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 
     -- This code calculates sales metrics without specific quarter alignment
     IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,

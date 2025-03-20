@@ -33,16 +33,18 @@
     SELECT
       {{ dbt_utils.generate_surrogate_key(['dim_date.date_id','prep_charge_filtered.dim_charge_id'])}}          AS mrr_id,
       dim_date.date_id                                                                                          AS dim_date_id,
-      dim_date.date_actual,
-      prep_charge_filtered.dim_charge_id,
-      prep_charge_filtered.dim_product_detail_id,
-      prep_charge_filtered.dim_subscription_id,
-      prep_charge_filtered.dim_billing_account_id,
-      prep_charge_filtered.dim_crm_account_id,
-      prep_charge_filtered.dim_order_id,
-      prep_charge_filtered.subscription_status,
-      prep_charge_filtered.unit_of_measure,
-      prep_charge_filtered.is_jihu_account,
+      dim_date.date_actual                                                                                      AS date_actual,
+      IFF(dim_date.is_first_day_of_last_month_of_fiscal_quarter, dim_date.fiscal_quarter_name_fy, NULL)         AS fiscal_quarter_name_fy,
+      IFF(dim_date.is_first_day_of_last_month_of_fiscal_year, dim_date.fiscal_year, NULL)                       AS fiscal_year,
+      prep_charge_filtered.dim_charge_id AS dim_charge_id,
+      prep_charge_filtered.dim_product_detail_id AS dim_product_detail_id,
+      prep_charge_filtered.dim_subscription_id AS dim_subscription_id,
+      prep_charge_filtered.dim_billing_account_id AS dim_billing_account_id,
+      prep_charge_filtered.dim_crm_account_id AS dim_crm_account_id,
+      prep_charge_filtered.dim_order_id AS dim_order_id,
+      prep_charge_filtered.subscription_status AS subscription_status,
+      prep_charge_filtered.unit_of_measure AS unit_of_measure,
+      prep_charge_filtered.is_jihu_account AS is_jihu_account,
       SUM(prep_charge_filtered.mrr)                                                                             AS mrr,
       SUM(prep_charge_filtered.arr)                                                                             AS arr,
       SUM(prep_charge_filtered.quantity)                                                                        AS quantity
@@ -51,7 +53,7 @@
       ON prep_charge_filtered.effective_start_date <= dim_date.date_actual
       AND (prep_charge_filtered.effective_end_date > dim_date.date_actual
         OR prep_charge_filtered.effective_end_date IS NULL)
-    {{ dbt_utils.group_by(n=12) }}
+    {{ dbt_utils.group_by(n=14) }}
 
 
 ), mrr_weekly AS (
@@ -60,6 +62,8 @@
       mrr_daily.mrr_id,
       mrr_daily.dim_date_id,
       mrr_daily.date_actual,
+      mrr_daily.fiscal_quarter_name_fy,
+      mrr_daily.fiscal_year,
       mrr_daily.dim_charge_id,
       mrr_daily.dim_product_detail_id,
       mrr_daily.dim_subscription_id,

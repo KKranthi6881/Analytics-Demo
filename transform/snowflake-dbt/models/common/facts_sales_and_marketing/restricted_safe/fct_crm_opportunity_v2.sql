@@ -57,7 +57,7 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                     AS dim_alliance_type_id,
     {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}             AS dim_alliance_type_current_id,
     {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                       AS dim_channel_type_id,
-    prep_crm_opportunity.dim_sales_qualified_source_grouped,
+    prep_crm_opportunity.dim_sales_qualified_source_id_grouped,
     prep_crm_opportunity.dim_crm_opportunity_flags_sk,
     prep_crm_opportunity.dim_crm_command_plan_sk,
     prep_crm_opportunity.dim_crm_opportunity_deal_sk,

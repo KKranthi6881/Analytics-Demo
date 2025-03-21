@@ -1,31 +1,32 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the Incremental Export API for reliable ticket extraction.
+Uses the Cursor-based Incremental Export API for reliable ticket extraction.
 Supports full refresh from a specific start date.
 Automatically uses temporary table with final swap for full refreshes.
+Implements cursor storage via Airflow XCom for efficient incremental extraction.
 """
 
+import argparse
+import json
 import os
 import sys
 import time
-from datetime import datetime
 
 import pandas as pd
 import requests
 from gitlabdata.orchestration_utils import dataframe_uploader
-
 from zendesk_utils import (
+    MAX_EMPTY_PAGES,
+    SCHEMA_NAME,
+    UPLOAD_THRESHOLD,
+    create_auth,
+    fetch_api_page,
+    filter_items_by_timestamp,
     get_logger,
     get_time_filter,
-    create_auth,
     setup_target_table,
     swap_tables,
     upload_to_snowflake,
-    fetch_api_page,
-    filter_items_by_timestamp,
-    MAX_EMPTY_PAGES,
-    UPLOAD_THRESHOLD,
-    SCHEMA_NAME,
 )
 
 # Set up logger
@@ -51,6 +52,69 @@ config_dict = os.environ.copy()
 # Constants
 TABLE_NAME = "tickets"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
+
+# Define column names once to avoid repetition and ensure consistency
+TICKET_COLUMNS = [
+    "ALLOW_ATTACHMENTS",
+    "ALLOW_CHANNELBACK",
+    "ASSIGNEE_ID",
+    "BRAND_ID",
+    "COLLABORATOR_IDS",
+    "CREATED_AT",
+    "CUSTOM_FIELDS",
+    "DESCRIPTION",
+    "DUE_AT",
+    "EMAIL_CC_IDS",
+    "EXTERNAL_ID",
+    "FOLLOWER_IDS",
+    "FOLLOWUP_IDS",
+    "FORUM_TOPIC_ID",
+    "GENERATED_TIMESTAMP",
+    "GROUP_ID",
+    "HAS_INCIDENTS",
+    "ID",
+    "IS_PUBLIC",
+    "ORGANIZATION_ID",
+    "PRIORITY",
+    "PROBLEM_ID",
+    "RECIPIENT",
+    "REQUESTER_ID",
+    "SATISFACTION_RATING",
+    "SHARING_AGREEMENT_IDS",
+    "STATUS",
+    "SUBJECT",
+    "SUBMITTER_ID",
+    "TAGS",
+    "TICKET_FORM_ID",
+    "TYPE",
+    "UPDATED_AT",
+    "URL",
+    "VIA",
+]
+
+
+def parse_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description="Extract Zendesk ticket data")
+    parser.add_argument(
+        "--save_cursor",
+        type=str,
+        default="true",
+        help="Whether to save cursor for next run (true/false)",
+    )
+    parser.add_argument(
+        "--use_saved_cursor",
+        type=str,
+        default="true",
+        help="Whether to use saved cursor for this run (true/false)",
+    )
+    parser.add_argument(
+        "--cursor",
+        type=str,
+        default="",
+        help="Previously saved cursor to use for this run",
+    )
+    return parser.parse_args()
 
 
 def get_custom_field_values(auth):
@@ -97,7 +161,7 @@ def get_custom_field_values(auth):
     return custom_field_values
 
 
-def get_all_tickets(
+def get_incremental_tickets(
     start_time_str,
     end_time_str,
     start_timestamp,
@@ -106,10 +170,11 @@ def get_all_tickets(
     target_schema,
     target_table,
     loader_engine,
+    cursor=None,
 ):
     """
-    Get ALL tickets updated within a specific time range using incremental API
-    Using efficient pagination approach instead of time chunking
+    Get ALL tickets updated within a specific time range using cursor-based incremental exports
+    More efficient than time-based incremental export
 
     Args:
         start_time_str (str): Start time in Zendesk API format (for logging)
@@ -120,47 +185,90 @@ def get_all_tickets(
         target_schema (str): Target schema name
         target_table (str): Target table name
         loader_engine: Snowflake engine
+        cursor (str, optional): Cursor from previous extraction to resume from
 
     Returns:
-        list: List of ticket IDs
+        dict: Dictionary containing list of ticket IDs and the last cursor value
     """
     logger.info(
-        "Retrieving ALL tickets between %s and %s", start_time_str, end_time_str
+        "Retrieving ALL tickets between %s and %s using cursor-based incremental exports",
+        start_time_str,
+        end_time_str,
     )
 
     ticket_ids = []
     accumulated_tickets = []
     total_uploaded = 0
     empty_pages_count = 0
+    last_cursor = None
 
-    # Use the incremental API starting from start_timestamp
-    base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets.json"
-    params = {
-        "start_time": start_timestamp,
-        "include": "comment_count",  # Keep minimal to reduce payload size
-    }
+    # Use the cursor-based incremental exports API
+    base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets/cursor.json"
+
+    # Set initial params based on whether we have a cursor or not
+    if cursor:
+        logger.info(f"Using saved cursor: {cursor}")
+        params = {"cursor": cursor, "include": "comment_count"}
+    else:
+        logger.info(f"Starting new extraction from timestamp: {start_timestamp}")
+        params = {
+            "start_time": start_timestamp,
+            "include": "comment_count",  # Keep minimal to reduce payload size
+        }
 
     next_page = True
-    next_page_url = None
     page_count = 0
 
     # Process each page from the API
     while next_page:
-        # Fetch a page of tickets
-        tickets, next_page_url, success = fetch_api_page(
-            logger, next_page_url, base_url, params, auth, page_count + 1, "ticket"
-        )
+        # For subsequent requests, replace start_time with cursor
+        if page_count > 0 and last_cursor:
+            # Reset params to only include the cursor for subsequent requests
+            params = {"cursor": last_cursor, "include": "comment_count"}
 
-        if not success:
+        # Fetch a page of tickets
+        try:
+            response = requests.get(base_url, params=params, auth=auth, timeout=60)
+            response.raise_for_status()
+            data = response.json()
+
+            # Log the page retrieval
+            page_count += 1
+            logger.info("Retrieved page %s of tickets", page_count)
+
+            # Get tickets from the response
+            tickets = data.get("tickets", [])
+
+            # Get cursor for next page from the after_cursor property
+            last_cursor = data.get("after_cursor")
+
+            # Also log the after_url for debugging purposes
+            after_url = data.get("after_url")
+            if after_url:
+                logger.debug("After URL: %s", after_url)
+
+            # Use end_of_stream property to determine if we should continue paginating
+            end_of_stream = data.get("end_of_stream", False)
+            next_page = not end_of_stream
+
+            # Log pagination status based on end_of_stream
+            if end_of_stream:
+                logger.info("Reached end of stream (end_of_stream=true)")
+            else:
+                logger.info("More pages available (end_of_stream=false)")
+
+            # Filter by end timestamp if specified
+            if end_timestamp:
+                filtered_tickets = filter_items_by_timestamp(
+                    tickets, end_timestamp, "updated_at"
+                )
+            else:
+                filtered_tickets = tickets
+
+        except Exception as e:
+            logger.error("Error fetching tickets: %s", str(e))
             next_page = False
             continue
-
-        page_count += 1
-
-        # Filter by end timestamp
-        filtered_tickets = filter_items_by_timestamp(
-            tickets, end_timestamp, "updated_at"
-        )
 
         # Check if we got any tickets after filtering
         if len(filtered_tickets) == 0:
@@ -222,12 +330,10 @@ def get_all_tickets(
             # Clear accumulated tickets to free memory
             accumulated_tickets = []
 
-        # Check if we're done
-        if not next_page_url:
-            next_page = False
-            logger.info("No more pages to fetch")
-        else:
-            logger.info("Found next page URL")
+        # Check if we're done based on end_of_stream
+        if not next_page:
+            logger.info("End of stream reached - no more pages to fetch")
+            logger.info("Last cursor value (save for next export): %s", last_cursor)
 
         # Sleep between pages to avoid rate limiting
         time.sleep(1)
@@ -255,12 +361,12 @@ def get_all_tickets(
             total_uploaded,
         )
 
-    # Return unique IDs for reference
+    # Return unique IDs and the last cursor for XCom
     unique_ids = list(set(ticket_ids))
     logger.info("Retrieved %s unique ticket IDs", len(unique_ids))
     logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 
-    return unique_ids
+    return {"ticket_ids": unique_ids, "last_cursor": last_cursor}
 
 
 def process_tickets_direct(tickets, custom_field_values):
@@ -306,7 +412,7 @@ def process_tickets_in_chunks(tickets, custom_field_values):
         pd.DataFrame: Processed DataFrame
     """
     logger.info("Processing %s tickets in chunks", len(tickets))
-    chunk_size = 5000
+    chunk_size = 10000
     all_processed_dfs = []
 
     for i in range(0, len(tickets), chunk_size):
@@ -356,104 +462,11 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
 
     logger.info("Transformation in progress...")
     for ind in df_tickets.index:
-        # Extract all fields in the same order as the existing implementation
+        # Extract all fields in the same order as TICKET_COLUMNS using dictionary comprehension
         # Use get() method to handle missing columns gracefully
         row_data = {
-            "ALLOW_ATTACHMENTS": df_tickets.get(
-                "ALLOW_ATTACHMENTS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "ALLOW_CHANNELBACK": df_tickets.get(
-                "ALLOW_CHANNELBACK", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "ASSIGNEE_ID": df_tickets.get(
-                "ASSIGNEE_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "BRAND_ID": df_tickets.get("BRAND_ID", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "COLLABORATOR_IDS": df_tickets.get(
-                "COLLABORATOR_IDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "CREATED_AT": df_tickets.get(
-                "CREATED_AT", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "CUSTOM_FIELDS": df_tickets.get(
-                "CUSTOM_FIELDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "DESCRIPTION": df_tickets.get(
-                "DESCRIPTION", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "DUE_AT": df_tickets.get("DUE_AT", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "EMAIL_CC_IDS": df_tickets.get(
-                "EMAIL_CC_IDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "EXTERNAL_ID": df_tickets.get(
-                "EXTERNAL_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "FOLLOWER_IDS": df_tickets.get(
-                "FOLLOWER_IDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "FOLLOWUP_IDS": df_tickets.get(
-                "FOLLOWUP_IDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "FORUM_TOPIC_ID": df_tickets.get(
-                "FORUM_TOPIC_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "GENERATED_TIMESTAMP": df_tickets.get(
-                "GENERATED_TIMESTAMP", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "GROUP_ID": df_tickets.get("GROUP_ID", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "HAS_INCIDENTS": df_tickets.get(
-                "HAS_INCIDENTS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "ID": df_tickets.get("ID", pd.Series([None] * len(df_tickets)))[ind],
-            "IS_PUBLIC": df_tickets.get(
-                "IS_PUBLIC", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "ORGANIZATION_ID": df_tickets.get(
-                "ORGANIZATION_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "PRIORITY": df_tickets.get("PRIORITY", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "PROBLEM_ID": df_tickets.get(
-                "PROBLEM_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "RECIPIENT": df_tickets.get(
-                "RECIPIENT", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "REQUESTER_ID": df_tickets.get(
-                "REQUESTER_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "SATISFACTION_RATING": df_tickets.get(
-                "SATISFACTION_RATING", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "SHARING_AGREEMENT_IDS": df_tickets.get(
-                "SHARING_AGREEMENT_IDS", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "STATUS": df_tickets.get("STATUS", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "SUBJECT": df_tickets.get("SUBJECT", pd.Series([None] * len(df_tickets)))[
-                ind
-            ],
-            "SUBMITTER_ID": df_tickets.get(
-                "SUBMITTER_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "TAGS": df_tickets.get("TAGS", pd.Series([None] * len(df_tickets)))[ind],
-            "TICKET_FORM_ID": df_tickets.get(
-                "TICKET_FORM_ID", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "TYPE": df_tickets.get("TYPE", pd.Series([None] * len(df_tickets)))[ind],
-            "UPDATED_AT": df_tickets.get(
-                "UPDATED_AT", pd.Series([None] * len(df_tickets))
-            )[ind],
-            "URL": df_tickets.get("URL", pd.Series([None] * len(df_tickets)))[ind],
-            "VIA": df_tickets.get("VIA", pd.Series([None] * len(df_tickets)))[ind],
+            column: df_tickets.get(column, pd.Series([None] * len(df_tickets)))[ind]
+            for column in TICKET_COLUMNS
         }
 
         # Process custom fields
@@ -476,87 +489,23 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
         if len(custom_fields_out) == 0:
             custom_fields_out = [{}]
 
-        # Create the row list in the exact same order as the original implementation
-        row_list = [
-            row_data["ALLOW_ATTACHMENTS"],
-            row_data["ALLOW_CHANNELBACK"],
-            row_data["ASSIGNEE_ID"],
-            row_data["BRAND_ID"],
-            row_data["COLLABORATOR_IDS"],
-            row_data["CREATED_AT"],
-            custom_fields_out,
-            None,  # DESCRIPTION - explicitly set to None as in original
-            row_data["DUE_AT"],
-            row_data["EMAIL_CC_IDS"],
-            row_data["EXTERNAL_ID"],
-            row_data["FOLLOWER_IDS"],
-            row_data["FOLLOWUP_IDS"],
-            row_data["FORUM_TOPIC_ID"],
-            row_data["GENERATED_TIMESTAMP"],
-            row_data["GROUP_ID"],
-            row_data["HAS_INCIDENTS"],
-            row_data["ID"],
-            row_data["IS_PUBLIC"],
-            row_data["ORGANIZATION_ID"],
-            row_data["PRIORITY"],
-            row_data["PROBLEM_ID"],
-            row_data["RECIPIENT"],
-            row_data["REQUESTER_ID"],
-            row_data["SATISFACTION_RATING"],
-            row_data["SHARING_AGREEMENT_IDS"],
-            row_data["STATUS"],
-            None,  # SUBJECT - explicitly set to None as in original
-            row_data["SUBMITTER_ID"],
-            row_data["TAGS"],
-            row_data["TICKET_FORM_ID"],
-            row_data["TYPE"],
-            row_data["UPDATED_AT"],
-            row_data["URL"],
-            row_data["VIA"],
-        ]
+        # Create the row list in the exact same order as defined in TICKET_COLUMNS
+        # Override specific fields with custom values
+        row_list = []
+        for col in TICKET_COLUMNS:
+            if col == "DESCRIPTION" or col == "SUBJECT":
+                row_list.append(None)  # Always set these to None
+            elif col == "CUSTOM_FIELDS":
+                row_list.append(custom_fields_out)  # Use processed custom fields
+            else:
+                row_list.append(row_data[col])  # Use the value from row_data
 
         output_list.append(row_list)
 
-    # Create output DataFrame with the exact same column names as original implementation
+    # Create output DataFrame with the columns defined in TICKET_COLUMNS
     output_df = pd.DataFrame(
         output_list,
-        columns=[
-            "ALLOW_ATTACHMENTS",
-            "ALLOW_CHANNELBACK",
-            "ASSIGNEE_ID",
-            "BRAND_ID",
-            "COLLABORATOR_IDS",
-            "CREATED_AT",
-            "CUSTOM_FIELDS",
-            "DESCRIPTION",
-            "DUE_AT",
-            "EMAIL_CC_IDS",
-            "EXTERNAL_ID",
-            "FOLLOWER_IDS",
-            "FOLLOWUP_IDS",
-            "FORUM_TOPIC_ID",
-            "GENERATED_TIMESTAMP",
-            "GROUP_ID",
-            "HAS_INCIDENTS",
-            "ID",
-            "IS_PUBLIC",
-            "ORGANIZATION_ID",
-            "PRIORITY",
-            "PROBLEM_ID",
-            "RECIPIENT",
-            "REQUESTER_ID",
-            "SATISFACTION_RATING",
-            "SHARING_AGREEMENT_IDS",
-            "STATUS",
-            "SUBJECT",
-            "SUBMITTER_ID",
-            "TAGS",
-            "TICKET_FORM_ID",
-            "TYPE",
-            "UPDATED_AT",
-            "URL",
-            "VIA",
-        ],
+        columns=TICKET_COLUMNS,
     )
 
     # Transform None to Null in dictionaries, matching the original implementation
@@ -584,24 +533,35 @@ def main():
     """
     Main function to orchestrate the ticket extraction and loading process
     This updated version:
-    1. Uses Incremental API for reliable ticket extraction with improved pagination
+    1. Uses cursor-based Incremental API for reliable ticket extraction
     2. Supports full refresh from a specific start date
     3. Automatically uses temporary table with swap for full refreshes
-    4. Stops after encountering multiple empty pages in a row
+    4. Saves and retrieves cursor via Airflow XCom for efficient incremental extraction
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
+    # Parse command line arguments
+    args = parse_args()
+    save_cursor = args.save_cursor.lower() == "true"
+    use_saved_cursor = args.use_saved_cursor.lower() == "true"
+    input_cursor = args.cursor if args.cursor else None
+
     # Log execution mode details
     if FULL_REFRESH:
+        logger.info("Full refresh mode: TRUE (ignoring cursor)")
         if FULL_REFRESH_START_DATE:
-            logger.info(
-                "Full refresh mode: TRUE (from custom date: %s)",
-                FULL_REFRESH_START_DATE,
-            )
+            logger.info("Starting from custom date: %s", FULL_REFRESH_START_DATE)
         else:
-            logger.info("Full refresh mode: TRUE (from default date)")
+            logger.info("Starting from default date: 2022-01-01")
+        # In full refresh mode, don't use cursor
+        use_saved_cursor = False
+        input_cursor = None
     else:
         logger.info("Full refresh mode: FALSE (incremental mode)")
+        if use_saved_cursor and input_cursor:
+            logger.info("Using saved cursor: %s", input_cursor)
+        else:
+            logger.info("No cursor provided or not using saved cursor")
 
     # Get time filter for the API query
     start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
@@ -624,9 +584,9 @@ def main():
         "Extracting tickets updated between %s and %s", start_time_str, end_time_str
     )
 
-    # Get ALL tickets using the Incremental API with improved pagination
+    # Get ALL tickets using the cursor-based Incremental API
     # and load to target table
-    ticket_ids = get_all_tickets(
+    result = get_incremental_tickets(
         start_time_str,
         end_time_str,
         start_timestamp,
@@ -635,7 +595,11 @@ def main():
         target_schema,
         target_table,
         loader_engine,
+        cursor=input_cursor if use_saved_cursor else None,
     )
+
+    ticket_ids = result.get("ticket_ids", [])
+    last_cursor = result.get("last_cursor")
 
     if ticket_ids:
         logger.info(
@@ -657,6 +621,20 @@ def main():
 
     logger.info("Zendesk tickets extraction and loading completed successfully")
 
+    # Log the final cursor value
+    if last_cursor:
+        logger.info("Final cursor value: %s", last_cursor)
+
+    # Return the result as JSON for Airflow XCom
+    print(json.dumps({"ticket_ids_count": len(ticket_ids), "last_cursor": last_cursor}))
+
+    # Return the full result dictionary for XCom
+    return result
+
 
 if __name__ == "__main__":
-    main()
+    result = main()
+    # In Airflow KubernetesPodOperator, we need to ensure the output is properly serialized
+    if isinstance(result, dict):
+        print(json.dumps(result))
+    sys.exit(0)

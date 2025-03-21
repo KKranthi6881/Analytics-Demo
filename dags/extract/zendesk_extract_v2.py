@@ -1,6 +1,5 @@
 """
-Airflow DAG to extract Zendesk tickets and ticket_audits data directly from the Zendesk API.
-Includes parameters to control full refresh vs incremental extraction and custom start date.
+Airflow DAG to extract Zendesk tickets and ticket_audits data from the Zendesk API.
 """
 
 import os
@@ -31,12 +30,10 @@ from kube_secrets import (
 
 from kubernetes_helpers import get_affinity, get_toleration
 
-# Environment configuration
 env = os.environ.copy()
 GIT_BRANCH = env["GIT_BRANCH"]
 pod_env_vars = {**gitlab_pod_env_vars, **{}}
 
-# Define the default arguments for the DAG
 default_args = {
     "depends_on_past": False,
     "on_failure_callback": slack_failed_task,
@@ -48,8 +45,6 @@ default_args = {
     "description": "Extract Zendesk tickets and ticket_audits data directly from the Zendesk API",
 }
 
-# Set up parameters with default values
-# Both can be overridden via Airflow UI when triggering the DAG
 params = {
     "full_refresh": Param(
         False,
@@ -61,9 +56,13 @@ params = {
         type="string",
         description="Custom start date for full refresh in YYYY-MM-DD format (e.g., 2023-01-01). Leave empty to use default.",
     ),
+    "use_saved_cursor": Param(
+        True,
+        type="boolean",
+        description="Whether to use the saved cursor for incremental extraction. Set to false to start from the last execution date.",
+    ),
 }
 
-# Define the DAG
 dag = DAG(
     "el_zendesk",
     default_args=default_args,
@@ -75,18 +74,20 @@ dag = DAG(
     params=params,
 )
 
-# Define the commands for each task
 extract_tickets_command = (
     f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/zendesk_tickets_extract.py"
+    f"python zendesk/src/zendesk_tickets_extract.py "
+    f"--save_cursor=true "
+    f"--use_saved_cursor={{ params.use_saved_cursor }} "
+    f"--cursor={{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}"
 )
 
 extract_ticket_audits_command = (
     f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/zendesk_tickets_audits_extract.py"
+    f"python zendesk/src/zendesk_tickets_audits_extract.py "
+    f"--ticket_cursor={{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value').get('last_cursor', '') if not params.full_refresh else '' }}"
 )
 
-# Task to extract tickets from Zendesk API and load to Snowflake
 extract_tickets_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE,
@@ -112,10 +113,10 @@ extract_tickets_task = KubernetesPodOperator(
     affinity=get_affinity("extraction_highmem"),
     tolerations=get_toleration("extraction_highmem"),
     arguments=[extract_tickets_command],
+    do_xcom_push=True,
     dag=dag,
 )
 
-# Task to extract ticket_audits from Zendesk API and load to Snowflake
 extract_ticket_audits_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE,
@@ -141,6 +142,7 @@ extract_ticket_audits_task = KubernetesPodOperator(
     affinity=get_affinity("extraction_highmem"),
     tolerations=get_toleration("extraction_highmem"),
     arguments=[extract_ticket_audits_command],
+    do_xcom_push=True,
     dag=dag,
 )
 

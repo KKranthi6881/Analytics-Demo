@@ -355,14 +355,14 @@ class TestTicketAuditsProcessing:
         ]
 
     @patch("json.dumps")
-    def test_process_audits(self, mock_json_dumps, sample_audits_data):
-        """Test process_audits function with sample data."""
+    def test_process_audits_direct(self, mock_json_dumps, sample_audits_data):
+        """Test process_audits_direct function with sample data."""
 
         # Mock JSON dumps to return a predictable string
         mock_json_dumps.return_value = '{"mocked":"json"}'
 
         # Call the function
-        result_df = audits.process_audits(sample_audits_data)
+        result_df = audits.process_audits_direct(sample_audits_data)
 
         # Verify the DataFrame
         assert isinstance(result_df, pd.DataFrame)

@@ -75,15 +75,15 @@ def get_time_filter(
                     "Invalid FULL_REFRESH_START_DATE format: %s. Expected YYYY-MM-DD. Using default start date.",
                     full_refresh_start_date,
                 )
-                # Default to beginning of 2013 if custom date is invalid
-                start_time = datetime(2013, 1, 1)
+                # Default to beginning of 2022 if custom date is invalid
+                start_time = datetime(2022, 1, 1)
                 logger.info(
                     "Full refresh mode, retrieving data from date: %s",
                     start_time.strftime("%Y-%m-%d"),
                 )
         else:
-            # Default to beginning of 2013 if no custom date
-            start_time = datetime(2013, 1, 1)
+            # Default to beginning of 2022 if no custom date
+            start_time = datetime(2022, 1, 1)
             logger.info(
                 "Full refresh mode - retrieving data from default date: %s",
                 start_time.strftime("%Y-%m-%d"),

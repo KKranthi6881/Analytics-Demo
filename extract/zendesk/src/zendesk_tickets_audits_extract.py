@@ -5,28 +5,22 @@ Supports full refresh from a specific start date.
 Automatically uses temporary table with final swap for full refreshes.
 """
 
-import os
-import sys
-import time
 import json
-from datetime import datetime
+import os
+import time
 
 import pandas as pd
-import requests
-from gitlabdata.orchestration_utils import dataframe_uploader
-
 from zendesk_utils import (
-    get_logger,
-    get_time_filter,
+    MAX_EMPTY_PAGES,
+    SCHEMA_NAME,
+    UPLOAD_THRESHOLD,
     create_auth,
-    setup_target_table,
-    swap_tables,
-    upload_to_snowflake,
     fetch_api_page,
     filter_items_by_timestamp,
-    MAX_EMPTY_PAGES,
-    UPLOAD_THRESHOLD,
-    SCHEMA_NAME,
+    get_logger,
+    get_time_filter,
+    swap_tables,
+    upload_to_snowflake,
 )
 
 # Set up logger
@@ -53,8 +47,21 @@ config_dict = os.environ.copy()
 TABLE_NAME = "ticket_audits"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
 
+# Define column names once to avoid repetition and ensure consistency
+AUDIT_COLUMNS = [
+    "author_id",
+    "created_at",
+    "events",
+    "id",
+    "ticket_id",
+    "via",
+]
 
-def process_audits(audits):
+# Define fields to filter in events
+EVENT_FIELDS_TO_INCLUDE = ["sla_policy", "priority", "is_public"]
+
+
+def process_audits_direct(audits):
     """
     Process audits into a format suitable for Snowflake.
     Filters and structures event data according to specified requirements.
@@ -77,62 +84,46 @@ def process_audits(audits):
 
     output_list = []
     for audit in audits:
-        author_id = audit.get("author_id")
-        created_at = audit.get("created_at")
-        audit_id = audit.get("id")
-        ticket_id = audit.get("ticket_id")
-        via = audit.get("via")
-        events = audit.get("events", [])
+        # Extract fields using dictionary comprehension with fallback to None
+        audit_data = {
+            "author_id": audit.get("author_id"),
+            "created_at": audit.get("created_at"),
+            "id": audit.get("id"),
+            "ticket_id": audit.get("ticket_id"),
+            "via": audit.get("via"),
+        }
 
+        events = audit.get("events", [])
         events_out = []
+
         # Filter and transform events
         for event in events:
-            if "field_name" in event:
-                # Only include specific field names we're interested in
-                if event.get("field_name") in ("sla_policy", "priority", "is_public"):
-                    field_name = event.get("field_name") or "null"
-                    event_type = event.get("type") or "null"
-                    value = event.get("value") or "null"
-                    field_id = event.get("id") or "null"
-
-                    event_record = {
-                        "id": field_id,
-                        "value": value,
-                        "type": event_type,
-                        "field_name": field_name,
-                    }
-                    events_out.append(event_record)
+            if (
+                "field_name" in event
+                and event.get("field_name") in EVENT_FIELDS_TO_INCLUDE
+            ):
+                # Create event record with fallback to "null" for None values
+                event_record = {
+                    "id": event.get("id") or "null",
+                    "value": event.get("value") or "null",
+                    "type": event.get("type") or "null",
+                    "field_name": event.get("field_name") or "null",
+                }
+                events_out.append(event_record)
 
         # Ensure we have at least one event entry, even if empty
         if len(events_out) == 0:
             events_out = [{}]
 
         # Convert events to JSON string
-        events_out_json = json.dumps(events_out)
+        audit_data["events"] = json.dumps(events_out)
 
-        # Create the row list
-        row_list = [
-            author_id,
-            created_at,
-            events_out_json,
-            audit_id,
-            ticket_id,
-            via,
-        ]
+        # Create the row list in the same order as AUDIT_COLUMNS
+        row_list = [audit_data[col] for col in AUDIT_COLUMNS]
         output_list.append(row_list)
 
-    # Create output DataFrame
-    output_df = pd.DataFrame(
-        output_list,
-        columns=[
-            "author_id",
-            "created_at",
-            "events",
-            "id",
-            "ticket_id",
-            "via",
-        ],
-    )
+    # Create output DataFrame using AUDIT_COLUMNS
+    output_df = pd.DataFrame(output_list, columns=AUDIT_COLUMNS)
 
     logger.info("Processed %s audit records with filtered events", len(output_df))
     return output_df
@@ -162,7 +153,7 @@ def process_audits_in_chunks(audits):
         )
 
         # Process this chunk
-        processed_chunk = process_audits(chunk)
+        processed_chunk = process_audits_direct(chunk)
         if not processed_chunk.empty:
             all_processed_dfs.append(processed_chunk)
 
@@ -287,7 +278,7 @@ def get_all_ticket_audits(
             )
 
             # Process audits
-            df_audits = process_audits(accumulated_audits)
+            df_audits = process_audits_direct(accumulated_audits)
 
             # Upload to Snowflake
             uploaded_count = upload_to_snowflake(
@@ -322,7 +313,7 @@ def get_all_ticket_audits(
         )
 
         # Process audits
-        df_audits = process_audits(accumulated_audits)
+        df_audits = process_audits_direct(accumulated_audits)
 
         # Upload to Snowflake
         uploaded_count = upload_to_snowflake(
@@ -359,8 +350,8 @@ def main():
     else:
         logger.info("Full refresh mode: FALSE (incremental mode)")
 
-    # Get time filter for the API query
-    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
+    # Get time filter for the API query (just need the timestamps)
+    _, _, start_timestamp, end_timestamp = get_time_filter(
         logger,
         FULL_REFRESH,
         FULL_REFRESH_START_DATE,
@@ -371,25 +362,11 @@ def main():
     # Create authentication for API calls
     auth = create_auth(logger, ZENDESK_API_EMAIL, ZENDESK_API_TOKEN)
 
-    # Set up target table (temporary for full refresh or main table for incremental)
-    target_schema, target_table, loader_engine = setup_target_table(
-        logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
-    )
-
-    logger.info(
-        "Extracting ticket audits between %s and %s", start_time_str, end_time_str
-    )
-
-    # Get ALL ticket audits and load to target table
+    # Get ALL ticket audits and load to target table with simplified parameters
     total_uploaded = get_all_ticket_audits(
-        start_time_str,
-        end_time_str,
         start_timestamp,
         end_timestamp,
         auth,
-        target_schema,
-        target_table,
-        loader_engine,
     )
 
     if total_uploaded > 0:
@@ -401,9 +378,18 @@ def main():
 
     # If full refresh, swap temp table with the main table
     if FULL_REFRESH:
+        # Initialize the database engine once when needed
+        from gitlabdata.orchestration_utils import dataframe_uploader
+
+        loader = dataframe_uploader.DataframeUploader(
+            config_dict=config_dict,
+            schema=SCHEMA_NAME,
+            table=TABLE_NAME,
+        )
+
         swap_tables(
             logger,
-            loader_engine,
+            loader.engine,
             SCHEMA_NAME,
             TABLE_NAME,
             TEMP_TABLE_NAME,

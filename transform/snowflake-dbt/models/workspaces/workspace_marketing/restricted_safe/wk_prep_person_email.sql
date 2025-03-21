@@ -16,7 +16,6 @@
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
-    ('personal_email_domains','personal_email_domains'),
     ('level_up_users_source','level_up_users_source'),
     ('prep_crm_account','prep_crm_account')
 ]) }}

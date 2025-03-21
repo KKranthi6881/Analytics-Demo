@@ -205,12 +205,14 @@ final as (
     CASE
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.crm_account_employee_count >= 4000 
         AND close_fiscal_year = 2026
         THEN 'BASE - LARGE'
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND (dim_crm_account.crm_account_employee_count < 4000 
             OR dim_crm_account.crm_account_employee_count IS NULL)

@@ -1610,7 +1610,7 @@ models:
     - name: total_stages_adopted
       description: Unique count of product stages adopted all time.
     - name: features_adoption
-      description: Array containing objects that track AI feature adoption metrics per ultimate parent namespace. Each object includes the feature_category name, first_feature_adoption_date (when the feature was first used), and days_since_namespace_creation_at_feature_adoption_date (time between namespace creation and first feature usage).
+      description: Array containing objects that track AI feature adoption metrics per ultimate parent namespace. Each object includes the feature_category name, first_feature_adoption_date (when the feature was first used), and days_since_namespace_creation_at_feature_adoption_date (time between namespace creation and first feature usage). Please note that AI Gateway data collection started on 2024-08-03 and that the namespace mapping was incomplete until 2024-11-12.
     - name: current_billable_member_count
       description: Count of users with membership to the ultimate parent namespace where is_billable = True.
     - name: current_month_storage_gib  

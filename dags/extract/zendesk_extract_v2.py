@@ -74,19 +74,19 @@ dag = DAG(
     params=params,
 )
 
-extract_tickets_command = (
-    f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/zendesk_tickets_extract.py "
-    f"--save_cursor=true "
-    f"--use_saved_cursor={{ params.use_saved_cursor }} "
-    f"--cursor={{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}"
-)
+# Fix: Properly quote the command and escape curly braces for bash
+extract_tickets_command = f"""{clone_and_setup_extraction_cmd} && \
+python zendesk/src/zendesk_tickets_extract.py \
+--save_cursor=true \
+--use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \
+--cursor="{{{{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
+"""
 
-extract_ticket_audits_command = (
-    f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/zendesk_tickets_audits_extract.py "
-    f"--ticket_cursor={{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value').get('last_cursor', '') if not params.full_refresh else '' }}"
-)
+# Fix: Properly quote the command and escape curly braces for bash
+extract_ticket_audits_command = f"""{clone_and_setup_extraction_cmd} && \
+python zendesk/src/zendesk_tickets_audits_extract.py \
+--ticket_cursor="{{{{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value').get('last_cursor', '') if not params.full_refresh else '' }}}}"
+"""
 
 extract_tickets_task = KubernetesPodOperator(
     **gitlab_defaults,

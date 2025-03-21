@@ -53,8 +53,8 @@ derived_account_names AS (
 
   SELECT
     behavior_structured_event_pk,
-    ARRAY_AGG(DISTINCT crm_account_name) WITHIN GROUP (ORDER BY crm_account_name)               AS crm_account_names,
-    ARRAY_AGG(DISTINCT parent_crm_account_name) WITHIN GROUP (ORDER BY parent_crm_account_name) AS parent_crm_account_names,
+    ARRAY_UNIQUE_AGG(crm_account_name)                                                          AS crm_account_names,
+    ARRAY_UNIQUE_AGG(parent_crm_account_name)                                                   AS parent_crm_account_names,
     ARRAY_SIZE(crm_account_names)                                                               AS count_crm_account_names,
     ARRAY_SIZE(parent_crm_account_names)                                                        AS count_parent_crm_account_names,
     IFF(
@@ -74,7 +74,7 @@ filtered_code_suggestion_events AS (
   SELECT
     code_suggestions_context.behavior_structured_event_pk,
     code_suggestions_context.behavior_at,
-    code_suggestions_context.behavior_at::DATE AS behavior_date,
+    code_suggestions_context.behavior_at::DATE                                                  AS parent_crm_account_nameAS behavior_date,
     code_suggestions_context.app_id,
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
@@ -114,8 +114,8 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.host_names,
     code_suggestions_context.subscription_names,
     code_suggestions_context.dim_crm_account_ids,
-    derived_account_names.crm_account_names,
-    derived_account_names.parent_crm_account_names,
+    COALESCE(derived_account_names.crm_account_names, [])                                       AS crm_account_names,
+    COALESCE(derived_account_names.parent_crm_account_names,  [])                               AS parent_crm_account_names,
     derived_account_names.crm_account_name,
     derived_account_names.parent_crm_account_name,
     code_suggestions_context.dim_parent_crm_account_ids,

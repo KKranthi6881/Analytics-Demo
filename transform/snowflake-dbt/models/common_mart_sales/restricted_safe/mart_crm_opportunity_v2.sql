@@ -212,7 +212,8 @@ final as (
         THEN 'BASE - LARGE'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND dim_crm_account.is_base_prospect_account = TRUE
-        AND dim_crm_account.crm_account_employee_count < 4000 
+        AND (dim_crm_account.crm_account_employee_count < 4000 
+            OR dim_crm_account.crm_account_employee_count IS NULL)
         AND close_fiscal_year => 2026
         THEN 'BASE - MID-MARKET'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 

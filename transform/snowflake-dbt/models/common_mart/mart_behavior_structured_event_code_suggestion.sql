@@ -74,7 +74,7 @@ filtered_code_suggestion_events AS (
   SELECT
     code_suggestions_context.behavior_structured_event_pk,
     code_suggestions_context.behavior_at,
-    code_suggestions_context.behavior_at::DATE                                                  AS parent_crm_account_nameAS behavior_date,
+    code_suggestions_context.behavior_at::DATE                                                  AS behavior_date,
     code_suggestions_context.app_id,
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,

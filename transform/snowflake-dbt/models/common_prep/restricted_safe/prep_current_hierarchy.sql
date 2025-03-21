@@ -108,25 +108,30 @@ hierarchy_path AS (
     INNER JOIN hierarchy_path AS parent ON child.superior_team_id = parent.team_id
     WHERE parent.hierarchy_level < 10  -- Limit to 10 levels
 ),
-
+--
 -- Final result with all hierarchy levels
 final AS (
     SELECT 
         -- Macro to handle up to 10 levels dynamically
-        {{ workday_current_hierarchy_loop('0') }} 
-    FROM hierarchy_path h
+        team_id,
+        team_code,
+        team_name,
+        team_manager_employee_id,
+        team_manager_name,
+        is_team_active,
+        hierarchy_level,
+        {% for level in range(10) %}
+        {% set level_num = level + 1  %}
+        team_names[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_name,
+        team_manager_names[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_manager_name,
+        team_manager_employee_ids[{{ level }}]::INT AS lvl_{{ level_num }}_team_manager_employee_id,
+        team_codes[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_code,
+        team_ids[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_id
+        {% if not loop.last %},{% endif %}
+        {% endfor %}
+
+    FROM hierarchy_path
 )
 
 SELECT * FROM final
-ORDER BY 
-    lvl_1_team_name,
-    lvl_2_team_name,
-    lvl_3_team_name,
-    lvl_4_team_name,
-    lvl_5_team_name,
-    lvl_6_team_name,
-    lvl_7_team_name,
-    lvl_8_team_name,
-    lvl_9_team_name,
-    lvl_10_team_name
 

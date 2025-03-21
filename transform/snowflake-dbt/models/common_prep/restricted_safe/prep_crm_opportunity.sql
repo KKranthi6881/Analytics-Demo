@@ -603,7 +603,7 @@ final AS (
         THEN 'Non-SDR Generated'
       ELSE base.sales_qualified_source 
     END                                                                                               AS sales_qualified_source_name_simplified,
-    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_grouped']) }}                   AS dim_sales_qualified_source_id_simplified,
+    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_simplified']) }}                AS dim_sales_qualified_source_id_simplified,
 
 
     -- counts and arr totals by pipeline stage

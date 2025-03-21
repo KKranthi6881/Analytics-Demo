@@ -203,6 +203,10 @@ final as (
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
     CASE
+    -- only calculate Base segments for FY26+ opps
+      WHEN close_fiscal_year < 2026
+        OR close_fiscal_year IS NULL
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
         -- base segments are only built on smb or null report segments, and in FY26

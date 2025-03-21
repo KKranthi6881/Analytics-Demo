@@ -225,7 +225,8 @@ final as (
             OR dim_crm_account.is_base_prospect_account IS NULL)
         AND close_fiscal_year => 2026
         THEN 'SMB - MINUS BASE' END    
-        -- base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not Base.
+        -- base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
+        -- All SMB opps from prior to FY26 should stay 'SMB', not 'minus base'
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
         AND close_fiscal_year < 2026
         THEN dim_crm_user_hierarchy.crm_user_sales_segment         AS base_prospect_report_segment,

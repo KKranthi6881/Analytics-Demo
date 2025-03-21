@@ -602,8 +602,8 @@ final AS (
       WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
         THEN 'Non-SDR Generated'
       ELSE base.sales_qualified_source 
-    END                                                                                               AS sales_qualified_source_name_grouped,
-    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_grouped']) }}                   AS dim_sales_qualified_source_id_grouped,
+    END                                                                                               AS sales_qualified_source_name_simplified,
+    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_grouped']) }}                   AS dim_sales_qualified_source_id_simplified,
 
 
     -- counts and arr totals by pipeline stage

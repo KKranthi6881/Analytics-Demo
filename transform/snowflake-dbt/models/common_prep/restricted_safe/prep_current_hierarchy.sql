@@ -124,7 +124,7 @@ final AS (
         {% set level_num = level + 1  %}
         team_names[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_name,
         team_manager_names[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_manager_name,
-        team_manager_employee_ids[{{ level }}]::INT AS lvl_{{ level_num }}_team_manager_employee_id,
+        team_manager_employee_ids[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_manager_employee_id,
         team_codes[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_code,
         team_ids[{{ level }}]::VARCHAR AS lvl_{{ level_num }}_team_id
         {% if not loop.last %},{% endif %}

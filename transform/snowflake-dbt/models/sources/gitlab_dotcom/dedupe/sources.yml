@@ -237,6 +237,8 @@ sources:
         identifier: gitlab_db_member_roles
       - name: members
         identifier: gitlab_db_members
+      - name: merge_request_assignees
+        identifier: gitlab_db_merge_request_assignees
       - name: merge_request_diffs
         identifier: gitlab_db_merge_request_diffs
       - name: merge_request_metrics

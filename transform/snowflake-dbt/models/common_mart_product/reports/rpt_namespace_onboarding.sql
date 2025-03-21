@@ -424,7 +424,7 @@ feature_adoption_grouping AS (
     ) WITHIN GROUP (
       ORDER BY
         feature_category
-    ) AS features_adoption
+    ) AS duo_features_adoption
   FROM feature_adoption
   GROUP BY ALL
 
@@ -514,7 +514,7 @@ base AS (
       AS days_since_latest_release_event_date,
     stage_adoption_order,
     COALESCE(total_stages_adopted, 0)                                                              AS total_stages_adopted, --stages per ultimate namespace up to current
-    feature_adoption_grouping.features_adoption,--array that includes all features' adoption per namespace
+    feature_adoption_grouping.duo_features_adoption,--array that includes all features' adoption per namespace
     billable_members.billable_member_count                                                         AS current_billable_member_count,
     storage.storage_gib                                                                            AS current_month_storage_gib,
     first_last_activity.min_event_date                                                             AS first_activity_date,

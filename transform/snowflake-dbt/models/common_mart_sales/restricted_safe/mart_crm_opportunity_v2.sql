@@ -219,16 +219,16 @@ final as (
             OR dim_crm_account.crm_account_employee_count IS NULL)
         AND close_fiscal_year => 2026
         THEN 'BASE - MID-MARKET'
-         -- if the base prospect box is not true (F/Null), then those opps need to go into SMB - minus base
+         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND (dim_crm_account.is_base_prospect_account = FALSE
             OR dim_crm_account.is_base_prospect_account IS NULL)
+        AND close_fiscal_year => 2026
         THEN 'SMB - MINUS BASE' END    
         -- base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not Base.
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
-        AND dim_crm_account.is_base_prospect_account = TRUE
         AND close_fiscal_year < 2026
-        THEN 'SMB - MINUS BASE'                                   AS base_prospect_report_segment,
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment         AS base_prospect_report_segment,
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 

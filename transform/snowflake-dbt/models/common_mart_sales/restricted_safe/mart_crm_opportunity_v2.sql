@@ -203,13 +203,15 @@ final as (
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
     CASE
-    -- only calculate Base segments for FY26+ opps
+    -- only calculate Base segments for FY26+ opps. 
+    -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
       WHEN close_fiscal_year < 2026
         OR close_fiscal_year IS NULL
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
+    -- base segments are only built on smb or null report segments, and in FY26
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        OR dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
-        -- base segments are only built on smb or null report segments, and in FY26
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
           OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
@@ -229,10 +231,6 @@ final as (
             OR dim_crm_account.is_base_prospect_account IS NULL)
         AND close_fiscal_year => 2026
         THEN 'SMB - MINUS BASE' END    
-        -- base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
-        -- All SMB opps from prior to FY26 should stay 'SMB', not 'minus base'
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
-        AND close_fiscal_year < 2026
         THEN dim_crm_user_hierarchy.crm_user_sales_segment         AS base_prospect_report_segment,
 
     CASE 

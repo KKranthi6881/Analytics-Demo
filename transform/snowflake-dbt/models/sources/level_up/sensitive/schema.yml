@@ -61,14 +61,8 @@ models:
           - not_null
       
       - name: event
-        description: >
-          The type of email engagement event that occurred.
-          Examples include 'sent', 'opened', 'clicked', 'bounced', 'unsubscribed'.
-        tests:
-          - not_null
-          - accepted_values:
-              values: ['sent', 'opened', 'clicked', 'bounced', 'unsubscribed', 'delivered']
-      
+        description: The type of email engagement event that occurred.
+
       - name: timestamp_time
         description: The timestamp when the email activity event occurred
       

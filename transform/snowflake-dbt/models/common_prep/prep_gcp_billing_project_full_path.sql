@@ -29,8 +29,8 @@ WITH project_ancestory AS (
 SELECT
   gcp_project_id,
   full_path,
-  MIN(usage_start_time) AS first_created_at,
-  MAX(usage_start_time) AS last_updated_at,
-  iff(row_number() over (partition by gcp_project_id order by last_updated_at desc,first_created_at desc) = 1, True, False) as most_recent
+  MIN(usage_start_time)                                                                                                   AS first_created_at,
+  MAX(usage_start_time)                                                                                                   AS last_updated_at,
+  IFF(ROW_NUMBER OVER (PARTITION BY gcp_project_id ORDER BY last_updated_at DESC,first_created_at DESC) = 1, TRUE, FALSE) AS most_recent
 FROM renamed
 GROUP BY 1, 2

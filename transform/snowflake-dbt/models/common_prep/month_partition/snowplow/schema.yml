@@ -5,19 +5,16 @@ models:
       description: This is the base table for bad event data sent to GitLab's infrastructure.
 
     - name: snowplow_unnested_events
-      description: This is the primary events table which is the union of the Fishtown and GitLab tables. All of the unstructured events are unpacked - [link click tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#39-link-click-tracking), [form tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#3101-enableformtracking), and [time tracking](https://github.com/snowplow/snowplow/wiki/2-Specific-event-tracking-with-the-Javascript-tracker#timing).
-      columns:
-          - name: uploaded_at
-            data_tests:
-                - not_null
+      description: Converted to a view as all filtering is moved to the snowplow_gitlab_events model, but maintained for downstream continuity.
 
     - name: snowplow_unnested_errors
       description: This is the bad events table which is the union of the Fishtown and GitLab tables.
 
-    - name: snowplow_duplicate_events
-      description: This is a view that references the duplicated event ids across the entire data set and is used to remove them from downstream models.
-      columns:
-          - name: event_id
+    - name: snowplow_gitlab_events
+      description: >
+        This model contains cleaned and processed Snowplow events captured by GitLab's infrastructure. 
+        It includes various context data, flattened unstruct events, and derived fields. 
+        The model is materialized incrementally and uses a unique key of 'event_id'.  
 
     - name: snowplow_gitlab_events_context_flattened
       description: Expands custom `contexts` field in Snowplow events a wide, sparse table with all columns available for each event_id.
@@ -83,9 +80,9 @@ models:
         - name: has_code_suggestions_context
           description: ' {{ doc("has_code_suggestions_context") }} '
         - name: model_engine
-          description: ' {{ doc("code_suggestions_model_engine") }} '
+          description: ' {{ doc("model_engine") }} '
         - name: model_name
-          description: ' {{ doc("code_suggestions_model_name") }} '
+          description: ' {{ doc("model_name") }} '
         - name: prefix_length
           description: ' {{ doc("code_suggestions_prefix_length") }} '
         - name: suffix_length
@@ -219,9 +216,9 @@ models:
         - name: context_items_count
           description: ' {{ doc("code_suggestions_context_items_count") }}'
         - name: input_tokens
-          description: ' {{ doc("code_suggestions_input_tokens") }}'
+          description: ' {{ doc("input_tokens") }}'
         - name: output_tokens
-          description: ' {{ doc("code_suggestions_output_tokens") }}'
+          description: ' {{ doc("output_tokens") }}'
         - name: context_tokens_sent
           description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
         - name: context_tokens_used
@@ -242,3 +239,7 @@ models:
           description: ' {{ doc("code_suggestions_region") }}'
         - name: resolution_strategy
           description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+        - name: model_provider
+          description: ' {{ doc("model_provider") }}'
+        - name: resolution_strategy
+          description: ' {{ doc("total_tokens") }}'

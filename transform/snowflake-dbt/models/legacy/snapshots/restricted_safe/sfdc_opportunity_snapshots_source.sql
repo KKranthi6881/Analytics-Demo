@@ -145,6 +145,7 @@ renamed AS (
     sales_segmentation_employees_o__c::VARCHAR                AS sales_segmentation_employees,
     ultimate_parent_sales_segment_emp_o__c::VARCHAR           AS ultimate_parent_sales_segment_emp,
     deal_path__c::VARCHAR                                     AS deal_path,
+    how_many_seats_are_they_interested_in__c::FLOAT           AS potential_seat_count,
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,

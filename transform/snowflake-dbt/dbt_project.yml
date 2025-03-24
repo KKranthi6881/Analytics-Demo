@@ -231,6 +231,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:
@@ -276,6 +279,9 @@ models:
       e2e_metrics:
         +materialized: table
         +schema: e2e_metrics
+
+      ecosystems:
+        +schema: ecosystems
 
       elastic_billing:
         +materialized: table
@@ -409,6 +415,10 @@ models:
 
       rspec:
         +schema: rspec
+
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
 
       saas_usage_ping:
         +schema: saas_usage_ping

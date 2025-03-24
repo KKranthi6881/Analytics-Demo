@@ -59,7 +59,7 @@ final AS (
     dim_crm_opportunity.sdr_pipeline_contribution,
     fct_crm_opportunity.fpa_master_bookings_flag,
     dim_crm_opportunity.sales_path,
-    dim_crm_opportunity.professional_services_value,
+    fct_crm_opportunity.professional_services_value,
     dim_crm_opportunity.edu_services_value,
     dim_crm_opportunity.investment_services_value,
     fct_crm_opportunity.primary_solution_architect,
@@ -154,6 +154,7 @@ final AS (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
+    dim_crm_account.is_base_prospect_account,
 
     -- Flags
     fct_crm_opportunity.is_won,

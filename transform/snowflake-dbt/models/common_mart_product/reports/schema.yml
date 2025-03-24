@@ -2091,8 +2091,8 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
-    - name: resolution_strategy
-      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'

@@ -8277,8 +8277,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -8572,8 +8572,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -8867,8 +8867,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9262,8 +9262,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9531,8 +9531,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9803,8 +9803,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -11334,10 +11334,6 @@ models:
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: dim_parent_crm_account_ids
       description: '{{ doc("code_suggestions_dim_parent_crm_account_ids") }}'
-    - name: crm_account_names
-      description: '{{ doc("code_suggestions_crm_account_names") }}'
-    - name: parent_crm_account_names
-      description: '{{ doc("code_suggestions_parent_crm_account_names") }}'
     - name: dim_installation_ids
       description: '{{ doc("code_suggestions_dim_installation_ids") }}'
     - name: host_names
@@ -11348,10 +11344,6 @@ models:
       description: '{{ doc("code_suggestions_dim_parent_crm_account_id") }}'
     - name: subscription_name
       description: '{{ doc("code_suggestions_subscription_name") }}'
-    - name: crm_account_name
-      description: '{{ doc("code_suggestions_crm_account_name") }}'
-    - name: parent_crm_account_name
-      description: ' {{ doc("code_suggestions_parent_crm_account_name") }}'
     - name: ultimate_parent_namespace_id
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_id") }}'
     - name: dim_installation_id
@@ -11398,8 +11390,8 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
-    - name: resolution_strategy
-      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'

@@ -237,8 +237,8 @@ models:
           description: ' {{ doc("feature_category") }}'
         - name: region
           description: ' {{ doc("code_suggestions_region") }}'
-        - name: resolution_strategy
-          description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+        - name: resolution_strategies
+          description: ' {{ doc("code_suggestions_resolution_strategies") }}'
         - name: model_provider
           description: ' {{ doc("model_provider") }}'
         - name: resolution_strategy

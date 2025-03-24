@@ -228,7 +228,7 @@ filtered_source as (
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
     {% if is_incremental() %}
 
-    WHERE derived_tstamp_date > (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
+    WHERE derived_tstamp_date >= (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
 
     {% endif %}
 

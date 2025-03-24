@@ -63,7 +63,6 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('sales_rep.dim_crm_user_hierarchy_sk') }}                        AS dim_crm_user_hierarchy_live_sk,
     prep_crm_opportunity.dim_crm_user_hierarchy_account_user_sk,
     prep_crm_opportunity.dim_sales_qualified_source_id_unmodified,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_hierarchy_sk') }}                        AS dim_crm_user_hierarchy_live_sk,
     prep_crm_opportunity.dim_crm_user_hierarchy_account_user_sk,
     prep_crm_opportunity.dim_crm_opportunity_flags_sk,
     prep_crm_opportunity.dim_crm_command_plan_sk,

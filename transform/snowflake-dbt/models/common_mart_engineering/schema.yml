@@ -36,8 +36,8 @@ models:
         description: '{{ doc("gcp_cost_before_credits") }}'
       - name: net_cost
         description: '{{ doc("gcp_net_cost") }}'
-  - name: rpt_gcp_billng_lookback
-    description: '{{ doc("rpt_gcp_billng_lookback") }}'
+  - name: rpt_gcp_billing_lookback
+    description: '{{ doc("rpt_gcp_billing_lookback") }}'
     columns:
       - name: date_day
         description: '{{ doc("date_actual") }}'
@@ -61,8 +61,8 @@ models:
         description:  '{{ doc("finance_pl_percent") }}'
       - name: from_mapping
         description: '{{ doc("gcp_from_mapping") }}'
-  - name: rpt_gcp_billng_line_item_with_lookback
-    description: '{{ doc("rpt_gcp_billng_line_item_with_lookback") }}'
+  - name: rpt_gcp_billing_line_item_with_lookback
+    description: '{{ doc("rpt_gcp_billing_line_item_with_lookback") }}'
     columns:
       - name: gcp_billing_pl_allocation_pk
         description: Unique identifier of line item in GCP allocated to a P&L category

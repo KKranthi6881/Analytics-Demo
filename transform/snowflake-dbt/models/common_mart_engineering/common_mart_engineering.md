@@ -4,7 +4,7 @@ GCP line items allocated to Finance Profit & Loss categories
 
 {% enddocs %}
 
-{% docs rpt_gcp_billng_lookback %}
+{% docs rpt_gcp_billing_lookback %}
 
 Adjustments to GCP allocation based on pre-purchased usage
 

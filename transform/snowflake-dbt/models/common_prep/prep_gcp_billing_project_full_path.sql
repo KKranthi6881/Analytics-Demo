@@ -31,6 +31,6 @@ SELECT
   full_path,
   MIN(usage_start_time)                                                                                                     AS first_created_at,
   MAX(usage_start_time)                                                                                                     AS last_updated_at,
-  IFF(ROW_NUMBER() OVER (PARTITION BY gcp_project_id ORDER BY last_updated_at DESC,first_created_at DESC) = 1, TRUE, FALSE) AS most_recent
+  IFF(ROW_NUMBER() OVER (PARTITION BY gcp_project_id ORDER BY last_updated_at DESC,first_created_at DESC) = 1, TRUE, FALSE) AS is_most_recent
 FROM renamed
 GROUP BY 1, 2

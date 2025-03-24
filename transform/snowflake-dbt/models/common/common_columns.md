@@ -4599,6 +4599,12 @@ Unique identifier of a GCP folder used to organize projects.
 
 {% enddocs %}
 
+{% docs gcp_folder_name %}
+
+Name of a GCP folder used to organize projects.
+
+{% enddocs %}
+
 {% docs gcp_resource_location %}
 
 Location of GCP usage at the level of a multi-region, country, region, or zone; or global for resources don't have a specific location.
@@ -4665,3 +4671,8 @@ The ID of the GCP service that the usage is associated with.
 
 {% enddocs %}
 
+{% docs gcp_credit_description  %}
+
+The purpose or origin of the GCP credit
+
+{% enddocs %}

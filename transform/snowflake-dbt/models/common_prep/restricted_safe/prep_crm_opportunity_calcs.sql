@@ -312,8 +312,7 @@ calculations AS (
       WHEN
         order_type  = '1. New - First Order'
         AND is_edu_oss != 1
-        AND (opportunity_category NOT IN ('Decommission', 'Decommissioned', 'Decomission')
-            OR opportunity_category IS NULL)
+        AND (opportunity_category != 'Decommission' OR opportunity_category IS NULL)
       THEN 1
       WHEN
         decommissioned_opps_order_type.order_type_of_decommissioned_opportunity = '1. New - First Order'
@@ -324,7 +323,8 @@ calculations AS (
     -- to calculate the new_logo_count for historic records, use calculated_new_logo_count https://gitlab.com/gitlab-data/analytics/-/issues/23173
     CASE
       WHEN
-        updated_source_with_net_arr_logic.dbt_valid_from <= '2025-03-05'
+        -- adding some buffer to the definition implementation date due to the need to reset Stitch afterwards 
+        updated_source_with_net_arr_logic.dbt_valid_from <= '2025-03-22' 
       THEN calculated_new_logo_count
       ELSE new_logo_count
     END                                                                                                             AS new_logo_count,

@@ -203,19 +203,34 @@ final as (
     dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
     CASE
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+    -- only calculate Base segments for FY26+ opps. 
+    -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
+      WHEN close_fiscal_year < 2026
+        OR close_fiscal_year IS NULL
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+    -- base segments are only built on smb or null report segments, and in FY26
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+    AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
+    THEN dim_crm_user_hierarchy.crm_user_sales_segment
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
-        AND dim_crm_account.crm_account_employee_count >= 4000 
+        AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
+        AND close_fiscal_year = 2026
         THEN 'BASE - LARGE'
-      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
-        AND dim_crm_account.crm_account_employee_count < 4000 
+        AND (dim_crm_account.parent_crm_account_max_family_employee < 4000 
+            OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
+        AND close_fiscal_year >= 2026
         THEN 'BASE - MID-MARKET'
+         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
-        AND dim_crm_account.is_base_prospect_account = FALSE 
-      THEN 'SMB - MINUS BASE' END                                 AS base_prospect_report_segment,
+        AND (dim_crm_account.is_base_prospect_account = FALSE
+            OR dim_crm_account.is_base_prospect_account IS NULL)
+        AND close_fiscal_year >= 2026
+        THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
 
     CASE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 

@@ -13,12 +13,10 @@
     ('dim_subscription', 'dim_subscription'),
     ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
-    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
     ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_deal_path', 'dim_deal_path'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }},
 

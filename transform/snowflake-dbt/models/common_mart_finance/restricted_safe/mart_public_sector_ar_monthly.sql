@@ -5,10 +5,23 @@
 
 {{ simple_cte([
     ('driveload_invoice_aging_detail_source', 'driveload_invoice_aging_detail_source'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
     ('dim_invoice', 'dim_invoice'),
     ('dim_date', 'dim_date')
 ]) }},
+  
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
 
 segment AS (
 
@@ -26,8 +39,10 @@ segment AS (
   FROM driveload_invoice_aging_detail_source
   LEFT JOIN dim_invoice 
     ON driveload_invoice_aging_detail_source.dim_invoice_id = dim_invoice.dim_invoice_id
+  LEFT JOIN fct_crm_opportunity
+    ON dim_invoice.invoice_number = fct_crm_opportunity.invoice_number
   LEFT JOIN dim_crm_opportunity 
-    ON dim_invoice.invoice_number = dim_crm_opportunity.invoice_number
+    ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
 
 ),
 

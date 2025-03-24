@@ -78,6 +78,8 @@
       sfdc_users.ramping_quota,
       sfdc_users.user_timezone,
       sfdc_users.user_role_id,
+
+
       {{ dbt_utils.generate_surrogate_key(['sfdc_user_roles_source.name']) }}                                                         AS dim_crm_user_role_name_id,
       sfdc_user_roles_source.name                                                                                                     AS user_role_name,
       sfdc_users.user_role_type                                                                                                       AS user_role_type,

@@ -96,7 +96,6 @@ WITH prep_crm_person AS (
     FROM {{ ref('sfdc_bizible_touchpoint_source') }}
     LEFT JOIN prep_crm_person
       ON sfdc_bizible_touchpoint_source.bizible_contact=prep_crm_person.sfdc_record_id
-    WHERE bizible_touchpoint_date >= '2023-02-01'
 
 -- Map attribution touchpoints to base touchpoints
 ), touchpoint_mapping AS (

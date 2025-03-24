@@ -20,7 +20,7 @@ WITH gcp_folder_pl_mapping AS (
 
     SELECT date_day 
     FROM {{ ref('prep_date') }}
-    WHERE date_day < GETDATE() 
+    WHERE date_day < CURRENT_DATE()
       AND date_day >= '2020-01-01'
 
 ), infralabel_pl AS (

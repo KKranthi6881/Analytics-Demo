@@ -20,7 +20,7 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
     ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
-    ('addon_license_billable_users', 'wk_license_billable_users')
+    ('addon_license_billable_users', 'rpt_license_billable_users_daily')
 ]) }}
 
 

@@ -210,8 +210,8 @@ final as (
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
     -- base segments are only built on smb or null report segments, and in FY26
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
-        OR dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
-        THEN dim_crm_user_hierarchy.crm_user_sales_segment
+    AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
+    THEN dim_crm_user_hierarchy.crm_user_sales_segment
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
           OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE

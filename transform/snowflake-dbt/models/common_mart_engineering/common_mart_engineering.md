@@ -10,7 +10,7 @@ Adjustments to GCP allocation based on pre-purchased usage
 
 {% enddocs %}
 
-{% docs rpt_gcp_billng_line_item_with_lookback %}
+{% docs rpt_gcp_billing_line_item_with_lookback %}
 
 Final GCP allocation of line items after lookback is applied
 

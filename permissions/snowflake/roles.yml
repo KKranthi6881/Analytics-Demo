@@ -3447,6 +3447,11 @@ roles:
         tables:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
+  - cdrago:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - cleroux:
       member_of: []
       warehouses: []
@@ -6682,6 +6687,10 @@ users:
       can_login: true
       member_of:
         - cbraza
+  - cdrago:
+      can_login: true
+      member_of:
+        - cdrago
   - cleroux:
       can_login: false
       member_of: []

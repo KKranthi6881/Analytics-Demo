@@ -15,7 +15,8 @@
   -- stakeholders are satisfied with the way base accounts are classified
   SELECT 
       NULL as dim_crm_account_id,
-      NULL as base_prospect_type_2024
+      NULL as base_prospect_type_2024,
+      NULL as is_base_prospect_account_2024
   WHERE 1 = 0  -- This ensures no rows are returned
 
 {% else %}
@@ -28,7 +29,7 @@ WITH prep_crm_account_daily_snapshot AS (
 
 ),
 
-final AS (
+segmenting_accounts AS (
 
   -- This section runs only on the first run
   SELECT 
@@ -69,12 +70,12 @@ final AS (
       
       -- For larger companies (4000+ employees) - note that we lack IT spend to differentiate these
       WHEN parent_crm_account_max_family_employee >= 4000 
-          THEN 'Base - Large'
+          THEN 'BASE - LARGE'
       
       -- For mid-sized companies (250-3999 employees)
       WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 3999 
         AND (parent_crm_account_lam_dev_count IS NULL OR parent_crm_account_lam_dev_count < 80)
-          THEN 'Base - Mid-Market'
+          THEN 'BASE - MID-MARKET'
       WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 3999 
         AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
@@ -83,6 +84,16 @@ final AS (
       ELSE 'Excluded' 
       END AS base_prospect_type_2024
   FROM prep_crm_account_daily_snapshot
+
+),
+
+final AS (
+
+  SELECT
+    dim_crm_account_id,
+    base_prospect_type_2024,
+    IFF(base_prospect_type_2024 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_2024 -- Boolean flag used downstream
+  FROM segmenting_accounts
 
 )
 SELECT *

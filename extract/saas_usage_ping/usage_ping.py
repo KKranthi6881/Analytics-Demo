@@ -259,20 +259,16 @@ class UsagePing:
             elif isinstance(query, str) and query.startswith("SELECT"):
                 data_to_write = error_data_to_write = None
 
-                if key in ["projects_with_compliance_framework_requirements_and_controls",
-                           "projects_with_compliance_framework_requirements_and_controls_weekly",
-                           "projects_with_compliance_framework_requirements_and_controls_monthly"]:
-                    data_to_write, error_data_to_write = self.get_instance_sql_data(
-                        sql_query=query.replace("DISTINCT COUNT(DISTINCT"," COUNT(DISTINCT"), con=connection
-                    )
-                    info(f"...KEY: {key}")
-                    info(f"...QUERY: {query}")
+                prepared_query = query.replace("DISTINCT COUNT(DISTINCT"," COUNT(DISTINCT")
+                data_to_write, error_data_to_write = self.get_instance_sql_data(
+                    sql_query=prepared_query, con=connection
+                )
 
-                    if data_to_write is not None:
-                        results[key] = data_to_write
+                if data_to_write is not None:
+                    results[key] = data_to_write
 
-                    if error_data_to_write:
-                        errors[key] = error_data_to_write
+                if error_data_to_write:
+                    errors[key] = error_data_to_write
 
             # else keep the dict as is
             else:

@@ -231,6 +231,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:
@@ -258,7 +261,11 @@ models:
         +materialized: table
         +schema: demandbase
         +tags: ["demandbase"]
-
+      
+      demo_architecture_portal:
+        +materialized: view
+        +schema: demo_architecture_portal
+                
       discourse:
         +materialized: table
         +schema: discourse
@@ -272,6 +279,9 @@ models:
       e2e_metrics:
         +materialized: table
         +schema: e2e_metrics
+
+      ecosystems:
+        +schema: ecosystems
 
       elastic_billing:
         +materialized: table
@@ -366,6 +376,9 @@ models:
       linkedin_ads:
         +schema: linkedin_ads
 
+      mailgun:
+        +schema: sensitive
+
       marketo:
         +schema: marketo
         sensitive:
@@ -403,6 +416,10 @@ models:
       rspec:
         +schema: rspec
 
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
+
       saas_usage_ping:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
@@ -422,6 +439,9 @@ models:
       sirt_alertapp:
         +materialized: table
         +schema: sirt_alertapp
+
+      servicenow_prd:
+        +schema: servicenow_prd
 
       snowflake:
         +schema: snowflake
@@ -460,6 +480,10 @@ models:
         +schema: zengrc
         +materialized: view
 
+      zip_sandbox:
+        +schema: zip_sandbox
+        +materialized: table
+
       zoominfo:
         +schema: zoominfo
         +materialized: table
@@ -491,6 +515,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common
@@ -722,9 +753,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales
@@ -732,6 +760,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance

@@ -1,6 +1,7 @@
 {{ config({
     "tags": ["product"],
-    "post-hook": "{{ missing_member_column(primary_key = 'dim_user_sk', not_null_test_cols = ['dim_user_id', 'user_id']) }}"
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_user_sk', not_null_test_cols = ['dim_user_id', 'user_id']) }}",
+    "snowflake_warehouse": generate_warehouse_name('XL')
 }) }}
 
 WITH prep_user AS (
@@ -16,6 +17,7 @@ WITH prep_user AS (
     dim_user_id,
 
     --Other attributes
+    it_job_title_hierarchy,
     user_name,
     users_name,
     public_email,

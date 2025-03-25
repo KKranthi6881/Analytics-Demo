@@ -73,10 +73,34 @@ a history in the charges.
 
 {% enddocs %}
 
+{% docs prep_charge_mrr_daily_with_namespace_and_installation %}
+
+This model extends prep_charge_mrr_daily by adding namespace and installation identifiers to create a unified daily MRR dataset.
+
+It can be used to determine what products/MRR were associated with a subscription, namespace, or installation on a given date. The model combines subscription data with both GitLab.com (namespace) and Self-Managed/Dedicated (installation) identifiers, streamlining the data lineage for downstream mapping models.
+
+To find charges associated with a subscription, filter to the most recent subscription version for the original subscription/subscription name. The model fans out the most recent subscription version by the effective dates of the charges, representing the actual effective dates of the products as updated with each subscription version.
+
+{% enddocs %}
+
 {% docs prep_crm_opportunity_calcs %}
 
 This model applies all calculated fields and internal transformations to the source opportunity data, ensuring standardized data definitions and calculations as a foundation for downstream modeling. Joins with other tables are excluded at this stage to focus on opportunity data transformations. 
 
 This model pulls all fields from the `sfdc_opportunity_snapshots_source` table, so any new fields added to that table will automatically be included. Avoid adding fields directly to this model unless a specific transformation is required. Fields can be added to the exclude list in the `star` macro to prevent it from being pulled in.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_daily %}
+
+This model fans out opportunity data to a daily grain, creating a row for each day an opportunity is valid.
+
+It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `opportunity_id | snapshot_date`.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_live %}
+
+This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.
 
 {% enddocs %}

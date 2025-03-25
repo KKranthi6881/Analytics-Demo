@@ -1,3 +1,7 @@
+{{ config(
+    snowflake_warehouse=generate_warehouse_name('XL')
+) }}
+
 with labels AS (
 
   SELECT *

@@ -68,7 +68,29 @@ sources:
 
       - name: cost_centers
         description: '{{ doc("cost_centers") }}'
+    
+      - name: time_off
+      
+  - name: workday_hcm
+    database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
+    schema: workday_hcm
+    loader: Airflow
+    loaded_at_field: _fivetran_synced
+    
+    quoting:
+      database: true
+      schema: false
+      identifier: false
 
-      - name: job_profiles_historical_source
-      - name: blended_job_profiles_source
-      - name: blended_cost_centers_source
+    freshness:
+      warn_after: {count: 8, period: hour}
+      error_after: {count: 24, period: hour}
+    
+    tables:
+      - name: organization
+      - name: organization_hierarchy_detail
+      - name: job_profile
+      - name: job_family_job_profile
+      - name: job_family
+      - name: worker
+      - name: person_name

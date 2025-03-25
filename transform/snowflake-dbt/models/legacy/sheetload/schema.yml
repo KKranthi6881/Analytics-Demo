@@ -53,7 +53,6 @@ models:
 - name: sheetload_compensation_certificate
 - name: sheetload_data_certifications
   description: Identifies individuals who have taken the level 2 data certifications and have passed.
-- name: sheetload_data_team_csat_survey_fy2021_q4
 - name: sheetload_data_team_capacity
 - name: sheetload_days_sales_outstanding
 - name: sheetload_days_to_close
@@ -135,8 +134,6 @@ models:
   descritpion: This is the model captures sales capacity kpis target and actual
 - name: sheetload_sales_funnel_targets_matrix
   description: Sales funnel target Matrix
-- name: sheetload_sales_funnel_partner_alliance_targets_matrix
-  description: Sales funnel Matrix for partner and alliances targets
 - name: sheetload_deleted_mrs
   description: Internal MR ID that were deleted and not captured by our system.
   columns:

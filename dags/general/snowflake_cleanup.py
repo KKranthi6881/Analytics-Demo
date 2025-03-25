@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 from airflow import DAG
 from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOperator
 from airflow_utils import (
-    DATA_IMAGE,
     DATA_IMAGE_3_10,
     clone_repo_cmd,
     gitlab_defaults,
@@ -59,7 +58,7 @@ drop_clones_cmd = f"""
 """
 purge_clones = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="purge-clones",
     name="purge-clones",
     secrets=[
@@ -83,7 +82,7 @@ drop_dev_cmd = f"""
 """
 purge_dev_schemas = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="purge-dev-schemas",
     name="purge-dev-schemas",
     secrets=[

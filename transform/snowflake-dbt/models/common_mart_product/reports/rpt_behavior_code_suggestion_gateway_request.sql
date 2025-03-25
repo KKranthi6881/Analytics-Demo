@@ -4,8 +4,9 @@
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
     on_schema_change='sync_all_columns',
-    cluster_by=['behavior_at::DATE']
-  ) 
+    cluster_by=['behavior_at::DATE'],
+    snowflake_warehouse=generate_warehouse_name('XL')
+  )
 
 }}
 
@@ -27,6 +28,7 @@ WITH gitlab_ai_gateway_request_events AS (
     prefix_length,
     suffix_length,
     is_direct_connection,
+    region,
 
     --attribution properties
     gitlab_global_user_id,
@@ -36,6 +38,7 @@ WITH gitlab_ai_gateway_request_events AS (
     namespace_ids,
     ultimate_parent_namespace_ids,
     namespace_is_internal,
+    installation_is_internal,
     dim_crm_account_ids,
     crm_account_names,
 

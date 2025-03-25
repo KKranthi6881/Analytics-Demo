@@ -40,4 +40,5 @@ sources:
       - name: tables
       - name: tag_references
       - name: databases
+      - name: automatic_clustering_history
 

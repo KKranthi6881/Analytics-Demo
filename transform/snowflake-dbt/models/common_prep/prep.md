@@ -981,3 +981,88 @@ This order exemplifies perfectly what is happening in the table `customers_db_or
 A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
 
 {% enddocs %}
+
+{% docs prep_ramp_subscription %}
+
+A table to show the ramps booked - union of the legacy and new ramp structure.
+
+{% enddocs %}
+
+{% docs prep_repo_storage_ratio_daily %}
+
+**prep_repo_storage_ratio_daily**
+
+    Mission: Map daily repository storage usage to Profit & Loss categories.
+    Objective: Provide daily repository storage usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: repository storage usage per day and per namespace plan type
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    repo_size_gb: float - Repository size in GB
+    percent_repo_size_gb: float - Percentage of repository size
+
+{% enddocs %}
+
+{% docs prep_container_registry_ratio_daily %}
+
+**prep_container_registry_ratio_daily**
+
+    Mission: Map daily container registry usage to Profit & Loss categories.
+    Objective: Provide daily container registry usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: Container registry usage per namespace per day
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    container_registry_gb: float - Container registry size in GB
+    percent_container_registry_size: float - Percentage of container registry size
+
+{% enddocs %}
+
+{% docs prep_ci_runner_ratio_daily %}
+
+**prep_ci_runner_ratio_daily**
+
+    Mission: Map daily CI runner usage to Profit & Loss categories.
+    Objective: Provide daily CI runner usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: ci_minutes consumption per type of customer and plan over time
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    reporting_day: date - Date of the report
+    mapping: varchar - Mapping data
+    finance_pl_category: varchar - Profit & Loss category
+    total_ci_minutes: number - Total CI minutes used
+    pct_ci_minutes: number - Percentage of CI minutes used
+
+{% enddocs %}
+
+{% docs prep_ci_build_artifact_ratio_daily %}
+
+**prep_ci_build_artifact_ratio_daily**
+
+    Mission: Map daily build artifacts usage to Profit & Loss categories.
+    Objective: Provide daily build artifacts usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab Storage per namespace statistics, namespace_pl_daily
+    Accuracy rating: Very High
+    Completeness rating: Very High
+
+    snapshot_day: date - Date of the snapshot
+    finance_pl_category: varchar - Profit & Loss category
+    build_artifacts_gb: float - Build artifacts size in GB
+    percent_build_artifacts_size: float - Percentage of build artifacts size
+
+{% enddocs %}
+
+{% docs prep_gitlab_dotcom_project_statistics_daily_snapshot %}
+
+Daily snapshot of statitics related to a GitLab project
+
+{% enddocs %}

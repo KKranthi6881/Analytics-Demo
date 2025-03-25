@@ -11,6 +11,8 @@ from gitlabdata.orchestration_utils import (
     dataframe_enricher,
     snowflake_engine_factory,
     query_executor,
+    execute_query_str,
+    has_table,
 )
 import pandas as pd
 import sqlalchemy
@@ -27,6 +29,7 @@ from sqlalchemy import (
     Float,
     DateTime,
     Table,
+    text,
 )
 from sqlalchemy.engine.base import Engine
 from sqlalchemy.schema import CreateTable, DropTable
@@ -75,7 +78,7 @@ def upload_to_gcs(
     bucket = get_gcs_bucket()
 
     # Write out the parquet and upload it
-    enriched_df = dataframe_enricher(advanced_metadata, upload_df)
+    enriched_df = dataframe_enricher(advanced_metadata, upload_df.copy())
     os.makedirs(
         os.path.dirname(upload_file_name), exist_ok=True
     )  # need to create director(ies) prior to to_parquet()
@@ -173,6 +176,7 @@ def postgres_engine_factory(
     engine = create_engine(
         f"postgresql://{user}:{password}@{host}:{port}/{database}",
         connect_args={"sslcompression": 0, "options": "-c statement_timeout=9000000"},
+        isolation_level="AUTOCOMMIT",
     )
     logging.info(engine)
     return engine
@@ -196,7 +200,8 @@ def query_results(query: str, engine: Engine) -> pd.DataFrame:
     """
 
     try:
-        query_df = pd.read_sql(sql=query, con=engine)
+        with engine.connect() as conn:
+            query_df = pd.read_sql(sql=text(query), con=conn)
     except Exception as e:
         logging.exception(e)
         sys.exit(1)
@@ -253,10 +258,11 @@ def seed_table(
     """Sets the proper data types and column names."""
     logging.info(f"Creating table {target_table_name}")
     snowflake_types.append(Column("_uploaded_at", Float))
+
     if advanced_metadata:
         snowflake_types.append(Column("_task_instance", String))
     table = Table(target_table_name, sqlalchemy.MetaData(), *snowflake_types)
-    if target_engine.has_table(target_table_name):
+    if has_table(target_engine, target_table_name):
         query_executor(target_engine, DropTable(table))
     query_executor(target_engine, CreateTable(table))
     logging.info(f"{target_table_name} created")
@@ -362,7 +368,7 @@ def write_metadata(
         );
     """
     with metadata_engine.connect() as connection:
-        connection.execute(insert_query)
+        execute_query_str(connection, insert_query)
 
     logging.info(f"Wrote to {metadata_table} table for: {upload_file_name}")
 
@@ -723,32 +729,34 @@ def get_source_and_target_columns(
     # Get the columns from the current query
     query_stem = raw_query.lower().split("where")[0]
     source_query = "{0} limit 1"
-    source_columns = pd.read_sql(
-        sql=source_query.format(query_stem),
-        con=source_engine,
-    ).columns
+    with source_engine.connect() as conn:
+        source_columns = pd.read_sql(
+            sql=text(source_query.format(query_stem)),
+            con=conn,
+        ).columns
 
     # Get the columns from the target_table
     target_query = "select * from {0} limit 1"
-    target_columns = (
-        pd.read_sql(sql=target_query.format(target_table), con=target_engine)
-        .drop(
-            axis=1,
-            columns=[
-                "_uploaded_at",
-                "_task_instance",
-                "pgp_is_deleted",
-                "pgp_is_deleted_updated_at",
-            ],
-            errors="ignore",
+    with target_engine.connect() as conn:
+        target_columns = (
+            pd.read_sql(sql=text(target_query.format(target_table)), con=conn)
+            .drop(
+                axis=1,
+                columns=[
+                    "_uploaded_at",
+                    "_task_instance",
+                    "pgp_is_deleted",
+                    "pgp_is_deleted_updated_at",
+                ],
+                errors="ignore",
+            )
+            .columns
         )
-        .columns
-    )
     return source_columns, target_columns
 
 
 def check_is_new_table(engine: Engine, table: str, schema=None) -> bool:
-    return not engine.has_table(table, schema=schema)
+    return not has_table(engine, table, schema)
 
 
 def check_is_new_table_or_schema_addition(
@@ -795,7 +803,7 @@ def check_and_handle_schema_removal(
         raw_query, source_engine, target_engine, target_table
     )
 
-    if not target_engine.has_table(target_table):
+    if not has_table(target_engine, target_table):
         return
     columns_to_drop = list(set(target_columns) - set(source_columns))
 
@@ -934,7 +942,7 @@ def get_is_past_due_deletes(prev_initial_load_start_date: datetime):
     try:
         data_interval_end_str = os.environ["DATE_INTERVAL_END"]
     except KeyError:
-        raise KeyError("Airflow `data_interval_end` env var required, but missing")
+        raise KeyError("Airflow `DATE_INTERVAL_END` env var required, but missing")
     airflow_data_interval_end = datetime.strptime(
         data_interval_end_str, "%Y-%m-%dT%H:%M:%SZ"
     )
@@ -1052,7 +1060,7 @@ def swap_temp_table(engine: Engine, real_table: str, temp_table: str) -> None:
     real table.
     """
 
-    if engine.has_table(real_table):
+    if has_table(engine, real_table):
         logging.info(
             f"Swapping the temp table: {temp_table} with the real table: {real_table}"
         )

@@ -7,7 +7,7 @@ WITH cost_data AS (
 
 gitlab_data_ AS (
 
-  SELECT * FROM {{ ref('ci_runners_pl_daily') }}
+  SELECT * FROM {{ ref('prep_ci_runner_ratio_daily') }}
 
 ),
 
@@ -63,16 +63,16 @@ joined AS (
     c.net_cost,
     g.total_ci_minutes                                   AS gitlab_ci_minutes,
     c.usage_amount_in_pricing_units - g.total_ci_minutes AS overhead_compute_minutes,
-    CASE WHEN c.mapping = '2 - shared saas runners - small' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (1 / 2) -- cost_factor / core_in_machine
-      WHEN c.mapping = '3 - shared saas runners - medium' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (2 / 4) -- cost factor = 2, 4 cores
-      WHEN c.mapping = '4 - shared saas runners - large' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (3 / 8) -- cost factor = 3, 8 cores
-      WHEN c.mapping = '10 - shared saas runners - xlarge' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (6 / 16) -- cost factor = 6, 16 cores
-      WHEN c.mapping = '11 - shared saas runners - 2xlarge' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (12 / 32) -- cost factor = 12, 32 cores
-      WHEN c.mapping = '8 - shared saas runners gpu - medium' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (7 / 4) -- cost factor = 7, 4 cores
-      WHEN c.mapping = '6 - private internal runners' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (1 / 2) -- cost factor none, 2 cores
-      WHEN c.mapping = '1 - shared gitlab org runners' THEN c.usage_amount_in_pricing_units / g.total_ci_minutes * (1 / 2) -- cost factor none, 2 cores
+    CASE WHEN c.mapping = '2 - shared saas runners - small' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost_factor / core_in_machine
+      WHEN c.mapping = '3 - shared saas runners - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (2 / 4)) -- cost factor = 2, 4 cores
+      WHEN c.mapping = '4 - shared saas runners - large' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (3 / 8)) -- cost factor = 3, 8 cores
+      WHEN c.mapping = '10 - shared saas runners - xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (6 / 16)) -- cost factor = 6, 16 cores
+      WHEN c.mapping = '11 - shared saas runners - 2xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (12 / 32)) -- cost factor = 12, 32 cores
+      WHEN c.mapping = '8 - shared saas runners gpu - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (7 / 4)) -- cost factor = 7, 4 cores
+      WHEN c.mapping = '6 - private internal runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
+      WHEN c.mapping = '1 - shared gitlab org runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
     END                                                  AS compute_efficiency,
-    c.net_cost / (g.total_ci_minutes / 1000)             AS dollar_efficency_cost_for_1000_ci_minutes
+    c.net_cost / NULLIFZERO((g.total_ci_minutes / 1000))             AS dollar_efficency_cost_for_1000_ci_minutes
   FROM cloud_data AS c
   LEFT JOIN gitlab_data AS g
     ON c.date_day = g.date_day

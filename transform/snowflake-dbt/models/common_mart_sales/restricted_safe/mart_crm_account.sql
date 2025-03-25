@@ -49,6 +49,7 @@ final AS (
     dim_crm_account.parent_crm_account_sales_segment,
     dim_crm_account.parent_crm_account_business_unit,
     dim_crm_account.parent_crm_account_geo,
+    dim_crm_account.parent_crm_account_geo_pubsec_segment,
     dim_crm_account.parent_crm_account_region,
     dim_crm_account.parent_crm_account_area,
     dim_crm_account.parent_crm_account_territory,
@@ -220,6 +221,7 @@ final AS (
     dim_crm_account.is_zi_aws_cloud_trail_present,
     dim_crm_account.is_zi_circle_ci_present,
     dim_crm_account.is_zi_bit_bucket_present,
+    dim_crm_account.is_base_prospect_account,
 
     --dates
     dim_crm_account.crm_account_created_date,
@@ -288,7 +290,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@fmcwilliams",
+    updated_by="@jonglee1218",
     created_date="2022-08-10",
-    updated_date="2024-11-21"
+    updated_date="2025-02-06"
 ) }}

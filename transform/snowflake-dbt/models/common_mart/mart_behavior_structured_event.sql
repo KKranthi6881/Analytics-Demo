@@ -7,7 +7,8 @@
     full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     cluster_by=['behavior_at::DATE','event_action'],
-    automatic_clustering='true'
+    automatic_clustering='true',
+    snowflake_warehouse=generate_warehouse_name('XL')
   )
 
 }}
@@ -67,7 +68,13 @@ structured_behavior AS (
     client_type,
     client_name,
     client_version,
-    feature_category
+    feature_category,
+    input_tokens,
+    output_tokens,
+    total_tokens,
+    model_engine,
+    model_name,
+    model_provider
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
@@ -122,6 +129,12 @@ report AS (
     structured_behavior.client_type,
     structured_behavior.client_version,
     structured_behavior.feature_category,
+    structured_behavior.input_tokens,
+    structured_behavior.output_tokens,
+    structured_behavior.total_tokens,
+    structured_behavior.model_engine,
+    structured_behavior.model_name,
+    structured_behavior.model_provider,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -164,5 +177,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2024-12-04"
+    updated_date="2025-03-11"
 ) }}

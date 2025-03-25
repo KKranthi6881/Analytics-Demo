@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -103,6 +104,7 @@ renamed AS (
     source.user_id                                                                              AS dim_user_id,
 
     --Other attributes
+    source.it_job_title_hierarchy,
     source.remember_created_at,
     source.sign_in_count,
     source.current_sign_in_at,

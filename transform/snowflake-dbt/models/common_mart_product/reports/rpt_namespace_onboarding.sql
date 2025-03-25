@@ -1,6 +1,7 @@
 {{ config(
     materialized='table',
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -17,7 +18,7 @@
 	('mart_event_valid', 'mart_event_valid'),
 	('fct_usage_storage', 'fct_usage_storage'),
   ('dim_marketing_contact_no_pii', 'dim_marketing_contact_no_pii'),
-  ('dim_crm_person', 'dim_crm_person')
+  ('mart_crm_person', 'mart_crm_person')
     ])
 }},
 
@@ -29,7 +30,7 @@ namespaces AS ( --All currently existing namespaces within Gitlab.com. Filters o
     dim_namespace.created_at                                                                                AS namespace_created_at, --timestamp is useful for relative calculations - ex) file created win 1 minute of namespace creation
     dim_namespace.created_at::DATE                                                                          AS namespace_created_date,
     dim_namespace.creator_id,
-    dim_namespace.namespace_type, -- Not limiting to Group namespaces only to facilitate broader analyses if needed 
+    dim_namespace.namespace_type, -- Not limiting to Group namespaces only to facilitate broader analyses if needed
     dim_user.setup_for_company,
     dim_user.created_at::DATE                                                                               AS creator_created_date,
     dim_user.created_at                                                                                     AS creator_created_at, --timestamp is useful for registration_type timediff calculation
@@ -66,7 +67,7 @@ trials_prep AS ( -- Current trial data does not specify what type of trial was s
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     trials.order_start_date::DATE                                                                                      AS trial_start_date,
-    trials.order_created_at                                                                                            AS trial_start_at, --timestamp is useful for registration_type 
+    trials.order_created_at                                                                                            AS trial_start_at, --timestamp is useful for registration_type
     trials.trial_type,
     trials.trial_type_name,
     DATEDIFF('days', namespace_created_date, trial_start_date)                                                         AS days_since_namespace_creation_at_trial,
@@ -134,9 +135,10 @@ charges AS ( --First paid subscription for ultimate namespace
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     charges.subscription_start_date                                           AS first_paid_subscription_start_date,
-    DATEDIFF('days', namespace_created_date, charges.subscription_start_date)
+    DATEDIFF('DAYS', namespace_created_date, charges.subscription_start_date)
       AS days_since_namespace_creation_at_first_paid_subscription,
     SPLIT_PART(charges.product_tier_name, ' - ', 2)                           AS first_paid_plan_name, --product_category: SaaS - Premium, SaaS - Ultimate, etc
+    charges.subscription_sales_type                                           AS first_paid_subscription_sales_type,
     IFF(
       charges.subscription_created_by_id IN ('2c92a0fd55822b4d015593ac264767f2', '2c92a0107bde3653017bf00cd8a86d5a'),
       TRUE, FALSE
@@ -144,8 +146,8 @@ charges AS ( --First paid subscription for ultimate namespace
   FROM namespaces
   INNER JOIN mart_charge AS charges
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
-  WHERE charges.product_tier_name != 'Storage' --exclude storage payments
-    AND charges.product_tier_name NOT LIKE 'Self-Managed%' --exclude SM plans
+  WHERE charges.is_licensed_user_base_product = TRUE --exclude add-ons, support, etc
+    AND charges.product_deployment_type = 'GitLab.com' --limit to GitLab.com only
     AND charges.dim_namespace_id IS NOT NULL
     AND charges.mrr > 0
   QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date) = 1
@@ -163,7 +165,7 @@ activation_events AS ( --Event part of the activation definition occuring while 
   FROM namespaces
   INNER JOIN mart_event_namespace_daily AS events
     ON namespaces.ultimate_parent_namespace_id = events.dim_ultimate_parent_namespace_id
-  WHERE LOWER(events.event_name) IN ('merge_request_note_creation', 'todos', 'other_ci_build_creation', 'successful_ci_pipeline_creation', 'issue_note_creation', 'merge_request_creation', 'epic_notes') -- activation events  
+  WHERE LOWER(events.event_name) IN ('merge_request_note_creation', 'todos', 'other_ci_build_creation', 'successful_ci_pipeline_creation', 'issue_note_creation', 'merge_request_creation', 'epic_notes') -- activation events
     AND events.days_since_namespace_creation_at_event_date BETWEEN 0 AND 13
     AND events.plan_was_paid_at_event_date = FALSE --including activity prior to conversion
   GROUP BY 1
@@ -178,7 +180,7 @@ second_billable_member AS ( -- 2nd part of the activation definition - 2nd billa
     DATEDIFF(DAY, namespace_created_date, dim_user.created_at::DATE)                                                                               AS days_since_namespace_creation_at_2nd_user_add, --2nd user add date
     dim_user.created_at::DATE                                                                                                                      AS second_user_created_date,
     COUNT(DISTINCT dim_user.dim_user_id)                                                                                                           AS count_billable_members, -- # of users added on the date of the 2nd add - could be 1 or 2 - field is not in final output
-    SUM(count_billable_members) OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY days_since_namespace_creation_at_2nd_user_add) AS total_users_added   -- always 2 - field is not in final output    
+    SUM(count_billable_members) OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY days_since_namespace_creation_at_2nd_user_add) AS total_users_added   -- always 2 - field is not in final output
   FROM namespaces
   INNER JOIN gitlab_dotcom_memberships AS mships -- legacy shema
     ON namespaces.ultimate_parent_namespace_id = mships.ultimate_parent_id
@@ -186,10 +188,10 @@ second_billable_member AS ( -- 2nd part of the activation definition - 2nd billa
     ON mships.user_id = dim_user.dim_user_id
       AND dim_user.is_blocked_user = FALSE
       AND mships.is_billable = TRUE -- Optional based on use case - excluding guests, bots, other use cases that would not be counted towards a subscription if one were to exist
-  LEFT JOIN charges -- joining charges info to exclude users joining namespaces with a subscription before they were created 
+  LEFT JOIN charges -- joining charges info to exclude users joining namespaces with a subscription before they were created
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
-  WHERE COALESCE(charges.first_paid_subscription_start_date, CURRENT_DATE) >= dim_user.created_at::DATE -- excluding users joining namespaces with a subscription before they were created 
-    AND namespace_created_date <= dim_user.created_at::DATE -- excluding users created prior to namespace creation 
+  WHERE COALESCE(charges.first_paid_subscription_start_date, CURRENT_DATE) >= dim_user.created_at::DATE -- excluding users joining namespaces with a subscription before they were created
+    AND namespace_created_date <= dim_user.created_at::DATE -- excluding users created prior to namespace creation
     AND days_since_namespace_creation_at_2nd_user_add <= 13
   GROUP BY 1, 2, 3 --grouping by namespace and days since namespace creation when a user was added
   QUALIFY total_users_added = 2
@@ -233,9 +235,9 @@ valuable_signup AS ( --counting namespaces with billable members who initially s
     ON mships.user_id = dim_user.dim_user_id
       AND dim_user.is_blocked_user = FALSE
       AND mships.is_billable = TRUE -- Optional based on use case - excluding guests, bots, other use cases that would not be counted towards a subscription if one were to exist
-  LEFT JOIN charges -- joining charges info to exclude users joining namespaces with a subscription before they were created 
+  LEFT JOIN charges -- joining charges info to exclude users joining namespaces with a subscription before they were created
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
-  WHERE COALESCE(charges.first_paid_subscription_start_date, CURRENT_DATE) >= dim_user.created_at::DATE -- excluding users joining namespaces with a subscription before they were created 
+  WHERE COALESCE(charges.first_paid_subscription_start_date, CURRENT_DATE) >= dim_user.created_at::DATE -- excluding users joining namespaces with a subscription before they were created
     AND dim_user.email_domain_classification IS NULL -- indicates a business email domain
   GROUP BY 1
 
@@ -248,11 +250,11 @@ stage_adoption AS (
     stage_name,
     MIN(days_since_namespace_creation_at_event_date)                                                                   AS days_since_namespace_creation_at_first_event_date,
     MAX(days_since_namespace_creation_at_event_date)                                                                   AS days_since_namespace_creation_at_latest_event_date,
-    -- COUNT(DISTINCT days_since_namespace_creation_at_event_date)        AS stage_usage_days, 
+    -- COUNT(DISTINCT days_since_namespace_creation_at_event_date)        AS stage_usage_days,
     -- COUNT(DISTINCT dim_user_id)                                        AS stage_users, --I don't think it makes sense to include these fields in a wide model like this, but open to suggestions
     ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY MIN(events.event_created_at) ASC)
       AS stage_order_adopted,-- Sequential order that this stage was adopted initially at the ultimate namespace level
-    CONCAT(stage_order_adopted, ' ', stage_name)                                                                       AS stage_name_order -- This will allow me to create an ordered array 
+    CONCAT(stage_order_adopted, ' ', stage_name)                                                                       AS stage_name_order -- This will allow me to create an ordered array
   FROM namespaces
   INNER JOIN mart_event_valid AS events -- Using this model to remove events triggered in Learn Gitlab projects (Growth use case)
     ON namespaces.ultimate_parent_namespace_id = events.dim_ultimate_parent_namespace_id
@@ -300,17 +302,18 @@ creator_attributes AS ( --ultimate namespace creator attributes
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     dim_marketing_contact_no_pii.sfdc_record_id,
-    role            AS namespace_creator_role,
-    jobs_to_be_done AS namespace_creator_jtbd,
+    role               AS namespace_creator_role,
+    jobs_to_be_done    AS namespace_creator_jtbd,
     is_first_order_person,
-    is_defaulted_trial
+    is_defaulted_trial,
+    sales_segment_name AS namespace_creator_sales_segment
   FROM namespaces
   INNER JOIN dim_user -- including all users with a membership to the ultimate parent regardless of creator status
     ON namespaces.creator_id = dim_user.dim_user_id
-  LEFT JOIN dim_marketing_contact_no_pii -- Join on PQL information from PQL information 
+  LEFT JOIN dim_marketing_contact_no_pii -- Join on PQL information from PQL information
     ON namespaces.creator_id = dim_marketing_contact_no_pii.gitlab_dotcom_user_id
-  LEFT JOIN dim_crm_person -- Get is_first_order_person 
-    ON dim_marketing_contact_no_pii.sfdc_record_id = dim_crm_person.sfdc_record_id
+  LEFT JOIN mart_crm_person -- Get is_first_order_person, is_defaulted_trial, sales_segment
+    ON dim_marketing_contact_no_pii.sfdc_record_id = mart_crm_person.sfdc_record_id
 
 ),
 
@@ -384,6 +387,49 @@ user_registration AS (
 
 ),
 
+ai_gw AS (
+
+  SELECT *
+  FROM {{ ref('wk_mart_behavior_structured_event_ai_gateway_flattened') }}
+  WHERE behavior_at::DATE >= '2024-08-03' --date of AI GW data becomes SSOT
+
+),
+
+feature_adoption AS (
+
+  SELECT 
+    namespaces.ultimate_parent_namespace_id,
+    namespaces.namespace_created_date,
+    ai_gw.feature_category,
+    MIN(behavior_at::DATE) AS first_feature_adoption_date
+  FROM namespaces
+  JOIN ai_gw ON ai_gw.enabled_by_ultimate_parent_namespace_id = namespaces.ultimate_parent_namespace_id
+  GROUP BY ALL
+
+),
+
+feature_adoption_grouping AS (
+
+  SELECT
+    ultimate_parent_namespace_id,
+    ARRAY_AGG(
+      OBJECT_CONSTRUCT(
+        'feature_category',
+        feature_category,
+        'first_feature_adoption_date',
+        first_feature_adoption_date,
+        'days_since_namespace_creation_at_feature_adoption_date',
+        DATEDIFF('DAY', namespace_created_date, first_feature_adoption_date)
+        )
+    ) WITHIN GROUP (
+      ORDER BY
+        feature_category
+    ) AS duo_features_adoption
+  FROM feature_adoption
+  GROUP BY ALL
+
+),
+
 base AS (
 
   SELECT DISTINCT
@@ -394,7 +440,7 @@ base AS (
     DATE_TRUNC('week', namespaces.namespace_created_date)                                          AS namespace_created_week,
     namespaces.creator_id,
     creator_attributes.sfdc_record_id, -- Joined from dim_crm_person through dim_marketing_contact
-    namespaces.namespace_type, -- Not limited to Group namespaces to facilitate broader analyses if needed 
+    namespaces.namespace_type, -- Not limited to Group namespaces to facilitate broader analyses if needed
     namespaces.setup_for_company, -- User preferences field
     namespaces.visibility_level,
     namespaces.current_gitlab_plan_id,
@@ -431,6 +477,7 @@ base AS (
     charges.first_paid_subscription_start_date,
     charges.days_since_namespace_creation_at_first_paid_subscription,
     charges.first_paid_plan_name,
+    charges.first_paid_subscription_sales_type,
     COALESCE(charges.first_paid_plan_purchased_through_subscription_portal, FALSE)
       AS is_first_paid_plan_purchased_through_subscription_portal,
     DATEDIFF(DAYS, namespaces.namespace_created_date, team_activation.team_activation_date)
@@ -449,6 +496,7 @@ base AS (
     creator_attributes.namespace_creator_role,
     creator_attributes.namespace_creator_jtbd,
     creator_attributes.is_first_order_person                                                       AS namespace_creator_is_first_order_person, -- SFDC is_first_order from the lead / contact record
+    creator_attributes.namespace_creator_sales_segment,
     days_since_namespace_creation_at_first_plan_event_date,
     days_since_namespace_creation_at_first_secure_event_date,
     days_since_namespace_creation_at_first_create_event_date,
@@ -466,6 +514,7 @@ base AS (
       AS days_since_latest_release_event_date,
     stage_adoption_order,
     COALESCE(total_stages_adopted, 0)                                                              AS total_stages_adopted, --stages per ultimate namespace up to current
+    feature_adoption_grouping.duo_features_adoption,--array that includes all features' adoption per namespace
     billable_members.billable_member_count                                                         AS current_billable_member_count,
     storage.storage_gib                                                                            AS current_month_storage_gib,
     first_last_activity.min_event_date                                                             AS first_activity_date,
@@ -500,6 +549,8 @@ base AS (
     ON namespaces.ultimate_parent_namespace_id = team_activation.ultimate_parent_namespace_id
   LEFT JOIN user_registration
     ON namespaces.creator_id = user_registration.user_id
+  LEFT JOIN feature_adoption_grouping
+    ON namespaces.ultimate_parent_namespace_id = feature_adoption_grouping.ultimate_parent_namespace_id
 
 )
 
@@ -508,5 +559,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2024-11-20"
+    updated_date="2025-03-20"
 ) }}

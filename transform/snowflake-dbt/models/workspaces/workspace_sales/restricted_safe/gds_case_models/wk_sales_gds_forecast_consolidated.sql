@@ -263,9 +263,9 @@ eoa_cohorts_prep AS (
     mart_arr.product_rate_plan_name,
     mart_arr.arr,
     --,monthly_mart.max_BILLABLE_USER_COUNT - monthly_mart.LICENSE_USER_COUNT AS overage_count
-    (mart_arr.arr / mart_arr.quantity)                                                                               AS arr_per_user,
+    (mart_arr.arr / NULLIFZERO(mart_arr.quantity))                                                                   AS arr_per_user,
     arr_per_user / 12                                                                                                AS monthly_price_per_user,
-    mart_arr.mrr / mart_arr.quantity                                                                                 AS mrr_check
+    mart_arr.mrr / NULLIFZERO(mart_arr.quantity)                                                                     AS mrr_check
   FROM mart_arr
 -- LEFT JOIN RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_ACCOUNT
 --     ON mart_arr.DIM_CRM_ACCOUNT_ID = MART_CRM_ACCOUNT.DIM_CRM_ACCOUNT_ID

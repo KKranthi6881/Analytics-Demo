@@ -67,6 +67,8 @@ sources:
         freshness: null
       - name: ci_builds
         identifier: gitlab_db_ci_builds
+      - name: ci_builds_metadata
+        identifier: gitlab_db_ci_builds_metadata
       - name: ci_builds_internal_only
         identifier: gitlab_db_ci_builds_internal_only
       - name: ci_builds_runner_session
@@ -95,12 +97,16 @@ sources:
         identifier: gitlab_db_ci_runner_projects
       - name: ci_runners
         identifier: gitlab_db_ci_runners
+      - name: ci_runner_machines
+        identifier: gitlab_db_ci_runner_machines
       - name: ci_secure_files
         identifier: gitlab_db_ci_secure_files
       - name: ci_sources_pipelines
         identifier: gitlab_db_ci_sources_pipelines
       - name: ci_stages
         identifier: gitlab_db_ci_stages
+      - name: ci_subscriptions_projects
+        identifier: gitlab_db_ci_subscriptions_projects
       - name: ci_trigger_requests
         identifier: gitlab_db_ci_trigger_requests
       - name: ci_triggers
@@ -231,6 +237,8 @@ sources:
         identifier: gitlab_db_member_roles
       - name: members
         identifier: gitlab_db_members
+      - name: merge_request_assignees
+        identifier: gitlab_db_merge_request_assignees
       - name: merge_request_diffs
         identifier: gitlab_db_merge_request_diffs
       - name: merge_request_metrics
@@ -277,6 +285,8 @@ sources:
         identifier: gitlab_db_oauth_access_tokens
       - name: packages_packages
         identifier: gitlab_db_packages_packages
+      - name: pipl_users
+        identifier: gitlab_db_pipl_users
       - name: plans
         identifier: gitlab_db_plans
       - name: pages_domains
@@ -359,6 +369,8 @@ sources:
         identifier: gitlab_db_subscription_add_on_purchases
       - name: subscription_user_add_on_assignments
         identifier: gitlab_db_subscription_user_add_on_assignments
+      - name: subscription_user_add_on_assignment_versions
+        identifier: gitlab_db_subscription_user_add_on_assignment_versions
       - name: system_note_metadata
         identifier: gitlab_db_system_note_metadata
       - name: snippets
@@ -533,3 +545,5 @@ sources:
         identifier: gitlab_db_issues_internal_only
       - name: sprints_internal_only
         identifier: gitlab_db_sprints_internal_only
+      - name: ci_pipeline_metadata_internal_only
+        identifier: gitlab_db_ci_pipeline_metadata_internal_only

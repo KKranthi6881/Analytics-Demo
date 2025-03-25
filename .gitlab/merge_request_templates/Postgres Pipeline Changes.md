@@ -6,13 +6,13 @@ Closes
 
 #### Steps Taken to Test
 
-* Run the ❄️`Snowflake` -> [clone_raw_postgres_pipeline](https://about.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#clone_raw_postgres_pipeline) CI job
+* Run the ❄️`Snowflake` -> [clone_raw_postgres_pipeline](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#clone_raw_postgres_pipeline) CI job
 * Run one of this pipeline. Depends on the file you changed, you should run either:
     * [ ] 🚂`Extract` -> [gitlab_saas_pgp_test](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#-saas_pgp_test) if one of this file(s) is changed:
         * [ ] `el_saas_customers_scd_db_manifest.yaml`
         * [ ] `el_gitlab_dotcom_db_manifest.yaml`
         * [ ] `el_gitlab_dotcom_scd_db_manifest.yaml`
-    * [ ] 🚂`Extract` -> [gitlab_ops_pgp_test](https://about.gitlab.com/handbook/business-technology/data-team/platform/ci-jobs/#gitlab_ops_pgp_test) if one of this file(s) is changed:
+    * [ ] 🚂`Extract` -> [gitlab_ops_pgp_test](https://handbook.gitlab.com/handbook/enterprise-data/platform/ci-jobs/#gitlab_ops_pgp_test) if one of this file(s) is changed:
         * [ ] `el_saas_gitlab_ops_db_manifest.yaml`
         * [ ] `el_saas_gitlab_ops_scd_db_manifest.yaml`
 * Enter the `database_type` of the modified table in the above manifests(ci, main, ops, customers)
@@ -48,6 +48,6 @@ Determine if there is downstream impact. I.e. additional changes to downstream m
 
 ## Further changes requested
 * [ ] **AUTHOR**: Uncheck all boxes before taking further action.
-* [ ] If any of `huge` table is modified? If yes, please refer to the page [Large table backfilling](https://about.gitlab.com/handbook/business-technology/data-team/platform/pipelines/SAAS-Gitlab-com/#large-tables-backfilling) and follow the steps to deploy MR avoiding work days. Be sure to send out an outage notification in slack before-hand so that the business stakeholders are aware of the changes being made.
+* [ ] If any of `huge` table is modified? If yes, please refer to the page [Large table backfilling](https://handbook.gitlab.com/handbook/enterprise-data/platform/pipelines/SAAS-Gitlab-com/#large-tables-backfilling) and follow the steps to deploy MR avoiding work days. Be sure to send out an outage notification in slack before-hand so that the business stakeholders are aware of the changes being made.
 
 /label ~"postgres pipeline (pgp)" ~Python

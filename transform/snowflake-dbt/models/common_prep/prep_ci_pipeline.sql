@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -9,6 +10,7 @@
     ('prep_user', 'prep_user'),
     ('gitlab_dotcom_ci_pipelines_source', 'gitlab_dotcom_ci_pipelines_source'),
     ('prep_date', 'prep_date'),
+    ('pipeline_metadata_internal_only', 'gitlab_dotcom_ci_pipeline_metadata_internal_only_source')
 ]) }},
 
 renamed AS (
@@ -16,13 +18,13 @@ renamed AS (
   SELECT
 
     -- SURROGATE KEY
-    {{ dbt_utils.generate_surrogate_key(['ci_pipeline_id']) }}                                  AS dim_ci_pipeline_sk,
+    {{ dbt_utils.generate_surrogate_key(['gitlab_dotcom_ci_pipelines_source.ci_pipeline_id']) }}                                  AS dim_ci_pipeline_sk,
 
     -- NATURAL KEY
-    ci_pipeline_id,
+    gitlab_dotcom_ci_pipelines_source.ci_pipeline_id,
 
     -- LEGACY NATURAL KEY
-    ci_pipeline_id                                                                              AS dim_ci_pipeline_id,
+    gitlab_dotcom_ci_pipelines_source.ci_pipeline_id                                            AS dim_ci_pipeline_id,
 
     -- FOREIGN KEYS
     gitlab_dotcom_ci_pipelines_source.project_id                                                AS dim_project_id,
@@ -72,7 +74,8 @@ renamed AS (
     {{ map_ci_pipeline_failure_reason('failure_reason_id') }}                                   AS failure_reason,
     gitlab_dotcom_ci_pipelines_source.ci_pipeline_iid                                           AS ci_pipeline_internal_id,
     gitlab_dotcom_ci_pipelines_source.is_deleted,
-    gitlab_dotcom_ci_pipelines_source.is_deleted_updated_at
+    gitlab_dotcom_ci_pipelines_source.is_deleted_updated_at,
+    pipeline_metadata_internal_only.name                                                        AS pipeline_name_internal_only
   FROM gitlab_dotcom_ci_pipelines_source
   LEFT JOIN prep_project
     ON gitlab_dotcom_ci_pipelines_source.project_id = prep_project.dim_project_id
@@ -84,6 +87,8 @@ renamed AS (
     ON gitlab_dotcom_ci_pipelines_source.user_id = prep_user.dim_user_id
   LEFT JOIN prep_date
     ON TO_DATE(gitlab_dotcom_ci_pipelines_source.created_at) = prep_date.date_day
+  LEFT JOIN pipeline_metadata_internal_only
+    ON pipeline_metadata_internal_only.ci_pipeline_id = gitlab_dotcom_ci_pipelines_source.ci_pipeline_id
   WHERE gitlab_dotcom_ci_pipelines_source.project_id IS NOT NULL
 
 )
@@ -91,7 +96,7 @@ renamed AS (
 {{ dbt_audit(
     cte_ref="renamed",
     created_by="@mpeychet_",
-    updated_by="@lisvinueza",
+    updated_by="@mdrussell",
     created_date="2021-06-10",
-    updated_date="2024-08-21"
+    updated_date="2025-01-14"
 ) }}

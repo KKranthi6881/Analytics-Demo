@@ -1,12 +1,8 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    materialized="table",
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
-
-{{
-  config({
-    "materialized": "table"
-  })
-}}
 
 {% set gainsight_wave_metrics = dbt_utils.get_column_values(table=ref ('dim_ping_metric'), where="is_health_score_metric = TRUE", column='metrics_path', max_records=1000, default=['']) %}
 
@@ -32,7 +28,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       prep_saas_usage_ping_namespace.dim_namespace_id,
       prep_saas_usage_ping_namespace.ping_date,
       prep_saas_usage_ping_namespace.ping_name,
@@ -49,7 +45,7 @@
     INNER JOIN health_score_metrics
       ON prep_saas_usage_ping_namespace.ping_name = health_score_metrics.metrics_path
     QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY 
+      PARTITION BY
         dim_date.first_day_of_month,
         prep_saas_usage_ping_namespace.dim_namespace_id,
         prep_saas_usage_ping_namespace.ping_name

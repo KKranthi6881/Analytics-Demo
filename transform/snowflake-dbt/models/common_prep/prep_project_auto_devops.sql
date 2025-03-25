@@ -1,5 +1,6 @@
 {{ config(
-    tags=["product"]
+    tags=["product"],
+   snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ config({
@@ -15,9 +16,9 @@
 ]) }}
 
 , devops_source AS (
-    
+
     SELECT *
-    FROM {{ ref('gitlab_dotcom_project_auto_devops_source') }} 
+    FROM {{ ref('gitlab_dotcom_project_auto_devops_source') }}
     {% if is_incremental() %}
 
     WHERE updated_at > (SELECT MAX(updated_at) FROM {{this}})
@@ -26,7 +27,7 @@
 
 ), joined AS (
 
-    SELECT 
+    SELECT
       devops_source.project_auto_devops_id                       AS dim_auto_devops_id,
       IFNULL(dim_project.dim_project_id, -1)                     AS dim_project_id,
       IFNULL(dim_project.ultimate_parent_namespace_id, -1)       AS ultimate_parent_namespace_id,
@@ -35,7 +36,7 @@
       devops_source.created_at::TIMESTAMP                        AS created_at,
       devops_source.updated_at::TIMESTAMP                        AS updated_at
     FROM  devops_source
-    LEFT JOIN dim_project 
+    LEFT JOIN dim_project
       ON  devops_source.project_id = dim_project.dim_project_id
     LEFT JOIN dim_namespace_plan_hist ON dim_project.ultimate_parent_namespace_id = dim_namespace_plan_hist.dim_namespace_id
         AND  devops_source.created_at >= dim_namespace_plan_hist.valid_from

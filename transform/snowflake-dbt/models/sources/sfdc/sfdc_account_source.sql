@@ -102,13 +102,16 @@ renamed AS (
     bdr_account_strategy__c                                                           AS bdr_account_strategy,
     account_bdr_assigned_user_role__c                                                 AS account_bdr_assigned_user_role,
     domains__c                                                                        AS account_domains,
+    dascoopcomposer__domain_1__c                                                      AS account_domain_1,
+    dascoopcomposer__domain_2__c                                                      AS account_domain_2,
     fy22_new_logo_target_list__c                                                      AS compensation_target_account,
+    split_hierarchy__c                                                                AS is_split_hierarchy,
 
     -- account demographics fields
 
     -- Add sales_segment_cleaning macro to avoid duplication in downstream models
-    {{ sales_segment_cleaning('account_demographics_sales_segment__c') }}                                                                                   AS account_sales_segment,
-    {{ sales_segment_cleaning('old_segment__c') }}                                                                                   AS account_sales_segment_legacy,
+    {{ sales_segment_cleaning('account_demographics_sales_segment__c') }}             AS account_sales_segment,
+    {{ sales_segment_cleaning('old_segment__c') }}                                    AS account_sales_segment_legacy,
     account_demographics_geo__c                                                       AS account_geo,
     account_demographics_region__c                                                    AS account_region,
     account_demographics_area__c                                                      AS account_area,
@@ -210,6 +213,7 @@ renamed AS (
 
     NULL                                                                              AS is_locally_managed_account,
     strategic__c                                                                      AS is_strategic_account,
+    base_prospect_account__c                                                          AS is_base_prospect_account,
 
     -- ************************************
     -- New SFDC Account Fields for FY22 Planning

@@ -15,14 +15,26 @@
     ('dim_crm_account','dim_crm_account'),
     ('dim_crm_user','dim_crm_user'),
     ('dim_subscription', 'dim_subscription'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_charge', 'dim_charge'),
     ('fct_charge', 'fct_charge'),
     ('dim_billing_account', 'dim_billing_account'),
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_amendment', 'dim_amendment')
 ]) }}
+
+, fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+)
+  
+, dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+)
 
 , dim_subscription_source AS (
 
@@ -815,8 +827,8 @@
       dim_subscription.dim_subscription_id,
       dim_crm_opportunity.dim_crm_opportunity_id,
       CASE
-        WHEN close_date IS NULL THEN '1951-01-01'
-        ELSE DATE_TRUNC('month',close_date)
+        WHEN fct_crm_opportunity.close_date IS NULL THEN '1951-01-01'
+        ELSE DATE_TRUNC('month',fct_crm_opportunity.close_date)
       END                                     AS close_month,
       CASE
         WHEN dim_crm_opportunity.opportunity_term = 0
@@ -970,11 +982,10 @@
 {% endfor -%}
 
 )
-
 {{ dbt_audit(
     cte_ref="unioned",
     created_by="@michellecooper",
-    updated_by="@apiaseczna",
+    updated_by="@dnel",
     created_date="2021-12-06",
-    updated_date="2024-08-01"
+    updated_date="2025-03-20"
 ) }}

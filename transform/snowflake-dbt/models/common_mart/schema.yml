@@ -344,9 +344,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -426,6 +426,7 @@ models:
     - name: ping_instance_id
       data_tests:
         - not_null
+        - unique
       description: The unique composite ID for the mart_ping_instance_metric model consisting of dim_ping_instance_id and metrics_path
     - name: dim_ping_date_id
       description: '{{ doc("dim_ping_date_id") }}'
@@ -488,9 +489,9 @@ models:
     - name: versions_behind_latest_at_ping_creation
       description: '{{ doc("versions_behind_latest_at_ping_creation") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -624,9 +625,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -763,9 +764,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -907,9 +908,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -1051,9 +1052,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -1195,9 +1196,9 @@ models:
     - name: version_is_prerelease
       description: '{{ doc("version_is_prerelease") }}'
     - name: is_internal
-      description: '{{ doc("is_internal_ping_model") }}'
+      description: '{{ doc("is_internal_installation") }}'
     - name: is_staging
-      description: '{{ doc("is_staging_ping_model") }}'
+      description: '{{ doc("is_staging_installation") }}'
     - name: is_trial
       description: '{{ doc("is_trial_ping_model") }}'
     - name: umau_value
@@ -1484,6 +1485,18 @@ models:
       description: ' {{ doc("client_version") }}'
     - name: feature_category
       description: ' {{ doc("feature_category") }}'
+    - name: input_tokens
+      description: ' {{ doc("input_tokens") }}'
+    - name: output_tokens
+      description: ' {{ doc("output_tokens") }}'
+    - name: total_tokens
+      description: ' {{ doc("total_tokens") }}'
+    - name: model_engine
+      description: ' {{ doc("model_engine") }}'
+    - name: model_name
+      description: ' {{ doc("model_name") }}'
+    - name: model_provider
+      description: ' {{ doc("model_provider") }}'
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'
@@ -1514,9 +1527,9 @@ models:
       accepted_values:
         values: ['Self-Managed', 'SaaS']
     - name: model_engine
-      description: '{{ doc("code_suggestions_model_engine") }}'
+      description: '{{ doc("model_engine") }}'
     - name: model_name
-      description: '{{ doc("code_suggestions_model_name") }}'
+      description: '{{ doc("model_name") }}'
     - name: prefix_length
       description: '{{ doc("code_suggestions_prefix_length") }}'
     - name: suffix_length
@@ -1589,6 +1602,8 @@ models:
       description: '{{ doc("code_suggestions_installation_host_name") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: suggestion_source
       description: ' {{ doc("code_suggestions_suggestion_source") }} '
     - name: is_invoked
@@ -1616,12 +1631,16 @@ models:
     - name: context_items_count
       description: ' {{ doc("code_suggestions_context_items_count") }}'
     - name: input_tokens
-      description: ' {{ doc("code_suggestions_input_tokens") }}'
+      description: ' {{ doc("input_tokens") }}'
     - name: output_tokens
-      description: ' {{ doc("code_suggestions_output_tokens") }}'
+      description: ' {{ doc("output_tokens") }}'
     - name: context_tokens_sent
       description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
     - name: context_tokens_used
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
+    - name: region
+      description: ' {{ doc("code_suggestions_region") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'

@@ -6,7 +6,7 @@ from os import environ as env
 from typing import List
 
 from fire import Fire
-from gitlabdata.orchestration_utils import snowflake_engine_factory
+from gitlabdata.orchestration_utils import snowflake_engine_factory, execute_query_str
 from sqlalchemy.engine import Engine
 
 
@@ -33,7 +33,7 @@ def get_list_of_stale_dev_tables(engine: Engine) -> List[str]:
     try:
         logging.info("Getting list of stale dev tables...")
         connection = engine.connect()
-        stale_tables = [row for row in connection.execute(query).fetchall()]
+        stale_tables = [row for row in execute_query_str(connection, query).fetchall()]
     except:
         logging.info("Failed to get list of stale tables...")
     finally:
@@ -58,7 +58,7 @@ def get_list_of_clones(engine: Engine) -> List[str]:
     try:
         logging.info("Getting list of databases...")
         connection = engine.connect()
-        databases = [row[0] for row in connection.execute(query).fetchall()]
+        databases = [row[0] for row in execute_query_str(connection, query).fetchall()]
     except Exception as exc:
         logging.info("Failed to get list of databases...")
         logging.info(exc)
@@ -88,7 +88,7 @@ def drop_databases() -> None:
         drop_query = f"""DROP DATABASE "{database}";"""
         try:
             connection = engine.connect()
-            connection.execute(drop_query)
+            execute_query_str(connection, drop_query)
         except:
             logging.info(f"Failed to drop database: {database}")
         finally:
@@ -117,7 +117,7 @@ def drop_stale_dev_tables() -> None:
             drop_query = f"DROP TABLE {fully_qualified_table_name};"
             try:
                 logging.info(f"Running: {drop_query}")
-                connection.execute(drop_query)
+                execute_query_str(connection, drop_query)
             except:
                 logging.info(f"Failed to drop table: {fully_qualified_table_name}")
     except:

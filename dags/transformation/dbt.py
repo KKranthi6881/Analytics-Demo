@@ -39,6 +39,7 @@ from kube_secrets import (
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -87,6 +88,7 @@ secrets_list = [
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 ]
 
 # Create the DAG
@@ -126,48 +128,24 @@ dbt_evaluate_run_date_task = ShortCircuitOperator(
     dag=dag,
 )
 
-# run non-product models on small warehouse
-dbt_non_product_models_command = f"""
+# run product models on large warehouse
+dbt_combined_product_models_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models ; ret=$?;
+    dbt --no-use-colors run --profiles-dir profile --target prod --selector non_product_models_and_product_models ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 
-dbt_non_product_models_task = KubernetesPodOperator(
+dbt_combined_product_models_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DBT_IMAGE,
-    task_id="dbt-non-product-models-run",
-    name="dbt-non-product-models-run",
+    task_id="dbt-combined-product-models-run",
+    name="dbt-combined-product-models-run",
     secrets=secrets_list,
     env_vars=pod_env_vars,
-    arguments=[dbt_non_product_models_command],
-    affinity=get_affinity("dbt"),
-    tolerations=get_toleration("dbt"),
-    dag=dag,
-)
-
-
-# run product models on large warehouse
-dbt_product_models_command = f"""
-    {pull_commit_hash} &&
-    {dbt_install_deps_cmd} &&
-    export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_XL" &&
-    dbt --no-use-colors run --profiles-dir profile --target prod --selector product_models ; ret=$?;
-    montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
-    python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
-"""
-
-dbt_product_models_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DBT_IMAGE,
-    task_id="dbt-product-models-run",
-    name="dbt-product-models-run",
-    secrets=secrets_list,
-    env_vars=pod_env_vars,
-    arguments=[dbt_product_models_command],
+    arguments=[dbt_combined_product_models_command],
     affinity=get_affinity("dbt"),
     tolerations=get_toleration("dbt"),
     dag=dag,
@@ -179,9 +157,10 @@ dbt_test_cmd = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_S" &&
-    dbt --no-use-colors test --profiles-dir profile --target prod --exclude snowplow legacy.snapshots source:gitlab_dotcom source:salesforce source:zuora workspaces.* ; ret=$?;
+    dbt --no-use-colors test --profiles-dir profile --target prod --exclude snowplow legacy.snapshots source:gitlab_dotcom source:salesforce source:zuora workspaces.* config.severity:warn test_type:unit; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py manifest_reduce;
+    python ../../orchestration/upload_dbt_file_to_gcp.py run_results;
     python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
 """
 dbt_test = KubernetesPodOperator(
@@ -204,6 +183,9 @@ dbt_results_cmd = f"""
     {dbt_install_deps_cmd} &&
     dbt --no-use-colors run --profiles-dir profile --target prod --models sources.dbt+ ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_gcp.py manifest;
+    curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
+    python ../../orchestration/upload_dbt_file_to_gcp.py catalog; 
     python ../../orchestration/upload_dbt_file_to_snowflake.py results; exit $ret
 """
 dbt_results = KubernetesPodOperator(
@@ -271,7 +253,7 @@ dbt_workspaces_test_command = f"""
     {pull_commit_hash} &&
     {dbt_install_deps_cmd} &&
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_S" &&
-    dbt --no-use-colors test --profiles-dir profile --target prod --models workspaces.* ; ret=$?;
+    dbt --no-use-colors test --profiles-dir profile --target prod --models workspaces.* --exclude config.severity:warn ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
     python ../../orchestration/upload_dbt_file_to_snowflake.py test; exit $ret
 """
@@ -290,10 +272,10 @@ dbt_workspaces_test = KubernetesPodOperator(
 )
 
 
-dbt_evaluate_run_date_task >> dbt_non_product_models_task >> dbt_product_models_task
-dbt_product_models_task >> dbt_test >> dbt_results
+dbt_evaluate_run_date_task >> dbt_combined_product_models_task
+dbt_combined_product_models_task >> dbt_test >> dbt_results
 (
-    dbt_product_models_task
+    dbt_combined_product_models_task
     >> [dbt_workspaces, dbt_workspaces_xl]
     >> dbt_workspaces_test
     >> dbt_results

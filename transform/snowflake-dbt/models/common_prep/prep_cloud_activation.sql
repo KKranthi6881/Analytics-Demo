@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -8,7 +9,7 @@
 
 , final AS (
 
-     SELECT 
+     SELECT
       -- Surrogate Key
       {{ dbt_utils.generate_surrogate_key(['cloud_activation.cloud_activation_id']) }}  AS dim_cloud_activation_sk,
 

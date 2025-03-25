@@ -216,7 +216,11 @@ SELECT
   client_type                                                                                                       AS client_type,
   client_name                                                                                                       AS client_name,
   client_version                                                                                                    AS client_version,
-  feature_category                                                                                                  AS feature_category
+  feature_category                                                                                                  AS feature_category,
+  region                                                                                                            AS region,
+  resolution_strategies                                                                                             AS resolution_strategies,
+  total_tokens                                                                                                      AS total_tokens,
+  model_provider                                                                                                    AS model_provider
 FROM unioned_view
 
 {% endmacro %}

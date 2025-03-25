@@ -1,5 +1,5 @@
 .snowflake_dbt_jobs: &snowflake_dbt_jobs
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.8
   stage: ⚙️ dbt Run
   before_script:
     - cd transform/snowflake-dbt/
@@ -63,8 +63,8 @@
 # First checks if dbt has already been seeded using the first table defined in ./data/seeds.yml before seeding.
 .auto_dbt_seed: &auto_dbt_seed
     - SCHEMA_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_schema --dbt_project_path "./dbt_project.yml")
-    - TABLE_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_name --seed_file_path "./data/seeds.yml")
-    - RESULT=$(python3 ../../orchestration/manage_snowflake.py check_if_table_exists --database $SNOWFLAKE_PROD_DATABASE --schema $SCHEMA_NAME --table_name $TABLE_NAME)
+    - TABLE_NAME=$(python3 ../../orchestration/yaml_reader.py read_seed_name --seed_file_path "./seeds/seed_engineering/seed_engineering.yml")
+    - RESULT=$(python3 ../../orchestration/manage_snowflake.py check_if_table_exists --database $SNOWFLAKE_PREP_DATABASE --schema $SCHEMA_NAME --table_name $TABLE_NAME)
     - CLEAN_RESULT=$(echo $RESULT | egrep -o '.{4,5}$') #extract only the result from the python output.
     - if [ $CLEAN_RESULT = "False" ]; then dbt seed --full-refresh $CI_PROFILE_TARGET; fi
 
@@ -110,6 +110,8 @@
     - if [ -z "$STATEMENT" ]; then echo "No models selected." && exit 3; else DBT_CI_STATEMENT=$STATEMENT; fi
     - echo $DBT_CI_STATEMENT
     - echo $SNOWFLAKE_SNAPSHOT_DATABASE
+    - if [ ! -z "$RAW_DB" ]; then SNOWFLAKE_LOAD_DATABASE="${CI_COMMIT_REF_NAME^^}_RAW"; fi
+    - echo $SNOWFLAKE_LOAD_DATABASE
     - dbt deps $CI_PROFILE_TARGET
     - dbt $DBT_CI_STATEMENT $CI_PROFILE_TARGET || FAILED=true
     - if [ $FAILED ]; then echo "Invocation process failed" && exit 5; fi
@@ -218,38 +220,14 @@
 # ======
 
 .safe_models_check: &safe_models_check
+  <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
-  before_script:
-    - cd transform/snowflake-dbt/
-    - echo $BRANCH_NAME
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PREP_DATABASE="PREP"; else export SNOWFLAKE_PREP_DATABASE="${CI_COMMIT_REF_NAME^^}_PREP"; fi
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PROD_DATABASE="PROD"; else export SNOWFLAKE_PROD_DATABASE="${CI_COMMIT_REF_NAME^^}_PROD"; fi
-    - echo $SNOWFLAKE_PREP_DATABASE
-    - echo $SNOWFLAKE_PROD_DATABASE
-    - export SNOWFLAKE_LOAD_DATABASE="RAW" # dbt pulls from RAW
-    - echo $SNOWFLAKE_LOAD_DATABASE
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XS_WAREHOUSE
-    - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
-    - export SNOWFLAKE_SNAPSHOT_DATABASE="SNOWFLAKE"
-    - echo $SNOWFLAKE_SNAPSHOT_DATABASE
-    - export CI_PROFILE_TARGET="--profiles-dir profile --target ci"
-    - echo $CI_PROFILE_TARGET
-    - export DBT_RUNNER="${GITLAB_USER_ID}-${CI_MERGE_REQUEST_ID}-${CI_JOB_ID}"
-    - echo $DBT_RUNNER
-    - mkdir -p ~/.ssh
-    - touch ~/.ssh/id_rsa
-    - chmod 700 ~/.ssh
-    - echo "$GIT_DATA_TESTS_SSH_PRIVATE_KEY" | base64 --decode > ~/.ssh/id_rsa # decodes key from base64
-    - chmod 0400 ~/.ssh/id_rsa # Makes key read only
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config # Adds gitlab.com as known host
-  tags:
-    - analytics
   only:
     changes:
       - "transform/snowflake-dbt/models/**/*.sql"
     refs:
       - merge_request
+  when: always
   allow_failure: False
 
 🚫safe_model_script:
@@ -308,36 +286,42 @@
     LOGURU_COLORIZE: "true"
 
 # ======
+# DS Exposure Check
+# ======
+
+.ds_exposure_dependencies_query: &ds_exposure_dependencies_query
+  <<: *snowflake_dbt_jobs
+  stage: 🛠 dbt Misc
+  only:
+    changes:
+      - "transform/snowflake-dbt/models/**/*.sql"
+    refs:
+      - merge_request
+  when: always
+  allow_failure: true
+
+🔍ds_exposure_dependencies_query:
+  <<: *ds_exposure_dependencies_query
+  script:
+    - *dbt_deps
+    - DIFF=$(git diff origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME...HEAD --name-only | grep -iEo "(.*)\.sql" | sed -E 's/\.sql//' | awk -F '/' '{print tolower($NF)}' | sort | uniq )
+    - echo $DIFF
+    - if [ -n "$DIFF" ]; then python3 ds_dependency_check.py $DIFF; fi
+  variables:
+    LOGURU_COLORIZE: "true"
+
+# ======
 # Lint dbt SQL
 # ======
-.dbt_sql_lint: &dbt_sql_lint
+
+🛃dbt_sqlfluff:
+  <<: *snowflake_dbt_jobs
   stage: 🛠 dbt Misc
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
-  before_script:
-    - cd transform/snowflake-dbt/
-    - echo $BRANCH_NAME
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PREP_DATABASE="PREP"; else export SNOWFLAKE_PREP_DATABASE="${CI_COMMIT_REF_NAME^^}_PREP"; fi
-    - if [ $BRANCH_NAME = "master" ]; then export SNOWFLAKE_PROD_DATABASE="PROD"; else export SNOWFLAKE_PROD_DATABASE="${CI_COMMIT_REF_NAME^^}_PROD"; fi
-    - echo $SNOWFLAKE_PREP_DATABASE
-    - echo $SNOWFLAKE_PROD_DATABASE
-    - export SNOWFLAKE_LOAD_DATABASE="RAW" # dbt pulls from RAW
-    - echo $SNOWFLAKE_LOAD_DATABASE
-    - export SNOWFLAKE_TRANSFORM_WAREHOUSE=$SNOWFLAKE_MR_XS_WAREHOUSE
-    - echo $SNOWFLAKE_TRANSFORM_WAREHOUSE
-    - export SNOWFLAKE_SNAPSHOT_DATABASE="SNOWFLAKE"
-    - echo $SNOWFLAKE_SNAPSHOT_DATABASE
-    - export CI_PROFILE_TARGET="--profiles-dir profile --target ci"
-    - echo $CI_PROFILE_TARGET
-    - export DBT_RUNNER="${GITLAB_USER_ID}-${CI_MERGE_REQUEST_ID}-${CI_JOB_ID}"
-    - echo $DBT_RUNNER
-    - mkdir -p ~/.ssh
-    - touch ~/.ssh/id_rsa
-    - chmod 700 ~/.ssh
-    - echo "$GIT_DATA_TESTS_SSH_PRIVATE_KEY" | base64 --decode > ~/.ssh/id_rsa # decodes key from base64
-    - chmod 0400 ~/.ssh/id_rsa # Makes key read only
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config # Adds gitlab.com as known host
-  tags:
-    - analytics
+  script:
+    - set +e
+    - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
+    - dbt deps $CI_PROFILE_TARGET
+    - make lint-models MODE="CI"
   when: manual
   only:
     changes:
@@ -347,10 +331,10 @@
       - merge_request
   allow_failure: true
 
-🛃dbt_sqlfluff:
-  <<: *dbt_sql_lint
+run_grants:
+  <<: *snowflake_dbt_jobs
+  stage: 🛠 dbt Misc
   script:
     - set +e
-    - export CI_MERGE_REQUEST_DIFF_BASE_SHA=$CI_MERGE_REQUEST_DIFF_BASE_SHA
     - dbt deps $CI_PROFILE_TARGET
-    - make lint-models MODE="CI"
+    - make run-grants MODE="CI" UPSTREAM="1+" PROFILE_TARGET="$CI_PROFILE_TARGET" GRANT_TO_ROLE="$GRANT_TO_ROLES"

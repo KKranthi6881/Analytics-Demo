@@ -1,18 +1,25 @@
-Please take notice of the new data source request [handbook page](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
+Please take notice of the new data source request [handbook page](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#new-data-source) before submitting this new data source request. If you have any questions, please ask in the #data slack channel.
  
 ## Business Use Case (Please explain what this data will be used for):
  
-- Who will benefit from this data? Team / Department / Division / Multiple Divisions / Enterprise
-- What is the time criticality? Nice to have, within the next year, within the next 6 months, within next quarter, urgent, ASAP
-- What revenue or efficiency impact will this data have?  < $5k, < $50k, < $500k, < $5M, > $5M
-- Is there a regulatory or legal requirement? None/Nice to Have, Must Have, Fine and/or  Brand Damage <$1M, Fine and/or Brand Damage <$10M , Fine and/or Brand Damage > $10M-
+- Select which of FY26 company objectives this new data sources will support:
+   - [ ] Objective 1: Double the number of new first orders from mid-market and enterprise.
+      - Context on how it supports: `  `
+   - [ ] Objective 2: Accelerate Customer Value (Target: $215M Net Annual Recurring Revenue).
+      - Context on how it supports: `  `
+   - [ ] Objective 3: Customer Focused Innovation.
+      - Context on how it supports: `  `
+- Who will benefit from this data? `Team` / `Department` / `Division` / `Multiple Divisions` / `Enterprise`
+- What is the time criticality? `Nice to have` / `within the next year` / `within the next 6 months` / `within next quarter` / `urgent, ASAP`
+- What revenue or efficiency impact will this data have?  `< $5k` / `< $50k` / `< $500k` / `< $5M` / `> $5M`
+- Is there a regulatory or legal requirement? `None/Nice to Have` / `Must Have` / `Fine and/or  Brand Damage <$1M` / `Fine and/or Brand Damage <$10M` / `Fine and/or Brand Damage > $10M-`
 - Additional context or details to support the request for scheduling and prioritization: `          `
  
 ## Request checklist
 To support the new data source triage process, try to complete the below checklist. If there is anything not sure or unknown, you can skip that point.
  
 * [ ] Prefix the issue name with 'New Data Source: ', e.g. 'New Data Source: NetSuite AP data'
-* [ ] Review the [current data available in the EDW](https://about.gitlab.com/handbook/business-technology/data-team/platform/#extract-and-load) and confirm it concerns a new pipeline, or a change/extension of an existing pipeline:
+* [ ] Review the [current data available in the EDW](https://handbook.gitlab.com/handbook/enterprise-data/platform/#i-classfas-fa-exchange-alt-fa-fw--text-purpleiextract-and-load) and confirm it concerns a new pipeline, or a change/extension of an existing pipeline:
   - [ ] Complete new pipeline
   - [ ] Change/extension of an existing pipeline: `     `
 * [ ] Do any objects in this data source need to be snapshotted? If yes, please open separate issues to have the objects snapshotted.
@@ -25,14 +32,14 @@ To support the new data source triage process, try to complete the below checkli
   - [ ] Low - S4
 * [ ] Who will be using this data, and where (dashboards, snowflake UI, etc.)?
   - `      `
-* [ ] How much data needs to be loaded in the initial run? (All time, 12 months, 24 months lookback etc.) The data team adheres to [data minimization principle](https://handbook.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/#data-minimisation).
+* [ ] How much data needs to be loaded in the initial run? (All time, 12 months, 24 months lookback etc.) The data team adheres to [data minimization principle](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#data-minimisation).
   - `      `
  
 * [ ] Please list and describe any data from this source that are confidential (Classified as Red or Orange in our [Data Classification Policy](https://handbook.gitlab.com/handbook/security/data-classification-standard/#data-classification-levels))?
  - _`{data fields, columns, or objects}`_
 * [ ] Please list the exact data elements from this source that would be defined as [Personal Data](https://handbook.gitlab.com/handbook/legal/privacy/#privacy-terms) and please clarify if Personal Data is required to be extracted Y/N?
  - _`{data fields, columns, or objects}`_
-* [ ] Does this data have any agreed [SLO](https://about.gitlab.com/handbook/business-technology/data-team/platform/#slos-service-level-objectives-by-data-source) attached to it? If not:
+* [ ] Does this data have any agreed [SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#data-sources) attached to it? If not:
    * [ ] How often does the data need to be refreshed?
  
 ## People matrix
@@ -67,8 +74,8 @@ use contact the Data Engineer assigned below for confirmation.
 ## Data Engineer tasks
  
 **Triage**
-* [ ] Determine the extraction solution via decision [diagram](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/new-data-source/#extraction-solution):
-* [ ] Estimate the [issue points](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/#issue-pointing), based on the current information* 
+* [ ] Determine the extraction solution via decision [diagram](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/new-data-source/#extraction-solution):
+* [ ] Estimate the [issue points](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing), based on the current information* 
 * [ ] This new data source is listed in the [tech_stack.yml](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/tech_stack.yml) and does not have `data_classification: Red`. If the data source does have `data_classification: Red`, the following approvals are required:
     - [ ] BT/Data VP-level
     - [ ] Security (Security Risk Management Officer)

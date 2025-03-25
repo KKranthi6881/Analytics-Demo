@@ -1,5 +1,6 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 {{ simple_cte([
@@ -99,6 +100,8 @@ joined AS (
     converted_trials.subscription_start_date,
     trials.order_created_at,
     trials.order_updated_at,
+    trials.trial_type,
+    trials.trial_type_name,
     (trials.order_start_date)::DATE                         AS trial_start_date,
     (trials.order_end_date)::DATE                           AS trial_end_date,
     customers.country,
@@ -122,7 +125,7 @@ joined AS (
 final AS (
 
   SELECT
-    --Primary Key-- 
+    --Primary Key--
     {{ dbt_utils.generate_surrogate_key(['joined.internal_order_id', 'joined.dim_namespace_id', 'joined.dim_subscription_id', 'joined.order_updated_at']) }} AS trial_pk,
 
     --Natural Key--
@@ -135,7 +138,7 @@ final AS (
     joined.user_id,
     joined.dim_subscription_id,
 
-    --Other Attributes                                                                                           
+    --Other Attributes
     joined.is_gitlab_user,
     joined.user_created_at,
 
@@ -151,6 +154,8 @@ final AS (
 
     joined.order_created_at,
     joined.order_updated_at,
+    joined.trial_type,
+    joined.trial_type_name,
     joined.trial_start_date,
     joined.trial_end_date
 
@@ -161,7 +166,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2024-10-23",
-    updated_date="2024-10-23"
+    updated_date="2025-02-03"
 ) }}

@@ -57,9 +57,13 @@ SELECT
     WHEN department IN ('Quality', 'Platforms')
       THEN 'Internal Infrastructure'
     WHEN department = 'Infrastructure'
-      THEN 'Core Infrastructure'
+      THEN 'Infrastructure Platforms'
     WHEN department = 'Incubation Engineering'
-      THEN 'Expansion'
+      THEN 'Sec & Monetization'
+    WHEN department = 'Expansion'
+      THEN 'Sec & Monetization'      
+    WHEN department = 'Assigned Support Engineer'
+      THEN 'ASE'
     WHEN department = 'Product Management'
       THEN 'Product Leadership'
     WHEN department = 'Product Monetization'
@@ -78,6 +82,10 @@ SELECT
       THEN 'Enterprise Data'
     WHEN department = 'Community Relations'
       THEN 'Developer Relations'
+    WHEN department = 'Accounting'
+      THEN 'Accounting Operations'
+    WHEN department = 'Finance'
+      THEN 'FP&A'      
     ELSE department
   END AS modified_department,
   CASE

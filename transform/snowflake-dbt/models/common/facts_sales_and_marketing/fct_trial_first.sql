@@ -1,11 +1,12 @@
 {{ config(
-    tags=["mnpi_exception", "product"]
+    tags=["mnpi_exception", "product"],
+    snowflake_warehouse=generate_warehouse_name('XL')
 ) }}
 
 
 WITH first_trial AS (
 
-  SELECT DISTINCT 
+  SELECT DISTINCT
 
     internal_order_id,
     dim_namespace_id,
@@ -40,9 +41,9 @@ WITH first_trial AS (
 
 ), final AS (
 
-  SELECT 
+  SELECT
 
-   --Primary Key-- 
+   --Primary Key--
      {{ dbt_utils.generate_surrogate_key(['first_trial.internal_order_id', 'first_trial.latest_namespace_id']) }} AS trial_first_pk,
 
    --Natural Key--
@@ -50,12 +51,12 @@ WITH first_trial AS (
 
     --Foreign Keys--
     first_trial.latest_namespace_id                                                                      AS dim_namespace_id,
-    first_trial.latest_user_id                                                                           AS user_id, 
+    first_trial.latest_user_id                                                                           AS user_id,
     first_trial.latest_customer_id                                                                       AS internal_customer_id, --Can only be used to join to CDot Customers
-       
-    --Other Attributes                                                                                           
-    first_trial.first_subscription_name                                                                  AS subscription_name, 
-    first_trial.first_subscription_name_slugify                                                          AS subscription_name_slugify,                                                                
+
+    --Other Attributes
+    first_trial.first_subscription_name                                                                  AS subscription_name,
+    first_trial.first_subscription_name_slugify                                                          AS subscription_name_slugify,
     first_trial.latest_namespace_type                                                                    AS namespace_type,
     first_trial.is_trial_converted                                                                       AS is_trial_converted,
     IFF(first_trial.latest_user_id IS NOT NULL, TRUE, FALSE)                                             AS is_gitlab_user,
@@ -63,11 +64,11 @@ WITH first_trial AS (
     first_trial.latest_country                                                                           AS country,
     MIN(first_trial.subscription_start_date)                                                             AS subscription_start_date,
     MIN(first_trial.user_created_at)                                                                     AS user_created_at,
-    MIN(first_trial.namespace_created_at)                                                                AS namespace_created_at,  
+    MIN(first_trial.namespace_created_at)                                                                AS namespace_created_at,
     MIN(first_trial.order_created_at)                                                                    AS order_created_at,
     MIN(first_trial.trial_start_date)                                                                    AS trial_start_date,
     MAX(first_trial.trial_end_date)                                                                      AS trial_end_date
-    
+
   FROM first_trial
  {{dbt_utils.group_by(12)}}
 

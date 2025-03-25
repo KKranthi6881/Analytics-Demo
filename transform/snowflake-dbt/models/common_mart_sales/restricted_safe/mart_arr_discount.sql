@@ -11,14 +11,28 @@
     ('fct_charge', 'fct_charge'),
     ('dim_crm_account', 'dim_crm_account'),
     ('dim_subscription', 'dim_subscription'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
+    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
     ('dim_crm_user', 'dim_crm_user'),
     ('dim_date', 'dim_date'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_order_type', 'dim_order_type'),
-    ('dim_deal_path', 'dim_deal_path'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+  
+dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+),
 
 sheetload_partner_discount AS (
 
@@ -94,20 +108,20 @@ discount_prep_step_1 AS (
     dim_product_detail.product_tier_name,
     dim_product_detail.product_delivery_type,
     dim_product_detail.product_rate_plan_charge_name,
-    dim_product_detail.is_arpu,
+    dim_product_detail.is_oss_or_edu_rate_plan,
     dim_crm_opportunity.dim_crm_opportunity_id,
-    dim_crm_opportunity.sales_type,
-    dim_crm_opportunity.subscription_type,
-    dim_crm_opportunity.resale_partner_name,
+    dim_crm_opportunity_source_and_path.subscription_type,
+    dim_crm_opportunity_partner.resale_partner_name,
     dim_crm_opportunity.opportunity_category,
-    fct_crm_opportunity.partner_margin_percentage,
+    dim_crm_opportunity_partner.partner_margin_percentage,
     CASE
       WHEN dim_order_type.order_type_name = '1. New - First Order'
         THEN 'First Order'
       ELSE 'Growth'
     END                                                                                                        AS order_type,
-    COALESCE(dim_deal_path.deal_path_name, 'Other')                                                            AS deal_path_name,
-    COALESCE(sheetload_partner_discount.partner_margin, (fct_crm_opportunity.partner_margin_percentage / 100)) AS partner_margin
+    COALESCE(dim_crm_opportunity_deal.deal_path, 'Other')                                                      AS deal_path_name,
+    COALESCE(sheetload_partner_discount.partner_margin, 
+            (dim_crm_opportunity_partner.partner_margin_percentage / 100))                                     AS partner_margin
   FROM fct_invoice_item
   LEFT JOIN dim_charge
     ON fct_invoice_item.charge_id = dim_charge.dim_charge_id
@@ -122,11 +136,15 @@ discount_prep_step_1 AS (
   LEFT JOIN dim_crm_opportunity
     ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN fct_crm_opportunity
-    ON dim_crm_opportunity.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
+    ON dim_subscription.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
-  LEFT JOIN dim_deal_path
-    ON fct_crm_opportunity.dim_deal_path_id = dim_deal_path.dim_deal_path_id
+  LEFT JOIN dim_crm_opportunity_deal
+    ON fct_crm_opportunity.dim_crm_opportunity_deal_sk = dim_crm_opportunity_deal.dim_crm_opportunity_deal_sk
+  LEFT JOIN dim_crm_opportunity_partner
+    ON fct_crm_opportunity.dim_crm_opportunity_partner_sk = dim_crm_opportunity_partner.dim_crm_opportunity_partner_sk
+  LEFT JOIN dim_crm_opportunity_source_and_path
+    ON fct_crm_opportunity.dim_crm_opportunity_source_and_path_sk = dim_crm_opportunity_source_and_path.dim_crm_opportunity_source_and_path_sk
   LEFT JOIN sheetload_partner_discount
     ON dim_crm_opportunity.dim_crm_opportunity_id = sheetload_partner_discount.dim_crm_opportunity_id
   WHERE fct_invoice_item.invoice_date > '2022-01-31'
@@ -169,7 +187,6 @@ discount_prep_step_2 AS (
     discount_prep_step_1.parent_crm_account_region,
     discount_prep_step_1.parent_crm_account_upa_country          AS parent_crm_account_country,
     discount_prep_step_1.dim_crm_opportunity_id,
-    discount_prep_step_1.sales_type,
     discount_prep_step_1.subscription_type,
     discount_prep_step_1.opportunity_category,
     discount_prep_step_1.is_jihu_account,
@@ -215,8 +232,8 @@ discount_prep_step_2 AS (
     CASE
       WHEN delta_mrr = 0 AND subscription_type = 'Add-On Business'
         THEN 'NE: Add-on_duplicates'
-      WHEN is_arpu = FALSE
-        THEN 'NE: EDU_Subscriptions'
+      WHEN is_oss_or_edu_rate_plan = TRUE
+        THEN 'NE: OSS_EDU_Subscriptions'
       WHEN invoice_item_charge_amount < 0
         THEN 'NE: Credit/Decommissions'
       WHEN billing_period = 'Month' AND is_last_segment_version = FALSE
@@ -291,7 +308,9 @@ discount_prep_step_4 AS (
         THEN 'Dedicated-Ultimate'
       WHEN product_tier_name ILIKE '%Ultimate%'
         THEN 'Ultimate'
-      WHEN product_name ILIKE '%duo%'
+      WHEN product_name ILIKE '%duo%enterprise%' 
+        THEN 'Duo Enterprise' 
+      WHEN product_name ILIKE '%duo%pro%' 
         THEN 'Duo Pro'
       WHEN product_name ILIKE '%Enterprise%Agile%Planning%'
         THEN 'Enterprise Agile Planning'
@@ -307,7 +326,6 @@ discount_prep_step_4 AS (
         THEN 'Direct'
       ELSE deal_path_name
     END                                                                   AS deal_path_name,
-    COALESCE(sales_type, 'New Business')                                  AS sales_type,
     COALESCE(subscription_type, 'New Business')                           AS subscription_type,
     order_type,
     CASE
@@ -359,7 +377,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=25) }}
+  {{ dbt_utils.group_by(n=24) }}
 
 ),
 
@@ -422,5 +440,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2024-10-17"
+updated_date="2025-02-27"
 ) }}

@@ -601,6 +601,10 @@ final AS (
     CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
       WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
         THEN 'Non-SDR Generated'
+      WHEN is_sao = TRUE AND sales_accepted_date >= '2025-02-01' AND base.sales_qualified_source != 'SDR Generated' -- account for 'Stage 1 Opportunities'
+        THEN 'Non-SDR Generated'
+      WHEN is_net_arr_pipeline_created = TRUE AND arr_created_date >= '2025-02-01' AND base.sales_qualified_source != 'SDR Generated' -- account for 'Net ARR Pipeline Created'
+        THEN 'Non-SDR Generated'
       ELSE base.sales_qualified_source 
     END                                                                                               AS sales_qualified_source_name_simplified,
     {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_simplified']) }}                AS dim_sales_qualified_source_id_simplified,

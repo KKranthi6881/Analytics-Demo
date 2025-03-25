@@ -263,10 +263,11 @@ class UsagePing:
                            "projects_with_compliance_framework_requirements_and_controls_weekly",
                            "projects_with_compliance_framework_requirements_and_controls_monthly"]:
                     data_to_write, error_data_to_write = self.get_instance_sql_data(
-                        sql_query=query, con=connection
+                        sql_query=query.replace("DISTINCT COUNT(DISTINCT"," COUNT(DISTINCT"), con=connection
                     )
                     info(f"...KEY: {key}")
                     info(f"...QUERY: {query}")
+
                     if data_to_write is not None:
                         results[key] = data_to_write
 

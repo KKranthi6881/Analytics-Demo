@@ -96,7 +96,7 @@ def get_translated_postgres_count(token_list: list) -> List[str]:
 
         if "DISTINCT COUNT(DISTINCT" in str(token):
             fixed_count = str(token).replace(
-                "DISTINCT COUNT(DISTINCT", " /*xxx*/COUNT(DISTINCT"
+                "DISTINCT COUNT(DISTINCT", " COUNT(DISTINCT"
             )
             info(F"...fixed_count: {fixed_count}")
             token_list[index] = fixed_count

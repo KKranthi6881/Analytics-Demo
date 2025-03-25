@@ -3358,9 +3358,11 @@ roles:
         - salesforce
         - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora
         - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
+        - zuora_stitch_rest_api
       warehouses:
         - dev_xs
       owns:

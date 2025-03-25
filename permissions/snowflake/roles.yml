@@ -3358,9 +3358,11 @@ roles:
         - salesforce
         - salesforce_sandbox
         - snowflake_analyst_safe
+        - zuora
         - zuora_dev_sandbox
         - zuora_query_api
         - zuora_query_api_sandbox
+        - zuora_stitch_rest_api
       warehouses:
         - dev_xs
       owns:
@@ -4399,6 +4401,7 @@ roles:
         - customers_db
         - data_science_readonly
         - data_team_analyst
+        - gainsight_customer_success
         - marketo
         - prometheus
         - snowflake_analyst_safe
@@ -5721,14 +5724,6 @@ roles:
         - zuora_query_api_sandbox
       warehouses:
         - dev_xs
-  - vlu:
-      member_of:
-        - data_team_analyst
-        - analyst_core
-        - salesforce
-        - snowflake_analyst_safe
-      warehouses:
-        - dev_xs
   - vmairet:
       member_of:
         - snowflake_analyst
@@ -6161,7 +6156,7 @@ roles:
         - xactly
       warehouses:
         - dev_xs
-  -  ntarinda:
+  - ntarinda:
       member_of:
         - adaptive
         - analyst_finance
@@ -7128,10 +7123,6 @@ users:
       can_login: true
       member_of:
         - vagrawal
-  - vlu:
-      can_login: true
-      member_of:
-        - vlu
   - vmairet:
       can_login: true
       member_of:

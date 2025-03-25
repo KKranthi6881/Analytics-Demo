@@ -32,6 +32,8 @@ renamed AS (
     confirmation_sent_at::TIMESTAMP                                                    AS confirmation_sent_at,
     hide_no_ssh_key::BOOLEAN                                                           AS has_hide_no_ssh_key_enabled,
     admin_email_unsubscribed_at::TIMESTAMP                                             AS admin_email_unsubscribed_at,
+    -- Coalesced to match application behavior
+    -- https://gitlab.com/gitlab-data/analytics/-/issues/12046#note_863577705
     COALESCE(notification_email, email)::VARCHAR                                       AS notification_email,
     SPLIT_PART(COALESCE(notification_email, email), '@', 2)                            AS notification_email_domain,
     hide_no_password::BOOLEAN                                                          AS has_hide_no_password_enabled,

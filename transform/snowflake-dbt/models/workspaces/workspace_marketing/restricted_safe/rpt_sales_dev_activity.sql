@@ -40,10 +40,10 @@ snapshot_dates_qtd AS (
     fiscal_year,
     fiscal_quarter,
     fiscal_quarter_name_fy
-    FROM common.dim_date
-    WHERE 
-    day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1
-    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
+    FROM dim_date
+    WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1
+      AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
+
 ),
 
 opportunity_snapshot_base AS (
@@ -80,7 +80,7 @@ opportunity_snapshot_base_qtd AS (
   FROM restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates_qtd
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates_qtd.date_day
-  LEFT JOIN common.dim_date
+  LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
   WHERE snapshot_dates_qtd.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
     AND mart_crm_opportunity_daily_snapshot.pipeline_created_date <= snapshot_dates_qtd.date_day
@@ -175,7 +175,7 @@ sales_dev_opps AS (
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base_qtd.dim_crm_opportunity_id
-  LEFT JOIN common.dim_date
+  LEFT JOIN dim_date
     ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
   LEFT JOIN restricted_safe_common_mart_sales.mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id

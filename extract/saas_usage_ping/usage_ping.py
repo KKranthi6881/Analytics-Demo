@@ -258,17 +258,20 @@ class UsagePing:
             # reached a 'select statement' value, run it in snowflake
             elif isinstance(query, str) and query.startswith("SELECT"):
                 data_to_write = error_data_to_write = None
-                info(f"...KEY: {key}")
-                info(f"...QUERY: {query}")
-                # data_to_write, error_data_to_write = self.get_instance_sql_data(
-                #     sql_query=query, con=connection
-                # )
-                #
-                # if data_to_write is not None:
-                #     results[key] = data_to_write
-                #
-                # if error_data_to_write:
-                #     errors[key] = error_data_to_write
+
+                if key in ["projects_with_compliance_framework_requirements_and_controls",
+                           "projects_with_compliance_framework_requirements_and_controls_weekly",
+                           "projects_with_compliance_framework_requirements_and_controls_monthly"]:
+                    data_to_write, error_data_to_write = self.get_instance_sql_data(
+                        sql_query=query, con=connection
+                    )
+                    info(f"...KEY: {key}")
+                    info(f"...QUERY: {query}")
+                    if data_to_write is not None:
+                        results[key] = data_to_write
+
+                    if error_data_to_write:
+                        errors[key] = error_data_to_write
 
             # else keep the dict as is
             else:

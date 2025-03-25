@@ -258,16 +258,17 @@ class UsagePing:
             # reached a 'select statement' value, run it in snowflake
             elif isinstance(query, str) and query.startswith("SELECT"):
                 data_to_write = error_data_to_write = None
+                info(F"...KEY: {key}")
                 info(F"....sql_query: {query}")
-                data_to_write, error_data_to_write = self.get_instance_sql_data(
-                    sql_query=query, con=connection
-                )
-
-                if data_to_write is not None:
-                    results[key] = data_to_write
-
-                if error_data_to_write:
-                    errors[key] = error_data_to_write
+                # data_to_write, error_data_to_write = self.get_instance_sql_data(
+                #     sql_query=query, con=connection
+                # )
+                #
+                # if data_to_write is not None:
+                #     results[key] = data_to_write
+                #
+                # if error_data_to_write:
+                #     errors[key] = error_data_to_write
 
             # else keep the dict as is
             else:
@@ -455,7 +456,7 @@ class UsagePing:
         4. Uploads the combined payload, and any of the sql errors
         """
 
-        metric_definition_dict = {k: v for k, v in self._get_instance_sql_metrics_definition().items() if k.startswith("projects_with_compliance_framework_requirements_and_controls")}
+        metric_definition_dict = self._get_instance_sql_metrics_definition().items()
         saas_queries = self._get_instance_sql_metrics_queries()
 
         sql_metrics, sql_metric_errors = self.saas_instance_sql_metrics(

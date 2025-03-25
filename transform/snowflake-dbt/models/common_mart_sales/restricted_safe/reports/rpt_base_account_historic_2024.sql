@@ -38,7 +38,7 @@ adding_base_segments AS (
           OR parent_crm_account_max_family_employee IS NULL)
         AND close_fiscal_year >= 2025
         THEN 'BASE - MID-MARKET'
-         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
+         -- if the base prospect box is not true (F/Null), then FY25 opps need to go into SMB - minus base
       WHEN report_segment = 'SMB' 
         AND (is_base_prospect_account_2024 = FALSE
           OR is_base_prospect_account_2024 IS NULL)

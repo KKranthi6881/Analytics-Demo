@@ -12,7 +12,7 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')  
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
 ]) }},
 
 sfdc_opportunity AS (

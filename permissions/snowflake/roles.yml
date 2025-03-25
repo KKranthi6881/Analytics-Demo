@@ -2608,10 +2608,12 @@ roles:
           read:
             - prep.sfdc
             - raw.salesforce_stitch_sandbox_v2
+            - raw.salesforce_stitch_sandbox_test2
         tables:
           read:
             - prep.sfdc.*
             - raw.salesforce_stitch_sandbox_v2.*
+            - raw.salesforce_stitch_sandbox_test2.*
   - servicenow_prd:
       warehouses:
         - dev_xs
@@ -2951,9 +2953,11 @@ roles:
         schemas:
           read:
             - raw.tap_xactly
+            - raw.xactly_fivetran
         tables:
           read:
             - raw.tap_xactly.*
+            - raw.xactly_fivetran.*
   - zendesk:
       warehouses:
         - dev_xs
@@ -3055,10 +3059,12 @@ roles:
           read:
             - prep.zuora_central_sandbox
             - raw.zuora_central_sandbox_fivetran
+            - raw.zuora_central_sandbox_2
         tables:
           read:
             - prep.zuora_central_sandbox.*
             - raw.zuora_central_sandbox_fivetran.*
+            - raw.zuora_central_sandbox_2.*
   - zuora_dev_sandbox:
       warehouses:
         - dev_xs
@@ -3441,6 +3447,11 @@ roles:
         tables:
           - cbraza_prep.*.*
           - cbraza_prod.*.*
+  - cdrago:
+      member_of:
+        - snowflake_analyst
+      warehouses:
+        - dev_xs
   - cleroux:
       member_of: []
       warehouses: []
@@ -4916,7 +4927,7 @@ roles:
   - nveenhof:
       member_of:
         - commonroom_sensitive
-        - snowflake_analyst
+        - snowflake_analyst_safe
       warehouses:
         - reporting
   - nwingfield:
@@ -5832,15 +5843,6 @@ roles:
         - snowflake_analyst_safe
       warehouses:
         - dev_xs
-  - fmcwilliams:
-      member_of:
-        - analyst_sales
-        - xactly
-        - restricted_safe
-        - clari
-        - zendesk
-      warehouses:
-        - dev_xs
   - vmishra:
       member_of:
         - analyst_core
@@ -6159,6 +6161,18 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  -  ntarinda:
+      member_of:
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
+      warehouses:
+        - dev_xs
   - aruhaak:
       member_of:
         - adaptive
@@ -6448,7 +6462,14 @@ roles:
         - dev_xs
   - jhorn:
       member_of:
-        - snowflake_analyst
+        - adaptive
+        - analyst_finance
+        - bamboohr_analytics
+        - customers_db
+        - analyst_marketing
+        - data_team_analyst
+        - snowflake_analyst_safe
+        - xactly
       warehouses:
         - dev_xs
   - jhope:
@@ -6571,6 +6592,12 @@ roles:
         - xactly
       warehouses:
         - dev_xs
+  - wleidheiser:
+      member_of:
+        - reporter
+        - snowflake_analyst_safe
+        - rally
+        - gitlab_dotcom
 users:
   - atlan_user:
       can_login: true
@@ -6660,6 +6687,10 @@ users:
       can_login: true
       member_of:
         - cbraza
+  - cdrago:
+      can_login: true
+      member_of:
+        - cdrago
   - cleroux:
       can_login: false
       member_of: []
@@ -7144,10 +7175,6 @@ users:
       can_login: true
       member_of:
         - mdunleavy
-  - fmcwilliams:
-      can_login: true
-      member_of:
-        - fmcwilliams
   - tganga:
       can_login: true
       member_of:
@@ -7192,6 +7219,10 @@ users:
       can_login: true
       member_of:
         - ndular
+  - ntarinda:
+      can_login: true
+      member_of:
+        - ntarinda
   - jdleon:
       can_login: true
       member_of:
@@ -7484,6 +7515,10 @@ users:
       can_login: true
       member_of:
         - hbaker
+  - wleidheiser:
+      can_login: true
+      member_of:
+        - wleidheiser
 warehouses:
   - admin:
       size: x-small

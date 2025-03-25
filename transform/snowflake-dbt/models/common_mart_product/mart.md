@@ -123,3 +123,9 @@ Use filter:
 ```
 
 {% enddocs %}
+
+{% docs mart_ci_runner_activity %}
+
+Mart table containing quantitative data related to CI runner activity on GitLab.com, enriched with dimensional attributes.
+
+{% enddocs %}

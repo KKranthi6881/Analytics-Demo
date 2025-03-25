@@ -598,6 +598,12 @@ final AS (
         AND base.sales_qualified_source_live != 'Partner Generated'
         THEN 'Partner Co-Sell'
     END                                                                                               AS deal_path_engagement,
+    CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
+      WHEN close_fiscal_year >= 2026 AND base.sales_qualified_source != 'SDR Generated'
+        THEN 'Non-SDR Generated'
+      ELSE base.sales_qualified_source 
+    END                                                                                               AS target_sales_qualified_source_name,
+    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source'])}}                                 AS dim_sales_qualified_source_id_unmodified,
 
     -- counts and arr totals by pipeline stage
     CASE

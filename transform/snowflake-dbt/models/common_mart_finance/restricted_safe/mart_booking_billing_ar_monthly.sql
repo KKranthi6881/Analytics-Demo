@@ -4,13 +4,20 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('fct_invoice', 'fct_invoice'),
     ('dim_invoice', 'dim_invoice'),
     ('fct_payment', 'fct_payment'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_crm_opportunity_flags','dim_crm_opportunity_flags')
 ]) }},
 
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+  
 opportunity_data AS (
 
 /* Table providing opportunity amounts */
@@ -20,7 +27,9 @@ opportunity_data AS (
     SUM(amount)                     AS booking_amount,
     COUNT(amount)                   AS booking_count
   FROM fct_crm_opportunity
-  WHERE is_closed_won = TRUE
+  LEFT JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.is_closed_won = TRUE
   GROUP BY opportunity_close_month
 
 ),

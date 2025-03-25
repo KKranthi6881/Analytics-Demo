@@ -60,7 +60,6 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.is_won,
       prep_crm_opportunity.is_ps_opp,
       prep_crm_opportunity.probability,
-      prep_crm_opportunity.professional_services_value,
       prep_crm_opportunity.edu_services_value,
       prep_crm_opportunity.investment_services_value,
       prep_crm_opportunity.reason_for_loss,

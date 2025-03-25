@@ -57,6 +57,7 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                     AS dim_alliance_type_id,
     {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}             AS dim_alliance_type_current_id,
     {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                       AS dim_channel_type_id,
+    prep_crm_opportunity.dim_sales_qualified_source_id_unmodified,
     prep_crm_opportunity.dim_crm_opportunity_flags_sk,
     prep_crm_opportunity.dim_crm_command_plan_sk,
     prep_crm_opportunity.dim_crm_opportunity_deal_sk,
@@ -65,10 +66,14 @@ prep_crm_opportunity AS (
 
     -- Key Process Dates
     created_date_id,
+    prep_crm_opportunity.created_date,
     sales_accepted_date_id,
+    prep_crm_opportunity.sales_accepted_date,
     sales_qualified_date_id,
     close_date_id,
+    prep_crm_opportunity.close_date,
     arr_created_date_id,
+    prep_crm_opportunity.arr_created_date,
     last_activity_date_id,
     sales_last_activity_date_id,
     subscription_start_date_id,
@@ -124,6 +129,7 @@ prep_crm_opportunity AS (
     other_non_recurring_amount,
     renewal_amount,
     total_contract_value,
+    professional_services_value,
     calculated_discount,
 
     -- ARR Metrics
@@ -187,11 +193,14 @@ prep_crm_opportunity AS (
     -- Clari Specific Fields
     won_arr_basis_for_clari,
     arr_basis_for_clari,
-    override_arr_basis_clari  
+    override_arr_basis_clari,  
+
+    -- Other
+    potential_seat_count
 
   FROM prep_crm_opportunity
   LEFT JOIN dim_sales_qualified_source
-    ON prep_crm_opportunity.sales_qualified_source = dim_sales_qualified_source.sales_qualified_source_name
+    ON prep_crm_opportunity.target_sales_qualified_source_name = dim_sales_qualified_source.sales_qualified_source_name
   LEFT JOIN dim_order_type 
     ON prep_crm_opportunity.order_type = dim_order_type.order_type_name
   LEFT JOIN dim_order_type as dim_order_type_current

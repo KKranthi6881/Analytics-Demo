@@ -77,7 +77,7 @@ opportunity_snapshot_base_qtd AS (
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
-  FROM restricted_safe_common_mart_sales.mart_crm_opportunity_daily_snapshot
+  FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates_qtd
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates_qtd.date_day
   LEFT JOIN dim_date
@@ -170,14 +170,14 @@ sales_dev_opps AS (
         THEN 'SDR'
     END                                                                                                                                  AS sales_dev_bdr_or_sdr,
     COALESCE(mart_crm_opportunity.crm_business_dev_rep_id, mart_crm_opportunity.crm_sales_dev_rep_id)                                    AS sdr_bdr_user_id
-  FROM restricted_safe_common_mart_sales.mart_crm_opportunity
+  FROM mart_crm_opportunity
   LEFT JOIN opportunity_snapshot_base
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base_qtd.dim_crm_opportunity_id
   LEFT JOIN dim_date
     ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
-  LEFT JOIN restricted_safe_common_mart_sales.mart_crm_account
+  LEFT JOIN mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
   WHERE sdr_bdr_user_id IS NOT NULL
     AND stage_1_discovery_date >= '2023-02-01'

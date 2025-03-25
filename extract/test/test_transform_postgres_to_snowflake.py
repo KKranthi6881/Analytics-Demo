@@ -638,3 +638,85 @@ def test_is_for_renaming(current_token, next_token, expected):
     assert (
         is_for_renaming(current_token=current_token, next_token=next_token) == expected
     )
+
+
+@pytest.mark.parametrize(
+    "input_count, expected_count",
+    [
+        (["DISTINCT COUNT(DISTINCT users.id)"], [" COUNT(DISTINCT users.id)"]),
+        (["DISTINCT COUNT(DISTINCT projects.id)"], [" COUNT(DISTINCT projects.id)"]),
+        (["DISTINCT COUNT( DISTINCT issues.id)"], [" COUNT(DISTINCT issues.id)"]),
+        (
+            ["DISTINCT COUNT(DISTINCT merge_requests.id)"],
+            [" COUNT(DISTINCT merge_requests.id)"],
+        ),
+    ],
+)
+def test_distinct_count_distinct(input_count, expected_count):
+    """
+    Test case for get_translated_postgres_count to ensure it correctly handles
+    the DISTINCT COUNT(DISTINCT xx.xx) -> COUNT(DISTINCT xx.xx) transformation
+
+    Args:
+        input_count (list): Input SQL count expression with DISTINCT
+        expected_count (list): Expected transformed count expression
+    """
+    assert get_translated_postgres_count(input_count) == expected_count
+
+
+@pytest.mark.parametrize(
+    "test_case, expected_result",
+    [
+        (
+            [
+                "SELECT",
+                " ",
+                "DISTINCT COUNT(DISTINCT users.id)",
+                " ",
+                "FROM",
+                " ",
+                "users",
+            ],
+            [
+                "SELECT",
+                " ",
+                " COUNT(DISTINCT users.id)",
+                " ",
+                "FROM",
+                " ",
+                "users",
+            ],
+        ),
+        (
+            [
+                "SELECT",
+                " ",
+                "DISTINCT COUNT(DISTINCT projects.id)",
+                " ",
+                "FROM",
+                " ",
+                "projects",
+            ],
+            [
+                "SELECT",
+                " ",
+                " COUNT(DISTINCT projects.id)",
+                " ",
+                "FROM",
+                " ",
+                "projects",
+            ],
+        ),
+    ],
+)
+def test_distinct_count_distinct_with_other_tokens(test_case, expected_result):
+    """
+    Test case for get_translated_postgres_count with mixed SQL tokens
+    to verify DISTINCT COUNT(DISTINCT x) -> COUNT(DISTINCT x) transformation
+    in context of a full SQL statement.
+
+    Args:
+        test_case (list): Input SQL tokens including DISTINCT COUNT
+        expected_result (list): Expected transformed SQL tokens
+    """
+    assert get_translated_postgres_count(test_case) == expected_result

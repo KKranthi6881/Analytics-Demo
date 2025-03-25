@@ -67,13 +67,16 @@ def get_translated_postgres_count(token_list: list) -> List[str]:
     Example:
          - translate count(xx.xx.xx) -> COUNT(xx.xx)
          - translate COUNT(DISTINCT xx.xx.xx) -> COUNT(DISTINCT xx.xx)
+         - translate DISTINCT COUNT(DISTINCT xx.xx) -> COUNT(DISTINCT xx.xx)
     """
     if not token_list:
         return []
 
     for index, token in enumerate(token_list):
+
         token = str(token).replace("COUNT( ", "COUNT(")
         postgres_query = str(token).upper()
+
         if (
             postgres_query.startswith("COUNT")
             and postgres_query.endswith(")")
@@ -89,7 +92,10 @@ def get_translated_postgres_count(token_list: list) -> List[str]:
             fixed_count = (
                 str(token)[: index_from + 1] + str(token)[token.index(".") + 1 :]
             )
-
+            print(fixed_count)
+            token_list[index] = fixed_count
+        if "DISTINCT COUNT(DISTINCT" in str(token):
+            fixed_count = str(token).replace("DISTINCT COUNT(DISTINCT", " COUNT(DISTINCT")
             token_list[index] = fixed_count
     return token_list
 

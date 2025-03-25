@@ -245,34 +245,34 @@ class UsagePing:
         errors: Dict[Any, Any] = {}
 
         for key, query in saas_queries.items():
+            info(F"...KEY: {key}")
+            info(F"....sql_query: {query}")
             # if the 'query' is a dictionary, then recursively call
-            if isinstance(query, dict):
-                (
-                    results_returned,
-                    errors_returned,
-                ) = self.evaluate_saas_instance_sql_queries(connection, query)
-                if results_returned:
-                    results[key] = results_returned
-                if errors_returned:
-                    errors[key] = errors_returned
-            # reached a 'select statement' value, run it in snowflake
-            elif isinstance(query, str) and query.startswith("SELECT"):
-                data_to_write = error_data_to_write = None
-                info(F"...KEY: {key}")
-                info(F"....sql_query: {query}")
-                # data_to_write, error_data_to_write = self.get_instance_sql_data(
-                #     sql_query=query, con=connection
-                # )
-                #
-                # if data_to_write is not None:
-                #     results[key] = data_to_write
-                #
-                # if error_data_to_write:
-                #     errors[key] = error_data_to_write
-
-            # else keep the dict as is
-            else:
-                results[key] = query
+            # if isinstance(query, dict):
+            #     (
+            #         results_returned,
+            #         errors_returned,
+            #     ) = self.evaluate_saas_instance_sql_queries(connection, query)
+            #     if results_returned:
+            #         results[key] = results_returned
+            #     if errors_returned:
+            #         errors[key] = errors_returned
+            # # reached a 'select statement' value, run it in snowflake
+            # elif isinstance(query, str) and query.startswith("SELECT"):
+            #     data_to_write = error_data_to_write = None
+            #     data_to_write, error_data_to_write = self.get_instance_sql_data(
+            #         sql_query=query, con=connection
+            #     )
+            #
+            #     if data_to_write is not None:
+            #         results[key] = data_to_write
+            #
+            #     if error_data_to_write:
+            #         errors[key] = error_data_to_write
+            #
+            # # else keep the dict as is
+            # else:
+            #     results[key] = query
 
         return results, errors
 

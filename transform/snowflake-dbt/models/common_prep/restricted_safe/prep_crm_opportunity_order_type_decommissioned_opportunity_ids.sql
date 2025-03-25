@@ -48,16 +48,44 @@ order_type_of_decommissioned_opportunity_cte_prep AS (
 
 ),
 
--- order_type_of_decommissioned_opportunity_cte_prep is aggregated as the non-equi join would produce more rows than the source.
-aggregated_order_type_of_decommissioned_opportunity AS (
+-- order_type_of_decommissioned_opportunity can be changed back throughout the period (A to B and back to A). This would result issues when simply grouping by opportunity_id and order_type_of_decommissioned_opportunity
+-- To resolve this issue, another grouping field (group_id) is created, using LAG window function.
+order_type_decom_opp_groups AS (
+
+  SELECT
+    opportunity_id,
+    dbt_valid_from,
+    dbt_valid_to,
+    order_type_of_decommissioned_opportunity,
+    IFF(
+      order_type_of_decommissioned_opportunity 
+        = LAG(order_type_of_decommissioned_opportunity) OVER (PARTITION BY opportunity_id ORDER BY dbt_valid_from),
+      0, 1)                                                                       AS is_new_group
+  FROM order_type_of_decommissioned_opportunity_cte_prep
+
+),
+
+numbered_groups AS (
+
+  SELECT
+    *,
+    SUM(is_new_group) OVER (PARTITION BY opportunity_id ORDER BY dbt_valid_from)  AS group_id 
+  FROM order_type_decom_opp_groups
+
+),
+
+aggregated_final AS (
 
   SELECT
     opportunity_id,
     order_type_of_decommissioned_opportunity,
-    MIN(dbt_valid_from)                                                          AS dbt_valid_from,
-    MAX({{ coalesce_to_infinity('dbt_valid_to') }})                              AS dbt_valid_to
-  FROM order_type_of_decommissioned_opportunity_cte_prep
-  GROUP BY 1, 2
+    MIN(dbt_valid_from)                                                           AS dbt_valid_from,
+    MAX({{ coalesce_to_infinity('dbt_valid_to') }})                               AS dbt_valid_to
+  FROM numbered_groups
+  GROUP BY
+    opportunity_id,
+    group_id,
+    order_type_of_decommissioned_opportunity
 
 ),
 
@@ -74,7 +102,7 @@ joined_and_deduplicated  AS (
       ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
     )                                                                            AS order_type_of_decommissioned_opportunity
   FROM source
-  LEFT JOIN aggregated_order_type_of_decommissioned_opportunity AS decommissioned_opps
+  LEFT JOIN aggregated_final AS decommissioned_opps
     ON source.opportunity_id = decommissioned_opps.opportunity_id
     AND (
       -- Case 1: The source record starts during the decommissioned opp's validity period

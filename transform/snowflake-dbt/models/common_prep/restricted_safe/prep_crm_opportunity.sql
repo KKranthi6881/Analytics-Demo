@@ -602,13 +602,13 @@ final AS (
       WHEN close_fiscal_year >= 2026 
         AND base.sales_qualified_source != 'SDR Generated'
           THEN 'Non-SDR Generated'
-      WHEN is_sao = TRUE 
+      WHEN is_sao = TRUE -- account for 'Stage 1 Opportunities' in actuals
         AND sales_accepted_date >= '2025-02-01' -- FY26
-        AND base.sales_qualified_source != 'SDR Generated' -- account for 'Stage 1 Opportunities'
+        AND base.sales_qualified_source != 'SDR Generated'
           THEN 'Non-SDR Generated'
-      WHEN is_net_arr_pipeline_created = TRUE 
+      WHEN is_net_arr_pipeline_created = TRUE -- account for 'Net ARR Pipeline Created' in actuals
         AND arr_created_date >= '2025-02-01' -- FY26
-        AND base.sales_qualified_source != 'SDR Generated' -- account for 'Net ARR Pipeline Created'
+        AND base.sales_qualified_source != 'SDR Generated'
           THEN 'Non-SDR Generated'
       ELSE base.sales_qualified_source 
     END                                                                                               AS sales_qualified_source_name_simplified,

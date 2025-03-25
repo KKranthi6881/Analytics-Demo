@@ -565,6 +565,8 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: dim_crm_buyer_touchpoint_id
+        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
 
   - name: prep_crm_user_hierarchy
     description: '{{ doc("prep_crm_user_hierarchy") }}'

@@ -505,6 +505,8 @@ models:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
         tags: ["tdf", "common"]
+      - name: dim_crm_buyer_touchpoint_id
+        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
       - name: is_dg_influenced
         description: Flag indicating a touchpoint is influenced by Demand Gen based on its segment being Demand Gen.
       - name: is_dg_sourced

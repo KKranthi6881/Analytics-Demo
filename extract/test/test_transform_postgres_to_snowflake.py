@@ -2,9 +2,11 @@
 Test unit to ensure quality of transformation algorithm
 from Postgres to Snowflake
 """
-
+import os
 
 import pytest
+
+os.environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
 import sqlparse
 from extract.saas_usage_ping.transform_postgres_to_snowflake import (
     get_keyword_index,

@@ -973,6 +973,7 @@ tables:
       , outdated
       FROM suggestions
   user_details:
+    advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
     database_type: main

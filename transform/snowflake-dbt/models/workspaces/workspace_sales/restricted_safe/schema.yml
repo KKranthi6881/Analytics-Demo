@@ -74,14 +74,6 @@ models:
       - name: opportunity_id
         data_tests:
             - not_null
-  - name: wk_crm_account_entitlement
-    description: an account entitlment table to be used for row level security in Tableau
-    columns:
-      - name: account_id
-  - name: wk_crm_opportunity_entitlement
-    description: an opportunity entitlment table to be used for row level security in Tableau
-    columns:
-      - name: opportunity_id
   - name: wk_sales_daily_case_automation_test
     description: >
       This is the test model for the PUMP version so we can test changes to the case creation logic.
@@ -224,3 +216,6 @@ models:
         description: '{{ doc("bvs_ecosystems_user_id") }}'
       - name: user_name
         description: '{{ doc("bvs_ecosystems_user_name") }}'
+  - name: rpt_forecast_bookings_bucketing
+    description: >
+      This model is utilized as the base for the weekly sales forecast model. It categorizes different types of booked pipeline and can be used to build reporting on past quarter bookings.

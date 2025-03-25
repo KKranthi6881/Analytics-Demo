@@ -638,3 +638,59 @@ models:
         description: '{{ doc("metrics_path") }}'
       - name: redis_event_name
         description: ' {{ doc("redis_event_name") }}'
+
+  - name: mart_ci_runner_activity
+    description: '{{ doc("mart_ci_runner_activity") }}'
+    columns:
+      - name: dim_ci_build_id
+        description: ' {{ doc("dim_ci_build_id") }} '
+        data_tests:
+          - not_null
+      - name: dim_project_id
+        description: ' {{ doc("dim_project_id") }} '
+      - name: dim_namespace_id
+        description: ' {{ doc("dim_namespace_id") }} '
+      - name: ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+      - name: dim_plan_id
+        description: ' {{ doc("dim_plan_id") }} '
+      - name: dim_ci_runner_id
+        description: ' {{ doc("dim_ci_runner_id") }} '
+      - name: dim_ci_pipeline_id
+        description: ' {{ doc("dim_ci_pipeline_id") }} '
+      - name: dim_ci_stage_id
+        description: ' {{ doc("dim_ci_stage_id") }} '
+      - name: dim_user_id
+        description: ' {{ doc("dim_user_id") }} '
+      - name: ci_build_created_date
+        description: ' {{ doc("ci_build_created_date") }} '
+      - name: ci_build_start_date
+        description: ' {{ doc("ci_build_start_date") }} '
+      - name: ci_build_created_date_id
+        description: ' {{ doc("ci_build_created_date_id") }} '
+      - name: ci_build_started_at
+        description: ' {{ doc("ci_build_started_at") }} '
+      - name: ci_build_finished_at
+        description: ' {{ doc("ci_build_finished_at") }} '
+      - name: ci_pipeline_created_at
+        description: ' {{ doc("ci_pipeline_created_at") }} '
+      - name: ci_build_duration_in_s
+        description: ' {{ doc("ci_build_duration_in_s") }} '
+      - name: public_projects_minutes_cost_factor
+        description: ' {{ doc("public_projects_minutes_cost_factor") }} '
+      - name: private_projects_minutes_cost_factor
+        description: ' {{ doc("private_projects_minutes_cost_factor") }} '
+      - name: is_paid_by_gitlab
+        description: ' {{ doc("is_paid_by_gitlab") }} '
+      - name: project_visibility_level
+        description: ' {{ doc("project_visibility_level") }} '
+      - name: project_path
+        description: ' {{ doc("project_path") }} '
+      - name: namespace_is_internal
+        description: ' {{ doc("namespace_is_internal") }} '
+      - name: ultimate_parent_plan_title
+        description: ' {{ doc("ultimate_parent_plan_title") }} '
+      - name: scheduling_type
+        description: ' {{ doc("scheduling_type") }} '
+      - name: ci_pipeline_source
+        description: ' {{ doc("ci_pipeline_source") }} '

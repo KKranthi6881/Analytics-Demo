@@ -2813,6 +2813,12 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs model_provider %}
+
+Source of the model (Amazon Q, self-hosted, etc.)
+
+{% enddocs %}
+
 {% docs interface %}
 
 Interface where the Snowplow request originates from, e.g. Duo Chat
@@ -2927,13 +2933,13 @@ Flag indicating the Snowplow event includes fields from the [Code Suggestions Co
 
 {% enddocs %}
 
-{% docs code_suggestions_model_engine %}
+{% docs model_engine %}
 
 Model engine used for the completions.
 
 {% enddocs %}
 
-{% docs code_suggestions_model_name %}
+{% docs model_name %}
 
 Model name used for the completions.
 
@@ -3061,9 +3067,9 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_resolution_strategy %}
+{% docs code_suggestions_resolution_strategies %}
 
-Strategy used to resolve the context item
+Strategies used to resolve the context item
 
 {% enddocs %}
 
@@ -3073,15 +3079,21 @@ The count of context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_input_tokens %}
+{% docs input_tokens %}
 
 Total tokens used in request to model provider
 
 {% enddocs %}
 
-{% docs code_suggestions_output_tokens %}
+{% docs output_tokens %}
 
 Total output tokens received from model provider
+
+{% enddocs %}
+
+{% docs total_tokens %}
+
+Sum of total output tokens received from model provider and total input tokens used in request to model provider
 
 {% enddocs %}
 
@@ -4159,7 +4171,7 @@ Coalesced `Duo Pro Billable Users` count from multiple sources in priority order
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4183,7 +4195,7 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4298,3 +4310,112 @@ Total container registry size of a project in gigabytes
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
 
 {% enddocs %}
+
+{% docs dim_ci_build_id %}
+
+Unique identifier of a CI build
+
+{% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+Unique identifier of a CI runner
+
+{% enddocs %}
+
+{% docs dim_ci_pipeline_id %}
+
+Unique identifier of a CI pipeline
+
+{% enddocs %}
+
+{% docs dim_ci_stage_id %}
+
+Unique identifier of a CI stage
+
+{% enddocs %}
+
+{% docs ci_build_created_date %}
+
+Date a CI build was created
+
+{% enddocs %}
+
+{% docs ci_build_created_date_id %} 
+
+Date id a CI build was created which can be joined to `dim_date`
+
+{% enddocs %}
+
+{% docs ci_build_start_date %} 
+
+Date a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_started_at %} 
+
+Time a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_finished_at %} 
+
+Time a CI build finished running
+
+{% enddocs %}
+
+{% docs ci_pipeline_created_at %} 
+
+Time a CI pipeline was created
+
+{% enddocs %}
+
+{% docs ci_build_duration_in_s %} 
+
+Difference between the CI build's start and finish time, in seconds
+
+{% enddocs %}
+
+{% docs public_projects_minutes_cost_factor %} 
+
+Cost factor for public projects for CI runners
+
+{% enddocs %}
+
+{% docs private_projects_minutes_cost_factor %} 
+
+Cost factor for private projects for CI runners
+
+{% enddocs %}
+
+{% docs is_paid_by_gitlab %} 
+
+Flag indicating if a CI runner is internal, thus paid for by GitLab
+
+{% enddocs %}
+
+{% docs project_visibility_level %} 
+
+Visibility (public/private/etc.) of a project
+
+{% enddocs %}
+
+{% docs project_path %} 
+
+Path of a GitLab project
+
+{% enddocs %}
+
+{% docs ci_pipeline_source %} 
+
+Source of a CI pipeline (ex. push, merge, trigger, etc.)
+
+{% enddocs %}
+
+{% docs ultimate_parent_plan_title %} 
+
+GitLab plan of a namespace's ultimate parent
+
+{% enddocs %}
+

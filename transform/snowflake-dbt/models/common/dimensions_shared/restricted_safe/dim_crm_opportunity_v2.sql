@@ -36,7 +36,6 @@ WITH prep_crm_opportunity AS (
     next_steps,
     competitors,
     solutions_to_be_replaced,
-    professional_services_value,
     edu_services_value,
     investment_services_value,
     primary_solution_architect,
@@ -69,7 +68,8 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
-    -- user hierarchy (TBD if we should instead get this straigh from dim_crm_user_hierarchy)
+    -- Reporting segments
+    sales_segment,
     parent_crm_account_geo,
     crm_account_owner_sales_segment,
     crm_account_owner_geo,

@@ -4396,6 +4396,7 @@ roles:
         - customers_db
         - data_science_readonly
         - data_team_analyst
+        - gainsight_customer_success
         - marketo
         - prometheus
         - snowflake_analyst_safe

@@ -455,7 +455,7 @@ class UsagePing:
         4. Uploads the combined payload, and any of the sql errors
         """
 
-        metric_definition_dict = self._get_instance_sql_metrics_definition()
+        metric_definition_dict = {k: v for k, v in self._get_instance_sql_metrics_definition().items() if "projects_with_compliance_framework_requirements_and_controls" in k}
         saas_queries = self._get_instance_sql_metrics_queries()
 
         sql_metrics, sql_metric_errors = self.saas_instance_sql_metrics(

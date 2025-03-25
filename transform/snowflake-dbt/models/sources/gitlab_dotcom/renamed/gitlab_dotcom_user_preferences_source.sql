@@ -24,13 +24,12 @@ WITH source AS (
       projects_sort::VARCHAR                    AS projects_sort,
       show_whitespace_in_diffs::BOOLEAN         AS show_whitespace_in_diffs,
       sourcegraph_enabled::BOOLEAN              AS sourcegraph_enabled,
-      setup_for_company::BOOLEAN                AS setup_for_company,
+      NULL                                      AS setup_for_company,
       render_whitespace_in_code::BOOLEAN        AS render_whitespace_in_code,
       tab_width::VARCHAR                        AS tab_width,
       experience_level::NUMBER                  AS experience_level,
       view_diffs_file_by_file::BOOLEAN          AS view_diffs_file_by_file,
       early_access_program_participant::BOOLEAN AS early_access_program_participant
-
     FROM source
 
 )

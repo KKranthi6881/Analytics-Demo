@@ -1077,3 +1077,6 @@ models:
       - name: opportunity_owner_4th_line_manager_email
   - name: mart_crm_opportunity_snapshot_vs_live
     description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
+
+  - name: mart_retention_parent_account_snapshot_model
+    description: This is an incremental snapshot model of customer retention data, tracking changes over time at the parent account level for each subscription and product per month. It joins a date dimension table with a base retention table to create a historical spine, ensuring each record is valid for specific time periods starting from March 2020.

@@ -103,3 +103,12 @@ models:
 
   - name: rpt_crm_person_with_opp
     description: This model combines Opportunity and Person data, from SFDC, by joining on the shared Account ID. It surfaces key fields from both sources.
+
+  - name: rpt_arr_snapshot_combined
+    description: This snapshot model combines ARR (Annual Recurring Revenue) data from two different snapshot tables, using the 8th calendar day report for months before March 2024 and the 5th calendar day report for March 2024 onward.
+
+  - name: rpt_arr_snapshot_combined_5th_calendar_day
+    description: This is an ARR (Annual Recurring Revenue) snapshot reporting model that combines historical financial data from Phase 1 (pre-July 2021) with current snapshot data (post-July 2021), using the 5th calendar day of each month for consistency.
+
+  - name: rpt_arr_snapshot_combined_8th_calendar_day
+    description: This is an ARR (Annual Recurring Revenue) snapshot reporting model that combines historical financial data from Phase 1 (before July 2021) with snapshot data from July 2021 onward, using the 8th calendar day of each month for consistency.

@@ -4,26 +4,12 @@
     })
 }}
 
-WITH dag_pipelines AS (
+WITH pipeline_source AS (
 
   SELECT 
       dim_ci_pipeline_id,
-      ci_pipeline_source,
+      ci_pipeline_source
   FROM {{ ref('mart_ci_runner_activity') }}
-  WHERE scheduling_type = 1
-
-), pipeline_info AS (
-
-  SELECT
-    date_trunc('month', created_at)     AS reporting_month,
-    dim_ci_pipeline.dim_ci_pipeline_id,
-    dag_pipelines.ci_pipeline_source,
-  FROM {{ ref('dim_ci_pipeline') }}
-  LEFT JOIN dag_pipelines 
-    ON dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
-  WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)
-  GROUP BY ALL
-
 
 ), pipeline_activity AS (
 
@@ -60,8 +46,8 @@ WITH dag_pipelines AS (
     ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
   INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
     ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
-  INNER JOIN pipeline_info
-    ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_info.dim_ci_pipeline_id
+  INNER JOIN pipeline_source 
+    ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_source.dim_ci_pipeline_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
     AND namespace_is_internal = FALSE
@@ -130,6 +116,6 @@ WITH dag_pipelines AS (
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2024-01-02",
-    updated_date="2025-03-13"
+    updated_date="2025-03-26"
 ) }}
 

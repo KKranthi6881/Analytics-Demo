@@ -162,7 +162,7 @@ class SnowflakeManager:
         Retrieve Snowflake roles from roles.yml
         """
 
-        roles_yaml_url = "https://gitlab.com/gitlab-data/analytics/-/raw/master/permissions/snowflake/roles.yml"  # needs to stay on master branch
+        roles_yaml_url = "https://gitlab.com/gitlab-data/snowflake-permissions/-/raw/main/roles.yml"  # needs to stay on master branch
         with urllib.request.urlopen(roles_yaml_url) as data:
             try:
                 roles_yaml = safe_load(data)

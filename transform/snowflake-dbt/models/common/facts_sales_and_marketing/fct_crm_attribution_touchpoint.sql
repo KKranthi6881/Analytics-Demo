@@ -98,6 +98,7 @@ WITH bizible_attribution_touchpoints AS (
     SELECT DISTINCT
       bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       prep_crm_opportunity.order_type,
+      prep_crm_opportunity.new_logo_count,
       prep_crm_opportunity.sales_qualified_source,
       prep_crm_opportunity.is_renewal,
       CASE
@@ -112,7 +113,7 @@ WITH bizible_attribution_touchpoints AS (
         ON bizible_attribution_touchpoints.opportunity_id=prep_crm_opportunity.dim_crm_opportunity_id
       WHERE bizible_touchpoint_date >= (prep_crm_opportunity.arr_created_date - INTERVAL '365 Days') 
         AND prep_crm_opportunity.is_live = 1 
-      {{dbt_utils.group_by(n=4)}}
+      {{dbt_utils.group_by(n=5)}}
 
 ), campaigns_per_opp AS (
 

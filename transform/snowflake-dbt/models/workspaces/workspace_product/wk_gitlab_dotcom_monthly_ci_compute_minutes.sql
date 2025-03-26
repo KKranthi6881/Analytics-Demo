@@ -7,9 +7,11 @@
 WITH pipeline_source AS (
 
   SELECT 
+  DISTINCT
       dim_ci_pipeline_id,
       ci_pipeline_source
   FROM {{ ref('mart_ci_runner_activity') }}
+  WHERE ci_build_created_date >= '2021-01-01'
 
 ), pipeline_activity AS (
 

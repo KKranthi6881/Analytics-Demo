@@ -101,7 +101,7 @@ WITH bizible_attribution_touchpoints AS (
       prep_crm_opportunity.sales_qualified_source,
       prep_crm_opportunity.is_renewal,
       CASE
-          WHEN prep_crm_opportunity.order_type IN ('1. First Order','1. New - First Order') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
+          WHEN prep_crm_opportunity.new_logo_count <> 0 AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
             THEN TRUE
           WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE

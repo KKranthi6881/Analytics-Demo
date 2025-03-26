@@ -4,15 +4,38 @@
 ) }}
 
 {{ simple_cte([
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_plan', 'dim_plan'),
+    ('mart_behavior_structured_event', 'mart_behavior_structured_event')
 ]) }},
+
+mart_behavior_structured_event_filtered AS (
+  SELECT
+    event_action,
+    event_property,
+    event_category,
+    event_label,
+    event_value,
+    behavior_date,
+    plan_name,
+    gsc_is_gitlab_team_member,
+    gsc_pseudonymized_user_id,
+    contexts
+  FROM mart_behavior_structured_event
+  WHERE behavior_date >= '2023-04-21'
+    AND event_action IN (
+    'tokens_per_user_request_prompt',
+    'tokens_per_user_request_response',
+    'execute_llm_method',
+    'ai_response_time'
+  )
+)
 
 client_mapper AS (
   SELECT
     e.event_property,
     REPLACE(SPLIT(SPLIT(event_category, 'Gitlab::Llm::')[1], '::Client')[0], '"', '') AS client
-  FROM
-    {{ ref('mart_behavior_structured_event') }} AS e
+  FROM mart_behavior_structured_event_filtered AS e
   WHERE
     e.event_action IN
     (
@@ -31,7 +54,6 @@ dotcom_prep AS (
 
   SELECT
     event_label,
-    behavior_structured_event_pk,
     CASE
       WHEN plan_name = 'opensource' THEN 'Free'
       WHEN plan_name = 'free' THEN 'Free'
@@ -60,7 +82,7 @@ dotcom_prep AS (
     DATE_TRUNC(MONTH, DATEADD(MONTH, 1, behavior_date))        AS next_month,
     REPLACE(contexts:data[0]:data:extra['requestId'], '"', '') AS request_id,
     COALESCE(client_mapper.client, 'Unknown Client')           AS client
-  FROM {{ ref('mart_behavior_structured_event') }}
+  FROM mart_behavior_structured_event_filtered
   LEFT JOIN client_mapper ON client_mapper.event_property = request_id
   WHERE event_action = 'execute_llm_method'
     AND behavior_date BETWEEN '2023-04-21' AND CURRENT_DATE
@@ -91,8 +113,7 @@ plans AS (
       WHEN plan_name = 'starter' THEN 'Starter'
       WHEN plan_name = 'default' THEN 'Free'
     END AS plan
-  FROM
-    {{ ref('dim_plan') }}
+  FROM dim_plan
   UNION ALL
   SELECT 'All'
   UNION ALL
@@ -317,8 +338,7 @@ prep_chunk AS (
     COALESCE(c.client, 'Unknown Client') AS client,
     ROUND(e.event_value / 1000, 1)       AS event_value,
     e.event_action
-  FROM
-    {{ ref('mart_behavior_structured_event') }} AS e
+  FROM mart_behavior_structured_event_filtered AS e
   LEFT JOIN
     client_mapper AS c
     ON e.event_property = c.event_property
@@ -602,7 +622,12 @@ metrics AS (
 
 metric_prep AS (
 
-  SELECT *
+  SELECT
+    metrics_path,
+    metric_value,
+    ping_deployment_type,
+    ping_created_at,
+    ping_created_date_month
   FROM
     {{ ref('mart_ping_instance_metric') }}
   WHERE major_minor_version_id >= 1611

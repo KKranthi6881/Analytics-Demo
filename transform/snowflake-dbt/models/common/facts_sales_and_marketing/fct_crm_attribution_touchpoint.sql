@@ -7,11 +7,6 @@ WITH bizible_attribution_touchpoints AS (
     SELECT *
     FROM {{ ref('prep_crm_attribution_touchpoint') }}
 
-), crm_person AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_person') }}
-
 ), opportunity_dimensions AS (
 
     SELECT *
@@ -144,7 +139,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.campaign_id AS dim_campaign_id,
       bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       bizible_attribution_touchpoints.bizible_account AS dim_crm_account_id,
-      crm_person.dim_crm_person_id,
+      bizible_attribution_touchpoints.dim_crm_person_id,
       opportunity_dimensions.dim_crm_user_id,
       opportunity_dimensions.dim_order_type_id,
       opportunity_dimensions.dim_sales_qualified_source_id,
@@ -192,8 +187,6 @@ WITH bizible_attribution_touchpoints AS (
       mgp_base.sales_qualified_source,
       mgp_base.is_mgp_channel_based
     FROM bizible_attribution_touchpoints
-    LEFT JOIN crm_person
-      ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
     LEFT JOIN opportunity_dimensions
       ON bizible_attribution_touchpoints.opportunity_id = opportunity_dimensions.dim_crm_opportunity_id
     LEFT JOIN  campaigns_per_opp 

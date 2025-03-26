@@ -27,7 +27,7 @@
     {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -61,7 +61,7 @@
     {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -95,7 +95,7 @@
     {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -129,7 +129,7 @@
     {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -162,7 +162,7 @@
     {{ get_keyed_nulls('NULL') }}              AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,

@@ -216,7 +216,7 @@ final as (
           OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
-        AND close_fiscal_year = 2026
+        AND close_fiscal_year >= 2026
         THEN 'BASE - LARGE'
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
           OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
@@ -269,7 +269,7 @@ final as (
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-    dim_sales_qualified_source_original.sales_qualified_source_name AS original_sales_qualified_source_name,
+    dim_sales_qualified_source_simplified.sales_qualified_source_name AS sales_qualified_source_name_simplified,
     dim_order_type.order_type_name                                    AS order_type,
     dim_order_type.order_type_grouped,
     dim_order_type_current.order_type_name                            AS order_type_current,
@@ -571,8 +571,8 @@ final as (
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_sales_qualified_source
     ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
-  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_original
-    ON fct_crm_opportunity.dim_sales_qualified_source_id_unmodified = dim_sales_qualified_source_original.dim_sales_qualified_source_id
+  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_simplified
+    ON fct_crm_opportunity.dim_sales_qualified_source_id_simplified = dim_sales_qualified_source_simplified.dim_sales_qualified_source_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
   LEFT JOIN dim_order_type AS dim_order_type_current
@@ -597,5 +597,5 @@ final as (
     created_by="@dnel",
     updated_by="@chrissharp",
     created_date="2025-02-01",
-    updated_date="2025-03-20"
+    updated_date="2025-03-25"
   ) }}

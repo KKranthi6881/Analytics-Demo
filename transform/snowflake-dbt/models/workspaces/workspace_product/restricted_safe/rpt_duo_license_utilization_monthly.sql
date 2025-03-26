@@ -6,15 +6,13 @@
 {{ simple_cte([
     ('mart_arr_all','mart_arr_with_zero_dollar_charges'),
     ('dim_subscription', 'dim_subscription'),
-    ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments'),
-    ('gitlab_dotcom_subscription_add_on_purchases', 'gitlab_dotcom_subscription_add_on_purchases'),
-    ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('mart_ping_instance', 'mart_ping_instance'),
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
+    ('rpt_product_usage_health_score', 'rpt_product_usage_health_score'),
     ('dim_crm_account', 'dim_crm_account'),
     ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
-	
+
     ])
 }},
 
@@ -131,21 +129,29 @@ dotcom_duo_product_info AS ( --CTE purpose is to get product info about .com nam
 ),
 
 duo_seat_assignments AS (
--- Legacy methodology - placeholder code until appropriate to update seat assignment reporting
-  SELECT
-    m.namespace_id,
-    COUNT(DISTINCT a.user_id)
-      AS number_of_seats_assigned,
-    p.purchase_xid -- subscription name
-  FROM gitlab_dotcom_subscription_user_add_on_assignments AS a
-  INNER JOIN gitlab_dotcom_subscription_add_on_purchases AS p
-    ON a.add_on_purchase_id = p.id
-  INNER JOIN gitlab_dotcom_memberships AS m
-    ON a.user_id = m.user_id
-      AND p.namespace_id = p.namespace_id
-  WHERE (a.pgp_is_deleted = FALSE OR a.pgp_is_deleted IS NULL)
-  GROUP BY ALL
+  /* 
+  in this CTE, we are mirroring the logic from the Health Scoring lineage to get Duo license utilization
+  at the subscription level. As discussed in this thread, the License users in this model already tie
+  out, so we are only grabbing billable users.
+  https://gitlab.com/gitlab-data/analytics/-/merge_requests/11765#note_2384070763
+  */
 
+  SELECT
+    snapshot_month AS reporting_month,
+    COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR) AS product_entity_id,
+    deployment_type,
+    IFF(duo_pro_billable_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
+    COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count) AS duo_billable_user_count
+  FROM rpt_product_usage_health_score
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY 
+      snapshot_month, 
+      dim_subscription_id_original, 
+      delivery_type 
+    ORDER BY 
+      billable_user_count DESC NULLS LAST, 
+      ping_created_at DESC NULLS LAST
+    ) = 1
 ),
 
 all_monthly_duo_seats AS (
@@ -177,10 +183,7 @@ final AS (
       AS major_minor_version_id,
     ZEROIFNULL(MAX(a.duo_seats))
       AS paid_duo_seats,
-    MAX(
-      CASE WHEN a.product_deployment = 'GitLab.com' THEN ZEROIFNULL(s.number_of_seats_assigned)
-      END)
-      AS count_seats_assigned,
+    ZEROIFNULL(MAX(s.duo_billable_user_count)) AS count_seats_assigned,
     ZEROIFNULL(COUNT(DISTINCT gitlab_global_user_id))
       AS duo_active_users,
     ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))
@@ -206,9 +209,10 @@ final AS (
       AS count_product_entities
   FROM all_monthly_duo_seats AS a
   LEFT JOIN duo_seat_assignments AS s
-    ON TO_CHAR(s.namespace_id) = TO_CHAR(a.product_entity_id)
-      AND a.product_deployment = 'GitLab.com'
-      AND a.subscription_name = s.purchase_xid
+    ON TO_CHAR(s.product_entity_id) = TO_CHAR(a.product_entity_id)
+    AND s.reporting_month = a.reporting_month
+    AND s.add_on_type = a.add_on_name
+    AND s.product_entity_id IS NOT NULL
   LEFT JOIN wk_rpt_ai_gateway_events_flattened_with_features AS aigw_events
     ON a.product_entity_id = aigw_events.enabled_by_product_entity_id
       AND a.product_deployment = aigw_events.enabled_by_product_deployment_type

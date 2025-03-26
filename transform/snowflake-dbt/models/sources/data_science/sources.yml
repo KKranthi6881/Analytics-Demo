@@ -25,3 +25,5 @@ sources:
     - name: ptpl_scores
     - name: opportunity_forecasting_scores
     - name: icp_successful_accounts_scores
+    - name: icp_paid_accounts_scores
+    - name: icp_lead_accounts_scores

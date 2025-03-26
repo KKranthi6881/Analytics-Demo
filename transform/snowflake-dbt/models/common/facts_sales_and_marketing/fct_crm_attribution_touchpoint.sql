@@ -136,6 +136,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.touchpoint_id AS dim_crm_touchpoint_id,
 
       -- shared dimension keys
+      bizible_attribution_touchpoints.dim_crm_buyer_touchpoint_id,
       bizible_attribution_touchpoints.campaign_id AS dim_campaign_id,
       bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       bizible_attribution_touchpoints.bizible_account AS dim_crm_account_id,

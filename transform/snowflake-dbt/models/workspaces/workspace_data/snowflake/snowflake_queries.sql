@@ -49,6 +49,21 @@ credit_rates AS (
   FROM {{ ref('snowflake_contract_rates_source') }}
 ),
 
+cortex_functions AS (
+  SELECT 
+    query_id,
+    SUM(cortex_function_tokens) AS query_cortex_function_tokens,
+    SUM(cortex_function_token_credits) AS query_cortex_function_token_credits,
+    ARRAY_AGG(OBJECT_CONSTRUCT(
+      'cortex_model_name', NULLIF(cortex_model_name,''),
+      'cortex_function_name', cortex_function_name, 
+      'cortex_function_tokens', cortex_function_tokens, 
+      'cortex_function_token_credits', cortex_function_token_credits)
+    ) AS query_cortex_functions
+  FROM {{ ref('snowflake_cortex_functions_query_usage_history_source') }}
+  GROUP BY 1
+)
+
 expanded AS (
 
   SELECT
@@ -88,6 +103,11 @@ expanded AS (
     source.partitions_scanned,
     query_metering.total_attributed_credits,
     (credit_rates.contract_rate * query_metering.total_attributed_credits)::NUMBER(38,2) AS dollars_spent,
+    (credit_rates.contract_rate * 
+        cortex_functions.query_cortex_function_token_credits)::NUMBER(38,2)               AS cortex_function_dollars_spent,
+    cortex_functions.query_cortex_function_tokens,
+    cortex_functions.query_cortex_function_token_credits,
+    cortex_functions.query_cortex_functions
     IFF(team_members.employee_id IS NULL, user_types.user_type, 'Team Member')           AS user_type,
     IFF(user_types.user_type IS NULL, team_members.division, user_types.division)        AS division,
     IFF(user_types.user_type IS NULL, team_members.department, user_types.department)    AS department,
@@ -142,6 +162,8 @@ expanded AS (
   LEFT JOIN team_members
     ON user_map.employee_id = team_members.employee_id
       AND DATE_TRUNC('day', source.query_start_at) = team_members.date_actual
+  LEFT JOIN cortex_functions
+    ON source.query_id = cortex_functions.query_id
 
 )
 

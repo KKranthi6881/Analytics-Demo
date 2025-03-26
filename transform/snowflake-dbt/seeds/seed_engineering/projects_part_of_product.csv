@@ -1,4 +1,5 @@
 project_path,project_id, owner
+gitlab-org/api/client-go,65271576
 gitlab-org/build/CNG,4359271
 gitlab-org/cells/http-router,54957577
 gitlab-org/cells/topology-service,56726842

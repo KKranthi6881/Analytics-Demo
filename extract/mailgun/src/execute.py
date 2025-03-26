@@ -6,7 +6,7 @@ import json
 import sys
 import time
 from email import utils
-from logging import basicConfig, error, getLogger, info
+from logging import basicConfig, error, info
 from os import environ as env
 from typing import Dict, Iterator, List
 
@@ -152,13 +152,13 @@ def extract_mailgun_events(
     Returns:
         List of event log dictionaries
     """
-    page_token = None
     all_results: List[Dict] = []
 
     formatted_start_date = utils.format_datetime(start_date)
     formatted_end_date = utils.format_datetime(end_date)
 
     for domain in mailgun_config.domains:
+        page_token = None
         while True:
             if page_token:
                 response = get_paginated_response(page_token)
@@ -176,8 +176,9 @@ def extract_mailgun_events(
                         break
                 else:
                     break
-
+            info(f"....DOMAIN: {domain}, ITEMS: {len(items)}")
             if items:
+
                 first_timestamp = items[0].get("timestamp")
                 str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
                     "%d-%m-%Y %H:%M:%S.%f"
@@ -188,7 +189,6 @@ def extract_mailgun_events(
                     json_utils.enrich_json(x, ("domain", domain)) for x in items
                 ]
                 all_results.extend(enriched_items)
-
             if not page_token:
                 break
 
@@ -226,7 +226,7 @@ def check_response(
             formatted_end_date=formatted_end_date,
         )
 
-        info(f"Response Status for domain {domain}: {response.status_code}")
+        info(f"Response Status for domain {domain}: Status({response.status_code})")
 
         if response.status_code != 200:
             error(
@@ -305,8 +305,8 @@ def load_event_logs(event: str, full_refresh: bool = False):
 
 
 if __name__ == "__main__":
-    info("Start.")
+
     basicConfig(stream=sys.stdout, level=20)
-    getLogger("snowflake.connector.cursor").disabled = True
+    info("Start.")
     Fire({"load_event_logs": load_event_logs})
     info("Complete.")

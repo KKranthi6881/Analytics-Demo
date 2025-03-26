@@ -59,7 +59,7 @@ code_suggestion_context AS (
     fct_behavior_structured_event.context_tokens_used,
     fct_behavior_structured_event.debounce_interval,
     fct_behavior_structured_event.region,
-    fct_behavior_structured_event.resolution_strategy,
+    fct_behavior_structured_event.resolution_strategies,
     fct_behavior_structured_event.extension_name,
     fct_behavior_structured_event.extension_version,
     fct_behavior_structured_event.ide_name,
@@ -300,5 +300,5 @@ combined AS (
     created_by="@michellecooper",
     updated_by="@lisvinueza",
     created_date="2024-04-09",
-    updated_date="2025-03-04"
+    updated_date="2025-03-19"
 ) }}

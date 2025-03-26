@@ -280,6 +280,9 @@ models:
         +materialized: table
         +schema: e2e_metrics
 
+      ecosystems:
+        +schema: ecosystems
+
       elastic_billing:
         +materialized: table
         +schema: elastic_billing
@@ -412,6 +415,10 @@ models:
 
       rspec:
         +schema: rspec
+
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
 
       saas_usage_ping:
         +schema: saas_usage_ping
@@ -568,6 +575,11 @@ models:
     common_mart:
       +materialized: table
       +schema: common_mart
+      +tags: ["product"]
+
+    common_mart_engineering:
+      +materialized: table
+      +schema: common_mart_engineering
       +tags: ["product"]
 
     common_mart_product:

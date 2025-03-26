@@ -70,6 +70,10 @@ sheets:
     owner: '@joshua'
     tabs:
       - registry_transfer_namespaces
+  - name: static_targets_web_direct_fy26
+    owner: '@nmcavinue'
+    tabs:
+      - static_targets_web_direct_fy26
   - name: test_sheet
     owner: '@taylormurphy'
     tabs:

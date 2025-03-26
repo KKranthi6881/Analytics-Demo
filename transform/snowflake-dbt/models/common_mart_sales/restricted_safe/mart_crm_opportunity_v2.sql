@@ -86,7 +86,7 @@ final as (
     dim_crm_opportunity.next_steps,
     dim_crm_opportunity.competitors,
     dim_crm_opportunity.solutions_to_be_replaced,
-    dim_crm_opportunity.professional_services_value,
+    fct_crm_opportunity.professional_services_value,
     dim_crm_opportunity.edu_services_value,
     dim_crm_opportunity.investment_services_value,
     dim_crm_opportunity.primary_solution_architect,
@@ -200,7 +200,48 @@ final as (
     dim_crm_account.admin_manual_source_number_of_employees,
     dim_crm_account.admin_manual_source_account_address,
     dim_crm_account.parent_crm_account_lam_dev_count,
+    dim_crm_account.compensation_target_account                   AS is_compensation_target_account,
     dim_crm_account.is_base_prospect_account,
+    CASE
+    -- only calculate Base segments for FY26+ opps. 
+    -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
+      WHEN close_fiscal_year < 2026
+        OR close_fiscal_year IS NULL
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment
+    -- base segments are only built on smb or null report segments, and in FY26
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+    AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
+    THEN dim_crm_user_hierarchy.crm_user_sales_segment
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
+        AND close_fiscal_year >= 2026
+        THEN 'BASE - LARGE'
+      WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
+          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        AND (dim_crm_account.parent_crm_account_max_family_employee < 4000 
+            OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
+        AND close_fiscal_year >= 2026
+        THEN 'BASE - MID-MARKET'
+         -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND (dim_crm_account.is_base_prospect_account = FALSE
+            OR dim_crm_account.is_base_prospect_account IS NULL)
+        AND close_fiscal_year >= 2026
+        THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
+
+    CASE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = TRUE
+        THEN TRUE 
+      WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
+        AND dim_crm_account.is_base_prospect_account = FALSE 
+        THEN FALSE
+      ELSE FALSE END                                              AS is_mid_market_plus,
 
     -- User Hierarchy fields
     dim_crm_user_hierarchy.crm_user_sales_segment                 AS report_segment,
@@ -228,9 +269,10 @@ final as (
     dim_sales_qualified_source.sales_qualified_source_name,
     dim_sales_qualified_source.sales_qualified_source_grouped,
     dim_sales_qualified_source.sqs_bucket_engagement,
-    dim_order_type.order_type_name                                AS order_type,
+    dim_sales_qualified_source_simplified.sales_qualified_source_name AS sales_qualified_source_name_simplified,
+    dim_order_type.order_type_name                                    AS order_type,
     dim_order_type.order_type_grouped,
-    dim_order_type_current.order_type_name                        AS order_type_current,
+    dim_order_type_current.order_type_name                            AS order_type_current,
 
     --sales dev hierarchy fields
     dim_sales_dev_user_hierarchy.sales_dev_rep_user_full_name,
@@ -505,7 +547,8 @@ final as (
     fct_crm_opportunity.xdr_net_arr_stage_3,
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
-    fct_crm_opportunity.override_arr_basis_clari
+    fct_crm_opportunity.override_arr_basis_clari,
+    fct_crm_opportunity.potential_seat_count
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 
@@ -528,6 +571,8 @@ final as (
     ON fct_crm_opportunity.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN dim_sales_qualified_source
     ON fct_crm_opportunity.dim_sales_qualified_source_id = dim_sales_qualified_source.dim_sales_qualified_source_id
+  LEFT JOIN dim_sales_qualified_source AS dim_sales_qualified_source_simplified
+    ON fct_crm_opportunity.dim_sales_qualified_source_id_simplified = dim_sales_qualified_source_simplified.dim_sales_qualified_source_id
   LEFT JOIN dim_order_type
     ON fct_crm_opportunity.dim_order_type_id = dim_order_type.dim_order_type_id
   LEFT JOIN dim_order_type AS dim_order_type_current
@@ -550,7 +595,7 @@ final as (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@dnel",
-    updated_by="@dnel",
+    updated_by="@chrissharp",
     created_date="2025-02-01",
-    updated_date="2025-03-06"
+    updated_date="2025-03-25"
   ) }}

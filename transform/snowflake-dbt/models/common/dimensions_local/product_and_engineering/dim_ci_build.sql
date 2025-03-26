@@ -1,3 +1,14 @@
+{{ config(
+
+    materialized = "incremental",
+    unique_key = "dim_ci_build_id",
+    full_refresh = only_force_full_refresh(),
+    on_schema_change = "sync_all_columns",
+    tags=["product"],
+    tmp_relation_type = "table"
+
+) }}
+
 WITH prep_ci_build AS (
 
     SELECT 
@@ -54,14 +65,19 @@ WITH prep_ci_build AS (
       upstream_pipeline_id,
       scheduling_type
     FROM {{ ref('prep_ci_build') }}
+    {% if is_incremental() %}
+
+      WHERE updated_at > (SELECT MAX(updated_at) FROM {{ this }})
+
+    {% endif %}
 
 )
 
 {{ dbt_audit(
     cte_ref="prep_ci_build",
     created_by="@mpeychet_",
-    updated_by="@lisvinueza",
+    updated_by="@utkarsh060",
     created_date="2021-06-17",
-    updated_date="2024-08-28"
+    updated_date="2025-03-10"
 ) }}
 

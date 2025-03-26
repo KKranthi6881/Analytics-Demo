@@ -29,7 +29,7 @@ mart_behavior_structured_event_filtered AS (
     'execute_llm_method',
     'ai_response_time'
   )
-)
+),
 
 client_mapper AS (
   SELECT

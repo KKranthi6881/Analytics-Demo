@@ -37,6 +37,10 @@ class SnowflakeManager:
         self.prod_database = "{}_PROD".format(config_vars["BRANCH_NAME"].upper())
         self.raw_database = "{}_RAW".format(config_vars["BRANCH_NAME"].upper())
 
+        self.deploy_token_username = config_vars.get('PERMISSIONS_DEPLOY_TOKEN')
+        self.deploy_token = config_vars.get('PERMISSIONS_USER_NAME')
+
+
     def generate_db_queries(
         self,
         database_name: str,
@@ -156,14 +160,14 @@ class SnowflakeManager:
             if include_stages:
                 self.clone_stages(create_db, database, schema)
 
-    @staticmethod
-    def get_roles() -> list:
+    def get_roles(self) -> list:
         """
         Retrieve Snowflake roles from roles.yml
         """
 
         roles_yaml_url = "https://gitlab.com/gitlab-data/snowflake-permissions/-/raw/main/roles.yml"  # needs to stay on master branch
-        with urllib.request.urlopen(roles_yaml_url) as data:
+        with urllib.request.urlopen(roles_yaml_url, auth=(self.deploy_token_username, self.deploy_token)
+            ) as data:
             try:
                 roles_yaml = safe_load(data)
             except YAMLError as exc:

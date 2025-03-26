@@ -35,8 +35,8 @@
       dim_parent_crm_account_id
     FROM account_history
     WHERE
-    -- Only include accounts that have more than 1 snapshot
       (
+        -- Only include accounts that have more than 1 snapshot
         previous_snapshot_date IS NOT NULL
         AND (
           COALESCE(crm_account_name, '') != COALESCE(previous_name, '')
@@ -49,19 +49,11 @@
   -- Get all records in our model that need updating based on account name changes
   records_to_update AS (
 
-  -- Records where the account ID has changed
     SELECT behavior_structured_event_pk
     FROM {{ this }} AS existing
     INNER JOIN name_changes
       ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
-
-    UNION
-
-    -- Records where the parent account ID has changed
-    SELECT behavior_structured_event_pk
-    FROM {{ this }} AS existing
-    INNER JOIN name_changes
-      ON existing.dim_parent_crm_account_id = name_changes.dim_parent_crm_account_id
+      
   ),
 {% endif %}
 

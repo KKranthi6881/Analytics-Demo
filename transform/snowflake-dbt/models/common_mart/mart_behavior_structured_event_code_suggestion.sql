@@ -109,8 +109,8 @@ derived_account_names AS (
 
   SELECT
     behavior_structured_event_pk,
-    ARRAY_AGG(DISTINCT crm_account_name) WITHIN GROUP (ORDER BY crm_account_name)               AS crm_account_names,
-    ARRAY_AGG(DISTINCT parent_crm_account_name) WITHIN GROUP (ORDER BY parent_crm_account_name) AS parent_crm_account_names,
+    ARRAY_UNIQUE_AGG(crm_account_name)                                                          AS crm_account_names,
+    ARRAY_UNIQUE_AGG(parent_crm_account_name)                                                   AS parent_crm_account_names,
     ARRAY_SIZE(crm_account_names)                                                               AS count_crm_account_names,
     ARRAY_SIZE(parent_crm_account_names)                                                        AS count_parent_crm_account_names,
     IFF(

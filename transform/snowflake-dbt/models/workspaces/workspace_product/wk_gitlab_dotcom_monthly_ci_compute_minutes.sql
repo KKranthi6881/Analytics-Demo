@@ -4,16 +4,7 @@
     })
 }}
 
-WITH pipeline_source AS (
-
-  SELECT 
-  DISTINCT
-      dim_ci_pipeline_id,
-      ci_pipeline_source
-  FROM {{ ref('mart_ci_runner_activity') }}
-  WHERE ci_build_created_date >= '2021-01-01'
-
-), pipeline_activity AS (
+WITH pipeline_activity AS (
 
   SELECT
     DATE_TRUNC('month',ci_build_started_at)::DATE                   AS reporting_month,
@@ -41,15 +32,15 @@ WITH pipeline_source AS (
     COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
     COUNT(DISTINCT fct_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
     SUM(ci_build_duration_in_s) / 60                                AS ci_build_minutes
-  FROM {{ ref('fct_ci_runner_activity') }}
+  FROM {{ ref('mart_ci_runner_activity') }}
   INNER JOIN {{ ref ('dim_ci_runner') }}
-    ON fct_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
+    ON mart_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
   INNER JOIN {{ ref ('dim_namespace') }}
-    ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
+    ON mart_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
   INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
-    ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
+    ON mart_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   INNER JOIN pipeline_source 
-    ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_source.dim_ci_pipeline_id
+    ON mart_ci_runner_activity.dim_ci_pipeline_id = pipeline_source.dim_ci_pipeline_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
     AND namespace_is_internal = FALSE

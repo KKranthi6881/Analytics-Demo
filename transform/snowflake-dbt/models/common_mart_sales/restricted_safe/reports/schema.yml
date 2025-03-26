@@ -100,3 +100,6 @@ models:
 
   - name: rpt_targets_actuals_multi_grain_daily
     description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'
+
+  - name: rpt_crm_person_with_opp
+    description: This model combines Opportunity and Person data, from SFDC, by joining on the shared Account ID. It surfaces key fields from both sources.

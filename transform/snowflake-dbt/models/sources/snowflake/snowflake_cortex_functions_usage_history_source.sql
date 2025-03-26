@@ -8,7 +8,7 @@ WITH source AS (
 renamed AS (
 SELECT
   start_time::TIMESTAMP AS cortex_function_start_at,
-  end_time::TIMESTAMP AS cortex_function_end_at
+  end_time::TIMESTAMP AS cortex_function_end_at,
   function_name::VARCHAR AS cortex_function_name,
   model_name::VARCHAR AS cortex_model_name,
   warehouse_id::INT AS warehouse_id,

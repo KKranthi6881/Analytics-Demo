@@ -62,7 +62,7 @@ cortex_functions AS (
     ) AS query_cortex_functions
   FROM {{ ref('snowflake_cortex_functions_query_usage_history_source') }}
   GROUP BY 1
-)
+),
 
 expanded AS (
 
@@ -107,7 +107,7 @@ expanded AS (
         cortex_functions.query_cortex_function_token_credits)::NUMBER(38,2)               AS cortex_function_dollars_spent,
     cortex_functions.query_cortex_function_tokens,
     cortex_functions.query_cortex_function_token_credits,
-    cortex_functions.query_cortex_functions
+    cortex_functions.query_cortex_functions,
     IFF(team_members.employee_id IS NULL, user_types.user_type, 'Team Member')           AS user_type,
     IFF(user_types.user_type IS NULL, team_members.division, user_types.division)        AS division,
     IFF(user_types.user_type IS NULL, team_members.department, user_types.department)    AS department,

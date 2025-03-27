@@ -362,7 +362,7 @@ run_grants:
 
 .notification_job:
   extends: .glab_job
-  needs: ["🏗️🏭build_changes", "🎛️custom_invocation"]
+  needs: ["🏗️🏭build_changes"]
   stage: notify
   rules:
     # Skip if MR is authored by a project or group access token
@@ -372,7 +372,7 @@ run_grants:
 
 post_comment_on_build:
   extends: .notification_job
-  when: manual
+  #when: manual
   script:
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_comment.zsh "$(cat msg.txt)"

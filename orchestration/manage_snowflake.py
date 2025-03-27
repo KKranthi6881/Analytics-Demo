@@ -167,15 +167,16 @@ class SnowflakeManager:
         """
 
         from git import Repo
+
         # Create a temporary directory
         temp_dir = tempfile.mkdtemp()
 
         repo_url = f"https://{self.deploy_token_username}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
         repo = Repo.clone_from(repo_url, temp_dir)
 
-        file_path = os.path.join(temp_dir, 'roles.yml')
+        file_path = os.path.join(temp_dir, "roles.yml")
 
-        with open(file_path, 'r') as file:
+        with open(file_path, "r") as file:
             content = file.read()
             try:
                 roles_yaml = safe_load(content)

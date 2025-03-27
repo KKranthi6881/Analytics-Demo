@@ -175,8 +175,6 @@ class SnowflakeManager:
 
         file_path = os.path.join(temp_dir, 'roles.yml')
 
-
-        roles_yaml_url = "https://gitlab.com/gitlab-data/snowflake-permissions/-/raw/main/roles.yml"  # needs to stay on master branch
         with open(file_path, 'r') as file:
             content = file.read()
             try:

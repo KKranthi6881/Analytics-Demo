@@ -1,7 +1,9 @@
 #!/bin/zsh
-
-BUILD_RESULTS_FILE=/Users/pempey/repos/analytics/transform/snowflake-dbt/target/build_results.json
-CLONE_RESULTS_FILE=/Users/pempey/repos/analytics/transform/snowflake-dbt/target/clone_results.json
+# public/dbt/target
+# /Users/pempey/repos/analytics/transform/snowflake-dbt/target
+RESULTS_PATH=public/dbt/target
+BUILD_RESULTS_FILE=$RESULTS_PATH/build_results.json
+CLONE_RESULTS_FILE=$RESULTS_PATH/clone_results.json
 
 # Check if jq is installed
 if ! command -v jq &> /dev/null; then

@@ -5,8 +5,7 @@
 
 {{ simple_cte([
     ('dim_date', 'dim_date'),
-    ('dim_plan', 'dim_plan'),
-    ('mart_behavior_structured_event', 'mart_behavior_structured_event')
+    ('dim_plan', 'dim_plan')
 ]) }},
 
 mart_behavior_structured_event_filtered AS (
@@ -22,7 +21,7 @@ mart_behavior_structured_event_filtered AS (
     gsc_pseudonymized_user_id,
     contexts,
     behavior_structured_event_pk
-  FROM mart_behavior_structured_event
+  FROM {{ ref('mart_behavior_structured_event') }}
   WHERE behavior_date >= '2023-04-21'
     AND event_action IN (
     'tokens_per_user_request_prompt',

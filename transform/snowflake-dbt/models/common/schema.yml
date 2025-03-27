@@ -6511,7 +6511,7 @@ models:
             description: '{{ doc("dim_crm_current_account_set_area_id") }}'
           - name: dim_crm_current_account_set_business_unit_id
             description: '{{ doc("dim_crm_current_account_set_business_unit_id") }}'
-          - name: dim_sales_qualified_source_id_unmodified
+          - name: dim_sales_qualified_source_id_simplified
             description: In order to join to FY26 targets some grouping was done to sales_qualified_source. This is the original ID to get the granular values from dim_sales_qualified_source.
           - name: sfdc_contact_id
             description: the contact id from the fist contact by opportunity contact role created date for the given opportunity record

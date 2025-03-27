@@ -20,7 +20,8 @@ mart_behavior_structured_event_filtered AS (
     plan_name,
     gsc_is_gitlab_team_member,
     gsc_pseudonymized_user_id,
-    contexts
+    contexts,
+    behavior_structured_event_pk
   FROM mart_behavior_structured_event
   WHERE behavior_date >= '2023-04-21'
     AND event_action IN (
@@ -54,6 +55,7 @@ dotcom_prep AS (
 
   SELECT
     event_label,
+    behavior_structured_event_pk,
     CASE
       WHEN plan_name = 'opensource' THEN 'Free'
       WHEN plan_name = 'free' THEN 'Free'
@@ -627,7 +629,8 @@ metric_prep AS (
     metric_value,
     ping_deployment_type,
     ping_created_at,
-    ping_created_date_month
+    ping_created_date_month,
+    ping_product_tier
   FROM
     {{ ref('mart_ping_instance_metric') }}
   WHERE major_minor_version_id >= 1611

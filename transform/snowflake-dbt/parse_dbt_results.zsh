@@ -1,7 +1,7 @@
 #!/bin/zsh
 # public/dbt/target
 # /Users/pempey/repos/analytics/transform/snowflake-dbt/target
-RESULTS_PATH=public/dbt/target
+RESULTS_PATH=/Users/pempey/repos/analytics/transform/snowflake-dbt/target
 BUILD_RESULTS_FILE=$RESULTS_PATH/build_results.json
 CLONE_RESULTS_FILE=$RESULTS_PATH/clone_results.json
 
@@ -15,14 +15,11 @@ fi
 process_results_file() {
   local RESULTS_FILE=$1
   local FILE_TYPE=$2
-
-  echo "\n=== Processing $FILE_TYPE Results ===\n"
-
+  
   if [[ ! -f $RESULTS_FILE ]]; then
-    echo "Warning: $FILE_TYPE results file not found at $RESULTS_FILE"
+    echo "> ⚠️ Warning: $FILE_TYPE results file not found at $RESULTS_FILE"
     return
   fi
-  
 
   # Extract summary information
   ELAPSED_TIME=$(jq -r '.elapsed_time' $RESULTS_FILE)
@@ -38,25 +35,35 @@ process_results_file() {
   FAILURE_COUNT=$(get_status_count '(.failures > 0)' $RESULTS_FILE)
   ERROR_COUNT=$(get_status_count '.status == "error"' $RESULTS_FILE)
 
+  if [[ $ERROR_COUNT -gt 0 ]]; then
+    STEP_STATUS="error"
+  else 
+    STEP_STATUS="success"
+  fi 
+
+  echo "\n## $FILE_TYPE Step: $(format_status "$STEP_STATUS")\n"
+
   # Print summary
-  echo "=== DBT Run Summary for $FILE_TYPE ==="
-  echo "Elapsed Time: ${ELAPSED_TIME}s"
-  echo "Command: $INVOCATION_CMD"
-  echo "Total Models: $TOTAL_MODELS"
-  echo "Successes: $SUCCESS_COUNT"
-  echo "Passes: $PASS_COUNT"
-  echo "Failures: $FAILURE_COUNT"
+  echo "<details><summary><h3>DBT Run Summary for $FILE_TYPE</h3></summary>\n"
+  echo "- **Elapsed Time:** ${ELAPSED_TIME}s"
+  echo "- **Total Models:** $TOTAL_MODELS"
+  #echo "- **Successes:** $SUCCESS_COUNT"
+  #echo "- **Errors:** $ERROR_COUNT"
+  #echo "- **Passes:** $PASS_COUNT"
+  #echo "- **Failures:** $FAILURE_COUNT"
+  echo "- **Command:**"
+  echo "\`\`\`"
+  echo "$INVOCATION_CMD"
+  echo "\`\`\`"
   echo ""
 
-  if [[ $ERROR_COUNT -gt 0 ]]; then
-    print_error_messages $RESULTS_FILE $ERROR_COUNT
-  else
-    print_results_table $RESULTS_FILE
-    print_slowest_models $RESULTS_FILE
-    echo ""
-    echo "=== Error Messages ==="
-    echo "No errors found."
-  fi
+  echo "\n</details>"
+
+  print_error_messages $RESULTS_FILE $ERROR_COUNT
+  print_results_table $RESULTS_FILE
+  print_slowest_models $RESULTS_FILE
+
+
 }
 
 # Function to get count based on status condition
@@ -66,13 +73,15 @@ get_status_count() {
   jq -r "$BASE_QUERY | map(select($status_condition)) | length" $results_file
 }
 
-# Function to format status with color
+
+
+# Function to format status with markdown
 format_status() {
   local status_val=$1
   case $status_val in
-    success) echo "\033[32m$status_val\033[0m" ;;
-    pass) echo "\033[32m$status_val\033[0m" ;;
-    error|fail) echo "\033[31m$status_val\033[0m" ;;
+    success) echo "✅ $status_val" ;;
+    pass) echo "✅ $status_val" ;;
+    error|fail) echo "❌ $status_val" ;;
     *) echo "$status_val" ;;
   esac
 }
@@ -91,28 +100,37 @@ truncate_model_name() {
 print_error_messages() {
   local results_file=$1
   local error_count=$2
-  
-  echo "=== Error Messages ==="
-  printf "Found %d errors:\n\n" $error_count
-  
-  jq -r '.results[] | select(.status == "error" and (.unique_id | startswith("operation") | not)) | [
-    (.unique_id | split(".") | last),
-    (.message // "No error message provided" | @json)
-  ] | @tsv' $results_file | while IFS=$'\t' read -r model error_message; do
-    model=$(truncate_model_name "$model")
-    printf "\033[31m=== Error in %s ===\033[0m\n" "$model"
-    echo "$error_message" | jq -r '.' | sed 's/\n/\n/g'
-    printf "\n"
-  done
+
+  echo "<details><summary><h3>Error Messages</h3></summary>\n"
+
+  if [[ $error_count -eq 0 ]]; then    
+    echo "> ✅ No errors found."
+  else 
+    echo "> Found $error_count errors:\n"
+    
+    jq -r '.results[] | select(.status == "error" and (.unique_id | startswith("operation") | not)) | [
+      (.unique_id | split(".") | last),
+      (.message // "No error message provided" | @json)
+    ] | @tsv' $results_file | while IFS=$'\t' read -r model error_message; do
+      model=$(truncate_model_name "$model")
+      echo "#### ❌ Error in \`$model\`"
+      echo "\`\`\`"
+      echo "$error_message" | jq -r '.' | sed 's/\n/\n/g'
+      echo "\`\`\`"
+      echo ""
+    done
+  fi
+
+  echo "\n</details>"
 }
 
 # Function to print results table
 print_results_table() {
   local results_file=$1
   
-  echo "=== Results Table ==="
-  printf "%-50s | %-10s | %-15s | %-10s\n" "Model/Test" "Status" "Execution Time" "Thread"
-  printf "%s\n" "$(printf '=%.0s' {1..90})"
+  echo "<details><summary><h3>Results Table</h3></summary>\n"
+  echo "| Model/Test | Status | Execution Time | Thread |"
+  echo "|------------|--------|----------------|--------|"
 
   jq -r '.results[] | select(.thread_id != "main" and (.unique_id | startswith("operation") | not)) | [
     (.unique_id | split(".") | last),
@@ -122,8 +140,10 @@ print_results_table() {
   ] | @tsv' $results_file | while IFS=$'\t' read -r model status_val exec_time thread; do
     model=$(truncate_model_name "$model")
     status_formatted=$(format_status "$status_val")
-    printf "%-50s | %-10b | %-15.3f | %-10s\n" "$model" "$status_formatted" "$exec_time" "$thread"
+    printf "| \`%s\` | %s | %.3f | %s |\n" "$model" "$status_formatted" "$exec_time" "$thread"
   done
+
+  echo "\n</details>"
 }
 
 # Function to print slowest models
@@ -131,15 +151,21 @@ print_slowest_models() {
   local results_file=$1
   
   echo ""
-  echo "=== Top 5 Slowest Models/Tests ==="
+  echo "<details><summary><h3>Top 5 Slowest Models/Tests</h3></summary>\n"
+  echo "| Model/Test | Status | Execution Time |"
+  echo "|------------|--------|----------------|"
+  
   jq -r '.results | map(select(.thread_id != "main" and (.unique_id | startswith("operation") | not))) | sort_by(.execution_time) | reverse | .[0:5] | .[] | [
     (.unique_id | split(".") | last),
     .status,
     (.execution_time | tostring)
   ] | @tsv' $results_file | while IFS=$'\t' read -r model status_val exec_time; do
     model=$(truncate_model_name "$model")
-    printf "%-50s | %-10s | %-15.3f seconds\n" "$model" "$status_val" "$exec_time"
+    status_formatted=$(format_status "$status_val")
+    printf "| \`%s\` | %s | %.3f seconds |\n" "$model" "$status_formatted" "$exec_time"
   done
+
+  echo "\n</details>"
 }
 
 # Process both results files

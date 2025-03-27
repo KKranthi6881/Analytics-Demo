@@ -5,7 +5,6 @@ import sys
 from os import environ as env
 from typing import Dict, List
 from git import Repo
-import urllib
 import tempfile
 import os
 

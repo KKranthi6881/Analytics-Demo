@@ -166,6 +166,7 @@ class SnowflakeManager:
         Retrieve Snowflake roles from roles.yml
         """
 
+        ### Function-scoped import as this file is run by the data image and DBT image. This library is only required, and only installed in the DBT image for running via CI.
         from git import Repo
 
         # Create a temporary directory

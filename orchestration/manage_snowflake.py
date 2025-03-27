@@ -4,7 +4,10 @@ import json
 import sys
 from os import environ as env
 from typing import Dict, List
+from git import Repo
 import urllib
+import tempfile
+import os
 
 from fire import Fire
 from snowflake.sqlalchemy import URL
@@ -163,16 +166,23 @@ class SnowflakeManager:
         """
         Retrieve Snowflake roles from roles.yml
         """
+        # Create a temporary directory
+        temp_dir = tempfile.mkdtemp()
+
+        repo_url = f"https://{self.deploy_token_username}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
+        repo = Repo.clone_from(repo_url, temp_dir)
+
+        file_path = os.path.join(temp_dir, 'roles.yml')
+
 
         roles_yaml_url = "https://gitlab.com/gitlab-data/snowflake-permissions/-/raw/main/roles.yml"  # needs to stay on master branch
-        with urllib.request.urlopen(
-            roles_yaml_url, auth=(self.deploy_token_username, self.deploy_token)
-        ) as data:
+        with open(file_path, 'r') as file:
+            content = file.read()
             try:
-                roles_yaml = safe_load(data)
+                roles_yaml = safe_load(content)
             except YAMLError as exc:
-                logging.info(f"yaml error: {exc}")
-        roles = roles_yaml["roles"]
+                print.info(f"yaml error: {exc}")
+            roles = roles_yaml["roles"]
 
         return roles
 

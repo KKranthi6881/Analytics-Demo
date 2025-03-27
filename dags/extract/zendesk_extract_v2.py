@@ -146,4 +146,5 @@ extract_ticket_audits_task = KubernetesPodOperator(
     dag=dag,
 )
 
-extract_tickets_task >> extract_ticket_audits_task
+extract_tickets_task
+extract_ticket_audits_task

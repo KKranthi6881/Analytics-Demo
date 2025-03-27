@@ -1,8 +1,5 @@
 """
 Script to extract ticket audit data from Zendesk API and load directly to Snowflake.
-Uses the efficient pagination for reliable extraction.
-Supports full refresh from a specific start date.
-Automatically uses temporary table with final swap for full refreshes.
 """
 
 import json
@@ -20,6 +17,7 @@ from zendesk_utils import (
     get_logger,
     get_time_filter,
     swap_tables,
+    setup_target_table,
     upload_to_snowflake,
 )
 
@@ -351,7 +349,7 @@ def main():
         logger.info("Full refresh mode: FALSE (incremental mode)")
 
     # Get time filter for the API query (just need the timestamps)
-    _, _, start_timestamp, end_timestamp = get_time_filter(
+    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
         logger,
         FULL_REFRESH,
         FULL_REFRESH_START_DATE,
@@ -362,11 +360,20 @@ def main():
     # Create authentication for API calls
     auth = create_auth(logger, ZENDESK_API_EMAIL, ZENDESK_API_TOKEN)
 
+    target_schema, target_table, loader_engine = setup_target_table(
+        logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
+    )
+
     # Get ALL ticket audits and load to target table with simplified parameters
     total_uploaded = get_all_ticket_audits(
+        start_time_str,
+        end_time_str,
         start_timestamp,
         end_timestamp,
         auth,
+        target_schema,
+        target_table,
+        loader_engine,
     )
 
     if total_uploaded > 0:

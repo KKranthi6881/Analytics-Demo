@@ -1,10 +1,8 @@
 """
 Utility functions for Zendesk API data extraction.
-Contains common code used across various Zendesk extraction scripts.
 """
 
 import logging
-import os
 import sys
 import time
 from datetime import datetime, timedelta
@@ -202,6 +200,14 @@ def setup_target_table(
         )
 
     return target_schema, target_table, loader_engine
+
+
+def log_upload_summary(logger, uploaded_count, total_uploaded):
+    logger.info(
+        "Uploaded final batch of %s tickets. Total uploaded: %s",
+        uploaded_count,
+        total_uploaded,
+    )
 
 
 def swap_tables(

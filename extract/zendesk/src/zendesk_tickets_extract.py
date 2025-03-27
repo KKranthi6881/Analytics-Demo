@@ -1,9 +1,5 @@
 """
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
-Uses the Cursor-based Incremental Export API for reliable ticket extraction.
-Supports full refresh from a specific start date.
-Automatically uses temporary table with final swap for full refreshes.
-Implements cursor storage via Airflow XCom for efficient incremental extraction.
 """
 
 import argparse
@@ -14,19 +10,18 @@ import time
 
 import pandas as pd
 import requests
-from gitlabdata.orchestration_utils import dataframe_uploader
 from zendesk_utils import (
     MAX_EMPTY_PAGES,
     SCHEMA_NAME,
     UPLOAD_THRESHOLD,
     create_auth,
-    fetch_api_page,
     filter_items_by_timestamp,
     get_logger,
     get_time_filter,
     setup_target_table,
     swap_tables,
     upload_to_snowflake,
+    log_upload_summary,
 )
 
 # Set up logger
@@ -162,8 +157,6 @@ def get_custom_field_values(auth):
 
 
 def get_incremental_tickets(
-    start_time_str,
-    end_time_str,
     start_timestamp,
     end_timestamp,
     auth,
@@ -174,11 +167,8 @@ def get_incremental_tickets(
 ):
     """
     Get ALL tickets updated within a specific time range using cursor-based incremental exports
-    More efficient than time-based incremental export
 
     Args:
-        start_time_str (str): Start time in Zendesk API format (for logging)
-        end_time_str (str): End time in Zendesk API format (for logging)
         start_timestamp (int): Start time as Unix timestamp
         end_timestamp (int): End time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
@@ -190,11 +180,6 @@ def get_incremental_tickets(
     Returns:
         dict: Dictionary containing list of ticket IDs and the last cursor value
     """
-    logger.info(
-        "Retrieving ALL tickets between %s and %s using cursor-based incremental exports",
-        start_time_str,
-        end_time_str,
-    )
 
     ticket_ids = []
     accumulated_tickets = []
@@ -321,11 +306,7 @@ def get_incremental_tickets(
 
             # Update metrics
             total_uploaded += uploaded_count
-            logger.info(
-                "Uploaded %s tickets. Total uploaded so far: %s",
-                uploaded_count,
-                total_uploaded,
-            )
+            log_upload_summary(logger, uploaded_count, total_uploaded)
 
             # Clear accumulated tickets to free memory
             accumulated_tickets = []
@@ -355,18 +336,11 @@ def get_incremental_tickets(
 
         # Update metrics
         total_uploaded += uploaded_count
-        logger.info(
-            "Uploaded final batch of %s tickets. Total uploaded: %s",
-            uploaded_count,
-            total_uploaded,
-        )
+        log_upload_summary(logger, uploaded_count, total_uploaded)
 
-    # Return unique IDs and the last cursor for XCom
-    unique_ids = list(set(ticket_ids))
-    logger.info("Retrieved %s unique ticket IDs", len(unique_ids))
     logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 
-    return {"ticket_ids": unique_ids, "last_cursor": last_cursor}
+    return {"ticket_ids": uploaded_count, "last_cursor": last_cursor}
 
 
 def process_tickets_direct(tickets, custom_field_values):
@@ -531,18 +505,13 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
 
 def main():
     """
-    Main function to orchestrate the ticket extraction and loading process
-    This updated version:
-    1. Uses cursor-based Incremental API for reliable ticket extraction
-    2. Supports full refresh from a specific start date
-    3. Automatically uses temporary table with swap for full refreshes
-    4. Saves and retrieves cursor via Airflow XCom for efficient incremental extraction
+    Main function
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
     # Parse command line arguments
     args = parse_args()
-    save_cursor = args.save_cursor.lower() == "true"
+    # save_cursor = args.save_cursor.lower() == "true"
     use_saved_cursor = args.use_saved_cursor.lower() == "true"
     input_cursor = args.cursor if args.cursor else None
 
@@ -584,11 +553,8 @@ def main():
         "Extracting tickets updated between %s and %s", start_time_str, end_time_str
     )
 
-    # Get ALL tickets using the cursor-based Incremental API
-    # and load to target table
+    # Get ALL tickets using the cursor-based Incremental API and load to target table
     result = get_incremental_tickets(
-        start_time_str,
-        end_time_str,
         start_timestamp,
         end_timestamp,
         auth,

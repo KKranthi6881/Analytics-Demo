@@ -182,8 +182,8 @@ class SnowflakeManager:
             try:
                 roles_yaml = safe_load(content)
             except YAMLError as exc:
-                print.info(f"yaml error: {exc}")
-            roles = roles_yaml["roles"]
+                logging.info(f"yaml error: {exc}")
+        roles = roles_yaml["roles"]
 
         return roles
 

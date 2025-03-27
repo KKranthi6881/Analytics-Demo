@@ -41,8 +41,8 @@ WITH pipeline_activity AS (
     ON mart_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
-    AND namespace_is_internal = FALSE
-    AND namespace_creator_is_blocked = FALSE
+    AND dim_namespace.namespace_is_internal = FALSE
+    AND dim_namespace.namespace_creator_is_blocked = FALSE
   GROUP BY ALL
 
 ), purchased_minutes AS (

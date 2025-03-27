@@ -171,8 +171,6 @@ def process_audits_in_chunks(audits):
 
 
 def get_all_ticket_audits(
-    start_time_str,
-    end_time_str,
     start_timestamp,
     end_timestamp,
     auth,
@@ -184,8 +182,6 @@ def get_all_ticket_audits(
     Get ALL ticket audits within a specific time range and load to Snowflake
 
     Args:
-        start_time_str (str): Start time in Zendesk API format (for logging)
-        end_time_str (str): End time in Zendesk API format (for logging)
         start_timestamp (int): Start time as Unix timestamp
         end_timestamp (int): End time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
@@ -196,10 +192,6 @@ def get_all_ticket_audits(
     Returns:
         int: Number of audit records uploaded
     """
-    logger.info(
-        "Retrieving ALL ticket audits between %s and %s", start_time_str, end_time_str
-    )
-
     accumulated_audits = []
     total_uploaded = 0
     empty_pages_count = 0
@@ -227,6 +219,9 @@ def get_all_ticket_audits(
             page_count + 1,
             "audit",
         )
+
+        # Add logging to see what we're getting back
+        logger.info("Next page URL: %s", next_page_url)
 
         if not success:
             next_page = False
@@ -366,8 +361,6 @@ def main():
 
     # Get ALL ticket audits and load to target table with simplified parameters
     total_uploaded = get_all_ticket_audits(
-        start_time_str,
-        end_time_str,
         start_timestamp,
         end_timestamp,
         auth,
@@ -385,18 +378,9 @@ def main():
 
     # If full refresh, swap temp table with the main table
     if FULL_REFRESH:
-        # Initialize the database engine once when needed
-        from gitlabdata.orchestration_utils import dataframe_uploader
-
-        loader = dataframe_uploader.DataframeUploader(
-            config_dict=config_dict,
-            schema=SCHEMA_NAME,
-            table=TABLE_NAME,
-        )
-
         swap_tables(
             logger,
-            loader.engine,
+            loader_engine,
             SCHEMA_NAME,
             TABLE_NAME,
             TEMP_TABLE_NAME,

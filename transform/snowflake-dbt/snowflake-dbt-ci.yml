@@ -372,7 +372,7 @@ run_grants:
 
 post_comment_on_build:
   extends: .notification_job
-  when: always
+  when: manual
   script:
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_comment.zsh "$(cat msg.txt)"

@@ -374,7 +374,6 @@ post_comment_on_build:
   extends: .notification_job
   #when: manual
   script:
+    - unset GITLAB_ACCESS_TOKEN
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_comment.zsh "$(cat msg.txt)"
-  variables:
-    GITLAB_ACCESS_TOKEN: ""

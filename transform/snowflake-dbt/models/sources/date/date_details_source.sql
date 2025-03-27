@@ -9,6 +9,8 @@ WITH date_spine AS (
 
 ),
 
+-- added for testing
+
 calculated AS (
 
   SELECT

@@ -362,7 +362,7 @@ run_grants:
 
 .notification_job:
   extends: .glab_job
-  needs: ["🏗️🏭build_changes", "🎛️custom_invocation", "📚✏️generate_dbt_docs"]
+  #needs: ["🏗️🏭build_changes", "🎛️custom_invocation", "📚✏️generate_dbt_docs"]
   stage: notify
   rules:
     # Skip if MR is authored by a project or group access token

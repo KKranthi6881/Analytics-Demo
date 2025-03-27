@@ -505,6 +505,8 @@ models:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
         tags: ["tdf", "common"]
+      - name: dim_crm_buyer_touchpoint_id
+        description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
       - name: is_dg_influenced
         description: Flag indicating a touchpoint is influenced by Demand Gen based on its segment being Demand Gen.
       - name: is_dg_sourced
@@ -8277,8 +8279,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -8572,8 +8574,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -8867,8 +8869,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9262,8 +9264,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9531,8 +9533,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
       - name: context_tokens_used
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -9803,8 +9805,8 @@ models:
         description: ' {{ doc("code_suggestions_context_tokens_used") }}'
       - name: region
         description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategy
-        description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+      - name: resolution_strategies
+        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
       - name: total_tokens
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
@@ -11334,10 +11336,6 @@ models:
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: dim_parent_crm_account_ids
       description: '{{ doc("code_suggestions_dim_parent_crm_account_ids") }}'
-    - name: crm_account_names
-      description: '{{ doc("code_suggestions_crm_account_names") }}'
-    - name: parent_crm_account_names
-      description: '{{ doc("code_suggestions_parent_crm_account_names") }}'
     - name: dim_installation_ids
       description: '{{ doc("code_suggestions_dim_installation_ids") }}'
     - name: host_names
@@ -11348,10 +11346,6 @@ models:
       description: '{{ doc("code_suggestions_dim_parent_crm_account_id") }}'
     - name: subscription_name
       description: '{{ doc("code_suggestions_subscription_name") }}'
-    - name: crm_account_name
-      description: '{{ doc("code_suggestions_crm_account_name") }}'
-    - name: parent_crm_account_name
-      description: ' {{ doc("code_suggestions_parent_crm_account_name") }}'
     - name: ultimate_parent_namespace_id
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_id") }}'
     - name: dim_installation_id
@@ -11398,8 +11392,8 @@ models:
       description: ' {{ doc("code_suggestions_context_tokens_used") }}'
     - name: debounce_interval
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
-    - name: resolution_strategy
-      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'
@@ -11704,3 +11698,69 @@ models:
     description: ' {{ doc("dim_partner_category") }} '
   - name: fct_crm_opportunity_daily_snapshot_aggregate
     description: ' {{ doc("fct_crm_opportunity_daily_snapshot_aggregate") }} '
+  - name: fct_gcp_billing_line_item
+    description: '{{ doc("fct_gcp_billing_line_item") }}'
+    columns:
+      - name: gcp_billing_line_item_pk
+      - name: billing_account_id
+        description: The Cloud Billing account ID that the usage is associated with.
+      - name: gcp_service_id
+        description: '{{ doc("gcp_service_id") }}'
+      - name: gcp_service_description
+        description: '{{ doc("gcp_service_description") }}'
+      - name: gcp_sku_id
+        description: '{{ doc("gcp_sku_id") }}'
+      - name: gcp_sku_description
+        description: '{{ doc("gcp_sku_description") }}'
+      - name: invoice_month
+        description: Month the GCP line item was invoiced
+      - name: usage_start_time
+        description: '{{ doc("gcp_usage_start_time") }}'
+      - name: usage_end_time
+        description: '{{ doc("gcp_usage_end_time") }}'
+      - name: gcp_project_id
+        description: '{{ doc("gcp_project_id") }}'
+      - name: gcp_project_name
+        description: '{{ doc("gcp_project_name") }}'
+      - name: gcp_project_labels
+        description: '{{ doc("gcp_project_labels") }}'
+      - name: folder_id
+        description: '{{ doc("gcp_folder_id") }}'
+      - name: resource_location
+        description: '{{ doc("gcp_resource_location") }}'
+      - name: resource_zone
+        description: '{{ doc("gcp_resource_zone") }}'
+      - name: resource_region
+        description: '{{ doc("gcp_resource_region") }}'
+      - name: resource_country
+        description: '{{ doc("gcp_resource_country") }}'
+      - name: resource_labels
+        description: '{{ doc("gcp_resource_labels") }}'
+      - name: system_labels
+        description: '{{ doc("gcp_system_labels") }}'
+      - name: cost_before_credits
+        description: '{{ doc("gcp_cost_before_credits") }}'
+      - name: total_credits
+        description: '{{ doc("gcp_credits") }}'
+      - name: net_cost
+        description: '{{ doc("gcp_net_cost") }}'
+      - name: usage_amount
+        description: '{{ doc("gcp_usage_amount") }}'
+      - name: usage_unit
+        description: '{{ doc("gcp_usage_unit") }}'
+      - name: usage_amount_in_pricing_units
+        description: '{{ doc("gcp_usage_amount_in_pricing_units") }}'
+      - name: pricing_unit
+        description: '{{ doc("gcp_pricing_unit") }}'
+      - name: currency
+        description: '{{ doc("gcp_currency") }}'
+      - name: currency_conversion_rate
+        description: '{{ doc("gcp_currency_conversion_rate") }}'
+      - name: cost_type
+        description: '{{ doc("gcp_cost_type") }}'
+      - name: credits
+        description: '{{ doc("gcp_credits") }}'
+      - name: export_time
+        description: Time the GCP line items were exported
+      - name: uploaded_at
+        description: Time the GCP line items were uploaded to Snowflake

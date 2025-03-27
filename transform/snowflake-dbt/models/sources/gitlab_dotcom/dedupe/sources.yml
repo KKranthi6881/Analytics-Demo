@@ -449,6 +449,8 @@ sources:
         freshness:
           warn_after: {count: 7, period: day}
           error_after: {count: 15, period: day}
+      - name: compliance_requirements
+        identifier: gitlab_db_compliance_requirements
       - name: csv_issue_imports
         identifier: gitlab_db_csv_issue_imports
       - name: grafana_integrations

@@ -2164,3 +2164,9 @@ Dimension table representing each Channel Type. Channel Type is derived from `sq
 Dimension table representing each Partner Category. Partner Category is derived from `sales_qualified_source` and `fulfillment_partner_name`.
 
 {% enddocs %}
+
+{% docs fct_gcp_billing_line_item %}
+
+GCP billing line items with credits
+
+{% enddocs %}

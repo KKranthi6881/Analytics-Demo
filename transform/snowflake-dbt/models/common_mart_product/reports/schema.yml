@@ -1562,6 +1562,8 @@ models:
       description: Date difference in days between ultimate parent namespace creation and first paid subscription from mart_charge model.
     - name: first_paid_plan_name
       description: Name of plan associated with first paid ultimate parent namespace subscription from mart_charge model. 
+    - name: first_paid_subscription_sales_type
+      description: Specifies if the first subscription is self-served or sales-assisted
     - name: is_first_paid_plan_purchased_through_subscription_portal
     - name: days_since_namespace_creation_at_activation_event 
       description: Date difference in days between ultimate parent namespace creation and first team activation event. 
@@ -1607,6 +1609,8 @@ models:
       description: Aggregation of Stage events adopted in the order that they were initially triggered. This does not include events triggered in Learn GitLab projects.
     - name: total_stages_adopted
       description: Unique count of product stages adopted all time.
+    - name: duo_features_adoption
+      description: Array containing objects that track AI feature adoption metrics per ultimate parent namespace. Each object includes the feature_category name, first_feature_adoption_date (when the feature was first used), and days_since_namespace_creation_at_feature_adoption_date (time between namespace creation and first feature usage). Please note that AI Gateway data collection started on 2024-08-03 and that the namespace mapping was incomplete until 2024-11-12.
     - name: current_billable_member_count
       description: Count of users with membership to the ultimate parent namespace where is_billable = True.
     - name: current_month_storage_gib  
@@ -2087,8 +2091,8 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
-    - name: resolution_strategy
-      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'

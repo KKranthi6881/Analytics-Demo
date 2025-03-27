@@ -154,7 +154,7 @@ structured_event_renamed AS (
       client_version,
       feature_category,
       region,
-      resolution_strategy,
+      resolution_strategies,
       model_provider,
       total_tokens
 
@@ -297,7 +297,7 @@ structured_events_w_dim AS (
       events_with_plan.context_tokens_used,
       events_with_plan.debounce_interval,
       events_with_plan.region,
-      events_with_plan.resolution_strategy,
+      events_with_plan.resolution_strategies,
 
       -- Degenerate Dimensions (Service Ping)
       events_with_plan.gitlab_service_ping_context,

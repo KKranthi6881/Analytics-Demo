@@ -110,18 +110,12 @@ base AS (
           WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
           WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
           ELSE 'Returned After 30 Days (Unit Primitive Specific)'
-        END AS up_return_user_category,
-        feature_category AS feature
+        END AS up_return_user_category
     FROM base
 
 
 
 )
 
-	{{ dbt_audit(
-    cte_ref="final",
-    created_by="@eneuberger",
-    updated_by="@michellecooper",
-    created_date="2024-11-18",
-    updated_date="2025-02-24"
-) }}
+SELECT *
+FROM final

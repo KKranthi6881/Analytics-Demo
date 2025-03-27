@@ -78,8 +78,8 @@
       sfdc_users.ramping_quota,
       sfdc_users.user_timezone,
       sfdc_users.user_role_id,
-      {{ dbt_utils.generate_surrogate_key(['sfdc_user_roles_source.name']) }}                                                         AS dim_crm_user_role_name_id,
-      sfdc_user_roles_source.name                                                                                                     AS user_role_name,
+      {{ dbt_utils.generate_surrogate_key(['sfdc_user_roles_source.developername']) }}                                                AS dim_crm_user_role_name_id,
+      sfdc_user_roles_source.developername                                                                                            AS user_role_name,
       sfdc_users.user_role_type                                                                                                       AS user_role_type,
       {{ dbt_utils.generate_surrogate_key(['sfdc_users.user_role_level_1']) }}                                                        AS dim_crm_user_role_level_1_id,
       sfdc_users.user_role_level_1                                                                                                    AS user_role_level_1,
@@ -115,7 +115,7 @@
       END                                                                                                                             AS is_hybrid_user,
       {%- if model_type == 'live' %}
       CONCAT(
-             UPPER(sfdc_user_roles_source.name),
+             UPPER(sfdc_user_roles_source.developername),
              '-',
              current_fiscal_year.fiscal_year
             )                                                                                                                         AS dim_crm_user_hierarchy_sk,
@@ -191,7 +191,7 @@
                       )
         WHEN sfdc_users.snapshot_fiscal_year >= 2025
           THEN CONCAT(
-                      UPPER(sfdc_user_roles_source.name),
+                      UPPER(sfdc_user_roles_source.developername),
                       '-',
                       sfdc_users.snapshot_fiscal_year
                       )        

@@ -48,7 +48,7 @@ target_user_roles AS (
     ('Global XDREnablement Manager', TRUE),
     ('Global SDR Manager', FALSE),
     ('RSD ENTG', TRUE),
-    ('Executive - Global Minus Pubsec', FALSE),
+    ('Executive_Global_Minus_Pubsec', FALSE),
     ('Implementation Engineers - Global (with/without Pubsec)', FALSE),
     ('Marketing Operations Manager', FALSE),
     ('Marketing Program Manager', FALSE),

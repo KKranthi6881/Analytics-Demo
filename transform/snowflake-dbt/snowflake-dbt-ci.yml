@@ -178,7 +178,7 @@
   <<: *dbt_misc_jobs
   script:
     - *deps_and_seed
-    - dbt test --data $CI_PROFILE_TARGET
+    - dbt test --select test_type:data $CI_PROFILE_TARGET
 
 🌻freshness:
   <<: *dbt_misc_jobs
@@ -190,7 +190,7 @@
   <<: *dbt_misc_jobs
   script:
     - *deps_and_seed
-    - dbt test --schema $CI_PROFILE_TARGET
+    - dbt test --select test_type:schema $CI_PROFILE_TARGET
 
 📸snapshots:
   <<: *dbt_misc_jobs

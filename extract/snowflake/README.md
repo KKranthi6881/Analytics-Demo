@@ -1,5 +1,0 @@
-# ❄️ Snowflake
-
-Managing ❄️ Snowflake grants.
-
-

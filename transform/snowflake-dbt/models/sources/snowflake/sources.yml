@@ -16,8 +16,6 @@ sources:
         warn_after: {count: 1, period: day}
 
     tables:
-      - name: grants_to_user
-      - name: grants_to_role
       - name: roles
       - name: task_history
         identifier: task_history_view

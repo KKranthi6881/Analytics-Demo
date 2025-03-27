@@ -1,5 +1,5 @@
 .snowflake_dbt_jobs: &snowflake_dbt_jobs
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.8
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.1.1
   stage: ⚙️ dbt Run
   before_script:
     - cd transform/snowflake-dbt/
@@ -118,7 +118,7 @@
 
 
 📚✏️generate_dbt_docs:
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.1.1
   stage: ⚙️ dbt Run
   before_script:
     - cd transform/snowflake-dbt/
@@ -178,7 +178,7 @@
   <<: *dbt_misc_jobs
   script:
     - *deps_and_seed
-    - dbt test --data $CI_PROFILE_TARGET
+    - dbt test --select test_type:data $CI_PROFILE_TARGET
 
 🌻freshness:
   <<: *dbt_misc_jobs
@@ -190,7 +190,7 @@
   <<: *dbt_misc_jobs
   script:
     - *deps_and_seed
-    - dbt test --schema $CI_PROFILE_TARGET
+    - dbt test --select test_type:schema $CI_PROFILE_TARGET
 
 📸snapshots:
   <<: *dbt_misc_jobs
@@ -243,7 +243,7 @@
 
 .dbt_macro_check: &dbt_macro_check
   stage: 🛠 dbt Misc
-  image: registry.gitlab.com/gitlab-data/dbt-image:v0.0.7
+  image: registry.gitlab.com/gitlab-data/dbt-image:v0.1.1
   before_script:
     - cd transform/snowflake-dbt/
   tags:

@@ -4,7 +4,7 @@ import json
 import sys
 from os import environ as env
 from typing import Dict, List
-from git import Repo
+
 import tempfile
 import os
 
@@ -165,6 +165,8 @@ class SnowflakeManager:
         """
         Retrieve Snowflake roles from roles.yml
         """
+
+        from git import Repo
         # Create a temporary directory
         temp_dir = tempfile.mkdtemp()
 

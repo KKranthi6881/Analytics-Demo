@@ -1,22 +1,26 @@
 """
 Script to extract ticket audit data from Zendesk API and load directly to Snowflake.
+Uses cursor-based pagination for reliable extraction of all records.
+Stores cursor in Airflow XCom for subsequent incremental runs.
 """
 
 import json
 import os
 import time
-
+import argparse
+import sys
+import requests
 import pandas as pd
 from zendesk_utils import (
     MAX_EMPTY_PAGES,
     SCHEMA_NAME,
     UPLOAD_THRESHOLD,
     create_auth,
-    fetch_api_page,
     filter_items_by_timestamp,
     get_logger,
     get_time_filter,
     swap_tables,
+    log_upload_summary,
     setup_target_table,
     upload_to_snowflake,
 )
@@ -35,7 +39,6 @@ NEXT_EXECUTION_DATE = os.environ.get("NEXT_EXECUTION_DATE")
 FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", "t")
 
 # Get custom start date for full refresh (format: YYYY-MM-DD)
-# This allows running a full refresh from a specific date rather than from the beginning
 FULL_REFRESH_START_DATE = os.environ.get("FULL_REFRESH_START_DATE")
 
 # Environment configuration dictionary
@@ -57,6 +60,30 @@ AUDIT_COLUMNS = [
 
 # Define fields to filter in events
 EVENT_FIELDS_TO_INCLUDE = ["sla_policy", "priority", "is_public"]
+
+
+def parse_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description="Extract Zendesk ticket audit data")
+    parser.add_argument(
+        "--save_cursor",
+        type=str,
+        default="true",
+        help="Whether to save cursor for next run (true/false)",
+    )
+    parser.add_argument(
+        "--use_saved_cursor",
+        type=str,
+        default="true",
+        help="Whether to use saved cursor for this run (true/false)",
+    )
+    parser.add_argument(
+        "--cursor",
+        type=str,
+        default="",
+        help="Previously saved cursor to use for this run",
+    )
+    return parser.parse_args()
 
 
 def process_audits_direct(audits):
@@ -84,11 +111,9 @@ def process_audits_direct(audits):
     for audit in audits:
         # Extract fields using dictionary comprehension with fallback to None
         audit_data = {
-            "author_id": audit.get("author_id"),
-            "created_at": audit.get("created_at"),
-            "id": audit.get("id"),
-            "ticket_id": audit.get("ticket_id"),
-            "via": audit.get("via"),
+            column.lower(): audit.get(column.lower())
+            for column in AUDIT_COLUMNS
+            if column != "events"
         }
 
         events = audit.get("events", [])
@@ -117,7 +142,7 @@ def process_audits_direct(audits):
         audit_data["events"] = json.dumps(events_out)
 
         # Create the row list in the same order as AUDIT_COLUMNS
-        row_list = [audit_data[col] for col in AUDIT_COLUMNS]
+        row_list = [audit_data.get(col.lower()) for col in AUDIT_COLUMNS]
         output_list.append(row_list)
 
     # Create output DataFrame using AUDIT_COLUMNS
@@ -170,6 +195,66 @@ def process_audits_in_chunks(audits):
     return pd.DataFrame()
 
 
+def fetch_audits_page(logger, cursor, auth, page_count):
+    """
+    Fetch a single page of audits using cursor-based pagination
+
+    Args:
+        logger: Logger instance
+        cursor: Pagination cursor (or None for first page)
+        auth: Authentication tuple
+        page_count: Current page count for logging
+
+    Returns:
+        tuple: (audits, next_cursor, success)
+    """
+    base_url = f"{ZENDESK_API_URL}/api/v2/ticket_audits.json"
+
+    # Set up parameters
+    params = {"page[size]": 100}
+    if cursor:
+        params["page[after]"] = cursor
+
+    logger.info(f"Fetching page {page_count} of audits with params: {params}")
+
+    retry_count = 0
+    max_retries = 3
+    success = False
+
+    while not success and retry_count < max_retries:
+        try:
+            response = requests.get(base_url, params=params, auth=auth, timeout=60)
+            response.raise_for_status()
+            data = response.json()
+
+            # Extract audits
+            audits = data.get("audits", [])
+
+            # Extract pagination metadata
+            meta = data.get("meta", {})
+            next_cursor = meta.get("after_cursor")
+
+            logger.info(f"Retrieved {len(audits)} audits (Page {page_count})")
+            logger.info(f"Next cursor: {next_cursor}")
+
+            return audits, next_cursor, True
+
+        except requests.exceptions.RequestException as e:
+            retry_count += 1
+            logger.warning(
+                f"Error fetching audits page {page_count}: {str(e)}. Retry {retry_count}/{max_retries}"
+            )
+
+            if retry_count >= max_retries:
+                logger.error("Max retries reached. Moving on.")
+                return [], None, False
+
+            # Sleep before retrying
+            time.sleep(30)
+
+    return [], None, False
+
+
 def get_all_ticket_audits(
     start_timestamp,
     end_timestamp,
@@ -177,77 +262,74 @@ def get_all_ticket_audits(
     target_schema,
     target_table,
     loader_engine,
+    initial_cursor=None,
 ):
     """
-    Get ALL ticket audits within a specific time range and load to Snowflake
+    Get ALL ticket audits within a specific time range using cursor-based pagination
 
     Args:
-        start_timestamp (int): Start time as Unix timestamp
-        end_timestamp (int): End time as Unix timestamp
-        auth (tuple): Authentication tuple (username, api_token)
-        target_schema (str): Target schema name
-        target_table (str): Target table name
-        loader_engine: Snowflake engine
+        start_timestamp: Start time as Unix timestamp
+        end_timestamp: End time as Unix timestamp
+        auth: Authentication tuple
+        target_schema: Target schema name
+        target_table: Target table name
+        loader_engine: Database engine for Snowflake
+        initial_cursor: Cursor from previous run to resume from
 
     Returns:
-        int: Number of audit records uploaded
+        dict: Dictionary with total uploaded count and last cursor
     """
     accumulated_audits = []
     total_uploaded = 0
     empty_pages_count = 0
 
-    # Parameters for initial API call
-    params = {
-        "start_time": start_timestamp,
-        "sort_by": "created_at",
-        "sort_order": "asc",
-    }
-
-    next_page = True
-    next_page_url = None
+    # Track pagination with cursors
+    after_cursor = initial_cursor
+    has_more = True
     page_count = 0
 
     # Process each page from the API
-    while next_page:
-        # Fetch a page of audits
-        audits, next_page_url, success = fetch_api_page(
-            logger,
-            next_page_url,
-            f"{ZENDESK_API_URL}/api/v2/ticket_audits.json",
-            params,
-            auth,
-            page_count + 1,
-            "audit",
-        )
-
-        # Add logging to see what we're getting back
-        logger.info("Next page URL: %s", next_page_url)
-
-        if not success:
-            next_page = False
-            continue
-
+    while has_more:
         page_count += 1
 
-        # Filter by end timestamp
-        filtered_audits = filter_items_by_timestamp(audits, end_timestamp, "created_at")
+        # Fetch a page of audits
+        audits, next_cursor, success = fetch_audits_page(
+            logger, after_cursor, auth, page_count
+        )
+
+        if not success:
+            has_more = False
+            continue
+
+        # Update cursor for next iteration
+        after_cursor = next_cursor
+        has_more = after_cursor is not None
+
+        # Filter by end timestamp if needed
+        if end_timestamp:
+            filtered_audits = filter_items_by_timestamp(
+                audits, end_timestamp, "created_at"
+            )
+            if len(filtered_audits) != len(audits):
+                logger.info(
+                    f"Filtered from {len(audits)} to {len(filtered_audits)} audits within time range"
+                )
+        else:
+            filtered_audits = audits
 
         # Check if we got any audits after filtering
         if len(filtered_audits) == 0:
             empty_pages_count += 1
             logger.info(
-                "Retrieved 0 audits (Page %s). Empty pages in a row: %s",
-                page_count,
-                empty_pages_count,
+                f"Retrieved 0 audits after filtering (Page {page_count}). Empty pages in a row: {empty_pages_count}"
             )
 
             # If we've hit our limit of empty pages, stop
             if empty_pages_count >= MAX_EMPTY_PAGES:
                 logger.info(
-                    "Received %s empty pages in a row. Stopping extraction.",
-                    MAX_EMPTY_PAGES,
+                    f"Received {MAX_EMPTY_PAGES} empty pages in a row. Stopping extraction."
                 )
-                next_page = False
+                has_more = False
                 continue
         else:
             # Reset empty pages counter when we find data
@@ -257,44 +339,27 @@ def get_all_ticket_audits(
             accumulated_audits.extend(filtered_audits)
 
             logger.info(
-                "Retrieved %s audits (Page %s). Total accumulated: %s",
-                len(filtered_audits),
-                page_count,
-                len(accumulated_audits),
+                f"Retrieved {len(filtered_audits)} audits (Page {page_count}). Total accumulated: {len(accumulated_audits)}"
             )
 
         # If we've accumulated enough audits, process and upload them
         if len(accumulated_audits) >= UPLOAD_THRESHOLD:
             logger.info(
-                "Reached upload threshold of %s audits. Processing and uploading batch.",
-                UPLOAD_THRESHOLD,
+                f"Reached upload threshold of {UPLOAD_THRESHOLD} audits. Processing and uploading batch."
             )
 
             # Process audits
             df_audits = process_audits_direct(accumulated_audits)
 
-            # Upload to Snowflake
+            # Upload to Snowflake using utility function
             uploaded_count = upload_to_snowflake(
                 logger, df_audits, target_schema, target_table, loader_engine
             )
 
-            # Update metrics
             total_uploaded += uploaded_count
-            logger.info(
-                "Uploaded %s audit records. Total uploaded so far: %s",
-                uploaded_count,
-                total_uploaded,
-            )
+            log_upload_summary(logger, uploaded_count, total_uploaded)
 
-            # Clear accumulated audits to free memory
             accumulated_audits = []
-
-        # Check if we're done
-        if not next_page_url:
-            next_page = False
-            logger.info("No more pages to fetch")
-        else:
-            logger.info("Found next page URL")
 
         # Sleep between pages to avoid rate limiting
         time.sleep(1)
@@ -302,27 +367,21 @@ def get_all_ticket_audits(
     # Process and upload any remaining audits
     if accumulated_audits:
         logger.info(
-            "Processing and uploading final batch of %s audits", len(accumulated_audits)
+            f"Processing and uploading final batch of {len(accumulated_audits)} audits"
         )
 
-        # Process audits
         df_audits = process_audits_direct(accumulated_audits)
 
-        # Upload to Snowflake
         uploaded_count = upload_to_snowflake(
             logger, df_audits, target_schema, target_table, loader_engine
         )
 
-        # Update metrics
         total_uploaded += uploaded_count
-        logger.info(
-            "Uploaded final batch of %s audit records. Total uploaded: %s",
-            uploaded_count,
-            total_uploaded,
-        )
+        log_upload_summary(logger, uploaded_count, total_uploaded)
 
-    logger.info("Total audit records uploaded to Snowflake: %s", total_uploaded)
-    return total_uploaded
+    logger.info(f"Total audit records uploaded to Snowflake: {total_uploaded}")
+
+    return {"audit_records_count": total_uploaded, "last_cursor": after_cursor}
 
 
 def main():
@@ -330,6 +389,12 @@ def main():
     Main function to orchestrate the ticket audit extraction and loading process
     """
     logger.info("Starting Zendesk ticket audits extraction and loading")
+
+    # Parse command line arguments
+    args = parse_args()
+    save_cursor = args.save_cursor.lower() == "true"
+    use_saved_cursor = args.use_saved_cursor.lower() == "true"
+    input_cursor = args.cursor if args.cursor else None
 
     # Log execution mode details
     if FULL_REFRESH:
@@ -340,10 +405,27 @@ def main():
             )
         else:
             logger.info("Full refresh mode: TRUE (from default date)")
+
+        # Don't use cursor in full refresh mode
+        use_saved_cursor = False
+        input_cursor = None
     else:
         logger.info("Full refresh mode: FALSE (incremental mode)")
 
-    # Get time filter for the API query (just need the timestamps)
+        # Log cursor settings
+        logger.info(f"Save cursor: {save_cursor}")
+        logger.info(f"Use saved cursor: {use_saved_cursor}")
+
+        if use_saved_cursor and input_cursor:
+            logger.info(
+                f"Using saved cursor: {input_cursor[:50]}..."
+                if len(input_cursor or "") > 50
+                else input_cursor
+            )
+        elif use_saved_cursor:
+            logger.info("Use saved cursor is TRUE but no cursor was provided")
+
+    # Get time filter for the API query
     start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
         logger,
         FULL_REFRESH,
@@ -355,19 +437,24 @@ def main():
     # Create authentication for API calls
     auth = create_auth(logger, ZENDESK_API_EMAIL, ZENDESK_API_TOKEN)
 
+    # Set up target table using utility function
     target_schema, target_table, loader_engine = setup_target_table(
         logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
     )
 
-    # Get ALL ticket audits and load to target table with simplified parameters
-    total_uploaded = get_all_ticket_audits(
+    # Get ALL ticket audits and load to target table
+    result = get_all_ticket_audits(
         start_timestamp,
         end_timestamp,
         auth,
         target_schema,
         target_table,
         loader_engine,
+        initial_cursor=input_cursor if use_saved_cursor else None,
     )
+
+    total_uploaded = result.get("audit_records_count", 0)
+    last_cursor = result.get("last_cursor")
 
     if total_uploaded > 0:
         logger.info(
@@ -376,7 +463,11 @@ def main():
     else:
         logger.info("No audit records found to process")
 
-    # If full refresh, swap temp table with the main table
+    # Log the final cursor value
+    if last_cursor:
+        logger.info("Final cursor value: %s", last_cursor)
+
+    # If full refresh, swap temp table with the main table using utility function
     if FULL_REFRESH:
         swap_tables(
             logger,
@@ -389,6 +480,13 @@ def main():
 
     logger.info("Zendesk ticket audits extraction and loading completed successfully")
 
+    # Return the result as JSON for Airflow XCom
+    print(
+        json.dumps({"audit_records_count": total_uploaded, "last_cursor": last_cursor})
+    )
+    return result
+
 
 if __name__ == "__main__":
-    main()
+    result = main()
+    sys.exit(0)

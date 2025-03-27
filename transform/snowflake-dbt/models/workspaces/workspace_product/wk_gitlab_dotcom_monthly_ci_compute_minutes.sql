@@ -29,8 +29,8 @@ WITH pipeline_activity AS (
     ci_pipeline_source,
     ci_runner_machine_type,
     cost_factor,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
+    COUNT(DISTINCT mart_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
+    COUNT(DISTINCT mart_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
     SUM(ci_build_duration_in_s) / 60                                AS ci_build_minutes
   FROM {{ ref('mart_ci_runner_activity') }}
   INNER JOIN {{ ref ('dim_ci_runner') }}

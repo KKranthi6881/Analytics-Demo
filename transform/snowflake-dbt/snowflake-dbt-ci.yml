@@ -338,3 +338,41 @@ run_grants:
     - set +e
     - dbt deps $CI_PROFILE_TARGET
     - make run-grants MODE="CI" UPSTREAM="1+" PROFILE_TARGET="$CI_PROFILE_TARGET" GRANT_TO_ROLE="$GRANT_TO_ROLES"
+
+# ======
+# Notification Stage
+# ======
+
+.skip-bot-authored: &skip-bot-authored
+  if: '$GITLAB_USER_LOGIN =~ /^(project|group)_/'
+  when: never
+
+.merge-request-or-tag: &merge-request-or-tag
+  if: '$CI_MERGE_REQUEST_IID || $CI_COMMIT_TAG'
+
+
+.glab_job:
+  image:
+    name: gitlab/glab
+    entrypoint: [""]
+  before_script:
+    - apk update
+    - apk upgrade
+    - apk add bash git jq sed zsh
+
+.notification_job:
+  extends: .glab_job
+  needs: ["🏗️🏭build_changes", "🎛️custom_invocation", "📚✏️generate_dbt_docs"]
+  stage: notify
+  rules:
+    # Skip if MR is authored by a project or group access token
+  - <<: *skip-bot-authored
+    # Otherwise run the job as usual
+  - <<: *merge-request-or-tag
+
+post_comment_on_build:
+  extends: .notification_job
+  when: always
+  script:
+    - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
+    - transform/snowflake-dbt/post_comment.zsh "$(cat msg.txt)"

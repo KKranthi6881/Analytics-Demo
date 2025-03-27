@@ -39,7 +39,7 @@ WITH pipeline_activity AS (
     ON mart_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
   INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
     ON mart_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
-  INNER JOIN pipeline_source 
+  INNER JOIN pipeline_activity 
     ON mart_ci_runner_activity.dim_ci_pipeline_id = pipeline_activity.dim_ci_pipeline_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL

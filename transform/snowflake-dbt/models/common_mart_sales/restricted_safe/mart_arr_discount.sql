@@ -371,8 +371,8 @@ discount_prep_step_4 AS (
     END                                                                   AS end_user_discount_buckets,
     SUM(quantity_with_addon_update)                                       AS quantity,
     SUM(list_price_calc)                                                  AS list_price,
-    SUM(arr_calc)                                                         AS arr,
-    SUM(arr_incl_channel_margin)                                          AS arr_with_channel_margin,
+    ROUND(SUM(arr_calc), 2)                                               AS arr,
+    ROUND(SUM(arr_incl_channel_margin), 2)                                AS arr_with_channel_margin,
     (arr_with_channel_margin - arr) / NULLIFZERO(arr_with_channel_margin) AS programmatic_discount,
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall

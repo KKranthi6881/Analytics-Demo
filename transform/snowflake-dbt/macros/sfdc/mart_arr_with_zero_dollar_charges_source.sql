@@ -1,10 +1,5 @@
 {% macro mart_arr_with_zero_dollar_charges_source(fct_table) %}
 
-{{ config(
-    materialized="incremental",
-    unique_key="primary_key"
-) }}
-
 {{ simple_cte([
     ('fct_mrr', fct_table),
     ('dim_billing_account','dim_billing_account'),

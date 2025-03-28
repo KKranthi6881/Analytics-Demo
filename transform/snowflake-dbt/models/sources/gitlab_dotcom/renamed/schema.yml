@@ -996,12 +996,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: role_id
-        description: This is the integer representation of a user's role, as it's stored in the database.
-        tags: ["tdf","gitlab_dotcom"]
-        data_tests:
-          - accepted_values:
-              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
 
   - name: gitlab_dotcom_namespace_statistics_source
     description: Base model for Gitlab.com namespace statistics
@@ -1652,6 +1646,12 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: role_id
+        description: This is the integer representation of a user's role, as it's stored in the database.
+        tags: ["tdf","gitlab_dotcom"]
+        data_tests:
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 99]
 
   - name: gitlab_dotcom_user_preferences_source_non_dedupe
     description: Base model for Gitlab.com user_preferences where no deduplication did take place. The field User_id is NOT unique

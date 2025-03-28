@@ -19,10 +19,6 @@ models:
       description: '{{ doc("opportunity_forecasting_scores_source") }}'
     - name: icp_successful_accounts_scores_source
       description: '{{ doc("icp_successful_accounts_scores_source") }}'
-    - name: icp_paid_accounts_scores_source
-      description: '{{ doc("icp_paid_accounts_scores_source") }}'
-    - name: icp_lead_accounts_scores_source
-      description: '{{ doc("icp_lead_accounts_scores_source") }}'
 
 
 

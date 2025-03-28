@@ -9,7 +9,6 @@
     ('sfdc_lead_source','sfdc_lead_source'), 
     ('commonroom_community_members_source','commonroom_community_members_source'), 
     ('gitlab_dotcom_users_source','gitlab_dotcom_users_source'), 
-    ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers_source','customers_db_customers_source'), 
     ('zendesk_users_source','zendesk_users_source'), 
@@ -128,22 +127,16 @@
 
     SELECT 
        'Gitlab.com' AS source_system,
+        user_id AS dim_user_id,
         email,
-        gitlab_dotcom_users_source.user_id                                          AS dim_user_id,
-        SPLIT_PART(users_name, ' ', 1)                                              AS first_name,
-        SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
-        user_name                                                                   AS full_name,
-        organization                                                                AS company_name,
-        gitlab_dotcom_users_source.role                                             AS job_title,
-        created_at::DATE                                                            AS created_date,
-        gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS is_opted_in
+        first_name,
+        last_name,
+        created_at::DATE AS created_date,
+        role AS job_title,
+        is_email_opted_in AS is_opted_in
     FROM gitlab_dotcom_users_source
-    LEFT JOIN gitlab_dotcom_user_details_source
-        ON gitlab_dotcom_users_source.user_id=gitlab_dotcom_user_details_source.user_id
-    WHERE email IS NOT NULL
-    AND email != ''
-    AND state = 'active'
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+    WHERE email IS NOT NULL 
+
 ), zuora_person AS (
 
     SELECT 
@@ -311,17 +304,15 @@
 
     SELECT DISTINCT
         email,
-        REGEXP_REPLACE(SPLIT_PART(email, '@', 2) , '\.[^.]*$', '') as domain_name,
         LISTAGG(source_system, ', ')
      WITHIN GROUP (ORDER BY source_rank ASC) AS source_system_array
     FROM email_unioned_base
-    group by email,domain_name
+    group by email
     
-), coalesce_stage AS (
+), final AS (
 
     SELECT DISTINCT
         email_unioned.email,
-        email_unioned.domain_name,
         CASE 
           WHEN crm_person.job_title IS NOT NULL
             THEN crm_person.job_title
@@ -371,8 +362,6 @@
             THEN qualtrics_person.last_name
         END AS last_name,
         CASE 
-          WHEN gitlab_dotcom_person.full_name IS NOT NULL
-            THEN gitlab_dotcom_person.full_name
           WHEN zendesk_person.name IS NOT NULL
             THEN zendesk_person.name
           WHEN gainsight_person.name IS NOT NULL
@@ -385,6 +374,8 @@
             THEN marketo_person.dim_crm_account_id
           WHEN customer_dot_person.dim_crm_account_id IS NOT NULL
             THEN customer_dot_person.dim_crm_account_id
+          WHEN gitlab_dotcom_person.last_name IS NOT NULL
+            THEN gitlab_dotcom_person.last_name
           WHEN gainsight_person.dim_crm_account_id IS NOT NULL
             THEN gainsight_person.dim_crm_account_id
         END AS dim_crm_account_id,
@@ -547,16 +538,9 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=40)}}
+    {{dbt_utils.group_by(n=39)}}
 
-),
+)
 
-final AS (
-SELECT * EXCLUDE(full_name),
-IFF(full_name IS NULL and first_name IS NOT NULL,CONCAT(first_name,' ',last_name),full_name) AS full_name
-FROM coalesce_stage)
-
-SELECT * 
+SELECT *
 FROM final
-
-

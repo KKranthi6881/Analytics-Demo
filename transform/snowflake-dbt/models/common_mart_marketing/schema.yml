@@ -7,8 +7,6 @@ models:
         - name: dim_crm_touchpoint_id
           data_tests:
               - not_null
-        - name: dim_crm_buyer_touchpoint_id
-          description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
         - name: touchpoint_person_campaign_date_id
           description: A concatenation of fields from the mart that can be used to join attribution and person touchpoints together. 
         - name: bizible_touchpoint_date_time

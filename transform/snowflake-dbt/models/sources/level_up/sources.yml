@@ -32,4 +32,3 @@ sources:
       - name: meetings
       - name: users
       - name: visits
-      - name: email_activity

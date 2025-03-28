@@ -33,11 +33,3 @@ Forecasted days until an opportunity becomes close won
 {% docs icp_successful_accounts_scores_source %}
 Source data for ICP successful customer clusters
 {% enddocs %}
-
-{% docs icp_paid_accounts_scores_source %}
-Predictions for which paid accounts may become a member of the Successful Customer Clusters (including ICP) in the next 3 months
-{% enddocs %}
-
-{% docs icp_lead_accounts_scores_source %}
-Lookalike predictions for which non-paid accounts (no ARR) look like members of Successful Customer Clusters (including ICP)
-{% enddocs %}

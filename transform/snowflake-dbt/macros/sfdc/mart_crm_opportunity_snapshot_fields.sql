@@ -69,7 +69,6 @@ final AS (
     fct_crm_opportunity.alliance_type_short AS alliance_type_short_name,
     fct_crm_opportunity.channel_type AS channel_type_name,
     fct_crm_opportunity.sales_qualified_source AS sales_qualified_source_name,
-    fct_crm_opportunity.sales_qualified_source_name_simplified,
     fct_crm_opportunity.sales_qualified_source_grouped,
     fct_crm_opportunity.sqs_bucket_engagement,
     fct_crm_opportunity.closed_buckets,

@@ -1,7 +1,6 @@
 {{ config({
     "materialized": "incremental",
-    "unique_key": "user_id",
-    "on_schema_change": "sync_all_columns"
+    "unique_key": "user_id"
     })
 }}
 

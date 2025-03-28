@@ -42,7 +42,7 @@ snapshot_dates_qtd AS (
     fiscal_quarter_name_fy
     FROM dim_date
     WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1
-      AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
+      AND date_day BETWEEN '2023-01-31' AND current_first_day_of_fiscal_quarter
 
 ),
 
@@ -93,7 +93,8 @@ sales_dev_opps AS (
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     mart_crm_opportunity.dim_crm_opportunity_id,
-    opportunity_snapshot_base.net_arr                                                                                                    AS snapshot_pipeline_net_arr,
+    opportunity_snapshot_base.net_arr                                                                                                    AS snapshot_net_arr,
+    opportunity_snapshot_base_qtd.net_arr                                                                                                AS snapshot_net_arr_qtd,
     mart_crm_opportunity.net_arr,
     mart_crm_opportunity.net_arr_stage_1,
     mart_crm_opportunity.xdr_net_arr_stage_1,
@@ -142,8 +143,8 @@ sales_dev_opps AS (
     mart_crm_opportunity.deal_path_name,
     mart_crm_opportunity.created_date                                                                                                    AS opp_created_date,
     mart_crm_opportunity.close_date,
-    opportunity_snapshot_base.order_type                                                                                                 AS snapshot_order_type,
     mart_crm_opportunity.order_type,
+    mart_crm_opportunity.new_logo_count,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.stage_name,
     mart_crm_opportunity.product_category,
@@ -243,7 +244,7 @@ activity_base AS (
   INNER JOIN sales_dev_opps
     ON mart_crm_event.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
       OR booked_by_user_id = sales_dev_opps.sdr_bdr_user_id
-  WHERE activity_date >= '2023-01-01'
+  WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
   UNION
   SELECT
     mart_crm_task.task_id                   AS activity_id,
@@ -263,7 +264,7 @@ activity_base AS (
     ON mart_crm_task.dim_crm_user_id = sales_dev_opps.sdr_bdr_user_id
   LEFT JOIN dim_date
     ON DATE(mart_crm_task.task_completed_date) = dim_date.date_day
-  WHERE activity_date >= '2023-01-01'
+  WHERE activity_date BETWEEN '2023-01-01' AND CURRENT_DATE
 --we are restricting the entire datasource to the last 2 years of tasks and opportunities for size purposes, as usually last 2 fiscal years is all that is relevant for analysis.
 
 ),
@@ -297,7 +298,7 @@ opp_to_lead AS (
     contacts_on_opps.dim_crm_person_id                                                                                   AS contact_person_id,
     activity_final.dim_crm_person_id                                                                                     AS activity_person_id,
     COALESCE(merged_person_base.dim_crm_person_id, contacts_on_opps.dim_crm_person_id, activity_final.dim_crm_person_id) AS waterfall_person_id,
-    COALESCE(DATEDIFF(DAY, activity_date, sales_dev_opps.sales_accepted_date), 0)                                        AS activity_to_sao_days
+    COALESCE(DATEDIFF(DAY, activity_date, sales_dev_opps.stage_1_discovery_date), 0)                                     AS activity_to_sao_days
   FROM sales_dev_opps
   LEFT JOIN merged_person_base
     ON sales_dev_opps.dim_crm_opportunity_id = merged_person_base.dim_crm_opportunity_id
@@ -305,7 +306,7 @@ opp_to_lead AS (
     ON sales_dev_opps.dim_crm_opportunity_id = contacts_on_opps.dim_crm_opportunity_id
   LEFT JOIN activity_final
     ON sales_dev_opps.dim_crm_account_id = activity_final.dim_crm_account_id
-      AND sales_dev_opps.sales_accepted_date >= activity_final.activity_date
+      AND sales_dev_opps.stage_1_discovery_date >= activity_final.activity_date
       AND sales_dev_opps.sdr_bdr_user_id = activity_final.dim_crm_user_id
 
 ),
@@ -436,9 +437,27 @@ final AS (
     mart_crm_account.actively_working_start_date,
     opp_to_lead.dim_crm_opportunity_id,
     opp_to_lead.sdr_bdr_user_id,
-    opp_to_lead.snapshot_pipeline_net_arr,
     opp_to_lead.net_arr,
-    IFNULL(opp_to_lead.snapshot_pipeline_net_arr,opp_to_lead.net_arr) AS pipeline_net_arr,
+    opp_to_lead.snapshot_net_arr,
+    opp_to_lead.snapshot_net_arr_qtd,
+    CASE
+      WHEN 
+        opp_to_lead.is_net_arr_pipeline_created = 1  AND 
+        opp_to_lead.opportunity_category != 'Credit' AND 
+        sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opp_to_lead.snapshot_net_arr,opp_to_lead.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr,
+    CASE
+      WHEN 
+        opp_to_lead.is_net_arr_pipeline_created = 1  AND 
+        opp_to_lead.opportunity_category != 'Credit' AND 
+        opp_to_lead.sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opp_to_lead.snapshot_net_arr_qtd,opp_to_lead.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr_qtd,
     opp_to_lead.net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_3,
@@ -482,8 +501,8 @@ final AS (
     opp_to_lead.opp_created_date,
     opp_to_lead.close_date,
     opp_to_lead.activity_to_sao_days,
-    opp_to_lead.snapshot_order_type,
     opp_to_lead.order_type,
+    opp_to_lead.new_logo_count,
     opp_to_lead.opportunity_category,
     opp_to_lead.stage_name,
     opp_to_lead.product_category,
@@ -659,9 +678,27 @@ final AS (
     mart_crm_account.actively_working_start_date,
     opps_missing_link.dim_crm_opportunity_id,
     opps_missing_link.sdr_bdr_user_id,
-    opps_missing_link.snapshot_pipeline_net_arr,
     opps_missing_link.net_arr,
-    IFNULL(opps_missing_link.snapshot_pipeline_net_arr,opps_missing_link.net_arr) AS pipeline_net_arr,
+    opps_missing_link.snapshot_net_arr,
+    opps_missing_link.snapshot_net_arr_qtd,
+    CASE
+      WHEN 
+        opps_missing_link.is_net_arr_pipeline_created = 1  AND 
+        opps_missing_link.opportunity_category != 'Credit' AND 
+        opps_missing_link.sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opps_missing_link.snapshot_net_arr,opps_missing_link.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr,
+    CASE
+      WHEN 
+        opps_missing_link.is_net_arr_pipeline_created = 1  AND 
+        opps_missing_link.opportunity_category != 'Credit' AND 
+        opps_missing_link.sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opps_missing_link.snapshot_net_arr_qtd,opps_missing_link.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr_qtd,
     opps_missing_link.net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_3,
@@ -705,8 +742,8 @@ final AS (
     opps_missing_link.opp_created_date,
     opps_missing_link.close_date,
     opps_missing_link.activity_to_sao_days,
-    opps_missing_link.snapshot_order_type,
     opps_missing_link.order_type,
+    opps_missing_link.new_logo_count,
     opps_missing_link.opportunity_category,
     opps_missing_link.stage_name,
     opps_missing_link.product_category,

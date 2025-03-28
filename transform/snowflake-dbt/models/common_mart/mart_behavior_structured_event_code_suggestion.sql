@@ -29,9 +29,8 @@
 
     SELECT behavior_structured_event_pk
     FROM {{ this }} AS existing
-    WHERE dim_crm_account_id = '0014M00001pfGahQAE'
-    {# INNER JOIN name_changes
-      ON existing.dim_crm_account_id = name_changes.dim_crm_account_id #}
+    INNER JOIN name_changes
+      ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
       
   ),
 {% endif %}

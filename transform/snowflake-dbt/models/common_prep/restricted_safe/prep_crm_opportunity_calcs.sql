@@ -50,7 +50,7 @@ calculations AS (
     -- Pull all fields from the source table
     {{ dbt_utils.star(
         from=ref('sfdc_opportunity_snapshots_source'), 
-        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'order_type_stamped', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees', 'new_logo_count', 'dbt_valid_from', 'dbt_valid_to'],
+        except=['created_date', 'sales_accepted_date', 'close_date', 'deal_path', 'opportunity_id', 'owner_id', 'account_id', 'parent_opportunity_id', 'net_arr', 'opportunity_term', 'is_won', 'sdc_batched_at', 'sdc_received_at', 'sdc_sequence', 'sdc_extracted_at', 'ultimate_parent_sales_segment_emp', 'sales_segmentation_employees', 'new_logo_count', 'dbt_valid_from', 'dbt_valid_to'],
       ) 
     }},
     CASE
@@ -94,7 +94,7 @@ calculations AS (
     updated_source_with_net_arr_logic.user_area_stamped                                                             AS crm_opp_owner_area_stamped,
     updated_source_with_net_arr_logic.user_business_unit_stamped                                                    AS crm_opp_owner_business_unit_stamped,
     updated_source_with_net_arr_logic.net_arr_updated                                                               AS raw_net_arr,
-    updated_source_with_net_arr_logic.order_type_stamped                                                            AS order_type,
+    --updated_source_with_net_arr_logic.order_type_stamped                                                            AS order_type,
     updated_source_with_net_arr_logic.opportunity_term                                                              AS opportunity_term_base,
 
     -- Timestamp and Dates
@@ -310,7 +310,7 @@ calculations AS (
     -- replicate the updated new_logo_count logic for historical data https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/7757
     CASE
       WHEN
-        order_type  = '1. New - First Order'
+        order_type_stamped  = '1. New - First Order'
         AND is_edu_oss != 1
         AND (opportunity_category != 'Decommission' OR opportunity_category IS NULL)
       THEN 1
@@ -340,7 +340,25 @@ calculations AS (
     AND {{ coalesce_to_infinity('updated_source_with_net_arr_logic.dbt_valid_to') }} 
         = {{ coalesce_to_infinity('decommissioned_opps_order_type.dbt_valid_to') }}
 
+),
+
+calculated_order_type AS (
+
+  SELECT
+    *,
+
+    CASE
+      WHEN new_logo_count != 0
+        THEN '1. New - First Order'
+      WHEN (new_logo_count = 0 
+            AND opportunity_category != 'Decommission'
+            AND order_type_stamped = '1. New - First Order')
+        THEN '1. New - First Order (EDU/OSS)'
+      ELSE order_type_stamped
+    END                                                                                                             AS order_type
+  FROM calculations
+
 )
 
 SELECT *
-FROM calculations
+FROM calculated_order_type

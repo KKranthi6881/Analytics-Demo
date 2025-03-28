@@ -134,7 +134,7 @@
         SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
         user_name                                                                   AS full_name,
         organization                                                                AS company_name,
-        gitlab_dotcom_users_source.role                                             AS job_title,
+        gitlab_dotcom_user_details_source.role                                      AS job_title,
         created_at::DATE                                                            AS created_date,
         gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS is_opted_in
     FROM gitlab_dotcom_users_source

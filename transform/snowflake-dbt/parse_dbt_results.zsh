@@ -1,7 +1,7 @@
 #!/bin/zsh
 # public/dbt/target
 # /Users/pempey/repos/analytics/transform/snowflake-dbt/target
-RESULTS_PATH=/Users/pempey/repos/analytics/transform/snowflake-dbt/target
+RESULTS_PATH=public/dbt/target
 BUILD_RESULTS_FILE=$RESULTS_PATH/build_results.json
 CLONE_RESULTS_FILE=$RESULTS_PATH/clone_results.json
 
@@ -22,9 +22,13 @@ process_results_file() {
   fi
 
   # Extract summary information
-  ELAPSED_TIME=$(jq -r '.elapsed_time' $RESULTS_FILE)
+  ELAPSED_TIME=$(jq -r '.elapsed_time' $RESULTS_FILE | awk '{printf "%.2f", $1}')
   INVOCATION_CMD=$(jq -r '.args.invocation_command' $RESULTS_FILE)
-  TOTAL_MODELS=$(jq -r '.results | map(select(.unique_id | startswith("operation") | not)) | length' $RESULTS_FILE)
+  #TOTAL_MODELS=$(jq -r '.results | map(select(.unique_id | startswith("operation") | not)) | length' $RESULTS_FILE)
+  TOTAL_MODELS=$(jq -r '.results | map(select(.unique_id | startswith("model") )) | length' $RESULTS_FILE)
+  TOTAL_TESTS=$(jq -r '.results | map(select(.unique_id | startswith("test") )) | length' $RESULTS_FILE)
+  TOTAL_SEEDS=$(jq -r '.results | map(select(.unique_id | startswith("seed") )) | length' $RESULTS_FILE)
+  TOTAL_SNAPSHOTS=$(jq -r '.results | map(select(.unique_id | startswith("snapshot") )) | length' $RESULTS_FILE)
 
   # Base query to filter out operations
   BASE_QUERY='.results | map(select(.unique_id | startswith("operation") | not))'
@@ -32,26 +36,25 @@ process_results_file() {
   # Count successes, failures, passes, and errors
   SUCCESS_COUNT=$(get_status_count '.status == "success"' $RESULTS_FILE)
   PASS_COUNT=$(get_status_count '.status == "pass"' $RESULTS_FILE)
-  FAILURE_COUNT=$(get_status_count '(.failures > 0)' $RESULTS_FILE)
+  FAILURE_COUNT=$(get_status_count '.status == "fail"' $RESULTS_FILE)
   ERROR_COUNT=$(get_status_count '.status == "error"' $RESULTS_FILE)
 
-  if [[ $ERROR_COUNT -gt 0 ]]; then
-    STEP_STATUS="error"
-  else 
-    STEP_STATUS="success"
-  fi 
+if [[ $ERROR_COUNT -gt 0 || $FAILURE_COUNT -gt 0 ]]; then
+      STEP_STATUS="error"
+    else 
+      STEP_STATUS="success"
+    fi
 
-  echo "\n## $FILE_TYPE Step: $(format_status "$STEP_STATUS")\n"
+  echo "\n### $FILE_TYPE Step: $(format_status "$STEP_STATUS")\n"
 
   # Print summary
-  echo "<details><summary><h3>DBT Run Summary for $FILE_TYPE</h3></summary>\n"
-  echo "- **Elapsed Time:** ${ELAPSED_TIME}s"
-  echo "- **Total Models:** $TOTAL_MODELS"
-  #echo "- **Successes:** $SUCCESS_COUNT"
-  #echo "- **Errors:** $ERROR_COUNT"
-  #echo "- **Passes:** $PASS_COUNT"
-  #echo "- **Failures:** $FAILURE_COUNT"
-  echo "- **Command:**"
+  echo "<details><summary><b>DBT Run Summary for $FILE_TYPE</b></summary>\n"
+  echo "- Elapsed Time: ${ELAPSED_TIME} seconds"
+  echo "- Total Models: $TOTAL_MODELS"
+  echo "- Total Tests: $TOTAL_TESTS"
+  echo "- Total Seeds: $TOTAL_SEEDS"
+  echo "- Total Snapshots: $TOTAL_SNAPSHOTS"
+  echo "- Command:"
   echo "\`\`\`"
   echo "$INVOCATION_CMD"
   echo "\`\`\`"
@@ -59,7 +62,7 @@ process_results_file() {
 
   echo "\n</details>"
 
-  print_error_messages $RESULTS_FILE $ERROR_COUNT
+  print_error_messages $RESULTS_FILE $((ERROR_COUNT + FAILURE_COUNT))
   print_results_table $RESULTS_FILE
   print_slowest_models $RESULTS_FILE
 
@@ -101,15 +104,15 @@ print_error_messages() {
   local results_file=$1
   local error_count=$2
 
-  echo "<details><summary><h3>Error Messages</h3></summary>\n"
+  echo "<details><summary><b>Error Messages</b></summary>\n"
 
   if [[ $error_count -eq 0 ]]; then    
     echo "> ✅ No errors found."
   else 
     echo "> Found $error_count errors:\n"
     
-    jq -r '.results[] | select(.status == "error" and (.unique_id | startswith("operation") | not)) | [
-      (.unique_id | split(".") | last),
+    jq -r '.results[] | select((.status == "error" or .status == "fail") and (.unique_id | startswith("operation") | not)) | [
+      (.unique_id | split(".") | .[2]),
       (.message // "No error message provided" | @json)
     ] | @tsv' $results_file | while IFS=$'\t' read -r model error_message; do
       model=$(truncate_model_name "$model")
@@ -128,19 +131,18 @@ print_error_messages() {
 print_results_table() {
   local results_file=$1
   
-  echo "<details><summary><h3>Results Table</h3></summary>\n"
-  echo "| Model/Test | Status | Execution Time | Thread |"
-  echo "|------------|--------|----------------|--------|"
+  echo "<details><summary><b>Results Table</b></summary>\n"
+  echo "| Model/Test | Status | Execution Time |"
+  echo "|------------|--------|----------------|"
 
   jq -r '.results[] | select(.thread_id != "main" and (.unique_id | startswith("operation") | not)) | [
-    (.unique_id | split(".") | last),
+    (.unique_id | split(".") | .[2]),
     .status,
-    (.execution_time | tostring),
-    .thread_id
+    (.execution_time | tostring)
   ] | @tsv' $results_file | while IFS=$'\t' read -r model status_val exec_time thread; do
     model=$(truncate_model_name "$model")
     status_formatted=$(format_status "$status_val")
-    printf "| \`%s\` | %s | %.3f | %s |\n" "$model" "$status_formatted" "$exec_time" "$thread"
+    printf "| \`%s\` | %s | %.2f seconds |\n" "$model" "$status_formatted" "$exec_time"
   done
 
   echo "\n</details>"
@@ -151,22 +153,25 @@ print_slowest_models() {
   local results_file=$1
   
   echo ""
-  echo "<details><summary><h3>Top 5 Slowest Models/Tests</h3></summary>\n"
+  echo "<details><summary><b>Top 5 Slowest Models/Tests</b></summary>\n"
   echo "| Model/Test | Status | Execution Time |"
   echo "|------------|--------|----------------|"
   
   jq -r '.results | map(select(.thread_id != "main" and (.unique_id | startswith("operation") | not))) | sort_by(.execution_time) | reverse | .[0:5] | .[] | [
-    (.unique_id | split(".") | last),
+    (.unique_id | split(".") | .[2]),
     .status,
     (.execution_time | tostring)
   ] | @tsv' $results_file | while IFS=$'\t' read -r model status_val exec_time; do
     model=$(truncate_model_name "$model")
     status_formatted=$(format_status "$status_val")
-    printf "| \`%s\` | %s | %.3f seconds |\n" "$model" "$status_formatted" "$exec_time"
+    printf "| \`%s\` | %s | %.2f seconds |\n" "$model" "$status_formatted" "$exec_time"
   done
 
   echo "\n</details>"
 }
+
+echo "This is an automated message relaying the output of the 🏗️🏭build_changes Job"
+echo ""
 
 # Process both results files
 process_results_file "$CLONE_RESULTS_FILE" "Clone"

@@ -7,11 +7,6 @@ WITH bizible_attribution_touchpoints AS (
     SELECT *
     FROM {{ ref('prep_crm_attribution_touchpoint') }}
 
-), crm_person AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_person') }}
-
 ), opportunity_dimensions AS (
 
     SELECT *
@@ -107,7 +102,7 @@ WITH bizible_attribution_touchpoints AS (
       prep_crm_opportunity.sales_qualified_source,
       prep_crm_opportunity.is_renewal,
       CASE
-          WHEN prep_crm_opportunity.new_logo_count != 0 AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
+          WHEN prep_crm_opportunity.new_logo_count <> 0 AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=2
             THEN TRUE
           WHEN prep_crm_opportunity.order_type IN ('2. New - Connected','3. Growth') AND COUNT(DISTINCT bizible_attribution_touchpoints.bizible_marketing_channel)>=3
             THEN TRUE
@@ -145,7 +140,7 @@ WITH bizible_attribution_touchpoints AS (
       bizible_attribution_touchpoints.campaign_id AS dim_campaign_id,
       bizible_attribution_touchpoints.opportunity_id AS dim_crm_opportunity_id,
       bizible_attribution_touchpoints.bizible_account AS dim_crm_account_id,
-      crm_person.dim_crm_person_id,
+      bizible_attribution_touchpoints.dim_crm_person_id,
       opportunity_dimensions.dim_crm_user_id,
       opportunity_dimensions.dim_order_type_id,
       opportunity_dimensions.dim_sales_qualified_source_id,
@@ -193,8 +188,6 @@ WITH bizible_attribution_touchpoints AS (
       mgp_base.sales_qualified_source,
       mgp_base.is_mgp_channel_based
     FROM bizible_attribution_touchpoints
-    LEFT JOIN crm_person
-      ON bizible_attribution_touchpoints.bizible_contact = crm_person.sfdc_record_id
     LEFT JOIN opportunity_dimensions
       ON bizible_attribution_touchpoints.opportunity_id = opportunity_dimensions.dim_crm_opportunity_id
     LEFT JOIN  campaigns_per_opp 

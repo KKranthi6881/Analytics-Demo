@@ -143,6 +143,7 @@ final AS (
     prep_crm_opportunity.order_type,
     prep_crm_opportunity.opportunity_term_base,
     prep_crm_opportunity.sales_qualified_source,
+    prep_crm_opportunity.sales_qualified_source_name_simplified,
     prep_crm_opportunity.crm_opp_owner_sales_segment_stamped,
     prep_crm_opportunity.crm_opp_owner_geo_stamped,
     prep_crm_opportunity.crm_opp_owner_region_stamped,

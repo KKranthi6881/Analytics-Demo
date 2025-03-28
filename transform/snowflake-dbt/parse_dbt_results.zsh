@@ -1,6 +1,6 @@
 #!/bin/zsh
 # public/dbt/target
-# /Users/pempey/repos/analytics/transform/snowflake-dbt/target
+#RESULTS_PATH=/Users/pempey/repos/analytics/transform/snowflake-dbt/target
 RESULTS_PATH=public/dbt/target
 BUILD_RESULTS_FILE=$RESULTS_PATH/build_results.json
 CLONE_RESULTS_FILE=$RESULTS_PATH/clone_results.json
@@ -15,6 +15,9 @@ fi
 process_results_file() {
   local RESULTS_FILE=$1
   local FILE_TYPE=$2
+  local PRINT_ERRORS=${3:-true}    # Default to true
+  local PRINT_TABLE=${4:-true}     # Default to true
+  local PRINT_SLOWEST=${5:-true}   # Default to true
   
   if [[ ! -f $RESULTS_FILE ]]; then
     echo "> ⚠️ Warning: $FILE_TYPE results file not found at $RESULTS_FILE"
@@ -24,7 +27,6 @@ process_results_file() {
   # Extract summary information
   ELAPSED_TIME=$(jq -r '.elapsed_time' $RESULTS_FILE | awk '{printf "%.2f", $1}')
   INVOCATION_CMD=$(jq -r '.args.invocation_command' $RESULTS_FILE)
-  #TOTAL_MODELS=$(jq -r '.results | map(select(.unique_id | startswith("operation") | not)) | length' $RESULTS_FILE)
   TOTAL_MODELS=$(jq -r '.results | map(select(.unique_id | startswith("model") )) | length' $RESULTS_FILE)
   TOTAL_TESTS=$(jq -r '.results | map(select(.unique_id | startswith("test") )) | length' $RESULTS_FILE)
   TOTAL_SEEDS=$(jq -r '.results | map(select(.unique_id | startswith("seed") )) | length' $RESULTS_FILE)
@@ -39,11 +41,11 @@ process_results_file() {
   FAILURE_COUNT=$(get_status_count '.status == "fail"' $RESULTS_FILE)
   ERROR_COUNT=$(get_status_count '.status == "error"' $RESULTS_FILE)
 
-if [[ $ERROR_COUNT -gt 0 || $FAILURE_COUNT -gt 0 ]]; then
-      STEP_STATUS="error"
-    else 
-      STEP_STATUS="success"
-    fi
+  if [[ $ERROR_COUNT -gt 0 || $FAILURE_COUNT -gt 0 ]]; then
+    STEP_STATUS="error"
+  else 
+    STEP_STATUS="success"
+  fi
 
   echo "\n### $FILE_TYPE Step: $(format_status "$STEP_STATUS")\n"
 
@@ -59,14 +61,20 @@ if [[ $ERROR_COUNT -gt 0 || $FAILURE_COUNT -gt 0 ]]; then
   echo "$INVOCATION_CMD"
   echo "\`\`\`"
   echo ""
-
   echo "\n</details>"
 
-  print_error_messages $RESULTS_FILE $((ERROR_COUNT + FAILURE_COUNT))
-  print_results_table $RESULTS_FILE
-  print_slowest_models $RESULTS_FILE
+  # Conditionally print sections based on parameters
+  if [[ "$PRINT_ERRORS" == "true" && ($ERROR_COUNT -gt 0 || $FAILURE_COUNT -gt 0)]]; then
+    print_error_messages $RESULTS_FILE $((ERROR_COUNT + FAILURE_COUNT))
+  fi
 
+  if [[ "$PRINT_TABLE" == "true" ]]; then
+    print_results_table $RESULTS_FILE
+  fi
 
+  if [[ "$PRINT_SLOWEST" == "true" ]]; then
+    print_slowest_models $RESULTS_FILE
+  fi
 }
 
 # Function to get count based on status condition
@@ -104,7 +112,7 @@ print_error_messages() {
   local results_file=$1
   local error_count=$2
 
-  echo "<details><summary><b>Error Messages</b></summary>\n"
+  echo "<details open><summary><b>Error Messages</b></summary>\n"
 
   if [[ $error_count -eq 0 ]]; then    
     echo "> ✅ No errors found."
@@ -174,5 +182,5 @@ echo "This is an automated message relaying the output of the 🏗️🏭build_c
 echo ""
 
 # Process both results files
-process_results_file "$CLONE_RESULTS_FILE" "Clone"
+process_results_file "$CLONE_RESULTS_FILE" "Clone" "true" "true" "false"
 process_results_file "$BUILD_RESULTS_FILE" "Build"

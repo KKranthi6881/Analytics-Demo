@@ -374,7 +374,7 @@ models:
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
       - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+        description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
       - name: qsr_status  
@@ -506,6 +506,10 @@ models:
         description: Indicates what type of startup opportunity (Seed vs. Early Stage)
       - name: number_of_sa_activity_tasks
         description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
+      - name: sales_qualified_source_name_simplified
+        description: A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
+      - name: dim_sales_qualified_source_id_simplified
+        description: An ID based on the sales_qualified_source_name_simplified field. This allows a join to dim_sales_qualified_source using the grouped value
 
   - name: prep_crm_opportunity_live
     description: '{{ doc("prep_crm_opportunity_live") }}'

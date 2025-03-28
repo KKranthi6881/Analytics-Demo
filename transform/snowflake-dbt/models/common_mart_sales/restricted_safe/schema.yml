@@ -612,8 +612,8 @@ models:
             data_tests:
               - not_null
               - unique
-          - name: original_sales_qualified_source_name
-            description: This field contains the granular sales_qualified_source_name. From FY26 the default was to group into `Non-SDR Generated` and `SDR Generated` but the granular values are still required for some reporting.
+          - name: sales_qualified_source_name_simplified
+            description: This field contains the grouped sales_qualified_source_name. From FY26 targets are grouped into `Non-SDR Generated` and `SDR Generated` so this field shows that grouping.
     latest_version: 2
     
   - name: mart_crm_opportunity_daily_snapshot

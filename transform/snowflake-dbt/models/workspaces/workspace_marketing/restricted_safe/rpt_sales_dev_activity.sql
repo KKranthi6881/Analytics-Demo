@@ -232,7 +232,7 @@ sales_dev_opps AS (
   LEFT JOIN opportunity_snapshot_base_qtd
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base_qtd.dim_crm_opportunity_id
   LEFT JOIN dim_date
-    ON mart_crm_opportunity.sales_accepted_date = dim_date.date_day
+    ON mart_crm_opportunity.stage_1_discovery_date = dim_date.date_day
   LEFT JOIN mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
   WHERE sdr_bdr_user_id IS NOT NULL
@@ -453,8 +453,12 @@ final AS (
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
     NULL                                                                                                   AS tasks_completed,
-    COALESCE (activity_final.activity_date >= mart_crm_person.mql_date_latest, FALSE)                      AS worked_after_mql_flag,
+    COALESCE(activity_final.activity_date >= mart_crm_person.mql_date_first_pt, FALSE)                      AS worked_after_mql_flag,
 
+    CASE 
+      WHEN worked_after_mql_flag = TRUE 
+      THEN mart_crm_person.dim_crm_person_id
+    END AS worked_mql_person_id, 
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -493,9 +497,14 @@ final AS (
     opp_to_lead.dim_crm_opportunity_id,
     opp_to_lead.sdr_sao_id,
     opp_to_lead.bdr_first_order_sao_id,
+    CASE
+      WHEN 
+        worked_after_mql_flag = TRUE AND 
+        DATEDIFF(DAY,mart_crm_person.mql_date_first_pt,opp_to_lead.stage_1_discovery_date) <= 45 
+      THEN sales_accepted_opportunity_id
+    END AS mql_sales_accepted_opportunity_id, 
     opp_to_lead.sdr_bdr_user_id,
     opp_to_lead.net_arr,
-    
     opp_to_lead.pipeline_net_arr,
     opp_to_lead.pipeline_net_arr_qtd,
     opp_to_lead.bdr_stage_1_net_arr,
@@ -715,6 +724,7 @@ final AS (
     opps_missing_link.dim_crm_opportunity_id,
     opps_missing_link.sdr_sao_id,
     opps_missing_link.bdr_first_order_sao_id,
+    NULL                                                           AS mql_sales_accepted_opportunity_id,
     opps_missing_link.sdr_bdr_user_id,
     opps_missing_link.net_arr,
     opps_missing_link.pipeline_net_arr,

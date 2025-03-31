@@ -379,6 +379,7 @@ post_report_on_build:
   rules:
     - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'
       when: never
+    - when: always
 
 clear_report:
   extends: .notification_job

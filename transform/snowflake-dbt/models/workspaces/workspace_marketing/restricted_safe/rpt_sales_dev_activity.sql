@@ -93,12 +93,6 @@ sales_dev_opps AS (
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_account.bdr_prospecting_status,
     mart_crm_opportunity.dim_crm_opportunity_id,
-    opportunity_snapshot_base.net_arr                                                                                                    AS snapshot_net_arr,
-    opportunity_snapshot_base_qtd.net_arr                                                                                                AS snapshot_net_arr_qtd,
-    mart_crm_opportunity.net_arr,
-    mart_crm_opportunity.net_arr_stage_1,
-    mart_crm_opportunity.xdr_net_arr_stage_1,
-    mart_crm_opportunity.xdr_net_arr_stage_3,
     mart_crm_opportunity.sales_accepted_date,
     mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
     dim_date.day_of_fiscal_quarter                                                                                                       AS sao_day_of_fiscal_quarter,
@@ -170,7 +164,69 @@ sales_dev_opps AS (
       WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL
         THEN 'SDR'
     END                                                                                                                                  AS sales_dev_bdr_or_sdr,
-    COALESCE(mart_crm_opportunity.crm_business_dev_rep_id, mart_crm_opportunity.crm_sales_dev_rep_id)                                    AS sdr_bdr_user_id
+    COALESCE(mart_crm_opportunity.crm_business_dev_rep_id, mart_crm_opportunity.crm_sales_dev_rep_id)                                    AS sdr_bdr_user_id,
+    CASE 
+      WHEN  
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
+      THEN opp_to_lead.dim_crm_opportunity_id
+    END AS sales_accepted_opportunity_id,
+    CASE 
+      WHEN  
+        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'SDR' AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
+      THEN mart_crm_opportunity.dim_crm_opportunity_id
+    END AS sdr_sao_id,
+    CASE 
+      WHEN  
+        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.new_logo_count = 1 AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
+      THEN mart_crm_opportunity.dim_crm_opportunity_id
+    END AS bdr_first_order_sao_id,
+        CASE 
+      WHEN  
+        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
+      THEN mart_crm_opportunity.net_arr_stage_1
+    END AS bdr_stage_1_net_arr,
+    CASE 
+      WHEN  
+        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
+      THEN mart_crm_opportunity.xdr_net_arr_stage_3
+    END AS bdr_stage_3_net_arr,
+    --opportunity_snapshot_base.net_arr                                                                                                    AS snapshot_net_arr,
+    --opportunity_snapshot_base_qtd.net_arr                                                                                                AS snapshot_net_arr_qtd,
+    CASE
+      WHEN 
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1  AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr,
+    CASE
+      WHEN 
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1  AND 
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
+      THEN 
+        IFNULL(opportunity_snapshot_base_qtd.net_arr,mart_crm_opportunity.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr_qtd,
+    mart_crm_opportunity.net_arr,
+    mart_crm_opportunity.net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_3
   FROM mart_crm_opportunity
   LEFT JOIN opportunity_snapshot_base
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
@@ -436,28 +492,15 @@ final AS (
     mart_crm_account.bdr_recycle_date,
     mart_crm_account.actively_working_start_date,
     opp_to_lead.dim_crm_opportunity_id,
+    opp_to_lead.sdr_sao_id,
+    opp_to_lead.bdr_first_order_sao_id,
     opp_to_lead.sdr_bdr_user_id,
     opp_to_lead.net_arr,
-    opp_to_lead.snapshot_net_arr,
-    opp_to_lead.snapshot_net_arr_qtd,
-    CASE
-      WHEN 
-        opp_to_lead.is_net_arr_pipeline_created = 1  AND 
-        opp_to_lead.opportunity_category != 'Credit' AND 
-        sales_qualified_source_name = 'SDR Generated'
-      THEN 
-        IFNULL(opp_to_lead.snapshot_net_arr,opp_to_lead.net_arr) 
-    ELSE 0 
-    END AS pipeline_net_arr,
-    CASE
-      WHEN 
-        opp_to_lead.is_net_arr_pipeline_created = 1  AND 
-        opp_to_lead.opportunity_category != 'Credit' AND 
-        opp_to_lead.sales_qualified_source_name = 'SDR Generated'
-      THEN 
-        IFNULL(opp_to_lead.snapshot_net_arr_qtd,opp_to_lead.net_arr) 
-    ELSE 0 
-    END AS pipeline_net_arr_qtd,
+    
+    opp_to_lead.pipeline_net_arr,
+    opp_to_lead.pipeline_net_arr_qtd,
+    opp_to_lead.bdr_stage_1_net_arr,
+    opp_to_lead.bdr_stage_3_net_arr,
     opp_to_lead.net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_1,
     opp_to_lead.xdr_net_arr_stage_3,
@@ -511,12 +554,6 @@ final AS (
     opp_to_lead.sales_dev_bdr_or_sdr,
     opp_to_lead.opportunity_sales_development_representative,
     opp_to_lead.opportunity_business_development_representative,
-    /*
-    opp_to_lead.crm_opp_owner_sales_segment_stamped,
-    opp_to_lead.crm_opp_owner_business_unit_stamped,
-    opp_to_lead.crm_opp_owner_geo_stamped,
-    opp_to_lead.crm_opp_owner_region_stamped,
-    opp_to_lead.crm_opp_owner_area_stamped,*/
     opp_to_lead.is_sao,
     opp_to_lead.is_net_arr_closed_deal,
     opp_to_lead.is_net_arr_pipeline_created,
@@ -677,28 +714,14 @@ final AS (
     mart_crm_account.bdr_recycle_date,
     mart_crm_account.actively_working_start_date,
     opps_missing_link.dim_crm_opportunity_id,
+    opps_missing_link.sdr_sao_id,
+    opps_missing_link.bdr_first_order_sao_id,
     opps_missing_link.sdr_bdr_user_id,
     opps_missing_link.net_arr,
-    opps_missing_link.snapshot_net_arr,
-    opps_missing_link.snapshot_net_arr_qtd,
-    CASE
-      WHEN 
-        opps_missing_link.is_net_arr_pipeline_created = 1  AND 
-        opps_missing_link.opportunity_category != 'Credit' AND 
-        opps_missing_link.sales_qualified_source_name = 'SDR Generated'
-      THEN 
-        IFNULL(opps_missing_link.snapshot_net_arr,opps_missing_link.net_arr) 
-    ELSE 0 
-    END AS pipeline_net_arr,
-    CASE
-      WHEN 
-        opps_missing_link.is_net_arr_pipeline_created = 1  AND 
-        opps_missing_link.opportunity_category != 'Credit' AND 
-        opps_missing_link.sales_qualified_source_name = 'SDR Generated'
-      THEN 
-        IFNULL(opps_missing_link.snapshot_net_arr_qtd,opps_missing_link.net_arr) 
-    ELSE 0 
-    END AS pipeline_net_arr_qtd,
+    opps_missing_link.pipeline_net_arr,
+    opps_missing_link.pipeline_net_arr_qtd,
+    opps_missing_link.bdr_stage_1_net_arr,
+    opps_missing_link.bdr_stage_3_net_arr,
     opps_missing_link.net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_1,
     opps_missing_link.xdr_net_arr_stage_3,
@@ -752,12 +775,6 @@ final AS (
     opps_missing_link.sales_dev_bdr_or_sdr,
     opps_missing_link.opportunity_sales_development_representative,
     opps_missing_link.opportunity_business_development_representative,
-    /*
-    opps_missing_link.crm_opp_owner_sales_segment_stamped,
-    opps_missing_link.crm_opp_owner_business_unit_stamped,
-    opps_missing_link.crm_opp_owner_geo_stamped,
-    opps_missing_link.crm_opp_owner_region_stamped,
-    opps_missing_link.crm_opp_owner_area_stamped,*/
     opps_missing_link.is_sao,
     opps_missing_link.is_net_arr_closed_deal,
     opps_missing_link.is_net_arr_pipeline_created,

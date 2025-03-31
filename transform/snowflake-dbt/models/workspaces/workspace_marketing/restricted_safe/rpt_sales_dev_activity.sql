@@ -174,7 +174,7 @@ sales_dev_opps AS (
     END AS sales_accepted_opportunity_id,
     CASE 
       WHEN  
-        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'SDR' AND 
+        mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL AND 
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
@@ -182,7 +182,7 @@ sales_dev_opps AS (
     END AS sdr_sao_id,
     CASE 
       WHEN  
-        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
         mart_crm_opportunity.new_logo_count = 1 AND 
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
@@ -191,20 +191,19 @@ sales_dev_opps AS (
     END AS bdr_first_order_sao_id,
         CASE 
       WHEN  
-        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
       THEN mart_crm_opportunity.net_arr_stage_1
     END AS bdr_stage_1_net_arr,
     CASE 
       WHEN  
-        mart_crm_opportunity.sales_dev_bdr_or_sdr = 'BDR' AND 
+        mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
       THEN mart_crm_opportunity.xdr_net_arr_stage_3
     END AS bdr_stage_3_net_arr,
-    --opportunity_snapshot_base.net_arr                                                                                                    AS snapshot_net_arr,
-    --opportunity_snapshot_base_qtd.net_arr                                                                                                AS snapshot_net_arr_qtd,
+
     CASE
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1  AND 

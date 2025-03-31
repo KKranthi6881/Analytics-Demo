@@ -686,6 +686,7 @@ final AS (
     NULL                                                           AS activity_fiscal_quarter_name,
     NULL                                                           AS tasks_completed,
     NULL                                                           AS worked_after_mql_flag,
+    NULL                                                           AS worked_mql_person_id,
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,

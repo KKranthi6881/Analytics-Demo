@@ -377,9 +377,7 @@ post_report_on_build:
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
     - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
   rules:
-    - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'
-      when: never
-    - when: always
+    - if: '$CI_MERGE_REQUEST_LABELS !~ /Suppress Results Report/'
 
 clear_report:
   extends: .notification_job
@@ -388,4 +386,3 @@ clear_report:
     - transform/snowflake-dbt/clear_dbt_report.zsh
   rules:
     - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'
-      when: always

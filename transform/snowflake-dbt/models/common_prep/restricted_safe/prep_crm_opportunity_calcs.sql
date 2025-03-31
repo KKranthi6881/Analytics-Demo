@@ -349,7 +349,7 @@ calculated_order_type AS (
     CASE
       WHEN 
         new_logo_count != 0
-        AND opportunity_category != 'Decommission'
+        AND (opportunity_category != 'Decommission' OR opportunity_category IS NULL)
         AND is_edu_oss != 1
           THEN '1. New - First Order'
       WHEN

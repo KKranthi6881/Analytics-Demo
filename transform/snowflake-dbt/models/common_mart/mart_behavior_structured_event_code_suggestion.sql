@@ -14,24 +14,68 @@
 ]) }}
 ,
 {% if is_incremental() %}
+  account_history AS (
+
+    SELECT
+      dim_crm_account_id,
+      dim_parent_crm_account_id,
+      snapshot_date,
+      crm_account_name,
+      parent_crm_account_name,
+      LAG(crm_account_name) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date)        AS previous_name,
+      LAG(parent_crm_account_name) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS previous_parent_name,
+      LAG(snapshot_date) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date)           AS previous_snapshot_date
+    FROM dim_crm_account_daily_snapshot
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date DESC) = 1
+
+  ),
 
   name_changes AS (
-    SELECT dim_crm_account_id, COUNT(DISTINCT crm_account_name) 
-    FROM {{this}}
+
+    SELECT
+      dim_crm_account_id,
+      dim_parent_crm_account_id
+    FROM account_history
+    WHERE
+      (
+        -- Only include accounts that have more than 1 snapshot
+        previous_snapshot_date IS NOT NULL
+        AND (
+          COALESCE(crm_account_name, '') != COALESCE(previous_name, '')
+          OR COALESCE(parent_crm_account_name, '') != COALESCE(previous_parent_name, '')
+        )
+      )
+
+  ),
+
+  backup_check AS (
+
+    -- If the incremental run fails on a given day, this CTE should capture any missed updates
+    SELECT
+      dim_crm_account_id,
+      COUNT(DISTINCT crm_account_name)
+    FROM {{ this }}
     WHERE dim_crm_account_id IS NOT NULL
     GROUP BY 1
     HAVING COUNT(DISTINCT crm_account_name) > 1
 
   ),
 
-  -- Get all records in our model that need updating based on account name changes
   records_to_update AS (
+  -- Get all records in our model that need updating based on account name changes
 
     SELECT behavior_structured_event_pk
     FROM {{ this }} AS existing
     INNER JOIN name_changes
       ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
-      
+
+    UNION
+
+    SELECT behavior_structured_event_pk
+    FROM {{ this }} AS existing
+    INNER JOIN backup_check
+      ON existing.dim_crm_account_id = backup_check.dim_crm_account_id
+
   ),
 {% endif %}
 

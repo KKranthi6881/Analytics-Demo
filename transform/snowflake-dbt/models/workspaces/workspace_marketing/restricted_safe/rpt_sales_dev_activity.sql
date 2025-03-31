@@ -170,7 +170,7 @@ sales_dev_opps AS (
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
-      THEN opp_to_lead.dim_crm_opportunity_id
+      THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS sales_accepted_opportunity_id,
     CASE 
       WHEN  

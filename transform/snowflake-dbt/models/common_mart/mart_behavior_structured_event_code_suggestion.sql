@@ -14,69 +14,62 @@
 ]) }}
 ,
 {% if is_incremental() %}
-  account_history AS (
+latest_account_info AS (
+  SELECT
+    dim_crm_account_id,
+    crm_account_name,
+    parent_crm_account_name
+  FROM dim_crm_account
 
-    SELECT
-      dim_crm_account_id,
-      dim_parent_crm_account_id,
-      snapshot_date,
-      crm_account_name,
-      parent_crm_account_name,
-      LAG(crm_account_name) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date)        AS previous_name,
-      LAG(parent_crm_account_name) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date) AS previous_parent_name,
-      LAG(snapshot_date) OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date)           AS previous_snapshot_date
-    FROM dim_crm_account_daily_snapshot
-    QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_account_id ORDER BY snapshot_date DESC) = 1
+),
 
-  ),
+existing_account_names AS (
+  SELECT DISTINCT
+    dim_crm_account_id,
+    crm_account_name,
+    parent_crm_account_name
+  FROM {{ this }}
+  WHERE dim_crm_account_id IS NOT NULL
+),
 
-  name_changes AS (
+-- Identify accounts with name changes that exist in our event data
+active_accounts_with_changes AS (
+  SELECT DISTINCT
+    latest.dim_crm_account_id
+  FROM latest_account_info AS latest
+  INNER JOIN existing_account_names AS existing
+    ON latest.dim_crm_account_id = existing.dim_crm_account_id
+  WHERE
+    -- Only include accounts where the name has changed
+    (
+      COALESCE(latest.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(latest.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+    )
+),
 
-    SELECT
-      dim_crm_account_id,
-      dim_parent_crm_account_id
-    FROM account_history
-    WHERE
-      (
-        -- Only include accounts that have more than 1 snapshot
-        previous_snapshot_date IS NOT NULL
-        AND (
-          COALESCE(crm_account_name, '') != COALESCE(previous_name, '')
-          OR COALESCE(parent_crm_account_name, '') != COALESCE(previous_parent_name, '')
-        )
-      )
+records_to_update AS (
 
-  ),
+  SELECT behavior_structured_event_pk
+  FROM {{ this }} AS existing
+  INNER JOIN active_accounts_with_changes
+    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_id
 
-  backup_check AS (
+),
 
-    -- If the incremental run fails on a given day, this CTE should capture any missed updates
-    SELECT
-      dim_crm_account_id,
-      COUNT(DISTINCT crm_account_name)
-    FROM {{ this }}
-    WHERE dim_crm_account_id IS NOT NULL
-    GROUP BY 1
-    HAVING COUNT(DISTINCT crm_account_name) > 1
+-- Simplified incremental logic
+incremental_filter AS (
+  -- Always include new events
+  SELECT behavior_structured_event_pk
+  FROM fct_behavior_structured_event_code_suggestion
+  WHERE behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
+  
+  UNION
+  
+  -- Include records that need name updates
+  SELECT behavior_structured_event_pk
+  FROM records_to_update
+),
 
-  ),
-
-  records_to_update AS (
-  -- Get all records in our model that need updating based on account name changes
-
-    SELECT behavior_structured_event_pk
-    FROM {{ this }} AS existing
-    INNER JOIN name_changes
-      ON existing.dim_crm_account_id = name_changes.dim_crm_account_id
-
-    UNION
-
-    SELECT behavior_structured_event_pk
-    FROM {{ this }} AS existing
-    INNER JOIN backup_check
-      ON existing.dim_crm_account_id = backup_check.dim_crm_account_id
-
-  ),
 {% endif %}
 
 
@@ -91,11 +84,9 @@ code_suggestions_context AS (
     AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
     {% if is_incremental() %}
-      AND (
-        behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
-        -- OR condition for records with account name changes 
-        OR behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM records_to_update)
-      )
+      {% if is_incremental() %}
+        AND behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM incremental_filter)
+      {% endif %}
 
     {% endif %}
 

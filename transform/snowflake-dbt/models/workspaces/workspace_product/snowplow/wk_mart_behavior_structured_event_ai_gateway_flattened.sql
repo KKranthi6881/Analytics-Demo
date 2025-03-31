@@ -18,14 +18,16 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials')
+    ('customers_db_trials', 'customers_db_trials'),
+    ('dim_ai_gateway_unit_primitives', 'dim_ai_gateway_unit_primitives')
     ])
 }}
 
 , up_events AS (
 
   SELECT
-    fct_behavior_structured_event.*,
+    fct_behavior_structured_event.* EXCLUDE(feature_category),
+    fct_behavior_structured_event.feature_category             AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -33,10 +35,16 @@
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
     dim_behavior_event.event_property,
-    SPLIT_PART(dim_behavior_event.event_action, 'request_', 2) AS unit_primitive
+    dim_behavior_event.unit_primitive,
+    dim_ai_gateway_unit_primitives.feature_category,
+    dim_ai_gateway_unit_primitives.engineering_group,
+    dim_ai_gateway_unit_primitives.backend_services
   FROM fct_behavior_structured_event
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
+  LEFT JOIN dim_ai_gateway_unit_primitives
+    ON dim_ai_gateway_unit_primitives.unit_primitive_name = dim_behavior_event.unit_primitive
+
 /* 
 Filters:
 - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
@@ -268,8 +276,17 @@ Filters:
     flattened_with_installation_id.client_type,
     flattened_with_installation_id.client_name,
     flattened_with_installation_id.client_version,
-    flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.feature_category_at_event_time,
     flattened_with_installation_id.gsc_is_gitlab_team_member,
+    flattened_with_installation_id.feature_category,
+    flattened_with_installation_id.engineering_group,
+    flattened_with_installation_id.backend_services,
+    flattened_with_installation_id.input_tokens,
+    flattened_with_installation_id.output_tokens,
+    flattened_with_installation_id.total_tokens,
+    flattened_with_installation_id.model_engine,
+    flattened_with_installation_id.model_name,
+    flattened_with_installation_id.model_provider,
 
     -- user attributes
     flattened_with_installation_id.user_country,
@@ -380,6 +397,6 @@ Filters:
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-08-30",
-    updated_date="2025-01-21"
+    updated_date="2025-03-11"
 ) }}
 

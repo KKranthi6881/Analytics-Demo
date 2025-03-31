@@ -1,12 +1,9 @@
-{% set year_value = var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) | int %}
-{% set month_value = var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) | int %}
-{% set start_date = modules.datetime.datetime(year_value, month_value, 1) %}
-{% set end_date = (start_date + modules.datetime.timedelta(days=31)).strftime('%Y-%m-01') %}
-
 {{config({
     "materialized":"incremental",
     "unique_key":"event_id",
     "on_schema_change":"sync_all_columns",
+    "cluster_by": ['event', 'derived_tstamp::DATE'],
+    "automatic_clustering": true,
     "full_refresh": only_force_full_refresh(),
     "snowflake_warehouse": generate_warehouse_name('XL')
   })
@@ -19,7 +16,16 @@
 {% set track_timing = ['category','variable','timing','label'] %}
 
 
-WITH filtered_source as (
+WITH clean_events as (
+
+    SELECT *
+    FROM {{ ref('snowplow_event_counts') }}
+    WHERE event_count = 1
+
+),
+
+
+filtered_source as (
 
     SELECT
       app_id,
@@ -163,12 +169,13 @@ WITH filtered_source as (
     FROM {{ ref('snowplow_gitlab_good_events_source') }}
 
     {%- endif %}
-
+    INNER JOIN clean_events
+      ON event_id = clean_events.clean_event_id
+      AND uploaded_at = clean_events.last_uploaded_at
     WHERE app_id IS NOT NULL
       AND TRY_TO_TIMESTAMP(derived_tstamp) IS NOT NULL
-      AND derived_tstamp >= '{{ start_date }}'
-      AND derived_tstamp < '{{ end_date }}'
-      AND uploaded_at < '{{ run_started_at }}'
+      AND derived_tstamp >= '{{ get_start_date() }}'  
+      AND derived_tstamp < '{{ get_end_date() }}'
       AND
         (
           (
@@ -205,30 +212,25 @@ WITH filtered_source as (
             , TRUE)
     {% if is_incremental() %}
 
-      AND TRY_TO_TIMESTAMP(derived_tstamp) > (SELECT MAX(derived_tstamp) FROM {{this}})
+      AND derived_tstamp > (SELECT MAX(derived_tstamp)::VARCHAR FROM {{this}})
 
     {% endif %}
 
 )
 
 , base AS (
+    SELECT *, derived_tstamp::DATE AS derived_tstamp_date FROM filtered_source
 
-    SELECT
-      *,
-      derived_tstamp::DATE AS derived_tstamp_date
-    FROM filtered_source fe1
-    WHERE NOT EXISTS (
-      SELECT 1
-      FROM filtered_source fe2
-      WHERE fe1.event_id = fe2.event_id
-      GROUP BY event_id
-      HAVING COUNT(*) > 1
-    )
 
 ), events_with_flattened_context AS (
 
     SELECT *
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
+    {% if is_incremental() %}
+
+    WHERE derived_tstamp_date >= (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
+
+    {% endif %}
 
 
 ), base_with_sorted_columns AS (
@@ -468,20 +470,15 @@ WITH filtered_source as (
       events_with_flattened_context.client_version,
       events_with_flattened_context.feature_category,
       events_with_flattened_context.region,
-      events_with_flattened_context.resolution_strategy
+      events_with_flattened_context.resolution_strategies,
+      events_with_flattened_context.total_tokens,
+      events_with_flattened_context.model_provider
 
     FROM base
     LEFT JOIN events_with_flattened_context
-      ON base.derived_tstamp_date = events_with_flattened_context.derived_tstamp_date
-        AND base.event_id = events_with_flattened_context.event_id
-    WHERE NOT EXISTS (
-      SELECT event_id
-      FROM events_with_flattened_context web_page_events
-      WHERE events_with_flattened_context.web_page_id IS NOT NULL
-        AND events_with_flattened_context.event_id = web_page_events.event_id
-      GROUP BY event_id HAVING COUNT(1) > 1
+      ON base.event_id = events_with_flattened_context.event_id
+        AND base.derived_tstamp_date = events_with_flattened_context.derived_tstamp_date
 
-    )
 
 ), unnested_unstruct as (
 

@@ -106,3 +106,27 @@ macros:
     description: ' {{ doc("missing_member_column") }} '
   - name: union_tables
     description: '{{ doc("union_tables")}}'
+  - name: get_dates
+    description: '{{ doc("get_dates") }}'
+    arguments:
+      - name: year
+        type: int
+        description: Optional. The year to use for the date range. Defaults to the current year minus one day.
+      - name: month
+        type: int
+        description: Optional. The month to use for the date range. Defaults to the current month minus one day.
+    return_value:
+      type: list
+      description: A list containing two datetime objects - the start date and end date of the specified month.
+
+  - name: get_start_date
+    description: '{{ doc("get_start_date") }}'
+    return_value:
+      type: datetime
+      description: The start date of the month, as returned by the get_dates macro.
+
+  - name: get_end_date
+    description: '{{ doc("get_end_date") }}'
+    return_value:
+      type: datetime
+      description: The end date of the month (first day of the next month), as returned by the get_dates macro.

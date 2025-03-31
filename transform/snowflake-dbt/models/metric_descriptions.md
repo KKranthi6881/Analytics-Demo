@@ -420,3 +420,7 @@ The main motivation for introducing this column is for a few reasons:
 {% docs pipeline_schedules_all_time_user_desc %}
   Distinct users creating pipeline schedules [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_all/20210216175535_ci_pipeline_schedules.yml)
 {% enddocs %}
+
+{% docs ci_builds_28_days_event_post_16_9_desc %}
+  Monthly count of ci builds created across all projects and project types. This metric has the "16_9" naming convention because it is a replacement for an existing database metric, and the new metric was implemented in milestone 16.9 [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/count_total_create_ci_build_monthly.yml)
+{% enddocs %}

@@ -178,6 +178,150 @@ models:
       - name: type_of_arr_change
         description: ' {{ doc("type_of_arr_change") }} '
   
+  - name: prep_charge_mrr_daily_with_namespace_and_installation
+    description: '{{ doc("prep_charge_mrr_daily_with_namespace_and_installation") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - date_actual
+              - dim_charge_id
+              - dim_subscription_id
+              - dim_namespace_id
+              - dim_installation_id
+    columns:
+      - name: date_actual
+        description: Date the charge/mrr was effective
+      - name: subscription_name
+        description: ' {{ doc("subscription_name") }} ' 
+      - name: subscription_name_slugify
+        description: ' {{ doc("original_subscription_name_slugify") }} '
+      - name: subscription_version
+        description: ' {{ doc("subscription_version") }} '
+      - name: subscription_created_by_id
+        description: User id for the person who created the subscription
+      - name: rate_plan_charge_number
+        description: ' {{ doc("rate_plan_charge_number") }} '
+      - name: rate_plan_charge_version
+        description: ' {{ doc("rate_plan_charge_version") }} '
+      - name: rate_plan_charge_segment
+        description: ' {{ doc("rate_plan_charge_segment") }} '
+      - name: dim_charge_id
+        description: ' {{ doc("dim_charge_id") }} '
+      - name: dim_product_detail_id
+        description: ' {{ doc("dim_product_detail_id") }} '
+      - name: dim_amendment_id_charge
+        description: ' {{ doc("dim_amendment_id_charge") }} '
+      - name: dim_subscription_id
+        description: ' {{ doc("dim_subscription_id") }} '
+      - name: dim_billing_account_id
+        description: ' {{ doc("dim_billing_account_id") }} '
+      - name: dim_crm_account_id
+        description: ' {{ doc("dim_crm_account_id") }} '
+      - name: dim_parent_crm_account_id
+        description: ' {{ doc("dim_parent_crm_account_id") }} '
+      - name: dim_order_id
+        description: ' {{ doc("dim_order_id") }} '
+      - name: effective_start_date_id
+        description: ' {{ doc("effective_start_date_id") }} '
+      - name: effective_end_date_id
+        description: ' {{ doc("effective_end_date_id") }} '
+      - name: subscription_status
+        description: ' {{ doc("subscription_status") }} '
+      - name: rate_plan_name
+        description: ' {{ doc("rate_plan_name") }} '
+      - name: rate_plan_charge_name
+        description: ' {{ doc("rate_plan_charge_name") }} '
+      - name: rate_plan_charge_description
+        description: ' {{ doc("rate_plan_charge_description") }} '
+      - name: is_last_segment
+        description: ' {{ doc("is_last_segment") }} '
+      - name: discount_level
+        description: ' {{ doc("discount_level") }} '
+      - name: charge_type
+        description: ' {{ doc("charge_type") }} '
+      - name: rate_plan_charge_amendement_type
+        description: ' {{ doc("rate_plan_charge_amendement_type") }} '
+      - name: unit_of_measure
+        description: ' {{ doc("unit_of_measure") }} '
+      - name: is_paid_in_full
+        description: ' {{ doc("is_paid_in_full") }} '
+      - name: months_of_future_billings
+        description: ' {{ doc("months_of_future_billings") }} '
+      - name: is_included_in_arr_calc
+        description: ' {{ doc("is_included_in_arr_calc") }} '
+      - name: subscription_start_date
+        description: ' {{ doc("subscription_start_date") }} '
+      - name: subscription_end_date
+        description: ' {{ doc("subscription_end_date") }} '
+      - name: effective_start_date
+        description: ' {{ doc("effective_start_date") }} '
+      - name: effective_end_date
+        description: ' {{ doc("effective_end_date") }} '
+      - name: effective_start_month
+        description: ' {{ doc("effective_start_month") }} '
+      - name: effective_end_month
+        description: ' {{ doc("effective_end_month") }} '
+      - name: charged_through_date
+        description: ' {{ doc("charged_through_date") }} '
+      - name: charge_created_date
+        description: ' {{ doc("charge_created_date") }} '
+      - name: charge_created_datetime
+        description: ' {{ doc("charge_created_datetime") }} '
+      - name: charge_updated_date
+        description: ' {{ doc("charge_updated_date") }} '
+      - name: charge_term
+        description: ' {{ doc("charge_term") }} '
+      - name: billing_period
+        description: ' {{ doc("billing_period") }} '
+      - name: mrr
+        description: ' {{ doc("mrr") }} '
+      - name: previous_mrr_calc
+        description: ' {{ doc("previous_mrr_calc") }} '
+      - name: previous_mrr
+        description: ' {{ doc("previous_mrr") }} '
+      - name: delta_mrr_calc
+        description: ' {{ doc("delta_mrr_calc") }} '
+      - name: delta_mrr
+        description: ' {{ doc("delta_mrr") }} '
+      - name: delta_mrc
+        description: ' {{ doc("delta_mrc") }} '
+      - name: arr
+        description: ' {{ doc("arr") }} '
+      - name: previous_arr
+        description: ' {{ doc("previous_arr") }} '
+      - name: delta_arc
+        description: ' {{ doc("delta_arc") }} '
+      - name: delta_arr
+        description: ' {{ doc("delta_arr") }} '
+      - name: list_price
+        description: ' {{ doc("list_price") }} '
+      - name: extended_list_price
+        description: ' {{ doc("extended_list_price") }} '
+      - name: quantity
+        description: ' {{ doc("quantity") }} '
+      - name: previous_quantity_calc
+        description: ' {{ doc("previous_quantity_calc") }} '
+      - name: previous_quantity
+        description: ' {{ doc("previous_quantity") }} '
+      - name: delta_quantity_calc
+        description: ' {{ doc("delta_quantity_calc") }} '
+      - name: delta_quantity
+        description: ' {{ doc("delta_quantity") }} '
+      - name: tcv
+        description: ' {{ doc("tcv") }} '
+      - name: delta_tcv
+        description: ' {{ doc("delta_tcv") }} '
+      - name: estimated_total_future_billings
+        description: ' {{ doc("estimated_total_future_billings") }} '
+      - name: is_manual_charge
+        description: ' {{ doc("is_manual_charge") }} '
+      - name: type_of_arr_change
+        description: ' {{ doc("type_of_arr_change") }} '
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+  
   - name: prep_crm_account
     description: '{{ doc("prep_crm_account") }}'
     columns:
@@ -221,157 +365,151 @@ models:
 
   - name: prep_crm_opportunity
     description: '{{ doc("prep_crm_opportunity") }}'
-    latest_version: 2
-    versions:
-      - v: 2
-        data_tests:
-          - dbt_utils.unique_combination_of_columns:
-                combination_of_columns:
-                  - dim_crm_opportunity_id
-                  - snapshot_id
-      - v: 1
-        data_tests:
-          - dbt_utils.unique_combination_of_columns:
-              combination_of_columns:
-                - dim_crm_opportunity_id
-                - snapshot_id
-                - is_live
-        columns:
-          - name: next_steps
-            description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
-          - name: auto_renewal_status
-            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
-          - name: qsr_notes
-            description: '{{ doc("qsr_notes") }}'
-          - name: qsr_status  
-            description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
-          - name: manager_confidence
-          - name: renewal_risk_category
-            description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
-          - name: renewal_swing_arr
-            description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
-          - name: renewal_manager
-            description:  Renewals Manager supporting this Opportunity
-          - name: renewal_forecast_health
-            description: Red, Yellow, Green health rating based on the Net ARR field
-          - name: cycle_time_in_days
-            description: '{{ doc("cycle_time_in_days") }}'
-          - name: ptc_predicted_arr
-            description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
-          - name: ptc_predicted_renewal_risk_category
-            description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
-          - name: created_arr 
-            description: >
-              Created ARR associated with the opportunity. The opportunity needs to be eligible, so is_net_arr_pipeline_created needs to be true.
-          - name: closed_won_opps
-            description: > 
-              The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and 
-              eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
-          - name: closed_opps
-            description: >
-              The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), 
-              encompassing both won and lost deals, or sets to 0 if not eligible.
-          - name: closed_net_arr
-            description: >
-              The closed_net_arr field calculates the total Net ARR for deals that closed, regardless of won or loss status
-          - name: created_arr_in_snapshot_quarter
-            description: >
-              This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
-              indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise.
-          - name: closed_won_opps_in_snapshot_quarter
-            description: >
-              This field counts the number of opportunities that were closed as won (is_closed_won = TRUE) and are eligible for win rate
-              calculation (is_win_rate_calc = TRUE) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
-              If these conditions are not met, the value is set to 0. 
-          - name: closed_opps_in_snapshot_quarter
-            description: >
-              This field tallies the number of opportunities that were closed (regardless of being won or lost) and are eligible for win rate calculation 
-              (is_win_rate_calc = TRUE) within the snapshot's fiscal quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
-          - name: closed_net_arr_in_snapshot_quarter
-            description: > 
-              Calculates the total Net ARR from deals eligible for win rate calculation (is_win_rate_calc = TRUE), 
-              using calculated_deal_count multiplied by net_arr. If not eligible, the value is 0. 
-          - name: booked_net_arr_in_snapshot_quarter
-            description: > 
-              This field computes the Net ARR for opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
-              that are either won (is_won = 1) or are renewals marked as lost (is_renewal = 1 AND is_lost = 1). 
-              It reflects the ARR booked through new wins and renewal scenarios within the quarter.
-          - name: created_deals_in_snapshot_quarter
-            description: > 
-              This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
-              indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise
-          - name: cycle_time_in_days_in_snapshot_quarter
-            description: >
-              Number of days since created date of opportunity until its closure. For renewal opportunities created date = ARR created date. Only opportunities
-              that close within a snapshot quarter
-          - name: booked_deal_count_in_snapshot_quarter
-            description: >
-              This field computes the Net ARR for won opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
-              where the fpa_master_bookings flag = TRUE.
-          - name: open_1plus_net_arr_in_snapshot_quarter
-            description: >
-              Open Net ARR that's expecting to close in the snapshot quarter. It should decrease over time as the end of quarter approaches.
-          - name: open_1plus_deal_count_in_snapshot_quarter
-            description: >
-              Open deals that are expecting to close in the snapshot quarter. It should decrease over time as the end of quarter approaches.
-          - name: positive_booked_deal_count_in_snapshot_quarter
-            description: >
-              Opportunities that were won this quarter where the ARR is greater than 0
-          - name: positive_booked_net_arr_in_snapshot_quarter
-            description: >
-              ARR that was won this quarter where the ARR for the opportunity is greater than 0
-          - name: positive_open_deal_count_in_snapshot_quarter
-            description: >
-              Opportunities that are open and expected to close this quarter where the ARR for the opportunity is greater than 0
-          - name: positive_open_net_arr_in_snapshot_quarter
-            description: >
-              ARR that is open and expected to close this quarter where the ARR for the opportunity is greater than 0
-          - name: closed_deals_in_snapshot_quarter
-            description: >
-              Count of all closed opportunities (lost and won)
-          - name: closed_net_arr_in_snapshot_quarter
-            description: >
-              Sum of ARR from all closed opportunities (lost and won)
-          - name: sales_qualified_source_live
-            description: >
-              Sales qualified source from the live data 
-          - name: sales_qualified_source_grouped_live
-            description: >
-              Sales qualified source grouped from the live data 
-          - name: is_edu_oss_live
-            description: >
-              is_edu_oss flag from the live data 
-          - name: opportunity_category_live
-            description: >
-              Opportunity category from the live data 
-          - name: is_jihu_account_live
-            description: >
-              is_jihu_account flag from the live data 
-          - name: deal_path_live
-            description: >
-              Deal Path from the live data 
-          - name: parent_crm_account_geo_live
-            description: >
-              Parent Geo from the live data 
-          - name: order_type_live
-            description: >
-              Order type stamped from the live data 
-          - name: order_type_grouped_live
-            description: >
-              Order type (stamped) grouped from the live data 
-          - name: professional_services_value
-            description: >
-              Amount on an opportunity that is from Professional Services only
-          - name: edu_services_value
-            description: >
-              Amount on an opportunity that is from Educational Services only
-          - name: investment_services_value
-            description: >
-              Amount on an opportunity that is from Investment Services only
-          - name: startup_type
-            description: Indicates what type of startup opportunity (Seed vs. Early Stage)
-          - name: number_of_sa_activity_tasks
-            description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - dim_crm_opportunity_id
+              - snapshot_id
+    columns:
+      - name: next_steps
+        description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+      - name: auto_renewal_status
+        description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+      - name: qsr_notes
+        description: '{{ doc("qsr_notes") }}'
+      - name: qsr_status  
+        description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
+      - name: manager_confidence
+      - name: renewal_risk_category
+        description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+      - name: renewal_swing_arr
+        description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+      - name: renewal_manager
+        description:  Renewals Manager supporting this Opportunity
+      - name: renewal_forecast_health
+        description: Red, Yellow, Green health rating based on the Net ARR field
+      - name: cycle_time_in_days
+        description: '{{ doc("cycle_time_in_days") }}'
+      - name: ptc_predicted_arr
+        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+      - name: ptc_predicted_renewal_risk_category
+        description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+      - name: created_arr 
+        description: >
+          Created ARR associated with the opportunity. The opportunity needs to be eligible, so is_net_arr_pipeline_created needs to be true.
+      - name: closed_won_opps
+        description: > 
+          The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and 
+          eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
+      - name: closed_opps
+        description: >
+          The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), 
+          encompassing both won and lost deals, or sets to 0 if not eligible.
+      - name: closed_net_arr
+        description: >
+          The closed_net_arr field calculates the total Net ARR for deals that closed, regardless of won or loss status
+      - name: created_arr_in_snapshot_quarter
+        description: >
+          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
+          indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise.
+      - name: closed_won_opps_in_snapshot_quarter
+        description: >
+          This field counts the number of opportunities that were closed as won (is_closed_won = TRUE) and are eligible for win rate
+          calculation (is_win_rate_calc = TRUE) within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
+          If these conditions are not met, the value is set to 0. 
+      - name: closed_opps_in_snapshot_quarter
+        description: >
+          This field tallies the number of opportunities that were closed (regardless of being won or lost) and are eligible for win rate calculation 
+          (is_win_rate_calc = TRUE) within the snapshot's fiscal quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date). 
+      - name: closed_net_arr_in_snapshot_quarter
+        description: > 
+          Calculates the total Net ARR from deals eligible for win rate calculation (is_win_rate_calc = TRUE), 
+          using calculated_deal_count multiplied by net_arr. If not eligible, the value is 0. 
+      - name: booked_net_arr_in_snapshot_quarter
+        description: > 
+          This field computes the Net ARR for opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
+          that are either won (is_won = 1) or are renewals marked as lost (is_renewal = 1 AND is_lost = 1). 
+          It reflects the ARR booked through new wins and renewal scenarios within the quarter.
+      - name: created_deals_in_snapshot_quarter
+        description: > 
+          This field computes the running sum of Net ARR for opportunities created within the same fiscal quarter as the snapshot, 
+          indicated by is_net_arr_pipeline_created = 1, or assigns 0 otherwise
+      - name: cycle_time_in_days_in_snapshot_quarter
+        description: >
+          Number of days since created date of opportunity until its closure. For renewal opportunities created date = ARR created date. Only opportunities
+          that close within a snapshot quarter
+      - name: booked_deal_count_in_snapshot_quarter
+        description: >
+          This field computes the Net ARR for won opportunities within the snapshot quarter (snapshot_fiscal_quarter_date = close_fiscal_quarter_date) 
+          where the fpa_master_bookings flag = TRUE.
+      - name: open_1plus_net_arr_in_snapshot_quarter
+        description: >
+          Open Net ARR that's expecting to close in the snapshot quarter. It should decrease over time as the end of quarter approaches.
+      - name: open_1plus_deal_count_in_snapshot_quarter
+        description: >
+          Open deals that are expecting to close in the snapshot quarter. It should decrease over time as the end of quarter approaches.
+      - name: positive_booked_deal_count_in_snapshot_quarter
+        description: >
+          Opportunities that were won this quarter where the ARR is greater than 0
+      - name: positive_booked_net_arr_in_snapshot_quarter
+        description: >
+          ARR that was won this quarter where the ARR for the opportunity is greater than 0
+      - name: positive_open_deal_count_in_snapshot_quarter
+        description: >
+          Opportunities that are open and expected to close this quarter where the ARR for the opportunity is greater than 0
+      - name: positive_open_net_arr_in_snapshot_quarter
+        description: >
+          ARR that is open and expected to close this quarter where the ARR for the opportunity is greater than 0
+      - name: closed_deals_in_snapshot_quarter
+        description: >
+          Count of all closed opportunities (lost and won)
+      - name: closed_net_arr_in_snapshot_quarter
+        description: >
+          Sum of ARR from all closed opportunities (lost and won)
+      - name: sales_qualified_source_live
+        description: >
+          Sales qualified source from the live data 
+      - name: sales_qualified_source_grouped_live
+        description: >
+          Sales qualified source grouped from the live data 
+      - name: is_edu_oss_live
+        description: >
+          is_edu_oss flag from the live data 
+      - name: opportunity_category_live
+        description: >
+          Opportunity category from the live data 
+      - name: is_jihu_account_live
+        description: >
+          is_jihu_account flag from the live data 
+      - name: deal_path_live
+        description: >
+          Deal Path from the live data 
+      - name: parent_crm_account_geo_live
+        description: >
+          Parent Geo from the live data 
+      - name: order_type_live
+        description: >
+          Order type stamped from the live data 
+      - name: order_type_grouped_live
+        description: >
+          Order type (stamped) grouped from the live data 
+      - name: professional_services_value
+        description: >
+          Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: >
+          Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: >
+          Amount on an opportunity that is from Investment Services only
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: number_of_sa_activity_tasks
+        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
+      - name: sales_qualified_source_name_simplified
+        description: A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
+      - name: dim_sales_qualified_source_id_simplified
+        description: An ID based on the sales_qualified_source_name_simplified field. This allows a join to dim_sales_qualified_source using the grouped value
 
   - name: prep_crm_opportunity_live
     description: '{{ doc("prep_crm_opportunity_live") }}'
@@ -678,6 +816,19 @@ models:
       - name: xdr_net_arr_stage_1
       - name: xdr_net_arr_stage_3
       - name: _last_dbt_run
+
+  - name: prep_crm_opportunity_order_type_decommissioned_opportunity_ids
+    description: '{{ doc("prep_crm_opportunity_order_type_decommissioned_opportunity_ids") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - opportunity_id
+            - dbt_valid_from     
+    columns:
+      - name: opportunity_id
+      - name: order_type_of_decommissioned_opportunity
+      - name: dbt_valid_from
+      - name: dbt_valid_to
 
   - name: prep_crm_opportunity_calcs
     description: '{{ doc("prep_crm_opportunity_calcs") }}'
@@ -1802,3 +1953,251 @@ models:
         description: The Sales Dev Rep's role hierarchy level 3
       - name: sales_dev_rep_user_role_hierarchy_fiscal_year
         description: The fiscal year of the snapshotted Sales Dev Rep role hierarchy being used. 
+  - name: prep_zendesk_users_masked_source  
+    description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
+    columns:
+      - name: user_id
+        description: Unique identifier for the Zendesk user
+        tests:
+          - not_null
+          - unique
+      - name: organization_id
+      - name: name
+        description: Full name of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: email
+        description: Email address of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: phone
+        description: Phone number of the Zendesk user
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: is_restricted_agent
+        description: Boolean flag indicating if the user is a restricted agent (TRUE if the agent has restrictions on access)
+      - name: role
+        description: Role of the user in Zendesk (e.g., admin, agent, end-user)
+      - name: is_suspended
+        description: Boolean flag indicating if the user account is suspended (TRUE if the user is suspended)
+      - name: time_zone
+        description: Time zone setting of the Zendesk user
+      - name: user_region
+        description: Region where the user is located
+        meta:
+           masking_policy: sensitive_pii_data_viewer
+      - name: tags
+        description: Array of tags associated with the Zendesk user, NULL if no tags are present
+      - name: sfdc_account_id
+        description: Salesforce Account ID associated with the organization
+      - name: organization_name
+        description: Name of the organization the user belongs to
+      - name: created_at
+        description: Timestamp when the Zendesk user was created
+        tests:
+          - not_null
+      - name: updated_at
+        description: Timestamp when the Zendesk user was last updated
+        tests:
+          - not_null
+  - name: prep_current_hierarchy
+    description: This model creates a comprehensive hierarchical view of the organizational structure from Workday HCM data.
+      It builds a 10-level deep hierarchy of supervisory organizations, mapping each team to its superior teams
+      and capturing team details and manager information at each level.
+    
+    columns:
+      - name: team_id
+        description: Unique identifier for the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_code
+        description: Code identifier for the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_name
+        description: Name of the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_manager_employee_id
+        description: Employee ID of the team manager
+
+      - name: team_manager_name
+        description: Full name of the team manager
+
+      - name: is_team_active
+        description: Boolean flag indicating if the team is currently active
+        tests:
+          - not_null
+
+      - name: hierarchy_level
+        description: Numeric value (1-10) indicating the depth of the team in the organizational hierarchy
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+      # Level 1 (Top level) information
+      - name: lvl_1_team_name
+        description: Name of the level 1 (top level) team in the hierarchy
+
+      - name: lvl_1_team_manager_name
+        description: Name of the level 1 team manager
+
+      - name: lvl_1_team_manager_employee_id
+        description: Employee ID of the level 1 team manager
+
+      - name: lvl_1_team_code
+        description: Code of the level 1 team
+
+      - name: lvl_1_team_id
+        description: ID of the level 1 team
+
+      # Level 2 information
+      - name: lvl_2_team_name
+        description: Name of the level 2 team in the hierarchy
+
+      - name: lvl_2_team_manager_name
+        description: Name of the level 2 team manager
+
+      - name: lvl_2_team_manager_employee_id
+        description: Employee ID of the level 2 team manager
+
+      - name: lvl_2_team_code
+        description: Code of the level 2 team
+
+      - name: lvl_2_team_id
+        description: ID of the level 2 team
+
+      # Level 3 information
+      - name: lvl_3_team_name
+        description: Name of the level 3 team in the hierarchy
+
+      - name: lvl_3_team_manager_name
+        description: Name of the level 3 team manager
+
+      - name: lvl_3_team_manager_employee_id
+        description: Employee ID of the level 3 team manager
+
+      - name: lvl_3_team_code
+        description: Code of the level 3 team
+
+      - name: lvl_3_team_id
+        description: ID of the level 3 team
+
+      # Level 4 information
+      - name: lvl_4_team_name
+        description: Name of the level 4 team in the hierarchy
+
+      - name: lvl_4_team_manager_name
+        description: Name of the level 4 team manager
+
+      - name: lvl_4_team_manager_employee_id
+        description: Employee ID of the level 4 team manager
+
+      - name: lvl_4_team_code
+        description: Code of the level 4 team
+
+      - name: lvl_4_team_id
+        description: ID of the level 4 team
+
+      # Level 5 information
+      - name: lvl_5_team_name
+        description: Name of the level 5 team in the hierarchy
+
+      - name: lvl_5_team_manager_name
+        description: Name of the level 5 team manager
+
+      - name: lvl_5_team_manager_employee_id
+        description: Employee ID of the level 5 team manager
+
+      - name: lvl_5_team_code
+        description: Code of the level 5 team
+
+      - name: lvl_5_team_id
+        description: ID of the level 5 team
+
+      # Level 6 information
+      - name: lvl_6_team_name
+        description: Name of the level 6 team in the hierarchy
+
+      - name: lvl_6_team_manager_name
+        description: Name of the level 6 team manager
+
+      - name: lvl_6_team_manager_employee_id
+        description: Employee ID of the level 6 team manager
+
+      - name: lvl_6_team_code
+        description: Code of the level 6 team
+
+      - name: lvl_6_team_id
+        description: ID of the level 6 team
+
+      # Level 7 information
+      - name: lvl_7_team_name
+        description: Name of the level 7 team in the hierarchy
+
+      - name: lvl_7_team_manager_name
+        description: Name of the level 7 team manager
+
+      - name: lvl_7_team_manager_employee_id
+        description: Employee ID of the level 7 team manager
+
+      - name: lvl_7_team_code
+        description: Code of the level 7 team
+
+      - name: lvl_7_team_id
+        description: ID of the level 7 team
+
+      # Level 8 information
+      - name: lvl_8_team_name
+        description: Name of the level 8 team in the hierarchy
+
+      - name: lvl_8_team_manager_name
+        description: Name of the level 8 team manager
+
+      - name: lvl_8_team_manager_employee_id
+        description: Employee ID of the level 8 team manager
+
+      - name: lvl_8_team_code
+        description: Code of the level 8 team
+
+      - name: lvl_8_team_id
+        description: ID of the level 8 team
+
+      # Level 9 information
+      - name: lvl_9_team_name
+        description: Name of the level 9 team in the hierarchy
+
+      - name: lvl_9_team_manager_name
+        description: Name of the level 9 team manager
+
+      - name: lvl_9_team_manager_employee_id
+        description: Employee ID of the level 9 team manager
+
+      - name: lvl_9_team_code
+        description: Code of the level 9 team
+
+      - name: lvl_9_team_id
+        description: ID of the level 9 team
+
+      # Level 10 information
+      - name: lvl_10_team_name
+        description: Name of the level 10 team in the hierarchy
+
+      - name: lvl_10_team_manager_name
+        description: Name of the level 10 team manager
+
+      - name: lvl_10_team_manager_employee_id
+        description: Employee ID of the level 10 team manager
+
+      - name: lvl_10_team_code
+        description: Code of the level 10 team
+
+      - name: lvl_10_team_id
+        description: ID of the level 10 team
+
+
+    

@@ -20,7 +20,6 @@ tables:
       , name
       , options
       , allow_failure
-      , stage
       , trigger_request_id
       , stage_idx
       , tag

@@ -2813,6 +2813,12 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs model_provider %}
+
+Source of the model (Amazon Q, self-hosted, etc.)
+
+{% enddocs %}
+
 {% docs interface %}
 
 Interface where the Snowplow request originates from, e.g. Duo Chat
@@ -2927,13 +2933,13 @@ Flag indicating the Snowplow event includes fields from the [Code Suggestions Co
 
 {% enddocs %}
 
-{% docs code_suggestions_model_engine %}
+{% docs model_engine %}
 
 Model engine used for the completions.
 
 {% enddocs %}
 
-{% docs code_suggestions_model_name %}
+{% docs model_name %}
 
 Model name used for the completions.
 
@@ -3061,9 +3067,9 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_resolution_strategy %}
+{% docs code_suggestions_resolution_strategies %}
 
-Strategy used to resolve the context item
+Strategies used to resolve the context item
 
 {% enddocs %}
 
@@ -3073,15 +3079,21 @@ The count of context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_input_tokens %}
+{% docs input_tokens %}
 
 Total tokens used in request to model provider
 
 {% enddocs %}
 
-{% docs code_suggestions_output_tokens %}
+{% docs output_tokens %}
 
 Total output tokens received from model provider
+
+{% enddocs %}
+
+{% docs total_tokens %}
+
+Sum of total output tokens received from model provider and total input tokens used in request to model provider
 
 {% enddocs %}
 
@@ -3464,6 +3476,14 @@ Flag indicates if any namespace associated with the Code Suggestion is internal.
 
 {% enddocs %}
 
+{% docs code_suggestions_installation_is_internal %}
+
+Flag indicates if any installation associated with the Code Suggestion is internal to GitLab. Since a Code Suggestion event can be associated with multiple installations (stored in the `dim_installation_ids` array), we evaluate all installations to determine if any are internal.
+
+This flag is derived from the `is_internal` column in the `dim_installation` table and is set to TRUE if at least one installation ID in the array matches an entry in the `internal_gitlab_installations` seed.
+
+{% enddocs %}
+
 {% docs code_suggestions_suggestion_id %}
 
 The unique identifier for the code suggestion. Appears as `event_label` on the Snowplow events
@@ -3656,33 +3676,27 @@ Calculated field based on the [mapping](https://gitlab.com/gitlab-org/gitlab/-/b
 
 {% enddocs %}
 
-{% docs cloud_connector_environment_name %}
-
-Name of the source environment, such as `production` or `staging`
-
-{% enddocs %}
-
-{% docs cloud_connector_backend %}
+{% docs cloud_connector_backend_services %}
 
 Name of the backend who is serving the feature.
 
 {% enddocs %}
 
-{% docs cloud_connector_feature_name %}
+{% docs cloud_connector_feature_category %}
 
 Name of the cloud connector feature such as code_suggestions, duo_chat etc.
-
-{% enddocs %}
-
-{% docs cloud_connector_bundled_with_add_on_name %}
-
-Name of the add-on under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
 
 {% enddocs %}
 
 {% docs cloud_connector_unit_primitive_name %}
 
 Name of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_description %}
+
+Description of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
 
 {% enddocs %}
 
@@ -3701,6 +3715,53 @@ Minimum required GitLab version to use the feature.
 {% docs cloud_connector_min_gitlab_version_for_free_access %}
 
 Minimum required GitLab version to use the feature during free_access period (beta). If it's not set, the feature is available for all GitLab versions.
+
+{% enddocs %}
+{% docs cloud_connector_engineering_group %}
+
+Engineering group who maintains the unit primitive.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_license_types %}
+
+Name of the license(s) under which the group of unit primitives are bundled and sold together.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_add_ons %}
+
+Name of the add-on(s) under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
+
+{% enddocs %}
+
+{% docs cloud_connector_documentation_url %}
+
+URL linking to unit primitive documentation.
+
+{% enddocs %}
+
+{% docs cloud_connector_introduced_by_url %}
+
+URL linking to MR where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_issue_url %}
+
+URL linking to issue where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecated_by_url %}
+
+URL linking to MR where unit primitive was deprecated
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecation_message %}
+
+ Describes unit primitive deprecation
 
 {% enddocs %}
 
@@ -4110,7 +4171,7 @@ Coalesced `Duo Pro Billable Users` count from multiple sources in priority order
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4134,7 +4195,7 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4159,5 +4220,459 @@ Name of the pipeline. Populated only for internal pipelines.
 {% docs finance_pl_category %}
 
 Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
+
+{% enddocs %}
+
+{% docs finance_pl_percent %}
+
+Percent of net cost in GCP attributed to a P&L category for Profit & Loss reporting based on usage.
+
+{% enddocs %}
+
+{% docs commit_count %}
+
+Total commits associated with a project
+
+{% enddocs %}
+
+{% docs storage_size %}
+
+Amount of storage used by a project
+
+{% enddocs %}
+
+{% docs repository_size %}
+
+Total repository size of a project
+
+{% enddocs %}
+
+{% docs container_registry_size %}
+
+Total container registry size of a project
+
+{% enddocs %}
+
+{% docs lfs_objects_size %}
+
+Total Git Large Files size of a project
+
+{% enddocs %}
+
+{% docs build_artifacts_size %}
+
+Total build artifacts size of a project
+
+{% enddocs %}
+
+{% docs packages_size %}
+
+Total packages size of a project
+
+{% enddocs %}
+
+{% docs wiki_size %}
+
+Total wiki size of a project
+
+{% enddocs %}
+
+{% docs shared_runners_seconds %}
+
+Number of shared runner seconds used by a project
+
+{% enddocs %}
+
+{% docs build_artifacts_gb %}
+
+Total build artifacts size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs repo_size_gb %}
+
+Total repository size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs container_registry_gb %}
+
+Total container registry size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs scheduling_type %}
+
+[Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
+
+{% enddocs %}
+
+{% docs dim_ci_build_id %}
+
+Unique identifier of a CI build
+
+{% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+Unique identifier of a CI runner
+
+{% enddocs %}
+
+{% docs dim_ci_pipeline_id %}
+
+Unique identifier of a CI pipeline
+
+{% enddocs %}
+
+{% docs dim_ci_stage_id %}
+
+Unique identifier of a CI stage
+
+{% enddocs %}
+
+{% docs ci_build_created_date %}
+
+Date a CI build was created
+
+{% enddocs %}
+
+{% docs ci_build_created_date_id %} 
+
+Date id a CI build was created which can be joined to `dim_date`
+
+{% enddocs %}
+
+{% docs ci_build_start_date %} 
+
+Date a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_started_at %} 
+
+Time a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_finished_at %} 
+
+Time a CI build finished running
+
+{% enddocs %}
+
+{% docs ci_pipeline_created_at %} 
+
+Time a CI pipeline was created
+
+{% enddocs %}
+
+{% docs ci_build_duration_in_s %} 
+
+Difference between the CI build's start and finish time, in seconds
+
+{% enddocs %}
+
+{% docs public_projects_minutes_cost_factor %} 
+
+Cost factor for public projects for CI runners
+
+{% enddocs %}
+
+{% docs private_projects_minutes_cost_factor %} 
+
+Cost factor for private projects for CI runners
+
+{% enddocs %}
+
+{% docs is_paid_by_gitlab %} 
+
+Flag indicating if a CI runner is internal, thus paid for by GitLab
+
+{% enddocs %}
+
+{% docs project_visibility_level %} 
+
+Visibility (public/private/etc.) of a project
+
+{% enddocs %}
+
+{% docs project_path %} 
+
+Path of a GitLab project
+
+{% enddocs %}
+
+{% docs ci_pipeline_source %} 
+
+Source of a CI pipeline (ex. push, merge, trigger, etc.)
+
+{% enddocs %}
+
+{% docs ultimate_parent_plan_title %} 
+
+GitLab plan of a namespace's ultimate parent
+
+{% enddocs %}
+
+{% docs date_actual %}
+
+Date written in YYYY-MM-DD format
+
+{% enddocs %}
+
+{% docs gcp_project_id %}
+
+The ID of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_name %}
+
+The name of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_labels %}
+
+Labels associated with a GCP line item related to the project
+
+{% enddocs %}
+
+{% docs gcp_service_description %}
+
+The Google Cloud service that reported the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_sku_id %}
+
+The ID of the resource used by the service in GCP.
+
+{% enddocs %}
+
+{% docs gcp_sku_description %}
+
+A description of the resource type used by the service. For example, a resource type for Cloud Storage is Standard Storage US.
+
+{% enddocs %}
+
+{% docs gcp_infra_label %}
+
+Infrastructure label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_env_label %}
+
+Environment label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_runner_label %}
+
+Runner label used in GCP 
+
+{% enddocs %}
+
+{% docs gcp_full_path %}
+
+Full path of the GCP project
+
+{% enddocs %}
+
+{% docs gcp_usage_unit %}
+
+The base unit in which resource usage is measured. For example, the base unit for standard storage is byte-seconds.
+
+{% enddocs %}
+
+{% docs gcp_pricing_unit %}
+
+The unit in which resource usage is measured, according to the Cloud Billing Catalog API.
+
+{% enddocs %}
+
+{% docs gcp_from_mapping %}
+
+Helper dimension to track where allocation splits come from in GCP Billing allocation pipeline
+
+{% enddocs %}
+
+{% docs gcp_usage_start_time %}
+
+The start time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_end_time %}
+
+The end time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_amount %}
+
+The quantity of usage unit used in Google Cloud
+
+{% enddocs %}
+
+{% docs gcp_usage_amount_in_pricing_units %}
+
+The quantity of pricing unit used in GCP service
+
+{% enddocs %}
+
+{% docs gcp_cost_before_credits %}
+
+The cost of the GCP usage before any credits, to a precision of up to six decimal places. To get the total cost including credits, any credits should be added to cost.
+
+{% enddocs %}
+
+{% docs gcp_net_cost %}
+
+Cost of GCP service usage after credits are applied
+
+{% enddocs %}
+
+{% docs gcp_product_component %}
+
+Field constructed based on the source of the allocation, infrastructure labels, or GCP project ids to group the allocated lines by product component.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_type %}
+
+Field constructed based on GCP service or SKU description to broadly group the allocated lines by a SKU used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_subtype %}
+
+Field constructed based on GCP service description to broadly group the allocated lines by a SKU subtype used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_level_0 %}
+
+First level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_1 %}
+
+Second level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_2 %}
+
+Third level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_3 %}
+
+Fourth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_4 %}
+
+Fifth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_folder_id %}
+
+Unique identifier of a GCP folder used to organize projects.
+
+{% enddocs %}
+
+{% docs gcp_folder_name %}
+
+Name of a GCP folder used to organize projects.
+
+{% enddocs %}
+
+{% docs gcp_resource_location %}
+
+Location of GCP usage at the level of a multi-region, country, region, or zone; or global for resources don't have a specific location.
+
+{% enddocs %}
+
+{% docs gcp_resource_zone %}
+
+When resource location is a zone, this field is the zone of GCP usage, e.g. us-central1-a.
+
+{% enddocs %}
+
+{% docs gcp_resource_region %}
+
+When GCP resource location is a region or zone, this field is the region of usage, e.g. us-central1.
+
+{% enddocs %}
+
+{% docs gcp_resource_country %}
+
+When GCP resource location is a country, region, or zone, this field is the country of usage, e.g. US.
+
+{% enddocs %}
+
+{% docs gcp_resource_labels %}
+
+The GCP label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_system_labels %}
+
+The GCP system-generated label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_currency %}
+
+The currency that the GCP cost is billed in.
+
+{% enddocs %}
+
+{% docs gcp_currency_conversion_rate %}
+
+The exchange rate from US dollars to the local currency used in GCP to determine costs. That is, cost ÷ currency_conversion_rate is the cost in US dollars.
+
+{% enddocs %}
+
+{% docs gcp_cost_type %}
+
+The type of cost this GCP line item represents: regular, tax, adjustment, or rounding error.
+
+{% enddocs %}
+
+{% docs gcp_credits %}
+
+Value of the credits associated with Google Cloud and Google Maps Platform SKUs
+
+{% enddocs %}
+
+{% docs gcp_service_id %}
+
+The ID of the GCP service that the usage is associated with.
+
+{% enddocs %}
+
+{% docs gcp_credit_description  %}
+
+The purpose or origin of the GCP credit
 
 {% enddocs %}

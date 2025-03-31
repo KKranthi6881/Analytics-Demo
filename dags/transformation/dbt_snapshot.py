@@ -42,6 +42,7 @@ from kube_secrets import (
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -71,6 +72,7 @@ task_secrets = [
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 ]
 
 
@@ -104,6 +106,10 @@ dbt_snapshot_cmd = f"""
     export SNOWFLAKE_TRANSFORM_WAREHOUSE="TRANSFORMING_L" &&
     dbt snapshot -s tag:daily --profiles-dir profile --exclude path:snapshots/zuora path:snapshots/sfdc path:snapshots/gitlab_dotcom ; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_gcp.py manifest;
+    curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
+    python ../../orchestration/upload_dbt_file_to_gcp.py catalog; 
+    python ../../orchestration/upload_dbt_file_to_gcp.py run_results;
     python ../../orchestration/upload_dbt_file_to_snowflake.py snapshots; exit $ret
 """
 

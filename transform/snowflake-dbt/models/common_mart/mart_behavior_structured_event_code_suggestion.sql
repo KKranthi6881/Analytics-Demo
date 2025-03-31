@@ -9,18 +9,52 @@
 {{ simple_cte([
     ('fct_behavior_structured_event_code_suggestion', 'fct_behavior_structured_event_code_suggestion'),
     ('dim_behavior_event', 'dim_behavior_event'),
-    ('dim_crm_account', 'dim_crm_account'),
-    ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot')
+    ('dim_crm_account', 'dim_crm_account')
 ]) }}
 ,
 {% if is_incremental() %}
+
+-- First, determine if any account names have changed
+{% set check_changes_query %}
+  WITH latest_snapshots AS (
+    SELECT
+      dim_crm_account_id,
+      crm_account_name,
+      parent_crm_account_name
+    FROM {{ ref('dim_crm_account') }} 
+  ),
+  existing_names AS (
+    SELECT DISTINCT
+      dim_crm_account_id,
+      crm_account_name,
+      parent_crm_account_name
+    FROM {{ this }}
+    WHERE dim_crm_account_id IS NOT NULL
+  ),
+  changes_check AS (
+    SELECT COUNT(*) > 0 AS has_changes
+    FROM latest_snapshots AS latest
+    INNER JOIN existing_names AS existing
+      ON latest.dim_crm_account_id = existing.dim_crm_account_id
+    WHERE
+      COALESCE(latest.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(latest.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+  )
+  SELECT has_changes FROM changes_check
+{% endset %}
+
+{% set has_changes = false %}
+{% set changes_result = run_query(check_changes_query) %}
+{% set has_changes = changes_result.columns[0].values()[0] %}
+
+-- Only generate account change CTEs if changes exist
+{% if has_changes %}
 latest_account_info AS (
   SELECT
     dim_crm_account_id,
     crm_account_name,
     parent_crm_account_name
   FROM dim_crm_account
-
 ),
 
 existing_account_names AS (
@@ -32,7 +66,6 @@ existing_account_names AS (
   WHERE dim_crm_account_id IS NOT NULL
 ),
 
--- Identify accounts with name changes that exist in our event data
 active_accounts_with_changes AS (
   SELECT DISTINCT
     latest.dim_crm_account_id
@@ -48,28 +81,12 @@ active_accounts_with_changes AS (
 ),
 
 records_to_update AS (
-
   SELECT behavior_structured_event_pk
   FROM {{ this }} AS existing
   INNER JOIN active_accounts_with_changes
-    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_id
-
+    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_ids
 ),
-
--- Simplified incremental logic
-incremental_filter AS (
-  -- Always include new events
-  SELECT behavior_structured_event_pk
-  FROM fct_behavior_structured_event_code_suggestion
-  WHERE behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
-  
-  UNION
-  
-  -- Include records that need name updates
-  SELECT behavior_structured_event_pk
-  FROM records_to_update
-),
-
+{% endif %}
 {% endif %}
 
 
@@ -84,10 +101,12 @@ code_suggestions_context AS (
     AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
     {% if is_incremental() %}
-      {% if is_incremental() %}
-        AND behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM incremental_filter)
-      {% endif %}
-
+      AND (
+        behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
+        {% if has_changes %}
+        OR behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM records_to_update)
+        {% endif %}
+      )
     {% endif %}
 
 ),

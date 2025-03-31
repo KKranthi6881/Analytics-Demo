@@ -1,7 +1,6 @@
 #!/bin/zsh
-# public/dbt/target
-RESULTS_PATH=/Users/pempey/repos/analytics/transform/snowflake-dbt/target
-#RESULTS_PATH=public/dbt/target
+
+RESULTS_PATH=public/dbt/target
 BUILD_RESULTS_FILE=$RESULTS_PATH/build_results.json
 CLONE_RESULTS_FILE=$RESULTS_PATH/clone_results.json
 
@@ -182,7 +181,6 @@ print_slowest_models() {
     append_message "| Model/Test | Status | Execution Time |"
     append_message "|------------|--------|----------------|"
     
-    # Modified jq query to filter for models with execution_time > time_threshold seconds
     jq -r --arg threshold "$time_threshold" '.results | map(select(.thread_id != "main" and (.unique_id | startswith("operation") | not) and .execution_time > ($threshold | tonumber))) | sort_by(.execution_time) | reverse | .[] | [
       (.unique_id | split(".") | .[2]),
       .status,

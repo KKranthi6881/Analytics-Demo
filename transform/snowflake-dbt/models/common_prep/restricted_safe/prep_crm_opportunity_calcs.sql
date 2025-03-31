@@ -94,7 +94,6 @@ calculations AS (
     updated_source_with_net_arr_logic.user_area_stamped                                                             AS crm_opp_owner_area_stamped,
     updated_source_with_net_arr_logic.user_business_unit_stamped                                                    AS crm_opp_owner_business_unit_stamped,
     updated_source_with_net_arr_logic.net_arr_updated                                                               AS raw_net_arr,
-    --updated_source_with_net_arr_logic.order_type_stamped                                                            AS order_type,
     updated_source_with_net_arr_logic.opportunity_term                                                              AS opportunity_term_base,
 
     -- Timestamp and Dates

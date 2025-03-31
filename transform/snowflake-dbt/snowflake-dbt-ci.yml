@@ -370,10 +370,21 @@ run_grants:
     # Otherwise run the job as usual
   - <<: *merge-request-or-tag
 
-post_comment_on_build:
+post_report_on_build:
   extends: .notification_job
-  #when: manual
   script:
     - unset GITLAB_ACCESS_TOKEN
     - transform/snowflake-dbt/parse_dbt_results.zsh > msg.txt
-    - transform/snowflake-dbt/post_comment.zsh "$(cat msg.txt)"
+    - transform/snowflake-dbt/post_dbt_report.zsh "$(cat msg.txt)"
+  rules:
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'
+      when: never
+
+clear_report:
+  extends: .notification_job
+  script:
+    - unset GITLAB_ACCESS_TOKEN
+    - transform/snowflake-dbt/clear_dbt_report.zsh
+  rules:
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /Suppress Results Report/'
+      when: always

@@ -36,10 +36,5 @@
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@iweeks",
-    updated_by="@kjpeguero",
-    created_date="2021-01-08",
-    updated_date="2023-10-27",
-  ) }}
+SELECT *
+FROM final

@@ -14,36 +14,55 @@
     LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
     LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM dim_date 
-  WHERE (day_of_fiscal_quarter = 4 OR (current_day_of_fiscal_quarter-1 < 4 AND fiscal_quarters_ago = 0))
-    AND date_day BETWEEN '2023-01-31' AND current_date-1
+  FROM common.dim_date 
+  WHERE (is_third_business_day_of_fiscal_quarter = 1 AND date_day <= current_date_actual) 
+  AND date_day BETWEEN '2023-01-31' AND current_date-1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
-  
-  UNION 
---Latest snapshot for current quarter
-  SELECT DISTINCT
-  date_day,
-  fiscal_year,
-  fiscal_quarter,
-  fiscal_quarter_name_fy
-  FROM dim_date 
-  WHERE day_of_fiscal_quarter > 4 
-    AND date_day = CURRENT_DATE-1
-  ORDER BY 1 DESC
+
+  ),
+
+  snapshot_qtd AS (
+
+    SELECT
+      date_day,
+      fiscal_year,
+      fiscal_quarter,
+      fiscal_quarter_name_fy,
+      day_of_fiscal_quarter_normalised
+    FROM common.dim_date 
+    WHERE (day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1  
+      AND date_day <= current_date_actual) 
+    AND date_day BETWEEN '2023-01-31' 
+    AND current_date-1
+
   ),
 
 opportunity_snapshot_base AS (
+
   SELECT
     snapshot.*,
     dim_date.day_of_fiscal_quarter_normalised    AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised       AS pipeline_created_day_of_fiscal_year_normalised
-  FROM mart_crm_opportunity_daily_snapshot        AS snapshot
+  FROM mart_crm_opportunity_daily_snapshot AS snapshot
   INNER JOIN snapshot_dates
     ON snapshot.snapshot_date = snapshot_dates.date_day
   LEFT JOIN dim_date 
     ON snapshot.pipeline_created_date = dim_date.date_day
   WHERE snapshot_dates.fiscal_quarter_name_fy = snapshot.pipeline_created_fiscal_quarter_name 
     AND snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
+
+),
+
+opportunity_snapshot_qtd AS (
+
+  SELECT
+    opportunity_snapshot_base.snapshot_date,
+    opportunity_snapshot_base.net_arr AS snapshot_net_arr
+  FROM opportunity_snapshot_base
+  INNER JOIN snapshot_qtd
+    ON opportunity_snapshot_base.snapshot_date=snapshot_qtd.date_day
+  WHERE opportunity_snapshot_base.pipeline_created_date <= CURRENT_DATE-1
+
 ),
 
 final AS (
@@ -155,13 +174,16 @@ final AS (
     touchpoint.touchpoint_offer_type_grouped,
     touchpoint.is_mgp_opportunity,
     touchpoint.is_mgp_channel_based,
+
     -- Model Weights
     touchpoint.bizible_count_custom_model                   AS custom_model_weight,
     touchpoint.gitlab_model_weight,
     touchpoint.time_decay_model_weight,
     touchpoint.data_driven_model_weight,
+    
     -- Metrics
-    opportunity.net_arr                                     AS opp_net_arr,
+    IFNULL(opportunity_snapshot_qtd.snapshot_net_arr,opportunity.net_arr) AS opp_net_arr,
+
     COALESCE(
       touchpoint.bizible_count_custom_model, 
       CASE 
@@ -198,6 +220,8 @@ final AS (
   FROM opportunity_snapshot_base                            AS opportunity
   LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
+  LEFT JOIN opportunity_snapshot_qtd
+    ON opportunity.snapshot_date=opportunity_snapshot_qtd.snapshot_date
 )
 
 SELECT *

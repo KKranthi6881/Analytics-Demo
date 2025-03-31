@@ -10,7 +10,6 @@
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('dim_date', 'dim_date'),
-    ('prep_namespace', 'prep_namespace')
 ])}},
 
 dotcom_add_on_purchases AS (
@@ -18,14 +17,11 @@ dotcom_add_on_purchases AS (
   SELECT 
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.id,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.namespace_id,
-    IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE) AS namespace_is_internal,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.quantity,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_purchase_date,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_expires_on_date
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base
-  LEFT JOIN prep_namespace
-    ON gitlab_dotcom_subscription_add_on_purchases_snapshots_base.namespace_id = prep_namespace.dim_namespace_id
   -- get the most recent record for each namespace/subscription combination.
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
@@ -90,7 +86,6 @@ dotcom_add_on_daily_purchases_assignments AS (
   SELECT
     -- Use COALESCE to handle cases where assignments might be NULL
     COALESCE(dotcom_add_on_assignments.namespace_id, dotcom_add_on_purchases.namespace_id)                AS namespace_id,
-    dotcom_add_on_purchases.namespace_is_internal,
     dim_date.date_day,
     dotcom_add_on_purchases.subscription_add_on_id,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of 
@@ -100,12 +95,14 @@ dotcom_add_on_daily_purchases_assignments AS (
     -- it doesn't count the assignments but still include those purchases
     -- For namespaces that have no assignments, the assigned seats should be 0 rather than NULL.
     -- For namespaces with assignments: Include dates within the assignment period
-    COUNT(DISTINCT IFF(dotcom_add_on_assignments.effective_end_date IS NOT NULL
-                        -- Only count from when the assignment was created till the end date
-                        AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
-                        AND dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date,
-                        dotcom_add_on_assignments.user_id,
-                        NULL))                                                                            AS assigned_seats
+    COUNT(DISTINCT 
+            IFF(
+                dotcom_add_on_assignments.effective_end_date IS NOT NULL
+                -- Only count from when the assignment was created till the end date
+                  AND dim_date.date_actual >= DATE(dotcom_add_on_assignments.created_at)
+                  AND dim_date.date_actual <= dotcom_add_on_assignments.effective_end_date,
+                dotcom_add_on_assignments.user_id,
+                NULL))                                                                                    AS assigned_seats
   FROM dotcom_add_on_purchases
   -- LEFT OUTER JOIN to include namespaces that have no assignments
   LEFT OUTER JOIN dotcom_add_on_assignments
@@ -124,14 +121,17 @@ dotcom_assignment_base AS (
 
   SELECT
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
-    date_day::DATE                                                    AS reporting_date,
+    date_day::DATE                                                    AS report_date,
     namespace_id::INT                                                 AS dim_namespace_id,
-    namespace_is_internal::BOOLEAN                                    AS namespace_is_internal,
+    CASE 
+      WHEN subscription_add_on_id = 1000002
+        THEN 'Duo Pro'
+      WHEN subscription_add_on_id = 1000035
+        THEN 'Duo Enterprise'                                         
+    END                                                               AS assignable_feature_set,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
-    MAX(IFF(subscription_add_on_id = 1000002, purchased_seats, NULL)) AS duo_pro_license_users_assignment_table,
-    MAX(IFF(subscription_add_on_id = 1000035, purchased_seats, NULL)) AS duo_enterprise_license_users_assignment_table,
-    MAX(IFF(subscription_add_on_id = 1000002, assigned_seats, NULL))  AS duo_pro_billable_users_assignment_table,
-    MAX(IFF(subscription_add_on_id = 1000035, assigned_seats, NULL))  AS duo_enterprise_billable_users_assignment_table
+    MAX(purchased_seats)                                              AS license_users,
+    MAX(assigned_seats)                                               AS billable_users
   FROM dotcom_add_on_daily_purchases_assignments
   -- Exclude assignment records where subscription_add_on_id is null because either the associated purchase got filtered in the dotcom_add_on_purchases CTE due to the purchase_xid criteria but dotcom_add_on_assignments has data because the ID for the other purchase was same 
   -- OR the subscription was upgraded, but no new assignment record was created after the upgrade date. This prevents attributing old assignments to a new subscription type.

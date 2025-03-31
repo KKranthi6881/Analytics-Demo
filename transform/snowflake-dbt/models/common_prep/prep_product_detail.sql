@@ -171,7 +171,27 @@ WITH zuora_product AS (
           OR LOWER(product_name)                    LIKE '%5 year%'
           THEN (billing_list_price/5)
         ELSE billing_list_price
-      END                                                                               AS annual_billing_list_price
+      END                                                                               AS annual_billing_list_price,
+      CASE
+        WHEN product_rate_plan_category ILIKE ANY (
+          '%Basic%',
+          '%Bronze%',
+          '%Starter%',
+          '%Premium%',
+          '%Ultimate%',
+          '%Dedicated%',
+          '%Standard%',
+          '%GitLab Enterprise Edition%'
+          )
+          THEN 'GitLab'
+        WHEN product_rate_plan_category ILIKE '%Enterprise Agile Planning%'
+          THEN 'Enterprise Agile Planning'
+        WHEN product_rate_plan_category ILIKE '%Duo Pro%'
+          THEN 'Duo Pro'
+        WHEN product_rate_plan_category ILIKE '%Duo Enterprise%'
+          THEN 'Duo Enterprise'
+        ELSE NULL
+      END                                                                             AS assignable_feature_set
     FROM joined
 
 )
@@ -179,7 +199,7 @@ WITH zuora_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@rakhireddy",
+    updated_by="@mcooper",
     created_date="2020-12-16",
-    updated_date="2025-01-13"
+    updated_date="2025-03-28"
 ) }}

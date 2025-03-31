@@ -4801,7 +4801,6 @@ roles:
   - nhervas:
       member_of:
         - analyst_growth
-        - runner_usage
         - dbt_local_developer
         - snowflake_analyst_safe
         - sensitive_marketing

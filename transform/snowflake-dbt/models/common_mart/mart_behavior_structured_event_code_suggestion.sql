@@ -84,7 +84,7 @@ records_to_update AS (
   SELECT behavior_structured_event_pk
   FROM {{ this }} AS existing
   INNER JOIN active_accounts_with_changes
-    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_ids
+    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_id
 ),
 {% endif %}
 {% endif %}

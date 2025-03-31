@@ -14,81 +14,38 @@
 ,
 {% if is_incremental() %}
 
--- First, determine if any account names have changed
 {% set check_changes_query %}
-  WITH latest_snapshots AS (
-    SELECT
-      dim_crm_account_id,
-      crm_account_name,
-      parent_crm_account_name
-    FROM {{ ref('dim_crm_account') }} 
-  ),
-  existing_names AS (
-    SELECT DISTINCT
-      dim_crm_account_id,
-      crm_account_name,
-      parent_crm_account_name
-    FROM {{ this }}
-    WHERE dim_crm_account_id IS NOT NULL
-  ),
-  changes_check AS (
-    SELECT COUNT(*) > 0 AS has_changes
-    FROM latest_snapshots AS latest
-    INNER JOIN existing_names AS existing
-      ON latest.dim_crm_account_id = existing.dim_crm_account_id
-    WHERE
-      COALESCE(latest.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
-      OR COALESCE(latest.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
-  )
-  SELECT has_changes FROM changes_check
-{% endset %}
-
-{% set has_changes = false %}
-{% set changes_result = run_query(check_changes_query) %}
-{% set has_changes = changes_result.columns[0].values()[0] %}
-
--- Only generate account change CTEs if changes exist
-{% if has_changes %}
-latest_account_info AS (
-  SELECT
-    dim_crm_account_id,
-    crm_account_name,
-    parent_crm_account_name
-  FROM dim_crm_account
-),
-
-existing_account_names AS (
-  SELECT DISTINCT
-    dim_crm_account_id,
-    crm_account_name,
-    parent_crm_account_name
-  FROM {{ this }}
-  WHERE dim_crm_account_id IS NOT NULL
-),
-
-active_accounts_with_changes AS (
-  SELECT DISTINCT
-    latest.dim_crm_account_id
-  FROM latest_account_info AS latest
-  INNER JOIN existing_account_names AS existing
-    ON latest.dim_crm_account_id = existing.dim_crm_account_id
+  SELECT COUNT(*) > 0 AS has_changes
+  FROM {{ ref('dim_crm_account') }} 
+  INNER JOIN {{this}} AS existing
+    ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
   WHERE
     -- Only include accounts where the name has changed
     (
-      COALESCE(latest.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
-      OR COALESCE(latest.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+      COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+    )
+{% endset %}
+
+{% set changes_result = run_query(check_changes_query) %}
+{% set has_changes = changes_result.columns[0].values()[0] %}
+
+{% if has_changes %}
+records_to_update AS (
+  SELECT DISTINCT
+    existing.behavior_structured_event_pk
+  FROM dim_crm_account
+  INNER JOIN {{this}} AS existing
+    ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
+  WHERE
+    -- Only include accounts where the name has changed
+    (
+      COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
     )
 ),
-
-records_to_update AS (
-  SELECT behavior_structured_event_pk
-  FROM {{ this }} AS existing
-  INNER JOIN active_accounts_with_changes
-    ON existing.dim_crm_account_id = active_accounts_with_changes.dim_crm_account_id
-),
 {% endif %}
 {% endif %}
-
 
 code_suggestions_context AS (
 

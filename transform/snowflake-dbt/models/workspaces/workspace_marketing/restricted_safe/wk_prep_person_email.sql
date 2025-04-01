@@ -381,8 +381,8 @@
             THEN marketo_person.marketo_first_name
           WHEN iterable_person.iterable_first_name IS NOT NULL
             THEN iterable_person.iterable_first_name
-          WHEN gitlab_dotcom_person.gldc_first_name IS NOT NULL
-            THEN gitlab_dotcom_person.gldc_first_name
+          WHEN gitlab_dotcom_person.irst_name IS NOT NULL
+            THEN gitlab_dotcom_person.first_name
           WHEN zuora_person.zuora_first_name IS NOT NULL
             THEN zuora_person.zuora_first_name
           WHEN customer_dot_person.customer_first_name IS NOT NULL
@@ -399,8 +399,8 @@
             THEN marketo_person.marketo_last_name
           WHEN iterable_person.iterable_last_name IS NOT NULL
             THEN iterable_person.iterable_last_name
-          WHEN gitlab_dotcom_person.gldc_last_name IS NOT NULL
-            THEN gitlab_dotcom_person.gldc_last_name
+          WHEN gitlab_dotcom_person.last_name IS NOT NULL
+            THEN gitlab_dotcom_person.last_name
           WHEN zuora_person.zuora_last_name IS NOT NULL
             THEN zuora_person.zuora_last_name
           WHEN customer_dot_person.customer_last_name IS NOT NULL

@@ -74,20 +74,20 @@ dag = DAG(
     params=params,
 )
 
-# Extract tickets command with cursor support
-extract_tickets_command = f"""{clone_and_setup_extraction_cmd} && \
-python zendesk/src/zendesk_tickets_extract.py \
---save_cursor=true \
---use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \
---cursor="{{{{ task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
+# Extract tickets command with cursor support - Fixed to handle None values
+extract_tickets_command = f"""{clone_and_setup_extraction_cmd} && \\
+python zendesk/src/zendesk_tickets_extract.py \\
+--save_cursor=true \\
+--use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \\
+--cursor="{{{{ (task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True) or {{}}).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
 """
 
-# Extract ticket audits command with cursor support
-extract_ticket_audits_command = f"""{clone_and_setup_extraction_cmd} && \
-python zendesk/src/zendesk_tickets_audits_extract.py \
---save_cursor=true \
---use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \
---cursor="{{{{ task_instance.xcom_pull(task_ids='extract_zendesk_ticket_audits', key='return_value', dag_id='el_zendesk', include_prior_dates=True).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
+# Extract ticket audits command with cursor support - Fixed to handle None values
+extract_ticket_audits_command = f"""{clone_and_setup_extraction_cmd} && \\
+python zendesk/src/zendesk_tickets_audits_extract.py \\
+--save_cursor=true \\
+--use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \\
+--cursor="{{{{ (task_instance.xcom_pull(task_ids='extract_zendesk_ticket_audits', key='return_value', dag_id='el_zendesk', include_prior_dates=True) or {{}}).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
 """
 
 extract_tickets_task = KubernetesPodOperator(

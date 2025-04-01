@@ -24,10 +24,8 @@ from zendesk_utils import (
     log_upload_summary,
 )
 
-# Set up logger
 logger = get_logger("zendesk_tickets_extraction")
 
-# Get environment variables
 ZENDESK_API_URL = os.environ.get("ZENDESK_API_URL")
 ZENDESK_API_EMAIL = os.environ.get("ZENDESK_API_EMAIL")
 ZENDESK_API_TOKEN = os.environ.get("ZENDESK_API_TOKEN")
@@ -38,17 +36,13 @@ NEXT_EXECUTION_DATE = os.environ.get("NEXT_EXECUTION_DATE")
 FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", "t")
 
 # Get custom start date for full refresh (format: YYYY-MM-DD)
-# This allows running a full refresh from a specific date rather than from the beginning
 FULL_REFRESH_START_DATE = os.environ.get("FULL_REFRESH_START_DATE")
 
-# Environment configuration dictionary
 config_dict = os.environ.copy()
 
-# Constants
 TABLE_NAME = "tickets"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
 
-# Define column names once to avoid repetition and ensure consistency
 TICKET_COLUMNS = [
     "ALLOW_ATTACHMENTS",
     "ALLOW_CHANNELBACK",
@@ -186,11 +180,8 @@ def get_incremental_tickets(
     total_uploaded = 0
     empty_pages_count = 0
     last_cursor = None
-
-    # Use the cursor-based incremental exports API
     base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets/cursor.json"
 
-    # Set initial params based on whether we have a cursor or not
     if cursor:
         logger.info(f"Using saved cursor: {cursor}")
         params = {"cursor": cursor, "include": "comment_count"}
@@ -198,51 +189,40 @@ def get_incremental_tickets(
         logger.info(f"Starting new extraction from timestamp: {start_timestamp}")
         params = {
             "start_time": start_timestamp,
-            "include": "comment_count",  # Keep minimal to reduce payload size
+            "include": "comment_count",
         }
 
     next_page = True
     page_count = 0
 
-    # Process each page from the API
     while next_page:
-        # For subsequent requests, replace start_time with cursor
         if page_count > 0 and last_cursor:
-            # Reset params to only include the cursor for subsequent requests
             params = {"cursor": last_cursor, "include": "comment_count"}
 
-        # Fetch a page of tickets
         try:
             response = requests.get(base_url, params=params, auth=auth, timeout=60)
             response.raise_for_status()
             data = response.json()
 
-            # Log the page retrieval
             page_count += 1
             logger.info("Retrieved page %s of tickets", page_count)
 
-            # Get tickets from the response
             tickets = data.get("tickets", [])
 
-            # Get cursor for next page from the after_cursor property
             last_cursor = data.get("after_cursor")
 
-            # Also log the after_url for debugging purposes
             after_url = data.get("after_url")
             if after_url:
                 logger.debug("After URL: %s", after_url)
 
-            # Use end_of_stream property to determine if we should continue paginating
             end_of_stream = data.get("end_of_stream", False)
             next_page = not end_of_stream
 
-            # Log pagination status based on end_of_stream
             if end_of_stream:
                 logger.info("Reached end of stream (end_of_stream=true)")
             else:
                 logger.info("More pages available (end_of_stream=false)")
 
-            # Filter by end timestamp if specified
             if end_timestamp:
                 filtered_tickets = filter_items_by_timestamp(
                     tickets, end_timestamp, "updated_at"
@@ -299,19 +279,15 @@ def get_incremental_tickets(
                 accumulated_tickets, get_custom_field_values(auth)
             )
 
-            # Upload to Snowflake
             uploaded_count = upload_to_snowflake(
                 logger, df, target_schema, target_table, loader_engine
             )
 
-            # Update metrics
             total_uploaded += uploaded_count
             log_upload_summary(logger, uploaded_count, total_uploaded)
 
-            # Clear accumulated tickets to free memory
             accumulated_tickets = []
 
-        # Check if we're done based on end_of_stream
         if not next_page:
             logger.info("End of stream reached - no more pages to fetch")
             logger.info("Last cursor value (save for next export): %s", last_cursor)
@@ -319,28 +295,24 @@ def get_incremental_tickets(
         # Sleep between pages to avoid rate limiting
         time.sleep(1)
 
-    # Process and upload any remaining tickets
     if accumulated_tickets:
         logger.info(
             "Processing and uploading final batch of %s tickets",
             len(accumulated_tickets),
         )
 
-        # Process tickets
         df = process_tickets_direct(accumulated_tickets, get_custom_field_values(auth))
 
-        # Upload to Snowflake
         uploaded_count = upload_to_snowflake(
             logger, df, target_schema, target_table, loader_engine
         )
 
-        # Update metrics
         total_uploaded += uploaded_count
         log_upload_summary(logger, uploaded_count, total_uploaded)
 
     logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 
-    return {"ticket_ids": uploaded_count, "last_cursor": last_cursor}
+    return {"ticket_ids": total_uploaded, "last_cursor": last_cursor}
 
 
 def process_tickets_direct(tickets, custom_field_values):
@@ -370,7 +342,6 @@ def process_tickets_direct(tickets, custom_field_values):
     # Convert column names to uppercase
     df_tickets.columns = map(str.upper, df_tickets.columns)
 
-    # Process tickets and extract fields
     return transform_tickets_dataframe(df_tickets, custom_field_values)
 
 
@@ -451,7 +422,6 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
             if key.get("id") is None and key.get("value") is None:
                 continue
 
-            # Check if the value matches any of the custom field values we're interested in
             if key.get("value") in custom_field_values:
                 custom_field_dict = {
                     "id": key.get("id"),
@@ -459,32 +429,27 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
                 }
                 custom_fields_out.append(custom_field_dict)
 
-        # Ensure we have at least one custom field entry, even if empty
         if len(custom_fields_out) == 0:
             custom_fields_out = [{}]
 
         # Create the row list in the exact same order as defined in TICKET_COLUMNS
-        # Override specific fields with custom values
         row_list = []
         for col in TICKET_COLUMNS:
             if col == "DESCRIPTION" or col == "SUBJECT":
-                row_list.append(None)  # Always set these to None
+                row_list.append(None)
             elif col == "CUSTOM_FIELDS":
-                row_list.append(custom_fields_out)  # Use processed custom fields
+                row_list.append(custom_fields_out)
             else:
-                row_list.append(row_data[col])  # Use the value from row_data
+                row_list.append(row_data[col])
 
         output_list.append(row_list)
 
-    # Create output DataFrame with the columns defined in TICKET_COLUMNS
     output_df = pd.DataFrame(
         output_list,
         columns=TICKET_COLUMNS,
     )
 
-    # Transform None to Null in dictionaries, matching the original implementation
     for index, row in output_df.iterrows():
-        # Process SATISFACTION_RATING
         rating = row["SATISFACTION_RATING"]
         if isinstance(rating, dict):
             for key in rating:
@@ -492,7 +457,6 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
                     rating[key] = "null"
             output_df.at[index, "SATISFACTION_RATING"] = rating
 
-        # Process VIA
         via = row["VIA"]
         if via is not None:
             via = str(via)
@@ -509,13 +473,10 @@ def main():
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
-    # Parse command line arguments
     args = parse_args()
-    # save_cursor = args.save_cursor.lower() == "true"
     use_saved_cursor = args.use_saved_cursor.lower() == "true"
     input_cursor = args.cursor if args.cursor else None
 
-    # Log execution mode details
     if FULL_REFRESH:
         logger.info("Full refresh mode: TRUE (ignoring cursor)")
         if FULL_REFRESH_START_DATE:
@@ -553,7 +514,6 @@ def main():
         "Extracting tickets updated between %s and %s", start_time_str, end_time_str
     )
 
-    # Get ALL tickets using the cursor-based Incremental API and load to target table
     result = get_incremental_tickets(
         start_timestamp,
         end_timestamp,
@@ -566,13 +526,6 @@ def main():
 
     ticket_ids = result.get("ticket_ids", [])
     last_cursor = result.get("last_cursor")
-
-    if ticket_ids:
-        logger.info(
-            "Completed extraction with %s unique ticket IDs processed", len(ticket_ids)
-        )
-    else:
-        logger.info("No ticket IDs found to process")
 
     # If full refresh, swap temp table with the main table
     if FULL_REFRESH:
@@ -587,20 +540,12 @@ def main():
 
     logger.info("Zendesk tickets extraction and loading completed successfully")
 
-    # Log the final cursor value
     if last_cursor:
         logger.info("Final cursor value: %s", last_cursor)
 
-    # Return the result as JSON for Airflow XCom
-    print(json.dumps({"ticket_ids_count": len(ticket_ids), "last_cursor": last_cursor}))
-
-    # Return the full result dictionary for XCom
     return result
 
 
 if __name__ == "__main__":
     result = main()
-    # In Airflow KubernetesPodOperator, we need to ensure the output is properly serialized
-    if isinstance(result, dict):
-        print(json.dumps(result))
     sys.exit(0)

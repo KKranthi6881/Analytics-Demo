@@ -361,7 +361,6 @@ def get_all_ticket_audits(
 
             accumulated_audits = []
 
-        # Sleep between pages to avoid rate limiting
         time.sleep(1)
 
     # Process and upload any remaining audits
@@ -390,13 +389,11 @@ def main():
     """
     logger.info("Starting Zendesk ticket audits extraction and loading")
 
-    # Parse command line arguments
     args = parse_args()
     save_cursor = args.save_cursor.lower() == "true"
     use_saved_cursor = args.use_saved_cursor.lower() == "true"
     input_cursor = args.cursor if args.cursor else None
 
-    # Log execution mode details
     if FULL_REFRESH:
         if FULL_REFRESH_START_DATE:
             logger.info(
@@ -480,10 +477,6 @@ def main():
 
     logger.info("Zendesk ticket audits extraction and loading completed successfully")
 
-    # Return the result as JSON for Airflow XCom
-    print(
-        json.dumps({"audit_records_count": total_uploaded, "last_cursor": last_cursor})
-    )
     return result
 
 

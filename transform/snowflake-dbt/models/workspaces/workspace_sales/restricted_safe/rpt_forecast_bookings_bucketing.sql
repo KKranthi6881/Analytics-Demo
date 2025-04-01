@@ -13,14 +13,18 @@ accounts_with_opps_boq AS (
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
   LEFT JOIN dim_date
     ON snap.snapshot_date = dim_date.date_actual
-  WHERE dim_date.day_of_fiscal_quarter_normalised = 4
+  WHERE dim_date.is_third_business_day_of_fiscal_quarter = TRUE 
     AND snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-    AND snap.is_open = TRUE
-    AND snap.is_edu_oss = FALSE
-    AND snap.is_jihu_account = FALSE
-    AND LOWER(snap.order_type_grouped) LIKE ANY ('%growth%', '%new%')
-    AND snap.is_stage_1_plus = TRUE
-    AND snap.forecast_category_name != 'Omitted'
+    AND snap.is_eligible_open_pipeline = TRUE
+    AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
+    AND LOWER(opportunity_name) NOT LIKE '%bad debt%'
+    AND LOWER(opportunity_name) NOT LIKE '% bd %'
+    AND LOWER(opportunity_name) NOT LIKE '% bdd %'
+    AND order_type NOT LIKE '%4%'
+    AND order_type NOT LIKE '%5%'
+    AND order_type NOT LIKE '%6%'
+    AND opportunity_category NOT LIKE '%Decom%'
+    AND opportunity_category NOT LIKE '%Internal%'
 
 ),
 
@@ -33,14 +37,28 @@ accounts_with_future_opps AS (
   FROM {{ ref('mart_crm_opportunity_daily_snapshot') }} AS snap
   LEFT JOIN dim_date
     ON snap.snapshot_date = dim_date.date_actual
-  WHERE dim_date.day_of_fiscal_quarter_normalised = 4
+  WHERE dim_date.is_third_business_day_of_fiscal_quarter = TRUE 
     AND close_fiscal_quarter_date > snapshot_fiscal_quarter_date
-    AND snap.is_open = TRUE
-    AND snap.is_edu_oss = FALSE
-    AND snap.is_jihu_account = FALSE
-    AND LOWER(snap.order_type_grouped) LIKE ANY ('%growth%', '%new%')
-    AND snap.is_stage_1_plus = TRUE
-    AND snap.forecast_category_name != 'Omitted'
+    AND snap.is_eligible_open_pipeline = TRUE
+    AND (snap.order_type LIKE ('%1%') OR snap.order_type LIKE ('%2%') OR snap.order_type LIKE ('%3%'))
+    AND LOWER(opportunity_name) NOT LIKE '%bad debt%'
+    AND LOWER(opportunity_name) NOT LIKE '% bd %'
+    AND LOWER(opportunity_name) NOT LIKE '% bdd %'
+    AND order_type NOT LIKE '%4%'
+    AND order_type NOT LIKE '%5%'
+    AND order_type NOT LIKE '%6%'
+    AND opportunity_category NOT LIKE '%Decom%'
+    AND opportunity_category NOT LIKE '%Internal%'
+
+),
+
+dates_less_equal_third_biz_day AS (
+
+  SELECT DISTINCT
+    first_day_of_fiscal_quarter,
+    date_actual AS third_day
+  FROM dim_date
+  WHERE dim_date.is_third_business_day_of_fiscal_quarter = TRUE
 
 ),
 
@@ -54,6 +72,9 @@ all_booked_accounts AS (
     net_arr AS bookings,
     order_type,
     opportunity_category,
+    report_role_level_1 AS role_level_1,
+    report_role_level_2 AS role_level_2,
+    report_role_level_3 AS role_level_3,
     close_date,
     CONCAT(dim_crm_account_id, close_fiscal_quarter_name) AS concatenation,
     COALESCE(
@@ -66,13 +87,14 @@ all_booked_accounts AS (
       FALSE
     ) AS bad_debt_flag,
     COALESCE(
-      dim_date.first_day_of_fiscal_quarter = opportunity.close_fiscal_quarter_date
-      AND dim_date.day_of_fiscal_quarter_normalised <= 4,
-      FALSE
+      dim_date.first_day_of_fiscal_quarter = o.close_fiscal_quarter_date 
+      AND o.close_date <= d.third_day, FALSE
     ) AS already_booked_flag
-  FROM {{ ref('mart_crm_opportunity') }} AS opportunity
+  FROM {{ ref('mart_crm_opportunity') }} AS o
   LEFT JOIN dim_date
-    ON opportunity.close_date = dim_date.date_actual
+    ON o.close_date = dim_date.date_actual
+  LEFT JOIN dates_less_equal_third_biz_day AS d
+       ON o.close_fiscal_quarter_date = d.first_day_of_fiscal_quarter
   WHERE fpa_master_bookings_flag = TRUE
 
 ),
@@ -84,6 +106,9 @@ final AS (
     all_accs.dim_crm_account_id,
     all_accs.close_fiscal_quarter_name,
     all_accs.close_fiscal_quarter_date,
+    all_accs.role_level_1,
+    all_accs.role_level_2,
+    all_accs.role_level_3,
     CASE
       WHEN all_accs.bad_debt_flag = TRUE THEN 'Bad Debt'
       WHEN all_accs.order_type LIKE ANY ('%4%', '%5%', '%6%')

@@ -61,8 +61,9 @@ If none, please include a description
          - [ ] `boneyard_sheetload` (wait until `clone_prod_real` has finished)
     * [ ] Submitter to assign MR to member of the Data Team
     * [ ] Data Team member to check file name and sheet names to match: The file will be located and loaded based on its name `boneyard.<table_name>`. The names of the sheets shared with the runner must be unique and in the `<file_name>.<tab_name>` format.
+    * [ ]  Data Team member to check columns in file and make sure they have no spaces in the name
     * [ ] Data Team member to merge update after validation of data and MR
-    * [ ] Submitter to wait 6 to 8 hours for data to become available (runs 4x per day), or if urgent to ask Data Engineer to trigger job
+    * [ ] Submitter to wait 6 to 8 hours for data to become available (runs 4x per day), or if urgent to ask Data Engineer to trigger the respective DAG (either the `boneyard_sheetload` or `sheetload`)
     * [ ] Submitter to create a new data source in Tableau using the table: `boneyard.[new-dbt-model-name]`. The submitter needs to be a Tableau Creator. If the submitter is not a Tableau Creator, please reach out to #data-tableau Slack Channel for support.
 
 ---

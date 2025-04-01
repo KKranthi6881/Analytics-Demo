@@ -115,6 +115,13 @@ staff_hist AS (
   
 ),
 
+team_member_job_history AS (
+
+  SELECT *
+  FROM {{ ref('prep_team_member_job_history')}}
+
+),
+
 transfer AS (
   
   SELECT 
@@ -158,13 +165,6 @@ staff_hist_promo AS (
   
 ),
 
-job_profiles AS (
-
-  SELECT *
-  FROM {{ ref('blended_job_profiles_source') }}
-
-),
-
 eda AS (
   
   SELECT    
@@ -195,23 +195,17 @@ eda AS (
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
-    staff_hist.employee_type_current                                                                                AS employee_type,
+    IFF(eda_stage.job_title = 'Code2College Intern'
+      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
     cost_center,
-    CASE
-      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
-      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' THEN staff_hist.job_title_current
-      ELSE eda_stage.job_title
-    END                                                                                                             AS job_title,
-    CASE
-      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
-      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' THEN staff_hist.business_title_current
-      ELSE eda_stage.job_title
-    END                                                                                                             AS business_title,
-    jobtitle_speciality,
-    staff_hist.job_workday_id_current                                                                               AS job_id,
-    job_profiles.job_family                                                                                         AS job_family,
-    COALESCE(job_profiles.management_level, eda_stage.job_role)                                                     AS job_role,
-    COALESCE(job_profiles.job_level::VARCHAR, eda_stage.job_grade)                                                  AS job_grade,
+    team_member_job_history.job_title,
+    team_member_job_history.business_title,
+    team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
+    team_member_job_history.job_profile_workday_id                                                                  AS job_id,
+    team_member_job_history.job_family,
+    team_member_job_history.job_role,
+    team_member_job_history.job_grade,
+    team_member_job_history.job_combination_id,
     CASE
       WHEN department IN ('TAM (inactive)',
       'TAM') THEN 'CSM'
@@ -258,10 +252,10 @@ eda AS (
   LEFT JOIN bonus
     ON eda_stage.employee_id = bonus.employee_id
       AND eda_stage.date_actual = bonus.bonus_date
-  LEFT JOIN job_profiles 
-    ON staff_hist.job_workday_id_current = job_profiles.job_workday_id
-      AND eda_stage.date_actual >= job_profiles.valid_from
-      AND eda_stage.date_actual < job_profiles.valid_to    
+  LEFT JOIN team_member_job_history
+    ON eda_stage.employee_id = team_member_job_history.employee_id
+      AND eda_stage.date_actual >= team_member_job_history.valid_from
+      AND eda_stage.date_actual <= team_member_job_history.valid_to
   WHERE date_actual <= CURRENT_DATE()
 
   UNION
@@ -294,23 +288,17 @@ eda AS (
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
-    staff_hist.employee_type_current                                                                                AS employee_type,
+    IFF(eda_stage.job_title = 'Code2College Intern'
+      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
     cost_center,
-    CASE
-      WHEN staff_hist.does_job_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
-      WHEN staff_hist.does_job_title_current_match_profile = 'FALSE' THEN staff_hist.job_title_current
-      ELSE eda_stage.job_title
-    END                                                                                                             AS job_title,
-    CASE
-      WHEN staff_hist.does_business_title_current_match_profile = 'TRUE'  THEN job_profiles.job_profile
-      WHEN staff_hist.does_business_title_current_match_profile = 'FALSE' THEN staff_hist.business_title_current
-      ELSE eda_stage.job_title
-    END                                                                                                             AS business_title,
-    jobtitle_speciality,
-    staff_hist.job_workday_id_current                                                                               AS job_id,
-    job_profiles.job_family                                                                                         AS job_family,
-    COALESCE(job_profiles.management_level, eda_stage.job_role)                                                     AS job_role,
-    COALESCE(job_profiles.job_level::VARCHAR, eda_stage.job_grade)                                                  AS job_grade,
+    team_member_job_history.job_title,
+    team_member_job_history.business_title,
+    team_member_job_history.job_specialty_single                                                                    AS jobtitle_speciality,
+    team_member_job_history.job_profile_workday_id                                                                  AS job_id,
+    team_member_job_history.job_family,
+    team_member_job_history.job_role,
+    team_member_job_history.job_grade,
+    team_member_job_history.job_combination_id,
     CASE
       WHEN department IN ('TAM (inactive)',
       'TAM') THEN 'CSM'
@@ -369,10 +357,10 @@ eda AS (
   LEFT JOIN bonus
     ON eda_stage.employee_id = bonus.employee_id
       AND eda_stage.date_actual = bonus.bonus_date
-  LEFT JOIN job_profiles 
-    ON staff_hist.job_workday_id_current = job_profiles.job_workday_id
-      AND eda_stage.date_actual >= job_profiles.valid_from
-      AND eda_stage.date_actual < job_profiles.valid_to
+  LEFT JOIN team_member_job_history
+    ON eda_stage.employee_id = team_member_job_history.employee_id
+      AND eda_stage.date_actual >= team_member_job_history.valid_from
+      AND eda_stage.date_actual <= team_member_job_history.valid_to
   WHERE is_termination_date
     AND date_actual <= CURRENT_DATE() 
 
@@ -397,6 +385,7 @@ pr AS (
     job_family                  AS pr_job_family,
     job_role                    AS pr_job_role,
     job_grade                   AS pr_job_grade,
+    job_combination_id          AS pr_job_combination_id,
     department                  AS pr_department,
     division                    AS pr_division,
     total_direct_reports        AS pr_total_direct_reports,
@@ -436,6 +425,7 @@ hist_stage AS (
     jobtitle_speciality  AS cur_jobtitle_speciality,
     job_id               AS cur_job_id,
     job_family           AS cur_job_family,
+    job_combination_id   AS cur_job_combination_id,
     department           AS cur_department,
     division             AS cur_division,
     total_direct_reports AS cur_total_direct_reports,

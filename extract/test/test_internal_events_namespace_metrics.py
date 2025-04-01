@@ -1,6 +1,8 @@
 """
 Test internal namespace metrics
 """
+
+import os
 from os import environ
 
 import pytest
@@ -20,6 +22,25 @@ def get_internal_events_namespace_metrics():
     """
     environ["SNOWFLAKE_PROD_DATABASE"] = "PROD"
     return InternalEventsNamespaceMetrics()
+
+
+@pytest.fixture(name="internal_events_namespace_metrics_absolute_path")
+def fixture_setup_metrics_file_path(internal_events_namespace_metrics):
+    """Set up the correct path to the metrics YAML file."""
+    # Set the correct path
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    absolute_file_path = os.path.join(
+        project_root,
+        "saas_usage_ping",
+        internal_events_namespace_metrics.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE,
+    )
+
+    # Override with absolute path
+    internal_events_namespace_metrics.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE = (
+        absolute_file_path
+    )
+
+    return internal_events_namespace_metrics
 
 
 @pytest.fixture(name="sql_generate")
@@ -347,29 +368,62 @@ def test_analytics_web_ide_pipelines(sql_generate):
     assert "counts.web_ide_pipelines" in result
 
 
-def test_filter_metrics(internal_events_namespace_metrics):
+def test_filter_metrics(internal_events_namespace_metrics_absolute_path):
     """
     Test the filter_metrics method of InternalNamespaceMetrics class
     """
-
+    existing_metric = "analytics_unique_visits.i_analytics_dev_ops_adoption"
     test_metrics = [
-        {"data_source": "redis", "status": "active"},
-        {"data_source": "redis_hll", "status": "active"},
-        {"data_source": "internal_events", "status": "active"},
-        {"data_source": "some_invalid_data_source", "status": "active"},
-        {"data_source": "redis", "status": "inactive"},
-        {"data_source": "redis_hll", "status": "deprecated"},
+        {
+            "data_source": "redis",
+            "status": "active",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "redis_hll",
+            "status": "active",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "internal_events",
+            "status": "active",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "some_invalid_data_source",
+            "status": "active",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "redis",
+            "status": "inactive",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "redis_hll",
+            "status": "deprecated",
+            "key_path": existing_metric,
+        },
+        {
+            "data_source": "internal_events",
+            "status": "active",
+            "key_path": "some_invalid_metric",
+        },
     ]
 
-    filtered_metrics = internal_events_namespace_metrics.filter_metrics(test_metrics)
+    filtered_metrics = internal_events_namespace_metrics_absolute_path.filter_metrics(
+        test_metrics
+    )
 
     assert len(filtered_metrics) == 3
     assert all(
-        metric["data_source"] in internal_events_namespace_metrics.data_source
+        metric["data_source"]
+        in internal_events_namespace_metrics_absolute_path.data_source
         for metric in filtered_metrics
     )
     assert all(
-        metric["status"] in internal_events_namespace_metrics.metrics_status
+        metric["status"]
+        in internal_events_namespace_metrics_absolute_path.metrics_status
         for metric in filtered_metrics
     )
 
@@ -515,7 +569,9 @@ def test_get_additional_filters(sql_generate, metrics, is_backfill, expected_res
     "RUNALL" not in environ,
     reason="Takes too long if run in the pipeline, want to run locally only",
 )
-def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
+def test_validate_metrics_transformed_file(
+    internal_events_namespace_metrics_absolute_path,
+):
     """
     Validate transformed file
     if you want to run it locally, execute the command:
@@ -523,18 +579,20 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
     Check variable:
         echo $RUNALL
     """
-    metrics_raw = internal_events_namespace_metrics.util.get_response(
-        url=internal_events_namespace_metrics.url
+    metrics_raw = internal_events_namespace_metrics_absolute_path.util.get_response(
+        url=internal_events_namespace_metrics_absolute_path.url
     )
     metrics_prepared = yaml.safe_load(metrics_raw.text)
 
-    metrics_prepared = internal_events_namespace_metrics.filter_metrics(
+    metrics_prepared = internal_events_namespace_metrics_absolute_path.filter_metrics(
         metrics=metrics_prepared
     )
 
-    internal_events_namespace_metrics.is_backfill = True
-    metrics_prepared = internal_events_namespace_metrics.generate_sql_metrics(
-        metrics_data=metrics_prepared
+    internal_events_namespace_metrics_absolute_path.is_backfill = True
+    metrics_prepared = (
+        internal_events_namespace_metrics_absolute_path.generate_sql_metrics(
+            metrics_data=metrics_prepared
+        )
     )
 
     def validate_metric(metric):
@@ -554,3 +612,21 @@ def test_validate_metrics_transformed_file(internal_events_namespace_metrics):
 
     for metric in metrics_prepared:
         validate_metric(metric)
+
+
+def test_get_metric_names_to_keep(internal_events_namespace_metrics_absolute_path):
+    metric_names = (
+        internal_events_namespace_metrics_absolute_path.get_metric_names_to_keep()
+    )
+
+    # Basic assertions
+    assert metric_names is not None
+    assert isinstance(metric_names, list)
+    assert len(metric_names) > 0, "Expected at least some metrics to be defined"
+
+    # check if expected_metric exists in yaml file
+    expected_metrics = ["counts.count_total_create_ci_build_monthly"]
+    for metric in expected_metrics:
+        assert (
+            metric in metric_names
+        ), f"Expected metric '{metric}' not found in results"

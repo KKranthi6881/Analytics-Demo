@@ -19,7 +19,6 @@ WITH source AS (
     name::VARCHAR                     AS ci_build_name,
     options::VARCHAR                  AS options,
     allow_failure::VARCHAR            AS allow_failure,
-    stage::VARCHAR                    AS stage,
     trigger_request_id::NUMBER        AS ci_build_trigger_request_id,
     stage_idx::NUMBER                 AS stage_idx,
     tag::VARCHAR                      AS tag,

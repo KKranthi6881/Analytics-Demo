@@ -1,4 +1,5 @@
 project_path,project_id, owner
+gitlab-org/api/client-go,65271576
 gitlab-org/build/CNG,4359271
 gitlab-org/cells/http-router,54957577
 gitlab-org/cells/topology-service,56726842
@@ -21,6 +22,7 @@ gitlab-org/cloud-deploy,15363819
 gitlab-org/cluster-integration/auto-build-image,10400718
 gitlab-org/cluster-integration/auto-deploy-image,11688089
 gitlab-org/cluster-integration/helm-install-image,9184510
+gitlab-org/code-creation/repo-knowledge-grapher,65544638
 gitlab-org/code-creation/repository-x-ray,51416367
 gitlab-org/cookbook-omnibus-gitlab,95156
 gitlab-org/customers-gitlab-com,2670515, @jeromezng
@@ -318,6 +320,8 @@ gitlab-org/analytics-section/product-intelligence/snowplow-pseudonymization,2849
 gitlab-org/analytics-section/product-intelligence/metric-dictionary,27919014, @timzallmann
 gitlab-org/analytics-section/product-analytics/devkit,37877679
 gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library,46678122,@oregand
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets,54476759,@oregand
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner,62850292,@oregand
 gitlab-org/modelops/applied-ml/code-suggestions/ai-assist,39903947,@oregand
 gitlab-org/modelops/applied-ml/review-recommender/recommendation-engine,31203840
 gitlab-org/modelops/applied-ml/review-recommender/recommender-bot-service,32318686
@@ -384,3 +388,4 @@ gitlab-org/ci-cd/runner-tools/echo-step,52701382
 gitlab-org/ci-cd/shared-runners/images/aws/grit-images,54252315
 gitlab-org/ci-cd/shared-runners/images/macos-image-inventory,61539293
 gitlab-org/ci-cd/runner-tools/base-images,62859555
+gitlab-org/analytics-section/siphon,63106760,@ahegyi

@@ -25,7 +25,7 @@ dim_date_for_close_quarters as (
 opportunity_live_base AS (
 
   SELECT *
-  FROM {{ ref('mart_crm_opportunity') }} 
+  FROM {{ ref('mart_crm_opportunity') }} AS mart_crm_opportunity
   INNER JOIN dim_date AS close_date
     ON mart_crm_opportunity.close_date = close_date.date_actual
 
@@ -79,9 +79,6 @@ open_pipeline AS (
     AND snapshot_date_normalised_180_days <= 90
     AND opportunity_snapshot_base.close_date > DATEADD('year', -1, opportunity_snapshot_base.current_first_day_of_fiscal_year)
     AND opportunity_snapshot_base.close_date <= DATEADD('year', +2, opportunity_snapshot_base.current_first_day_of_fiscal_year)
-    
-    -- until the invalid net_arr issue is fixed in the upstream model, we would need to exclude problematic opportunity_id
-    AND opportunity_snapshot_base.dim_crm_opportunity_id != '0068X00001GNxnNQAT'
 
 ),
 

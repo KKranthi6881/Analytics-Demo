@@ -97,40 +97,6 @@ SELECT
     COUNT(
         DISTINCT CASE
             WHEN
-                usage_ping_metrics.stage_name = 'release'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_release_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'release'
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_release_28days_features, -- TO BE DELETED
-
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'configure'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_configure_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'configure'
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_configure_28days_features, -- TO BE DELETED
-
-    COUNT(
-        DISTINCT CASE
-            WHEN
                 usage_ping_metrics.stage_name = 'monitor'
                 AND usage_ping_metrics.time_frame = 'all'
                 THEN flattened_metrics.metrics_path
@@ -148,23 +114,6 @@ SELECT
     COUNT(
         DISTINCT CASE
             WHEN
-                usage_ping_metrics.stage_name = 'manage'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_manage_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'manage' 
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_manage_28days_features, -- TO BE DELETED
-
-    COUNT(
-        DISTINCT CASE
-            WHEN
                 usage_ping_metrics.stage_name = 'secure'
                 AND usage_ping_metrics.time_frame = 'all'
                 THEN flattened_metrics.metrics_path
@@ -178,23 +127,6 @@ SELECT
                 THEN flattened_metrics.metrics_path
         END
     ) AS stage_secure_28days_features,
-
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'enablement'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_enablement_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.stage_name = 'enablement'
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS stage_enablement_28days_features, -- TO BE DELETED
 
     COUNT(
         DISTINCT CASE
@@ -265,39 +197,6 @@ SELECT
                 THEN flattened_metrics.metrics_path
         END
     ) AS section_dev_28days_features,
-
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.section_name = 'enablement'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS section_enablement_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.section_name = 'enablement'
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS section_enablement_28days_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.section_name = 'ops'
-                AND usage_ping_metrics.time_frame = 'all'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS section_ops_alltime_features, -- TO BE DELETED
-    COUNT(
-        DISTINCT CASE
-            WHEN
-                usage_ping_metrics.section_name = 'ops'
-                AND usage_ping_metrics.time_frame = '28d'
-                THEN flattened_metrics.metrics_path
-        END
-    ) AS section_ops_28days_features, -- TO BE DELETED
 
     COUNT(
         DISTINCT CASE
@@ -491,28 +390,7 @@ SELECT
         ),
         0
     ) AS stage_package_alltime_feature_sum,
-    COALESCE(
-        SUM(
-            CASE
-                WHEN
-                    usage_ping_metrics.stage_name = 'release'
-                    AND usage_ping_metrics.time_frame = 'all'
-                    THEN flattened_metrics.metrics_value
-            END
-        ),
-        0
-    ) AS stage_release_alltime_feature_sum, -- TO BE DELETED
-    COALESCE(
-        SUM(
-            CASE
-                WHEN
-                    usage_ping_metrics.stage_name = 'configure'
-                    AND usage_ping_metrics.time_frame = 'all'
-                    THEN flattened_metrics.metrics_value
-            END
-        ),
-        0
-    ) AS stage_configure_alltime_features_sum, -- TO BE DELETED
+
     COALESCE(
         SUM(
             CASE
@@ -524,17 +402,7 @@ SELECT
         ),
         0
     ) AS stage_monitor_alltime_features_sum,
-    COALESCE(
-        SUM(
-            CASE
-                WHEN
-                    usage_ping_metrics.stage_name = 'manage'
-                    AND usage_ping_metrics.time_frame = 'all'
-                    THEN flattened_metrics.metrics_value
-            END
-        ),
-        0
-    ) AS stage_manage_alltime_feature_sum, -- TO BE DELETED
+
     COALESCE(
         SUM(
             CASE
@@ -547,17 +415,6 @@ SELECT
         0
     ) AS stage_secure_alltime_feature_sum,
 
-    COALESCE(
-        SUM(
-            CASE
-                WHEN
-                    usage_ping_metrics.stage_name = 'enablement'
-                    AND usage_ping_metrics.time_frame = 'all'
-                    THEN flattened_metrics.metrics_value
-            END
-        ),
-        0
-    ) AS stage_enablement_alltime_feature_sum, -- TO BE DELETED
     COALESCE(
         SUM(
             CASE
@@ -627,29 +484,13 @@ SELECT
              all_stages_alltime_feature_sum), 4
     ) AS stage_package_alltime_share_pct,
     ROUND(
-        DIV0(stage_release_alltime_feature_sum,
-             all_stages_alltime_feature_sum), 4
-    ) AS stage_release_alltime_share_pct, -- TO BE DELETED
-    ROUND(
-        DIV0(stage_configure_alltime_features_sum,
-             all_stages_alltime_feature_sum), 4
-    ) AS stage_configure_alltime_share_pct, -- TO BE DELETED
-    ROUND(
         DIV0(stage_monitor_alltime_features_sum,
              all_stages_alltime_feature_sum), 4
     ) AS stage_monitor_alltime_share_pct,
     ROUND(
-        DIV0(stage_manage_alltime_feature_sum,
-             all_stages_alltime_feature_sum), 4
-    ) AS stage_manage_alltime_share_pct, -- TO BE DELETED
-    ROUND(
         DIV0(stage_secure_alltime_feature_sum,
              all_stages_alltime_feature_sum), 4
     ) AS stage_secure_alltime_share_pct,
-    ROUND(
-        DIV0(stage_enablement_alltime_feature_sum,
-             all_stages_alltime_feature_sum), 4
-    ) AS stage_enablement_alltime_share_pct, -- TO BE DELETED
     ROUND(
         DIV0(stage_govern_alltime_feature_sum,
              all_stages_alltime_feature_sum), 4
@@ -732,24 +573,6 @@ SELECT
                 ORDER BY flattened_metrics.snapshot_month
             )
     END AS stage_package_months_used,
-    CASE WHEN stage_release_28days_features = 0 THEN 0
-        ELSE
-            ROW_NUMBER() OVER (
-                PARTITION BY
-                    flattened_metrics.dim_namespace_id,
-                    CASE WHEN stage_release_28days_features > 0 THEN 1 END
-                ORDER BY flattened_metrics.snapshot_month
-            )
-    END AS stage_release_months_used, -- TO BE DELETED
-    CASE WHEN stage_configure_28days_features = 0 THEN 0
-        ELSE
-            ROW_NUMBER() OVER (
-                PARTITION BY
-                    flattened_metrics.dim_namespace_id,
-                    CASE WHEN stage_configure_28days_features > 0 THEN 1 END
-                ORDER BY flattened_metrics.snapshot_month
-            )
-    END AS stage_configure_months_used, -- TO BE DELETED
     CASE WHEN stage_monitor_28days_features = 0 THEN 0
         ELSE
             ROW_NUMBER() OVER (
@@ -759,15 +582,6 @@ SELECT
                 ORDER BY flattened_metrics.snapshot_month
             )
     END AS stage_monitor_months_used,
-    CASE WHEN stage_manage_28days_features = 0 THEN 0
-        ELSE
-            ROW_NUMBER() OVER (
-                PARTITION BY
-                    flattened_metrics.dim_namespace_id,
-                    CASE WHEN stage_manage_28days_features > 0 THEN 1 END
-                ORDER BY flattened_metrics.snapshot_month
-            )
-    END AS stage_manage_months_used, -- TO BE DELETED
     CASE WHEN stage_secure_28days_features = 0 THEN 0
         ELSE
             ROW_NUMBER() OVER (
@@ -778,15 +592,6 @@ SELECT
             )
     END AS stage_secure_months_used,
  
-    CASE WHEN stage_enablement_28days_features = 0 THEN 0
-        ELSE
-            ROW_NUMBER() OVER (
-                PARTITION BY
-                    flattened_metrics.dim_namespace_id,
-                    CASE WHEN stage_enablement_28days_features > 0 THEN 1 END
-                ORDER BY flattened_metrics.snapshot_month
-            )
-    END AS stage_enablement_months_used, -- TO BE DELETED
     CASE WHEN stage_govern_28days_features = 0 THEN 0
         ELSE
             ROW_NUMBER() OVER (

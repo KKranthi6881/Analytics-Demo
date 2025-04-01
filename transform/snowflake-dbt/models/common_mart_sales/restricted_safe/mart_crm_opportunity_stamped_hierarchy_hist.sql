@@ -53,7 +53,7 @@
       dim_crm_opportunity.sdr_pipeline_contribution,
       fct_crm_opportunity.fpa_master_bookings_flag,
       dim_crm_opportunity.sales_path,
-      dim_crm_opportunity.professional_services_value,
+      fct_crm_opportunity.professional_services_value,
       fct_crm_opportunity.primary_solution_architect,
       fct_crm_opportunity.product_details,
       fct_crm_opportunity.product_category,

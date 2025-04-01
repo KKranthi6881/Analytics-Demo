@@ -232,22 +232,7 @@ models:
   - name: sfdc_bizible_attribution_touchpoint_snapshots_source
     description: Attribution touchpoints from Bizible loaded into Salesforce.
   - name: sfdc_bizible_touchpoint_snapshots_source
-    description: Attribution touchpoints from Bizible loaded into Salesforce.
-  - name: sfdc_opportunity_snapshots_base
-    description: This is the base model for snapshots of the salesforce opportunity table for 2019-10-01 and forward.
-    columns:
-      - name: unique_key
-        data_tests:
-          - not_null
-          - unique
-      - name: opportunity_snapshot_id
-        data_tests:
-          - not_null
-      - name: id
-          - not_null
-      - name: valid_from
-          - not_null
-  
+    description: Attribution touchpoints from Bizible loaded into Salesforce.  
   - name: sfdc_opportunity_product_snapshots_source
     description: This is the source model for snapshots of salesforce opportunity products
     data_tests:

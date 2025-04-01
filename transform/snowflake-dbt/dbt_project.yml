@@ -231,6 +231,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:
@@ -276,6 +279,9 @@ models:
       e2e_metrics:
         +materialized: table
         +schema: e2e_metrics
+
+      ecosystems:
+        +schema: ecosystems
 
       elastic_billing:
         +materialized: table
@@ -372,9 +378,6 @@ models:
 
       mailgun:
         +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
 
       marketo:
         +schema: marketo
@@ -413,6 +416,10 @@ models:
       rspec:
         +schema: rspec
 
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
+
       saas_usage_ping:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
@@ -432,6 +439,9 @@ models:
       sirt_alertapp:
         +materialized: table
         +schema: sirt_alertapp
+
+      servicenow_prd:
+        +schema: servicenow_prd
 
       snowflake:
         +schema: snowflake
@@ -505,6 +515,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common
@@ -558,6 +575,11 @@ models:
     common_mart:
       +materialized: table
       +schema: common_mart
+      +tags: ["product"]
+
+    common_mart_engineering:
+      +materialized: table
+      +schema: common_mart_engineering
       +tags: ["product"]
 
     common_mart_product:
@@ -736,9 +758,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales
@@ -746,6 +765,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance

@@ -812,6 +812,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1182,6 +1184,8 @@ models:
       description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
       data_tests:
         - dbt_utils.at_least_one
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: is_missing_paid_seats
       description: Flags if there are currently active users, but no seats have been paid for
     - name: is_data_in_subscription_month
@@ -1558,6 +1562,8 @@ models:
       description: Date difference in days between ultimate parent namespace creation and first paid subscription from mart_charge model.
     - name: first_paid_plan_name
       description: Name of plan associated with first paid ultimate parent namespace subscription from mart_charge model. 
+    - name: first_paid_subscription_sales_type
+      description: Specifies if the first subscription is self-served or sales-assisted
     - name: is_first_paid_plan_purchased_through_subscription_portal
     - name: days_since_namespace_creation_at_activation_event 
       description: Date difference in days between ultimate parent namespace creation and first team activation event. 
@@ -1576,7 +1582,9 @@ models:
     - name: namespace_creator_jtbd
       description: JTBD selected indicated by the creator of the ultimate parent namespace.  
     - name: namespace_creator_is_first_order_person
-      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from dim_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+      description: Functional analytics team owner is Marketing Analytics. Is First Order field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. When this value is true, the creator of the namespace is a first order person in SFDC right now. This join is ultimately is created by matching email addresses.
+    - name: namespace_creator_sales_segment
+      description: Functional analytics team owner is Marketing Analytics. Sales Segment Name field from the lead and contact model in SFDC joined from mart_crm_person through dim_marketing_contact. This join is ultimately is created by matching email addresses.
     - name: days_since_namespace_creation_at_first_plan_event_date
       description: Date difference in days between ultimate parent namespace creation and first Gitlab.com event triggered in Stage. This does not include events triggered in Learn GitLab projects.
     - name: days_since_namespace_creation_at_first_secure_event_date
@@ -1601,6 +1609,8 @@ models:
       description: Aggregation of Stage events adopted in the order that they were initially triggered. This does not include events triggered in Learn GitLab projects.
     - name: total_stages_adopted
       description: Unique count of product stages adopted all time.
+    - name: duo_features_adoption
+      description: Array containing objects that track AI feature adoption metrics per ultimate parent namespace. Each object includes the feature_category name, first_feature_adoption_date (when the feature was first used), and days_since_namespace_creation_at_feature_adoption_date (time between namespace creation and first feature usage). Please note that AI Gateway data collection started on 2024-08-03 and that the namespace mapping was incomplete until 2024-11-12.
     - name: current_billable_member_count
       description: Count of users with membership to the ultimate parent namespace where is_billable = True.
     - name: current_month_storage_gib  
@@ -1732,6 +1742,8 @@ models:
       description: The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
     - name: ci_pipelines_28_days_user
       description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
+    - name: ci_builds_28_days_event_post_16_9
+      description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
     - name: ci_pipeline_utilization
       description: The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
     - name: ci_pipeline_utilization_score
@@ -1956,9 +1968,9 @@ models:
       accepted_values:
         values: ['Self-Managed', 'SaaS']
     - name: model_engine
-      description: '{{ doc("code_suggestions_model_engine") }}'
+      description: '{{ doc("model_engine") }}'
     - name: model_name
-      description: '{{ doc("code_suggestions_model_name") }}'
+      description: '{{ doc("model_name") }}'
     - name: prefix_length
       description: '{{ doc("code_suggestions_prefix_length") }}'
     - name: suffix_length
@@ -2051,6 +2063,8 @@ models:
       description: '{{ doc("code_suggestions_crm_account_names") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: product_deployment_type
       description: ' {{ doc("product_deployment_type") }} '
     - name: gsc_instance_version
@@ -2066,9 +2080,9 @@ models:
     - name: context_items_count
       description: ' {{ doc("code_suggestions_context_items_count") }}'
     - name: input_tokens
-      description: ' {{ doc("code_suggestions_input_tokens") }}'
+      description: ' {{ doc("input_tokens") }}'
     - name: output_tokens
-      description: ' {{ doc("code_suggestions_output_tokens") }}'
+      description: ' {{ doc("output_tokens") }}'
     - name: context_tokens_sent
       description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
     - name: context_tokens_used
@@ -2077,8 +2091,8 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
-    - name: resolution_strategy
-      description: ' {{ doc("code_suggestions_resolution_strategy") }}'
+    - name: resolution_strategies
+      description: ' {{ doc("code_suggestions_resolution_strategies") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2182,6 +2196,8 @@ models:
       description: '{{ doc("code_suggestions_ultimate_parent_namespace_ids") }}'
     - name: namespace_is_internal
       description: '{{ doc("code_suggestions_namespace_is_internal") }}'
+    - name: installation_is_internal
+      description: '{{ doc("code_suggestions_installation_is_internal") }}'
     - name: dim_crm_account_ids
       description: '{{ doc("code_suggestions_dim_crm_account_ids") }}'
     - name: crm_account_names

@@ -340,7 +340,8 @@
     UNION ALL
     SELECT
       email,
-      source_system
+      source_system,
+      12 AS source_rank
     FROM rally_person
 
 ), email_unioned AS (

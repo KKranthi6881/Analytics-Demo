@@ -14,9 +14,11 @@
     LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
     LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM common.dim_date 
-  WHERE (is_third_business_day_of_fiscal_quarter = 1 AND date_day <= current_date_actual) 
-  AND date_day BETWEEN '2023-01-31' AND current_date-1
+  FROM dim_date 
+  WHERE (is_third_business_day_of_fiscal_quarter = 1 
+    AND date_day <= current_date_actual) 
+    AND date_day BETWEEN '2023-01-31' 
+    AND current_date-1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
 
   ),
@@ -29,7 +31,7 @@
       fiscal_quarter,
       fiscal_quarter_name_fy,
       day_of_fiscal_quarter_normalised
-    FROM common.dim_date 
+    FROM dim_date 
     WHERE (day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1  
       AND date_day <= current_date_actual) 
     AND date_day BETWEEN '2023-01-31' 

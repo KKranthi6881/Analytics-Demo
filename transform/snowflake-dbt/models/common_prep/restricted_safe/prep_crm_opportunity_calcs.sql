@@ -125,15 +125,6 @@ calculations AS (
     {{ sqs_bucket_engagement('sales_qualified_source') }}                                                           AS sqs_bucket_engagement,
 
     -- Deal Metrics and Growth
-    CASE
-      WHEN order_type_stamped = '1. New - First Order'
-        THEN '1) New - First Order'
-      WHEN order_type_stamped IN ('2. New - Connected', '3. Growth', '4. Contraction', '5. Churn - Partial', '6. Churn - Final')
-        THEN '2) Growth (Growth / New - Connected / Churn / Contraction)'
-      WHEN order_type_stamped IN ('7. PS / Other')
-        THEN '3) Consumption / PS / Other'
-      ELSE 'Missing order_type_name_grouped'
-    END                                                                                                             AS order_type_grouped,
     {{ growth_type('order_type_stamped', 'arr_basis') }}                                                            AS growth_type,
 
     -- Hierarchy
@@ -365,7 +356,17 @@ calculated_order_type AS (
         AND order_type_stamped = '1. New - First Order'
           THEN '1. New - First Order (Decommission)'
     ELSE order_type_stamped
-    END                                                                                                             AS order_type
+    END                                                                                                             AS order_type,
+
+    CASE
+      WHEN order_type IN ('1. New - First Order', '1. New - First Order (EDU/OSS)', '1. New - First Order (Decommission)')
+        THEN '1) New - First Order'
+      WHEN order_type IN ('2. New - Connected', '3. Growth', '4. Contraction', '5. Churn - Partial', '6. Churn - Final')
+        THEN '2) Growth (Growth / New - Connected / Churn / Contraction)'
+      WHEN order_type IN ('7. PS / Other')
+        THEN '3) Consumption / PS / Other'
+      ELSE 'Missing order_type_name_grouped'
+    END                                                                                                             AS order_type_grouped
   FROM calculations
 
 )

@@ -5,7 +5,7 @@ sources:
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gitlab_bigquery
     loaded_at_field: uploaded_at
-    loader: GCS
+    loader: bigquery exporter
     description: Data from GitLab product and engineering bigquery instances
 
     quoting:

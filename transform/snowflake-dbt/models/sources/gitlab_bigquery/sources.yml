@@ -18,7 +18,7 @@ sources:
       - name: gke_cluster_resource_consumption
         description: "gke_cluster_resource_consumption table exported from bigQuery"
         external:
-          location: "@raw.GITLAB_BIGQUERY.gitlab_bigquery_extract/gke_cluster_resource_consumption"
+          location: "@raw.gitlab_bigquery.gitlab_bigquery_extract/gke_cluster_resource_consumption"
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -29,7 +29,7 @@ sources:
       - name: gke_cluster_resource_usage
         description: "gke_cluster_resource_consumption table exported from bigQuery"
         external:
-          location: "@raw.gitlab_bigquery_extract/gke_cluster_resource_usage"
+          location: "@raw.gitlab_bigquery.gitlab_bigquery_extract/gke_cluster_resource_usage"
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:

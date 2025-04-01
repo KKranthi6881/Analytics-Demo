@@ -292,9 +292,6 @@ def get_incremental_tickets(
             logger.info("End of stream reached - no more pages to fetch")
             logger.info("Last cursor value (save for next export): %s", last_cursor)
 
-        # Sleep between pages to avoid rate limiting
-        time.sleep(1)
-
     if accumulated_tickets:
         logger.info(
             "Processing and uploading final batch of %s tickets",

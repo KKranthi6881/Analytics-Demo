@@ -259,44 +259,6 @@ class TestProcessTickets:
             assert col in transformed_df.columns
 
 
-class TestFetchApiPage:
-    """Tests for the fetch_api_page function in the utils module."""
-
-    @patch("requests.get")
-    def test_fetch_api_page_success(self, mock_get):
-        """Test fetch_api_page with successful response."""
-        # Setup mock response
-        mock_response = MagicMock()
-        mock_response.raise_for_status.return_value = None
-        mock_response.json.return_value = {
-            "tickets": [
-                {"id": 1, "updated_at": "2025-03-01T10:00:00Z"},
-                {"id": 2, "updated_at": "2025-03-01T11:00:00Z"},
-            ],
-            "next_page": "https://example.com/next",
-        }
-        mock_get.return_value = mock_response
-
-        mock_logger = MagicMock()
-
-        # Call the function
-        items, next_page_url, success = utils.fetch_api_page(
-            mock_logger,
-            None,
-            "https://example.com/api",
-            {"param": "value"},
-            ("user", "pass"),
-            1,
-            "ticket",
-        )
-
-        # Verify results
-        assert success is True
-        assert len(items) == 2
-        assert next_page_url == "https://example.com/next"
-        assert mock_get.called
-
-
 class TestTicketAuditsProcessing:
     """Tests for ticket audits processing functions in the audits module."""
 

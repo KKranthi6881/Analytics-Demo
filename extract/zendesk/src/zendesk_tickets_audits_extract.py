@@ -361,8 +361,6 @@ def get_all_ticket_audits(
 
             accumulated_audits = []
 
-        time.sleep(1)
-
     # Process and upload any remaining audits
     if accumulated_audits:
         logger.info(

@@ -500,7 +500,8 @@ final AS (
     CASE
       WHEN 
         worked_after_mql_flag = TRUE AND 
-        DATEDIFF(DAY,mart_crm_person.mql_date_first_pt,opp_to_lead.stage_1_discovery_date) <= 45 
+        DATEDIFF(DAY,mart_crm_person.mql_date_first_pt,opp_to_lead.stage_1_discovery_date) <= 45 AND 
+        opp_to_lead.stage_1_discovery_date >= mart_crm_person.mql_date_first_pt
       THEN sales_accepted_opportunity_id
     END AS mql_sales_accepted_opportunity_id, 
     opp_to_lead.sdr_bdr_user_id,

@@ -15,12 +15,14 @@
 {% if is_incremental() %}
 
 {% set check_changes_query %}
+
+  -- Check if any account names have changed since last run
+  -- This lets us avoid the complex incremental condition when not needed
   SELECT COUNT(*) > 0 AS has_changes
   FROM {{ ref('dim_crm_account') }} 
   INNER JOIN {{this}} AS existing
     ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
   WHERE
-    -- Only include accounts where the name has changed
     (
       COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
       OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
@@ -31,6 +33,8 @@
 {% set has_changes = changes_result.columns[0].values()[0] %}
 
 {% if has_changes %}
+
+-- For accounts with name changes, identify the specific event records that need updating
 records_to_update AS (
   SELECT DISTINCT
     existing.behavior_structured_event_pk
@@ -38,7 +42,6 @@ records_to_update AS (
   INNER JOIN {{this}} AS existing
     ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
   WHERE
-    -- Only include accounts where the name has changed
     (
       COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
       OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
@@ -61,6 +64,7 @@ code_suggestions_context AS (
       AND (
         behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
         {% if has_changes %}
+        -- Only includes the OR condition when account names have changed
         OR behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM records_to_update)
         {% endif %}
       )

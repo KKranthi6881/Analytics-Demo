@@ -21,10 +21,10 @@ with cloud_data as (
 
 gitlab_data as (
 
-    SELECT snapshot_day as date_day,
+    SELECT date_day as date_day,
     sum(repo_size_gb) as gitlab_repo_size_gb
     FROM {{ ref ('prep_repo_storage_ratio_daily')}}
-    WHERE snapshot_day >= '2023-02-01'
+    WHERE date_day >= '2023-02-01'
     group by 1
 
 ),

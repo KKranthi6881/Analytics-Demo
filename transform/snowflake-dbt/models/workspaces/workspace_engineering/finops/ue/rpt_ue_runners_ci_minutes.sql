@@ -44,11 +44,11 @@ cloud_data AS (
 gitlab_data AS (
 
   SELECT
-    reporting_day         AS date_day,
+    date_day              AS date_day,
     mapping,
     SUM(total_ci_minutes) AS total_ci_minutes
   FROM gitlab_data_
-  WHERE reporting_day >= '2023-02-01'
+  WHERE date_day >= '2023-02-01'
   GROUP BY 1, 2
 
 ),

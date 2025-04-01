@@ -398,6 +398,7 @@
         CASE
           WHEN full_name_prep IS NULL
             THEN CONCAT(first_name,' ',last_name)
+            ELSE full_name_prep
         END AS full_name,
         CASE 
           WHEN crm_person.dim_crm_account_id IS NOT NULL

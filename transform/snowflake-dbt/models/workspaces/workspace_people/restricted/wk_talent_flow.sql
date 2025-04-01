@@ -411,7 +411,8 @@ listing AS (
     IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'true', listing_stage.is_promotion) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                  AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                              AS transfer_job_change,
-    staff_hist.employee_type_current                                                                             AS employee_type,
+    IFF(listing_stage.job_title = 'Code2College Intern'
+      AND listing_stage.date_actual < '2022-06-16','Intern (Trainee)',staff_hist.employee_type_current)          AS employee_type,
     bonus.total_discretionary_bonuses
   FROM listing_stage
   LEFT JOIN staff_hist_promo
@@ -489,7 +490,8 @@ listing AS (
     IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'true', listing_stage.is_promotion) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                  AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                              AS transfer_job_change,
-    staff_hist.employee_type_current                                                                             AS employee_type,
+    IFF(listing_stage.job_title = 'Code2College Intern'
+      AND listing_stage.date_actual < '2022-06-16','Intern (Trainee)',staff_hist.employee_type_current)          AS employee_type,
     bonus.total_discretionary_bonuses
   FROM listing_stage
   LEFT JOIN term_type

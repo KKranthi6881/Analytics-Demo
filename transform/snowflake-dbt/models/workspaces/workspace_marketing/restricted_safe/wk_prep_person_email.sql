@@ -601,6 +601,7 @@
         ON email_unioned.email=rally_person.email
     LEFT JOIN gitlab_dotcom_person
         ON email_unioned.email=gitlab_dotcom_person.email
+    LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
     {{dbt_utils.group_by(n=40)}}
 

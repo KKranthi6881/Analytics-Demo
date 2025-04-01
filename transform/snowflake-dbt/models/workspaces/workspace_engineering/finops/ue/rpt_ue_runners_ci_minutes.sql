@@ -27,7 +27,7 @@ cloud_data AS (
       WHEN (level_3 = 'SaaS' AND level_4 = 'linux medium gpu') THEN '8 - shared saas runners gpu - medium'
       WHEN (level_3 = 'Internal' AND level_4 = 'linux private internal') THEN '6 - private internal runners'
       WHEN (level_3 = 'Shared org' AND level_4 = 'linux small ') THEN '1 - shared gitlab org runners'
-    END                                     AS mapping,
+    END                                     AS from_mapping,
     SUM(usage_amount_in_pricing_units) * 60 AS usage_amount_in_pricing_units,
     SUM(net_cost)                           AS net_cost
   FROM cost_data
@@ -45,7 +45,7 @@ gitlab_data AS (
 
   SELECT
     date_day              AS date_day,
-    mapping,
+    from_mapping,
     SUM(total_ci_minutes) AS total_ci_minutes
   FROM gitlab_data_
   WHERE date_day >= '2023-02-01'
@@ -63,20 +63,20 @@ joined AS (
     c.net_cost,
     g.total_ci_minutes                                   AS gitlab_ci_minutes,
     c.usage_amount_in_pricing_units - g.total_ci_minutes AS overhead_compute_minutes,
-    CASE WHEN c.mapping = '2 - shared saas runners - small' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost_factor / core_in_machine
-      WHEN c.mapping = '3 - shared saas runners - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (2 / 4)) -- cost factor = 2, 4 cores
-      WHEN c.mapping = '4 - shared saas runners - large' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (3 / 8)) -- cost factor = 3, 8 cores
-      WHEN c.mapping = '10 - shared saas runners - xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (6 / 16)) -- cost factor = 6, 16 cores
-      WHEN c.mapping = '11 - shared saas runners - 2xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (12 / 32)) -- cost factor = 12, 32 cores
-      WHEN c.mapping = '8 - shared saas runners gpu - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (7 / 4)) -- cost factor = 7, 4 cores
-      WHEN c.mapping = '6 - private internal runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
-      WHEN c.mapping = '1 - shared gitlab org runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
+    CASE WHEN c.from_mapping = '2 - shared saas runners - small' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost_factor / core_in_machine
+      WHEN c.from_mapping = '3 - shared saas runners - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (2 / 4)) -- cost factor = 2, 4 cores
+      WHEN c.from_mapping = '4 - shared saas runners - large' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (3 / 8)) -- cost factor = 3, 8 cores
+      WHEN c.from_mapping = '10 - shared saas runners - xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (6 / 16)) -- cost factor = 6, 16 cores
+      WHEN c.from_mapping = '11 - shared saas runners - 2xlarge' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (12 / 32)) -- cost factor = 12, 32 cores
+      WHEN c.from_mapping = '8 - shared saas runners gpu - medium' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (7 / 4)) -- cost factor = 7, 4 cores
+      WHEN c.from_mapping = '6 - private internal runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
+      WHEN c.from_mapping = '1 - shared gitlab org runners' THEN c.usage_amount_in_pricing_units / NULLIFZERO(g.total_ci_minutes * (1 / 2)) -- cost factor none, 2 cores
     END                                                  AS compute_efficiency,
     c.net_cost / NULLIFZERO((g.total_ci_minutes / 1000))             AS dollar_efficency_cost_for_1000_ci_minutes
   FROM cloud_data AS c
   LEFT JOIN gitlab_data AS g
     ON c.date_day = g.date_day
-      AND c.mapping = g.mapping
+      AND c.from_mapping = g.from_mapping
 
 )
 

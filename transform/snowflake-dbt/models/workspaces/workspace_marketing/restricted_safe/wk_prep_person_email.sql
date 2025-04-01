@@ -381,7 +381,7 @@
             THEN marketo_person.marketo_first_name
           WHEN iterable_person.iterable_first_name IS NOT NULL
             THEN iterable_person.iterable_first_name
-          WHEN gitlab_dotcom_person.irst_name IS NOT NULL
+          WHEN gitlab_dotcom_person.first_name IS NOT NULL
             THEN gitlab_dotcom_person.first_name
           WHEN zuora_person.zuora_first_name IS NOT NULL
             THEN zuora_person.zuora_first_name

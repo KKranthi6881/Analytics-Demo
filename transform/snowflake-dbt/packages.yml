@@ -13,7 +13,7 @@ packages:
   - package: dbt-labs/snowplow
     version: 0.15.1
   - package: dbt-labs/dbt_external_tables
-    version: 0.8.7
+    version: 0.11.1
   - package: brooklyn-data/dbt_artifacts
     version: 2.8.0
 

@@ -4,8 +4,8 @@ sources:
   - name: gitlab_bigquery
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: gitlab_bigquery
-    loaded_at_field: gcs_export_time
-    loader: Airflow, bigquery_export
+    loaded_at_field: uploaded_at
+    loader: GCS
     description: Data from GitLab product and engineering bigquery instances
 
     quoting:
@@ -18,7 +18,7 @@ sources:
       - name: gke_cluster_resource_consumption
         description: "gke_cluster_resource_consumption table exported from bigQuery"
         external:
-          location: "@raw.gitlab_bigquery_extract/BRANCH_TEST_22665-new-data-source-gke-cluster-usage-metering-tables-in-gbq/gke_cluster_resource_consumption"
+          location: "@raw.GITLAB_BIGQUERY.gitlab_bigquery_extract/gke_cluster_resource_consumption"
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:
@@ -29,7 +29,7 @@ sources:
       - name: gke_cluster_resource_usage
         description: "gke_cluster_resource_consumption table exported from bigQuery"
         external:
-          location: "@raw.gitlab_bigquery_extract/BRANCH_TEST_22665-new-data-source-gke-cluster-usage-metering-tables-in-gbq/gke_cluster_resource_usage"
+          location: "@raw.gitlab_bigquery_extract/gke_cluster_resource_usage"
           file_format: "( type = parquet )"
           auto_refresh: false
           partitions:

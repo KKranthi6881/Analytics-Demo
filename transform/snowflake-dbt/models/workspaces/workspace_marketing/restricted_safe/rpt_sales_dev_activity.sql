@@ -172,6 +172,12 @@ sales_dev_opps AS (
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS sales_accepted_opportunity_id,
+     CASE 
+    WHEN  
+        mart_crm_opportunity.opportunity_category != 'Credit' AND 
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1
+      THEN mart_crm_opportunity.dim_crm_opportunity_id
+    END AS pipeline_opportunity_id,
     CASE 
       WHEN  
         mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL AND 
@@ -498,6 +504,8 @@ final AS (
     opp_to_lead.dim_crm_opportunity_id,
     opp_to_lead.sdr_sao_id,
     opp_to_lead.bdr_first_order_sao_id,
+    opp_to_lead.sales_accepted_opportunity_id,
+    opp_to_lead.pipeline_opportunity_id,
     CASE
       WHEN 
         worked_after_mql_flag = TRUE AND 
@@ -728,6 +736,8 @@ final AS (
     opps_missing_link.dim_crm_opportunity_id,
     opps_missing_link.sdr_sao_id,
     opps_missing_link.bdr_first_order_sao_id,
+    opps_missing_link.sales_accepted_opportunity_id,
+    opps_missing_link.pipeline_opportunity_id,
     NULL                                                           AS mql_sales_accepted_opportunity_id,
     opps_missing_link.sdr_bdr_user_id,
     opps_missing_link.net_arr,

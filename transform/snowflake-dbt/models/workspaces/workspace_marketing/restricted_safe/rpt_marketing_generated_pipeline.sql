@@ -69,7 +69,6 @@ opportunity_snapshot_base_qtd AS (
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised,
-    dim_date.fiscal_quarter_name_fy           AS pipeline_created_fiscal_quarter_name,
     dim_date.fiscal_year                      AS pipeline_created_fiscal_year
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates_qtd

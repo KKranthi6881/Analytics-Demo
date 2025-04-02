@@ -11,59 +11,70 @@
 --Snapshot on the 4th day of the current quarter for final previous quarter's numbers.
   SELECT
     date_day,
-    LAG(fiscal_year, 1) OVER (ORDER BY date_day) AS fiscal_year,
-    LAG(fiscal_quarter, 1) OVER (ORDER BY date_day) AS fiscal_quarter,
+    LAG(fiscal_year, 1) OVER (ORDER BY date_day)            AS fiscal_year,
+    LAG(fiscal_quarter, 1) OVER (ORDER BY date_day)         AS fiscal_quarter,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM dim_date 
-  WHERE (is_third_business_day_of_fiscal_quarter = 1 
-    AND date_day <= current_date_actual) 
-    AND date_day BETWEEN '2023-01-31' 
-    AND current_date-1
+  FROM dim_date
+  WHERE (
+    is_third_business_day_of_fiscal_quarter = 1
+    AND date_day <= current_date_actual
+  )
+    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
-
-  ),
-
-  snapshot_qtd AS (
-
-    SELECT
-      date_day,
-      fiscal_year,
-      fiscal_quarter,
-      fiscal_quarter_name_fy,
-      day_of_fiscal_quarter_normalised
-    FROM dim_date 
-    WHERE (day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1  
-      AND date_day <= current_date_actual) 
-    AND date_day BETWEEN '2023-01-31' 
-    AND current_date-1
-
-  ),
-
-opportunity_snapshot_base AS (
-
-  SELECT
-    snapshot.*,
-    dim_date.day_of_fiscal_quarter_normalised    AS pipeline_created_day_of_fiscal_quarter_normalised,
-    dim_date.day_of_fiscal_year_normalised       AS pipeline_created_day_of_fiscal_year_normalised
-  FROM mart_crm_opportunity_daily_snapshot AS snapshot
-  INNER JOIN snapshot_dates
-    ON snapshot.snapshot_date = snapshot_dates.date_day
-  LEFT JOIN dim_date 
-    ON snapshot.pipeline_created_date = dim_date.date_day
-  WHERE snapshot_dates.fiscal_quarter_name_fy = snapshot.pipeline_created_fiscal_quarter_name 
-    AND snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
 
 ),
 
-opportunity_snapshot_qtd AS (
+snapshot_dates_qtd AS (
+    SELECT 
+    date_day,
+    fiscal_year,
+    fiscal_quarter,
+    fiscal_quarter_name_fy
+    FROM dim_date
+    WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1
+      AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
+      AND date_day BETWEEN '2023-01-31' AND current_first_day_of_fiscal_quarter
 
-  SELECT
-    opportunity_snapshot_base.snapshot_date,
-    opportunity_snapshot_base.net_arr AS snapshot_net_arr
-  FROM opportunity_snapshot_base
-  INNER JOIN snapshot_qtd
-    ON opportunity_snapshot_base.snapshot_date=snapshot_qtd.date_day
-  WHERE opportunity_snapshot_base.pipeline_created_date <= CURRENT_DATE-1
+),
+
+opportunity_snapshot_base AS (
+
+  SELECT DISTINCT
+    mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
+    mart_crm_opportunity_daily_snapshot.order_type,
+    mart_crm_opportunity_daily_snapshot.net_arr,
+    dim_date.date_day                         AS pipeline_created_date_day,
+    dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
+    dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
+  FROM mart_crm_opportunity_daily_snapshot
+  INNER JOIN snapshot_dates
+    ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
+  LEFT JOIN dim_date
+    ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
+  WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
+    AND mart_crm_opportunity_daily_snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date ASC) = 1
+
+),
+
+opportunity_snapshot_base_qtd AS (
+
+  SELECT DISTINCT
+    mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
+    mart_crm_opportunity_daily_snapshot.order_type,
+    mart_crm_opportunity_daily_snapshot.net_arr,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_date,
+    dim_date.date_day                         AS pipeline_created_date_day,
+    dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
+    dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
+  FROM mart_crm_opportunity_daily_snapshot
+  INNER JOIN snapshot_dates_qtd
+    ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates_qtd.date_day
+  LEFT JOIN dim_date
+    ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
+  WHERE snapshot_dates_qtd.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
+    AND mart_crm_opportunity_daily_snapshot.pipeline_created_date <= snapshot_dates_qtd.date_day
 
 ),
 
@@ -184,7 +195,21 @@ final AS (
     touchpoint.data_driven_model_weight,
     
     -- Metrics
-    IFNULL(opportunity_snapshot_qtd.snapshot_net_arr,opportunity.net_arr) AS opp_net_arr,
+    CASE
+      WHEN 
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1 
+      THEN 
+        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr,
+    CASE
+      WHEN 
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1 
+      THEN 
+        IFNULL(opportunity_snapshot_base_qtd.net_arr,mart_crm_opportunity.net_arr) 
+    ELSE 0 
+    END AS pipeline_net_arr_qtd,
+
 
     COALESCE(
       touchpoint.bizible_count_custom_model, 
@@ -220,10 +245,12 @@ final AS (
     opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
 
   FROM opportunity_snapshot_base                            AS opportunity
+  LEFT JOIN mart_crm_opportunity
+    ON opportunity.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_qtd
-    ON opportunity.snapshot_date=opportunity_snapshot_qtd.snapshot_date
+    ON opportunity.dim_crm_opportunity_id=opportunity_snapshot_qtd.dim_crm_opportunity_id
 )
 
 SELECT *

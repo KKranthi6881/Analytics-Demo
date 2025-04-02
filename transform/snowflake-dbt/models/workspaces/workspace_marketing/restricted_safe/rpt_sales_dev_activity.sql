@@ -241,7 +241,7 @@ sales_dev_opps AS (
     ON mart_crm_opportunity.stage_1_discovery_date = dim_date.date_day
   LEFT JOIN mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
-  WHERE sdr_bdr_user_id IS NOT NULL
+  WHERE (sdr_bdr_user_id IS NOT NULL or sales_qualified_source_name = 'SDR Generated')
     AND stage_1_discovery_date >= '2023-02-01'
 
 

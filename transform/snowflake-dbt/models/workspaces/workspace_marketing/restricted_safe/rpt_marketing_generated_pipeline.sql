@@ -109,6 +109,7 @@ final AS (
     mart_crm_opportunity.parent_crm_account_name,
 
     -- Opportunity Dimensions
+    mart_crm_opportunity.new_logo_count,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.subscription_type,
     opportunity.order_type,

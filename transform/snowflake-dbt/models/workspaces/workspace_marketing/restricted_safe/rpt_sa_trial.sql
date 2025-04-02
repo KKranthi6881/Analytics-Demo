@@ -5,25 +5,56 @@
 {{ simple_cte([
     ('prep_namespace_order_trial','prep_namespace_order_trial'),
     ('fct_trial','fct_trial'),
-    ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
+    ('mart_crm_event', 'mart_crm_event'),
     ('mart_crm_task','mart_crm_task'),
+    ('map_namespace_subscription_product','map_namespace_subscription_product'),
     ('rpt_lead_to_revenue', 'rpt_lead_to_revenue'),
     ('mart_crm_account','mart_crm_account')
 ]) }}
 
-, trial_base AS (
+, activity_base AS (
 
+  SELECT
+        dim_crm_task_pk,
+        task_id,
+        dim_crm_account_id,
+        task_date,
+    FROM mart_crm_task
+    WHERE task_date >= '2024-02-01'
+        AND task_type IN ('Business Plan','(ii) Discovery call','Call','Demo','Email','Mail','Meeting','sequence_step_linkedin_send_message')
+    UNION ALL
     SELECT
+        dim_crm_event_pk,
+        event_id,
+        dim_crm_account_id,
+        event_date
+    FROM mart_crm_event
+    WHERE event_date >= '2024-02-01'
+        AND (sa_activity_type LIKE '%POV%'
+        OR sa_activity_type LIKE '%Discovery session%'
+        OR sa_activity_type LIKE '%Customer Strategy Plan Review%'
+        OR sa_activity_type LIKE '%Executive Solution Plan%'
+        OR sa_activity_type LIKE '%Demo%'
+        OR sa_activity_type LIKE '%Guided-Trial%'
+        OR sa_activity_type LIKE '%Presentation / pitch%'
+        OR (sa_activity_type LIKE '%Technical Deep Dive%'
+            AND sa_activity_type NOT LIKE '%account%'
+            AND sa_activity_type NOT LIKE '%support%'))
+
+), 
+trial_base AS (
+
+    SELECT DISTINCT
         prep_namespace_order_trial.dim_namespace_id,
-        mart_event_namespace_daily.dim_crm_account_id,
+        mart_crm_activity.dim_crm_account_id,
         prep_namespace_order_trial.trial_type,
         prep_namespace_order_trial.trial_type_name,
         fct_trial.trial_start_date,
         fct_trial.trial_end_date,
         CASE
-            WHEN mart_event_namespace_daily.group_name NOT IN ('composition_analysis','manage','source_code','static_analysis')
-                AND mart_event_namespace_daily.event_date >= trial_start_date
-                AND mart_event_namespace_daily.event_date <= trial_end_date
+            WHEN mart_crm_activity.task_date >= trial_start_date
+                AND mart_crm_activity.task_date <= trial_end_date
+                AND trial_start_date IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_engaged_during_trial,
@@ -32,8 +63,10 @@
     LEFT JOIN fct_trial
         ON prep_namespace_order_trial.dim_namespace_id = fct_trial.dim_namespace_id
             AND prep_namespace_order_trial.order_start_date = fct_trial.trial_start_date
-    LEFT JOIN mart_event_namespace_daily
-        ON prep_namespace_order_trial.dim_namespace_id=mart_event_namespace_daily.dim_ultimate_parent_namespace_id
+    LEFT JOIN map_namespace_subscription_product
+        ON prep_namespace_order_trial.dim_namespace_id=map_namespace_subscription_product.dim_namespace_id
+    LEFT JOIN mart_crm_activity
+        ON map_namespace_subscription_product.dim_crm_account_id=mart_crm_activity.dim_crm_account_id
     WHERE fct_trial.trial_start_date >= '2024-02-01'
       OR fct_trial.trial_start_date IS NULL
     {{dbt_utils.group_by(n=7)}}

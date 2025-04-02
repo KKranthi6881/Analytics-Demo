@@ -26,7 +26,12 @@ We want to limit this to the Active/Cancelled version of the subscription since 
   SELECT
     prep_charge_mrr_daily.* EXCLUDE (subscription_status),
     prep_subscription.subscription_status,
-    SUM(mrr) OVER (PARTITION BY prep_charge_mrr_daily.date_actual, prep_charge_mrr_daily.dim_crm_account_id, prep_charge_mrr_daily.dim_product_detail_id, prep_charge_mrr_daily.charge_type, prep_charge_mrr_daily.dim_subscription_id_original) AS subscription_mrr
+    SUM(mrr) OVER (
+      PARTITION BY 
+        prep_charge_mrr_daily.date_actual, 
+        prep_charge_mrr_daily.dim_product_detail_id, 
+        prep_charge_mrr_daily.dim_subscription_id_original
+        )                                                       AS subscription_mrr
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id

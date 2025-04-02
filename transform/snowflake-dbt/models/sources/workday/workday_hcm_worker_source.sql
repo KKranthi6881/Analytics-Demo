@@ -14,6 +14,7 @@ final AS (
     compensation_grade_id::VARCHAR          AS compensation_grade_id,
     compensation_grade_profile_id::VARCHAR  AS compensation_grade_profile_id
   FROM source
+  WHERE NOT (STARTSWITH(employee_id, 'C-'))
 
 )
 

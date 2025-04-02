@@ -24,6 +24,7 @@ absence AS (
     _fivetran_deleted
   FROM source
   INNER JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(time_off_details_group)) AS d
+  WHERE NOT (STARTSWITH(employee_id, 'C-'))
 
 )
 

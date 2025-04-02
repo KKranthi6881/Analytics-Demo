@@ -12,6 +12,43 @@
     ('dim_crm_account', 'dim_crm_account')
 ]) }}
 ,
+{% if is_incremental() %}
+
+{% set check_changes_query %}
+
+  -- Check if any account names have changed since last run
+  -- This lets us avoid the complex incremental condition when not needed
+  SELECT COUNT(*) > 0 AS has_changes
+  FROM {{ ref('dim_crm_account') }} 
+  INNER JOIN {{this}} AS existing
+    ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
+  WHERE
+    (
+      COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+    )
+{% endset %}
+
+{% set changes_result = run_query(check_changes_query) %}
+{% set has_changes = changes_result.columns[0].values()[0] %}
+
+{% if has_changes %}
+
+-- For accounts with name changes, identify the specific event records that need updating
+records_to_update AS (
+  SELECT DISTINCT
+    existing.behavior_structured_event_pk
+  FROM dim_crm_account
+  INNER JOIN {{this}} AS existing
+    ON dim_crm_account.dim_crm_account_id = existing.dim_crm_account_id
+  WHERE
+    (
+      COALESCE(dim_crm_account.crm_account_name, '') != COALESCE(existing.crm_account_name, '')
+      OR COALESCE(dim_crm_account.parent_crm_account_name, '') != COALESCE(existing.parent_crm_account_name, '')
+    )
+),
+{% endif %}
+{% endif %}
 
 code_suggestions_context AS (
 
@@ -24,7 +61,13 @@ code_suggestions_context AS (
     AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
     {% if is_incremental() %}
-      AND behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
+      AND (
+        behavior_at >= (SELECT MAX(behavior_at) FROM {{ this }})
+        {% if has_changes %}
+        -- Only includes the OR condition when account names have changed
+        OR behavior_structured_event_pk IN (SELECT behavior_structured_event_pk FROM records_to_update)
+        {% endif %}
+      )
     {% endif %}
 
 ),
@@ -53,18 +96,18 @@ derived_account_names AS (
 
   SELECT
     behavior_structured_event_pk,
-    ARRAY_UNIQUE_AGG(crm_account_name)                                                          AS crm_account_names,
-    ARRAY_UNIQUE_AGG(parent_crm_account_name)                                                   AS parent_crm_account_names,
-    ARRAY_SIZE(crm_account_names)                                                               AS count_crm_account_names,
-    ARRAY_SIZE(parent_crm_account_names)                                                        AS count_parent_crm_account_names,
+    ARRAY_UNIQUE_AGG(crm_account_name)        AS crm_account_names,
+    ARRAY_UNIQUE_AGG(parent_crm_account_name) AS parent_crm_account_names,
+    ARRAY_SIZE(crm_account_names)             AS count_crm_account_names,
+    ARRAY_SIZE(parent_crm_account_names)      AS count_parent_crm_account_names,
     IFF(
       count_crm_account_names = 1,
       GET(crm_account_names, 0)::VARCHAR, NULL
-    )                                                                                           AS crm_account_name,
+    )                                         AS crm_account_name,
     IFF(
       count_parent_crm_account_names = 1,
       GET(parent_crm_account_names, 0)::VARCHAR, NULL
-    )                                                                                           AS parent_crm_account_name
+    )                                         AS parent_crm_account_name
   FROM account_names
   GROUP BY behavior_structured_event_pk
 ),
@@ -74,7 +117,7 @@ filtered_code_suggestion_events AS (
   SELECT
     code_suggestions_context.behavior_structured_event_pk,
     code_suggestions_context.behavior_at,
-    code_suggestions_context.behavior_at::DATE                                                  AS behavior_date,
+    code_suggestions_context.behavior_at::DATE                   AS behavior_date,
     code_suggestions_context.app_id,
     dim_behavior_event.event_category,
     dim_behavior_event.event_action,
@@ -114,8 +157,8 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.host_names,
     code_suggestions_context.subscription_names,
     code_suggestions_context.dim_crm_account_ids,
-    COALESCE(derived_account_names.crm_account_names, [])                                       AS crm_account_names,
-    COALESCE(derived_account_names.parent_crm_account_names,  [])                               AS parent_crm_account_names,
+    COALESCE(derived_account_names.crm_account_names, [])        AS crm_account_names,
+    COALESCE(derived_account_names.parent_crm_account_names, []) AS parent_crm_account_names,
     derived_account_names.crm_account_name,
     derived_account_names.parent_crm_account_name,
     code_suggestions_context.dim_parent_crm_account_ids,
@@ -151,4 +194,3 @@ filtered_code_suggestion_events AS (
 
 SELECT *
 FROM filtered_code_suggestion_events
-

@@ -2588,6 +2588,22 @@ roles:
         tables:
           read:
             - prod.restricted_workspace_people.*
+  - runner_usage:
+      warehouses:
+        - dev_xs
+      privileges:
+        databases:
+          read:
+            - prep
+            - raw
+        schemas:
+          read:
+            - prep.runner_usage
+            - raw.runner_usage
+        tables:
+          read:
+            - prep.runner_usage.*
+            - raw.runner_usage.*
   - salesforce:
       warehouses:
         - dev_xs

@@ -249,8 +249,8 @@ final AS (
     ON opportunity.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
     ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
-  LEFT JOIN opportunity_snapshot_qtd
-    ON opportunity.dim_crm_opportunity_id=opportunity_snapshot_qtd.dim_crm_opportunity_id
+  LEFT JOIN opportunity_snapshot_base_qtd
+    ON opportunity.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
 )
 
 SELECT *

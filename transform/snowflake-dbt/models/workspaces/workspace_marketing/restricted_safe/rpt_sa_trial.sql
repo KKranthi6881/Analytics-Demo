@@ -12,7 +12,7 @@
     ('mart_crm_account','mart_crm_account')
 ]) }}
 
-, activity_base AS (
+, mart_crm_activity AS (
 
   SELECT
         dim_crm_task_pk,

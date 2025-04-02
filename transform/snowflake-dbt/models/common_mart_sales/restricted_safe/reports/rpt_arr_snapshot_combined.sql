@@ -8,7 +8,7 @@
 
 dim_date_actual AS (
 
-  -- This CTE controls which months will be added from `mart_arr_current` to this table
+  -- This CTE controls which months will be added from `mart_arr_current` to this table. It includes logic to use 8th calendar day before 2024-03-01 and 5th day after.
   -- If the last date in the snapshot table is below 5 we have to add two dates. The max month of the snapshot and the month before it
   -- Example: if last date snapshot = 2023-08-04, then we need to add 2023-07-01 (as we are not yet on 2023-08-05) and also 2023-08-01 (current_month) to the table
   SELECT
@@ -204,7 +204,7 @@ phase_one AS (
 ),
 
 snapshot_dates AS (
-  --Use the 5th calendar day to snapshot ARR, Licensed Users, and Customer Count Metrics
+  --Use the 8th calendar day before 2024-03-01 and 5th calendar day after to snapshot ARR, Licensed Users, and Customer Count Metrics
   SELECT DISTINCT
     first_day_of_month,
     CASE WHEN first_day_of_month < '2024-03-01'

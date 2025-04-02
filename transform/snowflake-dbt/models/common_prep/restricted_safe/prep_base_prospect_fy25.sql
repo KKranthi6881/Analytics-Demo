@@ -14,9 +14,10 @@
   -- evenutually we can consider converting this into a seed once 
   -- stakeholders are satisfied with the way base accounts are classified
   SELECT 
-      NULL as dim_crm_account_id,
-      NULL as base_prospect_type_2024,
-      NULL as is_base_prospect_account_2024
+      NULL AS dim_crm_account_id,
+      0    AS parent_crm_account_max_family_employee,
+      NULL AS base_prospect_type_fy25,
+      NULL AS is_base_prospect_account_fy25
   WHERE 1 = 0  -- This ensures no rows are returned
 
 {% else %}

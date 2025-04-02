@@ -1,8 +1,8 @@
 version: 2
 
 models:
-  - name: prep_base_prospect_account_2024
-    description: '{{ doc("prep_base_prospect_account_2024") }}'
+  - name: prep_base_prospect_fy25
+    description: '{{ doc("prep_base_prospect_fy25") }}'
     columns:
       - name: dim_crm_account_id
         description: The unique identifier of the accounts in this model.

@@ -10,7 +10,8 @@ combined_base_prospect_segments AS (
     opportunities.close_date,
     opportunities.report_segment,
     dim_crm_account.dim_crm_account_id,
-    dim_crm_account.is_base_prospect_account AS is_fy26_base_prospect_account,
+    dim_crm_account.is_base_prospect_account AS is_base_prospect_account_fy26,
+    fy25_base_prospects.is_base_prospect_account_fy25,
     CASE
     -- Base prospect accounts may have old closed lost opps, or old churned customers with associated opps. Those are not base.
       WHEN opportunities.close_fiscal_year < 2025
@@ -46,20 +47,20 @@ combined_base_prospect_segments AS (
         THEN opportunities.report_segment
       WHEN opportunities.close_fiscal_year >=  2026
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND is_fy26_base_prospect_account = TRUE
+        AND is_base_prospect_account_fy26 = TRUE
         AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
         THEN 'BASE - LARGE'
       WHEN opportunities.close_fiscal_year >=  2026
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
-        AND is_fy26_base_prospect_account = TRUE
+        AND is_base_prospect_account_fy26 = TRUE
         AND (dim_crm_account.parent_crm_account_max_family_employee < 4000 
           OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
         THEN 'BASE - MID-MARKET'
          -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
       WHEN  opportunities.close_fiscal_year >=  2026
         AND opportunities.report_segment = 'SMB' 
-        AND (is_fy26_base_prospect_account = FALSE
-          OR is_fy26_base_prospect_account IS NULL)
+        AND (is_base_prospect_account_fy26 = FALSE
+          OR is_base_prospect_account_fy26 IS NULL)
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_combined
      FROM opportunities 
   LEFT JOIN dim_crm_account
@@ -71,11 +72,13 @@ combined_base_prospect_segments AS (
 final AS (
 
   SELECT 
-    combined_base_prospect_segments.dim_crm_opportunity_id,
-    combined_base_prospect_segments.dim_crm_account_id,
-    combined_base_prospect_segments.report_segment,
-    combined_base_prospect_segments.close_date,
-    combined_base_prospect_segments.base_prospect_report_segment_combined
+    dim_crm_opportunity_id,
+    dim_crm_account_id,
+    report_segment,
+    close_date,
+    is_base_prospect_account_fy26,
+    is_base_prospect_account_fy25,
+    base_prospect_report_segment_combined
   FROM combined_base_prospect_segments 
 
 )

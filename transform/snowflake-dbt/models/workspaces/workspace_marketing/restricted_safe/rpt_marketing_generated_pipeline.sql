@@ -83,7 +83,7 @@ opportunity_snapshot_base_qtd AS (
 final AS (
   SELECT 
     -- IDs
-    opportunity.dim_crm_opportunity_id,
+    opportunity_snapshot_base.dim_crm_opportunity_id,
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_opportunity.dim_parent_crm_account_id,
     touchpoint.dim_crm_touchpoint_id,
@@ -91,11 +91,11 @@ final AS (
     -- Dates
     mart_crm_opportunity.created_date,
     mart_crm_opportunity.sales_accepted_date,
-    opportunity.pipeline_created_date_day,
-    opportunity.pipeline_created_fiscal_quarter_name,
-    opportunity.pipeline_created_fiscal_year,
-    opportunity.pipeline_created_day_of_fiscal_quarter_normalised,
-    opportunity.pipeline_created_day_of_fiscal_year_normalised,
+    opportunity_snapshot_base.pipeline_created_date_day,
+    opportunity_snapshot_base.pipeline_created_fiscal_quarter_name,
+    opportunity_snapshot_base.pipeline_created_fiscal_year,
+    opportunity_snapshot_base.pipeline_created_day_of_fiscal_quarter_normalised,
+    opportunity_snapshot_base.pipeline_created_day_of_fiscal_year_normalised,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.close_fiscal_quarter_name,
     touchpoint.bizible_touchpoint_date,
@@ -202,14 +202,14 @@ final AS (
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1 
       THEN 
-        IFNULL(opportunity.net_arr,mart_crm_opportunity.net_arr) 
+        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
     ELSE 0 
     END AS pipeline_net_arr,
     CASE
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1 
       THEN 
-        IFNULL(opportunity.net_arr,mart_crm_opportunity.net_arr) 
+        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
     ELSE 0 
     END AS pipeline_net_arr_qtd,
 
@@ -217,17 +217,17 @@ final AS (
     COALESCE(
       touchpoint.bizible_count_custom_model, 
       CASE 
-        WHEN opportunity.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
+        WHEN opportunity_snapshot_base.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
           THEN 1
         ELSE 0
       END
     )                                                       AS bizible_count_custom_model,
-    opportunity.net_arr * bizible_count_custom_model        AS custom_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
+    opportunity_snapshot_base.net_arr * bizible_count_custom_model        AS custom_net_arr,
+    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
                                                            AS gitlab_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
+    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
                                                            AS time_decay_model_net_arr,
-    opportunity.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
+    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
                                                            AS data_driven_model_net_arr,
     
     -- Flags
@@ -247,13 +247,13 @@ final AS (
     mart_crm_opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
     mart_crm_opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
 
-  FROM opportunity_snapshot_base                            AS opportunity
+  FROM opportunity_snapshot_base
   LEFT JOIN mart_crm_opportunity
-    ON opportunity.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+    ON opportunity_snapshot_base.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
-    ON opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
+    ON opportunity_snapshot_base.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd
-    ON opportunity.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
+    ON opportunity_snapshot_base.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
 )
 
 SELECT *

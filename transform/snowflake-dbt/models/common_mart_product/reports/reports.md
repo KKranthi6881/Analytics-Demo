@@ -119,7 +119,7 @@ ORDER BY 1,2,3
 **Other Comments:**
 - Metrics can be introduced on different versions for CE and EE.
 - The `milestone` field of the [metrics dictionary](https://metrics.gitlab.com/) can also be used to identify the version when a metric was instrumented, but there are a couple of limitations. First, many metrics are just labeled `< 13.9`, so there is a lack of more detail for older metrics. Second, since metrics can be introduced on different versions for CE and EE, `milestone` could be incorrect for one edition/distribution.
-- First/last version is dependent on the metric appearing in a Service Ping payload. There are cases where this value is incorrect due to installations somehow sending the metrics from previous versions, but there is no other complete SSOT for when a metric was introduced.
+- First/last version is dependent on the metric appearing in a Service Ping payload. As discussed [here](https://gitlab.com/gitlab-data/analytics/-/issues/13411#note_2426862410), there are cases where this value is incorrect due to installations sending the metrics from previous versions. An example of how this could happen is something goes wrong in the upgrade process and the installation reports a GitLab version that it is not truly on. However, there is no other complete SSOT for when a metric was introduced.
 
 {% enddocs %}
 

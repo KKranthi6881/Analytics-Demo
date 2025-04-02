@@ -3412,6 +3412,7 @@ models:
       - name: time_to_first_response
       - name: next_steps
       - name: next_steps_date
+      - name: next_steps_history
       - name: is_deleted
       - name: contact_email
       - name: contact_fax

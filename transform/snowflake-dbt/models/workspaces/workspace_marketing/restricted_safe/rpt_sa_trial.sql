@@ -58,7 +58,7 @@ trial_base AS (
             THEN TRUE
             ELSE FALSE
         END AS is_engaged_during_trial,
-        ARRAY_AGG(fct_trial.product_rate_plan_id) AS product_rate_plan_id_array
+        ARRAY_UNIQUE_AGG(fct_trial.product_rate_plan_id) AS product_rate_plan_id_array
     FROM prep_namespace_order_trial
     LEFT JOIN fct_trial
         ON prep_namespace_order_trial.dim_namespace_id = fct_trial.dim_namespace_id

@@ -43,6 +43,7 @@ opportunity_snapshot_base AS (
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
+    mart_crm_opportunity_daily_snapshot.snapshot_date,
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
@@ -87,55 +88,55 @@ final AS (
     touchpoint.dim_crm_touchpoint_id,
 
     -- Dates
-    opportunity.created_date,
-    opportunity.sales_accepted_date,
-    opportunity.pipeline_created_date,
+    mart_crm_opportunity.created_date,
+    mart_crm_opportunity.sales_accepted_date,
+    opportunity.pipeline_created_date_day,
     opportunity.pipeline_created_fiscal_quarter_name,
     opportunity.pipeline_created_fiscal_year,
     opportunity.pipeline_created_day_of_fiscal_quarter_normalised,
     opportunity.pipeline_created_day_of_fiscal_year_normalised,
-    opportunity.close_date,
-    opportunity.close_fiscal_quarter_name,
+    mart_crm_opportunity.close_date,
+    mart_crm_opportunity.close_fiscal_quarter_name,
     touchpoint.bizible_touchpoint_date,
     opportunity.snapshot_date                     AS opportunity_snapshot_date,
 
     -- Account Info
-    opportunity.parent_crm_account_sales_segment,
-    opportunity.parent_crm_account_geo,
-    opportunity.parent_crm_account_region,
-    opportunity.parent_crm_account_area,
-    opportunity.crm_account_name                  AS account_name,
-    opportunity.parent_crm_account_name,
+    mart_crm_opportunity.parent_crm_account_sales_segment,
+    mart_crm_opportunity.parent_crm_account_geo,
+    mart_crm_opportunity.parent_crm_account_region,
+    mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.crm_account_name                  AS account_name,
+    mart_crm_opportunity.parent_crm_account_name,
 
     -- Opportunity Dimensions
-    opportunity.opportunity_category,
-    opportunity.subscription_type,
+    mart_crm_opportunity.opportunity_category,
+    mart_crm_opportunity.subscription_type,
     opportunity.order_type,
-    opportunity.sales_qualified_source_name,
-    opportunity.stage_name,
-    opportunity.report_segment,
-    opportunity.report_geo,
-    opportunity.report_area,
-    opportunity.report_region,
-    opportunity.parent_crm_account_geo_pubsec_segment,
-    opportunity.report_role_level_1,
-    opportunity.report_role_level_2,
-    SPLIT_PART(opportunity.report_role_level_2, '_', 2)      AS report_role_level_2_clean,
-    opportunity.report_role_level_3,
+    mart_crm_opportunity.sales_qualified_source_name,
+    mart_crm_opportunity.stage_name,
+    mart_crm_opportunity.report_segment,
+    mart_crm_opportunity.report_geo,
+    mart_crm_opportunity.report_area,
+    mart_crm_opportunity.report_region,
+    mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
+    mart_crm_opportunity.report_role_level_1,
+    mart_crm_opportunity.report_role_level_2,
+    SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2)      AS report_role_level_2_clean,
+    mart_crm_opportunity.report_role_level_3,
     COALESCE(
-      SPLIT_PART(opportunity.report_role_level_3, '_', 3),
-      SPLIT_PART(opportunity.report_role_level_2, '_', 2)
+      SPLIT_PART(mart_crm_opportunity.report_role_level_3, '_', 3),
+      SPLIT_PART(mart_crm_opportunity.report_role_level_2, '_', 2)
     )                                                        AS report_role_level_3_clean,
-    opportunity.report_role_level_4,
-    opportunity.report_role_level_5,
-    opportunity.pipe_council_grouping,
+    mart_crm_opportunity.report_role_level_4,
+    mart_crm_opportunity.report_role_level_5,
+    mart_crm_opportunity.pipe_council_grouping,
 
     -- Touchpoint Dimensions
     CASE 
-      WHEN opportunity.sales_qualified_source_name = 'SDR Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'SDR Generated'
-      WHEN opportunity.sales_qualified_source_name = 'Web Direct Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'Web Direct Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'Web Direct'
       ELSE touchpoint.bizible_touchpoint_type 
@@ -143,19 +144,19 @@ final AS (
     touchpoint.bizible_integrated_campaign_grouping,
     touchpoint.touchpoint_sales_stage                       AS opp_touchpoint_sales_stage,
     CASE 
-      WHEN opportunity.sales_qualified_source_name = 'SDR Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'SDR Generated'
-      WHEN opportunity.sales_qualified_source_name = 'Web Direct Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'Web Direct Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'Web Direct'
       ELSE touchpoint.bizible_marketing_channel
     END                                                     AS bizible_marketing_channel,
     CASE 
-      WHEN opportunity.sales_qualified_source_name = 'SDR Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'SDR Generated.No Touchpoint'
-      WHEN opportunity.sales_qualified_source_name = 'Web Direct Generated' 
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'Web Direct Generated' 
         AND touchpoint.dim_crm_touchpoint_id IS NULL
         THEN 'Web Direct.No Touchpoint'
       ELSE touchpoint.bizible_marketing_channel_path
@@ -199,14 +200,14 @@ final AS (
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1 
       THEN 
-        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
+        IFNULL(opportunity.net_arr,mart_crm_opportunity.net_arr) 
     ELSE 0 
     END AS pipeline_net_arr,
     CASE
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1 
       THEN 
-        IFNULL(opportunity_snapshot_base_qtd.net_arr,mart_crm_opportunity.net_arr) 
+        IFNULL(opportunity.net_arr,mart_crm_opportunity.net_arr) 
     ELSE 0 
     END AS pipeline_net_arr_qtd,
 
@@ -228,21 +229,21 @@ final AS (
                                                            AS data_driven_model_net_arr,
     
     -- Flags
-    opportunity.is_sao,
-    opportunity.is_won,
-    opportunity.is_web_portal_purchase,
-    opportunity.fpa_master_bookings_flag,
-    opportunity.is_edu_oss,
-    opportunity.is_net_arr_pipeline_created                 AS is_eligible_created_pipeline_flag,
-    opportunity.is_open,
-    opportunity.is_lost,
-    opportunity.is_closed,
-    opportunity.is_renewal,
-    opportunity.is_refund,
-    opportunity.is_credit                                   AS is_credit_flag,
-    opportunity.is_eligible_open_pipeline                   AS is_eligible_open_pipeline_flag,
-    opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
-    opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
+    mart_crm_opportunity.is_sao,
+    mart_crm_opportunity.is_won,
+    mart_crm_opportunity.is_web_portal_purchase,
+    mart_crm_opportunity.fpa_master_bookings_flag,
+    mart_crm_opportunity.is_edu_oss,
+    mart_crm_opportunity.is_net_arr_pipeline_created                 AS is_eligible_created_pipeline_flag,
+    mart_crm_opportunity.is_open,
+    mart_crm_opportunity.is_lost,
+    mart_crm_opportunity.is_closed,
+    mart_crm_opportunity.is_renewal,
+    mart_crm_opportunity.is_refund,
+    mart_crm_opportunity.is_credit                                   AS is_credit_flag,
+    mart_crm_opportunity.is_eligible_open_pipeline                   AS is_eligible_open_pipeline_flag,
+    mart_crm_opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
+    mart_crm_opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
 
   FROM opportunity_snapshot_base                            AS opportunity
   LEFT JOIN mart_crm_opportunity

@@ -82,7 +82,7 @@ final AS (
   SELECT 
     -- IDs
     opportunity.dim_crm_opportunity_id,
-    opportunity.dim_crm_account_id,
+    mart_crm_opportunity.dim_crm_account_id,
     opportunity.dim_parent_crm_account_id,
     touchpoint.dim_crm_touchpoint_id,
 

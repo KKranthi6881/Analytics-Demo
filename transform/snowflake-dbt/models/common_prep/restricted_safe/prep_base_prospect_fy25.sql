@@ -13,11 +13,8 @@
   -- effectively making this a static table after the first run
   -- evenutually we can consider converting this into a seed once 
   -- stakeholders are satisfied with the way base accounts are classified
-  SELECT 
-      NULL AS dim_crm_account_id,
-      0    AS parent_crm_account_max_family_employee,
-      NULL AS base_prospect_type_fy25,
-      NULL AS is_base_prospect_account_fy25
+  SELECT *
+  FROM {{this}}  
   WHERE 1 = 0  -- This ensures no rows are returned
 
 {% else %}

@@ -366,48 +366,48 @@ intermediate AS (
   SELECT
     combined.arr_month,
     combined.is_arr_month_finalized,
-    fiscal_quarter_name_fy,
-    fiscal_year,
-    subscription_start_month,
-    subscription_end_month,
+    combined.fiscal_quarter_name_fy,
+    combined.fiscal_year,
+    combined.subscription_start_month,
+    combined.subscription_end_month,
     combined.dim_billing_account_id,
-    sold_to_country,
-    billing_account_name,
-    billing_account_number,
+    combined.sold_to_country,
+    combined.billing_account_name,
+    combined.billing_account_number,
     combined.dim_crm_account_id,
     combined.dim_parent_crm_account_id,
     combined.parent_crm_account_name,
-    parent_crm_account_billing_country,
-    parent_crm_account_sales_segment,
-    parent_crm_account_industry,
-    parent_crm_account_geo,
-    parent_crm_account_owner_team,
-    parent_crm_account_sales_territory,
+    combined.parent_crm_account_billing_country,
+    combined.parent_crm_account_sales_segment,
+    combined.parent_crm_account_industry,
+    combined.parent_crm_account_geo,
+    combined.parent_crm_account_owner_team,
+    combined.parent_crm_account_sales_territory,
     combined.dim_subscription_id,
     combined.subscription_name,
-    subscription_status,
-    subscription_sales_type,
-    product_name,
+    combined.subscription_status,
+    combined.subscription_sales_type,
+    combined.product_name,
     CASE
-      WHEN product_name NOT IN ('Ultimate', 'Premium', 'Bronze/Starter')
+      WHEN combined.product_name NOT IN ('Ultimate', 'Premium', 'Bronze/Starter')
         THEN 'All Others'
-      ELSE product_name
+      ELSE combined.product_name
     END                                                                    AS product_name_grouped,
-    product_rate_plan_name,
-    product_rate_plan_charge_name,
-    product_deployment_type,
-    product_tier_name,
-    product_delivery_type,
-    product_ranking,
-    service_type,
-    unit_of_measure,
-    mrr,
-    arr,
-    quantity,
+    combined.product_rate_plan_name,
+    combined.product_rate_plan_charge_name,
+    combined.product_deployment_type,
+    combined.product_tier_name,
+    combined.product_delivery_type,
+    combined.product_ranking,
+    combined.service_type,
+    combined.unit_of_measure,
+    combined.mrr,
+    combined.arr,
+    combined.quantity,
     --This logic fills in the missing data and uses the core logic found in prep_product_detail to make the is_arpu flag.
     CASE
       WHEN combined.is_arpu IS NOT NULL
-        THEN is_arpu
+        THEN combined.is_arpu
       WHEN combined.product_tier_name = 'Storage'
         THEN FALSE
       WHEN combined.product_rate_plan_name LIKE '%EDU%'
@@ -416,12 +416,12 @@ intermediate AS (
         THEN FALSE
       ELSE TRUE
     END                                                                    AS is_arpu,
-    dim_charge_id,
-    is_licensed_user,
-    parent_account_cohort_month,
-    months_since_parent_account_cohort_start,
+    combined.dim_charge_id,
+    combined.is_licensed_user,
+    combined.parent_account_cohort_month,
+    combined.months_since_parent_account_cohort_start,
     COALESCE(parent_arr_band_calc.arr_band_calc, 'Missing crm_account_id') AS arr_band_calc,
-    parent_crm_account_employee_count_band
+    combined.parent_crm_account_employee_count_band
   FROM combined
   LEFT JOIN parent_arr_band_calc
     ON combined.dim_parent_crm_account_id = parent_arr_band_calc.dim_parent_crm_account_id
@@ -439,7 +439,6 @@ segment_ranking AS (
       WHEN parent_crm_account_sales_segment = 'SMB' THEN 2
       WHEN parent_crm_account_sales_segment = 'PubSec' THEN 1
     END) AS segment_ranking
-
   FROM intermediate
 ),
 
@@ -488,11 +487,11 @@ final AS (
             WHEN product_rate_plan_name LIKE 'Dedicated%' THEN 'SaaS'
           END)
       ELSE product_delivery_type END
-      AS product_delivery_type_modified
+      AS product_delivery_type_modified,
+    MAX(arr_month) OVER () AS max_arr_month
   FROM segment
 )
 
 SELECT
-  *,
-  MAX(arr_month) OVER () AS max_arr_month
+  *
 FROM final

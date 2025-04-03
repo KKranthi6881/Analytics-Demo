@@ -101,7 +101,7 @@ final AS (
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.close_fiscal_quarter_name,
     touchpoint.bizible_touchpoint_date,
-    opportunity.snapshot_date                     AS opportunity_snapshot_date,
+    opportunity_snapshot_base.snapshot_date                     AS opportunity_snapshot_date,
 
     -- Account Info
     mart_crm_opportunity.parent_crm_account_sales_segment,

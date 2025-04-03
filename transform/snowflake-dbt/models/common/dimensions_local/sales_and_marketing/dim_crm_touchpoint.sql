@@ -192,7 +192,8 @@ combined_touchpoints AS (
     CASE
       WHEN bizible_ad_campaign_name = '20201013_ActualTechMedia_DeepMonitoringCI' THEN 'Sponsorship'
       ELSE bizible_marketing_channel_path
-    END                                                                           AS bizible_marketing_channel_path,
+IFF(bizible_ad_campaign_name = '20201013_ActualTechMedia_DeepMonitoringCI', 'Sponsorship', 
+    bizible_marketing_channel_path) AS bizible_marketing_channel_path
     bizible_medium,
     bizible_referrer_page,
     bizible_referrer_page_raw,

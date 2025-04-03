@@ -18,7 +18,7 @@ category AS (
       PARTITION BY SPLIT_PART(LOWER(group_name), ':', 1)
       ORDER BY valid_to
     )                                         AS rn,
-    IFF(valid_to = CURRENT_DATE, TRUE, FALSE) AS is_current
+    IFF(valid_to = MAX(valid_to) OVER (PARTITION BY 1), TRUE, FALSE) AS is_current
   FROM {{ ref('stages_groups_yaml_historical') }}
   {{ dbt_utils.group_by(n=3) }}
 
@@ -85,9 +85,8 @@ directory_mapping AS (
         THEN 'frontend'
     END                                                                                                                                                                 AS technology_group,
     f.teams_list,
-    MAX(IFF(CONTAINS(LOWER(job_specialty), c.group_name), c.group_name, NULL))                                                                                          AS user_group,
-    MAX(IFF(CONTAINS(LOWER(job_specialty), c.group_name), c.stage_display_name, IFF(CONTAINS(LOWER(job_specialty), c.stage_display_name), c.stage_display_name, NULL))) AS user_stage,
-    MAX(IFF(CONTAINS(LOWER(job_specialty), c.group_name), c.stage_section, IFF(CONTAINS(LOWER(job_specialty), c.stage_display_name), c.stage_section, NULL)))           AS user_section,
+    MAX(CASE WHEN CONTAINS(LOWER(job_specialty), 'mlops') THEN 'mlops'
+      WHEN CONTAINS(LOWER(job_specialty), c.group_name) THEN c.group_name ELSE NULL END)                                                                                AS user_group,--this is to fix fuzzy matching error that matches "mlops" to "ops" group_name.
     ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace,
     IFF(date_actual = MAX(date_actual) OVER (PARTITION BY 1), TRUE, FALSE)                                                                                              AS is_most_recent
   FROM dates AS a
@@ -97,11 +96,36 @@ directory_mapping AS (
       AND a.date_actual < b.valid_to
   INNER JOIN category AS c ON a.date_actual BETWEEN c.valid_from AND c.valid_to
   LEFT JOIN gitlab_dotcom_users AS d ON REPLACE(LOWER(b.gitlab_username), '@', '') = LOWER(d.user_name)
-  LEFT JOIN member_source AS e ON d.user_id = e.user_id AND a.date_actual >= DATE_TRUNC('day', e.invite_created_at)
+  LEFT JOIN member_source AS e ON d.user_id = e.user_id AND a.date_actual >= DATE_TRUNC('DAY', e.invite_created_at)
   LEFT JOIN team_yml AS f ON a.date_actual = f.snapshot_date AND REPLACE(LOWER(b.gitlab_username), '@', '') = LOWER(f.gitlab_username)
-  {{ dbt_utils.group_by(n=11) }}
+  GROUP BY ALL
 
+),
+
+joined_stage_section AS (
+
+  SELECT 
+    date_actual,
+    gitlab_username,
+    user_id,
+    employee_id,
+    job_specialty,
+    division,
+    department,
+    position,
+    management_level,
+    technology_group,
+    teams_list,
+    user_group,
+    stage_display_name AS user_stage,
+    stage_section AS user_section,
+    is_member_in_namespace,
+    IFF(date_actual = MAX(date_actual) OVER (PARTITION BY 1), TRUE, FALSE) AS is_most_recent
+  FROM directory_mapping AS map
+  LEFT JOIN category AS cat 
+    ON map.user_group = cat.group_name 
+    AND map.date_actual BETWEEN cat.valid_from AND cat.valid_to
 )
 
 SELECT *
-FROM directory_mapping
+FROM joined_stage_section

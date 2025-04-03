@@ -22,7 +22,9 @@
     FROM mart_crm_task
     WHERE task_date >= '2024-02-01'
         AND task_type IN ('Business Plan','(ii) Discovery call','Call','Demo','Email','Mail','Meeting','sequence_step_linkedin_send_message')
+    
     UNION ALL
+    
     SELECT
         dim_crm_event_pk,
         event_id,
@@ -30,16 +32,19 @@
         event_date
     FROM mart_crm_event
     WHERE event_date >= '2024-02-01'
-        AND (sa_activity_type LIKE '%POV%'
-        OR sa_activity_type LIKE '%Discovery session%'
-        OR sa_activity_type LIKE '%Customer Strategy Plan Review%'
-        OR sa_activity_type LIKE '%Executive Solution Plan%'
-        OR sa_activity_type LIKE '%Demo%'
-        OR sa_activity_type LIKE '%Guided-Trial%'
-        OR sa_activity_type LIKE '%Presentation / pitch%'
-        OR (sa_activity_type LIKE '%Technical Deep Dive%'
-            AND sa_activity_type NOT LIKE '%account%'
-            AND sa_activity_type NOT LIKE '%support%'))
+        AND (CONTAINS(sa_activity_type, 'POV') 
+          OR CONTAINS(sa_activity_type, 'Discovery session')
+          OR CONTAINS(sa_activity_type, 'Customer Strategy Plan Review')
+          OR CONTAINS(sa_activity_type, 'Executive Solution Plan')
+          OR CONTAINS(sa_activity_type, 'Demo')
+          OR CONTAINS(sa_activity_type, 'Guided-Trial')
+          OR CONTAINS(sa_activity_type, 'Presentation / pitch')
+          OR (
+              CONTAINS(sa_activity_type, 'Technical Deep Dive')
+              AND NOT CONTAINS(sa_activity_type, 'account')
+              AND NOT CONTAINS(sa_activity_type, 'support')
+          )
+        )
 
 ), 
 trial_base AS (

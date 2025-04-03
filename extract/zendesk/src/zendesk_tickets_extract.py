@@ -4,7 +4,7 @@ Script to extract tickets data from Zendesk API and load directly to Snowflake.
 
 import os
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
 import requests
@@ -134,7 +134,7 @@ def get_incremental_tickets(
     target_table: str,
     loader_engine: Any,
     cursor: Optional[str] = None,
-) -> Dict[str, Any]:
+) -> Dict[str, Union[str, None]]:
     """
     Get ALL tickets updated within a specific time range using cursor-based incremental exports
 
@@ -164,7 +164,7 @@ def get_incremental_tickets(
     else:
         logger.info(f"Starting new extraction from timestamp: {start_timestamp}")
         params = {
-            "start_time": start_timestamp,
+            "start_time": str(start_timestamp),
             "include": "comment_count",
         }
 
@@ -285,7 +285,7 @@ def get_incremental_tickets(
 
     logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 
-    return {"ticket_ids": total_uploaded, "last_cursor": last_cursor}
+    return {"ticket_ids": str(total_uploaded), "last_cursor": last_cursor}
 
 
 def process_tickets_direct(

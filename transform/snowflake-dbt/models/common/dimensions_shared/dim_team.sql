@@ -167,7 +167,7 @@ final AS (
     team_hierarchy.hierarchy_level_8_name,
     team_hierarchy.hierarchy_level_9_name,
     team_hierarchy.hierarchy_levels_array,
-    team_data.team_hierarchy_level                                                                  AS team_hierarchy_level,
+    team_data.team_hierarchy_level                                                AS team_hierarchy_level,
     team_data.is_team_inactivated,
     team_data.team_name,
     team_data.team_manager_name,
@@ -175,10 +175,10 @@ final AS (
     team_data.team_inactivated_date,
     team_data.team_members_count,
     team_data.is_team_manager_inherited,
-    IFF(team_data.team_inactivated_date IS NULL, TRUE, FALSE)                                        AS is_team_active,
-    DATE_TRUNC('day',GREATEST(team_hierarchy.hierarchy_valid_from, team_data.team_data_valid_from))  AS valid_from,
-    LEAST(team_hierarchy.hierarchy_valid_to, team_data.team_data_valid_to)                           AS valid_to,
-    IFF(DATE(valid_to) = {{ var('tomorrow') }}, TRUE, FALSE)                                         AS is_current
+    IFF(team_data.team_inactivated_date IS NULL, TRUE, FALSE)                     AS is_team_active,
+    GREATEST(team_hierarchy.hierarchy_valid_from, team_data.team_data_valid_from) AS valid_from,
+    LEAST(team_hierarchy.hierarchy_valid_to, team_data.team_data_valid_to)        AS valid_to,
+    IFF(DATE(valid_to) = {{ var('tomorrow') }}, TRUE, FALSE)                      AS is_current
   FROM team_data
   LEFT JOIN team_hierarchy
     ON team_hierarchy.team_id = team_data.team_id
@@ -191,7 +191,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@lisvinueza",
-    updated_by="@michellecooper",
+    updated_by="@rakhireddy",
     created_date="2023-01-17",
-    updated_date="2023-10-18",
+    updated_date="2025-04-03",
  	) }}

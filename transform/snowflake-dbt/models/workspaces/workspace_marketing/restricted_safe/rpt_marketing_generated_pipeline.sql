@@ -220,7 +220,7 @@ final AS (
     COALESCE(
       touchpoint.bizible_count_custom_model, 
       CASE 
-        WHEN opportunity_snapshot_base.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
+        WHEN mart_crm_opportunity.sales_qualified_source_name IN ('SDR Generated', 'Web Direct Generated')
           THEN 1
         ELSE 0
       END

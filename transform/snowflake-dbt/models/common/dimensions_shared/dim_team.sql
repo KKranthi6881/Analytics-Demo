@@ -22,7 +22,7 @@ team_data AS (
       source.uploaded_at,
       source.team_inactivated_date)                                       AS team_inactivated_date,
     source.is_deleted,
-    DATE_TRUNC('day', source.valid_from)                                  AS team_data_valid_from,
+    source.valid_from                                                     AS team_data_valid_from,
     COALESCE(DATE_TRUNC('day', source.valid_to), {{ var('tomorrow') }})   AS team_data_valid_to
   FROM source
 

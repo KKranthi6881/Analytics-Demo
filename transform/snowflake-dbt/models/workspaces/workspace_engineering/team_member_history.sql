@@ -87,8 +87,7 @@ directory_mapping AS (
     f.teams_list,
     MAX(CASE WHEN CONTAINS(LOWER(job_specialty), 'mlops') THEN 'mlops'
       WHEN CONTAINS(LOWER(job_specialty), c.group_name) THEN c.group_name ELSE NULL END)                                                                                AS user_group,--this is to fix fuzzy matching error that matches "mlops" to "ops" group_name.
-    ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace,
-    IFF(date_actual = MAX(date_actual) OVER (PARTITION BY 1), TRUE, FALSE)                                                                                              AS is_most_recent
+    ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace
   FROM dates AS a
   INNER JOIN {{ ref('mart_team_member_directory') }} AS b
     ON b.is_current_team_member

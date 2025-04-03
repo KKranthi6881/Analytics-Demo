@@ -2,6 +2,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('workday_supervisory_organizations_source') }}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY valid_from DESC) = 1
 
 ),
 
@@ -22,7 +23,7 @@ team_data AS (
       source.uploaded_at,
       source.team_inactivated_date)                                       AS team_inactivated_date,
     source.is_deleted,
-    source.valid_from                                                     AS team_data_valid_from,
+    DATE_TRUNC('day', source.valid_from)                                  AS team_data_valid_from,
     COALESCE(DATE_TRUNC('day', source.valid_to), {{ var('tomorrow') }})   AS team_data_valid_to
   FROM source
 
@@ -145,7 +146,7 @@ team_hierarchy AS (
 final AS (
 
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['team_data.team_id']) }}                                   AS dim_team_sk,
+    {{ dbt_utils.generate_surrogate_key(['team_data.team_id']) }}                        AS dim_team_sk,
     team_data.team_id,
     team_data.team_superior_team_id,
     team_hierarchy.hierarchy_level_1,

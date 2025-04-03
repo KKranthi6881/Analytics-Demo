@@ -10,7 +10,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.models.param import Param
 
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_and_setup_extraction_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -121,7 +121,7 @@ extract_tickets_task = KubernetesPodOperator(
 
 extract_ticket_audits_task = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="extract_zendesk_ticket_audits",
     name="extract_zendesk_ticket_audits",
     secrets=[

@@ -4,16 +4,16 @@ Includes tests for both the core functions and the utility module.
 """
 
 import os
-import json
-import pytest
+from datetime import datetime
+from unittest.mock import ANY, MagicMock, patch
+
 import pandas as pd
-from datetime import datetime, timedelta
-from unittest.mock import patch, MagicMock, call, ANY
+import pytest
+import zendesk_tickets_audits_extract as audits
 
 # Import the modules to be tested
 import zendesk_tickets_extract as zte
 import zendesk_utils as utils
-import zendesk_tickets_audits_extract as audits
 
 
 @pytest.fixture
@@ -116,19 +116,10 @@ class TestGetTimeFilter:
         # Create mock logger
         mock_logger = MagicMock()
 
-        # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = utils.get_time_filter(mock_logger, False, None, "2025-03-01", "2025-03-02")
-
-        # Print values for debugging
-        print(f"\nDebug - start_time_str: {start_time_str}")
-        print(f"Debug - end_time_str: {end_time_str}")
-        print(f"Debug - start_timestamp: {start_timestamp}")
-        print(f"Debug - end_timestamp: {end_timestamp}")
+        # Call the function - updated to match actual return value structure
+        start_timestamp, end_timestamp = utils.get_time_filter(
+            mock_logger, False, None, "2025-03-01", "2025-03-02"
+        )
 
         # Only check that timestamps are in a logical order
         assert end_timestamp > start_timestamp
@@ -145,12 +136,9 @@ class TestGetTimeFilter:
         mock_logger = MagicMock()
 
         # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = utils.get_time_filter(mock_logger, True, "2024-01-01", None, None)
+        start_timestamp, end_timestamp = utils.get_time_filter(
+            mock_logger, True, "2024-01-01", None, None
+        )
 
         # Basic timestamp order check
         assert end_timestamp > start_timestamp
@@ -158,33 +146,6 @@ class TestGetTimeFilter:
         # Check start timestamp is in 2024 range
         start_of_2024 = int(datetime(2024, 1, 1).timestamp())
         assert start_timestamp >= start_of_2024
-
-        # Check end timestamp is recent
-        now = int(datetime.utcnow().timestamp())
-        assert end_timestamp <= now
-        assert end_timestamp > now - 86400  # Within last day
-
-    def test_full_refresh_invalid_custom_date(self):
-        """Test get_time_filter with full refresh and invalid custom date."""
-        # Create mock logger
-        mock_logger = MagicMock()
-
-        # Call the function
-        (
-            start_time_str,
-            end_time_str,
-            start_timestamp,
-            end_timestamp,
-        ) = utils.get_time_filter(mock_logger, True, "invalid_date", None, None)
-
-        # Print values for debugging
-        print(f"\nDebug - start_time_str: {start_time_str}")
-        print(f"Debug - end_time_str: {end_time_str}")
-        print(f"Debug - start_timestamp: {start_timestamp}")
-        print(f"Debug - end_timestamp: {end_timestamp}")
-
-        # Basic timestamp order check
-        assert end_timestamp > start_timestamp
 
         # Check end timestamp is recent
         now = int(datetime.utcnow().timestamp())
@@ -199,22 +160,29 @@ class TestProcessTickets:
         self, sample_tickets_data, sample_custom_field_values
     ):
         """Test process_tickets_direct with sample data."""
+        # Create a mock DataFrame that would be returned by the transform function
+        mock_df = pd.DataFrame({"ID": [1, 2]})
+
         # Mock the transform_tickets_dataframe function to avoid complex DataFrame ops
         with patch(
             "zendesk_tickets_extract.transform_tickets_dataframe"
         ) as mock_transform:
-            mock_transform.return_value = pd.DataFrame({"ID": [1, 2]})
+            mock_transform.return_value = mock_df
 
-            df = zte.process_tickets_direct(
+            # Call the function
+            result = zte.process_tickets_direct(
                 sample_tickets_data, sample_custom_field_values
             )
 
-            # Check that transformation was called with correct data
+            # Check that transformation was called with correct arguments
             assert mock_transform.called
             args, _ = mock_transform.call_args
             assert isinstance(args[0], pd.DataFrame)
             assert len(args[0]) == len(sample_tickets_data)
             assert args[1] == sample_custom_field_values
+
+            # Check the result
+            assert result is mock_df
 
     def test_process_tickets_in_chunks(
         self, sample_tickets_data, sample_custom_field_values

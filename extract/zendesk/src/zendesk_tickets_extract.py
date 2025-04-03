@@ -2,11 +2,9 @@
 Script to extract tickets data from Zendesk API and load directly to Snowflake.
 """
 
-import argparse
-import json
 import os
 import sys
-import time
+from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 import requests
@@ -18,10 +16,11 @@ from zendesk_utils import (
     filter_items_by_timestamp,
     get_logger,
     get_time_filter,
+    log_upload_summary,
+    parse_args,
     setup_target_table,
     swap_tables,
     upload_to_snowflake,
-    log_upload_summary,
 )
 
 logger = get_logger("zendesk_tickets_extraction")
@@ -42,6 +41,7 @@ config_dict = os.environ.copy()
 
 TABLE_NAME = "tickets"
 TEMP_TABLE_NAME = f"{TABLE_NAME}_temp"
+CHUNK_THRESHOLD = 10000
 
 TICKET_COLUMNS = [
     "ALLOW_ATTACHMENTS",
@@ -82,31 +82,7 @@ TICKET_COLUMNS = [
 ]
 
 
-def parse_args():
-    """Parse command line arguments."""
-    parser = argparse.ArgumentParser(description="Extract Zendesk ticket data")
-    parser.add_argument(
-        "--save_cursor",
-        type=str,
-        default="true",
-        help="Whether to save cursor for next run (true/false)",
-    )
-    parser.add_argument(
-        "--use_saved_cursor",
-        type=str,
-        default="true",
-        help="Whether to use saved cursor for this run (true/false)",
-    )
-    parser.add_argument(
-        "--cursor",
-        type=str,
-        default="",
-        help="Previously saved cursor to use for this run",
-    )
-    return parser.parse_args()
-
-
-def get_custom_field_values(auth):
+def get_custom_field_values(auth: Tuple[str, str]) -> List[str]:
     """
     Get custom field values for the Transaction issue type field
 
@@ -117,7 +93,7 @@ def get_custom_field_values(auth):
         list: List of custom field values
     """
     logger.info("Retrieving custom field values")
-    custom_field_values = []
+    custom_field_values: List[str] = []
 
     try:
         # Get the ticket field with ID 360020421853 (Transaction issue type)
@@ -151,20 +127,20 @@ def get_custom_field_values(auth):
 
 
 def get_incremental_tickets(
-    start_timestamp,
-    end_timestamp,
-    auth,
-    target_schema,
-    target_table,
-    loader_engine,
-    cursor=None,
-):
+    start_timestamp: int,
+    end_timestamp: Optional[int],
+    auth: Tuple[str, str],
+    target_schema: str,
+    target_table: str,
+    loader_engine: Any,
+    cursor: Optional[str] = None,
+) -> Dict[str, Any]:
     """
     Get ALL tickets updated within a specific time range using cursor-based incremental exports
 
     Args:
         start_timestamp (int): Start time as Unix timestamp
-        end_timestamp (int): End time as Unix timestamp
+        end_timestamp (int, optional): End time as Unix timestamp
         auth (tuple): Authentication tuple (username, api_token)
         target_schema (str): Target schema name
         target_table (str): Target table name
@@ -175,11 +151,11 @@ def get_incremental_tickets(
         dict: Dictionary containing list of ticket IDs and the last cursor value
     """
 
-    ticket_ids = []
-    accumulated_tickets = []
-    total_uploaded = 0
-    empty_pages_count = 0
-    last_cursor = None
+    ticket_ids: List[int] = []
+    accumulated_tickets: List[Dict[str, Any]] = []
+    total_uploaded: int = 0
+    empty_pages_count: int = 0
+    last_cursor: Optional[str] = None
     base_url = f"{ZENDESK_API_URL}/api/v2/incremental/tickets/cursor.json"
 
     if cursor:
@@ -192,8 +168,8 @@ def get_incremental_tickets(
             "include": "comment_count",
         }
 
-    next_page = True
-    page_count = 0
+    next_page: bool = True
+    page_count: int = 0
 
     while next_page:
         if page_count > 0 and last_cursor:
@@ -312,7 +288,9 @@ def get_incremental_tickets(
     return {"ticket_ids": total_uploaded, "last_cursor": last_cursor}
 
 
-def process_tickets_direct(tickets, custom_field_values):
+def process_tickets_direct(
+    tickets: List[Dict[str, Any]], custom_field_values: List[str]
+) -> pd.DataFrame:
     """
     Process tickets directly from the incremental API response
 
@@ -330,7 +308,7 @@ def process_tickets_direct(tickets, custom_field_values):
         return pd.DataFrame()
 
     # For large ticket volumes, process in chunks to avoid memory issues
-    if len(tickets) > 10000:
+    if len(tickets) > CHUNK_THRESHOLD:
         return process_tickets_in_chunks(tickets, custom_field_values)
 
     # Convert list of dictionaries to DataFrame
@@ -342,7 +320,9 @@ def process_tickets_direct(tickets, custom_field_values):
     return transform_tickets_dataframe(df_tickets, custom_field_values)
 
 
-def process_tickets_in_chunks(tickets, custom_field_values):
+def process_tickets_in_chunks(
+    tickets: List[Dict[str, Any]], custom_field_values: List[str]
+) -> pd.DataFrame:
     """
     Process tickets in chunks to avoid memory issues with large datasets
 
@@ -355,7 +335,7 @@ def process_tickets_in_chunks(tickets, custom_field_values):
     """
     logger.info("Processing %s tickets in chunks", len(tickets))
     chunk_size = 10000
-    all_processed_dfs = []
+    all_processed_dfs: List[pd.DataFrame] = []
 
     for i in range(0, len(tickets), chunk_size):
         chunk = tickets[i : i + chunk_size]
@@ -389,7 +369,9 @@ def process_tickets_in_chunks(tickets, custom_field_values):
     return pd.DataFrame()
 
 
-def transform_tickets_dataframe(df_tickets, custom_field_values):
+def transform_tickets_dataframe(
+    df_tickets: pd.DataFrame, custom_field_values: List[str]
+) -> pd.DataFrame:
     """
     Transform a dataframe of tickets to match the expected Snowflake format
 
@@ -400,20 +382,22 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
     Returns:
         pd.DataFrame: Transformed DataFrame
     """
-    output_list = []
+    output_list: List[List[Any]] = []
 
     logger.info("Transformation in progress...")
-    for ind in df_tickets.index:
+    for df_index in df_tickets.index:
         # Extract all fields in the same order as TICKET_COLUMNS using dictionary comprehension
         # Use get() method to handle missing columns gracefully
         row_data = {
-            column: df_tickets.get(column, pd.Series([None] * len(df_tickets)))[ind]
+            column: df_tickets.get(column, pd.Series([None] * len(df_tickets)))[
+                df_index
+            ]
             for column in TICKET_COLUMNS
         }
 
         # Process custom fields
         custom_fields = row_data["CUSTOM_FIELDS"] or []
-        custom_fields_out = []
+        custom_fields_out: List[Dict[str, Any]] = []
 
         for key in custom_fields:
             if key.get("id") is None and key.get("value") is None:
@@ -430,7 +414,7 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
             custom_fields_out = [{}]
 
         # Create the row list in the exact same order as defined in TICKET_COLUMNS
-        row_list = []
+        row_list: List[Any] = []
         for col in TICKET_COLUMNS:
             if col == "DESCRIPTION" or col == "SUBJECT":
                 row_list.append(None)
@@ -464,9 +448,12 @@ def transform_tickets_dataframe(df_tickets, custom_field_values):
     return output_df
 
 
-def main():
+def main() -> Dict[str, Any]:
     """
     Main function
+
+    Returns:
+        Dict[str, Any]: Dictionary with extraction results
     """
     logger.info("Starting Zendesk tickets extraction and loading")
 
@@ -491,7 +478,7 @@ def main():
             logger.info("No cursor provided or not using saved cursor")
 
     # Get time filter for the API query
-    start_time_str, end_time_str, start_timestamp, end_timestamp = get_time_filter(
+    start_timestamp, end_timestamp = get_time_filter(
         logger,
         FULL_REFRESH,
         FULL_REFRESH_START_DATE,
@@ -507,10 +494,6 @@ def main():
         logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
     )
 
-    logger.info(
-        "Extracting tickets updated between %s and %s", start_time_str, end_time_str
-    )
-
     result = get_incremental_tickets(
         start_timestamp,
         end_timestamp,
@@ -521,7 +504,6 @@ def main():
         cursor=input_cursor if use_saved_cursor else None,
     )
 
-    ticket_ids = result.get("ticket_ids", [])
     last_cursor = result.get("last_cursor")
 
     # If full refresh, swap temp table with the main table

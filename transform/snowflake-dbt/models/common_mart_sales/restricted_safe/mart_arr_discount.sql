@@ -297,6 +297,7 @@ discount_prep_step_4 AS (
     invoice_number,
     invoice_item_id,
     dim_subscription_id,
+    dim_subscription_id_version_1,
     subscription_name,
     resale_partner_name,
     COALESCE(parent_crm_account_segment, 'SMB')                           AS parent_crm_account_segment,

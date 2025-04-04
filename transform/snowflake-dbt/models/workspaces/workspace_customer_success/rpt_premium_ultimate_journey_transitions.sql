@@ -1,7 +1,9 @@
-{{ config(
-    materialized="table"
-    tags=["mnpi_exception"],
-) }}
+{{
+  config(
+    materialized='table',
+    tags=["mnpi_exception"]
+  )
+}}
 
 {{ simple_cte([
     ('rpt_premium_ultimate_journey_current_state', 'rpt_premium_ultimate_journey_current_state')

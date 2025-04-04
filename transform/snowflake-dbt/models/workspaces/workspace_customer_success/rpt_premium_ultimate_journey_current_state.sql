@@ -1,7 +1,9 @@
-{{ config(
-    materialized="table"
-    tags=["mnpi_exception"],
-) }}
+{{
+  config(
+    materialized='table',
+    tags=["mnpi_exception"]
+  )
+}}
 
 {{ simple_cte([
     ('mart_charge', 'mart_charge'),

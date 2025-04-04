@@ -74,7 +74,8 @@ structured_behavior AS (
     total_tokens,
     model_engine,
     model_name,
-    model_provider
+    model_provider,
+    feature_enablement_type
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
   {% if is_incremental() %}
@@ -135,6 +136,7 @@ report AS (
     structured_behavior.model_engine,
     structured_behavior.model_name,
     structured_behavior.model_provider,
+    structured_behavior.feature_enablement_type,
     event.event_category,
     event.event_action,
     event.event_label,
@@ -177,5 +179,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2025-03-11"
+    updated_date="2025-04-04"
 ) }}

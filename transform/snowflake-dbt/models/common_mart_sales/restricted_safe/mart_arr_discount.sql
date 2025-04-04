@@ -400,6 +400,7 @@ final AS (
 
   SELECT
     discount_prep_step_4.*,
+    dim_subscription.dim_subscription_id_version_1,
     dim_crm_opportunity.opportunity_name,
     CASE
       WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'
@@ -440,5 +441,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-02-27"
+updated_date="2025-04-04"
 ) }}

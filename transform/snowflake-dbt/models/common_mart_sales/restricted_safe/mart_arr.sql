@@ -169,7 +169,7 @@ WITH dim_billing_account AS (
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
     LEFT JOIN dim_subscription_v1
-      ON dim_subscription_v1.dim_subscription_id = dim_subscription.dim_subscription_id
+      ON dim_subscription_v1.subscription_name = dim_subscription.subscription_name
     INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr.dim_product_detail_id
     INNER JOIN dim_billing_account

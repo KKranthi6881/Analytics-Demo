@@ -76,6 +76,7 @@ WITH prep_amendment AS (
     --Subscription Information
     subscription.created_by_id,
     subscription.updated_by_id,
+    subscription.dim_subscription_id_version_1,
     subscription.dim_subscription_id_original,
     subscription.dim_subscription_id_previous,
     subscription.subscription_name_slugify,
@@ -243,7 +244,7 @@ WITH prep_amendment AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@mdrussell",
+    updated_by="@apiaseczna",
     created_date="2020-12-16",
-    updated_date="2024-11-05"
+    updated_date="2025-04-04"
 ) }}

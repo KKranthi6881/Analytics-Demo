@@ -268,7 +268,7 @@ final AS (
     ON touchpoint.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
   LEFT JOIN dim_date                                        AS pipeline_date
     ON mart_crm_opportunity.pipeline_created_date = pipeline_date.date_day
-
+  WHERE mart_crm_opportunity.pipeline_created_date BETWEEN '2023-02-31' AND CURRENT_DATE
 )
 
 SELECT *

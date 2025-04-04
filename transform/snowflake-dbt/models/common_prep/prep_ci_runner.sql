@@ -12,7 +12,8 @@
 
 {{ simple_cte([
     ('prep_date', 'prep_date'),
-    ('sheetload_ci_runner_machine_type_mapping_source', 'sheetload_ci_runner_machine_type_mapping_source')
+    ('sheetload_ci_runner_machine_type_mapping_source', 'sheetload_ci_runner_machine_type_mapping_source'),
+    ('gitlab_dotcom_ci_runner_machines_source', 'gitlab_dotcom_ci_runner_machines_source')
 
 ]) }},
 
@@ -25,6 +26,14 @@ gitlab_dotcom_ci_runners_source AS (
     WHERE updated_at >= (SELECT MAX(updated_at) FROM {{ this }})
 
   {% endif %}
+
+),
+
+latest_ci_runner_machine AS (
+
+  SELECT *
+  FROM gitlab_dotcom_ci_runner_machines_source
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY runner_id ORDER BY updated_at DESC) = 1
 
 ),
 
@@ -95,13 +104,16 @@ final AS (
         THEN 'macos-runner-mgr'
       --- Other
       ELSE 'Other'
-    END                                                                                         AS ci_runner_manager
+    END                                                                                         AS ci_runner_manager,
+    latest_ci_runner_machine.executor_type
 
   FROM gitlab_dotcom_ci_runners_source
   LEFT JOIN prep_date
     ON TO_DATE(gitlab_dotcom_ci_runners_source.created_at) = prep_date.date_day
   LEFT JOIN sheetload_ci_runner_machine_type_mapping_source
     ON gitlab_dotcom_ci_runners_source.description LIKE sheetload_ci_runner_machine_type_mapping_source.ci_runner_description_mapping
+  LEFT JOIN latest_ci_runner_machine
+    ON gitlab_dotcom_ci_runners_source.runner_id = latest_ci_runner_machine.runner_id
 )
 
 {{ dbt_audit(
@@ -109,5 +121,5 @@ final AS (
     created_by="@snalamaru",
     updated_by="@michellecooper",
     created_date="2021-06-23",
-    updated_date="2025-01-10"
+    updated_date="2025-04-04"
 ) }}

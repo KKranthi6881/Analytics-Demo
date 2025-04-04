@@ -5511,7 +5511,7 @@ models:
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
       - name: it_spend
-        description: The size of the IT budget for the account
+        description: The size of the IT budget for the account. This is populated by a 3rd party data enrichment service (HG Insights). The specific numbers repeat sometimes if we have numerous duplicate accounts in Salesforce, and they sometimes repeat on multiple accounts within a hierarchy.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'

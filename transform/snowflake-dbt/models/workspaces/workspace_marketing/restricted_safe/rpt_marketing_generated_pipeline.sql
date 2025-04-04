@@ -248,6 +248,7 @@ final AS (
     mart_crm_opportunity.fpa_master_bookings_flag,
     mart_crm_opportunity.is_edu_oss,
     mart_crm_opportunity.is_net_arr_pipeline_created                 AS is_eligible_created_pipeline_flag,
+    mart_crm_opportunity.is_net_arr_pipeline_created
     mart_crm_opportunity.is_open,
     mart_crm_opportunity.is_lost,
     mart_crm_opportunity.is_closed,
@@ -257,10 +258,10 @@ final AS (
     mart_crm_opportunity.is_eligible_open_pipeline                   AS is_eligible_open_pipeline_flag,
     mart_crm_opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
     mart_crm_opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
-
-  FROM mart_crm_attribution_touchpoint                      AS touchpoint
-  LEFT JOIN mart_crm_opportunity
-    ON touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+    
+  FROM mart_crm_opportunity                      
+  LEFT JOIN mart_crm_attribution_touchpoint                          AS touchpoint
+    ON mart_crm_opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base
     ON touchpoint.dim_crm_opportunity_id=opportunity_snapshot_base.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd

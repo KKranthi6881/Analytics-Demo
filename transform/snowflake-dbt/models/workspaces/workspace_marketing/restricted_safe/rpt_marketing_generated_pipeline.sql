@@ -86,7 +86,7 @@ opportunity_snapshot_base_qtd AS (
 final AS (
   SELECT 
     -- IDs
-    opportunity_snapshot_base.dim_crm_opportunity_id,
+    mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.dim_crm_account_id,
     mart_crm_opportunity.dim_parent_crm_account_id,
     touchpoint.dim_crm_touchpoint_id,

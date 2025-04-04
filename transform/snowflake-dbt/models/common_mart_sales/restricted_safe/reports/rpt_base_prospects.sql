@@ -5,6 +5,7 @@
 ]) }},
 
 combined_base_prospect_segments AS (
+
   SELECT 
     opportunities.dim_crm_opportunity_id,
     opportunities.close_date,
@@ -17,15 +18,18 @@ combined_base_prospect_segments AS (
       WHEN opportunities.close_fiscal_year < 2025
         OR opportunities.close_fiscal_year IS NULL
         THEN opportunities.report_segment
-     -- handle fy25 opps
+
+     -- fy25 opportunities
       WHEN opportunities.close_fiscal_year = 2025
         AND opportunities.report_segment != 'SMB' 
         AND opportunities.report_segment IS NOT NULL
         THEN opportunities.report_segment
+      -- > 4000 employees but IT spend < $250,000  
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND fy25_base_prospects.is_base_prospect_account_fy25 = TRUE
         AND fy25_base_prospects.parent_crm_account_max_family_employee >= 4000 
+        AND fy25_base_prospects.it_spend < 250000
         THEN 'BASE - LARGE'
       WHEN opportunities.close_fiscal_year = 2025
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
@@ -40,7 +44,7 @@ combined_base_prospect_segments AS (
           OR fy25_base_prospects.is_base_prospect_account_fy25 IS NULL)
         THEN 'SMB - MINUS BASE' 
 
-    -- handle fy26 opps
+    -- fy26 opportunities
       WHEN opportunities.close_fiscal_year >=  2026
         AND opportunities.report_segment != 'SMB' 
         AND opportunities.report_segment IS NOT NULL
@@ -48,7 +52,8 @@ combined_base_prospect_segments AS (
       WHEN opportunities.close_fiscal_year >=  2026
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
         AND is_base_prospect_account_fy26 = TRUE
-        AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
+        AND dim_crm_account.parent_crm_account_max_family_employee >= 4000
+        AND dim_crm_account.it_spend < 250000 
         THEN 'BASE - LARGE'
       WHEN opportunities.close_fiscal_year >=  2026
         AND (opportunities.report_segment = 'SMB' OR opportunities.report_segment IS NULL)
@@ -62,11 +67,12 @@ combined_base_prospect_segments AS (
         AND (is_base_prospect_account_fy26 = FALSE
           OR is_base_prospect_account_fy26 IS NULL)
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment_combined
-     FROM opportunities 
+  FROM opportunities 
   LEFT JOIN dim_crm_account
       ON opportunities.dim_crm_account_id = dim_crm_account.dim_crm_account_id
   LEFT JOIN fy25_base_prospects
       ON opportunities.dim_crm_account_id = fy25_base_prospects.dim_crm_account_id
+
 ),
 
 final AS (

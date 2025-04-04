@@ -84,7 +84,8 @@
         mailing_address AS street,
         mobile_phone AS phone,
         contact_title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        inactive_contact AS is_inactive
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -105,7 +106,8 @@
         street,
         zoominfo_phone_number AS phone,
         title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        inactive_lead AS is_inactive
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE

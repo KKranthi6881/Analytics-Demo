@@ -195,7 +195,8 @@ eda AS (
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
-    staff_hist.employee_type_current                                                                                AS employee_type,
+    IFF(eda_stage.job_title = 'Code2College Intern'
+      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
     cost_center,
     team_member_job_history.job_title,
     team_member_job_history.business_title,
@@ -287,7 +288,8 @@ eda AS (
     UPPER(IFF(staff_hist_promo.business_process_type = 'Promote Employee Inbound', 'TRUE', eda_stage.is_promotion)) AS is_promotion,
     IFF(LEFT(transfer.business_process_reason,8) = 'Transfer', 'TRUE', 'FALSE')                                     AS is_transfer,
     COALESCE(transfer.transfer_job_change, 'FALSE')                                                                 AS transfer_job_change,
-    staff_hist.employee_type_current                                                                                AS employee_type,
+    IFF(eda_stage.job_title = 'Code2College Intern'
+      AND date_actual < '2022-06-16','Intern (Trainee)', staff_hist.employee_type_current)                          AS employee_type,
     cost_center,
     team_member_job_history.job_title,
     team_member_job_history.business_title,

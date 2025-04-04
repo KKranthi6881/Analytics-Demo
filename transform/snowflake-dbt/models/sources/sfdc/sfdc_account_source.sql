@@ -214,6 +214,7 @@ renamed AS (
     NULL                                                                              AS is_locally_managed_account,
     strategic__c                                                                      AS is_strategic_account,
     base_prospect_account__c                                                          AS is_base_prospect_account,
+    it_spend__c                                                                       AS it_spend,
 
     -- ************************************
     -- New SFDC Account Fields for FY22 Planning

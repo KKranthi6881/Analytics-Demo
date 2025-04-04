@@ -93,3 +93,54 @@ models:
       - name: instance_id
         description: "Internal/system-generated identifier for the instance which the object belongs to"
 
+  - name: snowflake_cortex_functions_usage_history_source
+    description: >
+      Source model for Snowflake Cortex functions usage history. This model captures data about 
+      Cortex AI function executions, including timing, resource usage, and token consumption.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - cortex_function_start_at
+            - cortex_function_name
+            - cortex_model_name
+            - warehouse_id
+    columns:
+      - name: cortex_function_start_at
+        description: Timestamp when the Cortex function execution started        
+      - name: cortex_function_end_at
+        description: Timestamp when the Cortex function execution completed        
+      - name: cortex_function_name
+        description: Name of the Cortex function that was executed        
+      - name: cortex_model_name
+        description: Name of the AI model used by the Cortex function        
+      - name: warehouse_id
+        description: ID of the warehouse that processed the Cortex function execution        
+      - name: cortex_function_token_credits
+        description: Number of token credits consumed by the Cortex function execution        
+      - name: cortex_function_tokens
+        description: Count of tokens processed during the Cortex function execution
+
+  - name: snowflake_cortex_functions_query_usage_history_source
+    description: >
+      Source model that contains data about Snowflake Cortex functions usage history.
+      This model pulls data from the Snowflake account usage view 'cortex_functions_query_usage_history'
+      and provides information about queries that use Cortex AI functions, including token usage and costs.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - query_id
+            - cortex_function_name
+            - cortex_model_name
+    columns:
+      - name: query_id
+        description: Unique identifier for the query that used Cortex functions      
+      - name: warehouse_id
+        description: Identifier for the warehouse that executed the query
+      - name: cortex_model_name
+        description: Name of the Cortex AI model used in the query
+      - name: cortex_function_name
+        description: Name of the specific Cortex function called in the query
+      - name: cortex_function_tokens
+        description: Number of tokens consumed by the Cortex function call
+      - name: cortex_function_token_credits
+        description: Cost in credits for the tokens consumed by the Cortex function

@@ -39,4 +39,6 @@ sources:
       - name: tag_references
       - name: databases
       - name: automatic_clustering_history
+      - name: cortex_functions_usage_history
+      - name: cortex_functions_query_usage_history
 

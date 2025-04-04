@@ -612,8 +612,8 @@ models:
             data_tests:
               - not_null
               - unique
-          - name: original_sales_qualified_source_name
-            description: This field contains the granular sales_qualified_source_name. From FY26 the default was to group into `Non-SDR Generated` and `SDR Generated` but the granular values are still required for some reporting.
+          - name: sales_qualified_source_name_simplified
+            description: This field contains the grouped sales_qualified_source_name. From FY26 targets are grouped into `Non-SDR Generated` and `SDR Generated` so this field shows that grouping.
     latest_version: 2
     
   - name: mart_crm_opportunity_daily_snapshot
@@ -1077,3 +1077,6 @@ models:
       - name: opportunity_owner_4th_line_manager_email
   - name: mart_crm_opportunity_snapshot_vs_live
     description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
+
+  - name: mart_retention_parent_account_snapshot_model
+    description: This is an incremental snapshot model of customer retention data, tracking changes over time at the parent account level for each subscription and product per month. It joins a date dimension table with a base retention table to create a historical spine, ensuring each record is valid for specific time periods starting from March 2020.

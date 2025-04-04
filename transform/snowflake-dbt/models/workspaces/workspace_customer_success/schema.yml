@@ -42,7 +42,7 @@ models:
           - not_null
 
   - name: mart_product_usage_health_score
-    description: '{{ doc("mart_product_usage_health_score") }}'
+    description: '{{ doc(mart_product_usage_health_score) }}'
     columns:
       - name: snapshot_month
         data_tests:
@@ -58,7 +58,7 @@ models:
       - name: dim_crm_account_id
         data_tests:
           - not_null
-        description: '{{ doc("dim_crm_account_id") }}'
+        description: '{{ doc(dim_crm_account_id) }}'
       - name: customer_since_date
         description: The date this account first became a customer, the customer_since_date from the dim_crm_account table
       - name: account_age_months
@@ -88,53 +88,53 @@ models:
       - name: delivery_type 
         data_tests: 
           - not_null
-        description: '{{ doc("product_delivery_type") }}'
+        description: '{{ doc(product_delivery_type) }}'
       - name: deployment_type 
         data_tests: 
           - not_null
-        description: '{{ doc("ping_deployment_type") }}'
+        description: '{{ doc(ping_deployment_type) }}'
       - name: instance_type
         description: The type of instance this record belongs to. Possible values are Production, Non-Production, Unknown, Obsolete, Geo Secondary Node, or null. This value is manually set by CSMs in Gainsight and then sent to Snowflake by an S3 bucket
       - name: included_in_health_measures_str
         description: This field indicates whether the instance should be used as the primary instace for Gainsight Scorecards. This field is only used when there are multiple Production instances for a given account. This value is manually set by CSMs in Gainsight and then sent to Snowflake by an S3 bucket
       - name: uuid
-        description: '{{ doc("uuid_ping_model") }}'
+        description: '{{ doc(uuid_ping_model) }}'
       - name: hostname
-        description: '{{ doc("host_name") }}'
+        description: '{{ doc(host_name) }}'
       - name: dim_namespace_id
         description: The namespace ID of the instance (SaaS only)
       - name: dim_installation_id
-        description: '{{ doc("dim_installation_id") }}'
+        description: '{{ doc(dim_installation_id) }}'
       - name: instance_identifier
         description: Either the dim_installation_id for Self-Managed instances or the dim_namespace_id for SaaS instances. This field is the unique identifier for instances/installations for all customers (Self-Manged and SaaS)
       - name: hostname_or_namespace_id
         description: Either the hostname for Self-Managed instances or the dim_namespace_id for SaaS instances. This field is mainly used for reporting purposes in order to avoid having to use both the hostname and dim_namespace_id fields
       - name: ping_created_at
-        description: '{{ doc("ping_created_at") }}'
+        description: '{{ doc(ping_created_at) }}'
       - name: cleaned_version
-        description: '{{ doc("cleaned_version") }}'
+        description: '{{ doc(cleaned_version) }}'
       - name: license_utilization
         description: The percentage of licenses sold that have been deployed (billable_user_count divided by license_user_count)
       - name: billable_user_count
-        description: '{{ doc("license_billable_users") }}'
+        description: '{{ doc(license_billable_users) }}'
       - name: license_user_count
-        description: '{{ doc("license_user_count") }}'
+        description: '{{ doc(license_user_count) }}'
       - name: license_user_count_source
         description: The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
       - name: duo_pro_license_user_count
-        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+        description: '{{ doc(duo_pro_license_users_coalesced) }}'
       - name: duo_pro_billable_user_count
-        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+        description: '{{ doc(duo_pro_billable_users_coalesced) }}'
       - name: duo_enterprise_license_user_count
-        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+        description: '{{ doc(duo_enterprise_license_users_coalesced) }}'
       - name: duo_enterprise_billable_user_count
-        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+        description: '{{ doc(duo_enterprise_billable_users_coalesced) }}'
       - name: license_utilization_score
         description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
       - name: license_utilization_color
         description: The color of the score for License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
       - name: last_activity_28_days_user
-        description: '{{ doc("last_activity_28_days_user_desc") }}'
+        description: '{{ doc(last_activity_28_days_user_desc) }}'
       - name: user_engagement
         description: The percentage of billable users who have performed an activity within the past 28 days (last_activity_28_days_user divided by billable_user_count)
       - name: user_engagement_score
@@ -150,7 +150,7 @@ models:
       - name: scm_color
         description: The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
       - name: ci_pipelines_28_days_user
-        description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
+        description: '{{ doc(ci_pipelines_28_days_user_desc) }}'
       - name: ci_pipeline_utilization
         description: The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
       - name: ci_pipeline_utilization_score
@@ -166,9 +166,9 @@ models:
       - name: deployments_28_days_event
         description: Total deployments count for recent 28 days. This metric is used to calculate deployments_per_user_l28d for the CD Use Case Adoption Score. The Metrics Dictionary page for this metric is https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/20210201124930_deployments.yml
       - name: successful_deployments_28_days_event
-        description: '{{ doc("successful_deployments_28_days_event_desc") }}'
+        description: '{{ doc(successful_deployments_28_days_event_desc) }}'
       - name: failed_deployments_28_days_event
-        description: '{{ doc("failed_deployments_28_days_event_desc") }}'
+        description: '{{ doc(failed_deployments_28_days_event_desc) }}'
       - name: completed_deployments_l28d
         description: The number of deployments completed in the past 28 days (successful_deployments_28_days_event plus failed_deployments_28_days_event). This metric is used to calculate successful_deployments_pct for the CD Use Case Adoption Score. 
       - name: deployments_utilization
@@ -198,21 +198,21 @@ models:
       - name: user_unique_users_all_secure_scanners_28_days_user
         description: The count of users creating secure scanners ci builds. This metric is used to calculate secure_scanners_utilization for the Security Use Case Adoption Score. The Metrics Dictionary page for this metric is https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/config/metrics/counts_28d/20210216181956_user_unique_users_all_secure_scanners.yml
       - name: ci_internal_pipelines_28_days_event
-        description: '{{ doc("ci_internal_pipelines_28_days_event_desc") }}'
+        description: '{{ doc(ci_internal_pipelines_28_days_event_desc) }}'
       - name: secret_detection_scans_28_days_event
-        description: '{{ doc("secret_detection_scans_28_days_event_desc") }}'
+        description: '{{ doc(secret_detection_scans_28_days_event_desc) }}'
       - name: dependency_scanning_scans_28_days_event
-        description: '{{ doc("dependency_scanning_scans_28_days_event_desc") }}'
+        description: '{{ doc(dependency_scanning_scans_28_days_event_desc) }}'
       - name: container_scanning_scans_28_days_event
-        description: '{{ doc("container_scanning_scans_28_days_event_desc") }}'
+        description: '{{ doc(container_scanning_scans_28_days_event_desc) }}'
       - name: dast_scans_28_days_event
-        description: '{{ doc("dast_scans_28_days_event_desc") }}'
+        description: '{{ doc(dast_scans_28_days_event_desc) }}'
       - name: sast_scans_28_days_event
-        description: '{{ doc("sast_scans_28_days_event_desc") }}'
+        description: '{{ doc(sast_scans_28_days_event_desc) }}'
       - name: coverage_fuzzing_scans_28_days_event
-        description: '{{ doc("coverage_fuzzing_scans_28_days_event_desc") }}'
+        description: '{{ doc(coverage_fuzzing_scans_28_days_event_desc) }}'
       - name: api_fuzzing_scans_28_days_event
-        description: '{{ doc("api_fuzzing_scans_28_days_event_desc") }}'
+        description: '{{ doc(api_fuzzing_scans_28_days_event_desc) }}'
       - name: sum_of_all_scans_l28d
         description: The sum of security scans run in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing. This metric is used to calculate average_scans_per_pipeline for the Security Use Case Adoption Score
       - name: secret_detection_scan_percentage
@@ -349,46 +349,46 @@ models:
             - dim_namespace_id
 
   - name: rpt_premium_ultimate_journey_current_state
-    description: "Current state model showing each account's journey stage in the Premium-Ultimate progression, based on milestone achievements rather than current usage metrics."
+    description: Current state model showing each account's journey stage in the Premium-Ultimate progression, based on milestone achievements rather than current usage metrics.
     columns:
       - name: dim_crm_account_id
-        description: "Unique identifier for the CRM account"
+        description: Unique identifier for the CRM account
         data_tests:
           - not_null
           - unique
       - name: crm_account_name
-        description: "Name of the CRM account"
+        description: Name of the CRM account
       - name: journey_stage
-        description: "Current journey stage based on milestone achievements (Premium Purchase, Premium Ramped, Premium Expansion, Ultimate Consideration, Ultimate Purchase, Ultimate Onboarding, Ultimate Ramped)"
+        description: Current journey stage based on milestone achievements (Premium Purchase, Premium Ramped, Premium Expansion, Ultimate Consideration, Ultimate Purchase, Ultimate Onboarding, Ultimate Ramped)
       - name: current_tier
-        description: "Current subscription tier (Currently Premium or Currently Ultimate)"
+        description: Current subscription tier (Currently Premium or Currently Ultimate)
       - name: first_premium_date
-        description: "Date when the account first purchased Premium"
+        description: Date when the account first purchased Premium
       - name: first_ultimate_date
-        description: "Date when the account first purchased Ultimate"
+        description: Date when the account first purchased Ultimate
       - name: first_premium_ramped_date
-        description: "Date when the account first achieved Premium ramped status"
+        description: Date when the account first achieved Premium ramped status
       - name: first_premium_expansion_date
-        description: "Date of the first Premium license expansion (with >10% increase)"
+        description: Date of the first Premium license expansion (with >10% increase)
       - name: first_ultimate_expansion_date
-        description: "Date of the first Ultimate license expansion (with >10% increase)"
+        description: Date of the first Ultimate license expansion (with >10% increase)
       - name: first_security_feature_date
-        description: "Date when security features were first used"
+        description: Date when security features were first used
       - name: security_ramped_date
-        description: "Date when security features achieved ramped status (Green)"
+        description: Date when security features achieved ramped status (Green)
       - name: deployment_types
-        description: "List of deployment types for this account (Self-Managed, GitLab.com, etc.)"
+        description: List of deployment types for this account (Self-Managed, GitLab.com, etc.)
       - name: deployment_type_count
-        description: "Number of different deployment types for this account"
+        description: Number of different deployment types for this account
       - name: account_level_days_to_ultimate
-        description: "Days between first Premium purchase and first Ultimate purchase"
+        description: Days between first Premium purchase and first Ultimate purchase
       - name: sa_activity_count
-        description: "Number of Solution Architect activities for this account"
+        description: Number of Solution Architect activities for this account
       - name: completed_demo_count
-        description: "Number of completed demos for this account"
+        description: Number of completed demos for this account
 
   - name: rpt_premium_ultimate_journey_transitions
-    description: "Historical model tracking account transitions between journey stages over time, showing entry and exit dates and duration in each stage."
+    description: Historical model tracking account transitions between journey stages over time, showing entry and exit dates and duration in each stage.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -397,29 +397,29 @@ models:
             - entry_date
     columns:
       - name: dim_crm_account_id
-        description: "Unique identifier for the CRM account"
+        description: Unique identifier for the CRM account
       - name: crm_account_name
-        description: "Name of the CRM account"
+        description: Name of the CRM account
       - name: stage_name
-        description: "Journey stage name (Premium Purchase, Premium Ramped, etc.)"
+        description: Journey stage name (Premium Purchase, Premium Ramped, etc.)
       - name: entry_date
-        description: "Date when the account entered this stage"
+        description: Date when the account entered this stage
       - name: exit_date
-        description: "Date when the account exited this stage (NULL if current stage)"
+        description: Date when the account exited this stage (NULL if current stage)
       - name: days_in_stage
-        description: "Number of days the account has been in or was in this stage"
+        description: Number of days the account has been in or was in this stage
       - name: stage_sequence
-        description: "Logical sequence number of this stage (1=Premium Purchase through 7=Ultimate Ramped)"
+        description: Logical sequence number of this stage (1=Premium Purchase through 7=Ultimate Ramped)
       - name: next_stage
-        description: "Name of the next stage the account moved to (NULL if current stage)"
+        description: Name of the next stage the account moved to (NULL if current stage)
       - name: current_journey_stage
-        description: "Current journey stage from the current_state model"
+        description: Current journey stage from the current_state model
       - name: current_tier
-        description: "Current subscription tier (Currently Premium or Currently Ultimate)"
+        description: Current subscription tier (Currently Premium or Currently Ultimate)
       - name: is_current_stage
-        description: "Boolean flag indicating if this is the account's current stage"
+        description: Boolean flag indicating if this is the account's current stage
       - name: deployment_types
-        description: "List of deployment types for this account (Self-Managed, GitLab.com, etc.)"
+        description: List of deployment types for this account (Self-Managed, GitLab.com, etc.)
       - name: deployment_type_count
-        description: "Number of different deployment types for this account"
+        description: Number of different deployment types for this account
 

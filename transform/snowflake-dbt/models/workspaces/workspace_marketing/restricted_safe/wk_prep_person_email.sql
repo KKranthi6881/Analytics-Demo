@@ -144,6 +144,7 @@
     AND email != ''
     AND state = 'active'
   QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+
 ), zuora_person AS (
 
     SELECT 
@@ -188,6 +189,7 @@
         email,
         created_at::DATE AS created_date,
         user_id AS zendesk_person_id,
+        organization_id AS zendesk_company_id,
         name,
         phone
     FROM zendesk_users_masked_source
@@ -214,6 +216,7 @@
         email_log_v2.created_date,
         email_log_v2.name,
         email_log_v2.email_id AS email,
+        email_log_v2.external_company_id AS gainsight_company_id,
         company_person.email_opt_out_gc AS is_opted_out,
         company_person.sfdc_account_id AS dim_crm_account_id,
         company_person.title

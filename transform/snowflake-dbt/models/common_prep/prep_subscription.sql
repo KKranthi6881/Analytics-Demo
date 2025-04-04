@@ -68,7 +68,7 @@ joined AS (
       AS was_purchased_through_reseller,
     zuora_subscription.multi_year_deal_subscription_linkage,
     zuora_subscription.ramp_id,
-    COALESCE (ramp_id != '' OR (multi_year_deal_subscription_linkage != '' AND multi_year_deal_subscription_linkage IS NOT NULL AND multi_year_deal_subscription_linkage != 'Not a ramp'), FALSE) AS is_ramp,
+    COALESCE (zuora_subscription.ramp_id != '' OR (zuora_subscription.multi_year_deal_subscription_linkage != '' AND zuora_subscription.multi_year_deal_subscription_linkage IS NOT NULL AND zuora_subscription.multi_year_deal_subscription_linkage != 'Not a ramp'), FALSE) AS is_ramp,
 
     --Date Information
     zuora_subscription.subscription_start_date,

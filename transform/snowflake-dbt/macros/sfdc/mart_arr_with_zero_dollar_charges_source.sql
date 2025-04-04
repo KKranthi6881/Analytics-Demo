@@ -7,9 +7,8 @@
     ('dim_product_detail','dim_product_detail'),
     ('dim_subscription','dim_subscription')
 ]) }}
-,
 
-fct_mrr_all AS (
+, fct_mrr_all AS (
 
     SELECT
       dim_date_id,

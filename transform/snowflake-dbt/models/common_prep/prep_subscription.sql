@@ -85,7 +85,7 @@ joined AS (
     term_end_date.fiscal_year                                                                                                                                                                     AS term_end_fiscal_year,
     COALESCE (term_start_date.fiscal_year = term_end_date.fiscal_year, FALSE)                                                                                                                     AS is_single_fiscal_year_term_subscription,
     CASE
-      WHEN LOWER(zuora_subscription.subscription_status) = 'active' AND subscription_end_date > CURRENT_DATE
+      WHEN LOWER(zuora_subscription.subscription_status) = 'active' AND zuora_subscription.subscription_end_date > CURRENT_DATE
         THEN DATE_TRUNC('month', DATEADD('month', zuora_subscription.current_term, zuora_subscription.subscription_end_date::DATE))
     END                                                                                                                                                                                           AS second_active_renewal_month,
     zuora_subscription.cancelled_date,

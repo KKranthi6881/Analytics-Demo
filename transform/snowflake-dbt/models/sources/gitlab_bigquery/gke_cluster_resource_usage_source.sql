@@ -3,7 +3,7 @@
 WITH source AS (
 
     select
-        date_part,
+        date_part::DATE                       AS file_date_part,
         value['_partition_date']::DATE        AS partition_date,
         value['start_time']::NUMBER           AS start_time,
         value['end_time']::NUMBER             AS end_time,

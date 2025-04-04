@@ -258,7 +258,7 @@ final AS (
     mart_crm_opportunity.is_eligible_open_pipeline                   AS is_eligible_open_pipeline_flag,
     mart_crm_opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
     mart_crm_opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
-    
+
   FROM mart_crm_opportunity                      
   LEFT JOIN mart_crm_attribution_touchpoint                          AS touchpoint
     ON mart_crm_opportunity.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
@@ -267,7 +267,7 @@ final AS (
   LEFT JOIN opportunity_snapshot_base_qtd
     ON touchpoint.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
   LEFT JOIN dim_date                                        AS pipeline_date
-    ON mart_crm_opportunity.pipeline_created_date = dim_date.date_day
+    ON mart_crm_opportunity.pipeline_created_date = pipeline_date.date_day
 
 )
 

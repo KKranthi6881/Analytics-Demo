@@ -1,5 +1,6 @@
 {{ config(
     materialized="table"
+    tags=["mnpi_exception"],
 ) }}
 
 {{ simple_cte([
@@ -13,7 +14,7 @@
     ('rpt_product_usage_health_score', 'rpt_product_usage_health_score')
 ]) }}
 
-WITH subscription_tier_changes AS (
+, subscription_tier_changes AS (
   SELECT 
     dim_crm_account_id,
     dim_subscription_id_original,

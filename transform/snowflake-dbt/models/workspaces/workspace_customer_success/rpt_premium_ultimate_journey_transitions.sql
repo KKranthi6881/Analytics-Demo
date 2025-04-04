@@ -1,5 +1,6 @@
 {{ config(
     materialized="table"
+    tags=["mnpi_exception"],
 ) }}
 
 {{ simple_cte([

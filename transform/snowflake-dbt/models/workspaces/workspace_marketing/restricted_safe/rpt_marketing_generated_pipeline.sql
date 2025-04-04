@@ -94,11 +94,12 @@ final AS (
     -- Dates
     mart_crm_opportunity.created_date,
     mart_crm_opportunity.sales_accepted_date,
-    opportunity_snapshot_base.pipeline_created_date_day,
-    opportunity_snapshot_base.pipeline_created_fiscal_quarter_name,
-    opportunity_snapshot_base.pipeline_created_fiscal_year,
-    opportunity_snapshot_base.pipeline_created_day_of_fiscal_quarter_normalised,
-    opportunity_snapshot_base.pipeline_created_day_of_fiscal_year_normalised,
+    mart_crm_opportunity.pipeline_created_date,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity.pipeline_created_fiscal_year,
+    pipeline_date.day_of_fiscal_quarter_normalised         AS pipeline_created_day_of_fiscal_quarter_normalised,
+    pipeline_date.day_of_fiscal_year_normalised            AS pipeline_created_day_of_fiscal_year_normalised,
+    pipeline_date.current_day_of_fiscal_quarter_normalised AS current_day_of_fiscal_quarter_normalised,
     mart_crm_opportunity.close_date,
     mart_crm_opportunity.close_fiscal_quarter_name,
     touchpoint.bizible_touchpoint_date,
@@ -116,7 +117,7 @@ final AS (
     mart_crm_opportunity.new_logo_count,
     mart_crm_opportunity.opportunity_category,
     mart_crm_opportunity.subscription_type,
-    opportunity_snapshot_base.order_type,
+    mart_crm_opportunity.order_type,
     mart_crm_opportunity.sales_qualified_source_name,
     mart_crm_opportunity.stage_name,
     mart_crm_opportunity.report_segment,
@@ -212,7 +213,7 @@ final AS (
       WHEN 
         mart_crm_opportunity.is_net_arr_pipeline_created = 1 
       THEN 
-        IFNULL(opportunity_snapshot_base.net_arr,mart_crm_opportunity.net_arr) 
+        IFNULL(opportunity_snapshot_base_qtd.net_arr,mart_crm_opportunity.net_arr) 
     ELSE 0 
     END AS pipeline_net_arr_qtd,
 
@@ -225,14 +226,21 @@ final AS (
         ELSE 0
       END
     )                                                       AS bizible_count_custom_model,
-    opportunity_snapshot_base.net_arr * bizible_count_custom_model        AS custom_net_arr,
-    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
+    pipeline_net_arr * bizible_count_custom_model        AS custom_net_arr,
+    pipeline_net_arr * COALESCE(touchpoint.gitlab_model_weight, 0) 
                                                            AS gitlab_model_net_arr,
-    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
+    pipeline_net_arr * COALESCE(touchpoint.time_decay_model_weight, 0) 
                                                            AS time_decay_model_net_arr,
-    opportunity_snapshot_base.net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
+    pipeline_net_arr * COALESCE(touchpoint.data_driven_model_weight, 0) 
                                                            AS data_driven_model_net_arr,
     
+    pipeline_net_arr_qtd * bizible_count_custom_model        AS custom_net_arr_qtd,
+    pipeline_net_arr_qtd * COALESCE(touchpoint.gitlab_model_weight, 0) 
+                                                           AS gitlab_model_net_arr_qtd,
+    pipeline_net_arr_qtd * COALESCE(touchpoint.time_decay_model_weight, 0) 
+                                                           AS time_decay_model_net_arr_qtd,
+    pipeline_net_arr_qtd * COALESCE(touchpoint.data_driven_model_weight, 0) 
+                                                           AS data_driven_model_net_arr_qtd,
     -- Flags
     mart_crm_opportunity.is_sao,
     mart_crm_opportunity.is_won,
@@ -250,13 +258,16 @@ final AS (
     mart_crm_opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
     mart_crm_opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
 
-  FROM opportunity_snapshot_base
+  FROM mart_crm_attribution_touchpoint                      AS touchpoint
   LEFT JOIN mart_crm_opportunity
-    ON opportunity_snapshot_base.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
-  LEFT JOIN mart_crm_attribution_touchpoint                 AS touchpoint 
-    ON opportunity_snapshot_base.dim_crm_opportunity_id = touchpoint.dim_crm_opportunity_id
+    ON touchpoint.dim_crm_opportunity_id=mart_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN opportunity_snapshot_base
+    ON touchpoint.dim_crm_opportunity_id=opportunity_snapshot_base.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd
-    ON opportunity_snapshot_base.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
+    ON touchpoint.dim_crm_opportunity_id=opportunity_snapshot_base_qtd.dim_crm_opportunity_id
+  LEFT JOIN dim_date                                        AS pipeline_date
+    ON mart_crm_opportunity.pipeline_created_date = dim_date.date_day
+
 )
 
 SELECT *

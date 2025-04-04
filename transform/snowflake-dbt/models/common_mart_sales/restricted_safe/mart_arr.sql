@@ -30,12 +30,6 @@ WITH dim_billing_account AS (
   SELECT *
   FROM {{ ref('dim_subscription') }}
 
-), dim_subscription_v1 AS (
-
-  SELECT *
-  FROM {{ ref('dim_subscription') }}
-  WHERE subscription_version = 1
-
 ), fct_mrr AS (
 
   SELECT
@@ -115,7 +109,7 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
-      dim_subscription_v1.dim_subscription_id                                         AS dim_subscription_id_version_1,
+      dim_subscription.dim_subscription_id_version_1                                  AS dim_subscription_id_version_1,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -168,8 +162,6 @@ WITH dim_billing_account AS (
     FROM fct_mrr
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
-    LEFT JOIN dim_subscription_v1
-      ON dim_subscription_v1.subscription_name = dim_subscription.subscription_name
     INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr.dim_product_detail_id
     INNER JOIN dim_billing_account

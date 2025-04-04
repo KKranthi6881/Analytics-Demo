@@ -248,7 +248,7 @@ final AS (
     mart_crm_opportunity.fpa_master_bookings_flag,
     mart_crm_opportunity.is_edu_oss,
     mart_crm_opportunity.is_net_arr_pipeline_created                 AS is_eligible_created_pipeline_flag,
-    mart_crm_opportunity.is_net_arr_pipeline_created
+    mart_crm_opportunity.is_net_arr_pipeline_created,
     mart_crm_opportunity.is_open,
     mart_crm_opportunity.is_lost,
     mart_crm_opportunity.is_closed,

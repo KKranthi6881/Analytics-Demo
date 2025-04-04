@@ -62,6 +62,7 @@ final AS (
     dim_crm_account_id,
     report_segment,
     close_date,
+    close_fiscal_year,
     is_base_prospect_account_fy26,
     is_base_prospect_account_fy25,
     base_prospect_report_segment_combined

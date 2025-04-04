@@ -7,8 +7,17 @@
     ('dim_product_detail','dim_product_detail'),
     ('dim_subscription','dim_subscription')
 ]) }}
+,
 
-, fct_mrr_all AS (
+dim_subscription_v1 AS (
+
+  SELECT *
+  FROM dim_subscription
+  WHERE subscription_version = 1
+
+),
+
+fct_mrr_all AS (
 
     SELECT
       dim_date_id,
@@ -89,6 +98,7 @@
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
+      dim_subscription_v1.dim_subscription_id                                         AS dim_subscription_id_version_1,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
       dim_subscription.subscription_cohort_quarter                                    AS subscription_cohort_quarter,
       dim_billing_account.billing_account_arr_cohort_month                            AS billing_account_cohort_month,
@@ -136,6 +146,8 @@
     FROM fct_mrr_all
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr_all.dim_subscription_id
+    LEFT JOIN dim_subscription_v1
+      ON dim_subscription_v1.dim_subscription_id = dim_subscription.dim_subscription_id
     INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr_all.dim_product_detail_id
     INNER JOIN dim_billing_account

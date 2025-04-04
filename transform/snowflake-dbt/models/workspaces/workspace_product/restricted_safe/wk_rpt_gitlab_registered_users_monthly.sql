@@ -20,7 +20,7 @@ user_counts AS (
   FROM mart_ping_instance
   WHERE ping_created_date_month BETWEEN '2022-01-01' AND DATE_TRUNC('month', CURRENT_DATE) - 1 --arbitrary date range, exclude current month
     AND is_last_ping_of_month = TRUE
-    AND (product_deployment_type = 'GitLab.com'
+    AND (ping_deployment_type = 'GitLab.com'
       OR is_internal = FALSE) --exclude internal installations
   GROUP BY 1, 2, 3
 

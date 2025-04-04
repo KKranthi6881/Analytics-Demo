@@ -9,6 +9,7 @@ combined_base_prospect_segments AS (
   SELECT 
     opportunities.dim_crm_opportunity_id,
     opportunities.close_date,
+    opportunities.close_fiscal_year,
     opportunities.report_segment,
     dim_crm_account.dim_crm_account_id,
     dim_crm_account.is_base_prospect_account                AS is_base_prospect_account_fy26,

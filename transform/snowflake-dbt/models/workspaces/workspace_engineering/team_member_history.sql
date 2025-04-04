@@ -87,8 +87,7 @@ directory_mapping AS (
     f.teams_list,
     MAX(CASE WHEN CONTAINS(LOWER(job_specialty), 'mlops') THEN 'mlops'
       WHEN CONTAINS(LOWER(job_specialty), c.group_name) THEN c.group_name ELSE NULL END)                                                                                AS user_group,--this is to fix fuzzy matching error that matches "mlops" to "ops" group_name.
-    ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace,
-    c.valid_to
+    ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace
   FROM dates AS a
   INNER JOIN {{ ref('mart_team_member_directory') }} AS b
     ON b.is_current_team_member
@@ -125,7 +124,7 @@ joined_stage_section AS (
   LEFT JOIN category AS cat 
     ON map.user_group = cat.group_name 
     AND map.date_actual BETWEEN cat.valid_from AND cat.valid_to
-  QUALIFY ROW_NUMBER() over (PARTITION BY date_actual,gitlab_username,user_group ORDER BY valid_to DESC) = 1 --fix the overlapping valid periods for some product categories
+  QUALIFY ROW_NUMBER() over (PARTITION BY date_actual,gitlab_username,user_group ORDER BY cat.valid_to DESC) = 1 --fix the overlapping valid periods for some product categories
 
 )
 

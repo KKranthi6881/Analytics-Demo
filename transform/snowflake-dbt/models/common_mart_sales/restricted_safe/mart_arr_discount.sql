@@ -104,6 +104,7 @@ discount_prep_step_1 AS (
     dim_subscription.subscription_name,
     dim_subscription.term_start_date,
     dim_subscription.term_end_date,
+    dim_subscription.dim_subscription_id_version_1,
     dim_product_detail.product_name,
     dim_product_detail.product_tier_name,
     dim_product_detail.product_delivery_type,
@@ -174,6 +175,7 @@ discount_prep_step_2 AS (
     discount_prep_step_1.billing_period,
     discount_prep_step_1.specific_billing_period,
     discount_prep_step_1.dim_subscription_id,
+    discount_prep_step_1.dim_subscription_id_version_1,
     discount_prep_step_1.subscription_name,
     discount_prep_step_1.term_start_date,
     discount_prep_step_1.term_end_date,
@@ -400,7 +402,6 @@ final AS (
 
   SELECT
     discount_prep_step_4.*,
-    dim_subscription.dim_subscription_id_version_1,
     dim_crm_opportunity.opportunity_name,
     CASE
       WHEN dim_crm_user_hierarchy.crm_user_geo = 'APAC'

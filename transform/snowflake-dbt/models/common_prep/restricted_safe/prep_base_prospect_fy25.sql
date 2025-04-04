@@ -74,7 +74,7 @@ segmenting_accounts AS (
       
       -- For larger companies (4000+ employees) with IT spend < $250,000
       WHEN parent_crm_account_max_family_employee >= 4000 
-        AND it_spend < 250000
+        AND (it_spend < 250000 OR it_spend IS NULL)
         THEN 'BASE - LARGE'
       
       -- For mid-sized companies (250-3999 employees)

@@ -678,3 +678,17 @@ models:
     - name: company_domain
     - name: cleaned_company_domain
     - name: dim_crm_account_id
+ - name: crowdin_translation_contributions
+   description: crowdin_translation_contributions
+   columns:
+    - name: Username
+    - name: Language_ID
+    - name: Month
+    - name: Unit
+    - name: Translated
+    - name: Target_units
+    - name: Approved
+    - name: Voted
+    - name: Positive_Votes
+    - name: Negative_Votes
+    - name: Received_Approvals

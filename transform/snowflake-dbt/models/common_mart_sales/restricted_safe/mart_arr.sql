@@ -104,12 +104,12 @@ WITH dim_billing_account AS (
 
       --subscription info
       dim_subscription.dim_subscription_id                                            AS dim_subscription_id,
-      dim_subscription.dim_subscription_id_version_1                                  AS dim_subscription_id_version_1,
       dim_subscription.dim_subscription_id_original                                   AS dim_subscription_id_original,
       dim_subscription.subscription_status                                            AS subscription_status,
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
+      dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,

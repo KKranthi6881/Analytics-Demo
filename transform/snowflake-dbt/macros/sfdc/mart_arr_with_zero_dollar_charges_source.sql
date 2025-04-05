@@ -88,6 +88,7 @@
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
+      dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -126,6 +127,7 @@
       dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
       dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
+      dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
 
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring

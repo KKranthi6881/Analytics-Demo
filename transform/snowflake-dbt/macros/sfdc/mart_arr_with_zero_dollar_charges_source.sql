@@ -89,7 +89,6 @@
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
-      dim_subscription.dim_subscription_id_version_1                                  AS dim_subscription_id_version_1,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
       dim_subscription.subscription_cohort_quarter                                    AS subscription_cohort_quarter,
       dim_billing_account.billing_account_arr_cohort_month                            AS billing_account_cohort_month,

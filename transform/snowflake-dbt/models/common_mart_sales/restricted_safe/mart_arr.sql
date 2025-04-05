@@ -109,7 +109,6 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
-      dim_subscription.dim_subscription_id_version_1                                  AS dim_subscription_id_version_1,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -221,7 +220,7 @@ WITH dim_billing_account AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@msendal",
-    updated_by="@apiaseczna",
+    updated_by="@mdrussell",
     created_date="2020-09-04",
-    updated_date="2025-04-04"
+    updated_date="2024-12-17"
 ) }}

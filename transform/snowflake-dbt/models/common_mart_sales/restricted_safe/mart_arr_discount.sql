@@ -104,7 +104,6 @@ discount_prep_step_1 AS (
     dim_subscription.subscription_name,
     dim_subscription.term_start_date,
     dim_subscription.term_end_date,
-    dim_subscription.dim_subscription_id_version_1,
     dim_product_detail.product_name,
     dim_product_detail.product_tier_name,
     dim_product_detail.product_delivery_type,
@@ -175,7 +174,6 @@ discount_prep_step_2 AS (
     discount_prep_step_1.billing_period,
     discount_prep_step_1.specific_billing_period,
     discount_prep_step_1.dim_subscription_id,
-    discount_prep_step_1.dim_subscription_id_version_1,
     discount_prep_step_1.subscription_name,
     discount_prep_step_1.term_start_date,
     discount_prep_step_1.term_end_date,
@@ -297,7 +295,6 @@ discount_prep_step_4 AS (
     invoice_number,
     invoice_item_id,
     dim_subscription_id,
-    dim_subscription_id_version_1,
     subscription_name,
     resale_partner_name,
     COALESCE(parent_crm_account_segment, 'SMB')                           AS parent_crm_account_segment,
@@ -443,5 +440,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-04-04"
+updated_date="2025-02-27"
 ) }}

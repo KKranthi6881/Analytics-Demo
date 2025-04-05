@@ -104,6 +104,7 @@ WITH dim_billing_account AS (
 
       --subscription info
       dim_subscription.dim_subscription_id                                            AS dim_subscription_id,
+      dim_subscription.dim_subscription_id_version_1                                  AS dim_subscription_id_version_1,
       dim_subscription.dim_subscription_id_original                                   AS dim_subscription_id_original,
       dim_subscription.subscription_status                                            AS subscription_status,
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,

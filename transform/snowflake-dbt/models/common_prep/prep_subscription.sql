@@ -24,7 +24,9 @@ zuora_subscription_version_1 AS (
 
   SELECT *
   FROM {{ ref('zuora_subscription_source') }}
-  WHERE zuora_subscription_source.version = 1
+  WHERE is_deleted = FALSE
+    AND exclude_from_analysis IN ('False', '')
+    AND zuora_subscription_source.version = 1
 
 ),
 

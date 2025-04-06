@@ -99,6 +99,7 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
+      dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -133,6 +134,8 @@ WITH dim_billing_account AS (
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_arpu                                                      AS is_arpu,
+      dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
+
 
       -- MRR values
       --  not needed as all charges in fct_mrr are recurring
@@ -191,6 +194,11 @@ WITH dim_billing_account AS (
 
     SELECT
       cohort_diffs.*,
+      CASE
+        WHEN cohort_diffs.months_since_parent_account_cohort_start = 0 AND cohort_diffs.is_oss_or_edu_rate_plan = FALSE 
+          THEN TRUE
+        ELSE FALSE
+      END                                        AS is_landed_arr_first_order, 
       arr_band_calc
     FROM cohort_diffs
     LEFT JOIN parent_arr_band_calc
@@ -202,7 +210,7 @@ WITH dim_billing_account AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@iweeks",
-    updated_by="@lisvinueza",
+    updated_by="@apiaseczna",
     created_date="2021-12-30",
-    updated_date="2023-05-21"
+    updated_date="2025-04-05"
 ) }}

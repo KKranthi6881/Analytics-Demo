@@ -34,14 +34,6 @@ dim_crm_opportunity AS (
 
 ),
 
-dim_subscription_v1 AS (
-
-  SELECT *
-  FROM dim_subscription
-  WHERE subscription_version = 1
-
-),
-
 sheetload_partner_discount AS (
 
   SELECT
@@ -112,7 +104,6 @@ discount_prep_step_1 AS (
     dim_subscription.subscription_name,
     dim_subscription.term_start_date,
     dim_subscription.term_end_date,
-    dim_subscription.dim_subscription_id                                                                       AS dim_subscription_id_version_1,
     dim_product_detail.product_name,
     dim_product_detail.product_tier_name,
     dim_product_detail.product_delivery_type,
@@ -185,7 +176,6 @@ discount_prep_step_2 AS (
     discount_prep_step_1.billing_period,
     discount_prep_step_1.specific_billing_period,
     discount_prep_step_1.dim_subscription_id,
-    discount_prep_step_1.dim_subscription_id_version_1,
     discount_prep_step_1.subscription_name,
     discount_prep_step_1.term_start_date,
     discount_prep_step_1.term_end_date,
@@ -307,7 +297,6 @@ discount_prep_step_4 AS (
     invoice_number,
     invoice_item_id,
     dim_subscription_id,
-    dim_subscription_id_version_1,
     subscription_name,
     resale_partner_name,
     COALESCE(parent_crm_account_segment, 'SMB')                           AS parent_crm_account_segment,
@@ -390,7 +379,7 @@ discount_prep_step_4 AS (
     (list_price - arr_with_channel_margin) / NULLIFZERO(list_price)       AS discount_end_user,
     (list_price - arr) / NULLIFZERO(list_price)                           AS discount_overall
   FROM discount_prep_step_3
-  {{ dbt_utils.group_by(n=25) }}
+  {{ dbt_utils.group_by(n=24) }}
 
 ),
 

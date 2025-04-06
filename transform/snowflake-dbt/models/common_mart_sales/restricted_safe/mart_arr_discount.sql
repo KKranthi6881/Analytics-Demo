@@ -133,8 +133,6 @@ discount_prep_step_1 AS (
     ON fct_invoice_item.dim_crm_account_id_subscription = dim_crm_account.dim_crm_account_id
   LEFT JOIN dim_subscription
     ON fct_invoice_item.dim_subscription_id = dim_subscription.dim_subscription_id
-  LEFT JOIN dim_subscription_v1
-    ON dim_subscription_v1.subscription_name = dim_subscription.subscription_name
   LEFT JOIN dim_crm_opportunity
     ON dim_subscription.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN fct_crm_opportunity
@@ -442,5 +440,5 @@ cte_ref="final",
 created_by="@apiaseczna",
 updated_by="@apiaseczna",
 created_date="2024-09-29",
-updated_date="2025-04-05"
+updated_date="2025-02-27"
 ) }}

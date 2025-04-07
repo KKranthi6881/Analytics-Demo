@@ -206,7 +206,11 @@ clone_stop:
   <<: *python_critical_check
   script:
     - echo "Changed files are $CHANGED_FILES"
-    - black --check $CHANGED_FILES
+    - if [ -n "$CHANGED_FILES" ]; then
+        black --check $CHANGED_FILES;
+      else
+        echo "No Python files to check - skipping black formatter";
+      fi
 
 ✏️python_mypy:
   <<: *python_critical_check

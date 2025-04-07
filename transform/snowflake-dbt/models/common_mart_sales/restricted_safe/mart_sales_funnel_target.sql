@@ -19,6 +19,9 @@
       dim_crm_user_hierarchy.crm_user_region,
       dim_crm_user_hierarchy.crm_user_area,
       dim_crm_user_hierarchy.crm_user_sales_segment_region_grouped,
+      dim_crm_user_hierarchy.crm_user_role_level_1,
+      dim_crm_user_hierarchy.crm_user_role_level_2,
+      dim_crm_user_hierarchy.crm_user_role_level_3,
       dim_order_type.order_type_name,
       dim_order_type.order_type_grouped,
       dim_sales_qualified_source.sales_qualified_source_name,
@@ -36,10 +39,5 @@
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@iweeks",
-    updated_by="@kjpeguero",
-    created_date="2021-01-08",
-    updated_date="2023-10-27",
-  ) }}
+SELECT *
+FROM final

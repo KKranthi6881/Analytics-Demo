@@ -46,6 +46,7 @@ renamed AS (
     Time_to_First_Response__c AS time_to_first_response, 
     Notes__c AS next_steps,
     Next_Steps_Date__c AS next_steps_date,
+    next_steps_history__c AS next_steps_history,
     dr_deal_id__c AS dr_deal_id,
     primary_registration__c AS primary_deal_registration,
     case_close_reason__c AS case_close_reason,

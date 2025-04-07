@@ -79,6 +79,7 @@ final AS (
     opportunity.opportunity_category,
     opportunity.subscription_type,
     opportunity.order_type,
+    opportunity.new_logo_count,
     opportunity.sales_qualified_source_name,
     opportunity.stage_name,
     opportunity.report_segment,
@@ -185,6 +186,7 @@ final AS (
     opportunity.fpa_master_bookings_flag,
     opportunity.is_edu_oss,
     opportunity.is_net_arr_pipeline_created                 AS is_eligible_created_pipeline_flag,
+    opportunity.is_booked_net_arr                           AS is_booked_net_arr_flag,
     opportunity.is_open,
     opportunity.is_lost,
     opportunity.is_closed,
@@ -192,7 +194,7 @@ final AS (
     opportunity.is_refund,
     opportunity.is_credit                                   AS is_credit_flag,
     opportunity.is_eligible_open_pipeline                   AS is_eligible_open_pipeline_flag,
-    opportunity.is_net_arr_closed_deal                      AS is_booked_net_arr_flag,
+    opportunity.is_net_arr_closed_deal                      AS is_net_arr_closed_deal_flag,
     opportunity.is_eligible_age_analysis                    AS is_eligible_age_analysis_flag
 
   FROM opportunity_snapshot_base                            AS opportunity

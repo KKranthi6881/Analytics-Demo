@@ -12,7 +12,7 @@
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers_source','customers_db_customers_source'), 
-    ('zendesk_users_source','zendesk_users_source'), 
+    ('zendesk_users_masked_source','zendesk_users_masked_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
@@ -134,7 +134,7 @@
         SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
         user_name                                                                   AS full_name,
         organization                                                                AS company_name,
-        gitlab_dotcom_user_details_source.role                                             AS job_title,
+        gitlab_dotcom_user_details_source.role                                      AS job_title,
         created_at::DATE                                                            AS created_date,
         gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS is_opted_in
     FROM gitlab_dotcom_users_source
@@ -190,7 +190,7 @@
         user_id AS zendesk_person_id,
         name,
         phone
-    FROM zendesk_users_source
+    FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
 
 ), qualtrics_person AS (

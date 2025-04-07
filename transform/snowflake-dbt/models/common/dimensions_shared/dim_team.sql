@@ -2,8 +2,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('workday_supervisory_organizations_source') }}
-  ROW_NUMBER() OVER (PARTITION  BY team_id,DATE_TRUNC('day',valid_from) ORDER BY valid_from DESC) = 1
-
+  QUALIFY ROW_NUMBER() OVER (PARTITION  BY team_id,DATE_TRUNC('day',valid_from) ORDER BY valid_from DESC) = 1
 ),
 
 team_data AS (

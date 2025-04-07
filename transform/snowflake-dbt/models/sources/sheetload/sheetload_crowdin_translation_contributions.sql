@@ -18,5 +18,5 @@ WITH source AS (
   FROM source
 )
 SELECT *
-FROM renamed
+FROM source
 

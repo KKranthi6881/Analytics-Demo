@@ -3305,6 +3305,7 @@ tables:
       , NULL AS last_name
       , user_type
       , otp_required_for_login
+      , color_mode_id
       FROM users
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

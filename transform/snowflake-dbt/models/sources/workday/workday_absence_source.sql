@@ -9,7 +9,14 @@ WITH source AS (
 absence AS (
 
   SELECT
-    employee_id,
+    CASE 
+        -- For manually created employees with 2-character prefix (e.g., "AB12345"), extract only the numeric portion
+        WHEN employee_id LIKE '[A-Za-z0-9][A-Za-z0-9]%' THEN SUBSTRING(employee_id, 3, LEN(employee_id)) 
+        -- For purely numeric employee IDs, preserve the original format
+        WHEN employee_id NOT LIKE '%[^0-9]%' THEN employee_id 
+        -- For all other ID formats, maintain as-is
+        ELSE employee_id
+    END AS employee_id,
     worker_workday_id,
     d.value['Absence_Workday_ID']::VARCHAR      AS absence_workday_id,
     d.value['Time_Off_Date']::DATE              AS time_off_date,

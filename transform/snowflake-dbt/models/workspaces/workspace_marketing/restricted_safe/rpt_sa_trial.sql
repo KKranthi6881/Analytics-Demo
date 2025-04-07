@@ -62,7 +62,8 @@ trial_base AS (
                 AND trial_start_date IS NOT NULL
             THEN TRUE
             ELSE FALSE
-        END AS is_engaged_during_trial,
+        END AS is_engaged_during_trial_prep,
+        MAX(is_engaged_during_trial_prep) AS is_engaged_during_trial,
         ARRAY_UNIQUE_AGG(fct_trial.product_rate_plan_id) AS product_rate_plan_id_array
     FROM prep_namespace_order_trial
     LEFT JOIN fct_trial

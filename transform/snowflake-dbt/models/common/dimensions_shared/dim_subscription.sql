@@ -69,6 +69,7 @@ WITH prep_amendment AS (
          THEN NULL
        ELSE subscription_opportunity_mapping.dim_crm_opportunity_id
     END                                                                             AS dim_crm_opportunity_id,
+    subscription.dim_crm_opportunity_id_original,
     subscription.dim_crm_opportunity_id_current_open_renewal,
     subscription.dim_crm_opportunity_id_closed_lost_renewal,
     {{ get_keyed_nulls('prep_amendment.dim_amendment_id') }}                        AS dim_amendment_id_subscription,
@@ -76,7 +77,6 @@ WITH prep_amendment AS (
     --Subscription Information
     subscription.created_by_id,
     subscription.updated_by_id,
-    subscription.dim_subscription_id_version_1,
     subscription.dim_subscription_id_original,
     subscription.dim_subscription_id_previous,
     subscription.subscription_name_slugify,
@@ -161,6 +161,7 @@ WITH prep_amendment AS (
       subscription.dim_billing_account_id_invoice_owner_account,
       subscription.dim_billing_account_id_creator_account,
       subscription.dim_crm_opportunity_id,
+      subscription.dim_crm_opportunity_id_original,
       subscription.dim_crm_opportunity_id_current_open_renewal,
       subscription.dim_crm_opportunity_id_closed_lost_renewal,
       subscription.dim_amendment_id_subscription,

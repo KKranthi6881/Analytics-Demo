@@ -20,16 +20,6 @@ zuora_subscription AS (
 
 ),
 
-zuora_subscription_version_1 AS (
-
-  SELECT *
-  FROM {{ ref('zuora_subscription_source') }}
-  WHERE is_deleted = FALSE
-    AND exclude_from_analysis IN ('False', '')
-    AND zuora_subscription_source.version = 1
-
-),
-
 joined AS (
 
   SELECT
@@ -39,9 +29,9 @@ joined AS (
     zuora_subscription.invoice_owner_id                                                                                                                                                           AS dim_billing_account_id_invoice_owner_account,
     zuora_subscription.creator_account_id                                                                                                                                                         AS dim_billing_account_id_creator_account,
     zuora_subscription.sfdc_opportunity_id                                                                                                                                                        AS dim_crm_opportunity_id,
+    zuora_subscription_original.dim_crm_opportunity_id                                                                                                                                            AS dim_crm_opportunity_id_original,         
     sfdc_customer_subscription_source.current_open_renewal_id                                                                                                                                     AS dim_crm_opportunity_id_current_open_renewal,
     sfdc_customer_subscription_source.closed_lost_renewal_id                                                                                                                                      AS dim_crm_opportunity_id_closed_lost_renewal,
-    zuora_subscription_version_1.subscription_id                                                                                                                                                  AS dim_subscription_id_version_1,
     zuora_subscription.original_id                                                                                                                                                                AS dim_subscription_id_original,
     zuora_subscription.previous_subscription_id                                                                                                                                                   AS dim_subscription_id_previous,
     zuora_subscription.amendment_id                                                                                                                                                               AS dim_amendment_id_subscription,
@@ -129,8 +119,6 @@ joined AS (
     ON zuora_subscription.invoice_owner_id = invoice_owner.account_id
   LEFT JOIN zuora_account_source AS creator_account
     ON zuora_subscription.creator_account_id = creator_account.account_id
-  LEFT JOIN zuora_subscription_version_1
-    ON zuora_subscription_version_1.subscription_name = zuora_subscription.subscription_name
   LEFT JOIN map_merged_crm_account
     ON zuora_account_source.crm_id = map_merged_crm_account.sfdc_account_id
   LEFT JOIN date_details
@@ -143,6 +131,8 @@ joined AS (
     ON zuora_subscription.created_by_id = prep_billing_account_user.zuora_user_id
   LEFT JOIN sfdc_customer_subscription_source
     ON zuora_subscription.subscription_id = sfdc_customer_subscription_source.current_zuora_subscription_id
+  LEFT JOIN zuora_subscription zuora_subscription_original
+    ON zuora_subscription_original.dim_subscription_id_original = zuora_subscription.dim_subscription_id_original
 
 )
 

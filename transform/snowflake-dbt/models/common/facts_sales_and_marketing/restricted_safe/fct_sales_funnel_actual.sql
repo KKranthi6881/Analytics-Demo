@@ -107,7 +107,6 @@
 
 )
 
-
 , first_order_key AS (
 
   SELECT dim_order_type_id
@@ -115,7 +114,9 @@
   WHERE order_type_name = '1. New - First Order'
 
 )
-, base_net_arr AS (
+
+, net_arr AS (
+
   SELECT
     fct_crm_opportunity.close_date_id                         AS actual_date_id,
     fct_crm_opportunity.close_date::DATE                      AS actual_date,
@@ -146,9 +147,11 @@
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+
 )
 
-, base_closed_deals AS (
+, closed_deals AS (
+
   SELECT
     fct_crm_opportunity.close_date_id                         AS actual_date_id,
     fct_crm_opportunity.close_date::DATE                      AS actual_date,
@@ -179,9 +182,11 @@
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+
 )
 
-, base_new_logos AS (
+, new_logos AS (
+
   SELECT
     fct_crm_opportunity.close_date_id                         AS actual_date_id,
     fct_crm_opportunity.close_date::DATE                      AS actual_date,
@@ -212,9 +217,11 @@
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE dim_crm_opportunity_flags.is_new_logo_first_order = TRUE
+
 )
 
-, base_saos AS (
+, saos AS (
+
   SELECT
     fct_crm_opportunity.sales_accepted_date_id                AS actual_date_id,
     fct_crm_opportunity.sales_accepted_date::DATE             AS actual_date,
@@ -245,9 +252,11 @@
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE dim_crm_opportunity_flags.is_sao = TRUE
+
 )
 
-, base_pipeline_created AS (
+, pipeline_created AS (
+
   SELECT
     fct_crm_opportunity.arr_created_date_id                   AS actual_date_id,
     fct_crm_opportunity.arr_created_date::DATE                AS actual_date,
@@ -279,9 +288,11 @@
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
   WHERE dim_crm_opportunity_flags.is_net_arr_pipeline_created = TRUE
     AND fct_crm_opportunity.arr_created_date IS NOT NULL
+
 )
 
-, base_mqls AS (
+, mqls AS (
+
   SELECT
     fct_crm_person.mql_date_first_pt_id                       AS actual_date_id,
     dim_date.date_actual                                      AS actual_date,
@@ -309,11 +320,13 @@
   FROM fct_crm_person
   LEFT JOIN dim_date
     ON fct_crm_person.mql_date_first_pt_id = dim_date.date_id
-  LEFT JOIN first_order_key
+  CROSS JOIN first_order_key
   WHERE fct_crm_person.mql_date_first_pt_id IS NOT NULL
+
 )
 
-, base_trials AS (
+, trials AS (
+
   SELECT
     fct_crm_person.created_date_pt_id                         AS actual_date_id,
     dim_date.date_actual                                      AS actual_date,
@@ -341,89 +354,220 @@
   FROM fct_crm_person
   LEFT JOIN dim_date
     ON fct_crm_person.created_date_pt_id = dim_date.date_id
-  LEFT JOIN first_order_key
+  CROSS JOIN first_order_key
   WHERE fct_crm_person.is_lead_source_trial = TRUE
+
 )
 
-, opportunity_base_metrics AS (
-  -- Union all opportunity-based metrics with minimal fields
-  SELECT *
-  FROM base_net_arr
-  
-  UNION ALL
-  
-  SELECT *
-  FROM base_closed_deals
-  
-  UNION ALL
-  
-  SELECT *
-  FROM base_new_logos
-  
-  UNION ALL
-  
-  SELECT *
-  FROM base_saos
-  
-  UNION ALL
-  
-  SELECT *
-  FROM base_pipeline_created
-)
+, metrics AS (
 
-, opportunity_metrics_with_hierarchy AS (
-  -- Add hierarchy fields to opportunity metrics
   SELECT
-    opportunity_base_metrics.actual_date_id, 
-    opportunity_base_metrics.actual_date, 
-    opportunity_base_metrics.sales_funnel_kpi_name, 
-    opportunity_base_metrics.dim_crm_opportunity_id, 
-    opportunity_base_metrics.dim_crm_account_id, 
-    opportunity_base_metrics.dim_crm_person_id, 
-    opportunity_base_metrics.dim_order_type_id, 
-    opportunity_base_metrics.dim_sales_qualified_source_id,
-    
-    -- Add hierarchy fields from the joined hierarchy_info
-    hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
-    hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
-    hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
-    hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
-    hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
-    hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
-    hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
-    hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
-    hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
-    hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
-    hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
-    hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
-    
-    opportunity_base_metrics.email_hash, 
-    opportunity_base_metrics.new_logo_count, 
-    opportunity_base_metrics.net_arr
-  FROM opportunity_base_metrics
-  LEFT JOIN opportunity_hierarchy_info AS hierarchy_info
-    ON opportunity_base_metrics.dim_crm_opportunity_id = hierarchy_info.dim_crm_opportunity_id
-)
-  
-, all_metrics AS (
-  -- Combine opportunity metrics that now have hierarchy fields with person-based metrics
-  SELECT * 
-  FROM opportunity_metrics_with_hierarchy
-  
-  UNION ALL
-  
-  -- Include MQLs which already have their hierarchy fields from fct_crm_person
-  SELECT *
-  FROM base_mqls
-  
-  UNION ALL
-  
-  -- Include Trials which already have their hierarchy fields from fct_crm_person
-  SELECT *
-  FROM base_trials
-),
+    net_arr.actual_date_id,
+    net_arr.actual_date, 
+    net_arr.sales_funnel_kpi_name, 
+    net_arr.dim_crm_opportunity_id, 
+    net_arr.dim_crm_account_id, 
+    net_arr.dim_crm_person_id, 
+    net_arr.dim_order_type_id, 
+    net_arr.dim_sales_qualified_source_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
+    opportunity_hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
+    net_arr.email_hash, 
+    net_arr.new_logo_count, 
+    net_arr.net_arr
+  FROM net_arr
+  LEFT JOIN opportunity_hierarchy_info
+    ON net_arr.dim_crm_opportunity_id = opportunity_hierarchy_info.dim_crm_opportunity_id
 
-final AS (
+  UNION ALL
+
+  SELECT
+    closed_deals.actual_date_id,
+    closed_deals.actual_date, 
+    closed_deals.sales_funnel_kpi_name, 
+    closed_deals.dim_crm_opportunity_id, 
+    closed_deals.dim_crm_account_id, 
+    closed_deals.dim_crm_person_id, 
+    closed_deals.dim_order_type_id, 
+    closed_deals.dim_sales_qualified_source_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
+    opportunity_hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
+    closed_deals.email_hash, 
+    closed_deals.new_logo_count, 
+    closed_deals.net_arr
+  FROM closed_deals
+  LEFT JOIN opportunity_hierarchy_info
+    ON closed_deals.dim_crm_opportunity_id = opportunity_hierarchy_info.dim_crm_opportunity_id
+
+  UNION ALL
+
+  SELECT
+    new_logos.actual_date_id,
+    new_logos.actual_date, 
+    new_logos.sales_funnel_kpi_name, 
+    new_logos.dim_crm_opportunity_id, 
+    new_logos.dim_crm_account_id, 
+    new_logos.dim_crm_person_id, 
+    new_logos.dim_order_type_id, 
+    new_logos.dim_sales_qualified_source_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
+    opportunity_hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
+    new_logos.email_hash, 
+    new_logos.new_logo_count, 
+    new_logos.net_arr
+  FROM new_logos
+  LEFT JOIN opportunity_hierarchy_info
+    ON new_logos.dim_crm_opportunity_id = opportunity_hierarchy_info.dim_crm_opportunity_id
+
+  UNION ALL
+
+  SELECT
+    saos.actual_date_id,
+    saos.actual_date, 
+    saos.sales_funnel_kpi_name, 
+    saos.dim_crm_opportunity_id, 
+    saos.dim_crm_account_id, 
+    saos.dim_crm_person_id, 
+    saos.dim_order_type_id, 
+    saos.dim_sales_qualified_source_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
+    opportunity_hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
+    saos.email_hash, 
+    saos.new_logo_count, 
+    saos.net_arr
+  FROM saos
+  LEFT JOIN opportunity_hierarchy_info
+    ON saos.dim_crm_opportunity_id = opportunity_hierarchy_info.dim_crm_opportunity_id
+
+  UNION ALL
+
+  SELECT
+    pipeline_created.actual_date_id,
+    pipeline_created.actual_date, 
+    pipeline_created.sales_funnel_kpi_name, 
+    pipeline_created.dim_crm_opportunity_id, 
+    pipeline_created.dim_crm_account_id, 
+    pipeline_created.dim_crm_person_id, 
+    pipeline_created.dim_order_type_id, 
+    pipeline_created.dim_sales_qualified_source_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_hierarchy_sk AS dim_hierarchy_sk,
+    opportunity_hierarchy_info.dim_crm_current_account_set_business_unit_id AS dim_business_unit_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_sales_segment_id AS dim_sales_segment_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_geo_id AS dim_geo_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_region_id AS dim_region_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_area_id AS dim_area_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_name_id AS dim_role_name_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_1_id AS dim_role_level_1_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_2_id AS dim_role_level_2_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_3_id AS dim_role_level_3_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_4_id AS dim_role_level_4_id,
+    opportunity_hierarchy_info.dim_crm_current_account_set_role_level_5_id AS dim_role_level_5_id,
+    pipeline_created.email_hash, 
+    pipeline_created.new_logo_count, 
+    pipeline_created.net_arr
+  FROM pipeline_created
+  LEFT JOIN opportunity_hierarchy_info
+    ON pipeline_created.dim_crm_opportunity_id = opportunity_hierarchy_info.dim_crm_opportunity_id
+
+  UNION ALL
+
+  SELECT
+    mqls.actual_date_id,
+    mqls.actual_date,
+    mqls.sales_funnel_kpi_name,
+    mqls.dim_crm_opportunity_id,
+    mqls.dim_crm_account_id,
+    mqls.dim_crm_person_id,
+    mqls.dim_order_type_id,
+    mqls.dim_sales_qualified_source_id,
+    mqls.dim_hierarchy_sk,
+    mqls.dim_business_unit_id,
+    mqls.dim_sales_segment_id,
+    mqls.dim_geo_id,
+    mqls.dim_region_id,
+    mqls.dim_area_id,
+    mqls.dim_role_name_id,
+    mqls.dim_role_level_1_id,
+    mqls.dim_role_level_2_id,
+    mqls.dim_role_level_3_id,
+    mqls.dim_role_level_4_id,
+    mqls.dim_role_level_5_id,
+    mqls.email_hash,
+    mqls.new_logo_count,
+    mqls.net_arr
+  FROM mqls
+
+  UNION ALL
+
+  SELECT
+    trials.actual_date_id,
+    trials.actual_date,
+    trials.sales_funnel_kpi_name,
+    trials.dim_crm_opportunity_id,
+    trials.dim_crm_account_id,
+    trials.dim_crm_person_id,
+    trials.dim_order_type_id,
+    trials.dim_sales_qualified_source_id,
+    trials.dim_hierarchy_sk,
+    trials.dim_business_unit_id,
+    trials.dim_sales_segment_id,
+    trials.dim_geo_id,
+    trials.dim_region_id,
+    trials.dim_area_id,
+    trials.dim_role_name_id,
+    trials.dim_role_level_1_id,
+    trials.dim_role_level_2_id,
+    trials.dim_role_level_3_id,
+    trials.dim_role_level_4_id,
+    trials.dim_role_level_5_id,
+    trials.email_hash,
+    trials.new_logo_count,
+    trials.net_arr
+  FROM trials
+
+)
+
+, final AS (
 
   SELECT
     {{ dbt_utils.generate_surrogate_key(['metrics.actual_date_id', 'metrics.sales_funnel_kpi_name', 'metrics.dim_crm_opportunity_id', 'metrics.dim_crm_person_id']) }} AS sales_funnel_actual_sk,
@@ -451,8 +595,9 @@ final AS (
     metrics.email_hash,
     metrics.new_logo_count,
     metrics.net_arr
-  FROM all_metrics as metrics
+  FROM metrics
 
 )
+
 SELECT *
 FROM final

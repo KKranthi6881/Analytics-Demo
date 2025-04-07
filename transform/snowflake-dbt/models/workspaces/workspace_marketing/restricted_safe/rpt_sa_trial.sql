@@ -63,7 +63,6 @@ trial_base AS (
             THEN TRUE
             ELSE FALSE
         END AS is_engaged_during_trial_prep,
-        MAX(is_engaged_during_trial_prep) AS is_engaged_during_trial,
         ARRAY_UNIQUE_AGG(fct_trial.product_rate_plan_id) AS product_rate_plan_id_array
     FROM prep_namespace_order_trial
     LEFT JOIN fct_trial
@@ -80,7 +79,13 @@ trial_base AS (
 ), trial_final AS (
 
     SELECT
-        trial_base.*,
+        trial_base.dim_namespace_id,
+        trial_base.dim_crm_account_id,
+        trial_base.trial_type,
+        trial_base.trial_type_name,
+        trial_base.trial_start_date,
+        trial_base.trial_end_date,
+        trial_base.product_rate_plan_id_array,
         CASE
         WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), 'free-plan-id')
           THEN CASE
@@ -125,8 +130,10 @@ trial_base AS (
           WHEN CONTAINS(ARRAY_TO_STRING(product_rate_plan_id_array,','), '2c92a0ff5a840412015aa3cde86f2ba6')
             THEN 'Bronze Plan - aka Starter for GitLab.com'
           ELSE 'Not Grouped'
-        END AS trial_type_2
+        END AS trial_type_2,
+        MAX(trial_base.is_engaged_during_trial_prep) AS is_engaged_during_trial
     FROM trial_base 
+    {{dbt_utils.group_by(n=8)}}
 
 ), task_base AS (
 

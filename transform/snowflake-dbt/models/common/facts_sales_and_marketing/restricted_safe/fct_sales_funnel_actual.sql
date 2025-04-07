@@ -7,7 +7,6 @@
     ('fct_crm_person', 'fct_crm_person'),
     ('dim_date', 'dim_date'),
     ('prep_order_type', 'prep_order_type'),
-    ('prep_date', 'prep_date'),
     ('prep_crm_user_hierarchy', 'prep_crm_user_hierarchy'),
     ('prep_crm_account', 'prep_crm_account'),
     ('dim_crm_user', 'dim_crm_user')
@@ -86,37 +85,37 @@
   -- This CTE calculates the account set hierarchy fields once using the user fields from opportunity_user_fields
   SELECT
     opportunity_user_fields.dim_crm_opportunity_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_sales_segment_id,
         opportunity_user_fields.dim_crm_opp_owner_sales_segment_stamped_id)    AS dim_crm_current_account_set_sales_segment_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_geo_id,
         opportunity_user_fields.dim_crm_opp_owner_geo_stamped_id)              AS dim_crm_current_account_set_geo_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_region_id,
         opportunity_user_fields.dim_crm_opp_owner_region_stamped_id)           AS dim_crm_current_account_set_region_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_area_id,
         opportunity_user_fields.dim_crm_opp_owner_area_stamped_id)             AS dim_crm_current_account_set_area_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_business_unit_id,
         opportunity_user_fields.dim_crm_opp_owner_business_unit_stamped_id)    AS dim_crm_current_account_set_business_unit_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_name_id,
         opportunity_user_fields.dim_crm_opp_owner_role_name_id)                AS dim_crm_current_account_set_role_name_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_level_1_id,
         opportunity_user_fields.dim_crm_opp_owner_role_level_1_id)             AS dim_crm_current_account_set_role_level_1_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_level_2_id,
         opportunity_user_fields.dim_crm_opp_owner_role_level_2_id)             AS dim_crm_current_account_set_role_level_2_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_level_3_id,
         opportunity_user_fields.dim_crm_opp_owner_role_level_3_id)             AS dim_crm_current_account_set_role_level_3_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_level_4_id,
         opportunity_user_fields.dim_crm_opp_owner_role_level_4_id)             AS dim_crm_current_account_set_role_level_4_id,
-    IFF(dim_date.fiscal_year < prep_date.current_fiscal_year,
+    IFF(dim_date.fiscal_year < dim_date.current_fiscal_year,
         opportunity_user_fields.dim_crm_account_user_role_level_5_id,
         opportunity_user_fields.dim_crm_opp_owner_role_level_5_id)             AS dim_crm_current_account_set_role_level_5_id,
     opportunity_user_fields.dim_crm_current_account_set_hierarchy_sk
@@ -125,7 +124,7 @@
     ON opportunity_user_fields.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
   LEFT JOIN dim_date
     ON fct_crm_opportunity.close_date_id = dim_date.date_id
-  CROSS JOIN prep_date
+  CROSS JOIN dim_date
 )
 
 , first_order_key AS (

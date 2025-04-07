@@ -981,7 +981,7 @@ models:
       - name: is_oss_or_edu_rate_plan
         description: boolean field indicating edu or oss rate plan
       - name: is_landed_arr_first_order
-        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR.
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
 
   - name: mart_targets_actuals_7th_day_weekly_snapshot

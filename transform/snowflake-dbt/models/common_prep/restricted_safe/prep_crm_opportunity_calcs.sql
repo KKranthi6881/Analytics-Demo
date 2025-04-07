@@ -341,7 +341,10 @@ calculated_order_type AS (
       WHEN 
         new_logo_count = 0
         AND order_type_stamped = '1. New - First Order'
-          THEN '7. PS / Other'
+          THEN '7. PS / Other'      
+      WHEN 
+        new_logo_count != 0
+          THEN '1. New - First Order'
       ELSE order_type_stamped
     END                                                                                                             AS order_type, 
 

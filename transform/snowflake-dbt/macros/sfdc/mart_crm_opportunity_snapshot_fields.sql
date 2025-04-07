@@ -511,6 +511,18 @@ final AS (
     fct_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     fct_crm_opportunity.closed_deals_in_snapshot_quarter,
     fct_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+
+    fct_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_open_4plus_saos_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_saos_generated_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_booked_deals_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_open_1plus_pipeline_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_open_3plus_pipeline_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
+    fct_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+
     fct_crm_opportunity.net_incremental_acv,
     fct_crm_opportunity.incremental_acv,
     fct_crm_opportunity.created_in_snapshot_quarter_net_arr,
@@ -570,6 +582,17 @@ final AS (
     fct_crm_opportunity.closed_net_arr,
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
+
+    fct_crm_opportunity.first_order_open_1plus_saos,
+    fct_crm_opportunity.first_order_open_3plus_saos,
+    fct_crm_opportunity.first_order_open_4plus_saos,
+    fct_crm_opportunity.first_order_saos_generated,
+    fct_crm_opportunity.first_order_booked_deals,
+    fct_crm_opportunity.first_order_open_1plus_pipeline,
+    fct_crm_opportunity.first_order_open_3plus_pipeline,
+    fct_crm_opportunity.first_order_open_4plus_pipeline,
+    fct_crm_opportunity.first_order_pipeline_generated,
+    fct_crm_opportunity.first_order_bookings,
 
     -- PTC related fields
     fct_crm_opportunity.ptc_predicted_arr,

@@ -337,29 +337,16 @@ calculated_order_type AS (
   SELECT
     *,
 
-    CASE
+    CASE 
       WHEN 
-        new_logo_count != 0
-        AND (opportunity_category != 'Decommission' OR opportunity_category IS NULL)
-        AND is_edu_oss != 1
-          THEN '1. New - First Order'
-      WHEN
-        new_logo_count = 0 
-        AND (opportunity_category != 'Decommission' OR opportunity_category IS NULL)
-        AND is_edu_oss = 1
-        AND order_type_stamped = '1. New - First Order'
-          THEN '1. New - First Order (EDU/OSS)'
-      WHEN
         new_logo_count = 0
-        AND opportunity_category = 'Decommission'
-        AND is_edu_oss != 1
         AND order_type_stamped = '1. New - First Order'
-          THEN '1. New - First Order (Decommission)'
-    ELSE order_type_stamped
-    END                                                                                                             AS order_type,
+          THEN '7. PS / Other'
+      ELSE order_type_stamped
+    END                                                                                                             AS order_type, 
 
     CASE
-      WHEN order_type IN ('1. New - First Order', '1. New - First Order (EDU/OSS)', '1. New - First Order (Decommission)')
+      WHEN order_type = '1. New - First Order'
         THEN '1) New - First Order'
       WHEN order_type IN ('2. New - Connected', '3. Growth', '4. Contraction', '5. Churn - Partial', '6. Churn - Final')
         THEN '2) Growth (Growth / New - Connected / Churn / Contraction)'

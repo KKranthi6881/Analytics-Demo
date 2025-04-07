@@ -66,6 +66,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.dim_crm_opportunity_deal_sk,
     prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
     prep_crm_opportunity.dim_crm_opportunity_partner_sk, 
+    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
 
     -- Key Process Dates
     created_date_id,

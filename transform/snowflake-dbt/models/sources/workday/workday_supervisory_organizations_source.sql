@@ -19,8 +19,9 @@ WITH source AS (
     _fivetran_deleted::BOOLEAN        AS is_deleted,
     _fivetran_synced::TIMESTAMP       AS uploaded_at,
     dbt_valid_from::TIMESTAMP         AS valid_from,
-    dbt_valid_to::TIMESTAMP           AS valid_to
+    LAG(valid_from) OVER(PARTITION BY team_id ORDER BY valid_from desc) as valid_to
   FROM source
+  WHERE is_deleted = FALSE
 
 )
 

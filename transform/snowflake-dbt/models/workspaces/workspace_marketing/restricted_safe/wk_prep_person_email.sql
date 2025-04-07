@@ -515,14 +515,17 @@
         gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
         zuora_person.zuora_contact_id,
+        zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
         customer_dot_person.customer_dot_person_id,
         IFF(customer_dot_person.email IS NOT NULL, TRUE, FALSE) AS is_in_customerdot,
         zendesk_person.zendesk_person_id,
+        zendesk_person.zendesk_company_id,
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
         gainsight_person.gainsight_person_id,
+        gainsight_person.gainsight_company_id,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
@@ -552,7 +555,7 @@
         ON email_unioned.email=level_up_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=40)}}
+    {{dbt_utils.group_by(n=43)}}
 
 ),
 

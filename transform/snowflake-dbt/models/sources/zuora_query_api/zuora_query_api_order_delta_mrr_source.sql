@@ -16,7 +16,7 @@ WITH source AS (
     "ChargeNumber"::TEXT                                                   AS charge_number,
     "RatePlanChargeId"::TEXT                                               AS rate_plan_charge_id,
     "ProductRatePlanChargeId"::TEXT                                        AS product_rate_plan_charge_id,
-    "DELETED"::BOOLEAN                                                     AS deleted,  
+    "DELETED"::BOOLEAN                                                     AS is_deleted,  
     TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "CreatedDate"))::TIMESTAMP        AS created_date,
     TO_TIMESTAMP(CONVERT_TIMEZONE('UTC', "UpdatedDate"))::TIMESTAMP        AS updated_date,
     TO_TIMESTAMP_NTZ("_UPLOADED_AT"::INT)::TIMESTAMP                       AS uploaded_at

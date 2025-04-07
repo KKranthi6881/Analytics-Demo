@@ -143,7 +143,7 @@
       dim_crm_person.status,
       dim_crm_person.sfdc_record_type,
       dim_crm_person.lead_source,
-      dim_crm_person.inactive_person,
+      dim_crm_person.is_no_longer_at_company,
       dim_crm_person.title,
       dim_crm_person.was_converted_lead,
       dim_crm_person.source_buckets,

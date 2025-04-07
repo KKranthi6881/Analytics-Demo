@@ -130,7 +130,7 @@ final AS (
 SELECT DISTINCT
   final.dim_crm_account_id,
   mart_crm_person.sfdc_record_id,
-  mart_crm_person.inactive_contact,
+  mart_crm_person.inactive_person,
   mart_crm_person.person_role
 FROM final
 LEFT JOIN mart_crm_person

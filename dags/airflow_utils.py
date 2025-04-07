@@ -38,7 +38,7 @@ PERMISSIONS_REPO = "gitlab.com/gitlab-data/snowflake-permissions.git"
 analytics_pipelines_dag = [
     "dbt",
     "dbt_manual_refresh",
-    "dbt_full_refresh_weekly",
+    "dbt_full_refresh_monthly",
     "dbt_netsuite_actuals_income_cogs_opex",
     "dbt_snowplow_backfill",
     "dbt_snowplow_backfill_specific_model",

@@ -347,82 +347,27 @@
 
 , opportunity_base_metrics AS (
   -- Union all opportunity-based metrics with minimal fields
-  SELECT 
-    actual_date_id, 
-    actual_date, 
-    sales_funnel_kpi_name, 
-    dim_crm_opportunity_id, 
-    dim_crm_account_id, 
-    dim_crm_person_id, 
-    dim_order_type_id, 
-    dim_sales_qualified_source_id, 
-    email_hash, 
-    new_logo_count, 
-    net_arr
+  SELECT *
   FROM base_net_arr
   
   UNION ALL
   
-  SELECT 
-    actual_date_id, 
-    actual_date, 
-    sales_funnel_kpi_name, 
-    dim_crm_opportunity_id, 
-    dim_crm_account_id, 
-    dim_crm_person_id, 
-    dim_order_type_id, 
-    dim_sales_qualified_source_id, 
-    email_hash, 
-    new_logo_count, 
-    net_arr
+  SELECT *
   FROM base_closed_deals
   
   UNION ALL
   
-  SELECT 
-    actual_date_id, 
-    actual_date, 
-    sales_funnel_kpi_name, 
-    dim_crm_opportunity_id, 
-    dim_crm_account_id, 
-    dim_crm_person_id, 
-    dim_order_type_id, 
-    dim_sales_qualified_source_id, 
-    email_hash, 
-    new_logo_count, 
-    net_arr
+  SELECT *
   FROM base_new_logos
   
   UNION ALL
   
-  SELECT 
-    actual_date_id, 
-    actual_date, 
-    sales_funnel_kpi_name, 
-    dim_crm_opportunity_id, 
-    dim_crm_account_id, 
-    dim_crm_person_id, 
-    dim_order_type_id, 
-    dim_sales_qualified_source_id, 
-    email_hash, 
-    new_logo_count, 
-    net_arr
+  SELECT *
   FROM base_saos
   
   UNION ALL
   
-  SELECT 
-    actual_date_id, 
-    actual_date, 
-    sales_funnel_kpi_name, 
-    dim_crm_opportunity_id, 
-    dim_crm_account_id, 
-    dim_crm_person_id, 
-    dim_order_type_id, 
-    dim_sales_qualified_source_id, 
-    email_hash, 
-    new_logo_count, 
-    net_arr
+  SELECT *
   FROM base_pipeline_created
 )
 

@@ -9,14 +9,7 @@ WITH source AS (
 absence AS (
 
   SELECT
-    CASE 
-        -- For manually created employees with 2-character prefix (e.g., "AB12345"), extract only the numeric portion
-        WHEN employee_id LIKE '[A-Za-z0-9][A-Za-z0-9]%' THEN SUBSTRING(employee_id, 3, LEN(employee_id)) 
-        -- For purely numeric employee IDs, preserve the original format
-        WHEN employee_id NOT LIKE '%[^0-9]%' THEN employee_id 
-        -- For all other ID formats, maintain as-is
-        ELSE employee_id
-    END AS employee_id,
+    employee_id,
     worker_workday_id,
     d.value['Absence_Workday_ID']::VARCHAR      AS absence_workday_id,
     d.value['Time_Off_Date']::DATE              AS time_off_date,
@@ -31,6 +24,7 @@ absence AS (
     _fivetran_deleted
   FROM source
   INNER JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(time_off_details_group)) AS d
+  -- Filter out contractor records which are identified by 'C-' prefix in their employee_id
   WHERE NOT (STARTSWITH(employee_id, 'C-'))
 
 )

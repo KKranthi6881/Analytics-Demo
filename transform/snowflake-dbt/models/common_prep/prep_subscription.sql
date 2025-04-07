@@ -142,7 +142,7 @@ joined AS (
   LEFT JOIN sfdc_customer_subscription_source
     ON zuora_subscription.subscription_id = sfdc_customer_subscription_source.current_zuora_subscription_id
   LEFT JOIN zuora_subscription_original
-    ON zuora_subscription_original.subscription_name = zuora_subscription.subscription_name
+    ON zuora_subscription_original.original_id = zuora_subscription.original_id
 
 )
 

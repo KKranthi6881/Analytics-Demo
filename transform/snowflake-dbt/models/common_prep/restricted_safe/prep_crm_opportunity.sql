@@ -1105,7 +1105,7 @@ final AS (
     END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
-          ANd new_logo_count != 0 
+          AND new_logo_count != 0 
           AND is_net_arr_pipeline_created = 1
       THEN net_arr
       ELSE NULL 

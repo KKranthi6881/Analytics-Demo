@@ -1,20 +1,21 @@
-
 WITH source AS (
   SELECT *
   FROM {{ source('sheetload', 'crowdin_translation_contributions') }}
+  
 ), renamed AS (
+
   SELECT 
-    Username::VARCHAR       AS Username,
-    Language_ID::VARCHAR       AS Language_ID,
-    Month::VARCHAR       AS Month,
-    Unit::VARCHAR       AS Unit,
-    Translated::INTEGER       AS Translated,
-    Target_units::INTEGER       AS Target_units,
-    Approved::INTEGER       AS Approved,
-    Voted::INTEGER       AS Voted,
-    Positive_Votes::INTEGER       AS Positive_Votes,
-    Negative_Votes::INTEGER       AS Negative_Votes,
-    Received_Approvals::INTEGER       AS Received_Approvals
+    USERNAME::VARCHAR       AS username,
+    LANGUAGE_ID::VARCHAR    AS language_id,
+    MONTH::VARCHAR          AS month,
+    UNIT::VARCHAR           AS unit,
+    TRANSLATED::INTEGER     AS translated,
+    TARGET_UNITS::INTEGER   AS target_units,
+    APPROVED::INTEGER       AS approved,
+    VOTED::INTEGER          AS voted,
+    POSITIVE_VOTES::INTEGER AS positive_votes,
+    NEGATIVE_VOTES::INTEGER AS negative_votes,
+    RECEIVED_APPROVALS::INTEGER AS received_approvals
   FROM source
 )
 SELECT *

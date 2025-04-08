@@ -451,6 +451,8 @@ sources:
           error_after: {count: 15, period: day}
       - name: compliance_requirements
         identifier: gitlab_db_compliance_requirements
+      - name: compliance_requirements_controls
+        identifier: gitlab_db_compliance_requirements_controls
       - name: csv_issue_imports
         identifier: gitlab_db_csv_issue_imports
       - name: grafana_integrations

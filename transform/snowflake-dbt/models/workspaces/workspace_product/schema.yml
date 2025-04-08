@@ -145,3 +145,133 @@ models:
       description: '{{ doc("is_internal_installation") }}'
     - name: latest_is_paid_subscription
       description: '{{ doc("is_paid_subscription") }}'
+
+  - name: wk_account_level_code_suggestions
+    description: '{{ doc("wk_account_level_code_suggestions") }}'
+    columns:
+      - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: gitlab_global_user_id
+        description: '{{ doc("gitlab_global_user_id") }}'
+      - name: _datetime
+        description: Timestamp when the code suggestion request or event occurred.
+      - name: app_id
+        description: '{{ doc("app_id") }}'
+      - name: language
+        description: '{{ doc("code_suggestions_language") }}'
+      - name: delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: is_direct_connection
+        description: '{{ doc("code_suggestions_is_direct_connection") }}'
+      - name: suggestion_id
+        description: '{{ doc("code_suggestions_suggestion_id") }}'
+      - name: behavior_structured_event_pk
+        description: '{{ doc("behavior_structured_event_pk") }}'
+      - name: suggestion_source
+        description: '{{ doc("code_suggestions_suggestion_source") }}'
+      - name: model_engine
+        description: '{{ doc("model_engine") }}'
+      - name: model_name
+        description: '{{ doc("model_name") }}'
+      - name: extension_name
+        description: '{{ doc("extension_name") }}'
+      - name: extension_version
+        description: '{{ doc("extension_version") }}'
+      - name: ide_name
+        description: '{{ doc("ide_name") }}'
+      - name: ide_version
+        description: '{{ doc("ide_version") }}'
+      - name: ide_vendor
+        description: '{{ doc("ide_vendor") }}'
+      - name: language_server_version
+        description: '{{ doc("language_server_version") }}'
+      - name: has_advanced_context
+        description: '{{ doc("code_suggestions_has_advanced_context") }}'
+      - name: is_streaming
+        description: '{{ doc("code_suggestions_is_streaming") }}'
+      - name: is_invoked
+        description: '{{ doc("code_suggestions_is_invoked") }}'
+      - name: options_count
+        description: '{{ doc("code_suggestions_options_count") }}'
+      - name: display_time_in_ms
+        description: '{{ doc("code_suggestions_display_time_in_ms") }}'
+      - name: load_time_in_ms
+        description: '{{ doc("code_suggestions_load_time_in_ms") }}'
+      - name: time_to_show_in_ms
+        description: Total time in milliseconds from request to showing the suggestion to the user.
+      - name: suggestion_outcome
+        description: '{{ doc("code_suggestions_suggestion_outcome") }}'
+      - name: was_requested
+        description: '{{ doc("code_suggestions_was_requested")}} '
+      - name: was_loaded
+        description: '{{ doc("code_suggestions_was_loaded")}} '
+      - name: was_shown
+        description: '{{ doc("code_suggestions_was_shown")}} '
+      - name: was_accepted
+        description: '{{ doc("code_suggestions_was_accepted")}} '
+      - name: was_rejected
+        description: '{{ doc("code_suggestions_was_rejected")}} '
+      - name: was_cancelled
+        description: '{{ doc("code_suggestions_was_cancelled")}} '
+      - name: was_not_provided
+        description: '{{ doc("code_suggestions_was_not_provided")}} '
+      - name: was_error
+        description: '{{ doc("code_suggestions_was_error")}} '
+      - name: was_stream_started
+        description: '{{ doc("code_suggestions_was_stream_started") }}'
+      - name: was_stream_completed
+        description: '{{ doc("code_suggestions_was_stream_completed") }}'
+      - name: input_tokens
+        description: '{{ doc("input_tokens") }}'
+      - name: output_tokens
+        description: '{{ doc("output_tokens") }}'
+
+  - name: wk_gitlab_dotcom_monthly_ci_compute_minutes
+    description: '{{ doc("wk_gitlab_dotcom_monthly_ci_compute_minutes") }}'
+    columns:
+      - name: namespace_reporting_month_pk
+        description: Surrogate key combining the reporting month and namespace ID to uniquely identify each namespace's monthly report record.
+      - name: reporting_month
+        description: '{{ doc("reporting_month") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: dim_user_id
+        description: '{{ doc("dim_user_id") }}'
+      - name: plan_title
+        description: '{{ doc("plan_title") }}'
+      - name: runner_type
+        description: Indicates whether the CI/CD runner was a GitLab-provided shared runner or a self-managed runner provided by the user.
+      - name: ci_pipeline_source
+        description: '{{ doc("ci_pipeline_source") }}'
+      - name: ci_runner_machine_type
+        description: The type of machine that ran the pipeline, affecting the cost factor applied to compute minute calculations.
+      - name: count_of_runners
+        description: The number of distinct CI runners used during the reporting month for this namespace.
+      - name: count_of_pipelines
+        description: The number of distinct CI pipelines executed during the reporting month for this namespace.
+      - name: ci_build_minutes
+        description: The total number of minutes spent on CI builds during the reporting month, before applying any cost factors.
+      - name: compute_minutes_with_cost_factor
+        description: The total number of compute minutes after applying the cost factor based on machine type, representing the actual quota consumption.
+      - name: included_compute_credits
+        description: The number of compute minutes included with the namespace's subscription plan (varies by plan tier).
+      - name: total_purchases
+        description: The count of total compute minute purchases made by the namespace during the reporting month.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'

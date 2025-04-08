@@ -4,18 +4,22 @@ models:
   - name: gitlab_dotcom_user_custom_attributes
     columns:
       - name: user_id
-        data_tests:
+        description: The identifier of the user to whom the custom attribute belongs.
           - not_null
       - name: created_at
+        description: '{{ doc("created_at") }}'
         data_tests:
           - not_null
       - name: updated_at
+        description: '{{ doc("updated_at") }}'
         data_tests:
           - not_null
       - name: user_custom_key
+        description: The key or name of the custom attribute defined for the user.
         data_tests:
           - not_null
       - name: user_custom_value
+        description: The value associated with the custom attribute for the user.
         data_tests:
           - not_null
 
@@ -262,3 +266,111 @@ models:
         description: days between user creation and last activity
       - name: account_age_cohort
         description: cohorting of time between last dbt run and user creation date.
+
+  - name: gitlab_dotcom_notes_xf
+    description: '{{ doc("gitlab_dotcom_notes_xf") }}'
+    columns:
+      - name: note_id
+        description: Unique identifier for the note record.
+      - name: noteable_type
+        description: The type of object the note is attached to (e.g., Issue, MergeRequest, Snippet, Commit).
+      - name: note_author_id
+        description: The identifier of the user who authored the note.
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: project_id
+        description: The identifier of the project associated with the note.
+      - name: attachment
+        description: Information about any file attachments included with the note.
+      - name: line_code
+        description: Reference to code line if the note is referring to specific code.
+      - name: commit_id
+        description: The identifier of the commit associated with the note, if applicable.
+      - name: noteable_id
+        description: The identifier of the object the note is attached to.
+      - name: system
+        description: Boolean flag indicating whether this is a system-generated note rather than a user comment.
+      - name: note_updated_by_id
+        description: The identifier of the user who last updated the note, if different from the author.
+      - name: position
+        description: Position information for the note if it refers to a specific location.
+      - name: original_position
+        description: Original position information for the note if it has been moved.
+      - name: resolved_at
+        description: Timestamp when the note was resolved, if applicable.
+      - name: resolved_by_id
+        description: The identifier of the user who resolved the note, if applicable.
+      - name: discussion_id
+        description: Identifier for the discussion thread to which this note belongs.
+      - name: cached_markdown_version
+        description: Version identifier for the cached markdown rendering.
+      - name: resolved_by_push
+        description: Boolean flag indicating whether the note was resolved automatically by a push.
+      - name: note
+        description: The content of the note. Masked as 'confidential - masked' if the note is from a non-public, non-internal project.
+      - name: note_html
+        description: HTML representation of the note content. Masked as 'confidential - masked' if the note is from a non-public, non-internal project.
+      - name: ultimate_parent_id
+        description: The identifier of the ultimate parent namespace (top-level group) where the note belongs.
+      - name: action_type_array
+        description: Array of action types associated with this note if it's a system note, providing additional context about automated actions.
+
+  - name: gitlab_dotcom_milestones_xf
+    description: '{{ doc("gitlab_dotcom_milestones_xf") }}'
+    columns:
+      - name: milestone_id
+        description: '{{ doc("milestone_id") }}'
+      - name: milestone_description
+        description: '{{ doc("milestone_description") }}'
+      - name: milestone_title
+        description: '{{ doc("milestone_title") }}'
+      - name: due_date
+        description: The date by which the milestone is expected to be completed.
+      - name: group_id
+        description: The identifier of the group associated with the milestone if it's a group milestone.
+      - name: milestone_created_at
+        description: '{{ doc("milestone_created_at") }}'
+      - name: milestone_updated_at
+        description: '{{ doc("milestone_updated_at") }}'
+      - name: milestone_status
+        description: '{{ doc("milestone_status") }}'
+      - name: namespace_id
+        description: The identifier of the namespace (group or project namespace) associated with the milestone.
+      - name: project_id
+        description: The identifier of the project associated with the milestone if it's a project milestone.
+      - name: start_date
+        description: The date when work on the milestone is scheduled to begin.
+
+  - name: gitlab_dotcom_events
+    description: '{{ doc("gitlab_dotcom_events") }}'
+    columns:
+      - name: event_id
+        description: '{{ doc("event_id") }}'
+      - name: project_id
+        description: '{{ ("dim_project_id") }}'
+      - name: author_id
+        description: The identifier of the user who performed the action that triggered the event.
+      - name: target_id
+        description: The identifier of the target object affected by the event (e.g., issue ID, merge request ID).
+      - name: target_type
+        description: The type of object targeted by the event (e.g., Issue, MergeRequest, Note).
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: event_action_type_id
+        description: Numeric identifier representing the type of action performed.
+      - name: event_action_type
+        description: Text description of the action performed (e.g., created, closed, merged).
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: plan_id_at_event_date
+        description: '{{ doc("plan_id_at_event_date") }}'
+      - name: plan_name_at_event_date
+        description: '{{ doc("plan_name_at_event_date") }}'
+      - name: plan_was_paid_at_event_date
+        description: '{{ doc("plan_was_paid_at_event_date") }}'
+      - name: user_created_at
+        description: '{{ doc("user_created_at") }}'

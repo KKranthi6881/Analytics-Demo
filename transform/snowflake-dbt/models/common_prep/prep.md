@@ -1096,3 +1096,8 @@ Labels (key/value pairs) associated with a GCP project.
 
 
 
+{% docs prep_resource_milestone %}
+
+This model captures events related to milestone assignments for issues and merge requests in GitLab. It extracts and transforms data from resource_milestone_events and joins with related dimensions such as projects, issues, and merge requests. The model includes important metadata about who performed the milestone assignment action and when it occurred. This serves as a foundation for analyses of project planning, milestone utilization, and release management processes.
+
+{% enddocs %}

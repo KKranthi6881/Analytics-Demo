@@ -4676,3 +4676,44 @@ The ID of the GCP service that the usage is associated with.
 The purpose or origin of the GCP credit
 
 {% enddocs %}
+
+{% docs uuid %}
+
+The unique identifier of the installation for self-managed instances.
+
+{% enddocs %}
+
+
+{% docs hostname %}
+
+The hostname of the self-managed GitLab instance.
+
+{% enddocs %}
+
+
+{% docs created_at %}
+
+Timestamp when the record was created.
+
+{% enddocs %}
+
+
+{% docs updated_at %}
+
+Timestamp when the record was last updated.
+
+{% enddocs %}
+
+
+{% docs dbt_updated_at %}
+
+Timestamp indicating when this record was last updated by dbt.
+
+{% enddocs %}
+
+
+{% docs dbt_created_at %}
+
+Timestamp indicating when this record was created by dbt.
+
+{% enddocs %}

@@ -12,9 +12,70 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: issue_id
+        description: The identifier of the GitLab issue containing the user request, if applicable.
+      - name: epic_id
+        description: The identifier of the GitLab epic containing the user request, if applicable.
+      - name: user_request_in
+        description: Indicates whether the user request is in an issue, an epic, or both.
+      - name: link_type
+        description: The type of link between the user request and the CRM data (account, opportunity, or Zendesk ticket).
+      - name: dim_crm_opportunity_id
+        description: The identifier of the CRM opportunity linked to this user request, if any.
       - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
         data_tests:
           - not_null
+      - name: dim_ticket_id
+        description: The identifier of the Zendesk support ticket linked to this user request, if any.
+      - name: request_priority
+        description: The numerical priority value assigned to this request by the customer or internal stakeholder.
+      - name: is_request_priority_empty
+        description: Boolean flag indicating whether the request priority field is empty.
+      - name: link_last_updated_date
+        description: Date when the link between the user request and CRM data was last updated.
+      - name: link_last_updated_month
+        description: Month when the link between the user request and CRM data was last updated.
+      - name: crm_opportunity_link
+        description: URL link to the CRM opportunity in Salesforce.
+      - name: crm_account_link
+        description: URL link to the CRM account in Salesforce.
+      - name: ticket_link
+        description: URL link to the Zendesk support ticket.
+      - name: issue_epic_title
+        description: The title of the issue or epic containing the user request.
+      - name: issue_epic_url
+        description: URL link to the issue or epic in GitLab.
+      - name: issue_epic_created_at
+        description: Timestamp when the issue or epic was created.
+      - name: issue_epic_created_date
+        description: Date when the issue or epic was created.
+      - name: issue_epic_created_month
+        description: Month when the issue or epic was created.
+      - name: issue_epic_state_name
+        description: The current state of the issue or epic (open, closed, etc.).
+      - name: issue_epic_closed_at
+        description: Timestamp when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_date
+        description: Date when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_month
+        description: Month when the issue or epic was closed, if applicable.
+      - name: milestone_title
+        description: '{{ doc("milestone_title") }}'
+      - name: milestone_due_date
+        description: '{{ doc("milestone_due_date") }}'
+      - name: issue_epic_labels
+        description: Array of labels applied to the issue or epic.
+      - name: deliverable
+        description: The deliverable category derived from the issue or epic labels.
+      - name: product_group_extended
+        description: The extended product group classification derived from the issue or epic labels.
+      - name: product_group
+        description: The main product group classification derived from the issue or epic labels.
+      - name: product_category
+        description: The product category derived from the issue or epic labels.
+      - name: product_stage
+        description: The product stage (Verify, Create, etc.) derived from the issue or epic labels.
       - name: is_user_request_only_in_collaboration_project
         description: If TRUE means that the issue / epic user request is ONLY found in the customer collaboration project, which means the priority request_prioty will always be one, and not in an issue / epic comment or description in `gitlab-org`.
       - name: link_last_updated_at

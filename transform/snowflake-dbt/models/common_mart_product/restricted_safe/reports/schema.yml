@@ -2,26 +2,636 @@ version: 2
 
 models:
   - name: rpt_user_request_crm_account_issue_epic
-    description: Aggregation of mart_user_request, which is at the issue/epic||link grain at the issue/epic||crm_account grain.
+    description: '{{ doc("rpt_user_request_crm_account_issue_epic") }}'
     columns:
       - name: primary_key
+        description: Unique identifier for each record, created using MD5 hash of issue_id, epic_id, and dim_crm_account_id.
         data_tests:
           - not_null
           - unique
+      - name: issue_id
+        description: The unique identifier of the issue, if applicable.
+      - name: epic_id
+        description: The unique identifier of the epic, if applicable.
+      - name: user_request_in
+        description: Indicates where the user request originated from.
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: issue_epic_title
+        description: The title of the issue or epic.
+      - name: issue_epic_url
+        description: The URL to access the issue or epic.
+      - name: issue_epic_created_at
+        description: The timestamp when the issue or epic was created.
+      - name: issue_epic_created_date
+        description: The date when the issue or epic was created.
+      - name: issue_epic_created_month
+        description: The first day of the month when the issue or epic was created.
+      - name: issue_epic_state_name
+        description: The current state of the issue or epic (e.g., open, closed, in progress).
+      - name: issue_epic_closed_at
+        description: The timestamp when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_date
+        description: The date when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_month
+        description: The first day of the month when the issue or epic was closed, if applicable.
+      - name: milestone_title
+        description: '{{ doc("milestone_title") }}'
+      - name: milestone_due_date
+        description: '{{ doc("milestone_due_date") }}'
+      - name: issue_epic_labels
+        description: Array of labels associated with the issue or epic.
+      - name: deliverable
+        description: The deliverable output associated with the issue or epic.
+      - name: product_group_extended
+        description: The extended product group categorization for the issue or epic.
+      - name: product_group
+        description: The primary product group for the issue or epic.
+      - name: product_category
+        description: The product category associated with the issue or epic.
+      - name: product_stage
+        description: The product stage for the issue or epic within the product lifecycle.
+      - name: issue_epic_type
+        description: Indicates whether the record represents an issue or an epic.
+      - name: issue_status
+        description: The current status of the issue, if applicable.
+      - name: theme_labels
+        description: Array of theme labels associated with the issue or epic.
+      - name: epic_status
+        description: The current status of the epic, if applicable.
+      - name: parent_epic_path
+        description: The hierarchical path of the parent epic, if applicable.
+      - name: parent_epic_title
+        description: The title of the parent epic, if applicable.
+      - name: upvote_count
+        description: The number of upvotes received for the issue or epic.
+      - name: issue_epic_weight
+        description: The assigned weight/effort estimation for the issue or epic.
+      - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
+      - name: crm_account_next_renewal_month
+        description: The first day of the month when the CRM account is next scheduled for renewal.
+      - name: crm_account_health_score_color
+        description: The health score color (Red, Yellow, Green) of the CRM account.
+      - name: parent_crm_account_sales_segment
+        description: '{{ doc("parent_crm_account_sales_segment") }}'
+      - name: technical_account_manager
+        description: '{{ doc("technical_account_manager") }}'
+      - name: strategic_account_leader
+        description: The strategic account leader assigned to the CRM account.
+      - name: customer_reach
+        description: Metric indicating the reach or impact of the customer.
+      - name: crm_account_arr
+        description: The Annual Recurring Revenue (ARR) of the CRM account.
+      - name: crm_account_open_opp_net_arr
+        description: The net ARR of open opportunities associated with the CRM account.
+      - name: crm_account_open_opp_net_arr_fo
+        description: The net ARR of open first-order opportunities associated with the CRM account.
+      - name: crm_account_open_opp_net_arr_growth
+        description: The growth in net ARR from open opportunities associated with the CRM account.
+      - name: opportunity_reach
+        description: Metric indicating the reach or impact of opportunities associated with the CRM account.
+      - name: crm_account_lost_opp_net_arr
+        description: The net ARR of lost opportunities associated with the CRM account.
+      - name: crm_account_lost_customer_arr
+        description: The ARR of lost customers associated with the CRM account.
+      - name: lost_arr
+        description: The total lost ARR associated with the CRM account.
+      - name: sum_request_priority
+        description: The summed priority score of the user requests associated with the issue or epic.
+      - name: sum_linked_crm_opp_net_arr
+        description: The total net ARR of opportunities linked to the issue or epic.
+      - name: sum_linked_crm_opp_open_net_arr
+        description: The total net ARR of open opportunities linked to the issue or epic.
+      - name: sum_linked_crm_opp_seats
+        description: The total number of seats associated with opportunities linked to the issue or epic.
+      - name: sum_linked_crm_opp_open_seats
+        description: The total number of seats associated with open opportunities linked to the issue or epic.
+      - name: opportunity_id_array
+        description: Array of opportunity IDs linked to the issue or epic.
+      - name: zendesk_ticket_id_array
+        description: Array of Zendesk ticket IDs linked to the issue or epic.
+      - name: account_retention_score
+        description: Score indicating the retention potential of the account based on the issue or epic.
+      - name: account_growth_score
+        description: Score indicating the growth potential of the account based on the issue or epic.
+      - name: account_combined_score
+        description: Combined score of retention and growth for the account based on the issue or epic.
+      - name: account_priority_score
+        description: Priority score assigned to the account based on the issue or epic.
+      - name: account_weighted_priority_score
+        description: Priority score weighted by the issue or epic effort (issue_epic_weight).
+      - name: account_weighted_priority_score_input
+        description: Formatted string containing the weighted priority score or a message to input effort if missing.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
   - name: rpt_user_request_issue_epic
-    description: Aggregation of mart_user_request at the issue/epic grain.
+    description: '{{ doc("rpt_user_request_issue_epic") }}'
     columns:
       - name: primary_key
+        description: Unique identifier for each issue/epic record in the report.
         data_tests:
           - not_null
           - unique
+      - name: issue_id
+        description: The identifier of the GitLab issue containing the user request, if applicable.
+      - name: epic_id
+        description: The identifier of the GitLab epic containing the user request, if applicable.
+      - name: user_request_in
+        description: Indicates whether the user request is in an issue, an epic, or both.
+      - name: issue_epic_title
+        description: The title of the issue or epic containing the user request.
+      - name: issue_epic_url
+        description: URL link to the issue or epic in GitLab.
+      - name: issue_epic_created_at
+        description: Timestamp when the issue or epic was created.
+      - name: issue_epic_created_date
+        description: Date when the issue or epic was created.
+      - name: issue_epic_created_month
+        description: Month when the issue or epic was created.
+      - name: issue_epic_state_name
+        description: The current state of the issue or epic (open, closed, etc.).
+      - name: issue_epic_closed_at
+        description: Timestamp when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_date
+        description: Date when the issue or epic was closed, if applicable.
+      - name: issue_epic_closed_month
+        description: Month when the issue or epic was closed, if applicable.
+      - name: milestone_title
+        description: '{{ doc("milestone_title") }}'
+      - name: milestone_due_date
+        description: '{{ doc("milestone_due_date") }}'
+      - name: issue_epic_labels
+        description: Array of labels applied to the issue or epic.
+      - name: deliverable
+        description: The deliverable category derived from the issue or epic labels.
+      - name: product_group_extended
+        description: The extended product group classification derived from the issue or epic labels.
+      - name: product_group
+        description: The main product group classification derived from the issue or epic labels.
+      - name: product_category
+        description: The product category derived from the issue or epic labels.
+      - name: product_stage
+        description: The product stage (Verify, Create, etc.) derived from the issue or epic labels.
+      - name: issue_epic_type
+        description: The type of the issue or epic, based on its labels.
+      - name: issue_status
+        description: The current status of the issue, if applicable.
+      - name: theme_labels
+        description: Array of theme-related labels extracted from the issue or epic.
+      - name: epic_status
+        description: The status of the epic, if applicable, represented as a numeric value.
+      - name: parent_epic_path
+        description: Path to the parent epic, if the epic is a child of another epic.
+      - name: parent_epic_title
+        description: Title of the parent epic, if the epic is a child of another epic.
+      - name: upvote_count
+        description: The number of upvotes the issue or epic has received.
+      - name: issue_epic_weight
+        description: The weight assigned to the issue or epic for prioritization purposes.
+
   - name: rpt_product_usage_health_score_account_calcs
-    description: This table calculates account-level scores for % of ARR reporting usage data, license utilization, User Engagement, SCM adoption, CI adoption, CD adoption, and Security Adoption. Its parent model, `rpt_product_usage_health_score` calculates these metrics at the installation/namespace-level. However, we need an installation/namespace-level with account-level metrics because in Tableau, end users interact with instance specific scores and require flexibility to compare account scores against specific instances per account. This table also includes records of accounts that do not have any associated Service Ping data.
+    description: '{{ doc("rpt_product_usage_health_score_account_calcs") }}'
     columns:
       - name: primary_key
+        description: The unique identifier for each row in the table.
         data_tests:
-          - not_null
-          - unique
+            - not_null
+            - unique
+      - name: snapshot_month
+        description: The month for which the product usage health scores are being calculated and reported.
+      - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: customer_since_date
+        description: The date when the customer first established a relationship with GitLab.
+      - name: account_age_months
+        description: The age of the customer account in months, calculated from customer_since_date to the snapshot_month.
+      - name: subscription_age_months
+        description: The age of the subscription in months, calculated from subscription_start_date to the snapshot_month.
+      - name: combined_instance_creation_date
+        description: The creation date of the GitLab instance associated with the account.
+      - name: instance_age_days
+        description: The age of the instance in days, calculated from combined_instance_creation_date to the snapshot date.
+      - name: instance_age_months
+        description: The age of the instance in months, calculated from combined_instance_creation_date to the snapshot date.
+      - name: subscription_start_date
+        description: '{{ doc("subscription_start_date") }}'
+      - name: subscription_name
+        description: '{{ doc("subscription_name") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: ultimate_subscription_flag
+        description: Flag indicating whether the subscription is an Ultimate tier subscription (1) or not (0).
+      - name: is_oss_program
+        description: Boolean flag indicating whether the account is part of the Open Source Software (OSS) program.
+      - name: delivery_type
+        description: The delivery type of the GitLab instance (e.g., Self-Managed, SaaS).
+      - name: deployment_type
+        description: The deployment type of the GitLab instance (e.g., Self-Managed, GitLab.com, Dedicated).
+      - name: instance_type
+        description: The type of instance (e.g., Production, Testing, Development).
+      - name: included_in_health_measures_str
+        description: Text indicating whether the instance is included in health measurements and why.
+      - name: uuid
+        description: '{{ doc("uuid") }}'
+      - name: hostname
+        description: '{{ doc("hostname") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: instance_identifier
+        description: The identifier used to uniquely identify the instance in the dataset.
+      - name: hostname_or_namespace_id
+        description: The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
+      - name: ping_created_at
+        description: '{{ doc("ping_created_at") }}'
+      - name: cleaned_version
+        description: '{{ doc("cleaned_version") }}'
+      - name: license_utilization
+        description: The ratio of billable users to licensed users, indicating how much of the purchased license capacity is being utilized.
+      - name: billable_user_count
+        description: The number of billable users on the instance.
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
+      - name: license_user_count_source
+        description: The source from which the license_user_count was derived.
+      - name: duo_pro_license_user_count
+        description: The number of Duo Pro licenses purchased.
+      - name: duo_pro_billable_user_count
+        description: The number of billable users for Duo Pro.
+      - name: duo_pro_license_utilization
+        description: The ratio of Duo Pro billable users to licensed users.
+      - name: duo_enterprise_license_user_count
+        description: The number of Duo Enterprise licenses purchased.
+      - name: duo_enterprise_billable_user_count
+        description: The number of billable users for Duo Enterprise.
+      - name: duo_enterprise_license_utilization
+        description: The ratio of Duo Enterprise billable users to licensed users.
+      - name: duo_total_billable_user_count
+        description: The total number of billable users across all Duo offerings.
+      - name: duo_total_license_user_count
+        description: The total number of purchased licenses across all Duo offerings.
+      - name: duo_total_license_utilization
+        description: The overall ratio of Duo billable users to licensed users.
+      - name: license_utilization_score
+        description: Numeric score assigned to license utilization based on established thresholds.
+      - name: license_utilization_color
+        description: Color-coded status (Red, Yellow, Green) assigned to license utilization based on the score.
+      - name: last_activity_28_days_user
+        description: Count of users who performed any activity in the last 28 days.
+      - name: user_engagement
+        description: The ratio of active users to billable users, indicating what percentage of billable users are actively using the platform.
+      - name: user_engagement_score
+        description: Numeric score assigned to user engagement based on established thresholds.
+      - name: user_engagement_color
+        description: Color-coded status (Red, Yellow, Green) assigned to user engagement based on the score.
+      - name: action_monthly_active_users_project_repo_28_days_user_clean
+        description: The cleaned count of monthly active users who performed actions on projects or repositories in the last 28 days.
+      - name: git_operation_utilization
+        description: The ratio of users performing Git operations to total active users.
+      - name: scm_score
+        description: Numeric score assigned to SCM (Source Code Management) utilization based on established thresholds.
+      - name: scm_color
+        description: Color-coded status (Red, Yellow, Green) assigned to SCM utilization based on the score.
+      - name: ci_pipelines_28_days_user
+        description: Count of users who used CI pipelines in the last 28 days.
+      - name: ci_pipeline_utilization
+        description: The ratio of users using CI pipelines to total active users.
+      - name: ci_builds_28_days_user
+        description: Count of users who triggered CI builds in the last 28 days.
+      - name: ci_builds_all_time_user
+        description: Count of users who have ever triggered CI builds.
+      - name: ci_builds_all_time_event
+        description: Total count of CI build events recorded.
+      - name: ci_runners_all_time_event
+        description: Total count of CI runner events recorded.
+      - name: ci_builds_28_days_event
+        description: Count of CI build events in the last 28 days.
+      - name: ci_pipeline_utilization_score
+        description: Numeric score assigned to CI pipeline utilization based on established thresholds.
+      - name: ci_pipeline_utilization_color
+        description: Color-coded status (Red, Yellow, Green) assigned to CI pipeline utilization based on the score.
+      - name: ci_score
+        description: Aggregated numeric score for overall CI adoption and usage.
+      - name: ci_color
+        description: Color-coded status (Red, Yellow, Green) for overall CI adoption and usage.
+      - name: ci_builds_28_days_event_post_16_9
+        description: Count of CI build events in the last 28 days, using metrics introduced after GitLab version 16.9.
+      - name: ci_builds_per_billable_user
+        description: Ratio of CI builds to billable users, indicating CI usage intensity.
+      - name: ci_builds_per_billable_user_score
+        description: Numeric score assigned to CI builds per billable user based on established thresholds.
+      - name: ci_builds_per_billable_user_color
+        description: Color-coded status (Red, Yellow, Green) for CI builds per billable user.
+      - name: ci_lighthouse_score
+        description: Aggregated numeric score calculated from CI-related metrics, serving as a CI maturity indicator.
+      - name: ci_lighthouse_color
+        description: Color-coded status (Red, Yellow, Green) for the CI lighthouse score.
+      - name: deployments_28_days_user
+        description: Count of users who performed deployments in the last 28 days.
+      - name: deployments_28_days_event
+        description: Count of deployment events in the last 28 days.
+      - name: successful_deployments_28_days_event
+        description: Count of successful deployment events in the last 28 days.
+      - name: failed_deployments_28_days_event
+        description: Count of failed deployment events in the last 28 days.
+      - name: completed_deployments_l28d
+        description: Total count of completed deployments (successful or failed) in the last 28 days.
+      - name: projects_all_time_event
+        description: Total count of projects created since instance creation.
+      - name: environments_all_time_event
+        description: Total count of environments created since instance creation.
+      - name: deployments_utilization
+        description: The ratio of users performing deployments to total active users.
+      - name: deployments_utilization_score
+        description: Numeric score assigned to deployment utilization based on established thresholds.
+      - name: deployments_utilization_color
+        description: Color-coded status (Red, Yellow, Green) for deployment utilization.
+      - name: deployments_per_user_l28d
+        description: Average number of deployments per user in the last 28 days.
+      - name: deployments_per_user_l28d_score
+        description: Numeric score assigned to deployments per user based on established thresholds.
+      - name: deployments_per_user_l28d_color
+        description: Color-coded status (Red, Yellow, Green) for deployments per user.
+      - name: successful_deployments_pct
+        description: Percentage of deployments that were successful.
+      - name: successful_deployments_pct_score
+        description: Numeric score assigned to successful deployment percentage based on established thresholds.
+      - name: successful_deployments_pct_color
+        description: Color-coded status (Red, Yellow, Green) for successful deployment percentage.
+      - name: cd_measure_count
+        description: Count of CD (Continuous Deployment) measures that have data.
+      - name: cd_score
+        description: Aggregated numeric score for overall CD adoption and usage.
+      - name: cd_color
+        description: Color-coded status (Red, Yellow, Green) for overall CD adoption and usage.
+      - name: user_unique_users_all_secure_scanners_28_days_user
+        description: Count of unique users who used any security scanner in the last 28 days.
+      - name: ci_internal_pipelines_28_days_event
+        description: Count of internal CI pipeline events in the last 28 days.
+      - name: secret_detection_scans_28_days_event
+        description: Count of secret detection scan events in the last 28 days.
+      - name: dependency_scanning_scans_28_days_event
+        description: Count of dependency scanning events in the last 28 days.
+      - name: container_scanning_scans_28_days_event
+        description: Count of container scanning events in the last 28 days.
+      - name: dast_scans_28_days_event
+        description: Count of Dynamic Application Security Testing (DAST) events in the last 28 days.
+      - name: sast_scans_28_days_event
+        description: Count of Static Application Security Testing (SAST) events in the last 28 days.
+      - name: coverage_fuzzing_scans_28_days_event
+        description: Count of coverage fuzzing scan events in the last 28 days.
+      - name: api_fuzzing_scans_28_days_event
+        description: Count of API fuzzing scan events in the last 28 days.
+      - name: sum_of_all_scans_l28d
+        description: Total count of all security scan events in the last 28 days.
+      - name: secret_detection_scan_percentage
+        description: Percentage of CI pipelines that include secret detection scans.
+      - name: dependency_scanning_scan_percentage
+        description: Percentage of CI pipelines that include dependency scanning.
+      - name: container_scanning_scan_percentage
+        description: Percentage of CI pipelines that include container scanning.
+      - name: dast_scan_percentage
+        description: Percentage of CI pipelines that include DAST scanning.
+      - name: sast_scan_percentage
+        description: Percentage of CI pipelines that include SAST scanning.
+      - name: coverage_fuzzing_scan_percentage
+        description: Percentage of CI pipelines that include coverage fuzzing scanning.
+      - name: api_fuzzing_scan_percentage
+        description: Percentage of CI pipelines that include API fuzzing scanning.
+      - name: secure_scanners_utilization
+        description: The ratio of security scanner users to total active users.
+      - name: secure_scanners_utilization_score
+        description: Numeric score assigned to security scanner utilization based on established thresholds.
+      - name: secure_scanners_utilization_color
+        description: Color-coded status (Red, Yellow, Green) for security scanner utilization.
+      - name: average_scans_per_pipeline
+        description: Average number of security scans integrated per CI pipeline.
+      - name: average_scans_per_pipeline_score
+        description: Numeric score assigned to average scans per pipeline based on established thresholds.
+      - name: average_scans_per_pipeline_color
+        description: Color-coded status (Red, Yellow, Green) for average scans per pipeline.
+      - name: secret_detection_usage_flag
+        description: Flag (0 or 1) indicating whether secret detection scanning is being used.
+      - name: dependency_scanning_usage_flag
+        description: Flag (0 or 1) indicating whether dependency scanning is being used.
+      - name: container_scanning_usage_flag
+        description: Flag (0 or 1) indicating whether container scanning is being used.
+      - name: dast_usage_flag
+        description: Flag (0 or 1) indicating whether DAST scanning is being used.
+      - name: sast_usage_flag
+        description: Flag (0 or 1) indicating whether SAST scanning is being used.
+      - name: coverage_fuzzing_usage_flag
+        description: Flag (0 or 1) indicating whether coverage fuzzing scanning is being used.
+      - name: api_fuzzing_usage_flag
+        description: Flag (0 or 1) indicating whether API fuzzing scanning is being used.
+      - name: number_of_scanner_types
+        description: Count of different scanner types being utilized.
+      - name: number_of_scanner_types_score
+        description: Numeric score assigned to number of scanner types based on established thresholds.
+      - name: number_of_scanner_types_color
+        description: Color-coded status (Red, Yellow, Green) for number of scanner types.
+      - name: security_measure_count
+        description: Count of security measures that have data.
+      - name: security_score
+        description: Aggregated numeric score for overall security adoption and usage.
+      - name: security_color
+        description: Color-coded status (Red, Yellow, Green) for overall security adoption and usage.
+      - name: security_score_ultimate_only
+        description: Security score that only considers features available in the Ultimate tier.
+      - name: security_color_ultimate_only
+        description: Color-coded status (Red, Yellow, Green) for Ultimate-only security features.
+      - name: license_utilization_weight
+        description: The weight assigned to license utilization in the overall product score calculation.
+      - name: user_engagement_weight
+        description: The weight assigned to user engagement in the overall product score calculation.
+      - name: scm_weight
+        description: The weight assigned to SCM utilization in the overall product score calculation.
+      - name: ci_weight
+        description: The weight assigned to CI adoption in the overall product score calculation.
+      - name: cd_weight
+        description: The weight assigned to CD adoption in the overall product score calculation.
+      - name: security_weight
+        description: The weight assigned to security adoption in the overall product score calculation.
+      - name: remaining_weight
+        description: Any remaining weight not allocated to the defined categories.
+      - name: adjusted_license_utilization_weight
+        description: The adjusted weight for license utilization after normalization.
+      - name: adjusted_user_engagement_weight
+        description: The adjusted weight for user engagement after normalization.
+      - name: adjusted_scm_weight
+        description: The adjusted weight for SCM utilization after normalization.
+      - name: adjusted_ci_weight
+        description: The adjusted weight for CI adoption after normalization.
+      - name: adjusted_cd_weight
+        description: The adjusted weight for CD adoption after normalization.
+      - name: adjusted_security_weight
+        description: The adjusted weight for security adoption after normalization.
+      - name: adjusted_license_utilization_score
+        description: The license utilization score multiplied by its adjusted weight.
+      - name: adjusted_user_engagement_score
+        description: The user engagement score multiplied by its adjusted weight.
+      - name: adjusted_scm_score
+        description: The SCM utilization score multiplied by its adjusted weight.
+      - name: adjusted_ci_score
+        description: The CI adoption score multiplied by its adjusted weight.
+      - name: adjusted_cd_score
+        description: The CD adoption score multiplied by its adjusted weight.
+      - name: adjusted_security_score
+        description: The security adoption score multiplied by its adjusted weight.
+      - name: overall_product_score
+        description: The sum of all adjusted scores, representing the overall product health score.
+      - name: overall_product_color
+        description: Color-coded status (Red, Yellow, Green) for the overall product health score.
+      - name: scm_adopted
+        description: Flag (0 or 1) indicating whether SCM features are considered adopted based on thresholds.
+      - name: ci_adopted
+        description: Flag (0 or 1) indicating whether CI features are considered adopted based on thresholds.
+      - name: cd_adopted
+        description: Flag (0 or 1) indicating whether CD features are considered adopted based on thresholds.
+      - name: security_adopted
+        description: Flag (0 or 1) indicating whether security features are considered adopted based on thresholds.
+      - name: total_use_cases_adopted
+        description: The sum of adopted use cases (SCM, CI, CD, Security), ranging from 0 to 4.
+      - name: adopted_use_case_names_array
+        description: Array containing the names of adopted use cases.
+      - name: adopted_use_case_names_string
+        description: Comma-separated string of adopted use case names.
+      - name: is_primary_instance_subscription
+        description: Boolean flag indicating whether this is the primary instance for the subscription.
+      - name: ci_color_previous_month
+        description: Color-coded CI status from the previous month for trend comparison.
+      - name: ci_color_previous_3_month
+        description: Color-coded CI status from three months ago for trend comparison.
+      - name: ci_lighthouse_color_previous_month
+        description: Color-coded CI lighthouse status from the previous month for trend comparison.
+      - name: ci_lighthouse_color_previous_3_month
+        description: Color-coded CI lighthouse status from three months ago for trend comparison.
+      - name: ci_pipeline_utilization_previous_month
+        description: CI pipeline utilization from the previous month for trend comparison.
+      - name: ci_pipeline_utilization_previous_3_month
+        description: CI pipeline utilization from three months ago for trend comparison.
+      - name: ci_builds_per_billable_user_previous_month
+        description: CI builds per billable user from the previous month for trend comparison.
+      - name: ci_builds_per_billable_user_previous_3_month
+        description: CI builds per billable user from three months ago for trend comparison.
+      - name: scm_color_previous_month
+        description: Color-coded SCM status from the previous month for trend comparison.
+      - name: scm_color_previous_3_month
+        description: Color-coded SCM status from three months ago for trend comparison.
+      - name: git_operation_utilization_previous_month
+        description: Git operation utilization from the previous month for trend comparison.
+      - name: git_operation_utilization_previous_3_month
+        description: Git operation utilization from three months ago for trend comparison.
+      - name: cd_color_previous_month
+        description: Color-coded CD status from the previous month for trend comparison.
+      - name: cd_color_previous_3_month
+        description: Color-coded CD status from three months ago for trend comparison.
+      - name: security_color_previous_month
+        description: Color-coded security status from the previous month for trend comparison.
+      - name: security_color_previous_3_month
+        description: Color-coded security status from three months ago for trend comparison.
+      - name: reporting_month
+        description: '{{ doc("reporting_month") }}'
+      - name: arr_month
+        description: The month from which ARR (Annual Recurring Revenue) data was pulled.
+      - name: dim_crm_account_id_mart_arr_all
+        description: The CRM account ID from the mart_arr_all table.
+      - name: mart_arr_all_account_name
+        description: The account name from the mart_arr_all table.
+      - name: fy25_account_rank
+        description: The account's rank based on ARR for the fiscal year 2025.
+      - name: is_fy25_top_100_account
+        description: Boolean flag indicating whether the account is in the top 100 for fiscal year 2025.
+      - name: total_account_subscription_arr
+        description: Total Annual Recurring Revenue (ARR) from all the account's subscriptions.
+      - name: total_account_base_products_arr
+        description: Total ARR from base products for the account.
+      - name: total_account_ultimate_arr
+        description: Total ARR from Ultimate tier subscriptions for the account.
+      - name: total_account_add_on_arr
+        description: Total ARR from add-on products for the account.
+      - name: number_of_subscriptions
+        description: Total count of subscriptions associated with the account.
+      - name: number_of_base_products_subscriptions
+        description: Count of base product subscriptions associated with the account.
+      - name: number_of_ultimate_subscriptions
+        description: Count of Ultimate tier subscriptions associated with the account.
+      - name: number_of_add_on_subscriptions
+        description: Count of add-on product subscriptions associated with the account.
+      - name: account_arr_reporting_usage_data
+        description: Total ARR for subscriptions that are reporting usage data.
+      - name: account_ultimate_arr_reporting_usage_data
+        description: Total Ultimate tier ARR for subscriptions that are reporting usage data.
+      - name: pct_of_account_arr_reporting_usage_data
+        description: Percentage of total account ARR that is reporting usage data.
+      - name: pct_of_account_ultimate_arr_reporting_usage_data
+        description: Percentage of account's Ultimate tier ARR that is reporting usage data.
+      - name: account_weighted_license_utilization
+        description: Average license utilization across all instances, weighted by ARR.
+      - name: account_weighted_user_engagement
+        description: Average user engagement across all instances, weighted by ARR.
+      - name: account_weighted_scm_utilization
+        description: Average SCM utilization across all instances, weighted by ARR.
+      - name: account_weighted_ci_utilization
+        description: Average CI utilization across all instances, weighted by ARR.
+      - name: account_weighted_ci_builds_per_billable_user
+        description: Average CI builds per billable user across all instances, weighted by ARR.
+      - name: account_weighted_cd_utilization
+        description: Average CD utilization across all instances, weighted by ARR.
+      - name: account_weighted_security_utilization
+        description: Average security utilization across all instances, weighted by ARR.
+      - name: account_level_license_utilization_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall license utilization.
+      - name: account_level_user_engagement_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall user engagement.
+      - name: account_level_scm_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall SCM utilization.
+      - name: account_level_ci_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall CI adoption.
+      - name: account_level_ci_lighthouse_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall CI lighthouse score.
+      - name: account_level_cd_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall CD adoption.
+      - name: account_level_security_color
+        description: Color-coded status (Red, Yellow, Green) for the account's overall security adoption.
+      - name: max_ping_created_at
+        description: The most recent timestamp among all service pings for this account.
+      - name: account_level_ci_color_previous_month
+        description: Account-level color-coded CI status from the previous month for trend comparison.
+      - name: account_level_ci_color_previous_3_month
+        description: Account-level color-coded CI status from three months ago for trend comparison.
+      - name: account_level_ci_lighthouse_color_previous_month
+        description: Account-level color-coded CI lighthouse status from the previous month for trend comparison.
+      - name: account_level_ci_lighthouse_color_previous_3_month
+        description: Account-level color-coded CI lighthouse status from three months ago for trend comparison.
+      - name: account_level_scm_color_previous_month
+        description: Account-level color-coded SCM status from the previous month for trend comparison.
+      - name: account_level_scm_color_previous_3_month
+        description: Account-level color-coded SCM status from three months ago for trend comparison.
+      - name: account_level_cd_color_previous_month
+        description: Account-level color-coded CD status from the previous month for trend comparison.
+      - name: account_level_cd_color_previous_3_month
+        description: Account-level color-coded CD status from three months ago for trend comparison.
+      - name: account_level_security_color_previous_month
+        description: Account-level color-coded security status from the previous month for trend comparison.
+      - name: account_level_security_color_previous_3_month
+        description: Account-level color-coded security status from three months ago for trend comparison.
 
   - name: rpt_license_billable_users_daily
     description: '{{ doc("rpt_license_billable_users_daily") }}'

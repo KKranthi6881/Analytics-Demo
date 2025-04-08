@@ -5,79 +5,137 @@ models:
     description: '{{ doc("mart_ci_runner_activity_monthly") }}'
     columns:
       - name: report_month
+        description: The calendar month for which CI runner activity is being reported.
         data_tests:
           - not_null
       - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
         data_tests:
           - not_null
       - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
         data_tests:
           - not_null
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_runner_id
+        description: '{{ doc("dim_ci_runner_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_pipeline_id
+        description: '{{ doc("dim_ci_pipeline_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_stage_id
+        description: '{{ doc("dim_ci_stage_id") }}'
         data_tests:
           - not_null
       - name: ci_build_duration_in_s
+        description: '{{ doc("ci_build_duration_in_s") }}'
       - name: public_projects_minutes_cost_factor
+        description: '{{ doc("public_projects_minutes_cost_factor") }}'
       - name: private_projects_minutes_cost_factor
+        description: '{{ doc("private_projects_minutes_cost_factor") }}'
       - name: is_paid_by_gitlab
+        description: '{{ doc("is_paid_by_gitlab") }}'
       - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'
       - name: ultimate_parent_plan_title
+        description: '{{ doc("ultimate_parent_plan_title") }}'
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
 
   - name: mart_ci_runner_activity_daily
     description: '{{ doc("mart_ci_runner_activity_daily") }}'
     columns:
       - name: report_date
+        description: The calendar date for which CI runner activity is being reported.
         data_tests:
           - not_null
       - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
         data_tests:
           - not_null
       - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
         data_tests:
           - not_null
       - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
         data_tests:
           - not_null
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_runner_id
+        description: '{{ doc("dim_ci_runner_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_pipeline_id
+        description: '{{ doc("dim_ci_pipeline_id") }}'
         data_tests:
           - not_null
       - name: dim_ci_stage_id
+        description: '{{ doc("dim_ci_stage_id") }}'
         data_tests:
           - not_null
       - name: ci_build_duration_in_s
+        description: '{{ doc("ci_build_duration_in_s") }}'
       - name: public_projects_minutes_cost_factor
+        description: '{{ doc("public_projects_minutes_cost_factor") }}'
       - name: private_projects_minutes_cost_factor
+        description: '{{ doc("private_projects_minutes_cost_factor") }}'
       - name: is_paid_by_gitlab
+        description: '{{ doc("is_paid_by_gitlab") }}'
       - name: project_visibility_level
+        description: '{{ doc("project_visibility_level") }}'
       - name: project_path
+        description: '{{ doc("project_path") }}'
       - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'
       - name: ultimate_parent_plan_title
+        description: '{{ doc("ultimate_parent_plan_title") }}'
 
+      - name: job_count
+        description: The number of distinct CI jobs executed by the runner on the report date.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
   - name: mart_product_usage_free_user_metrics_monthly
     description: '{{ doc("mart_product_usage_free_user_metrics_monthly") }}'
     columns:
       - name: reporting_month
         description: Month in which the product usage was reported.
       - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
       - name: namespace_name
         description: Name associated with the dim_namespace_id. Brought in as part of Wave 5.1 Metrics.
       - name: uuid
+        description: '{{ doc("uuid") }}'
       - name: hostname
+        description: '{{ doc("hostname") }}'
       - name: delivery_type
         description: Indicated if the product usage came from a SaaS or Self-Managed user.
       - name: deployment_type
@@ -87,7 +145,9 @@ models:
       - name: dim_crm_account_id
         description: ID of the CRM account associated with the free trial.
       - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
       - name: parent_crm_account_name
+        description: '{{ doc("parent_crm_account_name") }}'
       - name: ping_date
         description: Actual date when ping is executed and data is extracted into Data Warehouse. This value determinates when data is processed.
       - name: umau_28_days_user
@@ -555,13 +615,404 @@ models:
     description: '{{ doc("mart_ping_instance_metric_health_score_self_managed") }}'
     columns:
       - name: dim_ping_instance_id
+        description: '{{ doc("dim_ping_instance_id") }}'
         data_tests:
           - not_null
           - unique
-      - name: installation_creation_date
-        description: '{{ doc("installation_creation_date") }}'
+      - name: dim_instance_id
+        description: '{{ doc("dim_instance_id") }}'
+      - name: ping_created_at
+        description: '{{ doc("ping_created_at") }}'
+      - name: ping_created_date_month
+        description: '{{ doc("ping_created_date_month") }}'
+      - name: ping_delivery_type
+        description: '{{ doc("ping_delivery_type") }}'
+      - name: ping_deployment_type
+        description: '{{ doc("ping_deployment_type") }}'
+      - name: dim_host_id
+        description: '{{ doc("dim_host_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_license_id
+        description: '{{ doc("dim_license_id") }}'
+      - name: license_md5
+        description: '{{ doc("license_md5") }}'
+      - name: license_sha256
+        description: '{{ doc("license_sha256") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: dim_parent_crm_account_id
+        description: '{{ doc("dim_parent_crm_account_id") }}'
+      - name: dim_location_country_id
+        description: The identifier of the country where the instance is located, based on IP address.
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: dim_ping_date_id
+        description: '{{ doc("dim_ping_date_id") }}'
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
+      - name: dim_subscription_license_id
+        description: '{{ doc("dim_subscription_license_id") }}'
+      - name: license_user_count
+        description: '{{ doc("license_user_count") }}'
+      - name: installation_creation_date
+        description: '{{ doc("installation_creation_date") }}'
+      - name: license_billable_users
+        description: '{{ doc("license_billable_users") }}'
+      - name: historical_max_user_count
+        description: The historical maximum number of users ever active on the instance.
+      - name: instance_user_count
+        description: '{{ doc("instance_user_count") }}'
+      - name: hostname
+        description: '{{ doc("hostname") }}'
+      - name: cleaned_version
+        description: '{{ doc("cleaned_version") }}'
+      - name: is_dedicated_metric
+        description: Boolean flag indicating whether the metric is from a dedicated instance.
+      - name: is_dedicated_hostname
+        description: Boolean flag indicating whether the hostname is associated with a dedicated instance.
+      - name: is_license_mapped_to_subscription
+        description: '{{ doc("is_license_mapped_to_subscription") }}'
+      - name: is_license_subscription_id_valid
+        description: '{{ doc("is_license_subscription_id_valid") }}'
+      - name: is_service_ping_license_in_customerDot
+        description: '{{ doc("is_service_ping_license_in_customerDot") }}'
+      - name: umau_28_days_user
+        description: The count of unique monthly active users in the last 28 days.
+      - name: action_monthly_active_users_project_repo_28_days_user
+        description: The count of users who performed actions on projects or repositories in the last 28 days.
+      - name: merge_requests_28_days_user
+        description: The count of users who interacted with merge requests in the last 28 days.
+      - name: projects_with_repositories_enabled_28_days_user
+        description: The count of users who accessed projects with repositories enabled in the last 28 days.
+      - name: commit_comment_all_time_event
+        description: The total count of commit comment events since instance creation.
+      - name: source_code_pushes_all_time_event
+        description: The total count of source code push events since instance creation.
+      - name: ci_pipelines_28_days_user
+        description: The count of users who triggered CI pipelines in the last 28 days.
+      - name: ci_internal_pipelines_28_days_user
+        description: The count of users who triggered internal CI pipelines in the last 28 days.
+      - name: ci_builds_28_days_user
+        description: The count of users who ran CI builds in the last 28 days.
+      - name: ci_builds_all_time_user
+        description: The total count of users who have ever run CI builds.
+      - name: ci_builds_all_time_event
+        description: The total count of CI build events since instance creation.
+      - name: ci_runners_all_time_event
+        description: The total count of CI runner events since instance creation.
+      - name: auto_devops_enabled_all_time_event
+        description: The total count of Auto DevOps enabled events since instance creation.
+      - name: gitlab_shared_runners_enabled
+        description: '{{ doc("gitlab_shared_runners_enabled") }}'
+      - name: container_registry_enabled
+        description: '{{ doc("container_registry_enabled") }}'
+      - name: template_repositories_all_time_event
+        description: The total count of template repository events since instance creation.
+      - name: ci_pipeline_config_repository_28_days_user
+        description: The count of users who configured CI pipelines in repositories in the last 28 days.
+      - name: user_unique_users_all_secure_scanners_28_days_user
+        description: The count of unique users who used any security scanner in the last 28 days.
+      - name: user_sast_jobs_28_days_user
+        description: The count of users who ran SAST jobs in the last 28 days.
+      - name: user_dast_jobs_28_days_user
+        description: The count of users who ran DAST jobs in the last 28 days.
+      - name: user_dependency_scanning_jobs_28_days_user
+        description: The count of users who ran dependency scanning jobs in the last 28 days.
+      - name: user_license_management_jobs_28_days_user
+        description: The count of users who ran license management jobs in the last 28 days.
+      - name: user_secret_detection_jobs_28_days_user
+        description: The count of users who ran secret detection jobs in the last 28 days.
+      - name: user_container_scanning_jobs_28_days_user
+        description: The count of users who ran container scanning jobs in the last 28 days.
+      - name: object_store_packages_enabled
+        description: Boolean flag indicating whether object store for packages is enabled on the instance.
+      - name: projects_with_packages_all_time_event
+        description: The total count of projects with packages since instance creation.
+      - name: projects_with_packages_28_days_event
+        description: The count of projects with package events in the last 28 days.
+      - name: deployments_28_days_user
+        description: The count of users who performed deployments in the last 28 days.
+      - name: releases_28_days_user
+        description: The count of users who created or managed releases in the last 28 days.
+      - name: epics_28_days_user
+        description: The count of users who interacted with epics in the last 28 days.
+      - name: issues_28_days_user
+        description: The count of users who interacted with issues in the last 28 days.
+      - name: ci_internal_pipelines_all_time_event
+        description: The total count of internal CI pipeline events since instance creation.
+      - name: ci_external_pipelines_all_time_event
+        description: The total count of external CI pipeline events since instance creation.
+      - name: merge_requests_all_time_event
+        description: The total count of merge request events since instance creation.
+      - name: todos_all_time_event
+        description: The total count of todo events since instance creation.
+      - name: epics_all_time_event
+        description: The total count of epic events since instance creation.
+      - name: issues_all_time_event
+        description: The total count of issue events since instance creation.
+      - name: projects_all_time_event
+        description: The total count of project creation events since instance creation.
+      - name: deployments_28_days_event
+        description: The count of deployment events in the last 28 days.
+      - name: packages_28_days_event
+        description: The count of package events in the last 28 days.
+      - name: dast_jobs_all_time_event
+        description: The total count of DAST job events since instance creation.
+      - name: license_management_jobs_all_time_event
+        description: The total count of license management job events since instance creation.
+      - name: secret_detection_jobs_all_time_event
+        description: The total count of secret detection job events since instance creation.
+      - name: projects_jenkins_active_all_time_event
+        description: The total count of projects with active Jenkins integration since instance creation.
+      - name: projects_bamboo_active_all_time_event
+        description: The total count of projects with active Bamboo integration since instance creation.
+      - name: projects_jira_active_all_time_event
+        description: The total count of projects with active Jira integration since instance creation.
+      - name: projects_drone_ci_active_all_time_event
+        description: The total count of projects with active Drone CI integration since instance creation.
+      - name: jira_imports_28_days_event
+        description: The count of Jira import events in the last 28 days.
+      - name: projects_github_active_all_time_event
+        description: The total count of projects with active GitHub integration since instance creation.
+      - name: projects_jira_dvcs_cloud_active_all_time_event
+        description: The total count of projects with active Jira DVCS Cloud integration since instance creation.
+      - name: projects_with_repositories_enabled_all_time_event
+        description: The total count of projects with repositories enabled since instance creation.
+      - name: protected_branches_all_time_event
+        description: The total count of protected branch events since instance creation.
+      - name: remote_mirrors_all_time_event
+        description: The total count of remote mirror events since instance creation.
+      - name: projects_enforcing_code_owner_approval_28_days_user
+        description: The count of users who worked with projects enforcing code owner approval in the last 28 days.
+      - name: project_clusters_enabled_28_days_user
+        description: The count of users who used projects with Kubernetes clusters enabled in the last 28 days.
+      - name: analytics_28_days_user
+        description: The count of users who accessed analytics features in the last 28 days.
+      - name: auto_devops_enabled
+        description: Boolean flag indicating whether Auto DevOps is enabled at the instance level.
+      - name: gitaly_clusters_instance
+        description: The number of Gitaly clusters configured for the instance.
+      - name: epics_deepest_relationship_level_instance
+        description: The deepest level of relationships in epic hierarchies on the instance.
+      - name: network_policy_forwards_all_time_event
+        description: The total count of network policy forward events since instance creation.
+      - name: network_policy_drops_all_time_event
+        description: The total count of network policy drop events since instance creation.
+      - name: requirements_with_test_report_all_time_event
+        description: The total count of requirements with test reports since instance creation.
+      - name: requirement_test_reports_ci_all_time_event
+        description: The total count of requirement test reports from CI since instance creation.
+      - name: projects_imported_from_github_all_time_event
+        description: The total count of projects imported from GitHub since instance creation.
+      - name: projects_jira_dvcs_server_active_all_time_event
+        description: The total count of projects with active Jira DVCS Server integration since instance creation.
+      - name: service_desk_issues_all_time_event
+        description: The total count of service desk issue events since instance creation.
+      - name: ci_pipelines_all_time_user
+        description: The total count of users who have ever triggered CI pipelines.
+      - name: service_desk_issues_28_days_user
+        description: The count of users who interacted with service desk issues in the last 28 days.
+      - name: projects_jira_active_28_days_user
+        description: The count of users who used projects with active Jira integration in the last 28 days.
+      - name: projects_jira_dvcs_server_active_28_days_user
+        description: The count of users who used projects with active Jira DVCS Server integration in the last 28 days.
+      - name: merge_requests_with_required_code_owners_28_days_user
+        description: The count of users who created merge requests with required code owners in the last 28 days.
+      - name: analytics_value_stream_28_days_event
+        description: The count of value stream analytics events in the last 28 days.
+      - name: code_review_user_approve_mr_28_days_user
+        description: The count of users who approved merge requests in the last 28 days.
+      - name: epics_usage_28_days_user
+        description: The count of users who interacted with epics in the last 28 days.
+      - name: project_management_issue_milestone_changed_28_days_user
+        description: The count of users who changed issue milestones in the last 28 days.
+      - name: project_management_issue_iteration_changed_28_days_user
+        description: The count of users who changed issue iterations in the last 28 days.
+      - name: protected_branches_28_days_user
+        description: The count of users who interacted with protected branches in the last 28 days.
+      - name: ci_cd_lead_time_usage_28_days_event
+        description: The count of CI/CD lead time usage events in the last 28 days.
+      - name: ci_cd_deployment_frequency_usage_28_days_event
+        description: The count of CI/CD deployment frequency usage events in the last 28 days.
+      - name: projects_with_repositories_enabled_all_time_user
+        description: The total count of users who have used projects with repositories enabled.
+      - name: coverage_fuzzing_pipeline_usage_28_days_event
+        description: The count of coverage fuzzing pipeline usage events in the last 28 days.
+      - name: environments_all_time_event
+        description: The total count of environment events since instance creation.
+      - name: feature_flags_all_time_event
+        description: The total count of feature flag events since instance creation.
+      - name: successful_deployments_28_days_event
+        description: The count of successful deployment events in the last 28 days.
+      - name: failed_deployments_28_days_event
+        description: The count of failed deployment events in the last 28 days.
+      - name: projects_compliance_framework_all_time_event
+        description: The total count of projects using compliance frameworks since instance creation.
+      - name: commit_ci_config_file_28_days_user
+        description: The count of users who committed changes to CI configuration files in the last 28 days.
+      - name: view_audit_all_time_user
+        description: The total count of users who have viewed audit logs.
+      - name: dependency_scanning_jobs_all_time_user
+        description: The total count of users who have run dependency scanning jobs.
+      - name: analytics_devops_adoption_all_time_user
+        description: The total count of users who have accessed DevOps adoption analytics.
+      - name: projects_imported_all_time_event
+        description: The total count of project import events since instance creation.
+      - name: preferences_security_dashboard_28_days_user
+        description: The count of users who accessed the security dashboard in the last 28 days.
+      - name: web_ide_edit_28_days_user
+        description: The count of users who used the Web IDE editor in the last 28 days.
+      - name: auto_devops_pipelines_all_time_event
+        description: The total count of Auto DevOps pipeline events since instance creation.
+      - name: projects_prometheus_active_all_time_event
+        description: The total count of projects with active Prometheus integration since instance creation.
+      - name: prometheus_enabled
+        description: Boolean flag indicating whether Prometheus monitoring is enabled at the instance level.
+      - name: prometheus_metrics_enabled
+        description: '{{ doc("prometheus_metrics_enabled") }}'
+      - name: group_saml_enabled
+        description: Boolean flag indicating whether group SAML authentication is enabled at the instance level.
+      - name: jira_issue_imports_all_time_event
+        description: The total count of Jira issue import events since instance creation.
+      - name: author_epic_all_time_user
+        description: The total count of users who have authored epics.
+      - name: author_issue_all_time_user
+        description: The total count of users who have authored issues.
+      - name: failed_deployments_28_days_user
+        description: The count of users who experienced failed deployments in the last 28 days.
+      - name: successful_deployments_28_days_user
+        description: The count of users who performed successful deployments in the last 28 days.
+      - name: geo_enabled
+        description: '{{ doc("geo_enabled") }}'
+      - name: auto_devops_pipelines_28_days_user
+        description: The count of users who used Auto DevOps pipelines in the last 28 days.
+      - name: active_instance_runners_all_time_event
+        description: The total count of active instance runner events since instance creation.
+      - name: active_group_runners_all_time_event
+        description: The total count of active group runner events since instance creation.
+      - name: active_project_runners_all_time_event
+        description: The total count of active project runner events since instance creation.
+      - name: gitaly_version
+        description: '{{ doc("gitaly_version") }}'
+      - name: gitaly_servers_all_time_event
+        description: The total count of Gitaly server events since instance creation.
+      - name: api_fuzzing_scans_all_time_event
+        description: The total count of API fuzzing scan events since instance creation.
+      - name: api_fuzzing_scans_28_days_event
+        description: The count of API fuzzing scan events in the last 28 days.
+      - name: coverage_fuzzing_scans_all_time_event
+        description: The total count of coverage fuzzing scan events since instance creation.
+      - name: coverage_fuzzing_scans_28_days_event
+        description: The count of coverage fuzzing scan events in the last 28 days.
+      - name: secret_detection_scans_all_time_event
+        description: The total count of secret detection scan events since instance creation.
+      - name: secret_detection_scans_28_days_event
+        description: The count of secret detection scan events in the last 28 days.
+      - name: dependency_scanning_scans_all_time_event
+        description: The total count of dependency scanning events since instance creation.
+      - name: dependency_scanning_scans_28_days_event
+        description: The count of dependency scanning events in the last 28 days.
+      - name: container_scanning_scans_all_time_event
+        description: The total count of container scanning events since instance creation.
+      - name: container_scanning_scans_28_days_event
+        description: The count of container scanning events in the last 28 days.
+      - name: dast_scans_all_time_event
+        description: The total count of DAST scan events since instance creation.
+      - name: dast_scans_28_days_event
+        description: The count of DAST scan events in the last 28 days.
+      - name: sast_scans_all_time_event
+        description: The total count of SAST scan events since instance creation.
+      - name: sast_scans_28_days_event
+        description: The count of SAST scan events in the last 28 days.
+      - name: packages_pushed_registry_all_time_event
+        description: The total count of package push events to the registry since instance creation.
+      - name: packages_pulled_registry_all_time_event
+        description: The total count of package pull events from the registry since instance creation.
+      - name: compliance_dashboard_view_28_days_user
+        description: The count of users who viewed the compliance dashboard in the last 28 days.
+      - name: audit_screen_view_28_days_user
+        description: The count of users who viewed the audit screen in the last 28 days.
+      - name: instance_audit_screen_view_28_days_user
+        description: The count of users who viewed the instance audit screen in the last 28 days.
+      - name: credential_inventory_view_28_days_user
+        description: The count of users who viewed the credential inventory in the last 28 days.
+      - name: compliance_frameworks_pipeline_all_time_event
+        description: The total count of compliance frameworks pipeline events since instance creation.
+      - name: compliance_frameworks_pipeline_28_days_event
+        description: The count of compliance frameworks pipeline events in the last 28 days.
+      - name: groups_streaming_destinations_all_time_event
+        description: The total count of groups streaming destination events since instance creation.
+      - name: audit_event_destinations_all_time_event
+        description: The total count of audit event destination events since instance creation.
+      - name: audit_event_destinations_28_days_event
+        description: The count of audit event destination events in the last 28 days.
+      - name: projects_status_checks_all_time_event
+        description: The total count of project status check events since instance creation.
+      - name: external_status_checks_all_time_event
+        description: The total count of external status check events since instance creation.
+      - name: paid_license_search_28_days_user
+        description: The count of users who performed paid license searches in the last 28 days.
+      - name: last_activity_28_days_user
+        description: The count of users with any activity in the last 28 days.
+      - name: snippets_28_days_event
+        description: The count of snippet events in the last 28 days.
+      - name: single_file_editor_28_days_user
+        description: The count of users who used the single file editor in the last 28 days.
+      - name: merge_requests_created_28_days_event
+        description: The count of merge requests created in the last 28 days.
+      - name: merge_requests_created_28_days_user
+        description: The count of users who created merge requests in the last 28 days.
+      - name: merge_requests_approval_rules_28_days_event
+        description: The count of merge request approval rule events in the last 28 days.
+      - name: custom_compliance_frameworks_28_days_event
+        description: The count of custom compliance framework events in the last 28 days.
+      - name: projects_security_policy_28_days_event
+        description: The count of project security policy events in the last 28 days.
+      - name: merge_requests_security_policy_28_days_user
+        description: The count of users who interacted with security policies in merge requests in the last 28 days.
+      - name: pipelines_implicit_auto_devops_28_days_event
+        description: The count of implicit Auto DevOps pipeline events in the last 28 days.
+      - name: pipeline_schedules_28_days_user
+        description: The count of users who used pipeline schedules in the last 28 days.
+      - name: ci_internal_pipelines_28_days_event
+        description: The count of internal CI pipeline events in the last 28 days.
+      - name: ci_builds_28_days_event
+        description: The count of CI build events in the last 28 days.
+      - name: groups_all_time_event
+        description: The total count of group creation events since instance creation.
+      - name: commit_ci_config_file_7_days_user
+        description: The count of users who committed CI configuration files in the last 7 days.
+      - name: ci_pipeline_config_repository_all_time_user
+        description: The total count of users who have configured CI pipelines in repositories.
+      - name: ci_pipeline_config_repository_all_time_event
+        description: The total count of CI pipeline configuration events in repositories since instance creation.
+      - name: pipeline_schedules_all_time_event
+        description: The total count of pipeline schedule events since instance creation.
+      - name: pipeline_schedules_all_time_user
+        description: The total count of users who have used pipeline schedules.
+      - name: terraform_state_api_28_days_user
+        description: The count of users who interacted with the Terraform state API in the last 28 days.
+      - name: incident_management_28_days_user
+        description: The count of users who used incident management features in the last 28 days.
+      - name: user_packages_28_days_user
+        description: The count of users who interacted with packages in the last 28 days.
+      - name: issues_edit_28_days_user
+        description: The count of users who edited issues in the last 28 days.
+      - name: ci_builds_28_days_event_post_16_9
+        description: The count of CI build events in the last 28 days, using metrics introduced after GitLab version 16.9.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
 
   - name: mart_ping_namespace_metric_health_score_saas
     description: '{{ doc("mart_ping_namespace_metric_health_score_saas") }}'

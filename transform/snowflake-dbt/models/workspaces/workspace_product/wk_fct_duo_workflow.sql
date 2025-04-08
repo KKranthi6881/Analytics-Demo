@@ -234,7 +234,7 @@ final AS (
       WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
         AND w.workflow_cancelled_by_user = TRUE 
         THEN 'Unfinished'
-      WHEN LOWER(workflow_status) = 'unfinished' 
+      WHEN workflow_status = 'Incomplete' 
         THEN 'Unfinished'
       ELSE 'Finished' 
     END AS finished_status,

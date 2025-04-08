@@ -362,6 +362,8 @@ models:
           description: The contact's relationship of the UserGem's past account.
         - name: usergem_past_company
           description: The name of the UserGem's past account.
+        - name: is_no_longer_at_company
+          description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.

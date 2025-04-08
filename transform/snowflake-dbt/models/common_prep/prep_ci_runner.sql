@@ -105,7 +105,38 @@ final AS (
       --- Other
       ELSE 'Other'
     END                                                                                         AS ci_runner_manager,
-    latest_ci_runner_machine.executor_type
+    CASE latest_ci_runner_machine.executor_type
+      WHEN 0 
+        THEN '<unknown>'
+      WHEN 1 
+        THEN 'custom'
+      WHEN 2 
+        THEN 'shell'
+      WHEN 3 
+        THEN 'docker'
+      WHEN 4 
+        THEN 'docker+windows'
+      WHEN 5 
+        THEN 'docker+ssh'
+      WHEN 6 
+        THEN 'ssh'
+      WHEN 7 
+        THEN 'parallels'
+      WHEN 8 
+        THEN 'virtualbox'
+      WHEN 9 
+        THEN 'docker+machine'
+      WHEN 10 
+        THEN 'docker+ssh+machine'
+      WHEN 11 
+        THEN 'kubernetes'
+      WHEN 12 
+        THEN 'docker+autoscaler'
+      WHEN 13 
+        THEN 'instance'
+      ELSE to_char(executor_type, '999')
+    END                                                                                         AS executor_type
+
 
   FROM gitlab_dotcom_ci_runners_source
   LEFT JOIN prep_date

@@ -9,7 +9,7 @@
     ('dim_crm_account', 'dim_crm_account'),
     ('mart_arr_all_weekly', 'mart_arr_weekly_with_zero_dollar_charges')
     ])
-}}
+}},
 
 /*
     This fact model captures comprehensive workflow metrics and statuses.
@@ -18,7 +18,7 @@
     Each row represents a single workflow with its metrics and attributes.
 */
 
-WITH duo_workflow_events AS (
+duo_workflow_events AS (
 
   SELECT 
     -- Timestamp and identification columns

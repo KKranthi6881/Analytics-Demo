@@ -6,7 +6,7 @@
 {{ simple_cte([
     ('mart_behavior_structured_event', 'mart_behavior_structured_event')
     ])
-}}
+}},
 
 /*
     This dimension model represents the relationship between users, namespaces, and workflows.
@@ -14,6 +14,8 @@
     connecting users to workflows, with the namespace as additional context.
 */
 
+final AS (
+    
 SELECT DISTINCT
     event_value AS workflow_id,
     ultimate_parent_namespace_id,
@@ -29,3 +31,8 @@ WHERE
         'tokens_per_user_request_prompt'
     )
     AND app_id = 'gitlab_duo_workflow'
+
+)
+
+SELECT *
+FROM final

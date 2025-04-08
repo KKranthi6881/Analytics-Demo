@@ -678,9 +678,9 @@ models:
     - name: company_domain
     - name: cleaned_company_domain
     - name: dim_crm_account_id
- - name: crowdin_translation_contributions
-   description: crowdin_translation_contributions
-   columns:
+- name: crowdin_translation_contributions
+  description: crowdin_translation_contributions
+  columns:
     - name: Username
     - name: Language_ID
     - name: Month

@@ -96,7 +96,7 @@
         mobile_phone AS phone,
         contact_title AS job_title,
         has_opted_out_email AS is_opted_out,
-        inactive_contact AS is_no_longer_at_company
+        inactive_contact AS is_no_longer_at_company_sfdc
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -130,7 +130,7 @@
         zoominfo_phone_number AS phone,
         title AS job_title,
         has_opted_out_email AS is_opted_out,
-        inactive_lead AS is_no_longer_at_company
+        inactive_lead AS is_no_longer_at_company_sfdc
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
@@ -575,7 +575,7 @@
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
-        crm_person.is_no_longer_at_company,
+        crm_person.is_no_longer_at_company_sfdc,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         crm_person.is_zoominfo_enriched,
         crm_person.is_cognism_enriched,

@@ -1,16 +1,12 @@
-WITH survey_data_source AS (
-    SELECT * 
-    FROM PREP.SHEETLOAD.SHEETLOAD_TEAM_HEALTH_DATA_SOURCE
+
+WITH source AS (
+  SELECT *
+  FROM {{ ref('sheetload_team_health_data_source') }}
 ),
 
 team_member_directory_source AS (
     SELECT * 
-    FROM PROD.COMMON_MART_PEOPLE.MART_TEAM_MEMBER_DIRECTORY
-),
-
-cost_center_source AS (
-    SELECT *
-    From PREP.SEED_PEOPLE.COST_CENTER_DIVISION_DEPARTMENT_MAPPING
+    FROM {{ ref('mart_team_member_directory') }}
 ),
 
 team_health_survey_data AS (

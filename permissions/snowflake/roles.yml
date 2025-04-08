@@ -1,3 +1,8 @@
+# ==========================================================================
+# THIS FILE IS DEPRECATED AND NO LONGER IN USE.
+# PLEASE USE THE NEW PERMISSIONS PROJECT
+# https://gitlab.com/gitlab-data/snowflake-permissions/-/blob/main/roles.yml
+# ==========================================================================
 version: '1.0'
 databases:
   - covid19:
@@ -234,6 +239,13 @@ databases:
       shared: false
   - mxiao_prep:
       shared: false
+
+# ==========================================================================
+# THIS FILE IS DEPRECATED AND NO LONGER IN USE.
+# PLEASE USE THE NEW PERMISSIONS PROJECT
+# https://gitlab.com/gitlab-data/snowflake-permissions/-/blob/main/roles.yml
+# ==========================================================================
+
 roles:
   - accountadmin:
       warehouses:
@@ -6617,6 +6629,11 @@ roles:
         - snowflake_analyst_safe
         - rally
         - gitlab_dotcom
+# ==========================================================================
+# THIS FILE IS DEPRECATED AND NO LONGER IN USE.
+# PLEASE USE THE NEW PERMISSIONS PROJECT
+# https://gitlab.com/gitlab-data/snowflake-permissions/-/blob/main/roles.yml
+# ==========================================================================
 users:
   - atlan_user:
       can_login: true
@@ -7534,6 +7551,11 @@ users:
       can_login: true
       member_of:
         - wleidheiser
+# ==========================================================================
+# THIS FILE IS DEPRECATED AND NO LONGER IN USE.
+# PLEASE USE THE NEW PERMISSIONS PROJECT
+# https://gitlab.com/gitlab-data/snowflake-permissions/-/blob/main/roles.yml
+# ==========================================================================
 warehouses:
   - admin:
       size: x-small
@@ -7595,3 +7617,8 @@ warehouses:
       size: 4-x-large
   - usage_ping:
       size: small
+# ==========================================================================
+# THIS FILE IS DEPRECATED AND NO LONGER IN USE.
+# PLEASE USE THE NEW PERMISSIONS PROJECT
+# https://gitlab.com/gitlab-data/snowflake-permissions/-/blob/main/roles.yml
+# ==========================================================================

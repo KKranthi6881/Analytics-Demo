@@ -7,7 +7,7 @@
     ('mart_behavior_structured_event', 'mart_behavior_structured_event'),
     ('dim_subscription', 'dim_subscription'),
     ('dim_crm_account', 'dim_crm_account'),
-    ('mart_arr_all_weekly', 'mart_arr_all_weekly')
+    ('mart_arr_all_weekly', 'mart_arr_weekly_with_zero_dollar_charges')
     ])
 }}
 
@@ -104,7 +104,12 @@ account_workflow AS (
 
 ), 
 
-first_actions AS ( -- first event in the duo workflow
+first_actions AS ( -- first event in the duo workflow 
+/* Only workflows starting with a request_duo_workflow event are
+ included in the final result as valid workflows.
+ An uncommon edgecase exists in the data where a unique workflow_id 
+ starts with a request_duo_workflow_failure event. This scenario is not a valid workflow. 
+*/
 
   SELECT 
     workflow_id,

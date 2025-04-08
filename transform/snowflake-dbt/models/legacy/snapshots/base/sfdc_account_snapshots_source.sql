@@ -220,14 +220,14 @@ renamed AS (
 
     -- ************************************
     -- NF: 2020-12-17
-    -- these three fields are used to identify accounts owned by
+    -- these fields are used to identify accounts owned by
     -- reps within hierarchies that they do not fully own
     -- or even within different regions
 
     locally_managed__c                                                                AS is_locally_managed_account,
     strategic__c                                                                      AS is_strategic_account,
     base_prospect_account__c                                                          AS is_base_prospect_account,
-
+    it_spend__c                                                                       AS it_spend,
     -- ************************************
     -- New SFDC Account Fields for FY22 Planning
     next_fy_account_owner_temp__c                                                     AS next_fy_account_owner_temp,

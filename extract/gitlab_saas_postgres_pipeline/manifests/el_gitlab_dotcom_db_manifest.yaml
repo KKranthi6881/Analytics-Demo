@@ -847,6 +847,23 @@ tables:
       FROM compliance_management_frameworks
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  compliance_requirements:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'compliance_requirements'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , framework_id
+      , namespace_id
+      , created_at
+      , updated_at
+      FROM compliance_requirements
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   csv_issue_imports:
     deletes_exempt: True
     is_incremental: True
@@ -867,7 +884,7 @@ tables:
   dast_profiles:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: "gitlab_com"
     export_table: dast_profiles
     export_table_primary_key: id
@@ -1358,7 +1375,6 @@ tables:
       , sprint_id
       , health_status
       , work_item_type_id
-      , correct_work_item_type_id
       FROM issues
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -1818,6 +1834,24 @@ tables:
       , description
       FROM merge_requests
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  merge_request_assignees:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'merge_request_assignees'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , user_id
+      , merge_request_id
+      , created_at
+      , project_id
+      FROM merge_request_assignees
+      WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   milestones:
     additional_filtering: AND start_date NOT IN ('2026-01-02 BC')
@@ -2792,7 +2826,7 @@ tables:
   security_scans:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: "gitlab_com"
     export_table: security_scans
     export_table_primary_key: id
@@ -3271,6 +3305,7 @@ tables:
       , NULL AS last_name
       , user_type
       , otp_required_for_login
+      , color_mode_id
       FROM users
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -3294,7 +3329,7 @@ tables:
   vulnerabilities:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerabilities'
     export_table_primary_key: id
@@ -3316,7 +3351,7 @@ tables:
   vulnerability_occurrences:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_occurrences'
     export_table_primary_key: 'id'
@@ -3342,7 +3377,7 @@ tables:
   vulnerability_identifiers:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_identifiers'
     export_table_primary_key: 'id'
@@ -3363,7 +3398,7 @@ tables:
   vulnerability_state_transitions:
     deletes_exempt: True
     is_incremental: True
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_state_transitions'
     export_table_primary_key: 'id'

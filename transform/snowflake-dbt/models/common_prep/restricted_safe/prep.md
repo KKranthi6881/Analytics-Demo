@@ -1,3 +1,9 @@
+{% docs prep_base_prospect_fy25 %}
+
+This model performs a once-off classification of the accounts that existed in the Salesforce account snapshot taken on 2024-02-01 to determine if they were base prospects. The definition for this is contained in the issue https://gitlab.com/gitlab-data/analytics/-/issues/23214
+
+{% enddocs %}
+
 {% docs prep_charge_mrr %}
 
 Prep model that takes prep_charge and perform the necessary filtering of the model to later be used to derive fct_mrr.
@@ -102,5 +108,12 @@ It expands the data from `opportunity_id | dbt_valid_from | dbt_valid_to` to `op
 {% docs prep_crm_opportunity_live %}
 
 This model combines the most recent (live) data for each opportunity and account with opportunity historical records. It serves as an intermediate step in the opportunity data preparation pipeline.
+
+{% enddocs %}
+
+{% docs prep_crm_opportunity_order_type_decommissioned_opportunity_ids %}
+
+This model returns the `order_type` of decommissioned opportunity_id to support the updated `new_logo_count` calculation in Opportunity snapshot models.
+`The opportunity_id_to_decommission` field references another opportunity_id for decommissioning. `sfdc_opportunity_snapshots_source` is then joined to retrieve the `order_type` of the decommissioned `opportunity_id`.
 
 {% enddocs %}

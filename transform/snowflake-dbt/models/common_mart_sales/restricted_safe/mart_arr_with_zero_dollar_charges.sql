@@ -78,6 +78,11 @@ final_table AS (
     cohort_diffs.quarters_since_parent_account_cohort_start,
     cohort_diffs.months_since_subscription_cohort_start,
     cohort_diffs.quarters_since_subscription_cohort_start,
+    CASE
+      WHEN cohort_diffs.months_since_parent_account_cohort_start = 0 AND cohort_diffs.is_oss_or_edu_rate_plan = FALSE 
+        THEN TRUE
+      ELSE FALSE
+    END                                        AS is_landed_arr_first_order, 
     parent_arr_band_calc.arr_band_calc
   FROM cohort_diffs
   LEFT JOIN parent_arr_band_calc
@@ -89,7 +94,7 @@ final_table AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@snalamaru",
-    updated_by="@rakhireddy",
+    updated_by="@apiaseczna",
     created_date="2023-12-01",
-    updated_date="2025-03-07"
+    updated_date="2025-04-04"
 ) }}

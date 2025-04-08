@@ -49,7 +49,6 @@ user_preferences AS (
 
   SELECT
     user_id,
-    COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
     COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant,
     COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone
   FROM gitlab_dotcom_user_preferences
@@ -72,7 +71,11 @@ user_details AS (
     END AS jobs_to_be_done,
     initial_email_opt_in_value,
     job_title,
-    registration_objective
+    registration_objective,
+    role,
+    role_id, 
+    COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
+    it_job_title_hierarchy
   FROM gitlab_dotcom_user_details
 
 ),
@@ -104,7 +107,7 @@ renamed AS (
     source.user_id                                                                              AS dim_user_id,
 
     --Other attributes
-    source.it_job_title_hierarchy,
+    user_details.it_job_title_hierarchy,
     source.remember_created_at,
     source.sign_in_count,
     source.current_sign_in_at,
@@ -162,10 +165,10 @@ renamed AS (
     source.is_private_profile,
 
     -- Expanded Attributes  (Not Found = Joined Row Not found for the Attribute)
-    COALESCE(source.role, 'Unknown')                                                            AS role,
+    COALESCE(user_details.role, 'Unknown')                                                      AS role,
     COALESCE(TO_DATE(source.last_activity_on)::VARCHAR, 'Unknown')                              AS last_activity_date,
     COALESCE(TO_DATE(source.last_sign_in_at)::VARCHAR, 'Unknown')                               AS last_sign_in_date,
-    COALESCE(user_preferences.setup_for_company, 'Not Found')                                   AS setup_for_company,
+    COALESCE(user_details.setup_for_company, 'Not Found')                                       AS setup_for_company,
     COALESCE(user_preferences.early_access_program_participant, 'Not Found')                    AS early_access_program_participant,
     COALESCE(user_preferences.timezone, 'Not Found')                                            AS timezone,
     COALESCE(user_details.jobs_to_be_done, 'Not Found')                                         AS jobs_to_be_done,
@@ -200,10 +203,5 @@ renamed AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="renamed",
-    created_by="@mpeychet",
-    updated_by="@lisvinueza",
-    created_date="2021-05-31",
-    updated_date="2024-10-25"
-) }}
+SELECT * 
+FROM renamed

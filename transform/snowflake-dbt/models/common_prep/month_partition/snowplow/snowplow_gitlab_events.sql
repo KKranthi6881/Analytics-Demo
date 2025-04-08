@@ -228,7 +228,7 @@ filtered_source as (
     FROM {{ ref('snowplow_gitlab_events_context_flattened') }}
     {% if is_incremental() %}
 
-    WHERE derived_tstamp_date > (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
+    WHERE derived_tstamp_date >= (SELECT MAX(derived_tstamp)::DATE::VARCHAR FROM {{ this }})
 
     {% endif %}
 
@@ -470,7 +470,7 @@ filtered_source as (
       events_with_flattened_context.client_version,
       events_with_flattened_context.feature_category,
       events_with_flattened_context.region,
-      events_with_flattened_context.resolution_strategy,
+      events_with_flattened_context.resolution_strategies,
       events_with_flattened_context.total_tokens,
       events_with_flattened_context.model_provider
 

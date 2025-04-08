@@ -99,6 +99,28 @@ def check_snapshot_main_db_incremental() -> None:
     logging.info("Complete")
 
 
+def check_snapshot_secure_db_incremental() -> None:
+    """
+    The check snapshot secure db incremental & scd method is used to establish connectivity to the database.
+    """
+    config_dict = os.environ.copy()
+    database = config_dict.get("GITLAB_COM_SECURE_DB_NAME")
+    host = config_dict.get("GITLAB_COM_SECURE_DB_HOST")
+    password = config_dict.get("GITLAB_COM_SECURE_DB_PASS")
+    port = config_dict.get("GITLAB_COM_SECURE_PG_PORT")
+    user = config_dict.get("GITLAB_COM_SECURE_DB_USER")
+    logging.info("Creating database engines...")
+    engine = create_engine(
+        f"postgresql://{user}:{password}@{host}:{port}/{database}",
+        connect_args={"sslcompression": 0, "options": "-c statement_timeout=9000000"},
+    )
+    logging.info(engine)
+    check_snapshot_replica(engine)
+    logging.info("Check health of snapshot")
+    check_snapshot_health(engine)
+    logging.info("Complete")
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     fire.Fire()

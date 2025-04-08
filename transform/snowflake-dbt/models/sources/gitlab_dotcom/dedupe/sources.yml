@@ -551,3 +551,5 @@ sources:
         identifier: gitlab_db_sprints_internal_only
       - name: ci_pipeline_metadata_internal_only
         identifier: gitlab_db_ci_pipeline_metadata_internal_only
+      - name: security_policy_requirements
+        identifier: gitlab_db_security_policy_requirements

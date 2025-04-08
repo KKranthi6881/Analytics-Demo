@@ -930,6 +930,7 @@ tables:
       , default_membership_role
       FROM saml_providers
   security_policy_requirements:
+    advanced_metadata: true
     is_incremental: False
     database_type: main
     export_schema: "gitlab_com"

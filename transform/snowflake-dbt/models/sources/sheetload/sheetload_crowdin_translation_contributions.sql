@@ -1,6 +1,6 @@
 WITH source AS (
   SELECT *
-  FROM {{ source('sheetload', 'crowdin_translation_contributions') }}
+  FROM {{ source('sheetload', 'sheetload_crowdin_translation_contributions') }}
   
 ), renamed AS (
 

@@ -12,10 +12,11 @@
     ('gitlab_dotcom_user_details_source','gitlab_dotcom_user_details_source'),
     ('zuora_contact_source','zuora_contact_source'), 
     ('customers_db_customers_source','customers_db_customers_source'), 
-    ('zendesk_users_source','zendesk_users_source'), 
+    ('zendesk_users_masked_source','zendesk_users_masked_source'), 
     ('qualtrics_mailing_contacts','qualtrics_mailing_contacts'), 
     ('email_log_v2','email_log_v2'),
     ('company_person','company_person'),
+    ('rally_marketing_list','rally_marketing_list'),
     ('level_up_users_source','level_up_users_source'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
@@ -30,8 +31,8 @@
         job_title,
         account_id_18_c AS dim_crm_account_id,
         company_name AS account_name,
-        first_name,
-        last_name,
+        first_name AS marketo_first_name,
+        last_name AS marketo_last_name,
         is_opt_in,
         opt_in_date,
         opt_out_date,
@@ -48,6 +49,7 @@
         country,
         postal_code,
         city,
+        COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive,
         created_at::DATE AS created_date
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
@@ -57,8 +59,8 @@
 
     SELECT
         'Iterable' AS source_system,
-        iterable_user_first_name AS first_name,
-        iterable_user_last_name AS last_name,
+        iterable_user_first_name AS iterable_first_name,
+        iterable_user_last_name AS iterable_last_name,
         iterable_user_phone_number AS phone,
         iterable_user_signup_date AS created_date,
         iterable_user_fivetran_id AS iterable_user_fivetran_id,
@@ -73,8 +75,18 @@
         contact_id AS sfdc_record_id,
         contact_email AS email,
         account_id AS dim_crm_account_id,
-        contact_first_name AS first_name,
-        contact_last_name AS last_name,
+        CASE 
+          WHEN zoominfo_company_id IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_zoominfo_enriched,
+        CASE 
+          WHEN cognism_employee_count IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_cognism_enriched,
+        contact_first_name AS crm_first_name,
+        contact_last_name AS crm_last_name,
         contact_status AS person_status,
         created_date,
         mailing_city AS city,
@@ -88,14 +100,26 @@
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
+    
     UNION ALL
+    
     SELECT
         'SFDC' AS source_system,
         lead_id AS sfdc_record_id,
         lead_email AS email,
         lean_data_matched_account AS dim_crm_account_id,
-        lead_first_name AS first_name,
-        lead_last_name AS last_name,
+        CASE 
+          WHEN zoominfo_company_id IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_zoominfo_enriched,
+        CASE 
+          WHEN cognism_country IS NOT NULL
+            THEN TRUE
+            ELSE FALSE
+        END AS is_cognism_enriched,
+        lead_first_name AS crm_first_name,
+        lead_last_name AS crm_last_name,
         lead_status AS person_status,
         created_date,
         city,
@@ -134,7 +158,7 @@
         SPLIT_PART(users_name, ' ', 2)                                              AS last_name,
         user_name                                                                   AS full_name,
         organization                                                                AS company_name,
-        role                                                                        AS job_title,
+        gitlab_dotcom_user_details_source.role                                      AS job_title,
         created_at::DATE                                                            AS created_date,
         gitlab_dotcom_user_details_source.initial_email_opt_in_value                AS is_opted_in
     FROM gitlab_dotcom_users_source
@@ -144,6 +168,7 @@
     AND email != ''
     AND state = 'active'
   QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+
 ), zuora_person AS (
 
     SELECT 
@@ -152,8 +177,8 @@
         account_id AS zuora_account_id,
         work_email AS email,
         work_phone AS phone,
-        first_name,
-        last_name,
+        first_name AS zuora_first_name,
+        last_name AS zuora_last_name,
         created_date,
         street_address AS street,
         city,
@@ -167,7 +192,7 @@
 
     SELECT
         'CustomersDot' AS source_system,
-        customer_first_name AS first_name,
+        customer_first_name,
         company,
         customer_id AS customer_dot_person_id,
         country,
@@ -176,7 +201,7 @@
         city,
         sfdc_account_id AS dim_crm_account_id,
         customer_phone_number AS phone,
-        customer_last_name AS last_name,
+        customer_last_name,
         customer_email AS email
     FROM customers_db_customers_source
     WHERE customer_email IS NOT NULL
@@ -190,7 +215,7 @@
         user_id AS zendesk_person_id,
         name,
         phone
-    FROM zendesk_users_source
+    FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
 
 ), qualtrics_person AS (
@@ -199,8 +224,8 @@
         'Qualtrics' AS source_system,
         contact_id AS qualtrics_person_id,
         contact_email AS email,
-        contact_first_name AS first_name,
-        contact_last_name AS last_name,
+        contact_first_name AS qualtrics_first_name,
+        contact_last_name AS qualtrics_last_name,
         contact_phone AS phone,
         is_unsubscribed
     FROM qualtrics_mailing_contacts
@@ -216,7 +241,8 @@
         email_log_v2.email_id AS email,
         company_person.email_opt_out_gc AS is_opted_out,
         company_person.sfdc_account_id AS dim_crm_account_id,
-        company_person.title
+        company_person.title,
+        company_person.gsid AS gainsight_company_id
     FROM email_log_v2
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
@@ -228,9 +254,9 @@
         'LevelUp' AS source_system,
         country,
         created_at::DATE AS created_date,
-        first_name,
+        first_name AS level_up_first_name,
         user_id AS levelup_person_id,
-        last_name,
+        last_name AS level_up_last_name,
         ref4_user_company AS company,
         state,
         zip_code AS postal_code,
@@ -238,6 +264,14 @@
     FROM level_up_users_source
     WHERE username IS NOT NULL
 
+), rally_person AS (
+
+    SELECT
+      'Rally' AS source_system,
+      email_address AS email,
+      job_title,
+      is_opted_out
+    FROM rally_marketing_list 
     
 ), email_unioned_base AS (
 
@@ -246,66 +280,94 @@
         source_system,
         1 AS source_rank
     FROM marketo_person
+   
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         2 AS source_rank
     FROM iterable_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         3 AS source_rank
     FROM crm_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         4 AS source_rank
     FROM commonroom_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         5 AS source_rank
     FROM gitlab_dotcom_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         6 AS source_rank
     FROM zuora_person
+   
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         7 AS source_rank
     FROM customer_dot_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         8 AS source_rank
     FROM zendesk_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         9 AS source_rank
     FROM qualtrics_person
+    
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         10 AS source_rank
     FROM gainsight_person
+   
     UNION ALL
+    
     SELECT DISTINCT
         email,
         source_system,
         11 AS source_rank
     FROM level_up_person
+    
+    UNION ALL
+    
+    SELECT
+      email,
+      source_system,
+      12 AS source_rank
+    FROM rally_person
 
 ), email_unioned AS (
 
@@ -315,11 +377,12 @@
         LISTAGG(source_system, ', ')
      WITHIN GROUP (ORDER BY source_rank ASC) AS source_system_array
     FROM email_unioned_base
-    group by email,domain_name
+    GROUP BY 1,2
     
 ), coalesce_stage AS (
 
     SELECT DISTINCT
+        {{ dbt_utils.generate_surrogate_key(['email_unioned.email']) }}                                AS dim_marketing_contact_id,
         email_unioned.email,
         email_unioned.domain_name,
         CASE 
@@ -333,42 +396,44 @@
             THEN gitlab_dotcom_person.job_title
           WHEN gainsight_person.title IS NOT NULL
             THEN gainsight_person.title
+          WHEN rally_person.job_title IS NOT NULL
+            THEN rally_person.job_title
         END AS job_title,
         CASE 
-          WHEN crm_person.first_name IS NOT NULL
-            THEN crm_person.first_name
-          WHEN marketo_person.first_name IS NOT NULL
-            THEN marketo_person.first_name
-          WHEN iterable_person.first_name IS NOT NULL
-            THEN iterable_person.first_name
+          WHEN crm_person.crm_first_name IS NOT NULL
+            THEN crm_person.crm_first_name
+          WHEN marketo_person.marketo_first_name IS NOT NULL
+            THEN marketo_person.marketo_first_name
+          WHEN iterable_person.iterable_first_name IS NOT NULL
+            THEN iterable_person.iterable_first_name
           WHEN gitlab_dotcom_person.first_name IS NOT NULL
             THEN gitlab_dotcom_person.first_name
-          WHEN zuora_person.first_name IS NOT NULL
-            THEN zuora_person.first_name
-          WHEN customer_dot_person.first_name IS NOT NULL
-            THEN customer_dot_person.first_name
-          WHEN level_up_person.first_name IS NOT NULL
-            THEN level_up_person.first_name
-          WHEN qualtrics_person.first_name IS NOT NULL
-            THEN qualtrics_person.first_name
+          WHEN zuora_person.zuora_first_name IS NOT NULL
+            THEN zuora_person.zuora_first_name
+          WHEN customer_dot_person.customer_first_name IS NOT NULL
+            THEN customer_dot_person.customer_first_name
+          WHEN level_up_person.level_up_first_name IS NOT NULL
+            THEN level_up_person.level_up_first_name
+          WHEN qualtrics_person.qualtrics_first_name IS NOT NULL
+            THEN qualtrics_person.qualtrics_first_name
         END AS first_name,
         CASE 
-          WHEN crm_person.last_name IS NOT NULL
-            THEN crm_person.last_name
-          WHEN marketo_person.last_name IS NOT NULL
-            THEN marketo_person.last_name
-          WHEN iterable_person.last_name IS NOT NULL
-            THEN iterable_person.last_name
+          WHEN crm_person.crm_last_name IS NOT NULL
+            THEN crm_person.crm_last_name
+          WHEN marketo_person.marketo_last_name IS NOT NULL
+            THEN marketo_person.marketo_last_name
+          WHEN iterable_person.iterable_last_name IS NOT NULL
+            THEN iterable_person.iterable_last_name
           WHEN gitlab_dotcom_person.last_name IS NOT NULL
             THEN gitlab_dotcom_person.last_name
-          WHEN zuora_person.last_name IS NOT NULL
-            THEN zuora_person.last_name
-          WHEN customer_dot_person.last_name IS NOT NULL
-            THEN customer_dot_person.last_name
-          WHEN level_up_person.last_name IS NOT NULL
-            THEN level_up_person.last_name
-          WHEN qualtrics_person.last_name IS NOT NULL
-            THEN qualtrics_person.last_name
+          WHEN zuora_person.zuora_last_name IS NOT NULL
+            THEN zuora_person.zuora_last_name
+          WHEN customer_dot_person.customer_last_name IS NOT NULL
+            THEN customer_dot_person.customer_last_name
+          WHEN level_up_person.level_up_last_name IS NOT NULL
+            THEN level_up_person.level_up_last_name
+          WHEN qualtrics_person.qualtrics_last_name IS NOT NULL
+            THEN qualtrics_person.qualtrics_last_name
         END AS last_name,
         CASE 
           WHEN gitlab_dotcom_person.full_name IS NOT NULL
@@ -377,6 +442,11 @@
             THEN zendesk_person.name
           WHEN gainsight_person.name IS NOT NULL
             THEN gainsight_person.name
+        END AS full_name_prep,
+        CASE
+          WHEN full_name_prep IS NULL
+            THEN CONCAT(first_name,' ',last_name)
+            ELSE full_name_prep
         END AS full_name,
         CASE 
           WHEN crm_person.dim_crm_account_id IS NOT NULL
@@ -497,12 +567,17 @@
             THEN marketo_person.is_opted_out
           WHEN gainsight_person.is_opted_out IS NOT NULL
             THEN gainsight_person.is_opted_out
+          WHEN rally_person.is_opted_out IS NOT NULL
+            THEN rally_person.is_opted_out
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
+        crm_person.is_zoominfo_enriched,
+        crm_person.is_cognism_enriched,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
+        marketo_person.is_marketo_person_inactive,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
         commonroom_person.commonroom_id,
@@ -518,9 +593,11 @@
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
         gainsight_person.gainsight_person_id,
+        gainsight_person.gainsight_company_id,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
+        IFF(rally_person.email IS NOT NULL, TRUE, FALSE) AS is_in_rally,
         email_unioned.source_system_array
     FROM email_unioned
     LEFT JOIN marketo_person
@@ -545,9 +622,10 @@
         ON email_unioned.email=gainsight_person.email
     LEFT JOIN level_up_person
         ON email_unioned.email=level_up_person.email
+    LEFT JOIN rally_person
+        ON email_unioned.email=rally_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
-    {{dbt_utils.group_by(n=40)}}
 
 ),
 
@@ -558,5 +636,4 @@ FROM coalesce_stage)
 
 SELECT * 
 FROM final
-
 

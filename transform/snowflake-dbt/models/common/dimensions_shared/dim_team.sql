@@ -2,7 +2,7 @@ WITH source AS (
 
   SELECT *
   FROM {{ ref('workday_supervisory_organizations_source') }}
-
+  QUALIFY ROW_NUMBER() OVER (PARTITION  BY team_id,DATE_TRUNC('day',valid_from) ORDER BY valid_from DESC) = 1
 ),
 
 team_data AS (
@@ -191,7 +191,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@lisvinueza",
-    updated_by="@michellecooper",
+    updated_by="@rakhireddy",
     created_date="2023-01-17",
-    updated_date="2023-10-18",
+    updated_date="2025-04-03",
  	) }}

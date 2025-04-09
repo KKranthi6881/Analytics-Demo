@@ -929,6 +929,19 @@ tables:
       , prohibited_outer_forks
       , default_membership_role
       FROM saml_providers
+  security_policy_requirements:
+    is_incremental: False
+    database_type: main
+    export_schema: "gitlab_com"
+    export_table: security_policy_requirements
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , compliance_framework_security_policy_id
+      , compliance_requirement_id
+      , namespace_id
+      FROM security_policy_requirements
   sentry_issues:
     is_incremental: False
     database_type: main
@@ -1008,7 +1021,7 @@ tables:
     advanced_metadata: true
     dbt_source_model: true
     is_incremental: False
-    database_type: main
+    database_type: secure
     export_schema: 'gitlab_com'
     export_table: 'vulnerability_reads'
     export_table_primary_key: id

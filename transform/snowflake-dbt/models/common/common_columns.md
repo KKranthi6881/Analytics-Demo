@@ -2813,6 +2813,12 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs feature_enablement_type %}
+
+Enablement type (`add_on` or `tier`) for the namespace that allow the user to use the tracked feature in Snowplow
+
+{% enddocs %}
+
 {% docs model_provider %}
 
 Source of the model (Amazon Q, self-hosted, etc.)
@@ -4674,5 +4680,11 @@ The ID of the GCP service that the usage is associated with.
 {% docs gcp_credit_description  %}
 
 The purpose or origin of the GCP credit
+
+{% enddocs %}
+
+{% docs executor_type %}
+
+Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
 
 {% enddocs %}

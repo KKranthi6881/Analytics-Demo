@@ -20,6 +20,16 @@ zuora_subscription AS (
 
 ),
 
+zuora_subscription_original AS (
+
+  SELECT *
+  FROM {{ ref('zuora_subscription_source') }}
+  WHERE is_deleted = FALSE
+    AND exclude_from_analysis IN ('False', '')
+    AND zuora_subscription_source.version = 1
+
+),
+
 joined AS (
 
   SELECT
@@ -28,7 +38,8 @@ joined AS (
     zuora_account_source.account_id                                                                                                                                                               AS dim_billing_account_id,
     zuora_subscription.invoice_owner_id                                                                                                                                                           AS dim_billing_account_id_invoice_owner_account,
     zuora_subscription.creator_account_id                                                                                                                                                         AS dim_billing_account_id_creator_account,
-    zuora_subscription.sfdc_opportunity_id                                                                                                                                                        AS dim_crm_opportunity_id,
+    zuora_subscription.sfdc_opportunity_id                                                                                                                                                        AS dim_crm_opportunity_id,  
+    zuora_subscription_original.sfdc_opportunity_id                                                                                                                                               AS dim_crm_opportunity_id_original,
     sfdc_customer_subscription_source.current_open_renewal_id                                                                                                                                     AS dim_crm_opportunity_id_current_open_renewal,
     sfdc_customer_subscription_source.closed_lost_renewal_id                                                                                                                                      AS dim_crm_opportunity_id_closed_lost_renewal,
     zuora_subscription.original_id                                                                                                                                                                AS dim_subscription_id_original,
@@ -59,7 +70,7 @@ joined AS (
       AS was_purchased_through_reseller,
     zuora_subscription.multi_year_deal_subscription_linkage,
     zuora_subscription.ramp_id,
-    COALESCE (ramp_id != '' OR (multi_year_deal_subscription_linkage != '' AND multi_year_deal_subscription_linkage IS NOT NULL AND multi_year_deal_subscription_linkage != 'Not a ramp'), FALSE) AS is_ramp,
+    COALESCE (zuora_subscription.ramp_id != '' OR (zuora_subscription.multi_year_deal_subscription_linkage != '' AND zuora_subscription.multi_year_deal_subscription_linkage IS NOT NULL AND zuora_subscription.multi_year_deal_subscription_linkage != 'Not a ramp'), FALSE) AS is_ramp,
 
     --Date Information
     zuora_subscription.subscription_start_date,
@@ -76,7 +87,7 @@ joined AS (
     term_end_date.fiscal_year                                                                                                                                                                     AS term_end_fiscal_year,
     COALESCE (term_start_date.fiscal_year = term_end_date.fiscal_year, FALSE)                                                                                                                     AS is_single_fiscal_year_term_subscription,
     CASE
-      WHEN LOWER(zuora_subscription.subscription_status) = 'active' AND subscription_end_date > CURRENT_DATE
+      WHEN LOWER(zuora_subscription.subscription_status) = 'active' AND zuora_subscription.subscription_end_date > CURRENT_DATE
         THEN DATE_TRUNC('month', DATEADD('month', zuora_subscription.current_term, zuora_subscription.subscription_end_date::DATE))
     END                                                                                                                                                                                           AS second_active_renewal_month,
     zuora_subscription.cancelled_date,
@@ -130,13 +141,15 @@ joined AS (
     ON zuora_subscription.created_by_id = prep_billing_account_user.zuora_user_id
   LEFT JOIN sfdc_customer_subscription_source
     ON zuora_subscription.subscription_id = sfdc_customer_subscription_source.current_zuora_subscription_id
+  LEFT JOIN zuora_subscription_original
+    ON zuora_subscription_original.original_id = zuora_subscription.original_id
 
 )
 
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@ischweickartDD",
-    updated_by="@mdrussell",
+    updated_by="@apiaseczna",
     created_date="2021-01-07",
-    updated_date="2024-11-05"
+    updated_date="2025-04-04"
 ) }}

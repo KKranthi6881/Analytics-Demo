@@ -189,11 +189,7 @@ combined_touchpoints AS (
     {{ utm_content_parsing('utm_content') }}
 
     bizible_marketing_channel,
-    CASE
-      WHEN dim_parent_campaign_id = '7014M000001dn8MQAQ' THEN 'Paid Social.LinkedIn Lead Gen'
-      WHEN bizible_ad_campaign_name = '20201013_ActualTechMedia_DeepMonitoringCI' THEN 'Sponsorship'
-      ELSE bizible_marketing_channel_path
-    END                                                                           AS bizible_marketing_channel_path,
+    IFF(bizible_ad_campaign_name = '20201013_ActualTechMedia_DeepMonitoringCI', 'Sponsorship', bizible_marketing_channel_path) AS bizible_marketing_channel_path,
     bizible_medium,
     bizible_referrer_page,
     bizible_referrer_page_raw,

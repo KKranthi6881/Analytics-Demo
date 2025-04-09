@@ -1030,6 +1030,8 @@ models:
         description: name of the linked subscription that renews the prior subscription in a lineage
       - name: zuora_renewal_subscription_name_slugify
         description: name of the linked subscription that renews the prior subscription in a lineage
+      - name: dim_crm_opportunity_id_original
+        description: dim_crm_opportunity_id of the first subscription version
       - name: renewal_term
         description: The length of the period for the subscription renewal term
       - name: renewal_term_period_type
@@ -1704,6 +1706,8 @@ models:
       - name: private_projects_minutes_cost_factor
       - name: cost_factor
         description: '{{ doc("cost_factor") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: prep_ci_stage
     description: '{{ doc("dim_ci_stage") }}'
@@ -2681,6 +2685,8 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -3412,6 +3418,7 @@ models:
       - name: time_to_first_response
       - name: next_steps
       - name: next_steps_date
+      - name: next_steps_history
       - name: is_deleted
       - name: contact_email
       - name: contact_fax

@@ -4,28 +4,7 @@
     })
 }}
 
-WITH dag_pipelines AS (
-
-  SELECT 
-      dim_ci_pipeline_id,
-      ci_pipeline_source,
-  FROM {{ ref('mart_ci_runner_activity') }}
-  WHERE scheduling_type = 1
-
-), pipeline_info AS (
-
-  SELECT
-    date_trunc('month', created_at)     AS reporting_month,
-    dim_ci_pipeline.dim_ci_pipeline_id,
-    dag_pipelines.ci_pipeline_source,
-  FROM {{ ref('dim_ci_pipeline') }}
-  LEFT JOIN dag_pipelines 
-    ON dim_ci_pipeline.dim_ci_pipeline_id = dag_pipelines.dim_ci_pipeline_id
-  WHERE date_trunc('month', created_at) < date_trunc('month', CURRENT_DATE)
-  GROUP BY ALL
-
-
-), pipeline_activity AS (
+WITH pipeline_activity AS (
 
   SELECT
     DATE_TRUNC('month',ci_build_started_at)::DATE                   AS reporting_month,
@@ -50,22 +29,20 @@ WITH dag_pipelines AS (
     ci_pipeline_source,
     ci_runner_machine_type,
     cost_factor,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
-    COUNT(DISTINCT fct_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
+    COUNT(DISTINCT mart_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
+    COUNT(DISTINCT mart_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
     SUM(ci_build_duration_in_s) / 60                                AS ci_build_minutes
-  FROM {{ ref('fct_ci_runner_activity') }}
+  FROM {{ ref('mart_ci_runner_activity') }}
   INNER JOIN {{ ref ('dim_ci_runner') }}
-    ON fct_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
+    ON mart_ci_runner_activity.dim_ci_runner_id = dim_ci_runner.dim_ci_runner_id
   INNER JOIN {{ ref ('dim_namespace') }}
-    ON fct_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
+    ON mart_ci_runner_activity.dim_namespace_id = dim_namespace.dim_namespace_id
   INNER JOIN {{ ref('prep_gitlab_dotcom_plan') }}
-    ON fct_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
-  INNER JOIN pipeline_info
-    ON fct_ci_runner_activity.dim_ci_pipeline_id = pipeline_info.dim_ci_pipeline_id
+    ON mart_ci_runner_activity.dim_plan_id = prep_gitlab_dotcom_plan.dim_plan_id
   WHERE ci_build_started_at >= '2020-01-01'
     AND ci_build_finished_at IS NOT NULL
-    AND namespace_is_internal = FALSE
-    AND namespace_creator_is_blocked = FALSE
+    AND dim_namespace.namespace_is_internal = FALSE
+    AND dim_namespace.namespace_creator_is_blocked = FALSE
   GROUP BY ALL
 
 ), purchased_minutes AS (
@@ -130,6 +107,6 @@ WITH dag_pipelines AS (
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2024-01-02",
-    updated_date="2025-03-13"
+    updated_date="2025-03-26"
 ) }}
 

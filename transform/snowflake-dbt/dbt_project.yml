@@ -301,6 +301,9 @@ models:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
 
+      gitlab_bigquery:
+        +schema: gitlab_bigquery
+
       gcp_billing:
         +materialized: table
         +schema: gcp_billing

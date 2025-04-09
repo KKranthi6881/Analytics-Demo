@@ -92,7 +92,7 @@ python zendesk/src/zendesk_tickets_audits_extract.py \\
 
 extract_tickets_task = KubernetesPodOperator(
     **gitlab_defaults,
-    image=DATA_IMAGE,
+    image=DATA_IMAGE_3_10,
     task_id="extract_zendesk_tickets",
     name="extract_zendesk_tickets",
     secrets=[

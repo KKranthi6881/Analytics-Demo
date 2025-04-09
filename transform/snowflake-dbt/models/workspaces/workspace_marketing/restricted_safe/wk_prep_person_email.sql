@@ -103,7 +103,6 @@
         zoominfo_contact_state,
         zoominfo_mobile_phone_number,
         zoominfo_phone_number,
-        NULL AS cognism id,
         NULL AS cognism_city,
         NULL AS cognism_country,
         NULL AS cognism_state
@@ -146,7 +145,6 @@
         zoominfo_contact_state,
         zoominfo_mobile_phone_number,
         zoominfo_phone_number,
-        cognism id,
         cognism_city,
         cognism_country,
         cognism_state
@@ -603,7 +601,6 @@
         crm_person.zoominfo_contact_state AS zoominfo_contact_state_sfdc,
         crm_person.zoominfo_mobile_phone_number AS zoominfo_mobile_phone_number_sfdc,
         crm_person.zoominfo_phone_number AS zoominfo_phone_number_sfdc,
-        crm_person.cognism_id AS cognism_id_sfdc,
         crm_person.cognism_city AS cognism_city_sfdc,
         crm_person.cognism_country AS cognism_country_sfdc,
         crm_person.cognism_state AS cognism_state_sfdc,

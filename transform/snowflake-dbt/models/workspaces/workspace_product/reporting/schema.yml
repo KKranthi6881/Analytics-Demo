@@ -131,3 +131,5 @@ models:
         description: ' {{ doc("model_name") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'

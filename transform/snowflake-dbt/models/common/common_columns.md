@@ -2813,6 +2813,12 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs feature_enablement_type %}
+
+Enablement type (`add_on` or `tier`) for the namespace that allow the user to use the tracked feature in Snowplow
+
+{% enddocs %}
+
 {% docs model_provider %}
 
 Source of the model (Amazon Q, self-hosted, etc.)

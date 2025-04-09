@@ -116,7 +116,8 @@ first_actions AS ( -- first event in the duo workflow
     event_action AS first_action,
     behavior_at AS first_timestamp,
     ultimate_parent_namespace_id,
-    duo_workflow_request_category
+    IFF(duo_workflow_request_category IN ('GitLabWorkflow', 'Workflow'), 'software_development', duo_workflow_request_category)
+          AS duo_workflow_request_category
   FROM duo_workflow_events
   QUALIFY ROW_NUMBER() OVER (PARTITION BY workflow_id ORDER BY behavior_at ASC) = 1
 

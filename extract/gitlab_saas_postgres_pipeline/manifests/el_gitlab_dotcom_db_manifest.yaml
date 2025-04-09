@@ -1854,7 +1854,7 @@ tables:
       WHERE created_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   milestones:
-    additional_filtering: AND start_date NOT IN ('2026-01-02 BC')
+    additional_filtering: AND start_date NOT IN ('2026-01-02 BC', '2026-01-17 BC')
     dbt_source_model: true
     deletes_exempt: True
     is_incremental: True

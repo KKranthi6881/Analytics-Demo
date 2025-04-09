@@ -316,6 +316,8 @@ gitlab-com/gl-infra/customersdot-ansible,26392061
 gitlab-org/ruby/gems/tanuki_emoji,27628435
 gitlab-org/opstrace/opstrace,32149347
 gitlab-org/opstrace/opstrace-ui,32189602
+gitlab-org/analytics-section/platform-insights/core,67573013
+gitlab-org/analytics-section/platform-insights/data-insights-platform-sandbox,67628904
 gitlab-org/analytics-section/product-intelligence/snowplow-pseudonymization,28496898
 gitlab-org/analytics-section/product-intelligence/metric-dictionary,27919014, @timzallmann
 gitlab-org/analytics-section/product-analytics/devkit,37877679

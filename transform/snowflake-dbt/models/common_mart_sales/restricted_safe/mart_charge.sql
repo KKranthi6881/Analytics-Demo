@@ -88,6 +88,7 @@
       dim_subscription.subscription_status                                            AS subscription_status,
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
+      dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.auto_renew_native_hist,
@@ -284,7 +285,7 @@
 {{ dbt_audit(
     cte_ref="mart_charge",
     created_by="@iweeks",
-    updated_by="@mdrussell",
+    updated_by="@apiaseczna",
     created_date="2021-06-07",
-    updated_date="2024-12-03"
+    updated_date="2025-04-05"
 ) }}

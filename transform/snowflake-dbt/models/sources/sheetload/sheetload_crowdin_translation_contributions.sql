@@ -5,7 +5,7 @@ WITH source AS (
 ), renamed AS (
 
   SELECT 
-    USERNAME::VARCHAR       AS username,
+    USER_NAME::VARCHAR       AS user_name,
     LANGUAGE_ID::VARCHAR    AS language_id,
     MONTH::VARCHAR          AS month,
     UNIT::VARCHAR           AS unit,

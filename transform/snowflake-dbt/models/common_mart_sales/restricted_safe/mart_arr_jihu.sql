@@ -30,6 +30,11 @@ WITH dim_billing_account AS (
   SELECT *
   FROM {{ ref('dim_subscription') }}
 
+), dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
 ), fct_mrr AS (
 
   SELECT
@@ -100,6 +105,7 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
       dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
+      dim_subscription.dim_crm_opportunity_id_original                                AS dim_crm_opportunity_id_original,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -143,10 +149,14 @@ WITH dim_billing_account AS (
       fct_mrr.unit_of_measure                                                         AS unit_of_measure,
       fct_mrr.mrr                                                                     AS mrr,
       fct_mrr.arr                                                                     AS arr,
-      fct_mrr.quantity                                                                AS quantity
+      fct_mrr.quantity                                                                AS quantity,
+      --opportunity information
+      dim_crm_opportunity.order_type
     FROM fct_mrr
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
+    LEFT JOIN dim_crm_opportunity
+      ON dim_crm_opportunity.dim_crm_opportunity_id = dim_subscription.dim_crm_opportunity_id
     INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr.dim_product_detail_id
     INNER JOIN dim_billing_account

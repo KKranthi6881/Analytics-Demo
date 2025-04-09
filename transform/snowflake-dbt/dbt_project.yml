@@ -791,6 +791,7 @@ models:
         restricted:
           +materialized: view
           +schema: restricted_workspace_people
+          +tags: ["restricted_people"]
 
     # ------------------
     # Marts

@@ -1,11 +1,16 @@
--- Query to compare SUM of a measure column grouped by a dimension between two models
+-- Query to compare the SUM of a measure column grouped by a dimension between two models
 -- This helps identify discrepancies of aggregations within specific categories or segments
 
--- Replace the variables below with your desired paths and field to sum as well as what to group by 
+-- Example output
+-- GROUP_NAME	NEW_SUM	PROD_SUM	SUM_DIFFERENCE	PERCENTAGE_DIFFERENCE
+-- SEGMENT_A	xxxxxx	xxxxxx	xxxxx	0.2 
+-- SEGMENT_B	xxxxxx	xxxxxx	xxxxx	0.1 
 
+
+-- Replace the variables below with your desired paths and field to sum as well as what to group by 
 SET (model_a, model_b, measure_column, group_by_column) = (
-    'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
-    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
+    'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY',
+    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY',
     'net_arr',
     'report_segment'
 );

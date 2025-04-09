@@ -1,10 +1,15 @@
 -- Compare total row counts between two models
--- This query helps validate if the same number of records exist in both tables
+-- This query helps validate if the same number of records exists in both tables
+
+-- Example output
+-- NEW_COUNT	PRODUCTION_COUNT	ABSOLUTE_DIFFERENCE	PERCENTAGE_DIFFERENCE
+-- 488262	488622	360	0.07
+
 
 -- Replace the variables below with your desired paths of models to compare row counts
 SET (model_a, model_b) = (
-    '"23192-FCT-CRM-OPPORTUNITY-V2-MIGRATION-MART-CRM-OPPORTUNITY-STAMPED-HIERARCHY-HIST_PROD".RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
-    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST'
+    'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY',
+    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY'
 );
 
 -- Calculate row counts for each model

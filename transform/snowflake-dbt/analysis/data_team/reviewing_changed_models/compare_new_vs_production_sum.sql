@@ -1,9 +1,13 @@
 -- Query to only compare SUM of a measure in production and new schema
 
+-- Example output
+-- NEW_SUM	PRODUCTION_SUM	DIFFERENCE	PERCENTAGE_DIFFERENCE
+-- xxxxx	xxxxxx	xxxx	0.29
+
 -- Replace the variables below with your desired paths and field to sum
 SET (model_a, model_b, measure_column) = (
-    'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
-    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
+    'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY',
+    'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY',
     'net_arr'
 );
 

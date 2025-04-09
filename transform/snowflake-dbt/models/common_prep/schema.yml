@@ -1706,6 +1706,8 @@ models:
       - name: private_projects_minutes_cost_factor
       - name: cost_factor
         description: '{{ doc("cost_factor") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: prep_ci_stage
     description: '{{ doc("dim_ci_stage") }}'

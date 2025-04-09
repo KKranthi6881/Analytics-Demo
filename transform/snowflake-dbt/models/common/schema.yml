@@ -3175,6 +3175,8 @@ models:
       - name: dim_ci_stage_id
       - name: scheduling_type
         description: '{{ doc("scheduling_type") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: dim_issue
     description: '{{ doc("dim_issue") }}'

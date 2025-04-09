@@ -4682,3 +4682,9 @@ The ID of the GCP service that the usage is associated with.
 The purpose or origin of the GCP credit
 
 {% enddocs %}
+
+{% docs executor_type %}
+
+Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
+
+{% enddocs %}

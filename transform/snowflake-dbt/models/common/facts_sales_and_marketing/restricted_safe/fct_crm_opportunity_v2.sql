@@ -10,7 +10,6 @@
     ('dim_deal_path', 'dim_deal_path'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
-    ('sales_rep', 'dim_crm_user'),
     ('sales_rep', 'dim_crm_user')
 
 ]) }},

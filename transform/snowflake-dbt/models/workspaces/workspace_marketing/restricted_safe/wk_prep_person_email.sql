@@ -75,7 +75,7 @@
         contact_email AS email,
         account_id AS dim_crm_account_id,
         CASE 
-          WHEN zoominfo_company_id IS NOT NULL
+          WHEN zoominfo_contact_id IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_zoominfo_enriched,

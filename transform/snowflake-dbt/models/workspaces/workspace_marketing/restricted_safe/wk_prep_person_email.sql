@@ -49,6 +49,7 @@
         country,
         postal_code,
         city,
+        COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive,
         created_at::DATE AS created_date
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
@@ -75,7 +76,7 @@
         contact_email AS email,
         account_id AS dim_crm_account_id,
         CASE 
-          WHEN zoominfo_contact_id IS NOT NULL
+          WHEN zoominfo_company_id IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_zoominfo_enriched,
@@ -95,8 +96,9 @@
         mailing_address AS street,
         mobile_phone AS phone,
         contact_title AS job_title,
+<<<<<<< HEAD
         has_opted_out_email AS is_opted_out,
-        inactive_contact AS is_no_longer_at_company_sfdc
+        inactive_contact AS is_inactive
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -129,8 +131,9 @@
         street,
         zoominfo_phone_number AS phone,
         title AS job_title,
+<<<<<<< HEAD
         has_opted_out_email AS is_opted_out,
-        inactive_lead AS is_no_longer_at_company_sfdc
+        inactive_lead AS is_inactive
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
@@ -575,12 +578,12 @@
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
-        crm_person.is_no_longer_at_company_sfdc,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         crm_person.is_zoominfo_enriched,
         crm_person.is_cognism_enriched,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
+        marketo_person.is_marketo_person_inactive,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
         commonroom_person.commonroom_id,
@@ -588,12 +591,10 @@
         gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
         zuora_person.zuora_contact_id,
-        zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
         customer_dot_person.customer_dot_person_id,
         IFF(customer_dot_person.email IS NOT NULL, TRUE, FALSE) AS is_in_customerdot,
         zendesk_person.zendesk_person_id,
-        zendesk_person.zendesk_company_id,
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,

@@ -1,40 +1,43 @@
 -- Query to compare SUM of a measure column grouped by a dimension between two models
+-- This helps identify discrepancies of aggregations within specific categories or segments
 
-set (model_a, model_b, measure_column, group_by_column) = (
+-- Replace the variables below with your desired paths and field to sum as well as what to group by 
+
+SET (model_a, model_b, measure_column, group_by_column) = (
     'DNEL_PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
     'PROD.RESTRICTED_SAFE_COMMON_MART_SALES.MART_CRM_OPPORTUNITY_STAMPED_HIERARCHY_HIST',
     'net_arr',
     'report_segment'
-    
 );
 
-with model_a_counts as (
-    select 
-        COALESCE(identifier($group_by_column), 'UNKNOWN') as group_value,
-        -- count(*) as row_count,
-        sum(identifier($measure_column)) as measure_sum
-    from identifier($model_a)
-    group by 1
+-- Calculate grouped sums for first model
+WITH model_a_counts AS (
+    SELECT 
+        COALESCE(TRIM(identifier($group_by_column)), 'UNKNOWN') AS group_value,
+        SUM(identifier($measure_column)) AS measure_sum
+    FROM identifier($model_a)
+    GROUP BY 1
 ),
-model_b_counts as (
-    select 
-        COALESCE(identifier($group_by_column), 'UNKNOWN') as group_value,
-        -- count(*) as row_count,
-        sum(identifier($measure_column)) as measure_sum
-    from identifier($model_b)
-    group by 1
+-- Calculate grouped sums for second model
+model_b_counts AS (
+    SELECT 
+        COALESCE(TRIM(identifier($group_by_column)), 'UNKNOWN') AS group_value,
+        SUM(identifier($measure_column)) AS measure_sum
+    FROM identifier($model_b)
+    GROUP BY 1
 )
 
-select 
-    coalesce(a.group_value, b.group_value) as kpi_name,
-    nvl(a.measure_sum, 0) as new_sum,
-    nvl(b.measure_sum, 0) as prod_sum,
-    nvl(b.measure_sum, 0) - nvl(a.measure_sum, 0) as sum_difference,
-    case 
-        when nvl(a.measure_sum, 0) = 0 then null
-        else round((nvl(b.measure_sum, 0) - nvl(a.measure_sum, 0)) / nullif(a.measure_sum, 0) * 100, 4)
-    end as percentage_difference
-from model_a_counts a
-full outer join model_b_counts b on 
+-- Compare the sums with differences for each group
+SELECT 
+    COALESCE(a.group_value, b.group_value) AS kpi_name,
+    NVL(a.measure_sum, 0) AS new_sum,
+    NVL(b.measure_sum, 0) AS prod_sum,
+    NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0) AS sum_difference,
+    CASE 
+        WHEN NVL(a.measure_sum, 0) = 0 THEN NULL
+        ELSE ROUND((NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0)) / NULLIF(a.measure_sum, 0) * 100, 4)
+    END AS percentage_difference
+FROM model_a_counts a
+FULL OUTER JOIN model_b_counts b ON 
     COALESCE(TRIM(a.group_value), 'UNKNOWN') = COALESCE(TRIM(b.group_value), 'UNKNOWN')
-order by abs(percentage_difference) desc nulls last, abs(sum_difference) desc;
+ORDER BY ABS(percentage_difference) DESC NULLS LAST, ABS(sum_difference) DESC;

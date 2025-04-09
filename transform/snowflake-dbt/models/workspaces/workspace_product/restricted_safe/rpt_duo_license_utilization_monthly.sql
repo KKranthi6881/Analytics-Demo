@@ -53,7 +53,7 @@ all_duo_monthly_seats AS (
   LEFT JOIN dim_crm_account AS acct
     ON arr.dim_crm_account_id = acct.dim_crm_account_id
   WHERE arr_month BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
-    AND LOWER(product_rate_plan_name) LIKE '%duo%'
+    AND LOWER(product_rate_plan_charge_name) LIKE '%duo%'
   GROUP BY ALL
 
 ),

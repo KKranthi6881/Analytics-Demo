@@ -34,6 +34,7 @@ base AS (
         CASE
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
+            WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Subscription'
             ELSE NULL
         END AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
         CASE 

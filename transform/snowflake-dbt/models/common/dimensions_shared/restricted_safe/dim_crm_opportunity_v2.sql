@@ -1,18 +1,32 @@
 {{ config(
-    tags=["six_hourly"]
+    tags=["six_hourly"],
+    materialized="incremental",
+    unique_key="dim_crm_opportunity_id",
+    on_schema_change="sync_all_columns"
 ) }}
-
 
 WITH prep_crm_opportunity AS (
 
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
-    WHERE is_live = TRUE
+    {% if is_incremental() %}
+    -- On incremental runs, only process records updated since the last run
+    WHERE dbt_updated_at >= DATEADD(DAY, -1, CURRENT_DATE())
+    {% endif %}
 
-), distinct_values AS (
+),
+
+{% if is_incremental() %}
+-- On incremental runs, get existing records from the target table
+existing_records AS (
+    SELECT *
+    FROM {{ this }}
+),
+{% endif %}
+
+distinct_values AS (
 
   SELECT DISTINCT
-
     -- Primary Key
     dim_crm_opportunity_id,  
 
@@ -36,6 +50,7 @@ WITH prep_crm_opportunity AS (
     next_steps,
     competitors,
     solutions_to_be_replaced,
+    professional_services_value,
     edu_services_value,
     investment_services_value,
     primary_solution_architect,
@@ -68,8 +83,7 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
-    -- Reporting segments
-    sales_segment,
+    -- user hierarchy (TBD if we should instead get this straigh from dim_crm_user_hierarchy)
     parent_crm_account_geo,
     crm_account_owner_sales_segment,
     crm_account_owner_geo,
@@ -98,7 +112,6 @@ WITH prep_crm_opportunity AS (
     crm_opp_owner_role_level_4,
     crm_opp_owner_role_level_5,
  
-
     -- Opportunity Owner Stamped fields at date of Sales Accepted Opportunity
     crm_opp_owner_stamped_name,
     crm_account_owner_stamped_name,
@@ -110,7 +123,7 @@ WITH prep_crm_opportunity AS (
     sao_crm_opp_owner_segment_region_stamped_grouped,
     sao_crm_opp_owner_sales_segment_geo_region_area_stamped,
     crm_opp_owner_user_role_type_stamped,
-    crm_opp_owner_sales_segment_geo_region_area_stamped
+    crm_opp_owner_sales_segment_geo_region_area_stamped,
 
     -- VSA fields
     vsa_readout,
@@ -119,8 +132,24 @@ WITH prep_crm_opportunity AS (
     vsa_status,
     vsa_end_date
 
-  FROM prep_crm_opportunity
+  FROM  prep_crm_opportunity
 
+),
+
+final AS (
+    {% if is_incremental() %}
+    -- Incremental approach: merge existing records with new/changed records
+    SELECT * FROM existing_records
+    WHERE dim_crm_opportunity_id NOT IN (SELECT dim_crm_opportunity_id FROM distinct_values)
+    
+    UNION ALL
+    
+    SELECT * FROM distinct_values
+    {% else %}
+    -- Full refresh approach: use all distinct values
+    SELECT * FROM distinct_values
+    {% endif %}
 )
+
 SELECT *
-FROM distinct_values
+FROM final

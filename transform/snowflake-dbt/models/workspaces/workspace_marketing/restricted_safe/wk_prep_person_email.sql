@@ -95,7 +95,17 @@
         mailing_address AS street,
         mobile_phone AS phone,
         contact_title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        NULL AS zoominfo_contact_id,
+        zoominfo_contact_city,
+        zoominfo_contact_country,
+        zoominfo_contact_state,
+        zoominfo_mobile_phone_number,
+        zoominfo_phone_number,
+        NULL AS cognism id,
+        NULL AS cognism_city,
+        NULL AS cognism_country,
+        NULL AS cognism_state
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -128,7 +138,17 @@
         street,
         zoominfo_phone_number AS phone,
         title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        zoominfo_contact_id,
+        zoominfo_contact_city,
+        zoominfo_contact_country,
+        zoominfo_contact_state,
+        zoominfo_mobile_phone_number,
+        zoominfo_phone_number,
+        cognism id,
+        cognism_city,
+        cognism_country,
+        cognism_state
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
@@ -574,8 +594,18 @@
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
         crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
-        crm_person.is_zoominfo_enriched,
-        crm_person.is_cognism_enriched,
+        crm_person.is_zoominfo_enriched AS is_zoominfo_enriched_sfdc,
+        crm_person.is_cognism_enriched AS is_cognism_enriched_sfdc,
+        crm_person.zoominfo_contact_id AS zoominfo_contact_id_sfdc,
+        crm_person.zoominfo_contact_city AS zoominfo_contact_city_sfdc,
+        crm_person.zoominfo_contact_country AS zoominfo_contact_country_sfdc,
+        crm_person.zoominfo_contact_state AS zoominfo_contact_state_sfdc,
+        crm_person.zoominfo_mobile_phone_number AS zoominfo_mobile_phone_number_sfdc,
+        crm_person.zoominfo_phone_number AS zoominfo_phone_number_sfdc,
+        crm_person.cognism_id AS cognism_id_sfdc,
+        crm_person.cognism_city AS cognism_city_sfdc,
+        crm_person.cognism_country AS cognism_country_sfdc,
+        crm_person.cognism_state AS cognism_state_sfdc,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
         iterable_person.iterable_user_fivetran_id,

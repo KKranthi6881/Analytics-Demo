@@ -49,11 +49,7 @@ snapshot_dates_qtd AS (
 
   SELECT
     dim_crm_account_daily_snapshot.dim_crm_account_id,
-    CASE
-      WHEN dim_crm_account_daily_snapshot.bdr_prospecting_status = 'Actively Working'
-        THEN TRUE
-        ELSE FALSE
-IFF(dim_crm_account_daily_snapshot.bdr_prospecting_status = 'Actively Working', TRUE, FALSE) AS is_actively_working_bdr_status,
+    IFF(dim_crm_account_daily_snapshot.bdr_prospecting_status = 'Actively Working', TRUE, FALSE) AS is_actively_working_bdr_status,
     dim_crm_account_daily_snapshot.six_sense_account_buying_stage,
     dim_crm_account_daily_snapshot.snapshot_date
   FROM dim_crm_account_daily_snapshot

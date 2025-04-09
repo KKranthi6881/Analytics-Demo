@@ -7,7 +7,6 @@
     ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
     ('dim_order_type','dim_order_type'),
     ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
-    ('dim_deal_path', 'dim_deal_path'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
     ('sales_rep', 'dim_crm_user')

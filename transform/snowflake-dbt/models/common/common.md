@@ -122,7 +122,17 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 
 {% docs dim_crm_opportunity_deal %}
-Contains information on sales opportunities related to deal size and category.
+Contains information on sales opportunities related to deal size and category, creating a dimension table with unique combinations of CRM opportunity deal fields.
+
+How it works:
+
+Source filtering: On incremental runs, only processes opportunities updated within the last day
+Distinct value extraction: Selects unique combinations of all deal-related fields
+Surrogate key generation: Creates a hash key for each combination of deal attributes
+Incremental loading:
+
+For incremental runs: Only inserts combinations not already in the target table
+For full runs: Loads all distinct combinations plus a "Missing" record for referential integrity
 
 {% enddocs %}
 
@@ -139,12 +149,32 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% docs dim_crm_opportunity_partner %}
 
-Contains information about partners that assisted in either bringing in or closing an opportunity.
+Contains information about partners that assisted in either bringing in or closing an opportunity, creating a dimension table with unique combinations of CRM opportunity partner fields.
+
+How it works:
+
+1. Source filtering: On incremental runs, only processes opportunities updated within the last day
+2. Distinct value extraction: Selects unique combinations of all partner-related fields
+3. Surrogate key generation: Creates a hash key for each combination of partner attributes
+4. Incremental loading:
+
+For incremental runs: Only inserts combinations not already in the target table.
+For full runs: Loads all distinct combinations plus a "Missing" record for referential integrity.
 
 {% enddocs %}
 
 {% docs dim_crm_opportunity_source_and_path %}
-Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source, creating a dimension table with unique combinations of CRM opportunity source and path fields.
+
+How it works:
+
+1. Source filtering: On incremental runs, only processes opportunities updated within the last day
+2. Distinct value extraction: Selects unique combinations of all source and path fields
+3. Surrogate key generation: Creates a hash key for each combination of source and path attributes
+4. Incremental loading:
+  - For incremental runs: Only inserts combinations not already in the target table
+  - For full runs: Loads all distinct combinations plus a "Missing" record for referential integrity
+
 
 {% enddocs %}
 

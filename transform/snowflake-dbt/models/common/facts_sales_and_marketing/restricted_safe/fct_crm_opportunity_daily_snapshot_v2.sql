@@ -37,6 +37,7 @@ prep_crm_opportunity AS (
     AND dbt_updated_at >= (CURRENT_DATE - 1)
 
     {% endif %}
+    LIMIT 10000
 
 ),
 

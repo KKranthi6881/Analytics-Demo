@@ -861,22 +861,22 @@ SELECT
         THEN 'organic video'
         WHEN source IS NOT NULL AND LOWER(medium) = 'referral'
         THEN 'referral'
-        WHEN medium = 'referral'
-          AND (LOWER(source) LIKE '%chatgpt.com%'
-            OR LOWER(source) LIKE '%perplexity%'
-            OR LOWER(source) LIKE '%edgepilot%'
-            OR LOWER(source) LIKE '%edgeservices%'
-            OR LOWER(source) LIKE '%copilot.microsoft.com%'
-            OR LOWER(source) LIKE '%openai.com%'
-            OR LOWER(source) LIKE '%gemini.google.com%'
-            OR LOWER(source) LIKE '%nimble.ai%'
-            OR LOWER(source) LIKE '%iask.ai%'
-            OR LOWER(source) LIKE '%claude.ai%'
-            OR LOWER(source) LIKE '%aitastic.app%'
-            OR LOWER(source) LIKE '%bnngpt.com%'
-            OR LOWER(source) LIKE '%writesonic.com%'
-            OR LOWER(source) LIKE '%copy.ai%'
-            OR LOWER(source) LIKE '%chat-gpt.org%')
+        WHEN LOWER(medium) = 'referral'
+          AND (CONTAINS(LOWER(source), 'chatgpt.com')
+            OR CONTAINS(LOWER(source), 'perplexity')
+            OR CONTAINS(LOWER(source), 'edgepilot')
+            OR CONTAINS(LOWER(source), 'edgeservices')
+            OR CONTAINS(LOWER(source), 'copilot.microsoft.com')
+            OR CONTAINS(LOWER(source), 'openai.com')
+            OR CONTAINS(LOWER(source), 'gemini.google.com')
+            OR CONTAINS(LOWER(source), 'nimble.ai')
+            OR CONTAINS(LOWER(source), 'iask.ai')
+            OR CONTAINS(LOWER(source), 'claude.ai')
+            OR CONTAINS(LOWER(source), 'aitastic.app')
+            OR CONTAINS(LOWER(source), 'bnngpt.com')
+            OR CONTAINS(LOWER(source), 'writesonic.com')
+            OR CONTAINS(LOWER(source), 'copy.ai')
+            OR CONTAINS(LOWER(source), 'chat-gpt.org'))
           THEN 'AI Referral'
         WHEN source IS NOT NULL
             OR LOWER(source) = 'other'

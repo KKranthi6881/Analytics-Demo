@@ -71,6 +71,7 @@ Run the following CI Jobs on the MR:
 
 * [ ] `❄️ Snowflake: clone_raw_sheetload`
 * [ ] `Extract: sheetload`
+   * Use `RAW_DB` with the `DEV` variable.
 * [ ] `⚙️ dbt Run: build_changes`
    * Use `RAW_DB` with the `DEV` variable.
 

@@ -3175,6 +3175,8 @@ models:
       - name: dim_ci_stage_id
       - name: scheduling_type
         description: '{{ doc("scheduling_type") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: dim_issue
     description: '{{ doc("dim_issue") }}'
@@ -5510,6 +5512,8 @@ models:
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
+      - name: it_spend
+        description: The size of the IT budget for the account
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -6511,7 +6515,7 @@ models:
             description: '{{ doc("dim_crm_current_account_set_area_id") }}'
           - name: dim_crm_current_account_set_business_unit_id
             description: '{{ doc("dim_crm_current_account_set_business_unit_id") }}'
-          - name: dim_sales_qualified_source_id_unmodified
+          - name: dim_sales_qualified_source_id_simplified
             description: In order to join to FY26 targets some grouping was done to sales_qualified_source. This is the original ID to get the granular values from dim_sales_qualified_source.
           - name: sfdc_contact_id
             description: the contact id from the fist contact by opportunity contact role created date for the given opportunity record
@@ -8285,6 +8289,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8580,6 +8586,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8875,6 +8883,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -9270,6 +9280,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -9539,6 +9551,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -9811,6 +9825,8 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'

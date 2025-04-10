@@ -1,4 +1,5 @@
 brew update
+brew install xz
 brew install pyenv
 pyenv install 3.10.3
 pyenv global 3.10.3

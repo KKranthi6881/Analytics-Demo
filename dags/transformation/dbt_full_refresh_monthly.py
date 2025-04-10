@@ -87,8 +87,8 @@ default_args = {
 
 # Create the DAG
 dag = DAG(
-    "dbt_full_refresh_weekly",
-    description="This DAG runs weekly on sunday running full refresh of all the model",
+    "dbt_full_refresh_monthly",
+    description="This DAG runs monthly on the first Sunday of the month and runs a full refresh of all dbt models.",
     default_args=default_args,
     schedule_interval="45 8 * * SUN#1",
     catchup=False,

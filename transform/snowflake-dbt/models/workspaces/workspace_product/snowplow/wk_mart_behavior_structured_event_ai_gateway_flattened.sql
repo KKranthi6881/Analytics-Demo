@@ -287,6 +287,7 @@ Filters:
     flattened_with_installation_id.model_engine,
     flattened_with_installation_id.model_name,
     flattened_with_installation_id.model_provider,
+    flattened_with_installation_id.feature_enablement_type,
 
     -- user attributes
     flattened_with_installation_id.user_country,

@@ -1,3 +1,4 @@
+'''
 import os
 from datetime import datetime, timedelta
 
@@ -131,3 +132,4 @@ purge_dev_schemas = KubernetesPodOperator(
     tolerations=get_toleration("extraction"),
     dag=dag,
 )
+'''

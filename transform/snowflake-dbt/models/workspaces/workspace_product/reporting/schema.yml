@@ -133,3 +133,5 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: is_internal_usage_any
+        description: True if user is a member of the GitLab.com group or if the enabling product entity is identified as internal based on a manually maintained list of namespaces and installations.  

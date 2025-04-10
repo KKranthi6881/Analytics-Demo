@@ -37,7 +37,7 @@ prep_crm_opportunity AS (
     AND dbt_updated_at >= (CURRENT_DATE - 1)
 
     {% endif %}
-    LIMIT 100
+
 ),
 
 final AS (
@@ -290,7 +290,7 @@ final AS (
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.created_in_snapshot_quarter_net_arr,
     prep_crm_opportunity.created_in_snapshot_quarter_deal_count,
-    
+
     -- Deal & Logo Counts
     new_logo_count,
     calculated_deal_count,

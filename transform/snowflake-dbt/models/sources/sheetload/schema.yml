@@ -678,5 +678,5 @@ models:
     - name: company_domain
     - name: cleaned_company_domain
     - name: dim_crm_account_id
-- name: sheetload_crowdin_translation_contributions
+- name: sheetload_crowdin_translation_contributions_source
   description: crowdin_translation_contributions

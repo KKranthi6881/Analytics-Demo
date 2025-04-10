@@ -243,3 +243,5 @@ models:
           description: ' {{ doc("model_provider") }}'
         - name: resolution_strategy
           description: ' {{ doc("total_tokens") }}'
+        - name: feature_enablement_type
+          description: ' {{ doc("feature_enablement_type") }}'

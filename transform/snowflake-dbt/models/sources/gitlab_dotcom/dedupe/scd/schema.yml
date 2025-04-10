@@ -21,3 +21,5 @@ models:
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
   - name: gitlab_dotcom_approval_project_rules_protected_branches_dedupe_source
     description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'
+  - name: gitlab_dotcom_security_policy_requirements_dedupe_source
+    description: '{{ doc("gitlab_dotcom_dedupe_docs") }}'

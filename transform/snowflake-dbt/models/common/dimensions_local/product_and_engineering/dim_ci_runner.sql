@@ -40,7 +40,8 @@ WITH prep_ci_runner AS (
     ci_runner_type,
     ci_runner_type_summary,
     public_projects_minutes_cost_factor,
-    private_projects_minutes_cost_factor
+    private_projects_minutes_cost_factor,
+    executor_type
 
   FROM {{ ref('prep_ci_runner') }}
 
@@ -51,5 +52,5 @@ WITH prep_ci_runner AS (
     created_by="@snalamaru",
     updated_by="@michellecooper",
     created_date="2021-06-23",
-    updated_date="2025-01-10"
+    updated_date="2025-04-04"
 ) }}

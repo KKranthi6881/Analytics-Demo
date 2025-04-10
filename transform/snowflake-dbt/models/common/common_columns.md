@@ -1449,6 +1449,14 @@ An attribute of an opportunity to designate what type or order it is. This is st
 
 An attribute of an opportunity to designate what type or order it is. This is stamped on the close date of the opportunity. In its latest version, Order Type has logic incorporated to filter out additional CI Minutes and credits as First Order, per the [Salesforce Documentation](https://gitlab.my.salesforce.com/00N4M00000Ib7ly?setupid=OpportunityFields).
 
+With the updated definition of `new_logo_count` in FY26, a calculation is introduced to the existing order_type:
+- If `order_type` is '1. New - First Order', but `new_logo_count` is 0, the (calculated) `order_type` becomes '7. PS / Other'. These cases represent EDU/OSS Opportunities or Opportunities with `opportunity_category` = 'Decommission'.
+- If `new_logo_count` is not 0, the (calculated) `order_type` becomes '1. New - First Order',  regardless of the original `order_type` value.
+
+This change ensures consistency between order_type and new_logo_count, allowing order_type = '1. New - First Order' to align properly.
+
+For more information on the FY26 new_logo_count definition change, please refer to the [First Orders in FY26](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/) Internal Handbook page.
+
 {% enddocs %}
 
 {% docs dim_sales_funnel_kpi_sk %}

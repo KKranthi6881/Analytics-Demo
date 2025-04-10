@@ -966,6 +966,158 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
 
+    -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
+    -- FO open 1+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos,
+    -- FO open 3+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos,
+    -- FO open 4+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos,
+    -- FO pipegen count
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated,
+    -- FO bookings count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals,
+    -- FO open 1+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline,
+    -- FO open 3+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline,
+    -- FO open 4+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline,
+    -- FO pipegen sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated,
+    -- FO bookings sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings,
+
+    -- First Order in snapshot quarter fields
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 

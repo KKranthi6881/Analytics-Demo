@@ -114,12 +114,12 @@
       dim_crm_opportunity_source_and_path.generated_source,
       dim_crm_opportunity.churn_contraction_type,
       dim_crm_opportunity.churn_contraction_net_arr_bucket,
-      fct_crm_opportunity.dim_crm_user_id AS owner_id,
+      fct_crm_opportunity.dim_crm_user_id                           AS owner_id,
       dim_crm_opportunity_partner.resale_partner_name,
-      dim_crm_opportunity_deal.deal_path AS deal_path_name,
-      dim_order_type.order_type_name AS order_type,
+      dim_crm_opportunity_deal.deal_path                            AS deal_path_name,
+      dim_order_type.order_type_name                                AS order_type,
       dim_order_type.order_type_grouped,
-      dim_order_type_current.order_type_name AS order_type_current,
+      dim_order_type_current.order_type_name                        AS order_type_current,
       dim_dr_partner_engagement.dr_partner_engagement_name,
       dim_alliance_type_current.alliance_type_name,
       dim_alliance_type_current.alliance_type_short_name,
@@ -350,10 +350,10 @@
 
       -- Pipeline Velocity Account and Opp Owner Fields and Key Reporting Fields
       dim_crm_opportunity.opportunity_owner_user_segment,
-      LOWER(dim_crm_account.crm_account_owner_sales_segment) AS account_owner_user_segment,
-      LOWER(dim_crm_account.crm_account_owner_geo) AS account_owner_user_geo,
-      LOWER(dim_crm_account.crm_account_owner_region) AS account_owner_user_region,
-      LOWER(dim_crm_account.crm_account_owner_area) AS account_owner_user_area,
+      LOWER(dim_crm_opportunity.crm_account_owner_sales_segment) AS account_owner_user_segment,
+      LOWER(dim_crm_opportunity.crm_account_owner_geo) AS account_owner_user_geo,
+      LOWER(dim_crm_opportunity.crm_account_owner_region) AS account_owner_user_region,
+      LOWER(dim_crm_opportunity.crm_account_owner_area) AS account_owner_user_area,
 
       -- channel fields
       dim_crm_opportunity_source_and_path.lead_source,
@@ -372,9 +372,9 @@
       dim_crm_opportunity_partner.platform_partner,
       dim_crm_opportunity_partner.partner_track,
       dim_crm_opportunity_partner.resale_partner_track,
-      dim_crm_opportunity_partner.is_public_sector_opp,
-      dim_crm_opportunity_partner.is_registration_from_portal,
-      dim_crm_opportunity_partner.calculated_discount,
+      dim_crm_opportunity_flags.is_public_sector_opp,
+      dim_crm_opportunity_flags.is_registration_from_portal,
+      fct_crm_opportunity.calculated_discount,
       dim_crm_opportunity_partner.partner_discount,
       dim_crm_opportunity_partner.partner_discount_calc,
       dim_crm_opportunity_partner.comp_channel_neutral,
@@ -649,6 +649,8 @@
       ON dim_crm_opportunity_partner.fulfillment_partner = fulfillment_partner.dim_crm_account_id
     LEFT JOIN dim_crm_user AS sales_rep_account
       ON dim_crm_account.dim_crm_user_id = sales_rep_account.dim_crm_user_id
+    LEFT JOIN dim_crm_user
+      ON fct_crm_opportunity.dim_crm_user_id = dim_crm_user.dim_crm_user_id
 
 )
 
@@ -657,5 +659,5 @@
     created_by="@jeanpeguero",
     updated_by="@dnel",
     created_date="2022-02-28",
-    updated_date="2025-04-08"
+    updated_date="2025-04-10"
   ) }}

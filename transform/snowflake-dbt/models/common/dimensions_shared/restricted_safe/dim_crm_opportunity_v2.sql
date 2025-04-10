@@ -17,7 +17,7 @@ WITH prep_crm_opportunity AS (
 
 ),
 
-{# Define a list of all dimension columns #}
+{# Define dimension columns for selecting #}
 {% set dimension_columns = [
     'dim_crm_opportunity_id',
     'opportunity_name',
@@ -104,36 +104,56 @@ WITH prep_crm_opportunity AS (
     'vsa_start_date',
     'vsa_url',
     'vsa_status',
-    'vsa_end_date'
+    'vsa_end_date',
+    'snapshot_id'
 ] %}
 
-distinct_values AS (
-
-  SELECT DISTINCT
-    {{ dbt_utils.generate_surrogate_key(dimension_columns) }} AS opportunity_dimension_sk,
-    {% for column in dimension_columns %}
-    {{ column }}{% if not loop.last %},{% endif %}
-    {% endfor %}
-  FROM prep_crm_opportunity
-
+{% if is_incremental() %}
+-- For incremental runs, deduplicate the data since we might have multiple versions
+-- of the same record in the daily batch
+deduplicated_records AS (
+    SELECT DISTINCT
+        {{ dbt_utils.generate_surrogate_key(['dim_crm_opportunity_id', 'snapshot_id']) }} AS opportunity_dimension_sk,
+        {% for column in dimension_columns %}
+        {{ column }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    FROM prep_crm_opportunity
 ),
+{% else %}
+-- For initial runs, just select the columns and generate the surrogate key
+-- No need for DISTINCT as we assume the source data is already distinct
+base_records AS (
+    SELECT
+        {% for column in dimension_columns %}
+        {{ column }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    FROM prep_crm_opportunity
+),
+
+deduplicated_records AS (
+    SELECT
+        {{ dbt_utils.generate_surrogate_key(['dim_crm_opportunity_id', 'snapshot_id']) }} AS opportunity_dimension_sk,
+        *
+    FROM base_records
+),
+{% endif %}
 
 final AS (
     {% if is_incremental() %}
     -- For incremental runs, get existing records not affected by this run
     SELECT * 
     FROM {{ this }}
-    WHERE opportunity_dimension_sk NOT IN (SELECT opportunity_dimension_sk FROM distinct_values)
+    WHERE opportunity_dimension_sk NOT IN (SELECT opportunity_dimension_sk FROM deduplicated_records)
     
     UNION ALL
     
     -- Add all new/updated distinct records
     SELECT * 
-    FROM distinct_values
+    FROM deduplicated_records
     {% else %}
     -- For full refresh, use all distinct values
     SELECT * 
-    FROM distinct_values
+    FROM deduplicated_records
     {% endif %}
 )
 

@@ -4317,6 +4317,13 @@ Boolean flag set to TRUE when the event is associated with a namespace or instal
 
 {% enddocs %}
 
+{% docs is_positive_mrr %}
+
+Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
+
+{% enddocs %}
+
+
 {% docs scheduling_type %}
 
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.

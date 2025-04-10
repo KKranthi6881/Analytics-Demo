@@ -135,9 +135,3 @@ This model maps installations to their most recent paid Self-Managed or Dedicate
 It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
-
-{% docs is_positive_mrr %}
-
-Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
-
-{% enddocs %}

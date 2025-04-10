@@ -107,6 +107,7 @@ renamed AS (
     user_region_stamped,
     user_area_stamped,
     crm_opp_owner_user_role_type_stamped,
+    crm_opp_owner_role_stamped,
     user_business_unit_stamped,
     crm_opp_owner_stamped_name,
     crm_account_owner_stamped_name,

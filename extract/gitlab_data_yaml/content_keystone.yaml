@@ -703,9 +703,9 @@
   url_slug: gartner-mq-devops-plat
   language: English
   form_urls:
-  - about.gitlab.com/gartner-magic-quadrant/index.html
+  - about.gitlab.com/gartner-magic-quadrant
   landing_page_urls:
-  - about.gitlab.com/gartner-magic-quadrant/index.html
+  - about.gitlab.com/gartner-magic-quadrant
   utm_campaign_name: []
   utm_content_name:
   - gartnermqdevopsplat

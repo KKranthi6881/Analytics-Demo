@@ -29,10 +29,10 @@ prep_crm_opportunity AS (
     
     {% if is_incremental() %}
 
-    WHERE dbt_updated_at >= DATEADD('day', -1, CURRENT_TIMESTAMP)
+    WHERE dbt_updated_at >= (CURRENT_DATE - 1)
 
     {% endif %}
-    LIMIT 100
+    LIMIT 1000
 
 
 ), final AS (

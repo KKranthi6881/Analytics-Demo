@@ -2,8 +2,7 @@
     tags=["six_hourly"],
     materialized="incremental",
     unique_key="dim_crm_opportunity_deal_sk",
-    on_schema_change="sync_all_columns",
-    incremental_strategy="merge"
+    on_schema_change="sync_all_columns"
 ) }}
 
 WITH prep_crm_opportunity AS (

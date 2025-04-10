@@ -45,9 +45,11 @@ final AS (
 
   SELECT 
     -- Primary Key 
-    prep_crm_opportunity.dim_crm_opportunity_id,    
+    prep_crm_opportunity.crm_opportunity_snapshot_id,
 
     -- Foreign Keys
+    prep_crm_opportunity.snapshot_id,
+    prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     prep_crm_opportunity.duplicate_opportunity_id,

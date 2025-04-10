@@ -8,8 +8,11 @@
 WITH prep_crm_opportunity AS (
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
+
     {% if is_incremental() %}
+
     WHERE dbt_updated_at >= DATEADD('day', -1, CURRENT_TIMESTAMP)
+    
     {% endif %}
 ),
 

@@ -26,6 +26,13 @@ prep_crm_opportunity AS (
       {{ dbt_utils.generate_surrogate_key(get_opportunity_source_and_path_fields()) }}  AS dim_crm_opportunity_source_and_path_sk,
       {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk  
     FROM {{ref('prep_crm_opportunity')}}
+    
+    {% if is_incremental() %}
+
+    WHERE dbt_updated_at >= DATEADD('day', -1, CURRENT_TIMESTAMP)
+    
+    {% endif %}
+
 
 ), final AS (
 

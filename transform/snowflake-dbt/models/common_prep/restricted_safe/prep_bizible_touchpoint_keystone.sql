@@ -184,8 +184,6 @@ WITH parse_keystone AS (
     SELECT '_zh-cn_' UNION ALL
     SELECT '_zh-tw_' UNION ALL
     SELECT '_zh-hk_'
-)
-
 ), create_content_code_offline as (
     //offline touchpoints
     SELECT

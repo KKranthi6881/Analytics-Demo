@@ -799,7 +799,7 @@ final AS (
       WHEN close_fiscal_year_live >= 2025
         THEN CONCAT(
 
-            UPPER(COALESCE(base.opportunity_owner_role_live, base.opportunity_account_owner_role_live)),
+            UPPER(COALESCE(base.crm_opp_owner_role_stamped, base.opportunity_owner_role_live, base.opportunity_account_owner_role_live)),
             '-',
             close_fiscal_year_live
           )

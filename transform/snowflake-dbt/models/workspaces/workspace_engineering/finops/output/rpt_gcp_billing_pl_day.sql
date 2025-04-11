@@ -109,7 +109,8 @@ grouping AS (
     {# usage_standard_unit,
     usage_amount_in_standard_unit, #}
     from_mapping,
-    combined_pk
+    combined_pk,
+    plan_name
 )
 
 

@@ -146,6 +146,8 @@ models:
       default:
         snowplow_web_events:
           +enabled: false
+        snowplow_page_views:
+          +enabled: false
   # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
   # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
     sessions:

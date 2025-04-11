@@ -216,7 +216,7 @@ final as (
         OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
         AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
-        AND (dim_crm_account.it_spend < 250000 OR dim_crm_account.it_spend IS NULL)
+        AND (dim_crm_account.it_spend <= 250000 OR dim_crm_account.it_spend IS NULL)
         AND close_fiscal_year >= 2026
         THEN 'BASE - LARGE'
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'

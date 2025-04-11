@@ -877,7 +877,7 @@ SELECT
             OR CONTAINS(LOWER(source), 'chat-gpt.org')
             OR REGEXP_LIKE(LOWER(source), 'chat\\.[^.]+\\.ai')
             OR REGEXP_LIKE(LOWER(source), '\\.ai\\/chat')
-            OR CONTAINS(LOWER(source), 'gpt'))
+            OR CONTAINS(LOWER(source), 'gpt')
             )
         THEN 'AI Referral'
         WHEN source IS NOT NULL AND LOWER(medium) = 'referral'

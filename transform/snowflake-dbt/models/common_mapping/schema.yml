@@ -255,6 +255,8 @@ models:
         description: '{{ doc("charge_type") }}'
       - name: is_current_date
         description: '{{ doc("is_current_date") }}'
+      - name: is_positive_mrr
+        description: ' {{ doc("is_positive_mrr") }}'
 
   - name: map_installation_subscription_product
     description: '{{ doc("map_namespace_subscription_product") }}'
@@ -280,3 +282,5 @@ models:
         description: '{{ doc("charge_type") }}'
       - name: is_current_date
         description: '{{ doc("is_current_date") }}'
+      - name: is_positive_mrr
+        description: ' {{ doc("is_positive_mrr") }}'

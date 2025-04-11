@@ -156,7 +156,8 @@ structured_event_renamed AS (
       region,
       resolution_strategies,
       model_provider,
-      total_tokens
+      total_tokens,
+      feature_enablement_type
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -246,6 +247,7 @@ structured_events_w_dim AS (
       events_with_plan.model_provider,
       events_with_plan.model_engine,
       events_with_plan.model_name,
+      events_with_plan.feature_enablement_type,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,

@@ -1449,6 +1449,14 @@ An attribute of an opportunity to designate what type or order it is. This is st
 
 An attribute of an opportunity to designate what type or order it is. This is stamped on the close date of the opportunity. In its latest version, Order Type has logic incorporated to filter out additional CI Minutes and credits as First Order, per the [Salesforce Documentation](https://gitlab.my.salesforce.com/00N4M00000Ib7ly?setupid=OpportunityFields).
 
+With the updated definition of `new_logo_count` in FY26, a calculation is introduced to the existing order_type:
+- If `order_type` is '1. New - First Order', but `new_logo_count` is 0, the (calculated) `order_type` becomes '7. PS / Other'. These cases represent EDU/OSS Opportunities or Opportunities with `opportunity_category` = 'Decommission'.
+- If `new_logo_count` is not 0, the (calculated) `order_type` becomes '1. New - First Order',  regardless of the original `order_type` value.
+
+This change ensures consistency between order_type and new_logo_count, allowing order_type = '1. New - First Order' to align properly.
+
+For more information on the FY26 new_logo_count definition change, please refer to the [First Orders in FY26](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/) Internal Handbook page.
+
 {% enddocs %}
 
 {% docs dim_sales_funnel_kpi_sk %}
@@ -2810,6 +2818,12 @@ Version of the GitLab instance where the event comes from.
 {% docs gsc_correlation_id %}
 
 Unique request id for each request in Snowplow.
+
+{% enddocs %}
+
+{% docs feature_enablement_type %}
+
+Enablement type (`add_on` or `tier`) for the namespace that allow the user to use the tracked feature in Snowplow
 
 {% enddocs %}
 
@@ -4311,6 +4325,19 @@ Total container registry size of a project in gigabytes
 
 {% enddocs %}
 
+{% docs is_paid_duo %}
+
+Boolean flag set to TRUE when the event is associated with a namespace or installation that has an active GitLab Duo subscription with positive MRR
+
+{% enddocs %}
+
+{% docs is_positive_mrr %}
+
+Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
+
+{% enddocs %}
+
+
 {% docs scheduling_type %}
 
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
@@ -4674,5 +4701,11 @@ The ID of the GCP service that the usage is associated with.
 {% docs gcp_credit_description  %}
 
 The purpose or origin of the GCP credit
+
+{% enddocs %}
+
+{% docs executor_type %}
+
+Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
 
 {% enddocs %}

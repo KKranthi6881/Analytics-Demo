@@ -220,7 +220,8 @@ SELECT
   region                                                                                                            AS region,
   resolution_strategies                                                                                             AS resolution_strategies,
   total_tokens                                                                                                      AS total_tokens,
-  model_provider                                                                                                    AS model_provider
+  model_provider                                                                                                    AS model_provider,
+  feature_enablement_type                                                                                           AS feature_enablement_type
 FROM unioned_view
 
 {% endmacro %}

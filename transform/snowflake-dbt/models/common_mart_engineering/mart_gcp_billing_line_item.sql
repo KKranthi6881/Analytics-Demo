@@ -200,8 +200,7 @@ split_by_pl_pct AS (
         (CASE WHEN combined_pl_mapping.infra_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
         (CASE WHEN combined_pl_mapping.env_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
         (CASE WHEN combined_pl_mapping.runner_label IS NOT NULL THEN 1 ELSE 0 END) DESC,
-        (CASE WHEN combined_pl_mapping.gcp_project_id IS NOT NULL THEN 1 ELSE 0 END) DESC,
-        (CASE WHEN combined_pl_mapping.plan_name IS NOT NULL THEN 1 ELSE 0 END) DESC
+        (CASE WHEN combined_pl_mapping.gcp_project_id IS NOT NULL THEN 1 ELSE 0 END) DESC
     )                                                                                        AS priority
   FROM billing_base
   LEFT JOIN combined_pl_mapping

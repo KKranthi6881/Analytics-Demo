@@ -1,4 +1,3 @@
-
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('targets', 'fct_sales_funnel_target')
@@ -8,15 +7,19 @@
 targets_with_dates AS (
     SELECT
       -- Date info
-      dim_date.date_actual                    AS target_date,
-      dim_date.date_id                        AS target_date_id,
-      dim_date.first_day_of_month             AS target_month_date,
+      dim_date.date_actual                                                          AS target_date,
+      dim_date.date_id                                                              AS target_date_id,
+      dim_date.first_day_of_month                                                   AS target_month_date,
       targets.target_month_id,
       dim_date.first_day_of_month,   
       dim_date.fiscal_quarter_name_fy,
       dim_date.last_day_of_fiscal_quarter,
       dim_date.fiscal_year,
       dim_date.last_day_of_fiscal_year,
+      -- Add indicators for first day of month/quarter/year
+      IFF(dim_date.day_of_month = 1, TRUE, FALSE)                                   AS is_first_day_of_month,
+      IFF(dim_date.first_day_of_fiscal_quarter = dim_date.date_actual, TRUE, FALSE) AS is_first_day_of_quarter,
+      IFF(dim_date.first_day_of_fiscal_year = dim_date.date_actual, TRUE, FALSE)    AS is_first_day_of_year,
 
       -- Dimensional information 
       targets.dim_crm_user_hierarchy_sk,
@@ -46,6 +49,9 @@ targets_daily AS (
     last_day_of_fiscal_quarter,
     fiscal_year,
     last_day_of_fiscal_year,
+    is_first_day_of_month,
+    is_first_day_of_quarter,
+    is_first_day_of_year,
 
     -- Dimensions
     dim_crm_user_hierarchy_sk,
@@ -65,7 +71,7 @@ targets_daily AS (
     SUM(IFF(kpi_name = 'Net ARR Pipeline Created', daily_allocated_target, 0))  AS net_arr_pipeline_created_daily_allocated_target,
     SUM(IFF(kpi_name = 'Churn/Contraction Amount', daily_allocated_target, 0))  AS churn_contraction_amount_daily_allocated_target
   FROM targets_with_dates
-  {{ dbt_utils.group_by(n=13) }}
+  {{ dbt_utils.group_by(n=16) }}
 ),
 
 -- Separate CTE required for monthly, quarterly and yearly aggregations so as to avoid overcounting
@@ -251,89 +257,126 @@ final AS (
 
     -- Deals 
     targets_daily.deals_daily_allocated_target,
-    targets_monthly.deals_monthly_allocated_target,
-    targets_quarterly.deals_quarterly_allocated_target,
-    targets_yearly.deals_yearly_allocated_target,
+    -- Only show monthly targets on the first day of the month
+    IFF(targets_daily.is_first_day_of_month, 
+        COALESCE(targets_monthly.deals_monthly_allocated_target, 0),
+        0) AS deals_monthly_allocated_target,
+    -- Only show quarterly targets on the first day of the quarter
+    IFF(targets_daily.is_first_day_of_quarter,
+        COALESCE(targets_quarterly.deals_quarterly_allocated_target, 0),
+        0) AS deals_quarterly_allocated_target,
+    -- Only show yearly targets on the first day of the year
+    IFF(targets_daily.is_first_day_of_year,
+        COALESCE(targets_yearly.deals_yearly_allocated_target, 0),
+        0) AS deals_yearly_allocated_target,
     targets_to_date.deals_month_to_date_allocated_target,
     targets_to_date.deals_quarter_to_date_allocated_target,
     targets_to_date.deals_year_to_date_allocated_target,
     
     -- New Logos 
     targets_daily.new_logos_daily_allocated_target,
-    targets_monthly.new_logos_monthly_allocated_target, 
-    targets_quarterly.new_logos_quarterly_allocated_target,
-    targets_yearly.new_logos_yearly_allocated_target, 
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.new_logos_monthly_allocated_target, 0), 0)                      AS new_logos_monthly_allocated_target, 
+    IFF(targets_daily.is_first_day_of_quarter,                
+        NVL(targets_quarterly.new_logos_quarterly_allocated_target, 0), 0)                  AS new_logos_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,               
+        NVL(targets_yearly.new_logos_yearly_allocated_target, 0), 0)                        AS new_logos_yearly_allocated_target, 
     targets_to_date.new_logos_month_to_date_allocated_target,
     targets_to_date.new_logos_quarter_to_date_allocated_target,
     targets_to_date.new_logos_year_to_date_allocated_target, 
     
     -- Stage 1 Opportunities (SAOs) 
     targets_daily.saos_daily_allocated_target,
-    targets_monthly.saos_monthly_allocated_target,
-    targets_quarterly.saos_quarterly_allocated_target,
-    targets_yearly.saos_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.saos_monthly_allocated_target, 0), 0)                           AS saos_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,
+        NVL(targets_quarterly.saos_quarterly_allocated_target, 0), 0)                       AS saos_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,
+        NVL(targets_yearly.saos_yearly_allocated_target, 0), 0)                             AS saos_yearly_allocated_target,
     targets_to_date.saos_month_to_date_allocated_target,
     targets_to_date.saos_quarter_to_date_allocated_target,
     targets_to_date.saos_year_to_date_allocated_target,
     
     -- Net ARR 
     targets_daily.net_arr_daily_allocated_target,
-    targets_monthly.net_arr_monthly_allocated_target,
-    targets_quarterly.net_arr_quarterly_allocated_target,
-    targets_yearly.net_arr_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.net_arr_monthly_allocated_target, 0), 0)                        AS net_arr_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,                
+        NVL(targets_quarterly.net_arr_quarterly_allocated_target, 0), 0)                    AS net_arr_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,               
+        NVL(targets_yearly.net_arr_yearly_allocated_target, 0), 0)                          AS net_arr_yearly_allocated_target,
     targets_to_date.net_arr_month_to_date_allocated_target,
     targets_to_date.net_arr_quarter_to_date_allocated_target,
     targets_to_date.net_arr_year_to_date_allocated_target,
     
     -- ATR 
     targets_daily.atr_daily_allocated_target,
-    targets_monthly.atr_monthly_allocated_target,
-    targets_quarterly.atr_quarterly_allocated_target,
-    targets_yearly.atr_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.atr_monthly_allocated_target, 0), 0)                            AS atr_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,                
+        NVL(targets_quarterly.atr_quarterly_allocated_target, 0), 0)                        AS atr_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,               
+        NVL(targets_yearly.atr_yearly_allocated_target, 0), 0)                              AS atr_yearly_allocated_target,
     targets_to_date.atr_month_to_date_allocated_target,
     targets_to_date.atr_quarter_to_date_allocated_target,
     targets_to_date.atr_year_to_date_allocated_target,
     
     -- Partner Net ARR 
     targets_daily.partner_net_arr_daily_allocated_target,
-    targets_monthly.partner_net_arr_monthly_allocated_target,
-    targets_quarterly.partner_net_arr_quarterly_allocated_target,
-    targets_yearly.partner_net_arr_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.partner_net_arr_monthly_allocated_target, 0), 0)                AS partner_net_arr_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,          
+        NVL(targets_quarterly.partner_net_arr_quarterly_allocated_target, 0), 0)            AS partner_net_arr_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,         
+        NVL(targets_yearly.partner_net_arr_yearly_allocated_target, 0), 0)                  AS partner_net_arr_yearly_allocated_target,
     targets_to_date.partner_net_arr_month_to_date_allocated_target,
     targets_to_date.partner_net_arr_quarter_to_date_allocated_target,
     targets_to_date.partner_net_arr_year_to_date_allocated_target,
     
     -- PS Value 
     targets_daily.ps_value_daily_allocated_target,
-    targets_monthly.ps_value_monthly_allocated_target,
-    targets_quarterly.ps_value_quarterly_allocated_target,
-    targets_yearly.ps_value_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.ps_value_monthly_allocated_target, 0), 0)                       AS ps_value_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,          
+        NVL(targets_quarterly.ps_value_quarterly_allocated_target, 0), 0)                   AS ps_value_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,         
+        NVL(targets_yearly.ps_value_yearly_allocated_target, 0), 0)                         AS ps_value_yearly_allocated_target,
     targets_to_date.ps_value_month_to_date_allocated_target,
     targets_to_date.ps_value_quarter_to_date_allocated_target,
     targets_to_date.ps_value_year_to_date_allocated_target,
     
     -- PS Value Pipeline Created 
     targets_daily.ps_value_pipeline_created_daily_allocated_target,
-    targets_monthly.ps_value_pipeline_created_monthly_allocated_target,
-    targets_quarterly.ps_value_pipeline_created_quarterly_allocated_target,
-    targets_yearly.ps_value_pipeline_created_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.ps_value_pipeline_created_monthly_allocated_target, 0), 0)      AS ps_value_pipeline_created_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,
+        NVL(targets_quarterly.ps_value_pipeline_created_quarterly_allocated_target, 0), 0)  AS ps_value_pipeline_created_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,
+        NVL(targets_yearly.ps_value_pipeline_created_yearly_allocated_target, 0), 0)        AS ps_value_pipeline_created_yearly_allocated_target,
     targets_to_date.ps_value_pipeline_created_month_to_date_allocated_target,
     targets_to_date.ps_value_pipeline_created_quarter_to_date_allocated_target,
     targets_to_date.ps_value_pipeline_created_year_to_date_allocated_target,
     
     -- Net ARR Pipeline Created 
     targets_daily.net_arr_pipeline_created_daily_allocated_target,
-    targets_monthly.net_arr_pipeline_created_monthly_allocated_target,
-    targets_quarterly.net_arr_pipeline_created_quarterly_allocated_target,
-    targets_yearly.net_arr_pipeline_created_yearly_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.net_arr_pipeline_created_monthly_allocated_target, 0), 0)       AS net_arr_pipeline_created_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,
+        NVL(targets_quarterly.net_arr_pipeline_created_quarterly_allocated_target, 0), 0)   AS net_arr_pipeline_created_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,
+        NVL(targets_yearly.net_arr_pipeline_created_yearly_allocated_target, 0), 0)         AS net_arr_pipeline_created_yearly_allocated_target,
     targets_to_date.net_arr_pipeline_created_month_to_date_allocated_target,
     targets_to_date.net_arr_pipeline_created_quarter_to_date_allocated_target,
     targets_to_date.net_arr_pipeline_created_year_to_date_allocated_target,
     
     -- Churn/Contraction Amount 
-    targets_monthly.churn_contraction_amount_monthly_allocated_target,
-    targets_quarterly.churn_contraction_amount_quarterly_allocated_target,
-    targets_yearly.churn_contraction_amount_yearly_allocated_target,
+    targets_daily.churn_contraction_amount_daily_allocated_target,
+    IFF(targets_daily.is_first_day_of_month, 
+        NVL(targets_monthly.churn_contraction_amount_monthly_allocated_target, 0), 0)       AS churn_contraction_amount_monthly_allocated_target,
+    IFF(targets_daily.is_first_day_of_quarter,
+        NVL(targets_quarterly.churn_contraction_amount_quarterly_allocated_target, 0), 0)   AS churn_contraction_amount_quarterly_allocated_target,
+    IFF(targets_daily.is_first_day_of_year,
+        NVL(targets_yearly.churn_contraction_amount_yearly_allocated_target, 0), 0)         AS churn_contraction_amount_yearly_allocated_target,
     targets_to_date.churn_contraction_amount_month_to_date_allocated_target,
     targets_to_date.churn_contraction_amount_quarter_to_date_allocated_target,
     targets_to_date.churn_contraction_amount_year_to_date_allocated_target

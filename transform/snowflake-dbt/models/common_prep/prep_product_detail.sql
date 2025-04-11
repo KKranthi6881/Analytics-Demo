@@ -81,12 +81,7 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_oss_or_edu_rate_plan,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE '%Storage%'
-            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
-            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+        WHEN zuora_product_rate_plan_charge.is_seat=TRUE
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_licensed_user,
@@ -111,12 +106,8 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_licensed_user_add_on,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
-            OR product_rate_plan_charge_name LIKE '%Administration%' 
-            OR product_rate_plan_charge_name LIKE '%Storage%'
-            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
-            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
+        WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
+            OR zuora_product_rate_plan_charge_tier.is_seat=TRUE
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,
@@ -179,5 +170,5 @@ WITH zuora_product AS (
     created_by="@ischweickartDD",
     updated_by="@rakhireddy",
     created_date="2020-12-16",
-    updated_date="2025-01-13"
+    updated_date="2025-04-11"
 ) }}

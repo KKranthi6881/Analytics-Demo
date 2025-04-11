@@ -12,6 +12,8 @@ models:
         description: '{{ doc("gcp_project_id") }}'
       - name: gcp_service_description
         description: '{{ doc("gcp_service_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
       - name: infra_label
@@ -45,6 +47,8 @@ models:
         description: '{{ doc("gcp_project_id") }}'
       - name: gcp_service_description
         description: '{{ doc("gcp_service_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
       - name: infra_label
@@ -72,6 +76,8 @@ models:
         description: '{{ doc("gcp_project_id") }}'
       - name: gcp_service_description
         description: '{{ doc("gcp_service_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
       - name: infra_label

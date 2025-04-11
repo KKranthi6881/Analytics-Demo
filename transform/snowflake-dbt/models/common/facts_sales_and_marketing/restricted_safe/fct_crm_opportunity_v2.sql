@@ -53,104 +53,111 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
     prep_crm_opportunity.contract_reset_opportunity_id,
-    prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
-    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }}   AS dim_sales_qualified_source_id,
-    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                           AS dim_order_type_id,
-    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                   AS dim_order_type_current_id,
-    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}     AS dim_dr_partner_engagement_id,
-    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                     AS dim_alliance_type_id,
-    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}             AS dim_alliance_type_current_id,
-    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                       AS dim_channel_type_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_hierarchy_sk') }}                        AS dim_crm_user_hierarchy_live_sk,
+    prep_crm_opportunity.invoice_number,  
     prep_crm_opportunity.dim_sales_qualified_source_id_simplified,
     prep_crm_opportunity.dim_crm_opportunity_flags_sk,
     prep_crm_opportunity.dim_crm_command_plan_sk,
     prep_crm_opportunity.dim_crm_opportunity_deal_sk,
     prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
-    prep_crm_opportunity.dim_crm_opportunity_partner_sk, 
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_business_unit_id') }}      AS dim_crm_opp_owner_business_unit_stamped_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_sales_segment_id') }}      AS dim_crm_opp_owner_sales_segment_stamped_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_geo_id') }}                AS dim_crm_opp_owner_geo_stamped_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_region_id') }}             AS dim_crm_opp_owner_region_stamped_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_area_id') }}               AS dim_crm_opp_owner_area_stamped_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_name_id') }}          AS dim_crm_opp_owner_role_name_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_1_id') }}       AS dim_crm_opp_owner_role_level_1_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_2_id') }}       AS dim_crm_opp_owner_role_level_2_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_3_id') }}       AS dim_crm_opp_owner_role_level_3_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_4_id') }}       AS dim_crm_opp_owner_role_level_4_id,
-    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_5_id') }}       AS dim_crm_opp_owner_role_level_5_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_business_unit_id') }}                    AS dim_crm_user_business_unit_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_sales_segment_id') }}                    AS dim_crm_user_sales_segment_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_geo_id') }}                              AS dim_crm_user_geo_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_region_id') }}                           AS dim_crm_user_region_id,
-    {{ get_keyed_nulls('sales_rep.dim_crm_user_area_id') }}                             AS dim_crm_user_area_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_hierarchy_sk') }}                AS dim_crm_user_hierarchy_account_user_sk,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_business_unit_id') }}            AS dim_crm_account_user_business_unit_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_sales_segment_id') }}            AS dim_crm_account_user_sales_segment_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_geo_id') }}                      AS dim_crm_account_user_geo_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_region_id') }}                   AS dim_crm_account_user_region_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_area_id') }}                     AS dim_crm_account_user_area_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_name_id') }}                AS dim_crm_account_user_role_name_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_1_id') }}             AS dim_crm_account_user_role_level_1_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_2_id') }}             AS dim_crm_account_user_role_level_2_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}             AS dim_crm_account_user_role_level_3_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}             AS dim_crm_account_user_role_level_4_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}             AS dim_crm_account_user_role_level_5_id,
+    prep_crm_opportunity.dim_crm_opportunity_partner_sk,                                                                                                                                                                                                                                      
+    {{ get_keyed_nulls('dim_sales_qualified_source.dim_sales_qualified_source_id') }} AS dim_sales_qualified_source_id,
+    {{ get_keyed_nulls('dim_order_type.dim_order_type_id') }}                         AS dim_order_type_id,
+    {{ get_keyed_nulls('dim_order_type_current.dim_order_type_id') }}                 AS dim_order_type_current_id,
+    {{ get_keyed_nulls('dim_dr_partner_engagement.dim_dr_partner_engagement_id') }}   AS dim_dr_partner_engagement_id,
+    {{ get_keyed_nulls('dim_alliance_type.dim_alliance_type_id') }}                   AS dim_alliance_type_id,
+    {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}           AS dim_alliance_type_current_id,
+    {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                     AS dim_channel_type_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_hierarchy_sk') }}                      AS dim_crm_user_hierarchy_live_sk,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_business_unit_id') }}     AS dim_crm_opp_owner_business_unit_stamped_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_sales_segment_id') }}     AS dim_crm_opp_owner_sales_segment_stamped_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_geo_id') }}               AS dim_crm_opp_owner_geo_stamped_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_region_id') }}            AS dim_crm_opp_owner_region_stamped_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_area_id') }}              AS dim_crm_opp_owner_area_stamped_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_name_id') }}         AS dim_crm_opp_owner_role_name_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_1_id') }}      AS dim_crm_opp_owner_role_level_1_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_2_id') }}      AS dim_crm_opp_owner_role_level_2_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_3_id') }}      AS dim_crm_opp_owner_role_level_3_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_4_id') }}      AS dim_crm_opp_owner_role_level_4_id,
+    {{ get_keyed_nulls('dim_crm_user_hierarchy.dim_crm_user_role_level_5_id') }}      AS dim_crm_opp_owner_role_level_5_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_business_unit_id') }}                  AS dim_crm_user_business_unit_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_sales_segment_id') }}                  AS dim_crm_user_sales_segment_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_geo_id') }}                            AS dim_crm_user_geo_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_region_id') }}                         AS dim_crm_user_region_id,
+    {{ get_keyed_nulls('sales_rep.dim_crm_user_area_id') }}                           AS dim_crm_user_area_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_hierarchy_sk') }}              AS dim_crm_user_hierarchy_account_user_sk,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_business_unit_id') }}          AS dim_crm_account_user_business_unit_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_sales_segment_id') }}          AS dim_crm_account_user_sales_segment_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_geo_id') }}                    AS dim_crm_account_user_geo_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_region_id') }}                 AS dim_crm_account_user_region_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_area_id') }}                   AS dim_crm_account_user_area_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_name_id') }}              AS dim_crm_account_user_role_name_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_1_id') }}           AS dim_crm_account_user_role_level_1_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_2_id') }}           AS dim_crm_account_user_role_level_2_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_3_id') }}           AS dim_crm_account_user_role_level_3_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_4_id') }}           AS dim_crm_account_user_role_level_4_id,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}           AS dim_crm_account_user_role_level_5_id,
+    /*
+    For historical attribution and reporting consistency, use the sales hierarchy from:
+    - Account owner's hierarchy for closed opportunities from previous fiscal years
+    - Opportunity owner's stamped hierarchy for opportunities from current fiscal year
+    
+    This ensures proper attribution as sales territories and account ownership may change over time.
+    */
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_sales_segment_id
       ELSE dim_crm_opp_owner_sales_segment_stamped_id
-    END                                                                                 AS dim_crm_current_account_set_sales_segment_id,
+    END                                                                               AS dim_crm_current_account_set_sales_segment_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_geo_id
       ELSE  dim_crm_opp_owner_geo_stamped_id
-    END                                                                                 AS dim_crm_current_account_set_geo_id,
+    END                                                                               AS dim_crm_current_account_set_geo_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_region_id
       ELSE dim_crm_opp_owner_region_stamped_id
-    END                                                                                 AS dim_crm_current_account_set_region_id,
+    END                                                                               AS dim_crm_current_account_set_region_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_area_id
       ELSE dim_crm_opp_owner_area_stamped_id
-    END                                                                                 AS dim_crm_current_account_set_area_id,
+    END                                                                               AS dim_crm_current_account_set_area_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_business_unit_id
       ELSE dim_crm_opp_owner_business_unit_stamped_id
-    END                                                                                 AS dim_crm_current_account_set_business_unit_id,
+    END                                                                                AS dim_crm_current_account_set_business_unit_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_name_id
       ELSE dim_crm_opp_owner_role_name_id
-    END                                                                                 AS dim_crm_current_account_set_role_name_id,
+    END                                                                                AS dim_crm_current_account_set_role_name_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_level_1_id
       ELSE dim_crm_opp_owner_role_level_1_id
-    END                                                                                 AS dim_crm_current_account_set_role_level_1_id,
+    END                                                                                AS dim_crm_current_account_set_role_level_1_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_level_2_id
       ELSE dim_crm_opp_owner_role_level_2_id
-    END                                                                                 AS dim_crm_current_account_set_role_level_2_id,
+    END                                                                                AS dim_crm_current_account_set_role_level_2_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_level_3_id
       ELSE dim_crm_opp_owner_role_level_3_id
-    END                                                                                 AS dim_crm_current_account_set_role_level_3_id,
+    END                                                                                AS dim_crm_current_account_set_role_level_3_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_level_4_id
       ELSE dim_crm_opp_owner_role_level_4_id
-    END                                                                                 AS dim_crm_current_account_set_role_level_4_id,
+    END                                                                                AS dim_crm_current_account_set_role_level_4_id,
     CASE
       WHEN close_fiscal_year < dim_date.current_fiscal_year
         THEN dim_crm_account_user_role_level_5_id
       ELSE dim_crm_opp_owner_role_level_5_id
-    END                                                                                 AS dim_crm_current_account_set_role_level_5_id,
+    END                                                                                AS dim_crm_current_account_set_role_level_5_id,
 
     -- Key Process Dates
     prep_crm_opportunity.created_date_id,

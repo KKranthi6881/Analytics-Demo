@@ -9,7 +9,7 @@
     ('dim_dr_partner_engagement', 'dim_dr_partner_engagement'),
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
-    ('sales_rep', 'dim_crm_user'),
+    ('sales_rep', 'prep_crm_user'),
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
     ('prep_crm_account', 'prep_crm_account'),
     ('dim_date','dim_date')

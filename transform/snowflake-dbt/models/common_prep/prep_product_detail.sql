@@ -107,7 +107,7 @@ WITH zuora_product AS (
       END                                                                               AS is_licensed_user_add_on,
       CASE
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
-            OR zuora_product_rate_plan_charge_tier.is_seat=TRUE
+            OR zuora_product_rate_plan_charge.is_seat=TRUE
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_arpu,

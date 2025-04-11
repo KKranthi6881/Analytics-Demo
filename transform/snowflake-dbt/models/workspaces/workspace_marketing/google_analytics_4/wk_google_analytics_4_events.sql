@@ -859,8 +859,6 @@ SELECT
             OR LOWER(source) LIKE '%youtube%'
             OR LOWER(source) LIKE '%youtube.com%'
         THEN 'organic video'
-        WHEN source IS NOT NULL AND LOWER(medium) = 'referral'
-        THEN 'referral'
         WHEN LOWER(medium) = 'referral'
           AND (CONTAINS(LOWER(source), 'chatgpt.com')
             OR CONTAINS(LOWER(source), 'perplexity')
@@ -876,8 +874,14 @@ SELECT
             OR CONTAINS(LOWER(source), 'bnngpt.com')
             OR CONTAINS(LOWER(source), 'writesonic.com')
             OR CONTAINS(LOWER(source), 'copy.ai')
-            OR CONTAINS(LOWER(source), 'chat-gpt.org'))
-          THEN 'AI Referral'
+            OR CONTAINS(LOWER(source), 'chat-gpt.org')
+            OR REGEXP_LIKE(LOWER(source), 'chat\\.[^.]+\\.ai')
+            OR REGEXP_LIKE(LOWER(source), '\\.ai\\/chat')
+            OR CONTAINS(LOWER(source), 'gpt'))
+            )
+        THEN 'AI Referral'
+        WHEN source IS NOT NULL AND LOWER(medium) = 'referral'
+        THEN 'referral'
         WHEN source IS NOT NULL
             OR LOWER(source) = 'other'
         THEN 'unassigned'

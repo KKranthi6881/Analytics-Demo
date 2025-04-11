@@ -21,7 +21,7 @@ WITH zuora_product AS (
           THEN 'SaaS - Premium'
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%dedicated - ultimate%'
           THEN 'Dedicated - Ultimate'        
-        WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE ANY ('%ultimate%', 'self-managed - gitlab duo with amazon q%')
+        WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%ultimate%'
           THEN 'Self-Managed - Ultimate'
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%premium%'
           THEN 'Self-Managed - Premium'
@@ -179,8 +179,16 @@ WITH zuora_product AS (
           THEN 'SaaS - Premium'
         ELSE product_tier_historical
       END                                                           AS product_tier_legacy,
-      zuora_product.product_tier                                    AS product_tier_active,
-      zuora_product.category                                        AS product_category,
+      CASE
+        WHEN LOWER(product_rate_plan_name) LIKE '%duo%'
+          THEN 'None'
+        ELSE zuora_product.product_tier 
+      END                                                           AS product_tier_active,
+      CASE
+        WHEN LOWER(product_rate_plan_name) LIKE '%duo%'
+          THEN 'Add On Services'
+        ELSE zuora_product.category
+      END                                                           AS product_category,
       zuora_product_rate_plan.effective_start_date                  AS effective_start_date,
       zuora_product_rate_plan.effective_end_date                    AS effective_end_date                                                        
     FROM zuora_product

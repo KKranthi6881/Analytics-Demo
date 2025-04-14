@@ -550,6 +550,11 @@ models:
           +schema: restricted_safe_common
           +tags: ["safe"]
           secure: true
+      facts_product_and_engineering:
+        restricted_safe:
+          +schema: restricted_safe_common
+          +tags: ["safe"]
+          secure: true
 
     common_mapping:
       +materialized: table

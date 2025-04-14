@@ -4921,3 +4921,381 @@ The ratio of billable users to licensed users, indicating how much of the purcha
 The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
 
 {% enddocs %}
+
+{% docs instance_type %}
+
+The type of instance (e.g., Production, Testing, Development).
+
+{% enddocs %}
+
+{% docs issue_id %}
+
+The unique identifier of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs epic_id %}
+
+The unique identifier of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs user_request_in %}
+
+Indicates where the user request originated from.
+
+{% enddocs %}
+
+{% docs issue_epic_title %}
+
+The title of the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_url %}
+
+The URL to access the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_created_at %}
+
+The timestamp when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_date %}
+
+The date when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_month %}
+
+The first day of the month when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_state_name %}
+
+The current state of the issue or epic (e.g., open, closed, in progress).
+
+{% enddocs %}
+
+{% docs issue_epic_closed_at %}
+
+The timestamp when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_date %}
+
+The date when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_month %}
+
+The first day of the month when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_labels %}
+
+Array of labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs deliverable %}
+
+The deliverable output associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs product_group_extended %}
+
+The extended product group categorization for the issue or epic.
+
+{% enddocs %}
+
+{% docs product_group %}
+
+The primary product group for the issue or epic.
+
+{% enddocs %}
+
+{% docs product_category %}
+
+The product category associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs product_stage %}
+
+The product stage for the issue or epic within the product lifecycle.
+
+{% enddocs %}
+
+{% docs issue_epic_type %}
+
+Indicates whether the record represents an issue or an epic.
+
+{% enddocs %}
+
+{% docs issue_status %}
+
+The current status of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs theme_labels %}
+
+Array of theme labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs epic_status %}
+
+The current status of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_path %}
+
+The hierarchical path of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_title %}
+
+The title of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs upvote_count %}
+
+The number of upvotes received for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_weight %}
+
+The assigned weight/effort estimation for the issue or epic.
+
+{% enddocs %}
+
+{% docs strategic_account_leader %}
+
+The strategic account leader assigned to the CRM account.
+
+{% enddocs %}
+
+{% docs customer_reach %}
+
+Metric indicating the reach or impact of the customer.
+
+{% enddocs %}
+
+{% docs crm_account_arr %}
+
+The Annual Recurring Revenue (ARR) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color %}
+
+The health score color (Red, Yellow, Green) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_next_renewal_month %}
+
+The first day of the month when the CRM account is next scheduled for renewal.
+
+{% enddocs %}
+
+{% docs sum_request_priority %}
+
+The summed priority score of the user requests associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs unique_accounts %}
+
+The number of unique CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_name_array %}
+
+Array of names of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color_array %}
+
+Array of health score colors of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_parent_sales_segment_array %}
+
+Array of parent sales segments of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_tam_array %}
+
+Array of Technical Account Managers (TAMs) of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_strategic_account_leader_array %}
+
+Array of Strategic Account Leaders of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_customer_reach %}
+
+The total customer reach value of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_arr %}
+
+The total Annual Recurring Revenue (ARR) of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr %}
+
+The total net ARR of open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_fo %}
+
+The total net ARR of open first-order opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_growth %}
+
+The total growth in net ARR from open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_opportunity_reach %}
+
+The total opportunity reach value across all opportunities associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_opp_net_arr %}
+
+The total net ARR of lost opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_customer_arr %}
+
+The total ARR of lost customers across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_lost_arr %}
+
+The total lost ARR across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_net_arr %}
+
+The total net ARR of opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_net_arr %}
+
+The total net ARR of open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_seats %}
+
+The total number of seats associated with opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_seats %}
+
+The total number of seats associated with open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs retention_score %}
+
+The score indicating the retention impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs growth_score %}
+
+The score indicating the growth impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs combined_score %}
+
+The combined retention and growth impact score for this issue or epic.
+
+{% enddocs %}
+
+{% docs priority_score %}
+
+The overall priority score for this issue or epic based on business impact.
+
+{% enddocs %}
+
+{% docs weighted_priority_score %}
+
+The priority score weighted by the issue or epic weight (effort estimation).
+
+{% enddocs %}
+
+{% docs weighted_priority_score_input %}
+
+Formatted string containing the weighted priority score or a message to input effort if missing.
+
+{% enddocs %}
+
+{% docs unique_opportunities %}
+
+The number of unique sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs unique_open_opportunities %}
+
+The number of unique open sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs opportunity_id_array %}
+
+Array of opportunity IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs zendesk_ticket_id_array %}
+
+Array of Zendesk ticket IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs primary_key %}
+
+Unique identifier for each record, typically created using a hash of multiple fields.
+
+{% enddocs %}

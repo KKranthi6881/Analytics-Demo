@@ -5,84 +5,84 @@ models:
     description: '{{ doc("rpt_user_request_crm_account_issue_epic") }}'
     columns:
       - name: primary_key
-        description: Unique identifier for each record, created using MD5 hash of issue_id, epic_id, and dim_crm_account_id.
+        description: '{{ doc("primary_key") }}'
         data_tests:
           - not_null
           - unique
       - name: issue_id
-        description: The unique identifier of the issue, if applicable.
+        description: '{{ doc("issue_id") }}'
       - name: epic_id
-        description: The unique identifier of the epic, if applicable.
+        description: '{{ doc("epic_id") }}'
       - name: user_request_in
-        description: Indicates where the user request originated from.
+        description: '{{ doc("user_request_in") }}'
       - name: dim_crm_account_id
         description: '{{ doc("dim_crm_account_id") }}'
       - name: issue_epic_title
-        description: The title of the issue or epic.
+        description: '{{ doc("issue_epic_title") }}'
       - name: issue_epic_url
-        description: The URL to access the issue or epic.
+        description: '{{ doc("issue_epic_url") }}'
       - name: issue_epic_created_at
-        description: The timestamp when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_at") }}'
       - name: issue_epic_created_date
-        description: The date when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_date") }}'
       - name: issue_epic_created_month
-        description: The first day of the month when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_month") }}'
       - name: issue_epic_state_name
-        description: The current state of the issue or epic (e.g., open, closed, in progress).
+        description: '{{ doc("issue_epic_state_name") }}'
       - name: issue_epic_closed_at
-        description: The timestamp when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_at") }}'
       - name: issue_epic_closed_date
-        description: The date when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_date") }}'
       - name: issue_epic_closed_month
-        description: The first day of the month when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_month") }}'
       - name: milestone_title
         description: '{{ doc("milestone_title") }}'
       - name: milestone_due_date
         description: '{{ doc("milestone_due_date") }}'
       - name: issue_epic_labels
-        description: Array of labels associated with the issue or epic.
+        description: '{{ doc("issue_epic_labels") }}'
       - name: deliverable
-        description: The deliverable output associated with the issue or epic.
+        description: '{{ doc("deliverable") }}'
       - name: product_group_extended
-        description: The extended product group categorization for the issue or epic.
+        description: '{{ doc("product_group_extended") }}'
       - name: product_group
-        description: The primary product group for the issue or epic.
+        description: '{{ doc("product_group") }}'
       - name: product_category
-        description: The product category associated with the issue or epic.
+        description: '{{ doc("product_category") }}'
       - name: product_stage
-        description: The product stage for the issue or epic within the product lifecycle.
+        description: '{{ doc("product_stage") }}'
       - name: issue_epic_type
-        description: Indicates whether the record represents an issue or an epic.
+        description: '{{ doc("issue_epic_type") }}'
       - name: issue_status
-        description: The current status of the issue, if applicable.
+        description: '{{ doc("issue_status") }}'
       - name: theme_labels
-        description: Array of theme labels associated with the issue or epic.
+        description: '{{ doc("theme_labels") }}'
       - name: epic_status
-        description: The current status of the epic, if applicable.
+        description: '{{ doc("epic_status") }}'
       - name: parent_epic_path
-        description: The hierarchical path of the parent epic, if applicable.
+        description: '{{ doc("parent_epic_path") }}'
       - name: parent_epic_title
-        description: The title of the parent epic, if applicable.
+        description: '{{ doc("parent_epic_title") }}'
       - name: upvote_count
-        description: The number of upvotes received for the issue or epic.
+        description: '{{ doc("upvote_count") }}'
       - name: issue_epic_weight
-        description: The assigned weight/effort estimation for the issue or epic.
+        description: '{{ doc("issue_epic_weight") }}'
       - name: crm_account_name
         description: '{{ doc("crm_account_name") }}'
       - name: crm_account_next_renewal_month
-        description: The first day of the month when the CRM account is next scheduled for renewal.
+        description: '{{ doc("crm_account_next_renewal_month") }}'
       - name: crm_account_health_score_color
-        description: The health score color (Red, Yellow, Green) of the CRM account.
+        description: '{{ doc("crm_account_health_score_color") }}'
       - name: parent_crm_account_sales_segment
         description: '{{ doc("parent_crm_account_sales_segment") }}'
       - name: technical_account_manager
         description: '{{ doc("technical_account_manager") }}'
       - name: strategic_account_leader
-        description: The strategic account leader assigned to the CRM account.
+        description: '{{ doc("strategic_account_leader") }}'
       - name: customer_reach
-        description: Metric indicating the reach or impact of the customer.
+        description: '{{ doc("customer_reach") }}'
       - name: crm_account_arr
-        description: The Annual Recurring Revenue (ARR) of the CRM account.
+        description: '{{ doc("crm_account_arr") }}'
       - name: crm_account_open_opp_net_arr
         description: The net ARR of open opportunities associated with the CRM account.
       - name: crm_account_open_opp_net_arr_fo
@@ -98,19 +98,19 @@ models:
       - name: lost_arr
         description: The total lost ARR associated with the CRM account.
       - name: sum_request_priority
-        description: The summed priority score of the user requests associated with the issue or epic.
+        description: '{{ doc("sum_request_priority") }}'
       - name: sum_linked_crm_opp_net_arr
-        description: The total net ARR of opportunities linked to the issue or epic.
+        description: '{{ doc("sum_linked_crm_opp_net_arr") }}'
       - name: sum_linked_crm_opp_open_net_arr
-        description: The total net ARR of open opportunities linked to the issue or epic.
+        description: '{{ doc("sum_linked_crm_opp_open_net_arr") }}'
       - name: sum_linked_crm_opp_seats
-        description: The total number of seats associated with opportunities linked to the issue or epic.
+        description: '{{ doc("sum_linked_crm_opp_seats") }}'
       - name: sum_linked_crm_opp_open_seats
-        description: The total number of seats associated with open opportunities linked to the issue or epic.
+        description: '{{ doc("sum_linked_crm_opp_open_seats") }}'
       - name: opportunity_id_array
-        description: Array of opportunity IDs linked to the issue or epic.
+        description: '{{ doc("opportunity_id_array") }}'
       - name: zendesk_ticket_id_array
-        description: Array of Zendesk ticket IDs linked to the issue or epic.
+        description: '{{ doc("zendesk_ticket_id_array") }}'
       - name: account_retention_score
         description: Score indicating the retention potential of the account based on the issue or epic.
       - name: account_growth_score
@@ -135,70 +135,143 @@ models:
         description: '{{ doc("dbt_updated_at") }}'
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
+
   - name: rpt_user_request_issue_epic
     description: '{{ doc("rpt_user_request_issue_epic") }}'
     columns:
       - name: primary_key
-        description: Unique identifier for each issue/epic record in the report.
+        description: '{{ doc("primary_key") }}'
         data_tests:
           - not_null
           - unique
       - name: issue_id
-        description: The identifier of the GitLab issue containing the user request, if applicable.
+        description: '{{ doc("issue_id") }}'
       - name: epic_id
-        description: The identifier of the GitLab epic containing the user request, if applicable.
+        description: '{{ doc("epic_id") }}'
       - name: user_request_in
-        description: Indicates whether the user request is in an issue, an epic, or both.
+        description: '{{ doc("user_request_in") }}'
       - name: issue_epic_title
-        description: The title of the issue or epic containing the user request.
+        description: '{{ doc("issue_epic_title") }}'
       - name: issue_epic_url
-        description: URL link to the issue or epic in GitLab.
+        description: '{{ doc("issue_epic_url") }}'
       - name: issue_epic_created_at
-        description: Timestamp when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_at") }}'
       - name: issue_epic_created_date
-        description: Date when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_date") }}'
       - name: issue_epic_created_month
-        description: Month when the issue or epic was created.
+        description: '{{ doc("issue_epic_created_month") }}'
       - name: issue_epic_state_name
-        description: The current state of the issue or epic (open, closed, etc.).
+        description: '{{ doc("issue_epic_state_name") }}'
       - name: issue_epic_closed_at
-        description: Timestamp when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_at") }}'
       - name: issue_epic_closed_date
-        description: Date when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_date") }}'
       - name: issue_epic_closed_month
-        description: Month when the issue or epic was closed, if applicable.
+        description: '{{ doc("issue_epic_closed_month") }}'
       - name: milestone_title
         description: '{{ doc("milestone_title") }}'
       - name: milestone_due_date
         description: '{{ doc("milestone_due_date") }}'
       - name: issue_epic_labels
-        description: Array of labels applied to the issue or epic.
+        description: '{{ doc("issue_epic_labels") }}'
       - name: deliverable
-        description: The deliverable category derived from the issue or epic labels.
+        description: '{{ doc("deliverable") }}'
       - name: product_group_extended
-        description: The extended product group classification derived from the issue or epic labels.
+        description: '{{ doc("product_group_extended") }}'
       - name: product_group
-        description: The main product group classification derived from the issue or epic labels.
+        description: '{{ doc("product_group") }}'
       - name: product_category
-        description: The product category derived from the issue or epic labels.
+        description: '{{ doc("product_category") }}'
       - name: product_stage
-        description: The product stage (Verify, Create, etc.) derived from the issue or epic labels.
+        description: '{{ doc("product_stage") }}'
       - name: issue_epic_type
-        description: The type of the issue or epic, based on its labels.
+        description: '{{ doc("issue_epic_type") }}'
       - name: issue_status
-        description: The current status of the issue, if applicable.
+        description: '{{ doc("issue_status") }}'
       - name: theme_labels
-        description: Array of theme-related labels extracted from the issue or epic.
+        description: '{{ doc("theme_labels") }}'
       - name: epic_status
-        description: The status of the epic, if applicable, represented as a numeric value.
+        description: '{{ doc("epic_status") }}'
       - name: parent_epic_path
-        description: Path to the parent epic, if the epic is a child of another epic.
+        description: '{{ doc("parent_epic_path") }}'
       - name: parent_epic_title
-        description: Title of the parent epic, if the epic is a child of another epic.
+        description: '{{ doc("parent_epic_title") }}'
       - name: upvote_count
-        description: The number of upvotes the issue or epic has received.
+        description: '{{ doc("upvote_count") }}'
       - name: issue_epic_weight
-        description: The weight assigned to the issue or epic for prioritization purposes.
+        description: '{{ doc("issue_epic_weight") }}'
+      - name: sum_request_priority
+        description: '{{ doc("sum_request_priority") }}'
+      - name: unique_accounts
+        description: '{{ doc("unique_accounts") }}'
+      - name: crm_account_name_array
+        description: '{{ doc("crm_account_name_array") }}'
+      - name: crm_account_health_score_color_array
+        description: '{{ doc("crm_account_health_score_color_array") }}'
+      - name: crm_account_parent_sales_segment_array
+        description: '{{ doc("crm_account_parent_sales_segment_array") }}'
+      - name: crm_account_tam_array
+        description: '{{ doc("crm_account_tam_array") }}'
+      - name: crm_account_strategic_account_leader_array
+        description: '{{ doc("crm_account_strategic_account_leader_array") }}'
+      - name: sum_customer_reach
+        description: '{{ doc("sum_customer_reach") }}'
+      - name: sum_crm_account_arr
+        description: '{{ doc("sum_crm_account_arr") }}'
+      - name: sum_crm_account_open_opp_net_arr
+        description: '{{ doc("sum_crm_account_open_opp_net_arr") }}'
+      - name: sum_crm_account_open_opp_net_arr_fo
+        description: '{{ doc("sum_crm_account_open_opp_net_arr_fo") }}'
+      - name: sum_crm_account_open_opp_net_arr_growth
+        description: '{{ doc("sum_crm_account_open_opp_net_arr_growth") }}'
+      - name: sum_opportunity_reach
+        description: '{{ doc("sum_opportunity_reach") }}'
+      - name: sum_crm_account_lost_opp_net_arr
+        description: '{{ doc("sum_crm_account_lost_opp_net_arr") }}'
+      - name: sum_crm_account_lost_customer_arr
+        description: '{{ doc("sum_crm_account_lost_customer_arr") }}'
+      - name: sum_lost_arr
+        description: '{{ doc("sum_lost_arr") }}'
+      - name: sum_linked_crm_opp_net_arr
+        description: '{{ doc("sum_linked_crm_opp_net_arr") }}'
+      - name: sum_linked_crm_opp_open_net_arr
+        description: '{{ doc("sum_linked_crm_opp_open_net_arr") }}'
+      - name: sum_linked_crm_opp_seats
+        description: '{{ doc("sum_linked_crm_opp_seats") }}'
+      - name: sum_linked_crm_opp_open_seats
+        description: '{{ doc("sum_linked_crm_opp_open_seats") }}'
+      - name: retention_score
+        description: '{{ doc("retention_score") }}'
+      - name: growth_score
+        description: '{{ doc("growth_score") }}'
+      - name: combined_score
+        description: '{{ doc("combined_score") }}'
+      - name: priority_score
+        description: '{{ doc("priority_score") }}'
+      - name: weighted_priority_score
+        description: '{{ doc("weighted_priority_score") }}'
+      - name: weighted_priority_score_input
+        description: '{{ doc("weighted_priority_score_input") }}'
+      - name: unique_opportunities
+        description: '{{ doc("unique_opportunities") }}'
+      - name: unique_open_opportunities
+        description: '{{ doc("unique_open_opportunities") }}'
+      - name: opportunity_id_array
+        description: '{{ doc("opportunity_id_array") }}'
+      - name: zendesk_ticket_id_array
+        description: '{{ doc("zendesk_ticket_id_array") }}'
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
 
   - name: rpt_product_usage_health_score_account_calcs
     description: '{{ doc("rpt_product_usage_health_score_account_calcs") }}'
@@ -239,11 +312,11 @@ models:
       - name: is_oss_program
         description: Boolean flag indicating whether the account is part of the Open Source Software (OSS) program.
       - name: delivery_type
-        description: The delivery type of the GitLab instance (e.g., Self-Managed, SaaS).
+        description: '{{ doc("product_delivery_type") }}'
       - name: deployment_type
-        description: The deployment type of the GitLab instance (e.g., Self-Managed, GitLab.com, Dedicated).
+        description: '{{ doc("product_deployment_type") }}'
       - name: instance_type
-        description: The type of instance (e.g., Production, Testing, Development).
+        description: '{{ doc("instance_type") }}'
       - name: included_in_health_measures_str
         description: Text indicating whether the instance is included in health measurements and why.
       - name: uuid

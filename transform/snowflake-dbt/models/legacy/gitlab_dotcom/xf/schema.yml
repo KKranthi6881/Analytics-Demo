@@ -5,6 +5,7 @@ models:
     columns:
       - name: user_id
         description: The identifier of the user to whom the custom attribute belongs.
+        data_tests:  
           - not_null
       - name: created_at
         description: '{{ doc("created_at") }}'

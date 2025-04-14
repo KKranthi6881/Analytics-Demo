@@ -42,8 +42,6 @@ class SnowflakeManager:
         self.deploy_token_username = config_vars.get("PERMISSIONS_DEPLOY_TOKEN")
         self.deploy_token = config_vars.get("PERMISSIONS_USER_NAME")
 
-        self.test_var = config_vars.get("TEST_VAR_VAL")
-
     def generate_db_queries(
         self,
         database_name: str,
@@ -174,7 +172,7 @@ class SnowflakeManager:
         # Create a temporary directory
         temp_dir = tempfile.mkdtemp()
 
-        repo_url = f"https://{self.test_var}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
+        repo_url = f"https://{self.deploy_token_username}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
         repo = Repo.clone_from(repo_url, temp_dir)
 
         file_path = os.path.join(temp_dir, "roles.yml")

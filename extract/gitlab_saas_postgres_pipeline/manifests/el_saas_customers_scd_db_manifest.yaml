@@ -89,7 +89,7 @@ tables:
     import_db: CUSTOMERS_DB
     import_query: |-
       SELECT id
-      , batch
+      , batch_id
       , status
       , billing_account_id
       FROM coupons

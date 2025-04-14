@@ -17,13 +17,48 @@ WITH source AS (
     {% if is_incremental() %}
     AND derived_tstamp > DATEADD('day', -7, (SELECT MAX(max_tstamp) FROM {{ this }}))
     {% endif %}
+    /*AND (br_family != 'Robot/Spider' OR br_family IS NULL)
+    AND (
+      NOT (
+        LOWER(useragent) LIKE '%bot%'
+        OR LOWER(useragent) LIKE '%crawl%'
+        OR LOWER(useragent) LIKE '%slurp%'
+        OR LOWER(useragent) LIKE '%spider%'
+        OR LOWER(useragent) LIKE '%archiv%'
+        OR LOWER(useragent) LIKE '%spinn%'
+        OR LOWER(useragent) LIKE '%sniff%'
+        OR LOWER(useragent) LIKE '%seo%'
+        OR LOWER(useragent) LIKE '%audit%'
+        OR LOWER(useragent) LIKE '%survey%'
+        OR LOWER(useragent) LIKE '%pingdom%'
+        OR LOWER(useragent) LIKE '%worm%'
+        OR LOWER(useragent) LIKE '%capture%'
+        OR LOWER(useragent) LIKE '%browsershots%'
+        OR LOWER(useragent) LIKE '%screenshots%'
+        OR LOWER(useragent) LIKE '%analyz%'
+        OR LOWER(useragent) LIKE '%index%'
+        OR LOWER(useragent) LIKE '%thumb%'
+        OR LOWER(useragent) LIKE '%check%'
+        OR LOWER(useragent) LIKE '%facebook%'
+        OR LOWER(useragent) LIKE '%phantomjs%'
+        OR LOWER(useragent) LIKE '%a_archiver%'
+        OR LOWER(useragent) LIKE '%facebookexternalhit%'
+        OR LOWER(useragent) LIKE '%bingpreview%'
+        OR LOWER(useragent) LIKE '%360user-agent%'
+        OR LOWER(useragent) LIKE '%semalt%'
+      )
+      OR useragent IS NULL
+    )
+    AND COALESCE(br_type, 'unknown') NOT IN ('Bot/Crawler', 'Robot')
+    AND domain_userid IS NOT NULL
+    AND domain_sessionidx > 0*/
 ),
 
 filtered_events AS (
 
   SELECT * FROM source
   {% if is_incremental() %}
-  WHERE derived_tstamp > (SELECT MAX(max_tstamp) FROM {{ this }})
+  WHERE derived_tstamp > DATEADD('day', -1, (SELECT MAX(max_tstamp) FROM {{ this }})) -- (SELECT MAX(max_tstamp) FROM {{ this }})
   {% endif %}
   
 
@@ -40,7 +75,11 @@ relevant_sessions AS (
 
 web_events AS (
 
-  SELECT source.*
+  SELECT 
+    source.*,
+    FIRST_VALUE(IFF(event_name = 'page_view', source.network_userid, NULL) ) IGNORE NULLS OVER (PARTITION BY source.web_page_id ORDER BY source.derived_tstamp::TIMESTAMP ASC) AS user_snowplow_crossdomain_id,
+    FIRST_VALUE(IFF(event_name = 'page_view', source.domain_sessionid, NULL) ) IGNORE NULLS OVER (PARTITION BY source.web_page_id ORDER BY source.derived_tstamp::TIMESTAMP ASC) AS session_id,
+    FIRST_VALUE(IFF(event_name = 'page_view', source.domain_sessionidx, NULL) ) IGNORE NULLS OVER (PARTITION BY source.web_page_id ORDER BY source.derived_tstamp::TIMESTAMP ASC) AS session_index
   FROM source
   INNER JOIN relevant_sessions ON source.domain_sessionid = relevant_sessions.domain_sessionid
 
@@ -50,9 +89,12 @@ page_view_aggrigation AS (
 
 SELECT
   domain_userid                                                            AS user_snowplow_domain_id,
-  network_userid                                                           AS user_snowplow_crossdomain_id,
-  domain_sessionid                                                         AS session_id,
-  domain_sessionidx                                                        AS session_index,
+  --network_userid                                                           AS user_snowplow_crossdomain_id,
+  user_snowplow_crossdomain_id,
+  session_id,
+  session_index,
+  --domain_sessionid                                                         AS session_id,
+  --domain_sessionidx                                                        AS session_index,
 
   -- page
   page_urlhost || page_urlpath                                             AS page_url,
@@ -112,11 +154,11 @@ SELECT
   gsc_is_gitlab_team_member,
   page_referrer,
   page_url                                                                 AS page_url_original,
-  dvce_created_tstamp,
+  --dvce_created_tstamp,
 
   web_page_id,
-  MIN(derived_tstamp)                                                      AS min_derived_at,
-  MAX(derived_tstamp)                                                      AS max_derived_at,
+  MIN(derived_tstamp::TIMESTAMP)                                           AS min_derived_at,
+  MAX(derived_tstamp::TIMESTAMP)                                           AS max_derived_at,
   SUM(IFF(event_name = 'page_view', 1, 0))                                 AS page_view_count,
   SUM(IFF(event_name = 'page_ping', 1, 0))                                 AS page_ping_count,
   page_ping_count * 30                                                     AS seconds_engaged,
@@ -229,6 +271,7 @@ SELECT
 
 FROM web_events
 GROUP BY ALL
+HAVING page_view_count > 0
 
 ),
 
@@ -236,11 +279,11 @@ session_index AS (
 
 SELECT
   *,
-  ROW_NUMBER() OVER (PARTITION BY user_snowplow_domain_id ORDER BY dvce_created_tstamp) AS page_view_index,
-  ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY dvce_created_tstamp)              AS page_view_in_session_index,
+  ROW_NUMBER() OVER (PARTITION BY user_snowplow_domain_id ORDER BY min_derived_at) AS page_view_index,
+  ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY min_derived_at)              AS page_view_in_session_index,
   COUNT(*) OVER (PARTITION BY session_id)                                               AS max_session_page_view_index,
 
-  IFF(max_session_page_view_index = page_view_in_session_index, TRUE, FALSE)            AS last_page_view_in_session,
+  IFF(max_session_page_view_index = page_view_in_session_index, 1, 0)            AS last_page_view_in_session,
 
   min_derived_at                                                                        AS page_view_start,
   max_derived_at                                                                        AS page_view_end,
@@ -359,18 +402,18 @@ SELECT
   browser_language,
   os_manufacturer,
   os_timezone,
-  redirect_time_in_ms,
-  unload_time_in_ms,
-  app_cache_time_in_ms,
-  dns_time_in_ms,
-  tcp_time_in_ms,
-  request_time_in_ms,
-  response_time_in_ms,
-  processing_time_in_ms,
-  dom_loading_to_interactive_time_in_ms,
-  dom_interactive_to_complete_time_in_ms,
-  onload_time_in_ms,
-  total_time_in_ms,
+  NULL AS redirect_time_in_ms,
+  NULL AS unload_time_in_ms,
+  NULL AS app_cache_time_in_ms,
+  NULL AS dns_time_in_ms,
+  NULL AS tcp_time_in_ms,
+  NULL AS request_time_in_ms,
+  NULL AS response_time_in_ms,
+  NULL AS processing_time_in_ms,
+  NULL AS dom_loading_to_interactive_time_in_ms,
+  NULL AS dom_interactive_to_complete_time_in_ms,
+  NULL AS onload_time_in_ms,
+  NULL AS total_time_in_ms,
   browser_engine,
   device_type,
   device_is_mobile,

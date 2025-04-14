@@ -34,6 +34,7 @@ base AS (
         CASE
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
             WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
+            WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Subscription'
             ELSE NULL
         END AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
         CASE 
@@ -63,7 +64,12 @@ base AS (
                            ORDER BY behavior_date) 
             AS up_last_usage_date, 
         DATEDIFF('day', up_last_usage_date, behavior_date) 
-            AS days_since_last_up_usage
+            AS days_since_last_up_usage,
+        -- Using standard methodology to identify internal usage
+        CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
+         WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE 
+         ELSE null END
+      AS is_internal_usage_any
     FROM wk_mart_behavior_structured_event_ai_gateway_flattened e
 
 ), final AS (

@@ -39,8 +39,8 @@ class SnowflakeManager:
         self.prod_database = "{}_PROD".format(config_vars["BRANCH_NAME"].upper())
         self.raw_database = "{}_RAW".format(config_vars["BRANCH_NAME"].upper())
 
-        self.deploy_token_username = config_vars.get("PERMISSIONS_USER_NAME")
-        self.deploy_token = config_vars.get("PERMISSIONS_DEPLOY_TOKEN")
+        self.deploy_token_username = config_vars.get("PERMISSIONS_DEPLOY_TOKEN")
+        self.deploy_token = config_vars.get("PERMISSIONS_USER_NAME")
 
         self.test_var = config_vars.get("TEST_VAR_VAL")
 
@@ -173,8 +173,7 @@ class SnowflakeManager:
 
         # Create a temporary directory
         temp_dir = tempfile.mkdtemp()
-        logging.info("TEST")
-        logging.info(self.test_var)
+
         repo_url = f"https://{self.test_var}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
         repo = Repo.clone_from(repo_url, temp_dir)
 

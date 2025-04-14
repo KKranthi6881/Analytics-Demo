@@ -4847,3 +4847,57 @@ Boolean flag indicating whether the note was resolved automatically by a push.
 Unique identifier for the resource milestone event record.
 
 {% enddocs %}
+
+{% docs duo_pro_license_user_count %}
+
+The number of Duo Pro licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_pro_billable_user_count %}
+
+The number of billable users for Duo Pro.
+
+{% enddocs %}
+
+{% docs duo_pro_license_utilization %}
+
+The ratio of Duo Pro billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_user_count %}
+
+The number of Duo Enterprise licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_enterprise_billable_user_count %}
+
+The number of billable users for Duo Enterprise.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_utilization %}
+
+The ratio of Duo Enterprise billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_total_billable_user_count %}
+
+The total number of billable users across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_user_count %}
+
+The total number of purchased licenses across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_utilization %}
+
+The overall ratio of Duo billable users to licensed users.
+
+{% enddocs %}

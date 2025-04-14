@@ -271,23 +271,23 @@ models:
       - name: license_user_count_source
         description: The source from which the license_user_count was derived.
       - name: duo_pro_license_user_count
-        description: The number of Duo Pro licenses purchased.
+        description: '{{ doc("duo_pro_license_user_count") }}'
       - name: duo_pro_billable_user_count
-        description: The number of billable users for Duo Pro.
+        description: '{{ doc("duo_pro_billable_user_count") }}'
       - name: duo_pro_license_utilization
-        description: The ratio of Duo Pro billable users to licensed users.
+        description: '{{ doc("duo_pro_license_utilization") }}'
       - name: duo_enterprise_license_user_count
-        description: The number of Duo Enterprise licenses purchased.
+        description: '{{ doc("duo_enterprise_license_user_count") }}'
       - name: duo_enterprise_billable_user_count
-        description: The number of billable users for Duo Enterprise.
+        description: '{{ doc("duo_enterprise_billable_user_count") }}'
       - name: duo_enterprise_license_utilization
-        description: The ratio of Duo Enterprise billable users to licensed users.
+        description: '{{ doc("duo_enterprise_license_utilization") }}'
       - name: duo_total_billable_user_count
-        description: The total number of billable users across all Duo offerings.
+        description: '{{ doc("duo_total_billable_user_count") }}'
       - name: duo_total_license_user_count
-        description: The total number of purchased licenses across all Duo offerings.
+        description: '{{ doc("duo_total_license_user_count") }}'
       - name: duo_total_license_utilization
-        description: The overall ratio of Duo billable users to licensed users.
+        description: '{{ doc("duo_total_license_utilization") }}'
       - name: license_utilization_score
         description: Numeric score assigned to license utilization based on established thresholds.
       - name: license_utilization_color

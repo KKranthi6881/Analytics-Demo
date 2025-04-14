@@ -556,41 +556,7 @@ Schedule showing when revenue will be recognized for all performance obligations
 
 Actual sales funnel values are presented in the following table, designed to conform to the format of fct_sales_funnel_target, where the format is defined as `target_date || kpi_name`.
 
-How the model works:
-1. Base Opportunity Data (fct_crm_opportunity):
-   - Imports the base opportunity data from version 2 of the fact table
-
-2. User Hierarchy Extraction (opportunity_user_fields):
-   - Calculates all user hierarchy fields from both opportunity owner and account owner
-   - Applies get_keyed_nulls to handle missing values properly
-
-3. Account Set Hierarchy Determination (opportunity_hierarchy_info):
-   - Determines whether to use the account user fields or opportunity owner fields based on fiscal year
-   - Uses IFF statements to select fields based on whether fiscal_year < current_fiscal_year
-   - When in past fiscal years: use account user fields
-   - When in current fiscal year: use opportunity owner stamped fields
-
-4. Key Performance Indicators Creation:
-   - base_net_arr: Filters opportunities with bookings flag for Net ARR metric
-   - base_closed_deals: Creates "Deals" KPI from booked opportunities
-   - base_new_logos: Identifies new logo acquisitions using is_new_logo_first_order flag
-   - base_saos: Captures Stage 1 Opportunities using sales_accepted_date
-   - base_pipeline_created: Identifies pipeline creation events using arr_created_date
-   - mqls: Captures Marketing Qualified Leads from person data
-   - trials: Identifies trial signups from person data
-
-5. Metrics Consolidation (opportunity_base_metrics):
-   - Unions all opportunity-based metrics with minimal fields
-
-6. Hierarchy Addition (opportunity_metrics_with_hierarchy):
-   - Adds the hierarchy fields to opportunity metrics by joining with hierarchy info
-
-7. Full Metrics Assembly (all_metrics):
-   - Combines opportunity metrics that now have hierarchy fields with person-based metrics (MQLs and Trials)
-
-8. Final Output Generation (final):
-   - Creates surrogate keys for the fact table and sales funnel KPI dimension
-   - Applies final cleaning and formatting to produce the completed fact table
+This table is derived from the data in both `fct_crm_person` and `fct_crm_opportunity`, with each metric associated with its corresponding date and sales hierarchy. For instance, when dealing with the KPI `Net ARR`, we use the `close_date` as the date field, employ the stamped user hierarchy for the sales hierarchy, and apply a filter based on the `is_net_arr_closed_deal` flag, selecting only opportunities related to Net ARR.
 
 {% enddocs %}
 

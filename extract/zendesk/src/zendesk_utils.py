@@ -461,3 +461,86 @@ def filter_items_by_timestamp(
                 filtered_items.append(item)
 
     return filtered_items
+
+
+def process_and_upload_batch(
+    logger,
+    accumulated_items,
+    process_function,
+    process_args,
+    target_schema,
+    target_table,
+    loader_engine,
+    item_type="items",
+):
+    """
+    Process and upload a batch of items to Snowflake
+
+    Args:
+        logger: Logger instance
+        accumulated_items (list): List of items to process
+        process_function (callable): Function to process the items
+        target_schema (str): Target schema name
+        target_table (str): Target table name
+        loader_engine: Database engine for Snowflake
+        item_type (str): Description of items for logging (e.g., "tickets", "audits")
+
+    Returns:
+        int: Number of records uploaded
+    """
+    if not accumulated_items:
+        logger.info(f"No {item_type} to process and upload")
+        return 0
+
+    logger.info(
+        f"Processing and uploading batch of {len(accumulated_items)} {item_type}"
+    )
+    df = process_function(accumulated_items)
+
+    # Upload to Snowflake
+    uploaded_count = upload_to_snowflake(
+        logger, df, target_schema, target_table, loader_engine
+    )
+
+    logger.info(f"Uploaded {uploaded_count} {item_type} records to Snowflake")
+
+    return uploaded_count
+
+
+def process_and_upload(
+    logger,
+    accumulated_items,
+    process_function,
+    process_args,
+    target_schema,
+    target_table,
+    loader_engine,
+    total_uploaded,
+):
+    """
+    Process and upload items, then update and log the total uploaded count.
+
+    Args:
+        logger: Logger instance
+        accumulated_items: List of items to process
+        process_function: Function to process the items
+        process_args: Tuple of arguments to pass to the process function
+        target_schema: Target schema name in Snowflake
+        target_table: Target table name in Snowflake
+        loader_engine: Snowflake engine
+        total_uploaded: Current count of total uploaded items
+
+    Returns:
+        int: Updated count of total uploaded items
+    """
+    df = process_function(accumulated_items, *process_args)
+
+    uploaded_count = upload_to_snowflake(
+        logger, df, target_schema, target_table, loader_engine
+    )
+
+    new_total = total_uploaded + uploaded_count
+
+    log_upload_summary(logger, uploaded_count, new_total)
+
+    return new_total

@@ -4,6 +4,7 @@ Script to extract tickets data from Zendesk API and load directly to Snowflake.
 
 import os
 import sys
+import time
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
@@ -20,6 +21,7 @@ from zendesk_utils import (
     parse_args,
     setup_target_table,
     swap_tables,
+    process_and_upload,
     upload_to_snowflake,
 )
 
@@ -30,7 +32,7 @@ ZENDESK_API_EMAIL = os.environ.get("ZENDESK_API_EMAIL")
 ZENDESK_API_TOKEN = os.environ.get("ZENDESK_API_TOKEN")
 EXECUTION_DATE = os.environ.get("EXECUTION_DATE")
 NEXT_EXECUTION_DATE = os.environ.get("NEXT_EXECUTION_DATE")
-
+MAX_RETRIES = 3
 # Check if we should do a full refresh
 FULL_REFRESH = os.environ.get("FULL_REFRESH", "False").lower() in ("true", "1", "t")
 
@@ -95,35 +97,118 @@ def get_custom_field_values(auth: Tuple[str, str]) -> List[str]:
     logger.info("Retrieving custom field values")
     custom_field_values: List[str] = []
 
-    try:
-        # Get the ticket field with ID 360020421853 (Transaction issue type)
-        url = f"{ZENDESK_API_URL}/api/v2/ticket_fields/360020421853.json"
+    retry_count = 0
+    success = False
 
-        response = requests.get(
-            url, auth=auth, headers={"Content-Type": "application/json"}
-        )
+    while not success and retry_count < MAX_RETRIES:
+        try:
+            # Get the ticket field with ID 360020421853 (Transaction issue type)
+            url = f"{ZENDESK_API_URL}/api/v2/ticket_fields/360020421853.json"
 
-        response.raise_for_status()
-        data = response.json()
-        ticket_field = data.get("ticket_field", {})
+            response = requests.get(
+                url, auth=auth, headers={"Content-Type": "application/json"}
+            )
 
-        # Extract custom field options
-        custom_field_options = ticket_field.get("custom_field_options", [])
+            response.raise_for_status()
+            data = response.json()
+            ticket_field = data.get("ticket_field", {})
 
-        if custom_field_options:
-            for option in custom_field_options:
-                if "value" in option:
-                    custom_field_values.append(option["value"])
+            # Extract custom field options
+            custom_field_options = ticket_field.get("custom_field_options", [])
 
-            logger.info("Retrieved %s custom field values", len(custom_field_values))
-        else:
-            logger.info("No custom field options found for Transaction issue type")
+            if custom_field_options:
+                for option in custom_field_options:
+                    if "value" in option:
+                        custom_field_values.append(option["value"])
 
-    except requests.exceptions.RequestException as request_error:
-        logger.warning("Error fetching custom field values: %s", str(request_error))
-        logger.info("Continuing without custom field values")
+                logger.info(
+                    "Retrieved %s custom field values", len(custom_field_values)
+                )
+            else:
+                logger.info("No custom field options found for Transaction issue type")
+
+            success = True
+
+        except requests.exceptions.RequestException as request_error:
+            retry_count += 1
+            logger.warning(
+                "Error fetching custom field values: %s. Retry %s/%s",
+                str(request_error),
+                retry_count,
+                MAX_RETRIES,
+            )
+
+            if retry_count >= MAX_RETRIES:
+                logger.warning(
+                    "Max retries reached. Continuing without custom field values."
+                )
+                break
+
+            # Sleep before retrying
+            time.sleep(30)
 
     return custom_field_values
+
+
+def fetch_tickets_page(
+    page_url: str, params: Dict[str, Any], auth: Tuple[str, str], page_count: int
+) -> Tuple[List[Dict[str, Any]], Optional[str], bool, bool]:
+    """
+    Fetch a single page of tickets with retry mechanism
+
+    Args:
+        page_url (str): URL to fetch tickets from
+        params (dict): Query parameters
+        auth (tuple): Authentication tuple (username, api_token)
+        page_count (int): Current page count for logging
+
+    Returns:
+        tuple: (tickets, after_cursor, end_of_stream, success)
+    """
+    retry_count = 0
+    success = False
+
+    while not success and retry_count < MAX_RETRIES:
+        try:
+            logger.info("Fetching page %s of tickets", page_count)
+            response = requests.get(page_url, params=params, auth=auth, timeout=60)
+            response.raise_for_status()
+            data = response.json()
+
+            tickets = data.get("tickets", [])
+            last_cursor = data.get("after_cursor")
+            after_url = data.get("after_url")
+            end_of_stream = data.get("end_of_stream", False)
+
+            if after_url:
+                logger.debug("After URL: %s", after_url)
+
+            if end_of_stream:
+                logger.info("Reached end of stream (end_of_stream=true)")
+            else:
+                logger.info("More pages available (end_of_stream=false)")
+
+            logger.info("Retrieved %s tickets (Page %s)", len(tickets), page_count)
+            return tickets, last_cursor, end_of_stream, True
+
+        except Exception as e:
+            retry_count += 1
+            logger.warning(
+                "Error fetching tickets page %s: %s. Retry %s/%s",
+                page_count,
+                str(e),
+                retry_count,
+                MAX_RETRIES,
+            )
+
+            if retry_count >= MAX_RETRIES:
+                logger.error("Max retries reached. Moving on.")
+                return [], None, True, False
+
+            # Sleep before retrying
+            time.sleep(30)
+
+    return [], None, True, False
 
 
 def get_incremental_tickets(
@@ -175,41 +260,29 @@ def get_incremental_tickets(
         if page_count > 0 and last_cursor:
             params = {"cursor": last_cursor, "include": "comment_count"}
 
-        try:
-            response = requests.get(base_url, params=params, auth=auth, timeout=60)
-            response.raise_for_status()
-            data = response.json()
+        # Use the new fetch_tickets_page function with retry logic
+        tickets, last_cursor, end_of_stream, success = fetch_tickets_page(
+            base_url, params, auth, page_count + 1
+        )
 
-            page_count += 1
-            logger.info("Retrieved page %s of tickets", page_count)
+        page_count += 1
 
-            tickets = data.get("tickets", [])
+        if not success:
+            logger.error(
+                "Failed to fetch tickets page after retries. Moving to next page."
+            )
+            if not last_cursor:
+                next_page = False
+                continue
 
-            last_cursor = data.get("after_cursor")
+        next_page = not end_of_stream
 
-            after_url = data.get("after_url")
-            if after_url:
-                logger.debug("After URL: %s", after_url)
-
-            end_of_stream = data.get("end_of_stream", False)
-            next_page = not end_of_stream
-
-            if end_of_stream:
-                logger.info("Reached end of stream (end_of_stream=true)")
-            else:
-                logger.info("More pages available (end_of_stream=false)")
-
-            if end_timestamp:
-                filtered_tickets = filter_items_by_timestamp(
-                    tickets, end_timestamp, "updated_at"
-                )
-            else:
-                filtered_tickets = tickets
-
-        except Exception as e:
-            logger.error("Error fetching tickets: %s", str(e))
-            next_page = False
-            continue
+        if end_timestamp:
+            filtered_tickets = filter_items_by_timestamp(
+                tickets, end_timestamp, "updated_at"
+            )
+        else:
+            filtered_tickets = tickets
 
         # Check if we got any tickets after filtering
         if len(filtered_tickets) == 0:
@@ -251,16 +324,16 @@ def get_incremental_tickets(
             )
 
             # Process tickets directly since we already have the full ticket data
-            df = process_tickets_direct(
-                accumulated_tickets, get_custom_field_values(auth)
+            total_uploaded = process_and_upload(
+                logger,
+                accumulated_tickets,
+                process_tickets_direct,
+                (get_custom_field_values(auth),),
+                target_schema,
+                target_table,
+                loader_engine,
+                total_uploaded,
             )
-
-            uploaded_count = upload_to_snowflake(
-                logger, df, target_schema, target_table, loader_engine
-            )
-
-            total_uploaded += uploaded_count
-            log_upload_summary(logger, uploaded_count, total_uploaded)
 
             accumulated_tickets = []
 
@@ -274,14 +347,16 @@ def get_incremental_tickets(
             len(accumulated_tickets),
         )
 
-        df = process_tickets_direct(accumulated_tickets, get_custom_field_values(auth))
-
-        uploaded_count = upload_to_snowflake(
-            logger, df, target_schema, target_table, loader_engine
+        total_uploaded = process_and_upload(
+            logger,
+            accumulated_tickets,
+            process_tickets_direct,
+            (get_custom_field_values(auth),),
+            target_schema,
+            target_table,
+            loader_engine,
+            total_uploaded,
         )
-
-        total_uploaded += uploaded_count
-        log_upload_summary(logger, uploaded_count, total_uploaded)
 
     logger.info("Total tickets uploaded to Snowflake: %s", total_uploaded)
 

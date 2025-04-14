@@ -23,6 +23,7 @@ from zendesk_utils import (
     setup_target_table,
     swap_tables,
     upload_to_snowflake,
+    process_and_upload_batch,  # New utility function
 )
 
 # Set up logger
@@ -316,18 +317,15 @@ def get_and_upload_ticket_audits(
                 f"Retrieved {len(filtered_audits)} audits (Page {page_count}). Total accumulated: {len(accumulated_audits)}"
             )
 
-        # If we've accumulated enough audits, process and upload them
         if len(accumulated_audits) >= UPLOAD_THRESHOLD:
-            logger.info(
-                f"Reached upload threshold of {UPLOAD_THRESHOLD} audits. Processing and uploading batch."
-            )
-
-            # Process audits
-            df_audits = process_audits_direct(accumulated_audits)
-
-            # Upload to Snowflake using utility function
-            uploaded_count = upload_to_snowflake(
-                logger, df_audits, target_schema, target_table, loader_engine
+            uploaded_count = process_and_upload_batch(
+                logger,
+                accumulated_audits,
+                process_audits_direct,
+                target_schema,
+                target_table,
+                loader_engine,
+                "audits",
             )
 
             total_uploaded += uploaded_count
@@ -335,16 +333,15 @@ def get_and_upload_ticket_audits(
 
             accumulated_audits = []
 
-    # Process and upload any remaining audits
     if accumulated_audits:
-        logger.info(
-            f"Processing and uploading final batch of {len(accumulated_audits)} audits"
-        )
-
-        df_audits = process_audits_direct(accumulated_audits)
-
-        uploaded_count = upload_to_snowflake(
-            logger, df_audits, target_schema, target_table, loader_engine
+        uploaded_count = process_and_upload_batch(
+            logger,
+            accumulated_audits,
+            process_audits_direct,
+            target_schema,
+            target_table,
+            loader_engine,
+            "audits",
         )
 
         total_uploaded += uploaded_count

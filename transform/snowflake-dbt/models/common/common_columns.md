@@ -3544,6 +3544,12 @@ The difference (in ms) between the `suggestion_requested` and `suggestion_loaded
 
 {% enddocs %}
 
+{% docs code_suggestions_time_to_show_in_ms %}
+
+Total time in milliseconds from request to showing the suggestion to the user.
+
+{% enddocs %}
+
 {% docs code_suggestions_display_time_in_ms %}
 
 The difference (in ms) between the `suggestion_shown` and `suggestion_accepted` or `suggestion_rejected` events

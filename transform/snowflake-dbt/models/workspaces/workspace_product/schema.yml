@@ -202,7 +202,7 @@ models:
       - name: load_time_in_ms
         description: '{{ doc("code_suggestions_load_time_in_ms") }}'
       - name: time_to_show_in_ms
-        description: Total time in milliseconds from request to showing the suggestion to the user.
+        description: '{{ doc("code_suggestions_time_to_show_in_ms") }}'
       - name: suggestion_outcome
         description: '{{ doc("code_suggestions_suggestion_outcome") }}'
       - name: was_requested

@@ -12,7 +12,7 @@ WITH source AS (
       fiscal_quarter::VARCHAR                   AS fiscal_quarter,
       fiscal_quarter_name_fy::VARCHAR           AS fiscal_quarter_name_fy,
       order_type::VARCHAR                       AS order_type,
-      kpsales_qualified_source_name::VARCHAR    AS sales_qualified_source_name,
+      sales_qualified_source_name::VARCHAR      AS sales_qualified_source_name,
       mgp_contribution::VARCHAR                 AS mgp_contribution,
       include_in_target_attainment::BOOLEAN     AS include_in_target_attainment
     FROM source

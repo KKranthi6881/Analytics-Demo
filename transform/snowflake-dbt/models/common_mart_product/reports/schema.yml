@@ -2336,14 +2336,14 @@ models:
     - name: gs_security_color_value
       description: The numeric value representing security utilization health (88 for Green, 63 for Yellow, 25 for Red) used in Gainsight.
     - name: account_level_duo_pro_license_user_count
-      description: The total number of licensed users for Duo Pro across all installations for the account.
+      description: The total number of licensed users for Duo Pro across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
     - name: account_level_duo_pro_billable_user_count
-      description: The total number of billable users for Duo Pro across all installations for the account.
+      description: The total number of billable users for Duo Pro across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
     - name: account_level_duo_enterprise_license_user_count
-      description: The total number of licensed users for Duo Enterprise across all installations for the account.
+      description: The total number of licensed users for Duo Enterprise across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
     - name: account_level_duo_enterprise_billable_user_count
-      description: The total number of billable users for Duo Enterprise across all installations for the account.
+      description: The total number of billable users for Duo Enterprise across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.\
     - name: account_level_duo_pro_license_utilization
-      description: The ratio of billable users to licensed users for Duo Pro across all installations for the account.
+      description: The ratio of billable users to licensed users for Duo Pro across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
     - name: account_level_duo_enterprise_license_utilization
-      description: The ratio of billable users to licensed users for Duo Enterprise across all installations for the account.
+      description: The ratio of billable users to licensed users for Duo Enterprise across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.

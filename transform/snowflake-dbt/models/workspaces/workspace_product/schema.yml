@@ -275,3 +275,83 @@ models:
         description: '{{ doc("dbt_updated_at") }}'
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
+  - name: wk_dim_duo_workflow_user
+    description: >
+      Dimension model that represents the relationship between users, namespaces, and GitLab Duo workflows.
+      This serves as a bridge table in the Kimball dimensional model, connecting users to workflows with
+      namespaces as additional context. The identifiers in this table have a many-to-many relationship.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ultimate_parent_namespace_id
+            - gitlab_global_user_id
+            - workflow_id
+    columns:
+      - name: workflow_id
+        description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
+      - name: ultimate_parent_namespace_id
+        description: Identifier for the top-level namespace where the workflow event was triggered. More than 1 top-level namespaces can be associated with a single workflow_id.
+      - name: gitlab_global_user_id
+        description: Unique identifier for the GitLab user who interacted with the workflow. More than 1 users can be associated with a single workflow_id.
+
+  - name: wk_fct_duo_workflow
+    description: >
+      Fact table capturing metrics and characteristics of GitLab Duo workflows. This model follows the Kimball
+      dimensional modeling approach by focusing on measurable workflow events and linking to appropriate dimensions.
+      Contains comprehensive workflow metrics including timing, tokens, user counts, and status information.
+      Each row represents a single workflow with its metrics and attributes.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - workflow_id
+    columns:
+      - name: workflow_id
+        description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
+      - name: workflow_start_date
+        description: The date when the workflow was initiated, derived from the date of the first event in the workflow.
+      - name: first_timestamp
+        description: Precise timestamp when the first event in the workflow occurred.
+      - name: last_timestamp
+        description: Precise timestamp when the last event in the workflow occurred.
+      - name: workflow_duration_minutes
+        description: Duration of the workflow in minutes, calculated as the difference between the first and last timestamps.
+      - name: ultimate_parent_namespace_id
+        description: Identifier for the top-level namespace where the first workflow request event occurred.
+      - name: ultimate_parent_namespace_ids
+        description: Array of all top-level namespace IDs associated with events sharing the same workflow ID, showing where workflow actions take place.
+      - name: namespace_is_internal
+        description: Flag indicating whether the namespace is internal to GitLab. TRUE for GitLab team namespaces that appear on a manually updated list.
+      - name: count_namespaces
+        description: Count of distinct top-level namespaces associated with the workflow, indicating its scope.
+      - name: dim_crm_account_id
+        description: Identifier for the CRM account associated with the workflow, used for joining to account dimensions. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: dim_parent_crm_account_id
+        description: Identifier for the parent CRM account, useful for account hierarchy analysis. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: crm_account_name
+        description: Name of the CRM account associated with the workflow. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: parent_crm_account_name
+        description: Name of the parent CRM account, useful for reporting at parent company level.  If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: count_users
+        description: Count of distinct users who interacted with the workflow, indicating its reach.
+      - name: duo_workflow_request_category
+        description: Category of the workflow request (event_category) from the first event, indicating the workflow type or purpose.
+      - name: event_action_array
+        description: String containing all distinct event actions that occurred during the workflow, useful for understanding the workflow path.
+      - name: is_cancelled
+        description: Flag indicating whether the workflow was explicitly cancelled by the user (TRUE if cancelled).
+      - name: is_resumed
+        description: Flag indicating whether the workflow was resumed after being paused (TRUE if resumed).
+      - name: workflow_status
+        description: >
+          Classified status of the workflow based on event patterns and cancellation flag.
+          Possible values include: 'Tool Fail', 'Stopped', 'Complete', 'Failure', and 'Incomplete'.
+      - name: finished_status
+        description: >
+          High-level indication of whether the workflow reached a conclusion.
+          Values are 'Finished' or 'Unfinished', with 'Unfinished' indicating either explicit cancellation or other interruption.
+      - name: input_tokens
+        description: Total number of input tokens used by the workflow, summing across all events.
+      - name: output_tokens
+        description: Total number of output tokens generated by the workflow, summing across all events.
+      - name: overall_tokens
+        description: Sum of input and output tokens, representing the total token usage for the workflow.

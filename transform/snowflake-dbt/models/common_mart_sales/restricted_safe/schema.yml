@@ -25,6 +25,8 @@ models:
           - not_null
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
       - name: arr_month
         data_tests:
           - not_null
@@ -77,6 +79,8 @@ models:
         description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
       - name: dim_charge_id
         description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
@@ -85,6 +89,8 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
   - name: mart_arr_jihu
     description: '{{ doc("mart_arr_jihu") }}'
@@ -152,6 +158,13 @@ models:
         description: '{{ doc("mart_arr_col_quarters_since_parent_cohort_start") }}'
       - name: dim_subscription_id
       - name: dim_subscription_id_original
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
+      - name: product_rate_plan_category
+        description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+
 
   - name: mart_arr_snapshot_bottom_up
     description: Daily snapshots of MRR/ARR by month values per customer, subscription and product. Built using the snapshotted source tables.
@@ -349,6 +362,8 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
 
 
   - name: mart_crm_account
@@ -615,6 +630,116 @@ models:
           - name: sales_qualified_source_name_simplified
             description: This field contains the grouped sales_qualified_source_name. From FY26 targets are grouped into `Non-SDR Generated` and `SDR Generated` so this field shows that grouping.
     latest_version: 2
+    columns:
+      - name: dim_crm_opportunity_id
+        data_tests:
+            - not_null
+            - unique
+        tags: ["tdf", "mart", "sales_funnel"]
+      - name: order_type
+        description: '{{ doc("order_type") }}'
+      - name: order_type_current
+        description: '{{ doc("order_type_current") }}'
+      - name: vsa_readout
+        description: '{{ doc("vsa_readout") }}'
+      - name: vsa_start_date_net_arr
+        description: '{{ doc("vsa_start_date_net_arr") }}'
+      - name: vsa_start_date
+        description: '{{ doc("vsa_start_date") }}'
+      - name: vsa_url
+        description: '{{ doc("vsa_url") }}'
+      - name: vsa_status
+        description: '{{ doc("vsa_status") }}'
+      - name: vsa_end_date
+        description: '{{ doc("vsa_end_date") }}'
+      - name: won_arr_basis_for_clari
+        description: '{{ doc("won_arr_basis_for_clari") }}'
+      - name: arr_basis_for_clari
+        description: '{{ doc("arr_basis_for_clari") }}'
+      - name: forecasted_churn_for_clari
+        description: '{{ doc("forecasted_churn_for_clari") }}'
+      - name: override_arr_basis_clari
+        description: '{{ doc("override_arr_basis_clari") }}'
+      - name: downgrade_details
+        description: '{{ doc("downgrade_details") }}'
+      - name: intended_product_tier
+        description: '{{ doc("intended_product_tier") }}'
+      - name: dim_parent_crm_opportunity_id
+        description: '{{ doc("dim_parent_crm_opportunity_id") }}'
+      - name: next_steps
+        description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+      - name: auto_renewal_status
+        description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+      - name: qsr_notes
+        description: '{{ doc("qsr_notes") }}'
+      - name: qsr_status  
+        description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
+      - name: manager_confidence
+      - name: renewal_risk_category
+        description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+      - name: renewal_swing_arr
+        description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+      - name: renewal_manager
+        description:  Renewals Manager supporting this Opportunity
+      - name: renewal_forecast_health
+        description: Red, Yellow, Green health rating based on the Net ARR field
+      - name: is_abm_tier_sao
+        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of SAO
+      - name: is_abm_tier_closed_won
+        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of Closed Won
+      - name: ptc_predicted_arr
+        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+      - name: ptc_predicted_renewal_risk_category
+        description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+      - name: xdr_net_arr_stage_1
+        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
+      - name: xdr_net_arr_stage_3
+        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 3 in SFDC.
+      - name: enterprise_agile_planning_net_arr
+        description: The net arr related to the Enterprise Agile Planning element of the opportunity.
+      - name: duo_net_arr
+        description: The net arr related to the GitLab Duo element of the opportunity.
+      - name: partner_margin_percentage
+        description: The percentage of the opportunity net arr to which the partner is entitled.
+      - name: net_arr_stage_1
+        description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
+      - name: valid_deal_count
+        description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
+      - name: professional_services_value
+        description: Amount on an opportunity that is from Professional Services only
+      - name: edu_services_value
+        description: Amount on an opportunity that is from Educational Services only
+      - name: investment_services_value
+        description: Amount on an opportunity that is from Investment Services only
+      - name: sales_dev_rep_user_role_level_1
+        description: The Sales Dev Rep's role hierarchy level 1
+      - name: sales_dev_rep_user_role_level_2
+        description: The Sales Dev Rep's role hierarchy level 2
+      - name: sales_dev_rep_user_role_level_3
+        description: The Sales Dev Rep's role hierarchy level 3
+      - name: sales_dev_rep_leader_full_name
+        description: The Sales Dev Rep's Leader's full name. 
+      - name: sales_dev_manager_full_name
+        description: The Sales Dev Rep's Manager's full name. 
+      - name: sales_dev_rep_user_full_name
+        description: The Sales Dev Rep's Full Name
+      - name: aggregate_partner
+        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: startup_type
+        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: is_compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+      - name: is_base_prospect_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
+      - name: pipe_council_grouping
+        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+      - name: base_account_report_segment
+        description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+      - name: potential_seat_count
+        description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
+      - name: sales_qualified_source_name_simplified
+        description: This field contains the grouped sales_qualified_source_name. From FY26 targets are grouped into `Non-SDR Generated` and `SDR Generated` so this field shows that grouping.
+
     
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
@@ -878,6 +1003,8 @@ models:
       - name: fiscal_year
       - name: subscription_start_month
       - name: subscription_end_month
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
       - name: sold_to_country
       - name: billing_account_number
       - name: ssp_channel
@@ -961,6 +1088,11 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+
 
   - name: mart_targets_actuals_7th_day_weekly_snapshot
     columns: 
@@ -1075,6 +1207,12 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+
+
   - name: mart_crm_opportunity_snapshot_vs_live
     description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
 

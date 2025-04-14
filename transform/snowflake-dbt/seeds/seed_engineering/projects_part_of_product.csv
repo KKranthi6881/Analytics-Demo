@@ -296,6 +296,7 @@ gitlab-org/quality/testcases,11229385
 gitlab-org/quality/insights-config,11880131
 gitlab-org/cluster-integration/test-utils/k3s-gitlab-ci,12450931
 gitlab-com/gl-infra/gitlab-gcp-janitor,13613417
+gitlab-com/gl-infra/gitlab-dedicated/switchboard,38014502
 gitlab-org/gitlab-design,443787
 gitlab-org/gitlab-svgs,4149988
 gitlab-org/csslab,4382108
@@ -316,6 +317,8 @@ gitlab-com/gl-infra/customersdot-ansible,26392061
 gitlab-org/ruby/gems/tanuki_emoji,27628435
 gitlab-org/opstrace/opstrace,32149347
 gitlab-org/opstrace/opstrace-ui,32189602
+gitlab-org/analytics-section/platform-insights/core,67573013
+gitlab-org/analytics-section/platform-insights/data-insights-platform-sandbox,67628904
 gitlab-org/analytics-section/product-intelligence/snowplow-pseudonymization,28496898
 gitlab-org/analytics-section/product-intelligence/metric-dictionary,27919014, @timzallmann
 gitlab-org/analytics-section/product-analytics/devkit,37877679

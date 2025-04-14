@@ -545,6 +545,18 @@ final AS (
     prep_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_deals_in_snapshot_quarter,
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+
+    prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_saos_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_booked_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_1plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+
     prep_crm_opportunity.created_arr,
     prep_crm_opportunity.closed_won_opps,
     prep_crm_opportunity.closed_opps,
@@ -562,7 +574,19 @@ final AS (
     prep_crm_opportunity.open_1plus_deal_count,
     prep_crm_opportunity.open_3plus_deal_count,
     prep_crm_opportunity.open_4plus_deal_count,
-    prep_crm_opportunity.booked_deal_count
+    prep_crm_opportunity.booked_deal_count,
+
+    prep_crm_opportunity.first_order_open_1plus_saos,
+    prep_crm_opportunity.first_order_open_3plus_saos,
+    prep_crm_opportunity.first_order_open_4plus_saos,
+    prep_crm_opportunity.first_order_saos_generated,
+    prep_crm_opportunity.first_order_booked_deals,
+    prep_crm_opportunity.first_order_open_1plus_pipeline,
+    prep_crm_opportunity.first_order_open_3plus_pipeline,
+    prep_crm_opportunity.first_order_open_4plus_pipeline,
+    prep_crm_opportunity.first_order_pipeline_generated,
+    prep_crm_opportunity.first_order_bookings
+
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_user_hierarchy
     ON prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
@@ -607,7 +631,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rkohnke",
+    updated_by="@j_kim",
     created_date="2022-02-23",
-    updated_date="2024-09-20"
+    updated_date="2025-04-07"
 ) }}

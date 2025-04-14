@@ -645,7 +645,7 @@ models:
         data_tests:
           - not_null
       - name: employee_id
-        description: The unique identifier of the team member in workday
+        description: The unique employee ID in workday, excluding contractor IDs.
       - name: compensation_grade_id
       - name: compensation_grade_profile_id
   - name: workday_hcm_person_name_source
@@ -653,7 +653,7 @@ models:
     desription: The PTO/Absence data sourced from workday
     columns:
       - name: employee_id
-        description: The unique employee ID in workday
+        description: The unique employee ID in workday, excluding contractor IDs.
       - name: worker_workday_id
         description: The unique worker ID
       - name: absence_workday_id

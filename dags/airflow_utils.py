@@ -30,7 +30,7 @@ SSH_REPO = "git@gitlab.com:gitlab-data/analytics.git"
 HTTP_REPO = "https://gitlab.com/gitlab-data/analytics.git"
 DATA_IMAGE = "registry.gitlab.com/gitlab-data/data-image/data-image:v1.0.31"
 DATA_IMAGE_3_10 = "registry.gitlab.com/gitlab-data/data-image/data-image:v2.0.12"
-DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.1.1"
+DBT_IMAGE = "registry.gitlab.com/gitlab-data/dbt-image:v0.1.2"
 PERMIFROST_IMAGE = "registry.gitlab.com/gitlab-data/permifrost:v0.15.4"
 
 PERMISSIONS_REPO = "gitlab.com/gitlab-data/snowflake-permissions.git"
@@ -38,7 +38,7 @@ PERMISSIONS_REPO = "gitlab.com/gitlab-data/snowflake-permissions.git"
 analytics_pipelines_dag = [
     "dbt",
     "dbt_manual_refresh",
-    "dbt_full_refresh_weekly",
+    "dbt_full_refresh_monthly",
     "dbt_netsuite_actuals_income_cogs_opex",
     "dbt_snowplow_backfill",
     "dbt_snowplow_backfill_specific_model",

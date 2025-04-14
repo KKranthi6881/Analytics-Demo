@@ -131,6 +131,8 @@ models:
         description: ' {{ doc("model_name") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
 
   - name: wk_rpt_registration_website_page_view
     description: '{{ doc("wk_rpt_registration_website_page_view") }}'

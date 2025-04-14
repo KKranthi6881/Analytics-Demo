@@ -4728,13 +4728,11 @@ Timestamp when the record was created.
 
 {% enddocs %}
 
-
 {% docs updated_at %}
 
 Timestamp when the record was last updated.
 
 {% enddocs %}
-
 
 {% docs dbt_updated_at %}
 
@@ -4742,9 +4740,110 @@ Timestamp indicating when this record was last updated by dbt.
 
 {% enddocs %}
 
-
 {% docs dbt_created_at %}
 
 Timestamp indicating when this record was created by dbt.
+
+{% enddocs %}
+
+{% docs dim_note_id %}
+
+Unique identifier for the note record.
+
+{% enddocs %}
+
+{% docs noteable_type %}
+
+The type of object the note is attached to (e.g., Issue, MergeRequest, Snippet, Commit).
+
+{% enddocs %}
+
+{% docs author_id %}
+
+The identifier of the user who authored the note.
+
+{% enddocs %}
+
+{% docs attachment %}
+
+Information about any file attachments included with the note.
+
+{% enddocs %}
+
+{% docs line_code %}
+
+Reference to code line if the note is referring to specific code.
+
+{% enddocs %}
+
+{% docs commit_id %}
+
+The identifier of the commit associated with the note, if applicable.
+
+{% enddocs %}
+
+{% docs noteable_id %}
+
+The identifier of the object the note is attached to.
+
+{% enddocs %}
+
+{% docs is_system_note %}
+
+Boolean flag indicating whether this is a system-generated note rather than a user comment.
+
+{% enddocs %}
+
+{% docs note_updated_by_id %}
+
+The identifier of the user who last updated the note, if different from the author.
+
+{% enddocs %}
+
+{% docs position_number %}
+
+Position information for the note if it refers to a specific location.
+
+{% enddocs %}
+
+{% docs original_position %}
+
+Original position information for the note if it has been moved.
+
+{% enddocs %}
+
+{% docs resolved_at %}
+
+Timestamp when the note was resolved, if applicable.
+
+{% enddocs %}
+
+{% docs resolved_by_id %}
+
+The identifier of the user who resolved the note, if applicable.
+
+{% enddocs %}
+
+{% docs discussion_id %}
+
+Identifier for the discussion thread to which this note belongs.
+
+{% enddocs %}
+
+{% docs cached_markdown_version %}
+
+Version identifier for the cached markdown rendering.
+
+{% enddocs %}
+
+{% docs resolved_by_push %}
+
+Boolean flag indicating whether the note was resolved automatically by a push.
+
+{% enddocs %}
+
+{% docs ultimate_parent_namespace_id %}
+
+The identifier of the ultimate parent namespace (top-level group) where the note belongs.
 
 {% enddocs %}

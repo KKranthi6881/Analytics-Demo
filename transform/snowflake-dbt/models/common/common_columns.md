@@ -4842,8 +4842,8 @@ Boolean flag indicating whether the note was resolved automatically by a push.
 
 {% enddocs %}
 
-{% docs ultimate_parent_namespace_id %}
+{% docs dim_resource_milestone_id %}
 
-The identifier of the ultimate parent namespace (top-level group) where the note belongs.
+Unique identifier for the resource milestone event record.
 
 {% enddocs %}

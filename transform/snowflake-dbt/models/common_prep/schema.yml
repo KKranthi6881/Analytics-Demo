@@ -1993,7 +1993,7 @@ models:
     description: '{{ doc("prep_resource_milestone") }}'
     columns:
       - name: dim_resource_milestone_id
-        description: Unique identifier for the resource milestone event record.
+        description: '{{ doc("dim_resource_milestone_id") }}'
         data_tests:
           - not_null
           - unique

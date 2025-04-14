@@ -884,7 +884,15 @@ The peak active (defined as non-blocked) user count ever reported over the lifet
 
 {% docs license_user_count %}
 
-Count of licensed users purchased with the customer's subscription.
+Count of total number of user seats purchased with the customer's subscription.
+
+{% enddocs %}
+
+{% docs billable_user_count %}
+
+The count of users that consume a user seat with the customer's subscription. Billable users are active user accounts that count against the purchased license quota. billable user count represents actual usage that impacts billing - it's not just about having an account, but about having sufficient permissions and active status to use paid features. This count is what GitLab uses to verify license compliance and to determine if additional licenses need to be purchased.
+
+So while license user count shows how many total seats a customer has purchased, billable user count shows how many of those seats are actually being consumed by active, eligible users.
 
 {% enddocs %}
 
@@ -4899,5 +4907,17 @@ The total number of purchased licenses across all Duo offerings.
 {% docs duo_total_license_utilization %}
 
 The overall ratio of Duo billable users to licensed users.
+
+{% enddocs %}
+
+{% docs license_utilization %}
+
+The ratio of billable users to licensed users, indicating how much of the purchased license capacity is being utilized.
+
+{% enddocs %}
+
+{% docs hostname_or_namespace_id %}
+
+The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
 
 {% enddocs %}

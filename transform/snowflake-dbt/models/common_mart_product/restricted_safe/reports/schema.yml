@@ -257,15 +257,15 @@ models:
       - name: instance_identifier
         description: The identifier used to uniquely identify the instance in the dataset.
       - name: hostname_or_namespace_id
-        description: The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
+        description: '{{ doc("hostname_or_namespace_id") }}'
       - name: ping_created_at
         description: '{{ doc("ping_created_at") }}'
       - name: cleaned_version
         description: '{{ doc("cleaned_version") }}'
       - name: license_utilization
-        description: The ratio of billable users to licensed users, indicating how much of the purchased license capacity is being utilized.
+        description: '{{ doc("license_utilization") }}'
       - name: billable_user_count
-        description: The number of billable users on the instance.
+        description: '{{ doc("billable_user_count") }}'
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: license_user_count_source

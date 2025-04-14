@@ -175,7 +175,7 @@ class SnowflakeManager:
         temp_dir = tempfile.mkdtemp()
         logging.info("TEST")
         logging.info(self.test_var)
-        repo_url = f"https://{self.deploy_token_username}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
+        repo_url = f"https://{self.test_var}:{self.deploy_token}@gitlab.com/gitlab-data/snowflake-permissions.git"
         repo = Repo.clone_from(repo_url, temp_dir)
 
         file_path = os.path.join(temp_dir, "roles.yml")

@@ -4716,12 +4716,6 @@ Type of exector for CI runners, mapped to text values based on the Product team'
 
 {% enddocs %}
 
-{% docs executor_type %}
-
-Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
-
-{% enddocs %}
-
 {% docs hostname %}
 
 The hostname of the self-managed GitLab instance.

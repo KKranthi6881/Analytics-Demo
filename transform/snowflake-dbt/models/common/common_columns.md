@@ -4677,19 +4677,11 @@ The purpose or origin of the GCP credit
 
 {% enddocs %}
 
-{% docs uuid %}
-
-The unique identifier of the installation for self-managed instances.
-
-{% enddocs %}
-
-
 {% docs hostname %}
 
 The hostname of the self-managed GitLab instance.
 
 {% enddocs %}
-
 
 {% docs created_at %}
 

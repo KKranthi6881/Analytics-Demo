@@ -133,7 +133,7 @@ models:
       - name: namespace_name
         description: Name associated with the dim_namespace_id. Brought in as part of Wave 5.1 Metrics.
       - name: uuid
-        description: '{{ doc("uuid") }}'
+        description: '{{ doc("uuid_ping_model") }}'
       - name: hostname
         description: '{{ doc("hostname") }}'
       - name: delivery_type

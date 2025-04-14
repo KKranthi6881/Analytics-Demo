@@ -247,7 +247,7 @@ models:
       - name: included_in_health_measures_str
         description: Text indicating whether the instance is included in health measurements and why.
       - name: uuid
-        description: '{{ doc("uuid") }}'
+        description: '{{ doc("uuid_ping_model") }}'
       - name: hostname
         description: '{{ doc("hostname") }}'
       - name: dim_namespace_id

@@ -42,21 +42,21 @@ models:
       - name: issue_epic_labels
         description: '{{ doc("issue_epic_labels") }}'
       - name: deliverable
-        description: '{{ doc("deliverable") }}'
+        description: '{{ doc("issue_deliverable") }}'
       - name: product_group_extended
-        description: '{{ doc("product_group_extended") }}'
+        description: '{{ doc("issue_product_group_extended") }}'
       - name: product_group
-        description: '{{ doc("product_group") }}'
+        description: '{{ doc("issue_product_group") }}'
       - name: product_category
-        description: '{{ doc("product_category") }}'
+        description: '{{ doc("issue_product_category") }}'
       - name: product_stage
-        description: '{{ doc("product_stage") }}'
+        description: '{{ doc("issue_product_stage") }}'
       - name: issue_epic_type
         description: '{{ doc("issue_epic_type") }}'
       - name: issue_status
         description: '{{ doc("issue_status") }}'
       - name: theme_labels
-        description: '{{ doc("theme_labels") }}'
+        description: '{{ doc("issue_theme_labels") }}'
       - name: epic_status
         description: '{{ doc("epic_status") }}'
       - name: parent_epic_path
@@ -175,21 +175,21 @@ models:
       - name: issue_epic_labels
         description: '{{ doc("issue_epic_labels") }}'
       - name: deliverable
-        description: '{{ doc("deliverable") }}'
+        description: '{{ doc("issue_deliverable") }}'
       - name: product_group_extended
-        description: '{{ doc("product_group_extended") }}'
+        description: '{{ doc("issue_product_group_extended") }}'
       - name: product_group
-        description: '{{ doc("product_group") }}'
+        description: '{{ doc("issue_product_group") }}'
       - name: product_category
-        description: '{{ doc("product_category") }}'
+        description: '{{ doc("issue_product_category") }}'
       - name: product_stage
-        description: '{{ doc("product_stage") }}'
+        description: '{{ doc("issue_product_stage") }}'
       - name: issue_epic_type
         description: '{{ doc("issue_epic_type") }}'
       - name: issue_status
         description: '{{ doc("issue_status") }}'
       - name: theme_labels
-        description: '{{ doc("theme_labels") }}'
+        description: '{{ doc("issue_theme_labels") }}'
       - name: epic_status
         description: '{{ doc("epic_status") }}'
       - name: parent_epic_path

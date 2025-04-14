@@ -67,15 +67,15 @@ models:
       - name: issue_epic_labels
         description: Array of labels applied to the issue or epic.
       - name: deliverable
-        description: The deliverable category derived from the issue or epic labels.
+        description: '{{ doc("issue_deliverable") }}'
       - name: product_group_extended
-        description: The extended product group classification derived from the issue or epic labels.
+        description: '{{ doc("issue_product_group_extended") }}'
       - name: product_group
-        description: The main product group classification derived from the issue or epic labels.
+        description: '{{ doc("issue_product_group") }}'
       - name: product_category
-        description: The product category derived from the issue or epic labels.
+        description: '{{ doc("issue_product_category") }}'
       - name: product_stage
-        description: The product stage (Verify, Create, etc.) derived from the issue or epic labels.
+        description: '{{ doc("issue_product_stage") }}'
       - name: is_user_request_only_in_collaboration_project
         description: If TRUE means that the issue / epic user request is ONLY found in the customer collaboration project, which means the priority request_prioty will always be one, and not in an issue / epic comment or description in `gitlab-org`.
       - name: link_last_updated_at
@@ -99,7 +99,7 @@ models:
       - name: lost_arr
         description: Sum of crm_account_lost_opp_arr and crm_account_lost_customer_arr
       - name: theme_labels
-        description: Non-scoped theme:* labels in the issue or epic user request. Since there can be multiple for a single issue/epic, this field is an array.
+        description: '{{ doc("issue_theme_labels") }}'
       - name: primary_solution_architect_id
         description: The primary solution architecht user id associated with the SFDC opportunity, whenever there is an opportunity linked to the user request.
       - name: primary_solution_architect_user_name

@@ -5006,31 +5006,31 @@ Array of labels associated with the issue or epic.
 
 {% enddocs %}
 
-{% docs deliverable %}
+{% docs issue_deliverable %}
 
 The deliverable output associated with the issue or epic.
 
 {% enddocs %}
 
-{% docs product_group_extended %}
+{% docs issue_product_group_extended %}
 
 The extended product group categorization for the issue or epic.
 
 {% enddocs %}
 
-{% docs product_group %}
+{% docs issue_product_group %}
 
 The primary product group for the issue or epic.
 
 {% enddocs %}
 
-{% docs product_category %}
+{% docs issue_product_category %}
 
 The product category associated with the issue or epic.
 
 {% enddocs %}
 
-{% docs product_stage %}
+{% docs issue_product_stage %}
 
 The product stage for the issue or epic within the product lifecycle.
 
@@ -5048,7 +5048,7 @@ The current status of the issue, if applicable.
 
 {% enddocs %}
 
-{% docs theme_labels %}
+{% docs issue_theme_labels %}
 
 Array of theme labels associated with the issue or epic.
 

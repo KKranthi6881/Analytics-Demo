@@ -56,6 +56,7 @@ sources:
       - name: fmm_kpi_targets
       - name: fy23_quota
       - name: fy25_account_geo_map
+      - name: fy_mgp_targets
       - name: ga360_customdimensions
       - name: gcp_active_cud
       - name: gitlab_contributing_organizations

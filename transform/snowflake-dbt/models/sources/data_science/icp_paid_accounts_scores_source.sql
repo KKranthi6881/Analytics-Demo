@@ -16,6 +16,7 @@ WITH source AS (
         successful_customer_cluster_id,
         model_version,
         submodel,
+        tier_quality,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'icp_paid_accounts_scores') }}
 )

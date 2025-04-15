@@ -1,5 +1,5 @@
 """
-Airflow DAG to extract Zendesk tickets and ticket_audits data from the Zendesk API.
+Airflow DAG to extract Zendesk tickets data from the Zendesk API.
 """
 
 import os
@@ -42,7 +42,7 @@ default_args = {
     "retries": 2,
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
-    "description": "Extract Zendesk tickets and ticket_audits data directly from the Zendesk API",
+    "description": "Extract Zendesk tickets data directly from the Zendesk API",
 }
 
 params = {
@@ -82,14 +82,6 @@ python zendesk/src/zendesk_tickets_extract.py \\
 --cursor="{{{{ (task_instance.xcom_pull(task_ids='extract_zendesk_tickets', key='return_value', dag_id='el_zendesk', include_prior_dates=True) or {{}}).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
 """
 
-# Extract ticket audits command with cursor support - Fixed to handle None values
-extract_ticket_audits_command = f"""{clone_and_setup_extraction_cmd} && \\
-python zendesk/src/zendesk_tickets_audits_extract.py \\
---save_cursor=true \\
---use_saved_cursor="{{{{ params.use_saved_cursor }}}}" \\
---cursor="{{{{ (task_instance.xcom_pull(task_ids='extract_zendesk_ticket_audits', key='return_value', dag_id='el_zendesk', include_prior_dates=True) or {{}}).get('last_cursor', '') if not params.full_refresh and params.use_saved_cursor else '' }}}}"
-"""
-
 extract_tickets_task = KubernetesPodOperator(
     **gitlab_defaults,
     image=DATA_IMAGE_3_10,
@@ -119,34 +111,4 @@ extract_tickets_task = KubernetesPodOperator(
     dag=dag,
 )
 
-extract_ticket_audits_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DATA_IMAGE_3_10,
-    task_id="extract_zendesk_ticket_audits",
-    name="extract_zendesk_ticket_audits",
-    secrets=[
-        ZENDESK_API_TOKEN,
-        ZENDESK_API_URL,
-        ZENDESK_API_EMAIL,
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_PASSWORD,
-    ],
-    env_vars={
-        **pod_env_vars,
-        "EXECUTION_DATE": "{{ ds }}",
-        "NEXT_EXECUTION_DATE": "{{ next_ds }}",
-        "FULL_REFRESH": "{{ params.full_refresh }}",
-        "FULL_REFRESH_START_DATE": "{{ params.full_refresh_start_date }}",
-    },
-    affinity=get_affinity("extraction_highmem"),
-    tolerations=get_toleration("extraction_highmem"),
-    arguments=[extract_ticket_audits_command],
-    do_xcom_push=True,
-    dag=dag,
-)
-
 extract_tickets_task
-extract_ticket_audits_task

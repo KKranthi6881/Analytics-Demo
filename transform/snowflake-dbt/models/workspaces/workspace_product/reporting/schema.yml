@@ -135,3 +135,96 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: is_internal_usage_any
         description: True if user is a member of the GitLab.com group or if the enabling product entity is identified as internal based on a manually maintained list of namespaces and installations.  
+
+  - name: wk_rpt_registration_website_page_view
+    description: '{{ doc("wk_rpt_registration_website_page_view") }}'
+    columns:
+      - name: fct_behavior_website_page_view_sk
+        description: '{{ doc("fct_behavior_website_page_view_sk") }}'
+      - name: dim_behavior_website_page_sk
+        description: '{{ doc("dim_behavior_website_page_sk") }}'
+      - name: dim_behavior_referrer_page_sk
+        description: '{{ doc("dim_behavior_referrer_page_sk") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: page_view_start_at
+        description: '{{ doc("page_view_start_at") }}'
+      - name: page_view_end_at
+        description: '{{ doc("page_view_end_at") }}'
+      - name: behavior_at
+        description: '{{ doc("behavior_at") }}'
+      - name: session_id
+        description: '{{ doc("session_id") }}'
+      - name: event_id
+        description: '{{ doc("event_id") }}'
+      - name: user_snowplow_domain_id
+        description: '{{ doc("user_snowplow_domain_id") }}'
+      - name: gsc_extra
+        description: '{{ doc("gsc_extra") }}'
+      - name: gsc_google_analytics_client_id
+        description: '{{ doc("gsc_google_analytics_client_id") }}'
+      - name: gsc_plan
+        description: '{{ doc("gsc_plan") }}'
+      - name: gsc_pseudonymized_user_id
+        description: '{{ doc("gsc_pseudonymized_user_id") }}'
+      - name: gsc_source
+        description: '{{ doc("gsc_source") }}'
+      - name: page_url_path
+        description: '{{ doc("page_url_path") }}'
+      - name: referer_url_path
+        description: '{{ doc("referer_url_path") }}'
+      - name: event_name
+        description: '{{ doc("event_name") }}'
+      - name: sf_formid
+        description: The Salesforce form ID associated with the page, if applicable.
+      - name: engaged_seconds
+        description: '{{ doc("engaged_seconds") }}'
+      - name: page_load_time_in_ms
+        description: '{{ doc("page_load_time_in_ms") }}'
+      - name: page_view_index
+        description: '{{ doc("page_view_index") }}'
+      - name: page_view_in_session_index
+        description: '{{ doc("page_view_in_session_index") }}'
+      - name: page_url_host_path
+        description: '{{ doc("page_url_host_path") }}'
+      - name: app_id
+        description: '{{ doc("app_id") }}'
+      - name: page_url_host
+        description: '{{ doc("page_url_host") }}'
+      - name: page_url_query
+        description: '{{ doc("page_url_query") }}'
+      - name: clean_url_path
+        description: '{{ doc("clean_url_path") }}'
+      - name: page_url_scheme
+        description: '{{ doc("page_url_scheme") }}'
+      - name: page_group
+        description: '{{ doc("page_group") }}'
+      - name: page_type
+        description: '{{ doc("page_type") }}'
+      - name: page_sub_type
+        description: '{{ doc("page_sub_type") }}'
+      - name: referrer_medium
+        description: The medium through which the user was referred to the page (e.g., search, direct, internal).
+      - name: url_namespace_id
+        description: The namespace ID extracted from the URL, if present.
+      - name: url_project_id
+        description: The project ID extracted from the URL, if present.
+      - name: url_path_category
+        description: '{{ doc("url_path_category") }}'
+      - name: is_url_interacting_with_security
+        description: '{{ doc("is_url_interacting_with_security") }}'
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
+      

@@ -3482,16 +3482,58 @@ models:
     description: '{{ doc("dim_note") }}'
     columns:
       - name: dim_note_id
-        description: The unique identifier for each of the events.
+        description: '{{ doc("dim_note_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: author_id
+        description: '{{ doc("author_id") }}'
       - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: created_date_id
+        description: '{{ doc("created_date_id") }}'
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
       - name: is_system
         description: boolean flag allowing us to identify if a note is automatically created by the system or if it is a user's action
+      - name: is_system_note
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position_number
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: action_type
+        description: '{{ doc("action_type") }}'
       - name: is_deleted
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
@@ -5916,7 +5958,7 @@ models:
           - name: next_steps
             description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
           - name: auto_renewal_status
-            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+            description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
           - name: qsr_notes
             description: '{{ doc("qsr_notes") }}'
           - name: qsr_status  

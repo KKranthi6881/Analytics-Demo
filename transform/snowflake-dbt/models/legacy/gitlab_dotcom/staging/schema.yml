@@ -64,11 +64,34 @@ models:
   - name: gitlab_dotcom_namespace_lineage_historical_daily
     columns:
       - name: snapshot_day_namespace_id
+        description: Surrogate key combining snapshot day and namespace ID to uniquely identify each daily namespace snapshot.
         tags: ["tdf","gitlab_dotcom"]
         data_tests:
           - not_null
           # - unique manually tested during development (2021-11-16) and found to pass.  Times out on XS warehouse.
 
+      - name: snapshot_day
+        description: The calendar date for which this namespace lineage snapshot applies.
+      - name: namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: parent_id
+        description: '{{ doc("parent_id") }}'
+      - name: upstream_lineage
+        description: Array containing the entire chain of parent namespace IDs, from immediate parent to ultimate parent.
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'
+      - name: ultimate_parent_plan_id
+        description: The identifier of the subscription plan associated with the ultimate parent namespace at the time of the snapshot.
+      - name: seats
+        description: The number of licensed seats in the subscription associated with the namespace at the time of the snapshot.
+      - name: seats_in_use
+        description: The number of seats actively being used in the subscription at the time of the snapshot.
+      - name: max_seats_used
+        description: The maximum number of seats that have been used in the subscription up to the snapshot date.
+      - name: finance_pl_category
+        description: '{{ doc("finance_pl_category") }}'
   - name: gitlab_dotcom_namespace_lineage_historical_monthly
 
   - name: gitlab_dotcom_namespace_statistics_historical_monthly

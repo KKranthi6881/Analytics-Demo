@@ -467,7 +467,6 @@ def process_and_upload_batch(
     logger,
     accumulated_items,
     process_function,
-    process_args,
     target_schema,
     target_table,
     loader_engine,

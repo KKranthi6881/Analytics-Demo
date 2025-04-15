@@ -22,7 +22,6 @@ from zendesk_utils import (
     parse_args,
     setup_target_table,
     swap_tables,
-    upload_to_snowflake,
     process_and_upload_batch,  # New utility function
 )
 

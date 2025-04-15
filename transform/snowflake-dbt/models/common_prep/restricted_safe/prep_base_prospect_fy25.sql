@@ -2,8 +2,7 @@
   config(
     materialized = 'incremental',
     unique_key = 'dim_crm_account_id',
-    incremental_strategy = 'merge',
-    on_schema_change = 'fail'
+    on_schema_change = 'sync_all_columns'
   )
 }}
 

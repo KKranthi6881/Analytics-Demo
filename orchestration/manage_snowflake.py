@@ -39,8 +39,8 @@ class SnowflakeManager:
         self.prod_database = "{}_PROD".format(config_vars["BRANCH_NAME"].upper())
         self.raw_database = "{}_RAW".format(config_vars["BRANCH_NAME"].upper())
 
-        self.deploy_token_username = config_vars.get("PERMISSIONS_DEPLOY_TOKEN")
-        self.deploy_token = config_vars.get("PERMISSIONS_USER_NAME")
+        self.deploy_token_username = config_vars.get("PERMISSIONS_USER_NAME")
+        self.deploy_token = config_vars.get("PERMISSIONS_DEPLOY_TOKEN")
 
     def generate_db_queries(
         self,

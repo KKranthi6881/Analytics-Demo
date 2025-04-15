@@ -103,61 +103,28 @@ prep_crm_opportunity AS (
     
     This ensures proper attribution as sales territories and account ownership may change over time.
     */
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_sales_segment_id
-      ELSE dim_crm_opp_owner_sales_segment_stamped_id
-    END                                                                               AS dim_crm_current_account_set_sales_segment_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_geo_id
-      ELSE  dim_crm_opp_owner_geo_stamped_id
-    END                                                                               AS dim_crm_current_account_set_geo_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_region_id
-      ELSE dim_crm_opp_owner_region_stamped_id
-    END                                                                               AS dim_crm_current_account_set_region_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_area_id
-      ELSE dim_crm_opp_owner_area_stamped_id
-    END                                                                               AS dim_crm_current_account_set_area_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_business_unit_id
-      ELSE dim_crm_opp_owner_business_unit_stamped_id
-    END                                                                                AS dim_crm_current_account_set_business_unit_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_name_id
-      ELSE dim_crm_opp_owner_role_name_id
-    END                                                                                AS dim_crm_current_account_set_role_name_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_level_1_id
-      ELSE dim_crm_opp_owner_role_level_1_id
-    END                                                                                AS dim_crm_current_account_set_role_level_1_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_level_2_id
-      ELSE dim_crm_opp_owner_role_level_2_id
-    END                                                                                AS dim_crm_current_account_set_role_level_2_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_level_3_id
-      ELSE dim_crm_opp_owner_role_level_3_id
-    END                                                                                AS dim_crm_current_account_set_role_level_3_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_level_4_id
-      ELSE dim_crm_opp_owner_role_level_4_id
-    END                                                                                AS dim_crm_current_account_set_role_level_4_id,
-    CASE
-      WHEN close_fiscal_year < dim_date.current_fiscal_year
-        THEN dim_crm_account_user_role_level_5_id
-      ELSE dim_crm_opp_owner_role_level_5_id
-    END                                                                                AS dim_crm_current_account_set_role_level_5_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_sales_segment_id, dim_crm_opp_owner_sales_segment_stamped_id) AS dim_crm_current_account_set_sales_segment_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_geo_id, dim_crm_opp_owner_geo_stamped_id)                     AS dim_crm_current_account_set_geo_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_region_id, dim_crm_opp_owner_region_stamped_id)               AS dim_crm_current_account_set_region_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_area_id, dim_crm_opp_owner_area_stamped_id)                   AS dim_crm_current_account_set_area_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_business_unit_id, dim_crm_opp_owner_business_unit_stamped_id) AS dim_crm_current_account_set_business_unit_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_name_id, dim_crm_opp_owner_role_name_id)                 AS dim_crm_current_account_set_role_name_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_level_1_id, dim_crm_opp_owner_role_level_1_id)           AS dim_crm_current_account_set_role_level_1_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_level_2_id, dim_crm_opp_owner_role_level_2_id)           AS dim_crm_current_account_set_role_level_2_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_level_3_id, dim_crm_opp_owner_role_level_3_id)           AS dim_crm_current_account_set_role_level_3_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_level_4_id, dim_crm_opp_owner_role_level_4_id)           AS dim_crm_current_account_set_role_level_4_id,
+    IFF(close_fiscal_year < dim_date.current_fiscal_year,
+        dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)           AS dim_crm_current_account_set_role_level_5_id,
 
     -- Key Process Dates
     prep_crm_opportunity.created_date_id,

@@ -277,28 +277,28 @@ models:
     description: '{{ doc("rpt_product_usage_health_score_account_calcs") }}'
     columns:
       - name: primary_key
-        description: The unique identifier for each row in the table.
+        description: '{{ doc("primary_key") }}'
         data_tests:
             - not_null
             - unique
       - name: snapshot_month
-        description: The month for which the product usage health scores are being calculated and reported.
+        description: '{{ doc("snapshot_month") }}'
       - name: crm_account_name
         description: '{{ doc("crm_account_name") }}'
       - name: dim_crm_account_id
         description: '{{ doc("dim_crm_account_id") }}'
       - name: customer_since_date
-        description: The date when the customer first established a relationship with GitLab.
+        description: '{{ doc("customer_since_date") }}'
       - name: account_age_months
-        description: The age of the customer account in months, calculated from customer_since_date to the snapshot_month.
+        description: '{{ doc("account_age_months") }}'
       - name: subscription_age_months
-        description: The age of the subscription in months, calculated from subscription_start_date to the snapshot_month.
+        description: '{{ doc("subscription_age_months") }}'
       - name: combined_instance_creation_date
-        description: The creation date of the GitLab instance associated with the account.
+        description: '{{ doc("combined_instance_creation_date") }}'
       - name: instance_age_days
-        description: The age of the instance in days, calculated from combined_instance_creation_date to the snapshot date.
+        description: '{{ doc("instance_age_days") }}'
       - name: instance_age_months
-        description: The age of the instance in months, calculated from combined_instance_creation_date to the snapshot date.
+        description: '{{ doc("instance_age_months") }}'
       - name: subscription_start_date
         description: '{{ doc("subscription_start_date") }}'
       - name: subscription_name
@@ -308,17 +308,17 @@ models:
       - name: dim_subscription_id
         description: '{{ doc("dim_subscription_id") }}'
       - name: ultimate_subscription_flag
-        description: Flag indicating whether the subscription is an Ultimate tier subscription (1) or not (0).
+        description: '{{ doc("ultimate_subscription_flag") }}'
       - name: is_oss_program
-        description: Boolean flag indicating whether the account is part of the Open Source Software (OSS) program.
+        description: '{{ doc("is_oss_program") }}'
       - name: delivery_type
         description: '{{ doc("product_delivery_type") }}'
       - name: deployment_type
-        description: '{{ doc("product_deployment_type") }}'
+        description: '{{ doc("ping_deployment_type") }}'
       - name: instance_type
         description: '{{ doc("instance_type") }}'
       - name: included_in_health_measures_str
-        description: Text indicating whether the instance is included in health measurements and why.
+        description: '{{ doc("included_in_health_measures_str") }}'
       - name: uuid
         description: '{{ doc("uuid_ping_model") }}'
       - name: hostname
@@ -328,7 +328,7 @@ models:
       - name: dim_installation_id
         description: '{{ doc("dim_installation_id") }}'
       - name: instance_identifier
-        description: The identifier used to uniquely identify the instance in the dataset.
+        description: '{{ doc("instance_identifier") }}'
       - name: hostname_or_namespace_id
         description: '{{ doc("hostname_or_namespace_id") }}'
       - name: ping_created_at
@@ -342,7 +342,7 @@ models:
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: license_user_count_source
-        description: The source from which the license_user_count was derived.
+        description: '{{ doc("license_user_count_source") }}'
       - name: duo_pro_license_user_count
         description: '{{ doc("duo_pro_license_user_count") }}'
       - name: duo_pro_billable_user_count
@@ -362,49 +362,49 @@ models:
       - name: duo_total_license_utilization
         description: '{{ doc("duo_total_license_utilization") }}'
       - name: license_utilization_score
-        description: Numeric score assigned to license utilization based on established thresholds.
+        description: '{{ doc("license_utilization_score") }}'
       - name: license_utilization_color
-        description: Color-coded status (Red, Yellow, Green) assigned to license utilization based on the score.
+        description: '{{ doc("license_utilization_color") }}'
       - name: last_activity_28_days_user
-        description: Count of users who performed any activity in the last 28 days.
+        description: '{{ doc("last_activity_28_days_user_desc") }}'
       - name: user_engagement
-        description: The ratio of active users to billable users, indicating what percentage of billable users are actively using the platform.
+        description: '{{ doc("user_engagement") }}'
       - name: user_engagement_score
-        description: Numeric score assigned to user engagement based on established thresholds.
+        description: '{{ doc("user_engagement_score") }}'
       - name: user_engagement_color
-        description: Color-coded status (Red, Yellow, Green) assigned to user engagement based on the score.
+        description: '{{ doc("user_engagement_color") }}'
       - name: action_monthly_active_users_project_repo_28_days_user_clean
-        description: The cleaned count of monthly active users who performed actions on projects or repositories in the last 28 days.
+        description: '{{ doc("action_monthly_active_users_project_repo_28_days_user_clean") }}'
       - name: git_operation_utilization
-        description: The ratio of users performing Git operations to total active users.
+        description: '{{ doc("git_operation_utilization") }}'
       - name: scm_score
-        description: Numeric score assigned to SCM (Source Code Management) utilization based on established thresholds.
+        description: '{{ doc("scm_score") }}'
       - name: scm_color
-        description: Color-coded status (Red, Yellow, Green) assigned to SCM utilization based on the score.
+        description: '{{ doc("scm_color") }}'
       - name: ci_pipelines_28_days_user
-        description: Count of users who used CI pipelines in the last 28 days.
+        description: '{{ doc("ci_pipelines_28_days_user_desc") }}'
       - name: ci_pipeline_utilization
-        description: The ratio of users using CI pipelines to total active users.
+        description: '{{ doc("ci_pipeline_utilization") }}'
       - name: ci_builds_28_days_user
-        description: Count of users who triggered CI builds in the last 28 days.
+        description: '{{ doc("ci_builds_28_days_user_desc") }}'
       - name: ci_builds_all_time_user
-        description: Count of users who have ever triggered CI builds.
+        description: '{{ doc("ci_builds_all_time_user_desc") }}'
       - name: ci_builds_all_time_event
-        description: Total count of CI build events recorded.
+        description: '{{ doc("ci_builds_all_time_event_desc") }}'
       - name: ci_runners_all_time_event
-        description: Total count of CI runner events recorded.
+        description: '{{ doc("ci_runners_all_time_event") }}'
       - name: ci_builds_28_days_event
-        description: Count of CI build events in the last 28 days.
+        description: '{{ doc("ci_builds_28_days_event_desc") }}'
       - name: ci_pipeline_utilization_score
-        description: Numeric score assigned to CI pipeline utilization based on established thresholds.
+        description: '{{ doc("ci_pipeline_utilization_score") }}'
       - name: ci_pipeline_utilization_color
-        description: Color-coded status (Red, Yellow, Green) assigned to CI pipeline utilization based on the score.
+        description: '{{ doc("ci_pipeline_utilization_color") }}'
       - name: ci_score
-        description: Aggregated numeric score for overall CI adoption and usage.
+        description: '{{ doc("ci_score") }}'
       - name: ci_color
-        description: Color-coded status (Red, Yellow, Green) for overall CI adoption and usage.
+        description: '{{ doc("ci_color") }}'
       - name: ci_builds_28_days_event_post_16_9
-        description: Count of CI build events in the last 28 days, using metrics introduced after GitLab version 16.9.
+        description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
       - name: ci_builds_per_billable_user
         description: Ratio of CI builds to billable users, indicating CI usage intensity.
       - name: ci_builds_per_billable_user_score
@@ -416,209 +416,209 @@ models:
       - name: ci_lighthouse_color
         description: Color-coded status (Red, Yellow, Green) for the CI lighthouse score.
       - name: deployments_28_days_user
-        description: Count of users who performed deployments in the last 28 days.
+        description: '{{ doc("deployments_28_days_user") }}'
       - name: deployments_28_days_event
-        description: Count of deployment events in the last 28 days.
+        description: '{{ doc("deployments_28_days_event") }}'
       - name: successful_deployments_28_days_event
-        description: Count of successful deployment events in the last 28 days.
+        description: '{{ doc("successful_deployments_28_days_event_desc") }}'
       - name: failed_deployments_28_days_event
-        description: Count of failed deployment events in the last 28 days.
+        description: '{{ doc("failed_deployments_28_days_event_desc") }}'
       - name: completed_deployments_l28d
-        description: Total count of completed deployments (successful or failed) in the last 28 days.
+        description: '{{ doc("completed_deployments_l28d") }}'
       - name: projects_all_time_event
-        description: Total count of projects created since instance creation.
+        description: '{{ doc("projects_all_time_event") }}'
       - name: environments_all_time_event
-        description: Total count of environments created since instance creation.
+        description: '{{ doc("environments_all_time_event_desc") }}'
       - name: deployments_utilization
-        description: The ratio of users performing deployments to total active users.
+        description: '{{ doc("deployments_utilization") }}'
       - name: deployments_utilization_score
-        description: Numeric score assigned to deployment utilization based on established thresholds.
+        description: '{{ doc("deployments_utilization_score") }}'
       - name: deployments_utilization_color
-        description: Color-coded status (Red, Yellow, Green) for deployment utilization.
+        description: '{{ doc("deployments_utilization_color") }}'
       - name: deployments_per_user_l28d
-        description: Average number of deployments per user in the last 28 days.
+        description: '{{ doc("deployments_per_user_l28d") }}'
       - name: deployments_per_user_l28d_score
-        description: Numeric score assigned to deployments per user based on established thresholds.
+        description: '{{ doc("deployments_per_user_l28d_score") }}'
       - name: deployments_per_user_l28d_color
-        description: Color-coded status (Red, Yellow, Green) for deployments per user.
+        description: '{{ doc("deployments_per_user_l28d_color") }}'
       - name: successful_deployments_pct
-        description: Percentage of deployments that were successful.
+        description: '{{ doc("successful_deployments_pct") }}'
       - name: successful_deployments_pct_score
-        description: Numeric score assigned to successful deployment percentage based on established thresholds.
+        description: '{{ doc("successful_deployments_pct_score") }}'
       - name: successful_deployments_pct_color
-        description: Color-coded status (Red, Yellow, Green) for successful deployment percentage.
+        description: '{{ doc("successful_deployments_pct_color") }}'
       - name: cd_measure_count
-        description: Count of CD (Continuous Deployment) measures that have data.
+        description: '{{ doc("cd_measure_count") }}'
       - name: cd_score
-        description: Aggregated numeric score for overall CD adoption and usage.
+        description: '{{ doc("cd_score") }}'
       - name: cd_color
-        description: Color-coded status (Red, Yellow, Green) for overall CD adoption and usage.
+        description: '{{ doc("cd_color") }}'
       - name: user_unique_users_all_secure_scanners_28_days_user
-        description: Count of unique users who used any security scanner in the last 28 days.
+        description: '{{ doc("user_unique_users_all_secure_scanners_28_days_user") }}'
       - name: ci_internal_pipelines_28_days_event
-        description: Count of internal CI pipeline events in the last 28 days.
+        description: '{{ doc("ci_internal_pipelines_28_days_event_desc") }}'
       - name: secret_detection_scans_28_days_event
-        description: Count of secret detection scan events in the last 28 days.
+        description: '{{ doc("secret_detection_scans_28_days_event_desc") }}'
       - name: dependency_scanning_scans_28_days_event
-        description: Count of dependency scanning events in the last 28 days.
+        description: '{{ doc("dependency_scanning_scans_28_days_event_desc") }}'
       - name: container_scanning_scans_28_days_event
-        description: Count of container scanning events in the last 28 days.
+        description: '{{ doc("container_scanning_scans_28_days_event_desc") }}'
       - name: dast_scans_28_days_event
-        description: Count of Dynamic Application Security Testing (DAST) events in the last 28 days.
+        description: '{{ doc("dast_scans_28_days_event_desc") }}'
       - name: sast_scans_28_days_event
-        description: Count of Static Application Security Testing (SAST) events in the last 28 days.
+        description: '{{ doc("sast_scans_28_days_event_desc") }}'
       - name: coverage_fuzzing_scans_28_days_event
-        description: Count of coverage fuzzing scan events in the last 28 days.
+        description: '{{ doc("coverage_fuzzing_scans_28_days_event_desc") }}'
       - name: api_fuzzing_scans_28_days_event
-        description: Count of API fuzzing scan events in the last 28 days.
+        description: '{{ doc("api_fuzzing_scans_28_days_event_desc") }}'
       - name: sum_of_all_scans_l28d
-        description: Total count of all security scan events in the last 28 days.
+        description: '{{ doc("sum_of_all_scans_l28d") }}'
       - name: secret_detection_scan_percentage
-        description: Percentage of CI pipelines that include secret detection scans.
+        description: '{{ doc("secret_detection_scan_percentage") }}'
       - name: dependency_scanning_scan_percentage
-        description: Percentage of CI pipelines that include dependency scanning.
+        description: '{{ doc("dependency_scanning_scan_percentage") }}'
       - name: container_scanning_scan_percentage
-        description: Percentage of CI pipelines that include container scanning.
+        description: '{{ doc("container_scanning_scan_percentage") }}'
       - name: dast_scan_percentage
-        description: Percentage of CI pipelines that include DAST scanning.
+        description: '{{ doc("dast_scan_percentage") }}'
       - name: sast_scan_percentage
-        description: Percentage of CI pipelines that include SAST scanning.
+        description: '{{ doc("sast_scan_percentage") }}'
       - name: coverage_fuzzing_scan_percentage
-        description: Percentage of CI pipelines that include coverage fuzzing scanning.
+        description: '{{ doc("coverage_fuzzing_scan_percentage") }}'
       - name: api_fuzzing_scan_percentage
-        description: Percentage of CI pipelines that include API fuzzing scanning.
+        description: '{{ doc("api_fuzzing_scan_percentage") }}'
       - name: secure_scanners_utilization
-        description: The ratio of security scanner users to total active users.
+        description: '{{ doc("secure_scanners_utilization") }}'
       - name: secure_scanners_utilization_score
-        description: Numeric score assigned to security scanner utilization based on established thresholds.
+        description: '{{ doc("secure_scanners_utilization_score") }}'
       - name: secure_scanners_utilization_color
-        description: Color-coded status (Red, Yellow, Green) for security scanner utilization.
+        description: '{{ doc("secure_scanners_utilization_color") }}'
       - name: average_scans_per_pipeline
-        description: Average number of security scans integrated per CI pipeline.
+        description: '{{ doc("average_scans_per_pipeline") }}'
       - name: average_scans_per_pipeline_score
-        description: Numeric score assigned to average scans per pipeline based on established thresholds.
+        description: '{{ doc("average_scans_per_pipeline_score") }}'
       - name: average_scans_per_pipeline_color
-        description: Color-coded status (Red, Yellow, Green) for average scans per pipeline.
+        description: '{{ doc("average_scans_per_pipeline_color") }}'
       - name: secret_detection_usage_flag
-        description: Flag (0 or 1) indicating whether secret detection scanning is being used.
+        description: '{{ doc("secret_detection_usage_flag") }}'
       - name: dependency_scanning_usage_flag
-        description: Flag (0 or 1) indicating whether dependency scanning is being used.
+        description: '{{ doc("dependency_scanning_usage_flag") }}'
       - name: container_scanning_usage_flag
-        description: Flag (0 or 1) indicating whether container scanning is being used.
+        description: '{{ doc("container_scanning_usage_flag") }}'
       - name: dast_usage_flag
-        description: Flag (0 or 1) indicating whether DAST scanning is being used.
+        description: '{{ doc("dast_usage_flag") }}'
       - name: sast_usage_flag
-        description: Flag (0 or 1) indicating whether SAST scanning is being used.
+        description: '{{ doc("sast_usage_flag") }}'
       - name: coverage_fuzzing_usage_flag
-        description: Flag (0 or 1) indicating whether coverage fuzzing scanning is being used.
+        description: '{{ doc("coverage_fuzzing_usage_flag") }}'
       - name: api_fuzzing_usage_flag
-        description: Flag (0 or 1) indicating whether API fuzzing scanning is being used.
+        description: '{{ doc("api_fuzzing_usage_flag") }}'
       - name: number_of_scanner_types
-        description: Count of different scanner types being utilized.
+        description: '{{ doc("number_of_scanner_types") }}'
       - name: number_of_scanner_types_score
-        description: Numeric score assigned to number of scanner types based on established thresholds.
+        description: '{{ doc("number_of_scanner_types_score") }}'
       - name: number_of_scanner_types_color
-        description: Color-coded status (Red, Yellow, Green) for number of scanner types.
+        description: '{{ doc("number_of_scanner_types_color") }}'
       - name: security_measure_count
-        description: Count of security measures that have data.
+        description: '{{ doc("security_measure_count") }}'
       - name: security_score
-        description: Aggregated numeric score for overall security adoption and usage.
+        description: '{{ doc("security_score") }}'
       - name: security_color
-        description: Color-coded status (Red, Yellow, Green) for overall security adoption and usage.
+        description: '{{ doc("security_color") }}'
       - name: security_score_ultimate_only
-        description: Security score that only considers features available in the Ultimate tier.
+        description: '{{ doc("security_score_ultimate_only") }}'
       - name: security_color_ultimate_only
-        description: Color-coded status (Red, Yellow, Green) for Ultimate-only security features.
+        description: '{{ doc("security_color_ultimate_only") }}'
       - name: license_utilization_weight
-        description: The weight assigned to license utilization in the overall product score calculation.
+        description: '{{ doc("license_utilization_weight") }}'
       - name: user_engagement_weight
-        description: The weight assigned to user engagement in the overall product score calculation.
+        description: '{{ doc("user_engagement_weight") }}'
       - name: scm_weight
-        description: The weight assigned to SCM utilization in the overall product score calculation.
+        description: '{{ doc("scm_weight") }}'
       - name: ci_weight
-        description: The weight assigned to CI adoption in the overall product score calculation.
+        description: '{{ doc("ci_weight") }}'
       - name: cd_weight
-        description: The weight assigned to CD adoption in the overall product score calculation.
+        description: '{{ doc("cd_weight") }}'
       - name: security_weight
-        description: The weight assigned to security adoption in the overall product score calculation.
+        description: '{{ doc("security_weight") }}'
       - name: remaining_weight
-        description: Any remaining weight not allocated to the defined categories.
+        description: '{{ doc("remaining_weight") }}'
       - name: adjusted_license_utilization_weight
-        description: The adjusted weight for license utilization after normalization.
+        description: '{{ doc("adjusted_license_utilization_weight") }}'
       - name: adjusted_user_engagement_weight
-        description: The adjusted weight for user engagement after normalization.
+        description: '{{ doc("adjusted_user_engagement_weight") }}'
       - name: adjusted_scm_weight
-        description: The adjusted weight for SCM utilization after normalization.
+        description: '{{ doc("adjusted_scm_weight") }}'
       - name: adjusted_ci_weight
-        description: The adjusted weight for CI adoption after normalization.
+        description: '{{ doc("adjusted_ci_weight") }}'
       - name: adjusted_cd_weight
-        description: The adjusted weight for CD adoption after normalization.
+        description: '{{ doc("adjusted_cd_weight") }}'
       - name: adjusted_security_weight
-        description: The adjusted weight for security adoption after normalization.
+        description: '{{ doc("adjusted_security_weight") }}'
       - name: adjusted_license_utilization_score
-        description: The license utilization score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_license_utilization_score") }}'
       - name: adjusted_user_engagement_score
-        description: The user engagement score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_user_engagement_score") }}'
       - name: adjusted_scm_score
-        description: The SCM utilization score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_scm_score") }}'
       - name: adjusted_ci_score
-        description: The CI adoption score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_ci_score") }}'
       - name: adjusted_cd_score
-        description: The CD adoption score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_cd_score") }}'
       - name: adjusted_security_score
-        description: The security adoption score multiplied by its adjusted weight.
+        description: '{{ doc("adjusted_security_score") }}'
       - name: overall_product_score
-        description: The sum of all adjusted scores, representing the overall product health score.
+        description: '{{ doc("overall_product_score") }}'
       - name: overall_product_color
-        description: Color-coded status (Red, Yellow, Green) for the overall product health score.
+        description: '{{ doc("overall_product_color") }}'
       - name: scm_adopted
-        description: Flag (0 or 1) indicating whether SCM features are considered adopted based on thresholds.
+        description: '{{ doc("scm_adopted") }}'
       - name: ci_adopted
-        description: Flag (0 or 1) indicating whether CI features are considered adopted based on thresholds.
+        description: '{{ doc("ci_adopted") }}'
       - name: cd_adopted
-        description: Flag (0 or 1) indicating whether CD features are considered adopted based on thresholds.
+        description: '{{ doc("cd_adopted") }}'
       - name: security_adopted
-        description: Flag (0 or 1) indicating whether security features are considered adopted based on thresholds.
+        description: '{{ doc("security_adopted") }}'
       - name: total_use_cases_adopted
-        description: The sum of adopted use cases (SCM, CI, CD, Security), ranging from 0 to 4.
+        description: '{{ doc("total_use_cases_adopted") }}'
       - name: adopted_use_case_names_array
-        description: Array containing the names of adopted use cases.
+        description: '{{ doc("adopted_use_case_names_array") }}'
       - name: adopted_use_case_names_string
-        description: Comma-separated string of adopted use case names.
+        description: '{{ doc("adopted_use_case_names_string") }}'
       - name: is_primary_instance_subscription
-        description: Boolean flag indicating whether this is the primary instance for the subscription.
+        description: '{{ doc("is_primary_instance_subscription") }}'
       - name: ci_color_previous_month
-        description: Color-coded CI status from the previous month for trend comparison.
+        description: '{{ doc("ci_color_previous_month") }}'
       - name: ci_color_previous_3_month
-        description: Color-coded CI status from three months ago for trend comparison.
+        description: '{{ doc("ci_color_previous_3_month") }}'
       - name: ci_lighthouse_color_previous_month
         description: Color-coded CI lighthouse status from the previous month for trend comparison.
       - name: ci_lighthouse_color_previous_3_month
         description: Color-coded CI lighthouse status from three months ago for trend comparison.
       - name: ci_pipeline_utilization_previous_month
-        description: CI pipeline utilization from the previous month for trend comparison.
+        description: '{{ doc("ci_pipeline_utilization_previous_month") }}'
       - name: ci_pipeline_utilization_previous_3_month
-        description: CI pipeline utilization from three months ago for trend comparison.
+        description: '{{ doc("ci_pipeline_utilization_previous_3_month") }}'
       - name: ci_builds_per_billable_user_previous_month
         description: CI builds per billable user from the previous month for trend comparison.
       - name: ci_builds_per_billable_user_previous_3_month
         description: CI builds per billable user from three months ago for trend comparison.
       - name: scm_color_previous_month
-        description: Color-coded SCM status from the previous month for trend comparison.
+        description: '{{ doc("scm_color_previous_month") }}'
       - name: scm_color_previous_3_month
-        description: Color-coded SCM status from three months ago for trend comparison.
+        description: '{{ doc("scm_color_previous_3_month") }}'
       - name: git_operation_utilization_previous_month
         description: Git operation utilization from the previous month for trend comparison.
       - name: git_operation_utilization_previous_3_month
         description: Git operation utilization from three months ago for trend comparison.
       - name: cd_color_previous_month
-        description: Color-coded CD status from the previous month for trend comparison.
+        description: '{{ doc("cd_color_previous_month") }}'
       - name: cd_color_previous_3_month
-        description: Color-coded CD status from three months ago for trend comparison.
+        description: '{{ doc("cd_color_previous_3_month") }}'
       - name: security_color_previous_month
-        description: Color-coded security status from the previous month for trend comparison.
+        description: '{{ doc("security_color_previous_month") }}'
       - name: security_color_previous_3_month
-        description: Color-coded security status from three months ago for trend comparison.
+        description: '{{ doc("security_color_previous_3_month") }}'
       - name: reporting_month
         description: '{{ doc("reporting_month") }}'
       - name: arr_month
@@ -648,43 +648,43 @@ models:
       - name: number_of_add_on_subscriptions
         description: Count of add-on product subscriptions associated with the account.
       - name: account_arr_reporting_usage_data
-        description: Total ARR for subscriptions that are reporting usage data.
+        description: '{{ doc("account_arr_reporting_usage_data") }}'
       - name: account_ultimate_arr_reporting_usage_data
-        description: Total Ultimate tier ARR for subscriptions that are reporting usage data.
+        description: '{{ doc("account_ultimate_arr_reporting_usage_data") }}'
       - name: pct_of_account_arr_reporting_usage_data
-        description: Percentage of total account ARR that is reporting usage data.
+        description: '{{ doc("pct_of_account_arr_reporting_usage_data") }}'
       - name: pct_of_account_ultimate_arr_reporting_usage_data
-        description: Percentage of account's Ultimate tier ARR that is reporting usage data.
+        description: '{{ doc("pct_of_account_ultimate_arr_reporting_usage_data") }}'
       - name: account_weighted_license_utilization
-        description: Average license utilization across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_license_utilization") }}'
       - name: account_weighted_user_engagement
-        description: Average user engagement across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_user_engagement") }}'
       - name: account_weighted_scm_utilization
-        description: Average SCM utilization across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_scm_utilization") }}'
       - name: account_weighted_ci_utilization
-        description: Average CI utilization across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_ci_utilization") }}'
       - name: account_weighted_ci_builds_per_billable_user
-        description: Average CI builds per billable user across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_ci_builds_per_billable_user") }}'
       - name: account_weighted_cd_utilization
-        description: Average CD utilization across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_cd_utilization") }}'
       - name: account_weighted_security_utilization
-        description: Average security utilization across all instances, weighted by ARR.
+        description: '{{ doc("account_weighted_security_utilization") }}'
       - name: account_level_license_utilization_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall license utilization.
+        description: '{{ doc("account_level_license_utilization_color") }}'
       - name: account_level_user_engagement_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall user engagement.
+        description: '{{ doc("account_level_user_engagement_color") }}'
       - name: account_level_scm_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall SCM utilization.
+        description: '{{ doc("account_level_scm_color") }}'
       - name: account_level_ci_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall CI adoption.
+        description: '{{ doc("account_level_ci_color") }}'
       - name: account_level_ci_lighthouse_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall CI lighthouse score.
+        description: '{{ doc("account_level_ci_lighthouse_color") }}'
       - name: account_level_cd_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall CD adoption.
+        description: '{{ doc("account_level_cd_color") }}'
       - name: account_level_security_color
-        description: Color-coded status (Red, Yellow, Green) for the account's overall security adoption.
+        description: '{{ doc("account_level_security_color") }}'
       - name: max_ping_created_at
-        description: The most recent timestamp among all service pings for this account.
+        description: '{{ doc("max_ping_created_at") }}'
       - name: account_level_ci_color_previous_month
         description: Account-level color-coded CI status from the previous month for trend comparison.
       - name: account_level_ci_color_previous_3_month

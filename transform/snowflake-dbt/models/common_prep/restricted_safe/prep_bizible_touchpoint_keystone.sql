@@ -147,6 +147,18 @@ WITH parse_keystone AS (
     SELECT '/whitepaper-' UNION ALL
     SELECT '/thesource-pf-'
 
+), offline_content_type as (
+    SELECT '_ebook_' as search_string UNION ALL
+    SELECT '_report_' UNION ALL 
+    SELECT '_onepager_' UNION ALL
+    SELECT '_comparison_' UNION ALL
+    SELECT '_assessment_' UNION ALL
+    SELECT '_blog_' UNION ALL
+    SELECT '_presentation_' UNION ALL
+    SELECT '_whitepaper_' UNION ALL
+    SELECT '_thesource-pf_' 
+
+
 ), content_languages as (
     SELECT '-fr-fr-' as search_language UNION ALL
     SELECT '-ja-jp-' UNION ALL
@@ -160,6 +172,18 @@ WITH parse_keystone AS (
     SELECT '-zh-tw-' UNION ALL
     SELECT '-zh-hk-'
 
+), offline_content_languages as (
+    SELECT '_fr-fr_' as search_language UNION ALL
+    SELECT '_ja-jp_' UNION ALL
+    SELECT '_it-it_' UNION ALL
+    SELECT '_es_'  UNION ALL
+    SELECT '_de-de_' UNION ALL
+    SELECT '_pt-br_' UNION ALL
+    SELECT '_ko-kr_' UNION ALL
+    SELECT '_ru-ru_' UNION ALL
+    SELECT '_zh-cn_' UNION ALL
+    SELECT '_zh-tw_' UNION ALL
+    SELECT '_zh-hk_'
 ), create_content_code_offline as (
     //offline touchpoints
     SELECT
@@ -170,23 +194,26 @@ WITH parse_keystone AS (
             POSITION(search_string IN bizible_ad_campaign_name) + LENGTH(search_string)
         ) AS full_content_string,
 
-        REPLACE(REPLACE(search_string, '/', ''), '-', '') as content_type,
+        REPLACE(REPLACE(search_string, '/', ''), '_', '') as content_type,
 
-        CASE WHEN content_languages.search_language IS NULL
-            THEN 'en' ELSE TRIM(content_languages.search_language, '-') END AS content_language,
+        CASE WHEN offline_content_languages.search_language IS NULL
+            THEN 'en' ELSE TRIM(offline_content_languages.search_language, '_') END AS content_language,
 
-        CASE WHEN content_languages.search_language IS NULL THEN
+        CASE 
+        WHEN offline_content_languages.search_language IS NULL THEN
             REPLACE(full_content_string, search_string, '')
+        WHEN right(full_content_string, 5) = 'ja-jp' THEN
+            //support legacy naming
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_') || 'ja-jp'
         ELSE 
-            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '-')
+            TRIM(REPLACE(REPLACE(full_content_string, search_string, ''), content_language, ''), '_')
         END AS content_key
 
     FROM prep_crm_unioned_touchpoint
-    JOIN content_types
+    JOIN offline_content_type
         ON CONTAINS(bizible_ad_campaign_name, search_string)
-    LEFT JOIN content_languages
-        ON CONTAINS(bizible_form_url, search_language) 
-            OR CONTAINS(bizible_landing_page, search_language)
+    LEFT JOIN offline_content_languages
+        ON CONTAINS(bizible_ad_campaign_name, search_language)
     WHERE
     bizible_form_url IS NULL
     -- we created the content code mapping system at the start of FY26

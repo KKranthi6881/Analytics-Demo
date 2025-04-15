@@ -2,8 +2,7 @@
   config(
     materialized = 'incremental',
     unique_key = 'dim_crm_account_id',
-    incremental_strategy = 'merge',
-    on_schema_change = 'fail'
+    on_schema_change = 'sync_all_columns'
   )
 }}
 
@@ -33,6 +32,7 @@ segmenting_accounts AS (
   SELECT 
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     CASE
       -- Don't consider accounts created in FY25
       WHEN crm_account_created_date = '2024-02-01' 
@@ -96,6 +96,7 @@ final AS (
   SELECT
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     base_prospect_type_fy25,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts

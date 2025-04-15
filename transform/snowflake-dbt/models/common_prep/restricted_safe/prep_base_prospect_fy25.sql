@@ -96,6 +96,7 @@ final AS (
   SELECT
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     base_prospect_type_fy25,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts

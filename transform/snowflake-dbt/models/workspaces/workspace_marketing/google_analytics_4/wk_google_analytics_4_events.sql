@@ -879,7 +879,7 @@ SELECT
             OR REGEXP_LIKE(LOWER(source), '\\.ai\\/chat')
             OR CONTAINS(LOWER(source), 'gpt')
             )
-        THEN 'AI Referral'
+        THEN 'ai referral'
         WHEN source IS NOT NULL AND LOWER(medium) = 'referral'
         THEN 'referral'
         WHEN source IS NOT NULL

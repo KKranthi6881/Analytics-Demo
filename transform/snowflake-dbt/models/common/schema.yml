@@ -6042,8 +6042,6 @@ models:
           description: List of products purchased in the opportunity
         - name: intended_product_tier
           description: '{{ doc("intended_product_tier") }}'
-        - name: probability
-          description: The probability of closing the opportunity successfully
         - name: opportunity_health
           description: Health assessment of the opportunity
         - name: risk_type
@@ -7052,7 +7050,9 @@ models:
           description: Total churned or contraction net ARR.
         - name: forecasted_churn_for_clari
           description: '{{ doc("forecasted_churn_for_clari") }}'
-        
+        - name: probability
+          description: The probability of closing the opportunity successfully
+          
         # Incremental and Ratio Metrics
         - name: iacv
           description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HJpyB) with the help text "For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null."

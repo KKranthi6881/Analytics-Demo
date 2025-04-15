@@ -4,7 +4,7 @@ models:
   - name: gitlab_dotcom_user_custom_attributes
     columns:
       - name: user_id
-        description: The identifier of the user to whom the custom attribute belongs.
+        description: '{{ doc("dim_user_id") }}'
         data_tests:  
           - not_null
       - name: created_at

@@ -2006,7 +2006,7 @@ models:
       - name: dim_user_id
         description: '{{ doc("dim_user_id") }}'
       - name: dim_issue_sk
-        description: The surrogate key of the issue if the milestone was assigned to an issue (null for merge requests).
+        description: '{{ doc("dim_issue_sk") }}'
       - name: dim_milestone_sk
         description: '{{ doc("dim_milestone_sk") }}'
       - name: created_at

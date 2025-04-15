@@ -6049,3 +6049,9 @@ The color-coded health indicator (Red, Yellow, Green) for security feature utili
 The latest timestamp from service ping data included in this account rollup.
 
 {% enddocs %}
+
+{% docs dim_issue_sk %}
+
+The unique identifier for each of the issues.
+
+{% enddocs %}

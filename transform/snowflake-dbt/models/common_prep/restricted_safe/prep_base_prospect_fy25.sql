@@ -33,6 +33,7 @@ segmenting_accounts AS (
   SELECT 
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     CASE
       -- Don't consider accounts created in FY25
       WHEN crm_account_created_date = '2024-02-01' 

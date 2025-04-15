@@ -8,6 +8,7 @@ WITH source AS (
     SELECT
       role_level_1::VARCHAR                     AS role_level_1,
       role_level_2::VARCHAR                     AS role_level_2,
+      geo::VARCHAR                              AS geo,
       region::VARCHAR                           AS region,
       fiscal_quarter::VARCHAR                   AS fiscal_quarter,
       fiscal_quarter_name_fy::VARCHAR           AS fiscal_quarter_name_fy,

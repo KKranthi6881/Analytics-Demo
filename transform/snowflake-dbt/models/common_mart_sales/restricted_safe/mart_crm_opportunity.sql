@@ -549,7 +549,17 @@ final as (
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
     fct_crm_opportunity.override_arr_basis_clari,
-    fct_crm_opportunity.potential_seat_count
+    fct_crm_opportunity.potential_seat_count,
+    fct_crm_opportunity.first_order_open_1plus_pipeline,
+    fct_crm_opportunity.first_order_open_3plus_pipeline,
+    fct_crm_opportunity.first_order_open_4plus_pipeline,
+    fct_crm_opportunity.first_order_pipeline_generated,
+    fct_crm_opportunity.first_order_bookings,
+    fct_crm_opportunity.first_order_open_1plus_saos,
+    fct_crm_opportunity.first_order_open_3plus_saos,
+    fct_crm_opportunity.first_order_open_4plus_saos,
+    fct_crm_opportunity.first_order_saos_generated,
+    fct_crm_opportunity.first_order_booked_deals
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

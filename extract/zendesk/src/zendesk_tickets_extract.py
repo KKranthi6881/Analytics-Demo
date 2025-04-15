@@ -17,12 +17,10 @@ from zendesk_utils import (
     filter_items_by_timestamp,
     get_logger,
     get_time_filter,
-    log_upload_summary,
     parse_args,
     setup_target_table,
     swap_tables,
     process_and_upload,
-    upload_to_snowflake,
 )
 
 logger = get_logger("zendesk_tickets_extraction")
@@ -552,7 +550,6 @@ def main() -> Dict[str, Any]:
         else:
             logger.info("No cursor provided or not using saved cursor")
 
-    # Get time filter for the API query
     start_timestamp, end_timestamp = get_time_filter(
         logger,
         FULL_REFRESH,
@@ -561,10 +558,8 @@ def main() -> Dict[str, Any]:
         NEXT_EXECUTION_DATE,
     )
 
-    # Create authentication for API calls
     auth = create_auth(logger, ZENDESK_API_EMAIL, ZENDESK_API_TOKEN)
 
-    # Set up target table (temporary for full refresh or main table for incremental)
     target_schema, target_table, loader_engine = setup_target_table(
         logger, config_dict, SCHEMA_NAME, TABLE_NAME, TEMP_TABLE_NAME, FULL_REFRESH
     )
@@ -581,7 +576,6 @@ def main() -> Dict[str, Any]:
 
     last_cursor = result.get("last_cursor")
 
-    # If full refresh, swap temp table with the main table
     if FULL_REFRESH:
         swap_tables(
             logger,

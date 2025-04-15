@@ -12,7 +12,6 @@ import pandas as pd
 from gitlabdata.orchestration_utils import dataframe_uploader, snowflake_engine_factory
 from sqlalchemy import text
 
-# Set up logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -49,9 +48,7 @@ def parse_args() -> argparse.Namespace:
     Returns:
         argparse.Namespace: Parsed arguments
     """
-    parser = argparse.ArgumentParser(
-        description="Extract Zendesk ticket and ticket audits data"
-    )
+    parser = argparse.ArgumentParser(description="Extract Zendesk tickets data")
     parser.add_argument(
         "--save_cursor",
         type=str,
@@ -463,49 +460,6 @@ def filter_items_by_timestamp(
     return filtered_items
 
 
-def process_and_upload_batch(
-    logger,
-    accumulated_items,
-    process_function,
-    target_schema,
-    target_table,
-    loader_engine,
-    item_type="items",
-):
-    """
-    Process and upload a batch of items to Snowflake
-
-    Args:
-        logger: Logger instance
-        accumulated_items (list): List of items to process
-        process_function (callable): Function to process the items
-        target_schema (str): Target schema name
-        target_table (str): Target table name
-        loader_engine: Database engine for Snowflake
-        item_type (str): Description of items for logging (e.g., "tickets", "audits")
-
-    Returns:
-        int: Number of records uploaded
-    """
-    if not accumulated_items:
-        logger.info(f"No {item_type} to process and upload")
-        return 0
-
-    logger.info(
-        f"Processing and uploading batch of {len(accumulated_items)} {item_type}"
-    )
-    df = process_function(accumulated_items)
-
-    # Upload to Snowflake
-    uploaded_count = upload_to_snowflake(
-        logger, df, target_schema, target_table, loader_engine
-    )
-
-    logger.info(f"Uploaded {uploaded_count} {item_type} records to Snowflake")
-
-    return uploaded_count
-
-
 def process_and_upload(
     logger,
     accumulated_items,
@@ -515,7 +469,7 @@ def process_and_upload(
     target_table,
     loader_engine,
     total_uploaded,
-):
+) -> int:
     """
     Process and upload items, then update and log the total uploaded count.
 

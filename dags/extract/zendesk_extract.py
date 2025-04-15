@@ -1,5 +1,5 @@
 """
-Run daily Zendesk extract for tickets and ticket_audits tables
+Run daily Zendesk extract for tickets tables
 """
 
 import os
@@ -41,7 +41,7 @@ default_args = {
     "sla": timedelta(hours=24),
     "sla_miss_callback": slack_failed_task,
     "retries": 2,
-    "description": "This DAG is extracts and transforms sensitive zendesk tickets and tickets_audits tables",
+    "description": "This DAG is extracts and transforms sensitive zendesk tickets tables",
 }
 
 # Define the DAG
@@ -55,38 +55,9 @@ dag = DAG(
     concurrency=1,
 )
 
-zendesk_ticket_audits_extract_command = (
-    f"{clone_and_setup_extraction_cmd} && "
-    f"python zendesk/src/zendesk_sensitive_extraction.py refactor_ticket_audits"
-)
-
 zendesk_tickets_extract_command = (
     f"{clone_and_setup_extraction_cmd} && "
     f"python zendesk/src/zendesk_sensitive_extraction.py refactor_tickets"
-)
-
-zendesk_extract_ticket_audits_task = KubernetesPodOperator(
-    **gitlab_defaults,
-    image=DATA_IMAGE,
-    task_id=f"tl-zendesk-ticket-audits-extract-daily",
-    name=f"tl-zendesk-ticket-audits-extract-daily",
-    secrets=[
-        SNOWFLAKE_ACCOUNT,
-        SNOWFLAKE_LOAD_ROLE,
-        SNOWFLAKE_LOAD_USER,
-        SNOWFLAKE_LOAD_WAREHOUSE,
-        SNOWFLAKE_LOAD_PASSWORD,
-        ZENDESK_SENSITIVE_EXTRACTION_BUCKET_NAME,
-        GCP_SERVICE_CREDS,
-    ],
-    env_vars={
-        **pod_env_vars,
-        "logical_date": "{{ logical_date }}",
-    },
-    affinity=get_affinity("extraction_highmem"),
-    tolerations=get_toleration("extraction_highmem"),
-    arguments=[zendesk_ticket_audits_extract_command],
-    dag=dag,
 )
 
 zendesk_extract_tickets_task = KubernetesPodOperator(
@@ -113,5 +84,4 @@ zendesk_extract_tickets_task = KubernetesPodOperator(
     dag=dag,
 )
 
-zendesk_extract_ticket_audits_task
 zendesk_extract_tickets_task

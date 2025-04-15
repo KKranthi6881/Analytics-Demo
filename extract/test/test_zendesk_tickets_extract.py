@@ -9,7 +9,6 @@ from unittest.mock import ANY, MagicMock, patch
 
 import pandas as pd
 import pytest
-import zendesk_tickets_audits_extract as audits
 
 # Import the modules to be tested
 import zendesk_tickets_extract as zte
@@ -40,7 +39,7 @@ def mock_snowflake_engine():
     mock_engine.connect.return_value.__enter__.return_value = mock_connection
 
     mock_result = MagicMock()
-    mock_result.fetchone.return_value = [0]  # Simulating no existing table
+    mock_result.fetchone.return_value = [0]
     mock_connection.execute.return_value = mock_result
 
     return mock_engine, mock_connection
@@ -113,7 +112,6 @@ class TestGetTimeFilter:
     )
     def test_incremental_refresh_with_execution_dates(self):
         """Test get_time_filter with incremental refresh and execution dates set."""
-        # Create mock logger
         mock_logger = MagicMock()
 
         # Call the function - updated to match actual return value structure
@@ -132,7 +130,6 @@ class TestGetTimeFilter:
 
     def test_full_refresh_custom_start_date(self):
         """Test get_time_filter with full refresh and custom start date."""
-        # Create mock logger
         mock_logger = MagicMock()
 
         # Call the function
@@ -160,21 +157,18 @@ class TestProcessTickets:
         self, sample_tickets_data, sample_custom_field_values
     ):
         """Test process_tickets_direct with sample data."""
-        # Create a mock DataFrame that would be returned by the transform function
+
         mock_df = pd.DataFrame({"ID": [1, 2]})
 
-        # Mock the transform_tickets_dataframe function to avoid complex DataFrame ops
         with patch(
             "zendesk_tickets_extract.transform_tickets_dataframe"
         ) as mock_transform:
             mock_transform.return_value = mock_df
 
-            # Call the function
             result = zte.process_tickets_direct(
                 sample_tickets_data, sample_custom_field_values
             )
 
-            # Check that transformation was called with correct arguments
             assert mock_transform.called
             args, _ = mock_transform.call_args
             assert isinstance(args[0], pd.DataFrame)
@@ -188,10 +182,9 @@ class TestProcessTickets:
         self, sample_tickets_data, sample_custom_field_values
     ):
         """Test process_tickets_in_chunks functionality."""
-        # Create a larger dataset to trigger chunking
+
         large_dataset = sample_tickets_data * 3
 
-        # Mock transform_tickets_dataframe to avoid actual processing
         with patch(
             "zendesk_tickets_extract.transform_tickets_dataframe"
         ) as mock_transform:
@@ -201,7 +194,6 @@ class TestProcessTickets:
                 large_dataset, sample_custom_field_values
             )
 
-            # Verify chunking and transformation occurred
             assert mock_transform.call_count > 0
             assert len(df) == 6
 
@@ -209,7 +201,7 @@ class TestProcessTickets:
         self, sample_tickets_data, sample_custom_field_values
     ):
         """Test transform_tickets_dataframe with sample data."""
-        # Convert sample data to DataFrame
+
         df_tickets = pd.DataFrame(sample_tickets_data)
         df_tickets.columns = map(str.upper, df_tickets.columns)
 
@@ -217,89 +209,9 @@ class TestProcessTickets:
             df_tickets, sample_custom_field_values
         )
 
-        # Check DataFrame structure
         assert isinstance(transformed_df, pd.DataFrame)
         assert len(transformed_df) == len(sample_tickets_data)
 
-        # Check for expected columns (a subset is sufficient)
         expected_columns = ["ID", "STATUS", "CUSTOM_FIELDS", "PRIORITY"]
         for col in expected_columns:
             assert col in transformed_df.columns
-
-
-class TestTicketAuditsProcessing:
-    """Tests for ticket audits processing functions in the audits module."""
-
-    @pytest.fixture
-    def sample_audits_data(self):
-        """Fixture to provide sample audit data."""
-        return [
-            {
-                "id": 1,
-                "ticket_id": 101,
-                "created_at": "2025-03-01T10:00:00Z",
-                "author_id": 201,
-                "via": {"channel": "web"},
-                "events": [
-                    {
-                        "field_name": "priority",
-                        "type": "Change",
-                        "value": "high",
-                        "id": 1001,
-                    },
-                    {
-                        "field_name": "status",
-                        "type": "Change",
-                        "value": "open",
-                        "id": 1002,
-                    },
-                    {
-                        "field_name": "is_public",
-                        "type": "Change",
-                        "value": "true",
-                        "id": 1003,
-                    },
-                ],
-            },
-            {
-                "id": 2,
-                "ticket_id": 102,
-                "created_at": "2025-03-01T11:00:00Z",
-                "author_id": 202,
-                "via": {"channel": "email"},
-                "events": [
-                    {
-                        "field_name": "sla_policy",
-                        "type": "Change",
-                        "value": "standard",
-                        "id": 2001,
-                    },
-                    {
-                        "field_name": "priority",
-                        "type": "Change",
-                        "value": "urgent",
-                        "id": 2002,
-                    },
-                ],
-            },
-        ]
-
-    @patch("json.dumps")
-    def test_process_audits_direct(self, mock_json_dumps, sample_audits_data):
-        """Test process_audits_direct function with sample data."""
-
-        # Mock JSON dumps to return a predictable string
-        mock_json_dumps.return_value = '{"mocked":"json"}'
-
-        # Call the function
-        result_df = audits.process_audits_direct(sample_audits_data)
-
-        # Verify the DataFrame
-        assert isinstance(result_df, pd.DataFrame)
-        assert len(result_df) == len(sample_audits_data)
-        assert "author_id" in result_df.columns
-        assert "created_at" in result_df.columns
-        assert "events" in result_df.columns
-        assert "id" in result_df.columns
-        assert "ticket_id" in result_df.columns
-        assert "via" in result_df.columns

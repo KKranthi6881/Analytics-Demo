@@ -6,6 +6,7 @@
 
 {{ simple_cte([
     ('fct_behavior_structured_event', 'fct_behavior_structured_event'),
+    ('dim_behavior_event', 'dim_behavior_event'),
     ('dim_installation', 'dim_installation'),
     ('dim_namespace', 'dim_namespace'),
     ('dim_app_release_major_minor', 'dim_app_release_major_minor'),
@@ -16,7 +17,8 @@
     ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
-    ('customers_db_trials', 'customers_db_trials')
+    ('customers_db_trials', 'customers_db_trials'),
+    ('dim_ai_gateway_unit_primitives', 'dim_ai_gateway_unit_primitives')
     ])
 }},
 
@@ -403,7 +405,6 @@ joined AS (
       ),
       ' ,'
     )                                                   AS enabled_by_add_on_product_at_event_time,
-
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_sm_trial.add_on_trial_product_categories) = 0, NULL, add_on_sm_trial.add_on_trial_product_categories),

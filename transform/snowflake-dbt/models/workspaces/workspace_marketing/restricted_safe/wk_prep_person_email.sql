@@ -49,7 +49,6 @@
         country,
         postal_code,
         city,
-        COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive,
         created_at::DATE AS created_date
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
@@ -76,7 +75,7 @@
         contact_email AS email,
         account_id AS dim_crm_account_id,
         CASE 
-          WHEN zoominfo_company_id IS NOT NULL
+          WHEN zoominfo_contact_id IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_zoominfo_enriched,
@@ -605,7 +604,6 @@
         crm_person.cognism_state AS cognism_state_sfdc,
         marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
-        marketo_person.is_marketo_person_inactive,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
         commonroom_person.commonroom_id,
@@ -613,10 +611,12 @@
         gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
         zuora_person.zuora_contact_id,
+        zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
         customer_dot_person.customer_dot_person_id,
         IFF(customer_dot_person.email IS NOT NULL, TRUE, FALSE) AS is_in_customerdot,
         zendesk_person.zendesk_person_id,
+        zendesk_person.zendesk_company_id,
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,

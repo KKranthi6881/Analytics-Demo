@@ -27,7 +27,7 @@ team_health_survey_data AS (
     rating_description::VARCHAR       AS rating_description,
     rating_value::FLOAT              AS rating_value,
     TO_TIMESTAMP(_updated_at::NUMBER) AS uploaded_at
-  FROM survey_data_source
+  FROM source
 ),
 
 directory AS (

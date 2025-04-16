@@ -25,8 +25,8 @@ WITH comparisons AS (
 
 )
 SELECT 
-  -- new_sum, -- only make actual amounts visible during testing. Don't include actual amounts in non-SAFE MRs 
-  -- production_sum, -- only make actual amounts visible during testing. Don't include actual amounts in non-SAFE MRs
+  new_sum, -- only share actual amounts via a Google Sheet linked to a MR rather than sharing the results directly in the MR (for SAFE reasons)
+  production_sum, -- only share actual amounts via a Google Sheet linked to a MR rather than sharing the results directly in the MR (for SAFE reasons)
   difference,
   percentage_difference
 FROM comparisons

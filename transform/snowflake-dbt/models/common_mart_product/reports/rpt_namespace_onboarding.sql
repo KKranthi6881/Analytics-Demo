@@ -397,13 +397,13 @@ ai_gw AS (
 
 feature_adoption AS (
 
-  SELECT 
+  SELECT
     namespaces.ultimate_parent_namespace_id,
     namespaces.namespace_created_date,
     ai_gw.feature_category,
     MIN(behavior_at::DATE) AS first_feature_adoption_date
   FROM namespaces
-  JOIN ai_gw ON ai_gw.enabled_by_ultimate_parent_namespace_id = namespaces.ultimate_parent_namespace_id
+  INNER JOIN ai_gw ON namespaces.ultimate_parent_namespace_id = ai_gw.enabled_by_ultimate_parent_namespace_id
   GROUP BY ALL
 
 ),
@@ -420,7 +420,7 @@ feature_adoption_grouping AS (
         first_feature_adoption_date,
         'days_since_namespace_creation_at_feature_adoption_date',
         DATEDIFF('DAY', namespace_created_date, first_feature_adoption_date)
-        )
+      )
     ) WITHIN GROUP (
       ORDER BY
         feature_category

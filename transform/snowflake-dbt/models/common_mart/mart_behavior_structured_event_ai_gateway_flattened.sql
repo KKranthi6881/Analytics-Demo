@@ -25,8 +25,8 @@
 up_events AS (
 
   SELECT
-    fct_behavior_structured_event.* EXCLUDE(feature_category),
-    fct_behavior_structured_event.feature_category             AS feature_category_at_event_time,
+    fct_behavior_structured_event.* EXCLUDE (feature_category),
+    fct_behavior_structured_event.feature_category AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -42,14 +42,14 @@ up_events AS (
   LEFT JOIN dim_behavior_event
     ON fct_behavior_structured_event.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk
   LEFT JOIN dim_ai_gateway_unit_primitives
-    ON dim_ai_gateway_unit_primitives.unit_primitive_name = dim_behavior_event.unit_primitive
+    ON dim_behavior_event.unit_primitive = dim_ai_gateway_unit_primitives.unit_primitive_name
 
-/* 
-Filters:
-- first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
-- event_action indicates it is a unit primitive
-- event occurred in AI Gateway
-*/
+  /*
+  Filters:
+  - first date after events were implemented and pseudonymization was fixed in https://gitlab.com/gitlab-org/analytics-section/analytics-instrumentation/snowplow-pseudonymization/-/merge_requests/27
+  - event_action indicates it is a unit primitive
+  - event occurred in AI Gateway
+  */
   WHERE behavior_at >= '2024-08-03'
     AND event_action LIKE 'request_%'
     AND app_id = 'gitlab_ai_gateway'
@@ -300,16 +300,17 @@ joined AS (
     flattened_with_installation_id.dim_installation_id,
     flattened_with_installation_id.gsc_feature_enabled_by_namespace_ids,
     flattened_with_installation_id.enabled_by_namespace_id,
-    dim_namespace.ultimate_parent_namespace_id          AS enabled_by_ultimate_parent_namespace_id,
+    dim_namespace.ultimate_parent_namespace_id                                                                                               AS enabled_by_ultimate_parent_namespace_id,
 
     -- dates
     flattened_with_installation_id.behavior_at,
+    flattened_with_installation_id.behavior_at::DATE            AS behavior_date,
 
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
     flattened_with_installation_id.host_name,
-    flattened_with_installation_id.is_internal          AS enabled_by_internal_installation,
-    dim_namespace.namespace_is_internal                 AS enabled_by_internal_namespace,
+    flattened_with_installation_id.is_internal                                                                                               AS enabled_by_internal_installation,
+    dim_namespace.namespace_is_internal                                                                                                      AS enabled_by_internal_namespace,
     flattened_with_installation_id.enabled_by_product_delivery_type,
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
@@ -324,8 +325,8 @@ joined AS (
     flattened_with_installation_id.gsc_correlation_id,
     flattened_with_installation_id.gsc_extra,
     flattened_with_installation_id.gsc_instance_version,
-    dim_app_release_major_minor.major_minor_version     AS enabled_by_major_minor_version_at_event_time,
-    dim_app_release_major_minor.major_minor_version_num AS enabled_by_major_minor_version_num_at_event_time,
+    dim_app_release_major_minor.major_minor_version                                                                                          AS enabled_by_major_minor_version_at_event_time,
+    dim_app_release_major_minor.major_minor_version_num                                                                                      AS enabled_by_major_minor_version_num_at_event_time,
     flattened_with_installation_id.interface,
     flattened_with_installation_id.client_type,
     flattened_with_installation_id.client_name,
@@ -360,11 +361,11 @@ joined AS (
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids) = 0, NULL, installation_subscription.dim_subscription_ids)
-    )                                                   AS enabled_by_dim_subscription_ids_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_subscription_ids_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_subscription_ids_original) = 0, NULL, namespace_subscription.enabled_by_dim_subscription_ids_original),
       IFF(ARRAY_SIZE(installation_subscription.dim_subscription_ids_original) = 0, NULL, installation_subscription.dim_subscription_ids_original)
-    )                                                   AS enabled_by_dim_subscription_ids_original_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_subscription_ids_original_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_dim_crm_account_ids) = 0, NULL, namespace_subscription.enabled_by_dim_crm_account_ids),
@@ -373,7 +374,7 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_crm_account_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_crm_account_ids)
       ),
       ' ,'
-    )                                                   AS enabled_by_dim_crm_account_id_at_event_time,
+    )                                                                                                                                        AS enabled_by_dim_crm_account_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(namespace_subscription.enabled_by_crm_account_names) = 0, NULL, namespace_subscription.enabled_by_crm_account_names),
@@ -382,56 +383,56 @@ joined AS (
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_crm_account_names) = 0, NULL, add_on_installation_sub_product.add_on_crm_account_names)
       ),
       ' ,'
-    )                                                   AS enabled_by_crm_account_name_at_event_time,
+    )                                                                                                                                        AS enabled_by_crm_account_name_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_tier_names) = 0, NULL, namespace_subscription.enabled_by_product_tier_names),
       IFF(ARRAY_SIZE(installation_subscription.product_tier_names) = 0, NULL, installation_subscription.product_tier_names)
-    )                                                   AS enabled_by_product_tier_names_at_event_time,
+    )                                                                                                                                        AS enabled_by_product_tier_names_at_event_time,
     COALESCE(
       IFF(ARRAY_SIZE(namespace_subscription.enabled_by_product_categories) = 0, NULL, namespace_subscription.enabled_by_product_categories),
       IFF(ARRAY_SIZE(installation_subscription.product_categories) = 0, NULL, installation_subscription.product_categories)
-    )                                                   AS enabled_by_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_dim_subscription_ids),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_dim_subscription_ids) = 0, NULL, add_on_installation_sub_product.add_on_dim_subscription_ids)
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_dim_subscription_id_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_dim_subscription_id_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_namespace_sub_product.enabled_by_add_on_product_categories) = 0, NULL, add_on_namespace_sub_product.enabled_by_add_on_product_categories),
         IFF(ARRAY_SIZE(add_on_installation_sub_product.add_on_product_categories) = 0, NULL, add_on_installation_sub_product.add_on_product_categories)
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_product_at_event_time,
     ARRAY_TO_STRING(
       COALESCE(
         IFF(ARRAY_SIZE(add_on_sm_trial.add_on_trial_product_categories) = 0, NULL, add_on_sm_trial.add_on_trial_product_categories),
         IFF(ARRAY_SIZE(TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general)) = 0, NULL, TO_ARRAY(dotcom_duo_trials.product_rate_plan_category_general))
       ),
       ' ,'
-    )                                                   AS enabled_by_add_on_trial_product_at_event_time,
+    )                                                                                                                                        AS enabled_by_add_on_trial_product_at_event_time,
     COALESCE(
       namespace_subscription.enabled_by_oss_or_edu_rate_plan,
       installation_subscription.oss_or_edu_rate_plans
-    )                                                   AS enabled_by_oss_or_edu_rate_plan_at_event_time,
+    )                                                                                                                                        AS enabled_by_oss_or_edu_rate_plan_at_event_time,
     COALESCE(
       paid_duo_namespace.has_paid_duo_namespace,
       paid_duo_installation.has_paid_duo_installation,
       FALSE
-    )                                                   AS is_paid_duo,
+    )                                                                                                                                        AS is_paid_duo,
     CASE
       WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_ultimate_parent_namespace_id::VARCHAR
-      WHEN dim_installation_id IS NOT NULL THEN dim_installation_id
+      WHEN flattened_with_installation_id.dim_installation_id IS NOT NULL THEN flattened_with_installation_id.dim_installation_id
     END                                                                                                                                      AS enabled_by_product_entity_id,
     CASE
       WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN 'ultimate_parent_namespace_id'
-      WHEN dim_installation_id IS NOT NULL THEN 'dim_installation_id'
+      WHEN flattened_with_installation_id.dim_installation_id IS NOT NULL THEN 'flattened_with_installation_id.dim_installation_id'
     END                                                                                                                                      AS enabled_by_product_entity_type,
     CASE
       WHEN enabled_by_product_deployment_type = 'GitLab.com' THEN enabled_by_internal_namespace
-      WHEN dim_installation_id IS NOT NULL THEN enabled_by_internal_installation
+      WHEN flattened_with_installation_id.dim_installation_id IS NOT NULL THEN enabled_by_internal_installation
       ELSE FALSE
     END                                                                                                                                      AS enabled_by_internal_product_entity,
     CASE
@@ -490,39 +491,39 @@ joined AS (
     CASE
       WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
       WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)' -- greater than 7 days since latest usage
-    END AS any_ai_gw_7day_return_user_status,
+    END                                                                                                                                      AS any_ai_gw_7day_return_user_status,
     CASE
       WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
       WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)' -- greater than 30 days since latest usage
-    END AS any_ai_gw_30day_return_user_status,
+    END                                                                                                                                      AS any_ai_gw_30day_return_user_status,
     CASE
       WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
       ELSE 'Returning - All-Time (Any AI Feature)'
-    END AS any_ai_gw_alltime_return_user_status,
+    END                                                                                                                                      AS any_ai_gw_alltime_return_user_status,
     CASE
       WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
       WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
       WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returned Within 30 Days (Any AI Feature)'
       ELSE 'Returned After 30 Days (Any AI Feature)'
-    END AS any_ai_gw_return_user_category,
+    END                                                                                                                                      AS any_ai_gw_return_user_category,
     CASE
       WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
       WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Specific)' -- greater than 7 days since latest usage
-    END AS up_7day_return_user_status,
+    END                                                                                                                                      AS up_7day_return_user_status,
     CASE
       WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
       WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Specific)' -- greater than 30 days since latest usage
-    END AS up_30day_return_user_status,
+    END                                                                                                                                      AS up_30day_return_user_status,
     CASE
       WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
       ELSE 'Returning - All-Time (Unit Primitive Specific)'
-    END AS up_alltime_return_user_status,
+    END                                                                                                                                      AS up_alltime_return_user_status,
     CASE
       WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
       WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
       WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
       ELSE 'Returned After 30 Days (Unit Primitive Specific)'
-    END AS up_return_user_category
+    END                                                                                                                                      AS up_return_user_category
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
@@ -558,4 +559,3 @@ joined AS (
 
 SELECT *
 FROM joined
-

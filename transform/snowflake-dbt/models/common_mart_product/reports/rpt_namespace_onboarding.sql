@@ -390,7 +390,7 @@ user_registration AS (
 ai_gw AS (
 
   SELECT *
-  FROM {{ ref('wk_mart_behavior_structured_event_ai_gateway_flattened') }}
+  FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
   WHERE behavior_at::DATE >= '2024-08-03' --date of AI GW data becomes SSOT
 
 ),

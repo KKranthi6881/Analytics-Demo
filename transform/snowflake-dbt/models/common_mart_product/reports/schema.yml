@@ -1780,6 +1780,10 @@ models:
       description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
     - name: duo_enterprise_billable_user_count
       description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+    - name: duo_amazon_q_license_user_count
+      description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+    - name: duo_amazon_q_billable_user_count
+      description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color
@@ -2347,3 +2351,9 @@ models:
       description: The ratio of billable users to licensed users for Duo Pro across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
     - name: account_level_duo_enterprise_license_utilization
       description: The ratio of billable users to licensed users for Duo Enterprise across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
+    - name: account_level_duo_amazon_q_license_user_count
+      description: The total number of licensed users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+    - name: account_level_duo_amazon_q_billable_user_count
+      description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.\
+    - name: account_level_duo_amazon_q_license_utilization
+      description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.

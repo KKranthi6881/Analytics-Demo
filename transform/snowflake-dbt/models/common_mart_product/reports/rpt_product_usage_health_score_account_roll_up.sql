@@ -19,8 +19,11 @@
     SUM(duo_pro_billable_user_count)                                                       AS account_level_duo_pro_billable_user_count,
     SUM(duo_enterprise_license_user_count)                                                 AS account_level_duo_enterprise_license_user_count,
     SUM(duo_enterprise_billable_user_count)                                                AS account_level_duo_enterprise_billable_user_count,
+    SUM(duo_amazon_q_license_user_count)                                                   AS account_level_duo_amazon_q_license_user_count,
+    SUM(duo_amazon_q_billable_user_count)                                                  AS account_level_duo_amazon_q_billable_uamazon_q
     DIV0(SUM(duo_pro_billable_user_count), SUM(duo_pro_license_user_count))                AS account_level_duo_pro_license_utilization,
     DIV0(SUM(duo_enterprise_billable_user_count), SUM(duo_enterprise_license_user_count))  AS account_level_duo_enterprise_license_utilization,
+    DIV0(SUM(duo_amazon_q_billable_user_count), SUM(duo_amazon_q_license_user_count))      AS account_level_duo_amazon_q_license_utilization,
     SUM(duo_total_billable_user_count)                                                     AS account_level_duo_total_billable_user_count,
     SUM(duo_total_license_user_count)                                                      AS account_level_duo_total_license_user_count,
     DIV0(SUM(duo_total_billable_user_count), SUM(duo_total_license_user_count))            AS account_level_duo_total_license_utilization
@@ -112,8 +115,11 @@
     duo_aggregates.account_level_duo_pro_billable_user_count,
     duo_aggregates.account_level_duo_enterprise_license_user_count,
     duo_aggregates.account_level_duo_enterprise_billable_user_count,
+    duo_aggregates.account_level_duo_amazon_q_license_user_count,
+    duo_aggregates.account_level_duo_amazon_q_billable_user_count,
     duo_aggregates.account_level_duo_pro_license_utilization,
-    duo_aggregates.account_level_duo_enterprise_license_utilization
+    duo_aggregates.account_level_duo_enterprise_license_utilization,
+    duo_aggregates.account_level_duo_amazon_q_license_utilization,
   FROM rpt_product_usage_health_score_account_calcs
   LEFT JOIN duo_aggregates
     ON rpt_product_usage_health_score_account_calcs.reporting_month = duo_aggregates.reporting_month

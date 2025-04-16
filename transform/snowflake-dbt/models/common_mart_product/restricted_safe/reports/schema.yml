@@ -355,6 +355,12 @@ models:
         description: '{{ doc("duo_enterprise_billable_user_count") }}'
       - name: duo_enterprise_license_utilization
         description: '{{ doc("duo_enterprise_license_utilization") }}'
+      - name: duo_amazon_q_license_user_count
+        description: '{{ doc("duo_amazon_q_license_user_count") }}'
+      - name: duo_amazon_q_billable_user_count
+        description: '{{ doc("duo_amazon_q_billable_user_count") }}'
+      - name: duo_amazon_q_license_utilization
+        description: '{{ doc("duo_amazon_q_license_utilization") }}'
       - name: duo_total_billable_user_count
         description: '{{ doc("duo_total_billable_user_count") }}'
       - name: duo_total_license_user_count

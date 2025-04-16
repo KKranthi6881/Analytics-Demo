@@ -4929,6 +4929,24 @@ The ratio of Duo Enterprise billable users to licensed users.
 
 {% enddocs %}
 
+{% docs duo_amazon_q_license_user_count %}
+
+The number of Duo with Amazon Q licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_billable_user_count %}
+
+The number of billable users for Duo with Amazon Q.  At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_license_utilization %}
+
+The ratio of Duo with Amazon Q billable users to licensed users. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+
+{% enddocs %}
+
 {% docs duo_total_billable_user_count %}
 
 The total number of billable users across all Duo offerings.

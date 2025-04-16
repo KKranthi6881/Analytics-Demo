@@ -174,6 +174,7 @@ split_by_pl_pct AS (
     billing_base.env_label,
     billing_base.runner_label,
     billing_base.full_path,
+    combined_pl_mapping.plan_name,
     combined_pl_mapping.pl_category,
     billing_base.usage_unit,
     billing_base.pricing_unit,
@@ -252,6 +253,6 @@ split_by_pl_pct AS (
 
 SELECT
   * EXCLUDE (priority),
-  {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'pl_category', 'from_mapping']) }} AS gcp_billing_pl_allocation_pk
+  {{ dbt_utils.generate_surrogate_key([ 'date_day', 'gcp_project_id', 'gcp_service_description', 'gcp_sku_description', 'infra_label', 'env_label', 'runner_label', 'full_path', 'plan_name', 'pl_category', 'from_mapping']) }} AS gcp_billing_pl_allocation_pk
 FROM split_by_pl_pct
 WHERE priority = 1

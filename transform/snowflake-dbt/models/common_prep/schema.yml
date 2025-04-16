@@ -3674,6 +3674,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3699,6 +3701,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3724,6 +3728,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3749,6 +3755,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3774,6 +3782,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3799,6 +3809,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3824,6 +3836,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label

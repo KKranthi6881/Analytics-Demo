@@ -11770,6 +11770,8 @@ models:
         description: '{{ doc("gcp_sku_id") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: invoice_month
         description: Month the GCP line item was invoiced
       - name: usage_start_time

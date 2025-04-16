@@ -26,7 +26,8 @@ up_events AS (
 
   SELECT
     fct_behavior_structured_event.* EXCLUDE (feature_category),
-    fct_behavior_structured_event.feature_category AS feature_category_at_event_time,
+    fct_behavior_structured_event.behavior_at::DATE AS behavior_date,
+    fct_behavior_structured_event.feature_category  AS feature_category_at_event_time,
     dim_behavior_event.event,
     dim_behavior_event.event_name,
     dim_behavior_event.platform,
@@ -304,7 +305,7 @@ joined AS (
 
     -- dates
     flattened_with_installation_id.behavior_at,
-    flattened_with_installation_id.behavior_at::DATE            AS behavior_date,
+    flattened_with_installation_id.behavior_date,
 
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
@@ -531,29 +532,29 @@ joined AS (
     ON flattened_with_installation_id.major_minor_version = dim_app_release_major_minor.major_minor_version
   LEFT JOIN namespace_subscription
     ON flattened_with_installation_id.enabled_by_namespace_id = namespace_subscription.dim_namespace_id
-      AND flattened_with_installation_id.behavior_at::DATE = namespace_subscription.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = namespace_subscription.date_actual
   LEFT JOIN add_on_namespace_sub_product
     ON flattened_with_installation_id.enabled_by_namespace_id = add_on_namespace_sub_product.dim_namespace_id
-      AND flattened_with_installation_id.behavior_at::DATE = add_on_namespace_sub_product.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = add_on_namespace_sub_product.date_actual
   LEFT JOIN installation_subscription
     ON flattened_with_installation_id.dim_installation_id = installation_subscription.dim_installation_id
-      AND flattened_with_installation_id.behavior_at::DATE = installation_subscription.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = installation_subscription.date_actual
   LEFT JOIN add_on_installation_sub_product
     ON flattened_with_installation_id.dim_installation_id = add_on_installation_sub_product.dim_installation_id
-      AND flattened_with_installation_id.behavior_at::DATE = add_on_installation_sub_product.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = add_on_installation_sub_product.date_actual
   LEFT JOIN dotcom_duo_trials
     ON flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
       AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.trial_start_date
       AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
-      AND flattened_with_installation_id.behavior_at::DATE = add_on_sm_trial.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = add_on_sm_trial.date_actual
   LEFT JOIN paid_duo_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = paid_duo_namespace.dim_namespace_id
-      AND flattened_with_installation_id.behavior_at::DATE = paid_duo_namespace.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = paid_duo_namespace.date_actual
   LEFT JOIN paid_duo_installation
     ON flattened_with_installation_id.dim_installation_id = paid_duo_installation.dim_installation_id
-      AND flattened_with_installation_id.behavior_at::DATE = paid_duo_installation.date_actual::DATE
+      AND flattened_with_installation_id.behavior_date = paid_duo_installation.date_actual
 
 )
 

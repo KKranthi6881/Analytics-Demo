@@ -403,7 +403,8 @@ feature_adoption AS (
     ai_gw.feature_category,
     MIN(behavior_at::DATE) AS first_feature_adoption_date
   FROM namespaces
-  INNER JOIN ai_gw ON namespaces.ultimate_parent_namespace_id = ai_gw.enabled_by_ultimate_parent_namespace_id
+  INNER JOIN ai_gw 
+    ON namespaces.ultimate_parent_namespace_id = ai_gw.enabled_by_ultimate_parent_namespace_id
   GROUP BY ALL
 
 ),

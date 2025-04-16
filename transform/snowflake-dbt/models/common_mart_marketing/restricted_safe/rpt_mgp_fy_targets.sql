@@ -50,8 +50,8 @@
     SUM(sheetload_fy_mgp_targets.mgp_contribution * pipeline_targets.pipeline_target) AS marketing_generated_pipeline_target
   FROM pipeline_targets
   LEFT JOIN sheetload_fy_mgp_targets
-    ON pipeline_targets.role_level_1=sheetload_fy_mgp_targets.role_level_1
-      AND pipeline_targets.role_level_2=sheetload_fy_mgp_targets.role_level_2
+    ON pipeline_targets.report_role_level_1=sheetload_fy_mgp_targets.role_level_1
+      AND pipeline_targets.report_role_level_2=sheetload_fy_mgp_targets.role_level_2
       AND pipeline_targets.order_type_name=sheetload_fy_mgp_targets.order_type
       AND pipeline_targets.sales_qualified_source_name=sheetload_fy_mgp_targets.sales_qualified_source_name
       AND pipeline_targets.report_geo=sheetload_fy_mgp_targets.geo

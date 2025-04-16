@@ -221,6 +221,19 @@ levelup_emails AS (
   SELECT *
   FROM levelup_unsubscribe
 ),
+mailgun_unsubscribe AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Unsubscribe'        AS email_activity_type,
+    message_headers_to   AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'unsubscribed'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
+
 -- ), iterable_emails AS (
 
 --     SELECT

@@ -2,9 +2,9 @@
 -- This helps identify discrepancies of aggregations within specific categories or segments
 
 -- Example output
--- GROUP_NAME	NEW_SUM	PROD_SUM	SUM_DIFFERENCE	PERCENTAGE_DIFFERENCE
--- SEGMENT_A	xxxxxx	xxxxxx	xxxxx	0.2 
--- SEGMENT_B	xxxxxx	xxxxxx	xxxxx	0.1 
+-- GROUPED_BY	DIFFERENCE	PERCENTAGE_DIFFERENCE
+-- SEGMENT_A	xxxxx	     0.2 
+-- SEGMENT_B	xxxxx	     0.1 
 
 
 -- Replace the variables below with your desired paths and field to sum as well as what to group by 
@@ -30,19 +30,29 @@ model_b_counts AS (
         SUM(identifier($measure_column)) AS measure_sum
     FROM identifier($model_b)
     GROUP BY 1
+),
+-- Compare the sums with differences for each group, hiding actual amounts
+final AS (
+    SELECT 
+        COALESCE(a.group_value, b.group_value) AS grouped_by,
+        NVL(a.measure_sum, 0) AS new_sum,
+        NVL(b.measure_sum, 0) AS prod_sum,
+        NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0) AS difference,
+        CASE 
+            WHEN NVL(a.measure_sum, 0) = 0 THEN NULL
+            ELSE ROUND((NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0)) / NULLIF(a.measure_sum, 0) * 100, 4)
+        END AS percentage_difference
+    FROM model_a_counts a
+    FULL OUTER JOIN model_b_counts b ON 
+        COALESCE(TRIM(a.group_value), 'UNKNOWN') = COALESCE(TRIM(b.group_value), 'UNKNOWN')
 )
 
--- Compare the sums with differences for each group
+-- Select only non-sensitive fields from final results
 SELECT 
-    COALESCE(a.group_value, b.group_value) AS kpi_name,
-    NVL(a.measure_sum, 0) AS new_sum,
-    NVL(b.measure_sum, 0) AS prod_sum,
-    NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0) AS sum_difference,
-    CASE 
-        WHEN NVL(a.measure_sum, 0) = 0 THEN NULL
-        ELSE ROUND((NVL(b.measure_sum, 0) - NVL(a.measure_sum, 0)) / NULLIF(a.measure_sum, 0) * 100, 4)
-    END AS percentage_difference
-FROM model_a_counts a
-FULL OUTER JOIN model_b_counts b ON 
-    COALESCE(TRIM(a.group_value), 'UNKNOWN') = COALESCE(TRIM(b.group_value), 'UNKNOWN')
-ORDER BY ABS(percentage_difference) DESC NULLS LAST, ABS(sum_difference) DESC;
+    grouped_by,
+    -- new_sum, -- only make actual amounts visible during testing. Don't include actual amounts in non-SAFE MRs
+    -- prod_sum, -- only make actual amounts visible during testing. Don't include actual amounts in non-SAFE MRs
+    difference,
+    percentage_difference
+FROM final
+ORDER BY ABS(percentage_difference) DESC NULLS LAST, ABS(difference) DESC;

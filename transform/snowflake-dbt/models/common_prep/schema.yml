@@ -2425,7 +2425,9 @@ models:
       - name: created_date
         description: Date the Zuora Billing user was created
       - name: is_integration_user
-        description: A flag indentifying integration users based on Zuora Billing user last names.
+        description: A flag identifying integration users based on Zuora Billing user last names.
+      - name: is_self_service_integration_user
+        description: A flag identifying self service users based on Zuora Billing user IDs.
 
   - name: prep_crm_task
     description: '{{ doc("prep_crm_task") }}'

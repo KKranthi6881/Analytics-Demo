@@ -402,6 +402,11 @@ def test_filter_backfill_queries(
 
 
 def test_get_namespace_queries_without_backfill(metrics_calculation):
+    """
+    Test queries
+    :param metrics_calculation:
+    :return:
+    """
     # Mock dependencies
     metrics_calculation.read_namespace_queries = mock.MagicMock(
         return_value=["query1", "query2", "query3"]

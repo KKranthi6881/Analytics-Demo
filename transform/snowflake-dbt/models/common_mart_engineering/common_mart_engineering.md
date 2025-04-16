@@ -1,6 +1,6 @@
 {% docs mart_gcp_billing_line_item %}
 
-GCP line items allocated to Finance Profit & Loss categories
+GCP line items allocated to Finance Profit & Loss categories and GitLab plan name
 
 {% enddocs %}
 

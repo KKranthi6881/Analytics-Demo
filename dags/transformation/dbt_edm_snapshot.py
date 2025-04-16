@@ -35,6 +35,7 @@ from kube_secrets import (
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 )
 
 from kubernetes_helpers import get_affinity, get_toleration
@@ -64,6 +65,7 @@ task_secrets = [
     MCD_DEFAULT_API_ID,
     MCD_DEFAULT_API_TOKEN,
     SNOWFLAKE_STATIC_DATABASE,
+    GCP_SERVICE_CREDS,
 ]
 
 pull_commit_hash = """export GIT_COMMIT="{{ var.value.dbt_hash }}" """
@@ -92,6 +94,10 @@ dbt_snapshot_cmd = f"""
     {dbt_install_deps_nosha_cmd} &&
     dbt snapshot -s tag:edm_snapshot --profiles-dir profile; ret=$?;
     montecarlo import dbt-run --manifest target/manifest.json --run-results target/run_results.json --project-name gitlab-analysis;
+    python ../../orchestration/upload_dbt_file_to_gcp.py manifest;
+    curl https://dbt.gitlabdata.com/catalog.json >> target/catalog.json
+    python ../../orchestration/upload_dbt_file_to_gcp.py catalog; 
+    python ../../orchestration/upload_dbt_file_to_gcp.py run_results;
     python ../../orchestration/upload_dbt_file_to_snowflake.py snapshots; exit $ret
 """
 

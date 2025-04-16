@@ -145,3 +145,213 @@ models:
       description: '{{ doc("is_internal_installation") }}'
     - name: latest_is_paid_subscription
       description: '{{ doc("is_paid_subscription") }}'
+
+  - name: wk_account_level_code_suggestions
+    description: '{{ doc("wk_account_level_code_suggestions") }}'
+    columns:
+      - name: crm_account_name
+        description: '{{ doc("crm_account_name") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: gitlab_global_user_id
+        description: '{{ doc("gitlab_global_user_id") }}'
+      - name: _datetime
+        description: Timestamp when the code suggestion request or event occurred.
+      - name: app_id
+        description: '{{ doc("app_id") }}'
+      - name: language
+        description: '{{ doc("code_suggestions_language") }}'
+      - name: delivery_type
+        description: '{{ doc("product_delivery_type") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: is_direct_connection
+        description: '{{ doc("code_suggestions_is_direct_connection") }}'
+      - name: suggestion_id
+        description: '{{ doc("code_suggestions_suggestion_id") }}'
+      - name: behavior_structured_event_pk
+        description: '{{ doc("behavior_structured_event_pk") }}'
+      - name: suggestion_source
+        description: '{{ doc("code_suggestions_suggestion_source") }}'
+      - name: model_engine
+        description: '{{ doc("model_engine") }}'
+      - name: model_name
+        description: '{{ doc("model_name") }}'
+      - name: extension_name
+        description: '{{ doc("extension_name") }}'
+      - name: extension_version
+        description: '{{ doc("extension_version") }}'
+      - name: ide_name
+        description: '{{ doc("ide_name") }}'
+      - name: ide_version
+        description: '{{ doc("ide_version") }}'
+      - name: ide_vendor
+        description: '{{ doc("ide_vendor") }}'
+      - name: language_server_version
+        description: '{{ doc("language_server_version") }}'
+      - name: has_advanced_context
+        description: '{{ doc("code_suggestions_has_advanced_context") }}'
+      - name: is_streaming
+        description: '{{ doc("code_suggestions_is_streaming") }}'
+      - name: is_invoked
+        description: '{{ doc("code_suggestions_is_invoked") }}'
+      - name: options_count
+        description: '{{ doc("code_suggestions_options_count") }}'
+      - name: display_time_in_ms
+        description: '{{ doc("code_suggestions_display_time_in_ms") }}'
+      - name: load_time_in_ms
+        description: '{{ doc("code_suggestions_load_time_in_ms") }}'
+      - name: time_to_show_in_ms
+        description: '{{ doc("code_suggestions_time_to_show_in_ms") }}'
+      - name: suggestion_outcome
+        description: '{{ doc("code_suggestions_suggestion_outcome") }}'
+      - name: was_requested
+        description: '{{ doc("code_suggestions_was_requested")}} '
+      - name: was_loaded
+        description: '{{ doc("code_suggestions_was_loaded")}} '
+      - name: was_shown
+        description: '{{ doc("code_suggestions_was_shown")}} '
+      - name: was_accepted
+        description: '{{ doc("code_suggestions_was_accepted")}} '
+      - name: was_rejected
+        description: '{{ doc("code_suggestions_was_rejected")}} '
+      - name: was_cancelled
+        description: '{{ doc("code_suggestions_was_cancelled")}} '
+      - name: was_not_provided
+        description: '{{ doc("code_suggestions_was_not_provided")}} '
+      - name: was_error
+        description: '{{ doc("code_suggestions_was_error")}} '
+      - name: was_stream_started
+        description: '{{ doc("code_suggestions_was_stream_started") }}'
+      - name: was_stream_completed
+        description: '{{ doc("code_suggestions_was_stream_completed") }}'
+      - name: input_tokens
+        description: '{{ doc("input_tokens") }}'
+      - name: output_tokens
+        description: '{{ doc("output_tokens") }}'
+
+  - name: wk_gitlab_dotcom_monthly_ci_compute_minutes
+    description: '{{ doc("wk_gitlab_dotcom_monthly_ci_compute_minutes") }}'
+    columns:
+      - name: namespace_reporting_month_pk
+        description: Surrogate key combining the reporting month and namespace ID to uniquely identify each namespace's monthly report record.
+      - name: reporting_month
+        description: '{{ doc("reporting_month") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: dim_user_id
+        description: '{{ doc("dim_user_id") }}'
+      - name: plan_title
+        description: '{{ doc("plan_title") }}'
+      - name: runner_type
+        description: Indicates whether the CI/CD runner was a GitLab-provided shared runner or a self-managed runner provided by the user.
+      - name: ci_pipeline_source
+        description: '{{ doc("ci_pipeline_source") }}'
+      - name: ci_runner_machine_type
+        description: The type of machine that ran the pipeline, affecting the cost factor applied to compute minute calculations.
+      - name: count_of_runners
+        description: The number of distinct CI runners used during the reporting month for this namespace.
+      - name: count_of_pipelines
+        description: The number of distinct CI pipelines executed during the reporting month for this namespace.
+      - name: ci_build_minutes
+        description: The total number of minutes spent on CI builds during the reporting month, before applying any cost factors.
+      - name: compute_minutes_with_cost_factor
+        description: The total number of compute minutes after applying the cost factor based on machine type, representing the actual quota consumption.
+      - name: included_compute_credits
+        description: The number of compute minutes included with the namespace's subscription plan (varies by plan tier).
+      - name: total_purchases
+        description: The count of total compute minute purchases made by the namespace during the reporting month.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
+  - name: wk_dim_duo_workflow_user
+    description: >
+      Dimension model that represents the relationship between users, namespaces, and GitLab Duo workflows.
+      This serves as a bridge table in the Kimball dimensional model, connecting users to workflows with
+      namespaces as additional context. The identifiers in this table have a many-to-many relationship.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - ultimate_parent_namespace_id
+            - gitlab_global_user_id
+            - workflow_id
+    columns:
+      - name: workflow_id
+        description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
+      - name: ultimate_parent_namespace_id
+        description: Identifier for the top-level namespace where the workflow event was triggered. More than 1 top-level namespaces can be associated with a single workflow_id.
+      - name: gitlab_global_user_id
+        description: Unique identifier for the GitLab user who interacted with the workflow. More than 1 users can be associated with a single workflow_id.
+
+  - name: wk_fct_duo_workflow
+    description: >
+      Fact table capturing metrics and characteristics of GitLab Duo workflows. This model follows the Kimball
+      dimensional modeling approach by focusing on measurable workflow events and linking to appropriate dimensions.
+      Contains comprehensive workflow metrics including timing, tokens, user counts, and status information.
+      Each row represents a single workflow with its metrics and attributes.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - workflow_id
+    columns:
+      - name: workflow_id
+        description: Unique identifier for the Duo workflow, used to track a workflow across multiple events and actions.
+      - name: workflow_start_date
+        description: The date when the workflow was initiated, derived from the date of the first event in the workflow.
+      - name: first_timestamp
+        description: Precise timestamp when the first event in the workflow occurred.
+      - name: last_timestamp
+        description: Precise timestamp when the last event in the workflow occurred.
+      - name: workflow_duration_minutes
+        description: Duration of the workflow in minutes, calculated as the difference between the first and last timestamps.
+      - name: ultimate_parent_namespace_id
+        description: Identifier for the top-level namespace where the first workflow request event occurred.
+      - name: ultimate_parent_namespace_ids
+        description: Array of all top-level namespace IDs associated with events sharing the same workflow ID, showing where workflow actions take place.
+      - name: namespace_is_internal
+        description: Flag indicating whether the namespace is internal to GitLab. TRUE for GitLab team namespaces that appear on a manually updated list.
+      - name: count_namespaces
+        description: Count of distinct top-level namespaces associated with the workflow, indicating its scope.
+      - name: dim_crm_account_id
+        description: Identifier for the CRM account associated with the workflow, used for joining to account dimensions. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: dim_parent_crm_account_id
+        description: Identifier for the parent CRM account, useful for account hierarchy analysis. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: crm_account_name
+        description: Name of the CRM account associated with the workflow. If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: parent_crm_account_name
+        description: Name of the parent CRM account, useful for reporting at parent company level.  If multiple accounts are associated with a workflow or namespace, the account with the highest license count is selected.
+      - name: count_users
+        description: Count of distinct users who interacted with the workflow, indicating its reach.
+      - name: duo_workflow_request_category
+        description: Category of the workflow request (event_category) from the first event, indicating the workflow type or purpose.
+      - name: event_action_array
+        description: String containing all distinct event actions that occurred during the workflow, useful for understanding the workflow path.
+      - name: is_cancelled
+        description: Flag indicating whether the workflow was explicitly cancelled by the user (TRUE if cancelled).
+      - name: is_resumed
+        description: Flag indicating whether the workflow was resumed after being paused (TRUE if resumed).
+      - name: workflow_status
+        description: >
+          Classified status of the workflow based on event patterns and cancellation flag.
+          Possible values include: 'Tool Fail', 'Stopped', 'Complete', 'Failure', and 'Incomplete'.
+      - name: finished_status
+        description: >
+          High-level indication of whether the workflow reached a conclusion.
+          Values are 'Finished' or 'Unfinished', with 'Unfinished' indicating either explicit cancellation or other interruption.
+      - name: input_tokens
+        description: Total number of input tokens used by the workflow, summing across all events.
+      - name: output_tokens
+        description: Total number of output tokens generated by the workflow, summing across all events.
+      - name: overall_tokens
+        description: Sum of input and output tokens, representing the total token usage for the workflow.

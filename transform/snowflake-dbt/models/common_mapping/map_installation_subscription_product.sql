@@ -26,6 +26,7 @@ SELECT DISTINCT
   prep_charge_mrr_daily_with_installation.subscription_version,
   prep_charge_mrr_daily_with_installation.dim_product_detail_id,
   prep_charge_mrr_daily_with_installation.charge_type,
+  prep_charge_mrr_daily_with_installation.is_positive_mrr,
   {{ dbt_utils.generate_surrogate_key([
       'prep_charge_mrr_daily_with_installation.date_actual',
       'prep_charge_mrr_daily_with_installation.dim_installation_id',

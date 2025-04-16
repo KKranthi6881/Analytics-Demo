@@ -450,7 +450,7 @@ models:
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
       - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+        description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
       - name: qsr_status

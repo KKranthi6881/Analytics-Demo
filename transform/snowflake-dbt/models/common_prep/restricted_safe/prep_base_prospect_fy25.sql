@@ -2,8 +2,7 @@
   config(
     materialized = 'incremental',
     unique_key = 'dim_crm_account_id',
-    incremental_strategy = 'merge',
-    on_schema_change = 'fail'
+    on_schema_change = 'sync_all_columns'
   )
 }}
 
@@ -33,6 +32,7 @@ segmenting_accounts AS (
   SELECT 
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     CASE
       -- Don't consider accounts created in FY25
       WHEN crm_account_created_date = '2024-02-01' 
@@ -71,15 +71,16 @@ segmenting_accounts AS (
         'Technology', 'Telecommunications', 'Transportation') 
           THEN 'Not Base Prospect - Non-Target Industry'
       
-      -- For larger companies (4000+ employees) - note that we lack IT spend to differentiate these
-      WHEN parent_crm_account_max_family_employee >= 4000 
-          THEN 'BASE - LARGE'
+      -- For larger companies (4000+ employees) with IT spend < $250,000
+      WHEN parent_crm_account_max_family_employee > 4000 
+        AND (it_spend <= 250000 OR it_spend IS NULL)
+        THEN 'BASE - LARGE'
       
       -- For mid-sized companies (250-3999 employees)
-      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 3999 
+      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
         AND (parent_crm_account_lam_dev_count IS NULL OR parent_crm_account_lam_dev_count < 80)
           THEN 'BASE - MID-MARKET'
-      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 3999 
+      WHEN parent_crm_account_max_family_employee BETWEEN 250 AND 4000 
         AND parent_crm_account_lam_dev_count >= 80
           THEN 'Not Base Prospect - High LAM Dev Count'
       
@@ -95,6 +96,7 @@ final AS (
   SELECT
     dim_crm_account_id,
     parent_crm_account_max_family_employee,
+    it_spend,
     base_prospect_type_fy25,
     IFF(base_prospect_type_fy25 IN ('BASE - MID-MARKET', 'BASE - LARGE'), TRUE, FALSE) AS is_base_prospect_account_fy25 -- Boolean flag used downstream
   FROM segmenting_accounts

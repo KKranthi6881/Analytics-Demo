@@ -884,7 +884,15 @@ The peak active (defined as non-blocked) user count ever reported over the lifet
 
 {% docs license_user_count %}
 
-Count of licensed users purchased with the customer's subscription.
+Count of total number of user seats purchased with the customer's subscription.
+
+{% enddocs %}
+
+{% docs billable_user_count %}
+
+The count of users that consume a user seat with the customer's subscription. Billable users are active user accounts that count against the purchased license quota. billable user count represents actual usage that impacts billing - it's not just about having an account, but about having sufficient permissions and active status to use paid features. This count is what GitLab uses to verify license compliance and to determine if additional licenses need to be purchased.
+
+So while license user count shows how many total seats a customer has purchased, billable user count shows how many of those seats are actually being consumed by active, eligible users.
 
 {% enddocs %}
 
@@ -1448,6 +1456,14 @@ An attribute of an opportunity to designate what type or order it is. This is st
 {% docs order_type %}
 
 An attribute of an opportunity to designate what type or order it is. This is stamped on the close date of the opportunity. In its latest version, Order Type has logic incorporated to filter out additional CI Minutes and credits as First Order, per the [Salesforce Documentation](https://gitlab.my.salesforce.com/00N4M00000Ib7ly?setupid=OpportunityFields).
+
+With the updated definition of `new_logo_count` in FY26, a calculation is introduced to the existing order_type:
+- If `order_type` is '1. New - First Order', but `new_logo_count` is 0, the (calculated) `order_type` becomes '7. PS / Other'. These cases represent EDU/OSS Opportunities or Opportunities with `opportunity_category` = 'Decommission'.
+- If `new_logo_count` is not 0, the (calculated) `order_type` becomes '1. New - First Order',  regardless of the original `order_type` value.
+
+This change ensures consistency between order_type and new_logo_count, allowing order_type = '1. New - First Order' to align properly.
+
+For more information on the FY26 new_logo_count definition change, please refer to the [First Orders in FY26](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/) Internal Handbook page.
 
 {% enddocs %}
 
@@ -3550,6 +3566,12 @@ The difference (in ms) between the `suggestion_requested` and `suggestion_loaded
 
 {% enddocs %}
 
+{% docs code_suggestions_time_to_show_in_ms %}
+
+Total time in milliseconds from request to showing the suggestion to the user.
+
+{% enddocs %}
+
 {% docs code_suggestions_display_time_in_ms %}
 
 The difference (in ms) between the `suggestion_shown` and `suggestion_accepted` or `suggestion_rejected` events
@@ -4317,6 +4339,19 @@ Total container registry size of a project in gigabytes
 
 {% enddocs %}
 
+{% docs is_paid_duo %}
+
+Boolean flag set to TRUE when the event is associated with a namespace or installation that has an active GitLab Duo subscription with positive MRR
+
+{% enddocs %}
+
+{% docs is_positive_mrr %}
+
+Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
+
+{% enddocs %}
+
+
 {% docs scheduling_type %}
 
 [Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
@@ -4686,5 +4721,1337 @@ The purpose or origin of the GCP credit
 {% docs executor_type %}
 
 Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
+
+{% enddocs %}
+
+{% docs hostname %}
+
+The hostname of the self-managed GitLab instance.
+
+{% enddocs %}
+
+{% docs created_at %}
+
+Timestamp when the record was created.
+
+{% enddocs %}
+
+{% docs updated_at %}
+
+Timestamp when the record was last updated.
+
+{% enddocs %}
+
+{% docs dbt_updated_at %}
+
+Timestamp indicating when this record was last updated by dbt.
+
+{% enddocs %}
+
+{% docs dbt_created_at %}
+
+Timestamp indicating when this record was created by dbt.
+
+{% enddocs %}
+
+{% docs dim_note_id %}
+
+Unique identifier for the note record.
+
+{% enddocs %}
+
+{% docs noteable_type %}
+
+The type of object the note is attached to (e.g., Issue, MergeRequest, Snippet, Commit).
+
+{% enddocs %}
+
+{% docs author_id %}
+
+The identifier of the user who authored the note.
+
+{% enddocs %}
+
+{% docs attachment %}
+
+Information about any file attachments included with the note.
+
+{% enddocs %}
+
+{% docs line_code %}
+
+Reference to code line if the note is referring to specific code.
+
+{% enddocs %}
+
+{% docs commit_id %}
+
+The identifier of the commit associated with the note, if applicable.
+
+{% enddocs %}
+
+{% docs noteable_id %}
+
+The identifier of the object the note is attached to.
+
+{% enddocs %}
+
+{% docs is_system_note %}
+
+Boolean flag indicating whether this is a system-generated note rather than a user comment.
+
+{% enddocs %}
+
+{% docs note_updated_by_id %}
+
+The identifier of the user who last updated the note, if different from the author.
+
+{% enddocs %}
+
+{% docs position_number %}
+
+Position information for the note if it refers to a specific location.
+
+{% enddocs %}
+
+{% docs original_position %}
+
+Original position information for the note if it has been moved.
+
+{% enddocs %}
+
+{% docs resolved_at %}
+
+Timestamp when the note was resolved, if applicable.
+
+{% enddocs %}
+
+{% docs resolved_by_id %}
+
+The identifier of the user who resolved the note, if applicable.
+
+{% enddocs %}
+
+{% docs discussion_id %}
+
+Identifier for the discussion thread to which this note belongs.
+
+{% enddocs %}
+
+{% docs cached_markdown_version %}
+
+Version identifier for the cached markdown rendering.
+
+{% enddocs %}
+
+{% docs resolved_by_push %}
+
+Boolean flag indicating whether the note was resolved automatically by a push.
+
+{% enddocs %}
+
+{% docs dim_resource_milestone_id %}
+
+Unique identifier for the resource milestone event record.
+
+{% enddocs %}
+
+{% docs duo_pro_license_user_count %}
+
+The number of Duo Pro licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_pro_billable_user_count %}
+
+The number of billable users for Duo Pro.
+
+{% enddocs %}
+
+{% docs duo_pro_license_utilization %}
+
+The ratio of Duo Pro billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_user_count %}
+
+The number of Duo Enterprise licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_enterprise_billable_user_count %}
+
+The number of billable users for Duo Enterprise.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_utilization %}
+
+The ratio of Duo Enterprise billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_total_billable_user_count %}
+
+The total number of billable users across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_user_count %}
+
+The total number of purchased licenses across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_utilization %}
+
+The overall ratio of Duo billable users to licensed users.
+
+{% enddocs %}
+
+{% docs license_utilization %}
+
+The ratio of billable users to licensed users, indicating how much of the purchased license capacity is being utilized.
+
+{% enddocs %}
+
+{% docs hostname_or_namespace_id %}
+
+The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
+
+{% enddocs %}
+
+{% docs instance_type %}
+
+The type of instance (e.g., Production, Testing, Development).
+
+{% enddocs %}
+
+{% docs issue_id %}
+
+The unique identifier of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs epic_id %}
+
+The unique identifier of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs user_request_in %}
+
+Indicates where the user request originated from.
+
+{% enddocs %}
+
+{% docs issue_epic_title %}
+
+The title of the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_url %}
+
+The URL to access the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_created_at %}
+
+The timestamp when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_date %}
+
+The date when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_month %}
+
+The first day of the month when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_state_name %}
+
+The current state of the issue or epic (e.g., open, closed, in progress).
+
+{% enddocs %}
+
+{% docs issue_epic_closed_at %}
+
+The timestamp when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_date %}
+
+The date when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_month %}
+
+The first day of the month when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_labels %}
+
+Array of labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_deliverable %}
+
+The deliverable output associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_group_extended %}
+
+The extended product group categorization for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_group %}
+
+The primary product group for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_category %}
+
+The product category associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_stage %}
+
+The product stage for the issue or epic within the product lifecycle.
+
+{% enddocs %}
+
+{% docs issue_epic_type %}
+
+Indicates whether the record represents an issue or an epic.
+
+{% enddocs %}
+
+{% docs issue_status %}
+
+The current status of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs issue_theme_labels %}
+
+Array of theme labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs epic_status %}
+
+The current status of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_path %}
+
+The hierarchical path of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_title %}
+
+The title of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs upvote_count %}
+
+The number of upvotes received for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_weight %}
+
+The assigned weight/effort estimation for the issue or epic.
+
+{% enddocs %}
+
+{% docs strategic_account_leader %}
+
+The strategic account leader assigned to the CRM account.
+
+{% enddocs %}
+
+{% docs customer_reach %}
+
+Metric indicating the reach or impact of the customer.
+
+{% enddocs %}
+
+{% docs crm_account_arr %}
+
+The Annual Recurring Revenue (ARR) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color %}
+
+The health score color (Red, Yellow, Green) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_next_renewal_month %}
+
+The first day of the month when the CRM account is next scheduled for renewal.
+
+{% enddocs %}
+
+{% docs sum_request_priority %}
+
+The summed priority score of the user requests associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs unique_accounts %}
+
+The number of unique CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_name_array %}
+
+Array of names of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color_array %}
+
+Array of health score colors of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_parent_sales_segment_array %}
+
+Array of parent sales segments of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_tam_array %}
+
+Array of Technical Account Managers (TAMs) of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_strategic_account_leader_array %}
+
+Array of Strategic Account Leaders of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_customer_reach %}
+
+The total customer reach value of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_arr %}
+
+The total Annual Recurring Revenue (ARR) of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr %}
+
+The total net ARR of open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_fo %}
+
+The total net ARR of open first-order opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_growth %}
+
+The total growth in net ARR from open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_opportunity_reach %}
+
+The total opportunity reach value across all opportunities associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_opp_net_arr %}
+
+The total net ARR of lost opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_customer_arr %}
+
+The total ARR of lost customers across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_lost_arr %}
+
+The total lost ARR across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_net_arr %}
+
+The total net ARR of opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_net_arr %}
+
+The total net ARR of open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_seats %}
+
+The total number of seats associated with opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_seats %}
+
+The total number of seats associated with open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs retention_score %}
+
+The score indicating the retention impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs growth_score %}
+
+The score indicating the growth impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs combined_score %}
+
+The combined retention and growth impact score for this issue or epic.
+
+{% enddocs %}
+
+{% docs priority_score %}
+
+The overall priority score for this issue or epic based on business impact.
+
+{% enddocs %}
+
+{% docs weighted_priority_score %}
+
+The priority score weighted by the issue or epic weight (effort estimation).
+
+{% enddocs %}
+
+{% docs weighted_priority_score_input %}
+
+Formatted string containing the weighted priority score or a message to input effort if missing.
+
+{% enddocs %}
+
+{% docs unique_opportunities %}
+
+The number of unique sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs unique_open_opportunities %}
+
+The number of unique open sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs opportunity_id_array %}
+
+Array of opportunity IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs zendesk_ticket_id_array %}
+
+Array of Zendesk ticket IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs primary_key %}
+
+Unique identifier for each record, typically created using a hash of multiple fields.
+
+{% enddocs %}
+
+{% docs snapshot_month %}
+
+First day of the month in which data is being reported.
+
+{% enddocs %}
+
+{% docs customer_since_date %}
+
+The date this account first became a customer, the customer_since_date from the dim_crm_account table
+
+{% enddocs %}
+
+{% docs account_age_months %}
+
+The number of months between the customer_since_date and the snapshot_month
+
+{% enddocs %}
+
+{% docs subscription_age_months %}
+
+The number of months between subscription_start_date and the snapshot_month
+
+{% enddocs %}
+
+{% docs combined_instance_creation_date %}
+
+The date the instance was created. This field coalesces installation_creation_date and namespace_creation_date to create one common field of instnace creation date for SaaS and Self-Managed instances
+
+{% enddocs %}
+
+{% docs instance_age_days %}
+
+The number of days between combined_instance_creation_date and ping_created_at. The age of the instance in days at any given ping_created_at date
+
+{% enddocs %}
+
+{% docs instance_age_months %}
+
+The number of months between combined_instance_creation_date and ping_created_at. The age of the instance in months at any given ping_created_at date
+
+{% enddocs %}
+
+{% docs ultimate_subscription_flag %}
+
+This field is a flag that designates if a subscription is an ultimate subscription or not. 1 = Ultimate subscription, 0 = Non-Ultimate subscription
+
+{% enddocs %}
+
+{% docs is_oss_program %}
+
+This field is a flag that designates if a subscription is an OSS program or not. True = OSS Subscription, False = Not an OSS Subscription
+
+{% enddocs %}
+
+{% docs instance_identifier %}
+
+Either the dim_installation_id for Self-Managed instances or the dim_namespace_id for SaaS instances. This field is the unique identifier for instances/installations for all customers (Self-Manged and SaaS)
+
+{% enddocs %}
+
+{% docs license_user_count_source %}
+
+The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
+
+{% enddocs %}
+
+{% docs license_utilization_score %}
+
+The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
+
+{% enddocs %}
+
+{% docs license_utilization_color %}
+
+The color of the score for License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
+
+{% enddocs %}
+
+{% docs user_engagement %}
+
+The percentage of billable users who have performed an activity within the past 28 days (last_activity_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs user_engagement_score %}
+
+The score value (number) for User Engagement that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#user-engagement
+
+{% enddocs %}
+
+{% docs user_engagement_color %}
+
+The color of the score for User Engagement either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#user-engagement
+
+{% enddocs %}
+
+{% docs action_monthly_active_users_project_repo_28_days_user_clean %}
+
+Count of monthly active users who have performed any Git operation (red/write/push). This metric is used to calculate git_operation_utilization for the SCM Use Case Adoption Score. The Metrics Dictionary page for this metric is https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/20210216182040_action_monthly_active_users_project_repo.yml
+
+{% enddocs %}
+
+{% docs git_operation_utilization %}
+
+The percentage of billable users who have performed any Git operation (read/write/push) within the past 28 days (action_monthly_active_users_project_repo_28_days_user_clean divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs scm_score %}
+
+The score value (number) for the SCM Use Case Adoption Score that is used by Gainsight for scorecard colors. This field is based on git_operation_utilization and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
+
+{% enddocs %}
+
+{% docs scm_color %}
+
+The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization %}
+
+The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_score %}
+
+The score value (number) for ci_pipeline_utilization that is used by Gainsight for calculating the CI Use Case Adoption Score. This field is based on ci_pipeline_utilization and will either be 25, 63, or 88 which reflects red, yellow and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_color %}
+
+The color of the score for ci_pipeline_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_score %}
+
+The score value (number) for the CI Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on ci_pipeline_utilization and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_color %}
+
+The color of the score for the CI Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs completed_deployments_l28d %}
+
+The number of deployments completed in the past 28 days (successful_deployments_28_days_event plus failed_deployments_28_days_event). This metric is used to calculate successful_deployments_pct for the CD Use Case Adoption Score.
+
+{% enddocs %}
+
+{% docs deployments_utilization %}
+
+The percentage of billable users who have triggered a deployment within the past 28 days (deployments_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs deployments_utilization_score %}
+
+The score value (number) for deployments_utilization that is used in calculating the CD Use Case Adoption Score. This field is based on deployments_utilization and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_utilization_color %}
+
+The color of the score for deployments_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d %}
+
+The number of deployments per billable user within the past 28 days (deployments_28_days_event divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d_score %}
+
+The score value (number) for deployments_per_user_l28d that is used in calculating the CD Use Case Adoption Score. This field is based on deployments_per_user_l28d and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d_color %}
+
+The color of the score for deployments_per_user_l28d either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs successful_deployments_pct %}
+
+The percentage of completed deployments that were successful in the past 28 days (successful_deployments_28_days_event divided by completed_deployments_l28d)
+
+{% enddocs %}
+
+{% docs successful_deployments_pct_score %}
+
+The score value (number) for successful_deployments_pct that is used by Gainsight for calculating the CD Use Case Adoption Score. This field is based on successful_deployments_pct and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs successful_deployments_pct_color %}
+
+The color of the score for successful_deployments_pct either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs cd_measure_count %}
+
+The count of non-null scores for CD metrics (deployments_utilization_score, deployments_per_user_l28d_score, and successful_deployments_pct_score). This field is used as the denominator in cd_score so that all metrics are weighted evenly in the CD Use Case Adoption Score without null scores affecting the weighting
+
+{% enddocs %}
+
+{% docs cd_score %}
+
+The score value (number) for the CD Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on deployments_utilization, deployments_per_user_l28d, and successful_deployments_pct and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs cd_color %}
+
+The color of the score for the CD Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs sum_of_all_scans_l28d %}
+
+The sum of security scans run in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing. This metric is used to calculate average_scans_per_pipeline for the Security Use Case Adoption Score
+
+{% enddocs %}
+
+{% docs secret_detection_scan_percentage %}
+
+The percentage of security scans that were Secret Detection in the past 28 days (secret_detection_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs dependency_scanning_scan_percentage %}
+
+The percentage of security scans that were Dependency Scanning in the past 28 days (dependency_scanning_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs container_scanning_scan_percentage %}
+
+The percentage of security scans that were Container Scanning in the past 28 days (container_scanning_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs dast_scan_percentage %}
+
+The percentage of security scans that were DAST in the past 28 days (dast_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs sast_scan_percentage %}
+
+The percentage of security scans that were SAST in the past 28 days (sast_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs coverage_fuzzing_scan_percentage %}
+
+The percentage of security scans that were Coverage Fuzzing in the past 28 days (coverage_fuzzing_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs api_fuzzing_scan_percentage %}
+
+The percentage of security scans that were API Fuzzing in the past 28 days (api_fuzzing_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization %}
+
+The percentage of billable users creating secure scanners ci builds within the last 28 days (user_unique_users_all_secure_scanners_28_days_user divided billable_user_count)
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization_score %}
+
+The score value (number) for secure_scanners_utilization that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on secure_scanners_utilization and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization_color %}
+
+The color of the score for secure_scanners_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline %}
+
+The average number of security scans per internal CI pipeline in the past 28 days (sum_of_all_scans_l28d divided by ci_internal_pipelines_28_days_event)
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline_score %}
+
+The score value (number) for average_scans_per_pipeline that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on average_scans_per_pipeline and will either be 25, 63, or 88 which reflect red, yellow and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline_color %}
+
+The color of the score for average_scans_per_pipeline either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs secret_detection_usage_flag %}
+
+This field is a flag for if Secret Detection security scans are being used. If secret_detection_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs dependency_scanning_usage_flag %}
+
+This field is a flag for if Dependency Scanning security scans are being used. If dependency_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs container_scanning_usage_flag %}
+
+This field is a flag for if Container Scanning security scans are being used. If container_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs dast_usage_flag %}
+
+This field is a flag for if DAST security scans are being used. If dast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs sast_usage_flag %}
+
+This field is a flag for if SAST security scans are being used. If sast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs coverage_fuzzing_usage_flag %}
+
+This field is a flag for if Coverage Fuzzing security scans are being used. If coverage_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs api_fuzzing_usage_flag %}
+
+This field is a flag for if API Fuzzing security scans are being used. If api_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs number_of_scanner_types %}
+
+The number of security scan types being used in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing (secret_detection_usage_flag + dependency_scanning_usage_flag + container_scanning_usage_flag + dast_usage_flag + sast_usage_flag + coverage_fuzzing_usage_flag + api_fuzzing_usage_flag)
+
+{% enddocs %}
+
+{% docs number_of_scanner_types_score %}
+
+The score value (number) for number_of_scanner_types that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on number_of_scanner_types and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs number_of_scanner_types_color %}
+
+The color of the score for number_of_scanner_types either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_measure_count %}
+
+The count of non-null scores for Security metrics (secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types). This field is used as the denominator in security_score so that all metrics are weighted evenly in the Security Use Case Adoption Score without null scores affecting the weighting
+
+{% enddocs %}
+
+{% docs security_score %}
+
+The score value (number) for the Security Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_color %}
+
+The color of the score for the Security Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_score_ultimate_only %}
+
+This is the same as security_score but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring and is used by Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_color_ultimate_only %}
+
+This is the same as security_color but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs license_utilization_weight %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs user_engagement_weight %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs scm_weight %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs ci_weight %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs cd_weight %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs security_weight %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs remaining_weight %}
+
+This field is used in calculating the weights of License Utilization, User Engagement, SCM, CI, CD, and Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_license_utilization_weight %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_user_engagement_weight %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_scm_weight %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_ci_weight %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_cd_weight %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_security_weight %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_license_utilization_score %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_user_engagement_score %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_scm_score %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_ci_score %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_cd_score %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_security_score %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs overall_product_score %}
+
+This is the score value (number) for the Overall Product Score. This field mimics how Gainsight sets the Overall Product Score
+
+{% enddocs %}
+
+{% docs overall_product_color %}
+
+This is the color of the overall_product_score either Red, Yellow, or Green. This color will match what is displayed in Gainsight for the color of the Overall Product Score. If the overall_product_score is <= 50 then Red, > 50 and <= 75 then Yellow, > 75 then Green
+
+{% enddocs %}
+
+{% docs scm_adopted %}
+
+This field is a flag for if the SCM Use Case has been adopted. If the scm_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs ci_adopted %}
+
+This field is a flag for if the CI Use Case has been adopted. If the ci_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs cd_adopted %}
+
+This field is a flag for if the CD Use Case has been adopted. If the cd_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs security_adopted %}
+
+This field is a flag for if the Security Use Case has been adopted. If the security_color_ultimate_only field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs total_use_cases_adopted %}
+
+The total number of Use Cases that are considered adopted. This is the sum of scm_adopted, ci_adopted, cd_adopted, and security_adopted
+
+{% enddocs %}
+
+{% docs adopted_use_case_names_array %}
+
+An array field that lists out the names of the Use Cases that are considered adopted
+
+{% enddocs %}
+
+{% docs adopted_use_case_names_string %}
+
+A string field that lists out the names of the Use Cases that are considered adopted
+
+{% enddocs %}
+
+{% docs is_primary_instance_subscription %}
+
+A flag to indicate if the subscription is being received from a primary production instance or not
+
+{% enddocs %}
+
+{% docs ci_color_previous_month %}
+
+CI use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs ci_color_previous_3_month %}
+
+CI use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_previous_month %}
+
+CI pipeline utilization % previous months
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_previous_3_month %}
+
+CI pipeline utilization % previous 3 months
+
+{% enddocs %}
+
+{% docs scm_color_previous_month %}
+
+SCM use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs scm_color_previous_3_month %}
+
+SCM use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs cd_color_previous_month %}
+
+CD use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs cd_color_previous_3_month %}
+
+CD use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs security_color_previous_month %}
+
+Security use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs security_color_previous_3_month %}
+
+Security use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs account_arr_reporting_usage_data %}
+
+The Annual Recurring Revenue (ARR) for the account that is reporting usage data.
+
+{% enddocs %}
+
+{% docs account_ultimate_arr_reporting_usage_data %}
+
+The ARR for Ultimate tier subscriptions within the account that are reporting usage data.
+
+{% enddocs %}
+
+{% docs pct_of_account_arr_reporting_usage_data %}
+
+The percentage of total account ARR that is reporting usage data.
+
+{% enddocs %}
+
+{% docs pct_of_account_ultimate_arr_reporting_usage_data %}
+
+The percentage of account's Ultimate tier ARR that is reporting usage data.
+
+{% enddocs %}
+
+{% docs account_weighted_license_utilization %}
+
+The weighted average of license utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_user_engagement %}
+
+The weighted average of user engagement scores across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_scm_utilization %}
+
+The weighted average of Source Code Management (SCM) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_ci_utilization %}
+
+The weighted average of Continuous Integration (CI) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_ci_builds_per_billable_user %}
+
+The weighted average of CI builds per billable user across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_cd_utilization %}
+
+The weighted average of Continuous Deployment (CD) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_security_utilization %}
+
+The weighted average of security feature utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_level_license_utilization_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for license utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_user_engagement_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for user engagement at the account level.
+
+{% enddocs %}
+
+{% docs account_level_scm_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for SCM utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_ci_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CI utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_ci_lighthouse_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CI usage based on lighthouse metrics at the account level.
+
+{% enddocs %}
+
+{% docs account_level_cd_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CD utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_security_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for security feature utilization at the account level.
+
+{% enddocs %}
+
+{% docs max_ping_created_at %}
+
+The latest timestamp from service ping data included in this account rollup.
+
+{% enddocs %}
+
+{% docs dim_issue_sk %}
+
+The unique identifier for each of the issues.
 
 {% enddocs %}

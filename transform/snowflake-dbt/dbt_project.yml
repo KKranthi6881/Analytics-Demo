@@ -142,6 +142,7 @@ models:
     +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
     +tags: ["product"]
     +incremental_strategy: "delete+insert"
+    +enabled: false
     page_views:
       default:
         snowplow_web_events:

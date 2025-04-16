@@ -88,6 +88,13 @@ WITH product_details AS (
     addon_purchased_seats,
     addon_assigned_seats,
 
+    IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL)            AS duo_pro_license_users,
+    IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL)             AS duo_pro_billable_users,
+    IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL)     AS duo_enterprise_license_users,
+    IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL)      AS duo_enterprise_billable_users,
+    IFF(add_on_type = 'GitLab Duo with Amazon Q', addon_purchased_seats, NULL)  AS duo_amazon_q_license_users,
+    IFF(add_on_type = 'GitLab Duo with Amazon Q', active_user_count, NULL)      AS duo_amazon_q_billable_users,
+
     created_at,
     updated_at
   FROM flattened
@@ -99,7 +106,7 @@ WITH product_details AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@utkarsh060",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2024-10-30",
-    updated_date="2025-04-11"
+    updated_date="2025-04-16"
 ) }}

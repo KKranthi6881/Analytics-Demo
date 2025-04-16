@@ -760,7 +760,16 @@ models:
         description: >
           The number of billable users for GitLab.com Duo Enterprise add-on for the namespace on the reporting date.
           This count is derived from the Postgres Assignment tables and represents active assignments.
-
+      - name: duo_amazon_q_license_users_zuora
+        description: Number of GitLabwith Amazon Q  license users reported in Zuora.
+      - name: duo_amazon_q_license_users_seat_link
+        description: Number of GitLab with Amazon Q license users reported by Seat Link.
+      - name: duo_amazon_q_license_users_service_ping
+        description: Number of GitLab Duo with Amazon Q license users reported by Service Ping.
+      - name: duo_amazon_q_billable_users_seat_link
+        description: Number of GitLab Duo with Amazon Q billable users reported by Seat Link. Since there is no seat assignment at launch, this is filled in with the base tier billable users reported by this installation.
+      - name: duo_amazon_q_billable_users_service_ping
+        description: Number of GitLab Duo with Amazon Q billable users reported by Service Ping. Since there is no seat assignment at launch, this is filled in with the base tier billable users reported by this installation.
       - name: duo_pro_license_users_coalesced
         description: '{{ doc("duo_pro_license_users_coalesced") }}'
       - name: duo_pro_billable_users_coalesced
@@ -769,6 +778,10 @@ models:
         description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
       - name: duo_enterprise_billable_users_coalesced
         description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_users_coalesced
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_users_coalesced
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
       - name: is_duo_pro_trial
         description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
       - name: is_duo_enterprise_trial

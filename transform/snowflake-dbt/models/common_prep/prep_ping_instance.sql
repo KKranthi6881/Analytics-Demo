@@ -199,6 +199,8 @@
       raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                            AS duo_pro_assigned_seats,
       raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
       raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
+      raw_usage_data_payload:duo_seats.amazon_q_purchased::NUMBER                      AS duo_amazon_q_purchased_seats,
+      IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)      AS duo_amazon_q_assigned_seats,
       IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
       CASE
         WHEN combined_ping.hostname ILIKE 'staging.%'
@@ -215,7 +217,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-17",
-    updated_date="2024-10-04"
+    updated_date="2025-04-16"
 ) }}

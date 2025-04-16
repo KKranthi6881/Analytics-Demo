@@ -1349,6 +1349,18 @@ models:
         description: '{{ doc("purchased_seats") }}'
       - name: addon_assigned_seats
         description: '{{ doc("assigned_seats") }}'
+      - name: duo_pro_license_users
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_billable_users
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_license_users
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_billable_users
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_license_users
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_billable_users
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
@@ -2317,6 +2329,18 @@ models:
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_ping_instance_date_flags
     description: '{{ doc("prep_ping_instance_date_flags") }}'
@@ -2383,6 +2407,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value

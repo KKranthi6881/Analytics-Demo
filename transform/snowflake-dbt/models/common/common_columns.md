@@ -627,6 +627,18 @@ The number of Duo Enterprise seats assigned for the installation
 
 {% enddocs %}
 
+{% docs duo_amazon_q_purchased_seats %}
+
+The number of Duo with Amazon Q seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_amazon_q_assigned_seats %}
+
+The number of Duo with Amazon Q billable seats for the installation. Since version 1 of this SKU does not have seat assignment, this field assumes the number of billable users is equal to the number of base tier billable users reported by the installation since the SKU is sold with the same number of base tier seats as add-on seats.
+
+{% enddocs %}
+
 {% docs is_paid_gmau %}
 
 Boolean flag set to True if the metric (Service Ping data) is chosen for the group's paid GMAU metric
@@ -4224,6 +4236,31 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
 For GitLab.com, the count comes from Postgres assignment tables.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_license_users_coalesced %}
+
+Coalesced `Duo with Amazon Q Licensed Users` count from multiple sources in priority order:
+
+1. Zuora (Single Source of Truth)
+2. Service Ping (fallback)
+3. Seat Link (final fallback)
+
+When Zuora data is unavailable, Service Ping is used as it's the source for many critical Self-Managed metrics. Seat Link data is used only if both Zuora and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_billable_users_coalesced %}
+
+Coalesced `Duo with Amazon Q Licensed Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+
+In version 1 of Duo with Amazon Q reporting, there is no seat assignment. Since this SKU is sold 1:1 with the base tier seats, it is assumed that the same billable users can be applied from the base tier seats to the add-on seats.
 
 {% enddocs %}
 

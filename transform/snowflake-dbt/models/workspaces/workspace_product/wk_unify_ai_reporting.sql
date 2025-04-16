@@ -1,6 +1,6 @@
 {{ config(
     materialized='table',
-    enabled = false
+    enabled = false,
     tags=["mnpi_exception", "product"]
 ) }}
 

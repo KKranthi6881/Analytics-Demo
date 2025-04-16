@@ -46,8 +46,18 @@ final AS (
     -- Primary Key 
     prep_crm_opportunity.crm_opportunity_snapshot_id,
 
-    -- Foreign Keys
+    -- Snapshot main fields
     prep_crm_opportunity.snapshot_id,
+    prep_crm_opportunity.snapshot_date,
+    prep_crm_opportunity.snapshot_month,
+    prep_crm_opportunity.snapshot_fiscal_year,
+    prep_crm_opportunity.snapshot_fiscal_quarter_name,
+    prep_crm_opportunity.snapshot_fiscal_quarter_date,
+    prep_crm_opportunity.snapshot_day_of_fiscal_quarter_normalised,
+    prep_crm_opportunity.snapshot_day_of_fiscal_year_normalised,
+    prep_crm_opportunity.snapshot_last_day_of_fiscal_quarter,
+
+    -- Foreign Keys
     prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
@@ -73,12 +83,10 @@ final AS (
     {{ get_keyed_nulls('dim_alliance_type_current.dim_alliance_type_id') }}             AS dim_alliance_type_current_id,
     {{ get_keyed_nulls('dim_channel_type.dim_channel_type_id') }}                       AS dim_channel_type_id,
     {{ get_keyed_nulls('dim_deal_path.dim_deal_path_id') }}                             AS dim_deal_path_id,
-    {{ get_keyed_nulls('map_crm_account.dim_parent_sales_segment_id, 
-                        dim_sales_segment.dim_sales_segment_id') }}                     AS dim_parent_sales_segment_id,
+    {{ get_keyed_nulls('map_crm_account.dim_parent_sales_segment_id,dim_sales_segment.dim_sales_segment_id') }}              AS dim_parent_sales_segment_id,
     map_crm_account.dim_parent_sales_territory_id,
     map_crm_account.dim_parent_industry_id,
-    {{ get_keyed_nulls('map_crm_account.dim_account_sales_segment_id, 
-                        dim_sales_segment.dim_sales_segment_id') }}                     AS dim_account_sales_segment_id,
+    {{ get_keyed_nulls('map_crm_account.dim_account_sales_segment_id,dim_sales_segment.dim_sales_segment_id') }}             AS dim_account_sales_segment_id,
     map_crm_account.dim_account_sales_territory_id,
     map_crm_account.dim_account_industry_id,
     map_crm_account.dim_account_location_country_id,

@@ -349,7 +349,7 @@
     mart_crm_person.account_demographics_region,
     mart_crm_person.account_demographics_sales_segment,
     mart_crm_person.account_demographics_area,
-    mart_crm_person.is_excluded_from_reporting,
+    mart_crm_person.is_exclude_from_reporting AS is_excluded_from_reporting,
     mart_crm_person.is_mql,
     mart_crm_person.is_inquiry,
     mart_crm_person.mql_date_first_pt,
@@ -576,7 +576,6 @@
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
     person_touchpoint_combined.touchpoint_pipeline_created_date,
-    
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,
     opportunity_base.order_type,
@@ -614,8 +613,8 @@
     opportunity_base.pipe_council_grouping,
     opportunity_base.pipeline_created_fiscal_quarter_name,
     opportunity_base.pipeline_created_fiscal_year,
-    opportunity_base.day_of_fiscal_quarter_normalised,
-    opportunity_base.day_of_fiscal_year_normalised,
+    opportunity_base.day_of_fiscal_quarter_normalised AS pipeline_day_of_fiscal_quarter_normalised,
+    opportunity_base.day_of_fiscal_year_normalised, AS pipeline_day_of_fiscal_year_normalised,
     opportunity_base.current_day_of_fiscal_quarter_normalised,
     opportunity_base.report_area, -- to be used for opportunity / sales reporting 
     opportunity_base.report_geo,

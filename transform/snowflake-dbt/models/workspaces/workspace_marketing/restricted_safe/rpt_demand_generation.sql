@@ -326,8 +326,7 @@
     mart_crm_attribution_touchpoint.is_mgp_channel_based,
     mart_crm_attribution_touchpoint.is_mgp_opportunity,
     mart_crm_attribution_touchpoint.time_decay_model_weight,
-    mart_crm_attribution_touchpoint.touchpoint_sales_stage,
-    mart_crm_attribution_touchpoint.pipeline_created_date
+    mart_crm_attribution_touchpoint.touchpoint_sales_stage
   FROM mart_crm_attribution_touchpoint
   LEFT JOIN dim_campaign
     ON mart_crm_attribution_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id

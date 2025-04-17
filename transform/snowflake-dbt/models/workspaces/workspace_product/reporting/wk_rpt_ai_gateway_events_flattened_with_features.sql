@@ -1,3 +1,7 @@
+
+-- THIS MODEL WILL BE DEPRECATED
+-- PLEASE USE MART_BEHAVIOR_STRUCTURED_EVENT_AI_GATEWAY_FLATTENED INSTEAD
+
 {{ config(
     materialized='table',
     tags=["mnpi_exception", "product"]

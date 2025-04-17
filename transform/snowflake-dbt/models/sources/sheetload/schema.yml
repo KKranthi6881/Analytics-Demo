@@ -678,3 +678,5 @@ models:
     - name: company_domain
     - name: cleaned_company_domain
     - name: dim_crm_account_id
+- name: sheetload_crowdin_translation_contributions_source
+  description: The spreadsheet captures a range of translator activities from Crowdin, such as the number of translations submitted, votes cast, and approvals received. This data is intended to support the integration of Crowdin translators into GitLab’s broader community contributor ecosystem. By aligning their efforts with existing contribution tracking and reward mechanisms, we aim to recognize their valuable input, enhance cross-platform engagement, and encourage sustained participation across both translation and development communities. https://gitlab.com/gitlab-com/localization/localization-team/-/issues/242  

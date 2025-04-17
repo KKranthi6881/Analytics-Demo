@@ -86,10 +86,6 @@ models:
   - name: wk_sales_gds_fo_buckets
     description: >
       Derives the source of first orders using namespace and trial information
-  - name: wk_sales_gds_forecast_consolidated
-    description: >
-      Monthly forecast model for the Global Digital SMB team
-
   - name: wk_sales_sfdc_opportunity_product_snapshot
     description: >
       This references the snapshots of the SFDC opportunity products snapshot source table

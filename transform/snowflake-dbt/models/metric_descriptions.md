@@ -424,3 +424,399 @@ The main motivation for introducing this column is for a few reasons:
 {% docs ci_builds_28_days_event_post_16_9_desc %}
   Monthly count of ci builds created across all projects and project types. This metric has the "16_9" naming convention because it is a replacement for an existing database metric, and the new metric was implemented in milestone 16.9 [link](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/count_total_create_ci_build_monthly.yml)
 {% enddocs %}
+
+{% docs ci_runners_all_time_event %}
+
+All-time count of CI Runners ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsci_runners))
+
+{% enddocs %}
+
+{% docs auto_devops_enabled_all_time_event %}
+
+All-time count of Projects with auto DevOps template enabled ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsauto_devops_enabled))
+
+{% enddocs %}
+
+{% docs template_repositories_all_time_event %}
+
+All-time total of custom project templates and projects without namespaces ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countstemplate_repositories))
+
+{% enddocs %}
+
+{% docs ci_pipeline_config_repository_28_days_user %}
+
+Monthly count of unique users triggering pipelines from templates in repository ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyverifyci_pipeline_config_repository))
+
+{% enddocs %}
+
+{% docs user_unique_users_all_secure_scanners_28_days_user %}
+
+Monthly count of unique users running secure CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_unique_users_all_secure_scanners))
+
+{% enddocs %}
+
+{% docs user_sast_jobs_28_days_user %}
+
+Monthly count of unique users running SAST CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_sast_jobs))
+
+{% enddocs %}
+
+{% docs user_dast_jobs_28_days_user %}
+
+Monthly count of unique users running DAST CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_dast_jobs))
+
+{% enddocs %}
+
+{% docs user_dependency_scanning_jobs_28_days_user %}
+
+Monthly count of unique users running dependency scanning CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_dependency_scanning_jobs))
+
+{% enddocs %}
+
+{% docs user_license_management_jobs_28_days_user %}
+
+Monthly count of unique users running license management CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_license_management_jobs))
+
+{% enddocs %}
+
+{% docs user_secret_detection_jobs_28_days_user %}
+
+Monthly count of unique users running secret detection CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_secret_detection_jobs))
+
+{% enddocs %}
+
+{% docs user_container_scanning_jobs_28_days_user %}
+
+Monthly count of unique users running container scanning CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlysecureuser_container_scanning_jobs))
+
+{% enddocs %}
+
+{% docs object_store_packages_enabled %}
+
+Flags whether Object Storage is enabled for Uploads ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#object_storepackagesenabled))
+
+{% enddocs %}
+
+{% docs projects_with_packages_all_time_event %}
+
+All-time count of projects with package registry configured ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_with_packages))
+
+{% enddocs %}
+
+{% docs deployments_28_days_user %}
+
+Monthly count of unique users triggering deployments ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyreleasedeployments))
+
+{% enddocs %}
+
+{% docs releases_28_days_user %}
+
+Monthly count of unique users authoring releases ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyreleasereleases))
+
+{% enddocs %}
+
+{% docs epics_28_days_user %}
+
+Monthly count of unique users authoring epics ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyplanepics))
+
+{% enddocs %}
+
+{% docs issues_28_days_user %}
+
+Monthly count of unique users authoring issues ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyplanissues))
+
+{% enddocs %}
+
+{% docs ci_internal_pipelines_all_time_event %}
+
+All-time count of pipelines in GitLab repositories ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsci_internal_pipelines))
+
+{% enddocs %}
+
+{% docs ci_external_pipelines_all_time_event %}
+
+All-time count of pipelines in external repositories ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsci_external_pipelines))
+
+{% enddocs %}
+
+{% docs merge_requests_all_time_event %}
+
+All-time count of Merge Requests ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsmerge_requests))
+
+{% enddocs %}
+
+{% docs todos_all_time_event %}
+
+All-time count of ToDos created ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countstodos))
+
+{% enddocs %}
+
+{% docs epics_all_time_event %}
+
+All-time count of Epics created ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsepics))
+
+{% enddocs %}
+
+{% docs issues_all_time_event %}
+
+All-time count of Issues created ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsissues))
+
+{% enddocs %}
+
+{% docs projects_all_time_event %}
+
+All-time count of Projects created ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects))
+
+{% enddocs %}
+
+{% docs deployments_28_days_event %}
+
+Monthly count of deployments ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#counts_monthlydeployments))
+
+{% enddocs %}
+
+{% docs packages_28_days_event %}
+
+Monthly count of Packages ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#counts_monthlypackages))
+
+{% enddocs %}
+
+{% docs dast_jobs_all_time_event %}
+
+All-time count of DAST CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsdast_jobs))
+
+{% enddocs %}
+
+{% docs license_management_jobs_all_time_event %}
+
+All-time count of License Management CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countslicense_management_jobs))
+
+{% enddocs %}
+
+{% docs secret_detection_jobs_all_time_event %}
+
+All-time count of Secret Detection’ CI builds ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countssecret_detection_jobs))
+
+{% enddocs %}
+
+{% docs projects_jenkins_active_all_time_event %}
+
+All-time count of projects with active integrations for Jenkins ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_jenkins_active))
+
+{% enddocs %}
+
+{% docs projects_bamboo_active_all_time_event %}
+
+All-time count of projects with active integrations for Bamboo CI ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_bamboo_active))
+
+{% enddocs %}
+
+{% docs projects_jira_active_all_time_event %}
+
+All-time count of projects with active integrations for Jira ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_jira_active))
+
+{% enddocs %}
+
+{% docs projects_drone_ci_active_all_time_event %}
+
+All-time count of projects with active integrations for Drone CI ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_drone_ci_active))
+
+{% enddocs %}
+
+{% docs jira_imports_28_days_event %}
+
+Monthly count of Issues imported from Jira ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlymanageissue_importsjira)). This metric has been deprecated but we are keeping the field around for history.
+
+{% enddocs %}
+
+{% docs projects_github_active_all_time_event %}
+
+All-time count of projects with active integrations for GitHub ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_github_active))
+
+{% enddocs %}
+
+{% docs projects_jira_dvcs_cloud_active_all_time_event %}
+
+All-time count of active integrations with Jira Cloud (DVCS Connector) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_jira_dvcs_cloud_active))
+
+{% enddocs %}
+
+{% docs projects_with_repositories_enabled_all_time_event %}
+
+All-time count of projects with repositories enabled ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_with_repositories_enabled))
+
+{% enddocs %}
+
+{% docs protected_branches_all_time_event %}
+
+All-time count of protected branches ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprotected_branches))
+
+{% enddocs %}
+
+{% docs remote_mirrors_all_time_event %}
+
+All-time count of remote mirrors ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsremote_mirrors))
+
+{% enddocs %}
+
+{% docs projects_enforcing_code_owner_approval_28_days_user %}
+
+Monthly count of unique users creating projects that require code owner approval ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlycreateprojects_enforcing_code_owner_approval))
+
+{% enddocs %}
+
+{% docs project_clusters_enabled_28_days_user %}
+
+Monthly count of unique users using GitLab Managed enabled clusters attached to projects ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyconfigureproject_clusters_enabled))
+
+{% enddocs %}
+
+{% docs analytics_28_days_user %}
+
+The number of unique users viewing any [Analytics page](https://docs.gitlab.com/ee/user/analytics/) ([source](https://about.gitlab.com/handbook/product/stage-and-group-performance-indicators/#manage-manageoptimize---smau-gmau---mau-viewing-analytics-features))
+
+{% enddocs %}
+
+{% docs auto_devops_enabled %}
+
+Flags whether auto DevOps is enabled on an instance ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#instance_auto_devops_enabled))
+
+{% enddocs %}
+
+{% docs gitaly_clusters_instance %}
+
+Number of GitLab Managed clusters both enabled and disabled on an instance ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#gitalyclusters))
+
+{% enddocs %}
+
+{% docs epics_deepest_relationship_level_instance %}
+
+Numeric level of the deepest relationship of all epics on an instance ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsepics_deepest_relationship_level))
+
+{% enddocs %}
+
+{% docs network_policy_forwards_all_time_event %}
+
+Cumulative count of packets forwarded by Cilium (Container Network Security) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsnetwork_policy_forwards))
+
+{% enddocs %}
+
+{% docs network_policy_drops_all_time_event %}
+
+Cumulative count of packets dropped by Cilium (Container Network Security) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsnetwork_policy_drops))
+
+{% enddocs %}
+
+{% docs requirements_with_test_report_all_time_event %}
+
+All-time count of requirements having a test report ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsrequirements_with_test_report))
+
+{% enddocs %}
+
+{% docs requirement_test_reports_ci_all_time_event %}
+
+All-time count of requirement test reports created from CI ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsrequirement_test_reports_ci))
+
+{% enddocs %}
+
+{% docs projects_imported_from_github_all_time_event %}
+
+All-time count of project imported from GitHub ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_imported_from_github))
+
+{% enddocs %}
+
+{% docs projects_jira_dvcs_server_active_all_time_event %}
+
+All-time count of active integrations with Jira Software (DVCS connector) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsprojects_jira_dvcs_server_active))
+
+{% enddocs %}
+
+{% docs service_desk_issues_all_time_event %}
+
+All-time count of service desk issues ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#countsservice_desk_issues))
+
+{% enddocs %}
+
+{% docs ci_pipelines_all_time_user %}
+
+All-time count of distinct Users triggering Total pipelines ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stageverifyci_pipelines))
+
+{% enddocs %}
+
+{% docs service_desk_issues_28_days_user %}
+
+Monthly count of users opening service desk issues ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyplanservice_desk_issues))
+
+{% enddocs %}
+
+{% docs projects_jira_active_28_days_user %}
+
+Monthly count of users interacting with active integrations of Jira Software ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyplanprojects_jira_active))
+
+{% enddocs %}
+
+{% docs projects_jira_dvcs_server_active_28_days_user %}
+
+Monthly count of users interacting with active integrations of Jira Software (DVCS connector) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlyplanprojects_jira_dvcs_server_active))
+
+{% enddocs %}
+
+{% docs merge_requests_with_required_code_owners_28_days_user %}
+
+Monthly count of users creating merge requests with required code owners ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#usage_activity_by_stage_monthlycreatemerge_requests_with_required_codeowners))
+
+{% enddocs %}
+
+{% docs analytics_value_stream_28_days_event %}
+
+Monthly count of visits to [Value Stream Analytics](https://about.gitlab.com/stages-devops-lifecycle/value-stream-analytics/) ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#redis_hll_countersanalyticsg_analytics_valuestream_monthly))
+
+{% enddocs %}
+
+{% docs code_review_user_approve_mr_28_days_user %}
+
+Monthly count of users approving merge requests ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#redis_hll_counterscode_reviewi_code_review_user_approve_mr_monthly))
+
+{% enddocs %}
+
+{% docs epics_usage_28_days_user %}
+
+Monthly users count for epics_usage ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#redis_hll_countersepics_usageepics_usage_total_unique_counts_monthly))
+
+{% enddocs %}
+
+{% docs project_management_issue_milestone_changed_28_days_user %}
+
+Monthly count of MAU changing an issue’s milestone ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#redis_hll_countersissues_editg_project_management_issue_milestone_changed_monthly))
+
+{% enddocs %}
+
+{% docs project_management_issue_iteration_changed_28_days_user %}
+
+Monthly count of MAU changing an issue’s iteration ([source](https://docs.gitlab.com/ee/development/usage_ping/dictionary.html#redis_hll_countersissues_editg_project_management_issue_iteration_changed_monthly))
+
+{% enddocs %}
+
+{% docs terraform_state_api_28_days_user %}
+
+Monthly active users of GitLab Managed Terraform State ([source](https://about.gitlab.com/handbook/product/stage-and-group-performance-indicators/#configureconfigure---smau-gmau---mau-of-gitlab-managed-terraform-state))
+
+{% enddocs %}
+
+{% docs incident_management_28_days_user %}
+
+Unique users that interact with alerts or incidents ([source](https://about.gitlab.com/handbook/product/stage-and-group-performance-indicators/#monitormonitor---smau-gmau---unique-users-that-interact-with-alerts-and-incidents))
+
+{% enddocs %}
+
+{% docs user_packages_28_days_user %}
+
+The maximum distinct count of users who published a package to the Package Registry. In the future, this value will the distinct count of users across all Package AMAUs ([source](https://about.gitlab.com/handbook/product/stage-and-group-performance-indicators/#packagepackage---smau-gmau---count-of-users-publishing-packages))
+
+{% enddocs %}
+
+{% docs issues_edit_28_days_user %}
+
+Number of unique users interacting with an issue (open, close, reopen, adjust label, adjust milestone, adjust weight, comment) ([source](https://about.gitlab.com/handbook/product/stage-and-group-performance-indicators/#plan-planproject-management---smau-paid-gmau---mau-interacting-with-issues))
+
+{% enddocs %}

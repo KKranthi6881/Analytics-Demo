@@ -28,6 +28,7 @@ overlaps AS (
     pl_combined.env_label,
     pl_combined.runner_label,
     pl_combined.full_path,
+    pl_combined.plan_name,
     COALESCE(lookback_pl_mappings.pl_category, pl_combined.pl_category)                      AS pl_category,
     pl_combined.usage_unit,
     pl_combined.pricing_unit,
@@ -80,6 +81,7 @@ grouping AS (
     env_label,
     runner_label,
     full_path,
+    plan_name,
     pl_category,
     usage_unit,
     pricing_unit,
@@ -107,7 +109,8 @@ grouping AS (
     {# usage_standard_unit,
     usage_amount_in_standard_unit, #}
     from_mapping,
-    combined_pk
+    combined_pk,
+    plan_name
 )
 
 

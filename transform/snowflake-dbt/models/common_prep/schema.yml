@@ -491,8 +491,8 @@ models:
         description: The latest update date and time when 6sense Scores were updated.
       - name: six_sense_segments
         description: The Person's 6QA segment. 
-      - name: inactive_contact
-        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: is_no_longer_at_company
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -1990,12 +1990,41 @@ models:
           - unique
 
   - name: prep_resource_milestone
-    desctiption: Prep table used in `prep_event`
+    description: '{{ doc("prep_resource_milestone") }}'
     columns:
       - name: dim_resource_milestone_id
+        description: '{{ doc("dim_resource_milestone_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ ("dim_ultimate_parent_namespace_id") }}'
+      - name: dim_user_id
+        description: '{{ doc("dim_user_id") }}'
+      - name: dim_issue_sk
+        description: '{{ doc("dim_issue_sk") }}'
+      - name: dim_milestone_sk
+        description: '{{ doc("dim_milestone_sk") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: created_date_id
+        description: '{{ doc("created_date_id") }}'
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
 
   - name: prep_ci_artifact
     description: Prep table used in `prep_event`
@@ -2396,7 +2425,9 @@ models:
       - name: created_date
         description: Date the Zuora Billing user was created
       - name: is_integration_user
-        description: A flag indentifying integration users based on Zuora Billing user last names.
+        description: A flag identifying integration users based on Zuora Billing user last names.
+      - name: is_self_service_integration_user
+        description: A flag identifying self service users based on Zuora Billing user IDs.
 
   - name: prep_crm_task
     description: '{{ doc("prep_crm_task") }}'
@@ -3025,7 +3056,7 @@ models:
       - name: trial_type_name
         description: '{{ doc("trial_type_name") }}'
       - name: record_source
-        decsription: Identifies the source of the record - values include trial_histories or orders
+        description: Identifies the source of the record - values include trial_histories or orders
       - name: created_by
         description: '{{ doc("created_by") }}'
       - name: updated_by
@@ -3645,6 +3676,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3670,6 +3703,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3695,6 +3730,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3720,6 +3757,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3745,6 +3784,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3770,6 +3811,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3795,6 +3838,8 @@ models:
         description: '{{ doc("gcp_service_description") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: infra_label
         description: '{{ doc("gcp_infra_label") }}'
       - name: env_label
@@ -3902,3 +3947,109 @@ models:
         description: Label value/name ssociated with line item
       - name: resource_label_pk
         description: Primary key of the GCP label
+
+  - name: prep_snowplow_unnested_events_all_30
+    description: '{{ doc("prep_snowplow_unnested_events_all_30") }}'
+    columns:
+      - name: event_label
+        description: '{{ doc("event_label") }}'
+      - name: clean_event_label
+        description: '{{ doc("clean_event_label") }}'
+      - name: has_performance_timing_context
+        description: '{{ doc("has_performance_timing_context") }}'
+      - name: has_web_page_context
+        description: '{{ doc("has_web_page_context") }}'
+      - name: has_ci_build_failed_context
+        description: '{{ doc("has_ci_build_failed_context") }}'
+      - name: has_wiki_page_context
+        description: '{{ doc("has_wiki_page_context") }}'
+      - name: has_gitlab_standard_context
+        description: '{{ doc("has_gitlab_standard_context") }}'
+      - name: has_email_campaigns_context
+        description: '{{ doc("has_email_campaigns_context") }}'
+      - name: has_gitlab_service_ping_context
+        description: '{{ doc("has_gitlab_service_ping_context") }}'
+      - name: has_design_management_context
+        description: '{{ doc("has_design_management_context") }}'
+      - name: has_customer_standard_context
+        description: '{{ doc("has_customer_standard_context") }}'
+      - name: has_secure_scan_context
+        description: '{{ doc("has_secure_scan_context") }}'
+      - name: has_gitlab_experiment_context
+        description: '{{ doc("has_gitlab_experiment_context") }}'
+      - name: has_subscription_auto_renew_context
+        description: '{{ doc("has_subscription_auto_renew_context") }}'
+      - name: has_code_suggestions_context
+        description: '{{ doc("has_code_suggestions_context") }}'
+      - name: has_ide_extension_version_context
+        description: '{{ doc("has_ide_extension_version_context") }}'
+      - name: dim_behavior_contexts_sk
+        description: '{{ doc("dim_behavior_contexts_sk") }}'
+      - name: user_city
+        description: '{{ doc("user_city") }}'
+      - name: user_country
+        description: '{{ doc("user_country") }}'
+      - name: user_region
+        description: '{{ doc("user_region") }}'
+      - name: user_region_name
+        description: '{{ doc("user_region_name") }}'
+      - name: user_timezone_name
+        description: '{{ doc("user_timezone_name") }}'
+      - name: dim_user_location_sk
+        description: '{{ doc("dim_user_location_sk") }}'
+      - name: link_click_element_id
+        description: '{{ doc("link_click_element_id") }}'
+      - name: is_staging_event
+        description: '{{ doc("is_staging_event") }}'
+      - name: gitlab_global_user_id
+        description: '{{ doc("gitlab_global_user_id") }}'
+      - name: gsc_feature_enabled_by_namespace_ids
+        description: '{{ doc("gsc_feature_enabled_by_namespace_ids") }}'
+      - name: suggestion_source
+        description: ' {{ doc("code_suggestions_suggestion_source") }} '
+      - name: is_invoked
+        description: ' {{ doc("code_suggestions_is_invoked") }} '
+      - name: options_count
+        description: ' {{ doc("code_suggestions_options_count") }} '
+      - name: accepted_option
+        description: ' {{ doc("code_suggestions_accepted_option") }} '
+      - name: has_advanced_context
+        description: ' {{ doc("code_suggestions_has_advanced_context") }} '
+      - name: is_direct_connection
+        description: ' {{ doc("code_suggestions_is_direct_connection") }} '
+      - name: instance_version
+        description: ' {{ doc("gsc_instance_version") }} '
+      - name: correlation_id
+        description: ' { doc("gsc_correlation_id") } '
+      - name: dim_instance_id
+        description: ' { doc("dim_instance_id") } '
+      - name: total_context_size_bytes
+        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
+      - name: content_above_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
+      - name: content_below_cursor_size_bytes
+        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
+      - name: context_items
+        description: ' {{ doc("code_suggestions_context_items") }}'
+      - name: context_items_count
+        description: ' {{ doc("code_suggestions_context_items_count") }}'
+      - name: input_tokens
+        description: ' {{ doc("input_tokens") }}'
+      - name: output_tokens
+        description: ' {{ doc("output_tokens") }}'
+      - name: context_tokens_sent
+        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
+      - name: context_tokens_used
+        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
+      - name: debounce_interval
+        description: ' {{ doc("code_suggestions_debounce_interval") }}'
+      - name: interface
+        description: ' {{ doc("interface") }}'
+      - name: client_type
+        description: ' {{ doc("client_type") }}'
+      - name: client_name
+        description: ' {{ doc("client_name") }}'
+      - name: client_version
+        description: ' {{ doc("client_version") }}'
+      - name: feature_category
+        description: ' {{ doc("feature_category") }}'

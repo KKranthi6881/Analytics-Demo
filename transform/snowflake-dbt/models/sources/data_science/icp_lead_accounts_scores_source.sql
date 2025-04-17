@@ -16,6 +16,7 @@ WITH source AS (
         predicted_icp_group,
         model_version,
         submodel,
+        tier_quality,
         uploaded_at::TIMESTAMP as uploaded_at
     FROM {{ source('data_science', 'icp_lead_accounts_scores') }}
 )

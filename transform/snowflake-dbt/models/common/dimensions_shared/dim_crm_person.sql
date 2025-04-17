@@ -40,7 +40,7 @@ WITH final AS (
       status,
       lead_source,
       lead_source_type,
-      inactive_contact,
+      is_no_longer_at_company,
       was_converted_lead,
       source_buckets,
       employee_bucket,

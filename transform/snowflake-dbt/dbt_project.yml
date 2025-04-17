@@ -698,9 +698,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      snowflake:
-        +materialized: view
-
       snowplow:
         +tags: ["product"]
         month_partition:

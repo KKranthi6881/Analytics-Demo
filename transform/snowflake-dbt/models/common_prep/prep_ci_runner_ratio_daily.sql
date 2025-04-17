@@ -1,8 +1,8 @@
 WITH ci_minutes AS (
 
   SELECT
-    DATE_TRUNC('day', ci_build_started_at)::DATE AS reporting_day,
-
+    DATE_TRUNC('day', ci_build_started_at)::DATE  AS reporting_day,
+    prep_gitlab_dotcom_plan.plan_name_modified    AS plan_name,
     CASE
       WHEN plan_name_modified LIKE '%trial%' THEN 'free'
       WHEN (plan_name_modified = 'ultimate' AND dim_namespace.namespace_is_internal = FALSE) THEN 'paid'
@@ -13,11 +13,11 @@ WITH ci_minutes AS (
       WHEN plan_title = 'Open Source Program' THEN 'free'
       WHEN plan_title = 'Free' THEN 'free'
       ELSE plan_title
-    END                                          AS pl,
+    END                                           AS pl,
     CASE
       WHEN ci_runner_type_summary = 'shared' THEN 'Shared Runners'
       ELSE 'Self-Managed Runners'
-    END                                          AS runner_type,
+    END                                           AS runner_type,
 
     CASE
       WHEN LOWER(ci_runner_description) LIKE '%-_.saas-linux-medium-amd64-gpu%' THEN '%-_.saas-linux-medium-amd64-gpu'
@@ -45,7 +45,7 @@ WITH ci_minutes AS (
   WHERE DATE_TRUNC('month', ci_build_started_at) >= '2023-02-01' -- FY23 start date for data recency and accuracy purposes
     AND ci_build_finished_at IS NOT NULL
     AND namespace_creator_is_blocked = FALSE
-  {{ dbt_utils.group_by(n=5) }}
+  {{ dbt_utils.group_by(n=6) }}
 
 ),
 
@@ -53,6 +53,7 @@ mapped AS (
 
   SELECT
     reporting_day,
+    plan_name,
     CASE
       WHEN runner_type = 'Self-Managed Runners' AND ci_runner_manager = 'private-runner-mgr' THEN '6 - private internal runners'
       WHEN runner_type = 'Self-Managed Runners' AND is_paid_by_gitlab = TRUE THEN '6 - private internal runners'
@@ -74,7 +75,7 @@ mapped AS (
     SUM(ci_build_minutes) AS ci_build_minutes
   FROM ci_minutes
   WHERE mapping IS NOT NULL
-  GROUP BY 1, 2, 3
+  GROUP BY 1, 2, 3, 4
   ORDER BY 1, mapping DESC
 
 ),
@@ -83,6 +84,7 @@ final AS (
 
   SELECT
     reporting_day,
+    plan_name,
     mapping,
     pl                                                                           AS finance_pl_category,
     CASE
@@ -100,7 +102,7 @@ final AS (
       AS total_ci_minutes,
     RATIO_TO_REPORT(total_ci_minutes) OVER (PARTITION BY reporting_day, mapping) AS pct_ci_minutes
   FROM mapped
-  GROUP BY 1, 2, 3
+  GROUP BY 1, 2, 3, 4
 
 ),
 
@@ -112,6 +114,7 @@ runner_shared_gitlab_org AS (
     NULL                            AS gcp_project_id,
     NULL                            AS gcp_service_description,
     NULL                            AS gcp_sku_description,
+    plan_name                       AS plan_name, 
     NULL                            AS infra_label,
     NULL                            AS env_label,
     '1 - shared gitlab org runners' AS runner_label,
@@ -132,6 +135,7 @@ runner_saas_small AS (
     NULL                              AS gcp_project_id,
     NULL                              AS gcp_service_description,
     NULL                              AS gcp_sku_description,
+    plan_name                         AS plan_name, 
     NULL                              AS infra_label,
     NULL                              AS env_label,
     '2 - shared saas runners - small' AS runner_label,
@@ -152,6 +156,7 @@ runner_saas_small_ext AS (
     small_projects.gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -176,6 +181,7 @@ runner_saas_medium AS (
     NULL                               AS gcp_project_id,
     NULL                               AS gcp_service_description,
     NULL                               AS gcp_sku_description,
+    plan_name                          AS plan_name, 
     NULL                               AS infra_label,
     NULL                               AS env_label,
     '3 - shared saas runners - medium' AS runner_label,
@@ -195,6 +201,7 @@ runner_saas_medium_ext AS (
     'gitlab-r-saas-l-m-%'    AS gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -214,6 +221,7 @@ runner_saas_large AS (
     NULL                              AS gcp_project_id,
     NULL                              AS gcp_service_description,
     NULL                              AS gcp_sku_description,
+    plan_name                         AS plan_name, 
     NULL                              AS infra_label,
     NULL                              AS env_label,
     '4 - shared saas runners - large' AS runner_label,
@@ -233,6 +241,7 @@ runner_saas_large_ext AS (
     'gitlab-r-saas-l-l-amd64-_' AS gcp_project_id,
     NULL                        AS gcp_service_description,
     NULL                        AS gcp_sku_description,
+    plan_name                   AS plan_name, 
     NULL                        AS infra_label,
     NULL                        AS env_label,
     NULL                        AS runner_label,
@@ -252,6 +261,7 @@ runner_saas_xlarge AS (
     NULL                                AS gcp_project_id,
     NULL                                AS gcp_service_description,
     NULL                                AS gcp_sku_description,
+    plan_name                           AS plan_name, 
     NULL                                AS infra_label,
     NULL                                AS env_label,
     '10 - shared saas runners - xlarge' AS runner_label,
@@ -271,6 +281,7 @@ runner_saas_xlarge_ext AS (
     'gitlab-r-saas-l-xl-amd64-_' AS gcp_project_id,
     NULL                         AS gcp_service_description,
     NULL                         AS gcp_sku_description,
+    plan_name                    AS plan_name, 
     NULL                         AS infra_label,
     NULL                         AS env_label,
     NULL                         AS runner_label,
@@ -290,6 +301,7 @@ runner_saas_2xlarge AS (
     NULL                                 AS gcp_project_id,
     NULL                                 AS gcp_service_description,
     NULL                                 AS gcp_sku_description,
+    plan_name                            AS plan_name, 
     NULL                                 AS infra_label,
     NULL                                 AS env_label,
     '11 - shared saas runners - 2xlarge' AS runner_label,
@@ -309,6 +321,7 @@ runner_saas_2xlarge_ext AS (
     'gitlab-r-saas-l-2xl-amd64-_' AS gcp_project_id,
     NULL                          AS gcp_service_description,
     NULL                          AS gcp_sku_description,
+    plan_name                     AS plan_name, 
     NULL                          AS infra_label,
     NULL                          AS env_label,
     NULL                          AS runner_label,
@@ -328,6 +341,7 @@ runner_saas_medium_gpu AS (
     NULL                                   AS gcp_project_id,
     NULL                                   AS gcp_service_description,
     NULL                                   AS gcp_sku_description,
+    plan_name                              AS plan_name, 
     NULL                                   AS infra_label,
     NULL                                   AS env_label,
     '8 - shared saas runners gpu - medium' AS runner_label,
@@ -347,6 +361,7 @@ runner_saas_medium_ext_gpu AS (
     '%-r-saas-l-m-%gpu%'     AS gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -366,6 +381,7 @@ runner_saas_large_gpu AS (
     NULL                                  AS gcp_project_id,
     NULL                                  AS gcp_service_description,
     NULL                                  AS gcp_sku_description,
+    plan_name                             AS plan_name, 
     NULL                                  AS infra_label,
     NULL                                  AS env_label,
     '9 - shared saas runners gpu - large' AS runner_label,
@@ -384,6 +400,7 @@ runner_saas_large_gpu AS (
     NULL                                  AS gcp_project_id,
     NULL                                  AS gcp_service_description,
     NULL                                  AS gcp_sku_description,
+    plan_name                             AS plan_name, 
     NULL                                  AS infra_label,
     NULL                                  AS env_label,
     '9 - shared saas runners gpu - large' AS runner_label,
@@ -403,6 +420,7 @@ runner_saas_large_ext_gpu AS (
     '%-r-saas-l-l-%gpu%'     AS gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -421,6 +439,7 @@ runner_saas_large_ext_gpu AS (
     '%-r-saas-l-l-%gpu%'     AS gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -440,6 +459,7 @@ runner_saas_macos AS (
     NULL                            AS gcp_project_id,
     NULL                            AS gcp_service_description,
     NULL                            AS gcp_sku_description,
+    plan_name                       AS plan_name, 
     NULL                            AS infra_label,
     NULL                            AS env_label,
     '5 - shared saas macos runners' AS runner_label,
@@ -459,6 +479,7 @@ runner_saas_private AS (
     NULL                           AS gcp_project_id,
     NULL                           AS gcp_service_description,
     NULL                           AS gcp_sku_description,
+    plan_name                      AS plan_name, 
     NULL                           AS infra_label,
     NULL                           AS env_label,
     '6 - private internal runners' AS runner_label,
@@ -478,6 +499,7 @@ runner_saas_private_ext AS (
     'gitlab-ci-private-_'    AS gcp_project_id,
     NULL                     AS gcp_service_description,
     NULL                     AS gcp_sku_description,
+    plan_name                AS plan_name, 
     NULL                     AS infra_label,
     NULL                     AS env_label,
     NULL                     AS runner_label,
@@ -497,6 +519,7 @@ runner_saas_private_ext_saas_l_m AS (
     'gitlab-r-saas-l-m-amd64-org-' AS gcp_project_id,
     NULL                           AS gcp_service_description,
     NULL                           AS gcp_sku_description,
+    plan_name                      AS plan_name, 
     NULL                           AS infra_label,
     NULL                           AS env_label,
     NULL                           AS runner_label,
@@ -516,6 +539,7 @@ runner_saas_private_ext_saas_l_p AS (
     'gitlab-r-saas-l-p-amd64-' AS gcp_project_id,
     NULL                       AS gcp_service_description,
     NULL                       AS gcp_sku_description,
+    plan_name                  AS plan_name, 
     NULL                       AS infra_label,
     NULL                       AS env_label,
     NULL                       AS runner_label,

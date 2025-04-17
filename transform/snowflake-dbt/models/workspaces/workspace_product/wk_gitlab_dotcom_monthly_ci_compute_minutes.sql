@@ -27,6 +27,7 @@ WITH pipeline_activity AS (
       ELSE 'Self-Managed Runners'
     END AS runner_type,
     ci_pipeline_source,
+    executor_type,
     ci_runner_machine_type,
     cost_factor,
     COUNT(DISTINCT mart_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
@@ -76,6 +77,7 @@ WITH pipeline_activity AS (
    plan_title, 
    runner_type,
    ci_pipeline_source,
+   executor_type,
    ci_runner_machine_type,
    count_of_runners,
    count_of_pipelines,

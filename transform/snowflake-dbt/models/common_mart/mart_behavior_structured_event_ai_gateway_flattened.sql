@@ -457,74 +457,10 @@ joined AS (
       ELSE 'None'
     END                                                                                                                                      AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
     -- returning usage prep calculations below
-    DENSE_RANK()
-      OVER (
-        PARTITION BY gitlab_global_user_id
-        ORDER BY behavior_date
-      )
-      AS any_ai_gw_usage_day_n,
-    LAG(behavior_date)
-      OVER (
-        PARTITION BY gitlab_global_user_id
-        ORDER BY behavior_date
-      )
-      AS any_ai_gw_last_usage_date,
-    DATEDIFF('day', any_ai_gw_last_usage_date, behavior_date)
-      AS days_since_last_any_ai_gw_usage,
-    DENSE_RANK()
-      OVER (
-        PARTITION BY gitlab_global_user_id, unit_primitive
-        ORDER BY behavior_date
-      )
-      AS up_usage_day_n,
-    LAG(behavior_date)
-      OVER (
-        PARTITION BY gitlab_global_user_id, unit_primitive
-        ORDER BY behavior_date
-      )
-      AS up_last_usage_date,
-    DATEDIFF('day', up_last_usage_date, behavior_date)
-      AS days_since_last_up_usage,
     -- Using standard methodology to identify internal usage
     CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
       WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE END
-      AS is_internal_usage_any,
-    CASE
-      WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-      WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returning - Last 7 Days (Any AI Feature)' -- greater than 7 days since latest usage
-    END                                                                                                                                      AS any_ai_gw_7day_return_user_status,
-    CASE
-      WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-      WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returning - Last 30 Days (Any AI Feature)' -- greater than 30 days since latest usage
-    END                                                                                                                                      AS any_ai_gw_30day_return_user_status,
-    CASE
-      WHEN any_ai_gw_usage_day_n = 1 THEN 'New (Any AI Feature)'
-      ELSE 'Returning - All-Time (Any AI Feature)'
-    END                                                                                                                                      AS any_ai_gw_alltime_return_user_status,
-    CASE
-      WHEN any_ai_gw_usage_day_n = 1 THEN 'New User (Any AI Feature)'
-      WHEN days_since_last_any_ai_gw_usage <= 7 THEN 'Returned Within 7 Days (Any AI Feature)'
-      WHEN days_since_last_any_ai_gw_usage <= 30 THEN 'Returned Within 30 Days (Any AI Feature)'
-      ELSE 'Returned After 30 Days (Any AI Feature)'
-    END                                                                                                                                      AS any_ai_gw_return_user_category,
-    CASE
-      WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-      WHEN days_since_last_up_usage <= 7 THEN 'Returning - Last 7 Days (Unit Primitive Specific)' -- greater than 7 days since latest usage
-    END                                                                                                                                      AS up_7day_return_user_status,
-    CASE
-      WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-      WHEN days_since_last_up_usage <= 30 THEN 'Returning - Last 30 Days (Unit Primitive Specific)' -- greater than 30 days since latest usage
-    END                                                                                                                                      AS up_30day_return_user_status,
-    CASE
-      WHEN up_usage_day_n = 1 THEN 'New (Unit Primitive Specific)'
-      ELSE 'Returning - All-Time (Unit Primitive Specific)'
-    END                                                                                                                                      AS up_alltime_return_user_status,
-    CASE
-      WHEN up_usage_day_n = 1 THEN 'New User (Unit Primitive Specific)'
-      WHEN days_since_last_up_usage <= 7 THEN 'Returned Within 7 Days (Unit Primitive Specific)'
-      WHEN days_since_last_up_usage <= 30 THEN 'Returned Within 30 Days (Unit Primitive Specific)'
-      ELSE 'Returned After 30 Days (Unit Primitive Specific)'
-    END                                                                                                                                      AS up_return_user_category
+      AS is_internal_usage_any
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id

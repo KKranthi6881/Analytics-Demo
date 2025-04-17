@@ -506,7 +506,6 @@
     person_touchpoint_combined.sdr_region,
     person_touchpoint_combined.person_score,
     person_touchpoint_combined.dim_campaign_id,
-    person_touchpoint_combined.dim_parent_crm_account_id,
     person_touchpoint_combined.series_campaign_id,
     person_touchpoint_combined.dim_parent_campaign_id,
     person_touchpoint_combined.campaign_start_date,

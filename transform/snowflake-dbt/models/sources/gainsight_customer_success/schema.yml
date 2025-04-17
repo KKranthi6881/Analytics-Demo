@@ -1251,3 +1251,10 @@ models:
         - name: _fivetran_synced
           data_tests:
             - not_null
+    - name: sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k
+      description: '{{ doc("gainsight_sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k") }}'
+      columns:
+        - name: gsid
+          data_tests:
+            - not_null
+            - unique

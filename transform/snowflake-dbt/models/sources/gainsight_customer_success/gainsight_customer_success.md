@@ -121,3 +121,7 @@ For example: stores information about CTAs Triggering from Programs.
 This object is used in Analytics on Programs. 
 For example: to retrieve analytics on Program Participant Activities through Report Builder.
 {% enddocs %}
+
+{%docs gainsight_sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k%}
+This object is used to gain insights and build dashboards on CSAT responses from cutomers.
+{% enddocs %}

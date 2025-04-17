@@ -10,7 +10,7 @@ WITH source AS (
 renamed AS (
 
   SELECT
-    GSID::VARCHAR                           AS GSID,
+    gsid::VARCHAR                           AS gsid,
     _fivetran_deleted::BOOLEAN              AS _fivetran_deleted,
     _fivetran_synced::TIMESTAMP             AS _fivetran_synced,
     sq_000574_value::VARCHAR                AS sq_000574_value,

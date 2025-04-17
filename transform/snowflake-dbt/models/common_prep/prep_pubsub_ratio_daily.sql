@@ -13,7 +13,8 @@ pubsub AS (
     date_day,
     'gitlab-production' AS gcp_project_id,
     'Cloud Pub/Sub'     AS gcp_service_description,
-    NULL                AS gcp_sku_description, -- all CDN skus
+    NULL                AS gcp_sku_description,
+    NULL                AS plan_name,
     NULL                AS infra_label,
     NULL                AS env_label,
     NULL                AS runner_label,

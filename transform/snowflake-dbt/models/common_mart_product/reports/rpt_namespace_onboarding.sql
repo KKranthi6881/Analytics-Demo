@@ -481,8 +481,8 @@ base AS (
     charges.first_paid_subscription_sales_type,
     COALESCE(charges.first_paid_plan_purchased_through_subscription_portal, FALSE)
       AS is_first_paid_plan_purchased_through_subscription_portal,
-    charges.order_type,
-    IFF(charges.order_type = '1. New - First Order', TRUE, FALSE) AS first_paid_subscription_is_first_order,
+    charges.first_paid_subscription_order_type,
+    IFF(charges.first_paid_subscription_order_type = '1. New - First Order', TRUE, FALSE) AS first_paid_subscription_is_first_order,
     DATEDIFF(DAYS, namespaces.namespace_created_date, team_activation.team_activation_date)
       AS days_since_namespace_creation_at_activation_event, -- all possible team activation events
     team_activation.activation_event_array, -- all possible team activation events within 14 days

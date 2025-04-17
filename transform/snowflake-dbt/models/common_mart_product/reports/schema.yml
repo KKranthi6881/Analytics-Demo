@@ -1625,10 +1625,10 @@ models:
     - name: first_paid_subscription_sales_type
       description: Specifies if the first subscription is self-served or sales-assisted
     - name: is_first_paid_plan_purchased_through_subscription_portal
-    - name: order_type
-      description: Indicates the type of subscription per ultimate parent namespace ID, e.g. First Order, Growth, Churn etc.
-    - name: is_first_order
-      description: Boolean indicating if the order_type is first order or not
+    - name: first_paid_subscription_order_type
+      description: Indicates the type of first subscription per ultimate parent namespace ID, e.g. First Order, Growth, Churn etc.
+    - name: first_paid_subscription_is_first_order
+      description: Boolean indicating if the order_type of an ultimate parent namespace's first subscription is first order or not
     - name: days_since_namespace_creation_at_activation_event 
       description: Date difference in days between ultimate parent namespace creation and first team activation event. 
     - name: activation_event_array 

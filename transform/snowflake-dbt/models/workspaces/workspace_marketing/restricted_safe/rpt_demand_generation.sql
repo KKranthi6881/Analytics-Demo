@@ -235,8 +235,7 @@
     mart_crm_attribution_touchpoint.is_mgp_channel_based,
     mart_crm_attribution_touchpoint.is_mgp_opportunity,
     mart_crm_attribution_touchpoint.time_decay_model_weight,
-    mart_crm_attribution_touchpoint.touchpoint_sales_stage,
-    mart_crm_attribution_touchpoint.pipeline_created_date
+    mart_crm_attribution_touchpoint.touchpoint_sales_stage 
   FROM mart_crm_touchpoint
   LEFT JOIN mart_crm_attribution_touchpoint
     ON mart_crm_touchpoint.dim_crm_touchpoint_id = mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id
@@ -444,8 +443,7 @@
     touchpoint_base.is_mgp_channel_based,
     touchpoint_base.is_mgp_opportunity,
     touchpoint_base.time_decay_model_weight,
-    touchpoint_base.touchpoint_sales_stage,
-    touchpoint_base.pipeline_created_date AS touchpoint_pipeline_created_date
+    touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
   LEFT JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
@@ -575,7 +573,7 @@
     person_touchpoint_combined.is_mgp_opportunity,
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
-    person_touchpoint_combined.touchpoint_pipeline_created_date,
+  
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,
     opportunity_base.order_type,
@@ -614,7 +612,7 @@
     opportunity_base.pipeline_created_fiscal_quarter_name,
     opportunity_base.pipeline_created_fiscal_year,
     opportunity_base.day_of_fiscal_quarter_normalised AS pipeline_day_of_fiscal_quarter_normalised,
-    opportunity_base.day_of_fiscal_year_normalised, AS pipeline_day_of_fiscal_year_normalised,
+    opportunity_base.day_of_fiscal_year_normalised AS pipeline_day_of_fiscal_year_normalised,
     opportunity_base.current_day_of_fiscal_quarter_normalised,
     opportunity_base.report_area, -- to be used for opportunity / sales reporting 
     opportunity_base.report_geo,

@@ -20,7 +20,7 @@
     SUM(duo_enterprise_license_user_count)                                                 AS account_level_duo_enterprise_license_user_count,
     SUM(duo_enterprise_billable_user_count)                                                AS account_level_duo_enterprise_billable_user_count,
     SUM(duo_amazon_q_license_user_count)                                                   AS account_level_duo_amazon_q_license_user_count,
-    SUM(duo_amazon_q_billable_user_count)                                                  AS account_level_duo_amazon_q_billable_uamazon_q
+    SUM(duo_amazon_q_billable_user_count)                                                  AS account_level_duo_amazon_q_billable_user_count,
     DIV0(SUM(duo_pro_billable_user_count), SUM(duo_pro_license_user_count))                AS account_level_duo_pro_license_utilization,
     DIV0(SUM(duo_enterprise_billable_user_count), SUM(duo_enterprise_license_user_count))  AS account_level_duo_enterprise_license_utilization,
     DIV0(SUM(duo_amazon_q_billable_user_count), SUM(duo_amazon_q_license_user_count))      AS account_level_duo_amazon_q_license_utilization,

@@ -1657,8 +1657,6 @@ models:
   columns:
     - name: behavior_structured_event_pk
       description: '{{ doc("behavior_structured_event_pk") }}'
-    - name: behavior_structured_event_pk
-      description: '{{ doc("behavior_structured_event_pk") }}'
     - name: dim_behavior_event_sk
       description: '{{ doc("dim_behavior_event_sk") }}'
     - name: dim_app_release_major_minor_sk

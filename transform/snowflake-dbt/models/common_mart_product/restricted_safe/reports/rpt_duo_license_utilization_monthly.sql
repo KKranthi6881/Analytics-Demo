@@ -36,7 +36,7 @@ monthly_duo_seats AS (
             WHEN mart_arr_all.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
             WHEN mart_arr_all.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
             WHEN mart_arr_all.turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
-            ELSE 'error' 
+            ELSE 'error'
         END                                                            AS license_type,
         dim_crm_account.account_owner,
         dim_crm_account.parent_crm_account_geo,
@@ -187,7 +187,7 @@ final AS (
     FROM combined_duo_info
     LEFT JOIN duo_seat_assignments
         ON TO_CHAR(combined_duo_info.product_entity_id) = TO_CHAR(duo_seat_assignments.product_entity_id)
-        AND combined_duo_info.reporting_month = duo_seat_assignments.reporting_month = 
+        AND combined_duo_info.reporting_month = duo_seat_assignments.reporting_month
         AND combined_duo_info.add_on_name = duo_seat_assignments.add_on_type
         AND duo_seat_assignments.product_entity_id IS NOT NULL
     LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened

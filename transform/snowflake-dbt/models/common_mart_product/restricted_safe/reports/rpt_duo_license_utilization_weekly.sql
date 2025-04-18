@@ -11,7 +11,7 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
     ('dim_crm_account', 'dim_crm_account'),
-    ('wk_rpt_ai_gateway_events_flattened_with_features', 'wk_rpt_ai_gateway_events_flattened_with_features')
+    ('mart_behavior_structured_event_ai_gateway_flattened', 'mart_behavior_structured_event_ai_gateway_flattened')
 
     ])
 }},
@@ -109,9 +109,9 @@ dotcom_duo_info AS ( --CTE purpose is to get product info about .com namespaces 
         MAX(duo_tiers.d_seats)                                      AS duo_seats
     FROM duo_tiers
     LEFT JOIN dim_subscription
-        ON duo_tiers.dim_subscription_id = dim_subscription.dim_subscription_id
+        ON dim_subscription.dim_subscription_id = duo_tiers.dim_subscription_id
     LEFT JOIN mart_ping_instance
-        ON mart_ping_instance.ping_created_date_week = duo_tiers.reporting_week
+        ON duo_tiers.reporting_week = mart_ping_instance.ping_created_date_week
         AND mart_ping_instance.dim_installation_id = '8b52effca410f0a380b0fcffaa1260e7' -- installation id for Gitlab.com
         AND mart_ping_instance.is_last_ping_of_week = TRUE
     WHERE duo_tiers.product_deployment = 'GitLab.com'
@@ -168,18 +168,18 @@ final AS (
         combined_duo_info.dim_parent_crm_account_id,
         combined_duo_info.product_deployment,
         combined_duo_info.add_on_name,
-        combined_duo_info.clean_paired_tier                                                                AS paired_tier,
+        combined_duo_info.clean_paired_tier                                                                   AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
         combined_duo_info.is_duo_subscription_paid,
-        MAX(combined_duo_info.major_minor_version_id)                                                      AS major_minor_version_id,
-        ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                       AS paid_duo_seats,
-        ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                      AS count_seats_assigned,
-        ZEROIFNULL(COUNT(DISTINCT wk_rpt_ai_gateway_events_flattened_with_features.gitlab_global_user_id)) AS duo_active_users,
-        ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                           AS pct_usage_seat_utilization,
-        IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                 AS standard_pct_usage_seat_utilization,
-        ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                       AS pct_assignment_seat_utilization,
-        IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                       AS standard_pct_assignment_seat_utilization,
-        COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                         AS is_oss_or_edu_rate_plan,
+        MAX(combined_duo_info.major_minor_version_id)                                                         AS major_minor_version_id,
+        ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                          AS paid_duo_seats,
+        ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                         AS count_seats_assigned,
+        ZEROIFNULL(COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id)) AS duo_active_users,
+        ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                              AS pct_usage_seat_utilization,
+        IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                    AS standard_pct_usage_seat_utilization,
+        ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                          AS pct_assignment_seat_utilization,
+        IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                          AS standard_pct_assignment_seat_utilization,
+        COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                            AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,
         combined_duo_info.parent_crm_account_geo,
         combined_duo_info.parent_crm_account_sales_segment,
@@ -188,18 +188,18 @@ final AS (
         combined_duo_info.turn_on_cloud_licensing,
         combined_duo_info.license_type,
         ARRAY_AGG(DISTINCT combined_duo_info.product_entity_id) 
-            WITHIN GROUP (ORDER BY combined_duo_info.product_entity_id)                                    AS product_entity_array,
-        COUNT(DISTINCT combined_duo_info.product_entity_id)                                                AS count_product_entities
+            WITHIN GROUP (ORDER BY combined_duo_info.product_entity_id)                                       AS product_entity_array,
+        COUNT(DISTINCT combined_duo_info.product_entity_id)                                                   AS count_product_entities
     FROM combined_duo_info
     LEFT JOIN duo_seat_assignments
         ON TO_CHAR(duo_seat_assignments.product_entity_id) = TO_CHAR(combined_duo_info.product_entity_id)
-        AND duo_seat_assignments.reporting_month = combined_duo_info.reporting_month
-        AND duo_seat_assignments.add_on_type = combined_duo_info.add_on_name
+        AND combined_duo_info.reporting_month = duo_seat_assignments.reporting_month
+        AND combined_duo_info.add_on_name = duo_seat_assignments.add_on_type
         AND duo_seat_assignments.product_entity_id IS NOT NULL
-    LEFT JOIN wk_rpt_ai_gateway_events_flattened_with_features
-        ON combined_duo_info.product_entity_id = wk_rpt_ai_gateway_events_flattened_with_features.enabled_by_product_entity_id
-        AND combined_duo_info.product_deployment = wk_rpt_ai_gateway_events_flattened_with_features.enabled_by_product_deployment_type
-        AND DATE_TRUNC(WEEK, wk_rpt_ai_gateway_events_flattened_with_features.behavior_date)::DATE = combined_duo_info.reporting_week
+    LEFT JOIN mart_behavior_structured_event_ai_gateway_flattened
+        ON combined_duo_info.product_entity_id = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_entity_id
+        AND combined_duo_info.product_deployment = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_deployment_type
+        AND combined_duo_info.reporting_week = DATE_TRUNC(WEEK, mart_behavior_structured_event_ai_gateway_flattened.behavior_date)::DATE
     GROUP BY ALL
 
 )

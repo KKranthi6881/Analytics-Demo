@@ -1,3 +1,6 @@
+-- THIS MODEL WILL BE DEPRECATED
+-- PLEASE USE MART_BEHAVIOR_STRUCTURED_EVENT_AI_GATEWAY_FLATTENED INSTEAD
+
 {{ config(
     materialized="table",
     tags=["product", "mnpi_exception"],
@@ -70,7 +73,9 @@ sm_dedicated_duo_trials AS (
         THEN 'Duo Pro Trial'
       WHEN product_category_short = 'GitLab Duo Enterprise'
         THEN 'Duo Enterprise Trial'
-    END                                                                                          AS product_rate_plan_category_general,
+      WHEN product_category_short = 'GitLab Duo with Amazon Q'
+        THEN 'Duo with Amazon Q Trial'
+     END                                                                                         AS product_rate_plan_category_general,
     dim_product_detail.product_rate_plan_name,
     dim_subscription.dim_subscription_id_original,
     customers_db_trials.subscription_name                                                        AS enabled_by_sm_dedicated_duo_trial_subscription_name

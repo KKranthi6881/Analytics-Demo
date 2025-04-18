@@ -14,29 +14,44 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_crm_account', 'dim_crm_account'),
     ('dim_subscription', 'dim_subscription'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
     ('dim_crm_user', 'dim_crm_user'),
     ('fct_quote_item', 'fct_quote_item'),
     ('dim_quote', 'dim_quote'),
-    ('dim_crm_opportunity', 'dim_crm_opportunity'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('dim_order_type', 'dim_order_type'),
     ('dim_crm_user', 'dim_crm_user')
 ])}}
+
+, fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+)
+
+, dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
+)
 
 , opportunity_seats AS (
 
     SELECT
       dim_crm_opportunity.dim_crm_opportunity_id,
-      dim_crm_opportunity.dim_crm_account_id,
-      dim_crm_opportunity.stage_name,
-      fct_crm_opportunity.is_closed,
+      fct_crm_opportunity.dim_crm_account_id,
+      fct_crm_opportunity.stage_name,
+      dim_crm_opportunity_flags.is_closed,
       dim_crm_opportunity.order_type,
-      SUM(fct_quote_item.quantity)              AS quantity
+      SUM(fct_quote_item.quantity)   AS quantity
     FROM fct_quote_item
     INNER JOIN dim_crm_opportunity
       ON dim_crm_opportunity.dim_crm_opportunity_id = fct_quote_item.dim_crm_opportunity_id
     INNER JOIN fct_crm_opportunity
       ON fct_crm_opportunity.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+    INNER JOIN dim_crm_opportunity_flags
+      ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
     INNER JOIN dim_quote
       ON dim_quote.dim_quote_id = fct_quote_item.dim_quote_id
     INNER JOIN dim_product_detail
@@ -62,12 +77,14 @@
     SELECT
       fct_crm_opportunity.dim_crm_opportunity_id,
       fct_crm_opportunity.dim_crm_account_id,
-      dim_crm_opportunity.stage_name,
-      fct_crm_opportunity.is_closed,
+      fct_crm_opportunity.stage_name,
+      dim_crm_opportunity_flags.is_closed,
       dim_order_type.order_type_name,
       fct_crm_opportunity.net_arr,
       fct_crm_opportunity.arr_basis
     FROM fct_crm_opportunity
+    INNER JOIN dim_crm_opportunity_flags
+      ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
     INNER JOIN dim_order_type
       ON dim_order_type.dim_order_type_id = fct_crm_opportunity.dim_order_type_id
     INNER JOIN dim_crm_opportunity
@@ -542,15 +559,15 @@
       crm_account_lost_opp_net_arr + crm_account_lost_customer_arr                AS lost_arr,
 
       -- CRM Opportunity attributes
-      dim_crm_opportunity.stage_name                                              AS crm_opp_stage_name,
-      fct_crm_opportunity.is_closed                                               AS crm_opp_is_closed,
+      fct_crm_opportunity.stage_name                                              AS crm_opp_stage_name,
+      dim_crm_opportunity_flags.is_closed                                         AS crm_opp_is_closed,
       fct_crm_opportunity.close_date                                              AS crm_opp_close_date,
       dim_order_type.order_type_name                                              AS crm_opp_order_type,
       dim_order_type.order_type_grouped                                           AS crm_opp_order_type_grouped,
       primary_solution_architect.dim_crm_user_id                                  AS primary_solution_architect_id,
       primary_solution_architect.user_name                                        AS primary_solution_architect_user_name,
-      IFF(DATE_TRUNC('month', dim_crm_opportunity.subscription_end_date) >= DATE_TRUNC('month',CURRENT_DATE),
-        DATE_TRUNC('month', dim_crm_opportunity.subscription_end_date),
+      IFF(DATE_TRUNC('month', subscription_end_date.date_actual) >= DATE_TRUNC('month', CURRENT_DATE),
+        DATE_TRUNC('month', subscription_end_date.date_actual),
         NULL
       )                                                                           AS crm_opp_next_renewal_month,
       fct_crm_opportunity.net_arr                                                 AS crm_opp_net_arr,
@@ -583,15 +600,18 @@
     -- Opportunity Joins
     LEFT JOIN fct_crm_opportunity
       ON fct_crm_opportunity.dim_crm_opportunity_id = user_request.dim_crm_opportunity_id
+    LEFT JOIN dim_crm_opportunity_flags
+      ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
     LEFT JOIN dim_order_type
       ON dim_order_type.dim_order_type_id = fct_crm_opportunity.dim_order_type_id
     LEFT JOIN dim_crm_opportunity
       ON dim_crm_opportunity.dim_crm_opportunity_id = user_request.dim_crm_opportunity_id
+    LEFT JOIN dim_date AS subscription_end_date
+      ON fct_crm_opportunity.subscription_end_date_id = subscription_end_date.date_id
     LEFT JOIN opportunity_seats
       ON opportunity_seats.dim_crm_opportunity_id = user_request.dim_crm_opportunity_id
     LEFT JOIN dim_crm_user AS primary_solution_architect
       ON primary_solution_architect.dim_crm_user_id = dim_crm_opportunity.primary_solution_architect
-
 
 ), customer_value_scores AS (
 
@@ -721,7 +741,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@jpeguero",
-    updated_by="@michellecooper",
+    updated_by="@dnel",
     created_date="2021-10-22",
-    updated_date="2023-09-29",
+    updated_date="2025-03-20",
   ) }}

@@ -446,8 +446,8 @@ models:
         description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
-      - name: inactive_contact
-        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: is_no_longer_at_company
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -3482,16 +3482,58 @@ models:
     description: '{{ doc("dim_note") }}'
     columns:
       - name: dim_note_id
-        description: The unique identifier for each of the events.
+        description: '{{ doc("dim_note_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: author_id
+        description: '{{ doc("author_id") }}'
       - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: created_date_id
+        description: '{{ doc("created_date_id") }}'
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
       - name: is_system
         description: boolean flag allowing us to identify if a note is automatically created by the system or if it is a user's action
+      - name: is_system_note
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position_number
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: action_type
+        description: '{{ doc("action_type") }}'
       - name: is_deleted
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
@@ -5513,7 +5555,7 @@ models:
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
       - name: it_spend
-        description: The size of the IT budget for the account
+        description: The size of the IT budget for the account. This is populated by a 3rd party data enrichment service (HG Insights). The specific numbers repeat sometimes if we have numerous duplicate accounts in Salesforce, and they sometimes repeat on multiple accounts within a hierarchy.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -5916,7 +5958,7 @@ models:
           - name: next_steps
             description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
           - name: auto_renewal_status
-            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+            description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
           - name: qsr_notes
             description: '{{ doc("qsr_notes") }}'
           - name: qsr_status  
@@ -6000,8 +6042,6 @@ models:
           description: List of products purchased in the opportunity
         - name: intended_product_tier
           description: '{{ doc("intended_product_tier") }}'
-        - name: probability
-          description: The probability of closing the opportunity successfully
         - name: opportunity_health
           description: Health assessment of the opportunity
         - name: risk_type
@@ -7010,7 +7050,9 @@ models:
           description: Total churned or contraction net ARR.
         - name: forecasted_churn_for_clari
           description: '{{ doc("forecasted_churn_for_clari") }}'
-        
+        - name: probability
+          description: The probability of closing the opportunity successfully
+          
         # Incremental and Ratio Metrics
         - name: iacv
           description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HJpyB) with the help text "For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null."
@@ -11728,6 +11770,8 @@ models:
         description: '{{ doc("gcp_sku_id") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: invoice_month
         description: Month the GCP line item was invoiced
       - name: usage_start_time

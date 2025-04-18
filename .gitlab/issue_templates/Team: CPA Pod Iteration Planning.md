@@ -12,6 +12,7 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
 | @lisvinueza |  |  |
+| @pempey |  |  |
 | @juwong (optional) |  |  |
 
 # Capacity
@@ -24,15 +25,17 @@ How many points do you expect to complete next iteration? Use the above section 
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
 | @lisvinueza |  |  |
+| @pempey |  |  |
 
-# Planned work
+# Open Issues
 
 ### AEs
+
 ```glql
 display: table
 fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x and state = opened
 ```
 
 ### DEs
@@ -40,7 +43,24 @@ query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Tea
 display: table
 fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x and state = opened
+```
+
+# Closed Issues
+
+```glql
+display: table
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+limit: 20
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x and state = closed
+```
+
+### DEs
+```glql
+display: table
+fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+limit: 20
+query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x and state = closed
 ```
 
 # Personal development
@@ -53,6 +73,7 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @michellecooper |  |  |
 | @utkarsh060 |  |  |
 | @lisvinueza |  |  |
+| @pempey |  |  |
 
 Please leave any questions, comments, or concerns in the comments.
 

@@ -489,36 +489,20 @@ final AS (
     base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
 
     -- opportunity attributes
+
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
-        THEN '1 - Small (<5k)'
-      WHEN net_arr >= 5000 AND net_arr < 25000
-        THEN '2 - Medium (5k - 25k)'
-      WHEN net_arr >= 25000 AND net_arr < 100000
-        THEN '3 - Big (25k - 100k)'
-      WHEN net_arr >= 100000
-        THEN '4 - Jumbo (>100k)'
+        THEN '1. $0-$5K'
+      WHEN net_arr >= 5000 AND net_arr < 30000
+        THEN '2. $5K-$30K'
+      WHEN net_arr >= 30000 AND net_arr < 100000
+        THEN '3. $30K-$100K'
+      WHEN net_arr >= 100000 AND net_arr < 300000
+        THEN '4. $100K-$300K'
+      WHEN net_arr >= 300000 
+        THEN '5. $300K+'
       ELSE 'Other'
-    END                                                                                               AS deal_size,
-    CASE
-      WHEN net_arr > 0 AND net_arr < 1000
-        THEN '1. (0k -1k)'
-      WHEN net_arr >= 1000 AND net_arr < 10000
-        THEN '2. (1k - 10k)'
-      WHEN net_arr >= 10000 AND net_arr < 50000
-        THEN '3. (10k - 50k)'
-      WHEN net_arr >= 50000 AND net_arr < 100000
-        THEN '4. (50k - 100k)'
-      WHEN net_arr >= 100000 AND net_arr < 250000
-        THEN '5. (100k - 250k)'
-      WHEN net_arr >= 250000 AND net_arr < 500000
-        THEN '6. (250k - 500k)'
-      WHEN net_arr >= 500000 AND net_arr < 1000000
-        THEN '7. (500k-1000k)'
-      WHEN net_arr >= 1000000
-        THEN '8. (>1000k)'
-      ELSE 'Other'
-    END                                                                                               AS calculated_deal_size,
+    END                                                                                               AS deal_size_bucket,
     CASE
       WHEN net_arr > -5000
         THEN '1. < 5k'

@@ -33,22 +33,20 @@ weekly_duo_seats AS (
         SUM(mart_arr_all_weekly.quantity)                                    AS d_seats,
         SUM(mart_arr_all_weekly.arr)                                         AS duo_arr,
         IFF(SUM(mart_arr_all_weekly.arr) > 0, TRUE, FALSE)                   AS is_duo_subscription_paid,
-        dim_subscription.turn_on_cloud_licensing,
+        mart_arr_all.turn_on_cloud_licensing,
         CASE 
-            WHEN dim_subscription.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
-            WHEN dim_subscription.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
-            WHEN dim_subscription.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
-            WHEN dim_subscription.turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
-            ELSE 'error' 
-        END AS license_type,
+            WHEN mart_arr_all.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'
+            WHEN mart_arr_all.turn_on_cloud_licensing = 'No' THEN 'Legacy License File'
+            WHEN mart_arr_all.turn_on_cloud_licensing = 'Yes' THEN 'Standard Cloud License'
+            WHEN mart_arr_all.turn_on_cloud_licensing = '' THEN 'Standard Cloud License'
+            ELSE 'error'
+        END                                                                  AS license_type,
         dim_crm_account.account_owner,
         dim_crm_account.parent_crm_account_geo,
         dim_crm_account.parent_crm_account_sales_segment,
         dim_crm_account.parent_crm_account_industry,
         dim_crm_account.technical_account_manager
     FROM mart_arr_all_weekly
-    LEFT JOIN dim_subscription
-        ON mart_arr_all_weekly.dim_subscription_id = dim_subscription.dim_subscription_id
     LEFT JOIN dim_crm_account
         ON mart_arr_all_weekly.dim_crm_account_id = dim_crm_account.dim_crm_account_id
     WHERE mart_arr_all_weekly.arr_week BETWEEN '2024-02-18' AND CURRENT_DATE -- first duo pro arr

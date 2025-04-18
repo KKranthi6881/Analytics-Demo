@@ -2,7 +2,7 @@
     ('driveload_financial_metrics_program_phase_1_source','driveload_financial_metrics_program_phase_1_source'),
     ('dim_date','dim_date'),
     ('mart_arr_snapshot_model','mart_arr_snapshot_model'),
-    ('mart_arr','mart_arr_snapshot_bottom_up'),
+    ('mart_arr_snapshot_bottom_up','mart_arr_snapshot_bottom_up'),
     ('mart_arr_current', 'mart_arr')
 ]) }},
 
@@ -26,6 +26,19 @@ dim_date_actual AS (
           OR date_actual = DATEADD('month', -1, max_snapshot_date)
       ELSE date_actual = max_snapshot_date
     END
+
+),
+
+snapshot_dates AS (
+  --Use the 8th calendar day before 2024-03-01 and 5th calendar day after to snapshot ARR, Licensed Users, and Customer Count Metrics
+  SELECT DISTINCT
+    first_day_of_month,
+    CASE WHEN first_day_of_month < '2024-03-01'
+        THEN snapshot_date_fpa
+      ELSE snapshot_date_fpa_fifth
+    END AS snapshot_date_fpa
+  FROM dim_date
+  ORDER BY 1 DESC
 
 ),
 
@@ -203,19 +216,6 @@ phase_one AS (
 
 ),
 
-snapshot_dates AS (
-  --Use the 8th calendar day before 2024-03-01 and 5th calendar day after to snapshot ARR, Licensed Users, and Customer Count Metrics
-  SELECT DISTINCT
-    first_day_of_month,
-    CASE WHEN first_day_of_month < '2024-03-01'
-        THEN snapshot_date_fpa
-      ELSE snapshot_date_fpa_fifth
-    END AS snapshot_date_fpa
-  FROM dim_date
-  ORDER BY 1 DESC
-
-),
-
 parent_cohort_month_snapshot AS (
 
   SELECT
@@ -355,7 +355,7 @@ edu_subscriptions AS (
     related charges to fill in the historical data.
     */
   SELECT DISTINCT subscription_name
-  FROM mart_arr
+  FROM mart_arr_snapshot_bottom_up
   WHERE product_rate_plan_name LIKE '%EDU%'
     AND arr_month <= '2022-07-01'
 

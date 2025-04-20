@@ -1074,8 +1074,8 @@ models:
         - name: decision_maker_persona_cnt
         - name: admin_persona_cnt
         - name: healthy_personas_cnt
-    - name: wk_gs_sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k
-      description: '{{ doc("wk_gs_sf_1_i_0025_dxe_6_kkg_8_jcv_1_ibzm_5_harjdqsio_1_m_2_k") }}'
+    - name: wk_gs_csat_survey_flattened
+      description: '{{ doc("wk_gs_csat_survey_flattened") }}'
       columns:
         - name: gsid
         - name: _fivetran_deleted

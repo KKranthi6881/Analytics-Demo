@@ -123,5 +123,5 @@ For example: to retrieve analytics on Program Participant Activities through Rep
 {% enddocs %}
 
 {%docs csat_survey_flattened%}
-This object is used to gain insights and build dashboards on CSAT responses from cutomers.
+This object is used to gain insights and build dashboards on CSAT survey responses from cutomers.
 {% enddocs %}

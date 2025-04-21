@@ -190,6 +190,8 @@ WITH zuora_product AS (
           THEN 'Duo Pro'
         WHEN product_rate_plan_category ILIKE '%Duo Enterprise%'
           THEN 'Duo Enterprise'
+        WHEN product_rate_plan_category ILIKE '%Duo with Amazon Q%'
+          THEN 'Duo with Amazon Q'
         ELSE NULL
       END                                                                             AS assignable_feature_set
     FROM joined

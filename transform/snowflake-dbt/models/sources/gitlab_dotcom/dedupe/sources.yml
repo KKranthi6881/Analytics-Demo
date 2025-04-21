@@ -444,6 +444,11 @@ sources:
           error_after: { count: 7, period: day }
       - name: container_expiration_policies
         identifier: gitlab_db_container_expiration_policies
+      - name: compliance_framework_security_policies
+        identifier: gitlab_db_compliance_framework_security_policies
+        freshness:
+          warn_after: {count: 7, period: day}
+          error_after: {count: 15, period: day}
       - name: compliance_management_frameworks
         identifier: gitlab_db_compliance_management_frameworks
         freshness:

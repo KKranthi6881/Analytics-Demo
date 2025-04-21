@@ -177,6 +177,7 @@ WITH zuora_product AS (
           '%Basic%',
           '%Bronze%',
           '%Starter%',
+          '%Silver%',
           '%Premium%',
           '%Ultimate%',
           '%Dedicated%',

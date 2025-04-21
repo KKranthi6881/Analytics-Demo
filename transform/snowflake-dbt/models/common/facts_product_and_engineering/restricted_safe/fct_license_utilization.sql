@@ -34,11 +34,11 @@ zuora_base AS (
 
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS report_date,
+    prep_charge_mrr_daily.dim_subscription_id,
     prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
     prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
-    prep_charge_mrr_daily.dim_product_detail_id,
     prep_product_detail.assignable_feature_set,
-    prep_charge_mrr_daily.quantity                                                                                                                     AS license_users,
+    SUM(prep_charge_mrr_daily.quantity)                                                                                                                AS license_users
   FROM prep_charge_mrr_daily
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
@@ -98,6 +98,8 @@ zuora_base AS (
         THEN 'Duo Pro'
       WHEN TRIM(unnest.value['add_on_type'], '"') = 'duo_enterprise'
         THEN 'Duo Enterprise'
+       WHEN TRIM(unnest.value['add_on_type'], '"') = 'duo_amazon_q'
+        THEN 'Duo with Amazon Q'
       ELSE TRIM(unnest.value['add_on_type'], '"')
     END                                                                 AS assignable_feature_set,
     unnest.value['assigned_seats']                                      AS active_user_count,
@@ -167,6 +169,7 @@ service_ping_base AS (
 
   SELECT
     ping_created_at::DATE                    AS report_date,
+    dim_subscription_id,
     dim_installation_id,
     'Duo Enterprise'                         AS assignable_feature_set,
     duo_enterprise_purchased_seats           AS license_users,
@@ -182,6 +185,7 @@ service_ping_base AS (
 
   SELECT
     ping_created_at::DATE                    AS report_date,
+    dim_subscription_id,
     dim_installation_id,
     'Duo Pro'                                AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
@@ -193,10 +197,27 @@ service_ping_base AS (
       OR duo_pro_assigned_seats IS NOT NULL
     )
 
+  -- UNION ALL
+
+  -- SELECT
+  --   ping_created_at::DATE                    AS report_date,
+  --   dim_subscription_id,
+  --   dim_installation_id,
+  --   'Duo with Amazon Q'                      AS assignable_feature_set,
+  --   duo_pro_purchased_seats                  AS license_users,
+  --   duo_pro_assigned_seats                   AS billable_users
+  -- FROM most_recent_installation_ping
+  -- WHERE dim_installation_id IS NOT NULL
+  --   AND (
+  --     duo_amazon_q_purchased_seats IS NOT NULL
+  --     OR duo_amazon_q_assigned_seats IS NOT NULL
+  --   )
+
   UNION ALL
 
   SELECT
     ping_created_at::DATE                    AS report_date,
+    dim_subscription_id,
     dim_installation_id,
     'GitLab'                                 AS assignable_feature_set,
     license_user_count                       AS license_users,
@@ -246,6 +267,7 @@ sm_dedicated_duo_trials AS (
 
   SELECT DISTINCT
     map_installation_subscription_product.dim_installation_id::VARCHAR                            AS dim_installation_id,
+    map_installation_subscription_product.dim_subscription_id,
     TRIM(SPLIT_PART(SPLIT_PART(prep_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_category,
     customers_db_trials.start_date::DATE                                                          AS trial_start_date,
     customers_db_trials.end_date::DATE                                                            AS trial_end_date,    
@@ -263,7 +285,7 @@ sm_dedicated_duo_trials AS (
 
 joined AS (
 
-  SELECT
+  SELECT DISTINCT
     COALESCE(
       zuora_base.report_date,
       dotcom_assignment_base.report_date,
@@ -282,7 +304,11 @@ joined AS (
       dotcom_assignment_base.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
-    zuora_base.dim_product_detail_id,
+    COALESCE(
+      zuora_base.dim_subscription_id,
+      seat_link_base.dim_subscription_id,
+      service_ping_base.dim_subscription_id
+    )::VARCHAR                                                                 AS dim_subscription_id,
 
     -- License Users
     COALESCE(
@@ -311,10 +337,12 @@ joined AS (
     ON zuora_base.report_date = seat_link_base.report_date
       AND zuora_base.dim_installation_id = seat_link_base.dim_installation_id
         AND zuora_base.assignable_feature_set = seat_link_base.assignable_feature_set
+          AND zuora_base.dim_subscription_id = seat_link_base.dim_subscription_id
   FULL OUTER JOIN service_ping_base
     ON COALESCE(zuora_base.report_date, seat_link_base.report_date) = service_ping_base.report_date
       AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id
-        AND zuora_base.assignable_feature_set = service_ping_base.assignable_feature_set
+        AND COALESCE(zuora_base.assignable_feature_set, seat_link_base.assignable_feature_set) = service_ping_base.assignable_feature_set
+          AND COALESCE(zuora_base.dim_subscription_id, seat_link_base.dim_subscription_id) = service_ping_base.dim_subscription_id
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.report_date = dotcom_assignment_base.report_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
@@ -326,9 +354,21 @@ SELECT
   joined.report_date,
   joined.dim_installation_id,
   joined.dim_namespace_id,
-  prep_namespace.namespace_is_internal,
-  joined.assignable_feature_set,
-  joined.dim_product_detail_id,
+  joined.dim_subscription_id,
+  IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                AS namespace_is_internal,
+  CASE joined.assignable_feature_set
+    WHEN 'Duo Enterprise'
+      THEN 'DUO_ENTERPRISE'
+    WHEN 'Duo Pro'
+      THEN 'DUO_PRO'
+    WHEN 'Duo with Amazon Q'
+      THEN 'DUO_AMAZON_Q'
+    WHEN 'GitLab'
+      THEN 'GITLAB'
+    WHEN 'Enterprise Agile Planning'
+      THEN 'ENTERPRISE_AGILE_PLANNING'
+    ELSE joined.assignable_feature_set
+  END                                                                                   AS assignable_feature_set,
   CASE
     WHEN EXISTS (
       SELECT 1
@@ -346,7 +386,7 @@ SELECT
         AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
     ) THEN TRUE
     ELSE FALSE
-  END AS is_duo_pro_trial,
+  END                                                                                 AS is_duo_pro_trial,
 
   CASE
     WHEN EXISTS (
@@ -365,10 +405,11 @@ SELECT
         AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
     ) THEN TRUE
     ELSE FALSE
-  END AS is_duo_enterprise_trial,
+  END                                                                               AS is_duo_enterprise_trial,
   joined.license_users,
   joined.billable_users
 
 FROM joined
 LEFT JOIN prep_namespace
   ON joined.dim_namespace_id = prep_namespace.dim_namespace_id
+WHERE report_date <= CURRENT_DATE

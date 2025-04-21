@@ -152,3 +152,75 @@ This model provides account-level tracking of code suggestion activity across Gi
 This model tracks CI/CD compute minutes usage on GitLab.com by namespace (group or user) on a monthly basis. It aggregates pipeline activity data to calculate compute minutes used, applying appropriate cost factors based on runner machine types. The model includes information about quota limits based on subscription plan, purchased additional minutes, and usage patterns. This workspace model is used for analyzing CI/CD resource consumption, understanding quota utilization, and tracking pipeline execution patterns.
 
 {% enddocs %}
+
+
+{% docs wk_unify_ai_reporting %}
+
+This model provides a unified view of AI feature usage metrics across GitLab's products, analyzing user interactions with various AI capabilities. It combines data from behavioral events and structures it for reporting on Daily Active Users (DAU), Weekly Active Users (WAU), and Monthly Active Users (MAU). The model segments usage by plan type, internal vs. external users, client type, and specific AI features to support comprehensive analysis. This workspace model supports AI adoption tracking, usage pattern analysis, and feature performance evaluation across the GitLab ecosystem.
+
+
+{% enddocs %}
+
+
+{% docs wk_navigation_metrics_monthly %}
+
+This model tracks monthly usage metrics for GitLab's navigation interface, particularly focusing on comparing the old and new navigation designs. It analyzes user behavior data to measure adoption and engagement with the navigation systems by counting users, sessions, and pageviews aggregated by month. The model calculates important ratios such as percentage of users on each navigation design and the proportion of navigation interactions to total sessions. This incremental model is used to monitor navigation feature adoption and performance over time, supporting UI design decisions and product improvements.
+
+
+{% enddocs %}
+
+
+{% docs wk_navigation_page_views_daily %}
+
+This model tracks daily page view metrics that analyze how users navigate through the GitLab application, comparing old and new navigation interfaces. It identifies page views that originate from navigation interactions versus those from other sources (bookmarks, direct URLs, search, etc.). The model calculates the percentage of navigation-driven versus direct page views, helping assess the effectiveness of the navigation system. This incremental model supports detailed analysis of navigation patterns and user flow through the application on a day-by-day basis.
+
+
+{% enddocs %}
+
+
+{% docs wk_navigation_metrics_weekly %}
+
+This model tracks weekly usage metrics for GitLab's navigation interface, particularly focusing on comparing the old and new navigation designs. It analyzes user behavior data to measure adoption and engagement with the navigation systems by counting users, sessions, and pageviews. The model calculates important ratios such as percentage of users on each navigation design and the proportion of navigation interactions to total sessions. This incremental model is used to monitor navigation feature adoption and performance over time, supporting UI design decisions and product improvements.
+
+
+{% enddocs %}
+
+
+{% docs wk_gitlab_dotcom_verify_snowplow_events %}
+
+This model tracks user interactions with GitLab's CI/CD verification features on GitLab.com, combining page view and structured event data. It captures metrics related to pipeline editor usage, pipeline search and filtering activities, and CI catalog interactions. The model organizes events by namespace, project, and subscription plan, enabling analysis across different customer segments. This workspace model supports product usage analysis for the Verify stage, helping to understand user engagement with CI/CD interfaces and tools.
+
+
+{% enddocs %}
+
+
+{% docs wk_gitlab_dotcom_package_events %}
+
+This model tracks GitLab package registry and container registry events on GitLab.com, capturing user interactions with package repositories. It combines structured event data and page view data related to package and container registry usage, categorized by action type and user context. The model organizes events by namespace, project, and user, enabling analysis of how customers use GitLab's package and container registry features. This workspace model supports product usage analysis, feature adoption tracking, and understanding packaging workflows across different subscription tiers.
+
+
+{% enddocs %}
+
+
+{% docs wk_ai_users_list %}
+
+This model identifies and tracks namespace-level usage of GitLab AI features, focusing on both Duo Chat and Code Suggestions. It combines behavioral event data, namespace information, and subscription data to provide visibility into AI feature adoption and usage patterns. The model tracks key metrics like user counts and event counts for each AI feature, segmented by namespace, and identifies which namespaces are using both features. This workspace model supports AI adoption analysis, feature usage tracking, and can help identify potential upsell opportunities based on trial usage patterns.
+
+
+{% enddocs %}
+
+
+{% docs wk_ci_cd_metrics_monthly %}
+
+This model provides monthly aggregated CI/CD usage metrics for GitLab installations across different deployment types and product tiers. It calculates Unique Monthly Active Users (UMAU) and Stage Monthly Active Users (SMAU) metrics for CI/CD-related stages including Verify, Package, and Deploy. The model combines these metrics into Continuous Monthly Active Users (CMAU), which represents users actively using any CI/CD feature in GitLab. This workspace model supports product usage analysis, feature adoption tracking, and provides key inputs for business metrics dashboards.
+
+
+{% enddocs %}
+
+
+{% docs wk_namespace_attributes_and_ptp_score_change %}
+
+This model tracks changes in Product-to-Paid (PTP) scores for GitLab.com namespaces over time, alongside key namespace attributes. It combines namespace onboarding information with PTP scoring data to monitor score improvements or decreases between scoring periods. The model aggregates data by month, visibility level, and various namespace attributes to make the resulting dataset manageable for analysis. This workspace model supports conversion analysis, namespace health tracking, and identification of factors that may influence conversion to paid subscriptions.
+
+
+{% enddocs %}

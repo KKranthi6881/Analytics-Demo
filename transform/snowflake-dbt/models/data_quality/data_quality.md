@@ -28,3 +28,9 @@ A table that holds the name along with the purpose and release information of al
 
 {% enddocs %}
 
+{% docs stale_dev_db_tables %}
+
+This model identifies stale tables in developer databases within Snowflake that haven't been altered for at least 80 days. It joins information from Snowflake databases, tables, and users sources to identify tables owned by individual developers rather than system accounts. The model helps with data governance by tracking unused or abandoned developer tables that may be candidates for cleanup. Each record contains detailed information about the table, its creation and last altered dates, and links to the GitLab team member who owns it.
+
+
+{% enddocs %}

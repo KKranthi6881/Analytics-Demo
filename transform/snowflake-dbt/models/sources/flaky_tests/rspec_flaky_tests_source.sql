@@ -15,9 +15,10 @@ final AS (
     payload:description::VARCHAR                AS description,
     payload:filename::VARCHAR                   AS filename,
     payload:gitlab_project_id::NUMBER           AS gitlab_project_id,
-    payload:group_label::VARCHAR                AS group_label,
+    payload:product_group::VARCHAR              AS product_group,
     payload:hash::VARCHAR                       AS hash,
     payload:issue_url::VARCHAR                  AS issue_url,
+    payload:id::VARCHAR                         AS id,
     payload:job_id::NUMBER                      AS job_id,
     payload:job_web_url::VARCHAR                AS job_web_url,
     payload:pipeline_id::NUMBER                 AS pipeline_id,
@@ -26,7 +27,7 @@ final AS (
     payload:stacktrace::VARCHAR                 AS stacktrace,
     payload:test_level::VARCHAR                 AS test_level,
     uploaded_at                                 AS uploaded_at,
-    {{ dbt_utils.generate_surrogate_key(['category_label', 'created_at', 'description', 'filename', 'gitlab_project_id', 'group_label', 'hash', 'issue_url', 'job_id', 'job_web_url', 'pipeline_id', 'pipeline_ref', 'pipeline_web_url', 'stacktrace', 'test_level', 'uploaded_at']) }} AS combined_composite_keys
+    {{ dbt_utils.generate_surrogate_key(['category_label', 'created_at', 'description', 'filename', 'gitlab_project_id', 'id', 'product_group', 'hash', 'issue_url', 'job_id', 'job_web_url', 'pipeline_id', 'pipeline_ref', 'pipeline_web_url', 'stacktrace', 'test_level', 'uploaded_at']) }} AS combined_composite_keys
   FROM source
 )
 

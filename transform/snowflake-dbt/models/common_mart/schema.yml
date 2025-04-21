@@ -1647,6 +1647,13 @@ models:
       
 - name: mart_behavior_structured_event_ai_gateway_flattened
   description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
+  data_tests:
+    - dbt_utils.unique_combination_of_columns:
+        combination_of_columns:
+          - behavior_structured_event_pk
+          - enabled_by_namespace_id
+        config:
+            where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
   columns:
     - name: behavior_structured_event_pk
       description: '{{ doc("behavior_structured_event_pk") }}'

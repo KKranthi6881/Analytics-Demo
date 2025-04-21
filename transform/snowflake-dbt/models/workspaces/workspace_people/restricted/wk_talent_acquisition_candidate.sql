@@ -24,7 +24,7 @@ candidate AS (
     c1.is_candidate_migrated,
     c1.is_candidate_private,
     c2.first_name,
-    c2.last_name,
+    c2.last_name
   FROM greenhouse_candidates_source AS c1
   LEFT JOIN candidates_raw AS c2 ON c1.candidate_id = c2.id
 ),

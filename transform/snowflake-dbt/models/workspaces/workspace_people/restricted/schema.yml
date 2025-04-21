@@ -276,6 +276,7 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
+      - name: candidate_preferred_name
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at

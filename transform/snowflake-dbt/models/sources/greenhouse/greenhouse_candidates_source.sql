@@ -8,7 +8,9 @@ WITH source as (
     SELECT
             --keys
             id::NUMBER              AS candidate_id,
-
+            first_name::varchar     AS candidate_first_name,
+            last_name::varchar      AS candidate_last_name,
+            preferred_name          AS candidate_preferred_name,
             --info
             company::varchar        AS candidate_company,
             title::varchar          AS candidate_title,

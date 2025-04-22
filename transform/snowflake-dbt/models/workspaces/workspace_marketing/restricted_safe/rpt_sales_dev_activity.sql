@@ -53,9 +53,6 @@ snapshot_dates_qtd AS (
     dim_crm_account_daily_snapshot.six_sense_account_buying_stage,
     dim_crm_account_daily_snapshot.snapshot_date
   FROM dim_crm_account_daily_snapshot
-  INNER JOIN snapshot_dates
-    ON dim_crm_account_daily_snapshot.snapshot_date = snapshot_dates.date_day
-
 ),
 
 opportunity_snapshot_base AS (

@@ -467,16 +467,6 @@
             ELSE full_name_prep
         END AS full_name,
         CASE 
-          WHEN crm_person.dim_crm_account_id IS NOT NULL
-            THEN crm_person.dim_crm_account_id
-          WHEN marketo_person.dim_crm_account_id IS NOT NULL
-            THEN marketo_person.dim_crm_account_id
-          WHEN customer_dot_person.dim_crm_account_id IS NOT NULL
-            THEN customer_dot_person.dim_crm_account_id
-          WHEN gainsight_person.dim_crm_account_id IS NOT NULL
-            THEN gainsight_person.dim_crm_account_id
-        END AS dim_crm_account_id,
-        CASE 
           WHEN crm_person.created_date IS NOT NULL
             THEN crm_person.created_date
           WHEN marketo_person.created_date IS NOT NULL
@@ -589,7 +579,6 @@
             THEN rally_person.is_opted_out
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
-        crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
         crm_person.is_zoominfo_enriched AS is_zoominfo_enriched_sfdc,
         crm_person.is_cognism_enriched AS is_cognism_enriched_sfdc,
@@ -602,15 +591,12 @@
         crm_person.cognism_city AS cognism_city_sfdc,
         crm_person.cognism_country AS cognism_country_sfdc,
         crm_person.cognism_state AS cognism_state_sfdc,
-        marketo_person.dim_marketo_person_id,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
-        commonroom_person.commonroom_id,
         IFF(commonroom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_commonroom,
         gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
-        zuora_person.zuora_contact_id,
         zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
         customer_dot_person.customer_dot_person_id,
@@ -620,9 +606,6 @@
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
-        gainsight_person.gainsight_person_id,
-        gainsight_person.gainsight_company_id,
-        gainsight_person.gainsight_company_id,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,

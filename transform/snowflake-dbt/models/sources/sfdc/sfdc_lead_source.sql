@@ -128,6 +128,7 @@ renamed AS (
     high_priority_timestamp__c AS high_priority_datetime,
     numberofemployees AS number_of_employees,
     company_address_country__c AS company_address_country,
+    inactive_lead__c AS inactive_lead,
     ptp_score_date__c AS ptp_score_date,
     ptp_score_group__c AS ptp_score_group,
     pql_product_qualified_lead__c AS is_product_qualified_lead,

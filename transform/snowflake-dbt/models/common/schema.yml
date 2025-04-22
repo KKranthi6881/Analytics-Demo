@@ -446,8 +446,8 @@ models:
         description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
-      - name: inactive_contact
-        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: is_no_longer_at_company
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -11770,6 +11770,8 @@ models:
         description: '{{ doc("gcp_sku_id") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: invoice_month
         description: Month the GCP line item was invoiced
       - name: usage_start_time

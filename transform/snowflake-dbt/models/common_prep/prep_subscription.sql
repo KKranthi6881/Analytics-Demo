@@ -58,7 +58,7 @@ joined AS (
     zuora_subscription.renewal_term_period_type,
     zuora_subscription.eoa_starter_bronze_offer_accepted,
     CASE
-      WHEN prep_billing_account_user.is_integration_user = 1
+      WHEN prep_billing_account_user.is_self_service_integration_user = 1
         THEN 'Self-Service'
       ELSE 'Sales-Assisted'
     END                                                                                                                                                                                           AS subscription_sales_type,

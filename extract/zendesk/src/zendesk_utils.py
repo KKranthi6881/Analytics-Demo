@@ -25,7 +25,7 @@ UPLOAD_THRESHOLD = (
     30000  # Number of records to accumulate before uploading to Snowflake
 )
 MAX_EMPTY_PAGES = 3  # Maximum number of consecutive empty pages before stopping
-SCHEMA_NAME = "zendesk"
+SCHEMA_NAME = "zendesk_custom_extract"
 
 
 def get_logger(name: str) -> logging.Logger:
@@ -130,10 +130,6 @@ def get_time_filter(
     # Convert to Unix timestamp for Incremental API
     start_timestamp = int(start_time.timestamp())
     end_timestamp = int(end_time.timestamp())
-
-    # Also create string versions for logging (not returned, as return type is fixed to (int, int))
-    start_time_str = start_time.strftime("%Y-%m-%dT%H:%M:%SZ")
-    end_time_str = end_time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     return start_timestamp, end_timestamp
 

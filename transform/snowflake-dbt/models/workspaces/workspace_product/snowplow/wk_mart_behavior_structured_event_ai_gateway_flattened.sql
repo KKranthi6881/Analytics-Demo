@@ -1,3 +1,6 @@
+-- THIS MODEL WILL BE DEPRECATED
+-- PLEASE USE MART_BEHAVIOR_STRUCTURED_EVENT_AI_GATEWAY_FLATTENED INSTEAD
+
 {{ config(
     materialized="table",
     tags=["product", "mnpi_exception"],
@@ -15,13 +18,28 @@
     ('map_installation_subscription_product','map_installation_subscription_product'),
     ('dim_product_detail', 'dim_product_detail'),
     ('dim_crm_account', 'dim_crm_account'),
-    ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
     ('prep_trial', 'prep_trial'),
     ('dim_subscription', 'dim_subscription'),
     ('customers_db_trials', 'customers_db_trials'),
     ('dim_ai_gateway_unit_primitives', 'dim_ai_gateway_unit_primitives')
     ])
 }},
+
+prep_namespace_order_trial AS (
+
+  SELECT 
+    trial_type,
+    order_start_date, 
+    dim_namespace_id,
+    CASE
+      WHEN prep_namespace_order_trial.trial_type = 2
+        THEN 'Duo Pro Trial'
+      WHEN prep_namespace_order_trial.trial_type IN (3, 5, 6)
+        THEN 'Duo Enterprise Trial'
+    END                                              AS product_rate_plan_category_general
+  FROM {{ref('prep_namespace_order_trial')}}
+
+),
 
 up_events AS (
 
@@ -90,14 +108,9 @@ dotcom_duo_trials AS (
 
   SELECT DISTINCT
     dim_namespace.dim_namespace_id,
-    CASE
-      WHEN prep_namespace_order_trial.trial_type = 2
-        THEN 'Duo Pro Trial'
-      WHEN prep_namespace_order_trial.trial_type IN (3, 5, 6)
-        THEN 'Duo Enterprise Trial'
-    END                                         AS product_rate_plan_category_general,
-    prep_namespace_order_trial.order_start_date AS trial_start_date,
-    MAX(prep_trial.trial_end_date)              AS latest_trial_end_date
+    ARRAY_UNIQUE_AGG(product_rate_plan_category_general) AS product_rate_plan_category_general,
+    MIN(prep_namespace_order_trial.order_start_date)     AS earliest_trial_start_date,
+    MAX(prep_trial.trial_end_date)                       AS latest_trial_end_date
   FROM prep_namespace_order_trial
   LEFT JOIN prep_trial
     ON prep_namespace_order_trial.dim_namespace_id = prep_trial.dim_namespace_id
@@ -106,7 +119,7 @@ dotcom_duo_trials AS (
   INNER JOIN dim_namespace
     ON prep_namespace_order_trial.dim_namespace_id = dim_namespace.dim_namespace_id
   WHERE prep_namespace_order_trial.trial_type IN (2, 3, 5, 6)
-  GROUP BY ALL
+  GROUP BY 1
 
 ),
 
@@ -442,7 +455,7 @@ joined AS (
       AND flattened_with_installation_id.behavior_at::DATE = add_on_installation_sub_product.date_actual::DATE
   LEFT JOIN dotcom_duo_trials
     ON flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
-      AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.trial_start_date
+      AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.earliest_trial_start_date
       AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id

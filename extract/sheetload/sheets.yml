@@ -393,3 +393,7 @@ sheets:
     owner: '@mxiao-gitlab'
     tabs:
       - crowdin_translation_contributions
+  - name: static_targets_web_direct_fy26
+    owner: '@annie'
+    tabs:
+      - static_targets_web_direct_fy26

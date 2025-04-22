@@ -686,5 +686,6 @@ models:
     - name: time_period
     - name: fiscal_quarter_start_date
     - name: geo
-    - name: sales_Qualified_source_name
+    - name: sales_qualified_source_name
+    - name: segment
     - name: target

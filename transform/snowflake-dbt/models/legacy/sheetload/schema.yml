@@ -175,3 +175,6 @@ models:
 
 - name: sheetload_multiple_delivery_types_per_month_charge_ids
   description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+
+- name: sheetload_static_targets_web_direct_fy26
+  description: A static file for FY26 Web Direct New Logo Targets. Only needed for FY26.

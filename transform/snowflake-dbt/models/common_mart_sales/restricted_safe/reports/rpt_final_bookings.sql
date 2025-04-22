@@ -254,10 +254,10 @@ final AS (
     booked_arr.total_positive_booked_deal_count                                    AS positive_booked_deal_count_in_snapshot_quarter,
     booked_arr.total_first_order_bookings                                          AS first_order_bookings_in_snapshot_quarter,
     booked_arr.total_first_order_booked_deals                                      AS first_order_booked_deals_in_snapshot_quarter,
-    bookeed_arr.total_first_order_closed_deals                                     AS first_order_closed_deals_in_snapshot_quarter,
-    bookeed_arr.total_first_order_closed_opps                                      AS first_order_closed_opps_in_snapshot_quarter,
-    bookeed_arr.total_first_order_closed_won_opps                                  AS first_order_closed_won_opps_in_snapshot_quarter,
-    bookeed_arr.total_first_order_closed_net_arr                                   AS first_order_closed_net_arr_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_deals                                      AS first_order_closed_deals_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_opps                                       AS first_order_closed_opps_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_won_opps                                   AS first_order_closed_won_opps_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_net_arr                                    AS first_order_closed_net_arr_in_snapshot_quarter,
     created_arr.total_first_order_pipeline_generated                               AS first_order_pipeline_generated_in_snapshot_quarter,
     created_arr.total_first_order_saos_generated                                   AS first_order_saos_generated_in_snapshot_quarter
   FROM base

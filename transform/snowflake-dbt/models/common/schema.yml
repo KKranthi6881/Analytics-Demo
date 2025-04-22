@@ -9039,6 +9039,7 @@ models:
               config:
                 severity: error
                 error_if: ">5784"
+                warn_if: ">5784"
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:

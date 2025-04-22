@@ -79,6 +79,10 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - fy25_account_geo_map
+  - name: fy_mgp_targets
+    owner: '@degan'
+    tabs: 
+      - fy_mgp_targets
   - name: engineering_contributing_organizations
     owner: '@kwiebers'
     tabs:

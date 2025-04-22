@@ -1027,7 +1027,7 @@ final AS (
     -- FO closed deals count
     CASE 
       WHEN new_logo_count != 0 
-          AND is_closed = 1 
+          AND base.is_closed = 1 
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_closed_deals,
@@ -1086,7 +1086,7 @@ final AS (
     -- FO closed net arr sum
     CASE 
       WHEN new_logo_count != 0 
-          AND is_closed = 1
+          AND base.is_closed = 1
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_closed_net_arr,
@@ -1191,7 +1191,7 @@ final AS (
     CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0 
-          AND is_closed = 1
+          AND base.is_closed = 1
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    

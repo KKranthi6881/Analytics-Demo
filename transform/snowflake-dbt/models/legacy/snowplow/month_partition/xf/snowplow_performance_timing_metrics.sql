@@ -1,5 +1,6 @@
 {{ config(
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    enabled=false
 ) }}
 
 WITH events AS (

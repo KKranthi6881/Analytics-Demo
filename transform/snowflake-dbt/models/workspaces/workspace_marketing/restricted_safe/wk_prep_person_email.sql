@@ -18,6 +18,7 @@
     ('company_person','company_person'),
     ('rally_marketing_list','rally_marketing_list'),
     ('level_up_users_source','level_up_users_source'),
+    ('mailgun_events','mailgun_events'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
 
@@ -273,7 +274,20 @@
       is_opted_out
     FROM rally_marketing_list 
     
-), email_unioned_base AS (
+),
+
+mailgun_person AS (
+    SELECT
+        'Mailgun' AS source_system,
+        CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END       AS email
+    FROM mailgun_events
+),
+
+ email_unioned_base AS (
 
     SELECT DISTINCT
         email,
@@ -368,6 +382,13 @@
       source_system,
       12 AS source_rank
     FROM rally_person
+
+    UNION ALL
+    SELECT DISTINCT
+        email,
+        source_system,
+        13 AS source_rank
+    FROM mailgun_person
 
 ), email_unioned AS (
 

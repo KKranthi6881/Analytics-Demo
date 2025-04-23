@@ -226,14 +226,41 @@ mailgun_unsubscribe AS (
     SELECT
     'Mailgun'            AS source_system,
     'Unsubscribe'        AS email_activity_type,
-    message_headers_to   AS mailgun_email_address,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+    END                 AS mailgun_email_address,
     timestamp_updated::DATE AS activity_date
   FROM {{ ref('mailgun_events') }}
   WHERE event = 'unsubscribed'
 --mailgun source captures the events: unsubscribed, delivered and failed
 
 ),
+mailgun_delivered AS (
 
+    SELECT
+    'Mailgun'            AS source_system,
+    'Delivered'          AS email_activity_type,
+    message_headers_to   AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'delivered'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
+mailgun_failed AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Failed'             AS email_activity_type,
+    message_headers_to   AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM {{ ref('mailgun_events') }}
+  WHERE event = 'failed'
+--mailgun source captures the events: unsubscribed, delivered and failed
+
+),
 -- ), iterable_emails AS (
 
 --     SELECT
@@ -395,7 +422,16 @@ gainsight_emails AS (
   SELECT * FROM gainsight_unsubscribes
 
 ),
--- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, and zendesk_emails are up until here 
+
+mailgun_emails AS
+(
+    SELECT * FROM mailgun_unsubscribe
+    UNION ALL
+    SELECT * FROM mailgun_delivered
+    UNION ALL
+    SELECT * FROM mailgun_failed
+),
+-- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, mailgun_emails,levelup_emails and zendesk_emails are up until here 
 
 combined_emails AS (
   -- Handling Marketo separately since it's the largest
@@ -437,6 +473,12 @@ combined_emails AS (
         email_activity_type,
         activity_date
       FROM levelup_emails
+      UNION ALL
+      SELECT
+        source_system,
+        email_activity_type,
+        activity_date
+      FROM mailgun_emails
     -- UNION ALL
     -- SELECT
     --     source_system,
@@ -500,6 +542,10 @@ final AS (
     ON combined_emails.source_system = levelup_emails.source_system
       AND combined_emails.email_activity_type = levelup_emails.email_activity_type
       AND combined_emails.activity_date = levelup_emails.activity_date
+  LEFT JOIN mailgun_emails
+    ON combined_emails.source_system = mailgun_emails.source_system
+      AND combined_emails.email_activity_type = mailgun_emails.email_activity_type
+      AND combined_emails.activity_date = mailgun_emails.activity_date
 )
 
 SELECT *

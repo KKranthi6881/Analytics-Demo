@@ -34,7 +34,7 @@ prep_crm_opportunity AS (
     
     {% if is_incremental() %}
 
-    AND dbt_updated_at >= (CURRENT_DATE - 1)
+    AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
     {% endif %}
 

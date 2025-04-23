@@ -83,9 +83,9 @@ WITH zuora_product AS (
       END                                                                               AS is_oss_or_edu_rate_plan,
       CASE
         WHEN zuora_product_rate_plan_charge.is_seat = FALSE 
-        OR LOWER(name) ilike '%Administration%'
+        OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) ILIKE '%Administration%'
         THEN FALSE
-            ELSE TRUE
+        ELSE TRUE
       END                                                                               AS is_licensed_user,
       CASE
         WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
@@ -112,7 +112,7 @@ WITH zuora_product AS (
       CASE
          WHEN zuora_product_rate_plan_charge.is_seat = FALSE
          OR is_oss_or_edu_rate_plan = TRUE 
-         OR LOWER(name) ilike '%Administration%' 
+         OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) ilike '%Administration%' 
             THEN FALSE
             ELSE TRUE
       END                                                                               AS is_arpu,

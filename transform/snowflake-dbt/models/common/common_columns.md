@@ -1160,7 +1160,7 @@ JSON object containing the `usage_activity_by_stage_monthly` metrics
 
 {% docs gitaly_clusters %}
 
-Count of total GitLab Managed clusters, both enabled and disabled
+The count of Gitaly clusters configured for the instance both enabled and disabled. Gitaly is GitLab's service that provides access to Git repositories.
 
 {% enddocs %}
 
@@ -6053,5 +6053,563 @@ The latest timestamp from service ping data included in this account rollup.
 {% docs dim_issue_sk %}
 
 The unique identifier for each of the issues.
+
+{% enddocs %}
+
+{% docs time_engaged_in_s_tier %}
+
+Range of time spent by the user on the page
+
+{% enddocs %}
+
+{% docs referer_url %}
+
+The referer URL
+
+{% enddocs %}
+
+{% docs browser %}
+
+The name and version of the visitor's browser
+
+{% enddocs %}
+
+{% docs entity_id %}
+
+The external ID of the entity datum
+
+{% enddocs %}
+
+{% docs redirect_time_in_ms %}
+
+Time to redirect the visitor
+
+{% enddocs %}
+
+{% docs unload_time_in_ms %}
+
+Time to complete the unload event
+
+{% enddocs %}
+
+{% docs app_cache_time_in_ms %}
+
+Time to fetch resource from relevant application cache
+
+{% enddocs %}
+
+{% docs dns_time_in_ms %}
+
+Time to complete domain lookup
+
+{% enddocs %}
+
+{% docs tcp_time_in_ms %}
+
+Time to establish connection
+
+{% enddocs %}
+
+{% docs request_time_in_ms %}
+
+Time between the user agent sending a request and receiving the first byte of the response
+
+{% enddocs %}
+
+{% docs response_time_in_ms %}
+
+Time to complete the response
+
+{% enddocs %}
+
+{% docs processing_time_in_ms %}
+
+Processing time
+
+{% enddocs %}
+
+{% docs dom_loading_to_interactive_time_in_ms %}
+
+Time for the current document readiness to change from 'loading' to 'interactive'
+
+{% enddocs %}
+
+{% docs dom_interactive_to_complete_time_in_ms %}
+
+Time for the current document readiness to change from 'interactive' to 'complete'
+
+{% enddocs %}
+
+{% docs onload_time_in_ms %}
+
+Time to complete the load event
+
+{% enddocs %}
+
+{% docs total_time_in_ms %}
+
+Total time from navigation start to load event completion
+
+{% enddocs %}
+
+{% docs table_name %}
+
+The name of the table that underwent clustering
+
+{% enddocs %}
+
+{% docs ping_date %}
+
+Actual date when ping is executed and data is extracted into Data Warehouse. This value determinates when data is processed.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_projects_with_repositories_enabled %}
+
+Count of monthly active users who accessed projects with repositories enabled in the last 28 days. This metric indicates the level of engagement with source code repositories within the GitLab instance.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_configure_project_clusters_enabled %}
+
+Count of users who interacted with projects that have Kubernetes clusters enabled in the last 28 days. This metric helps measure adoption of GitLab's Kubernetes integration features.
+
+{% enddocs %}
+
+{% docs counts_template_repositories %}
+
+Total count of template repositories created since instance creation. Template repositories allow users to bootstrap new projects with predefined content and structure.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_sast_jobs %}
+
+Count of users who ran SAST (Static Application Security Testing) jobs in the last 28 days. This metric indicates adoption of security scanning features for static code analysis.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_create_projects_enforcing_code_owner_approval %}
+
+Count of projects with code owner approval enforcement enabled within the namespace. This metric reflects the adoption of governance controls around code changes.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_g_project_management_issue_iteration_changed_monthly %}
+
+Count of unique users who changed issue iterations in the last 28 days. This metric indicates usage of agile project management features within GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_projects_jira_dvcs_server_active %}
+
+Count of projects actively integrated with Jira DVCS Server in the last 28 days. This metric measures adoption of the Jira integration for self-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs counts_projects_imported_from_github %}
+
+Count of projects that have been imported from GitHub into the namespace or instance since creation. This metric indicates migration activity from GitHub to GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_internal_pipelines %}
+
+Count of users who triggered internal CI pipelines in the last 28 days. This metric measures user engagement with GitLab's continuous integration capabilities.
+
+{% enddocs %}
+
+{% docs counts_todos %}
+
+Total count of todos (to-do items) created within the namespace or instance since creation. Todos help users keep track of work that requires their attention.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_incident_management_total_unique_counts_monthly %}
+
+Count of unique users who interacted with incident management features in the last 28 days. This metric indicates adoption of GitLab's incident response capabilities.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_release_releases %}
+
+Count of users who created or managed releases in the last 28 days. This metric reflects engagement with GitLab's release management features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_projects_jira_active %}
+
+Count of projects actively integrated with any Jira deployment in the last 28 days. This metric measures overall adoption of Jira integration.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_analytics_g_analytics_valuestream_monthly %}
+
+Count of unique users who accessed Value Stream analytics in the last 28 days. This metric indicates usage of DevOps performance measurement tools.
+
+{% enddocs %}
+
+{% docs counts_network_policy_forwards %}
+
+Total count of network policy forward events since instance creation. This metric relates to Kubernetes network policy monitoring.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_action_monthly_active_users_project_repo %}
+
+Count of monthly active users who performed actions on projects or repositories in the last 28 days. This is a key metric indicating core SCM activity.
+
+{% enddocs %}
+
+{% docs counts_ci_builds %}
+
+Total count of CI build events since instance creation. This metric shows the cumulative usage of continuous integration features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_service_desk_issues %}
+
+Count of users who interacted with service desk issues in the last 28 days. This metric indicates adoption of GitLab's customer service capabilities.
+
+{% enddocs %}
+
+{% docs counts_source_code_pushes %}
+
+Total count of source code push events since instance creation. This is a fundamental metric indicating code contribution activity.
+
+{% enddocs %}
+
+{% docs counts_projects_jenkins_active %}
+
+Total count of projects with active Jenkins integration since instance creation. This metric indicates how many projects are using Jenkins alongside GitLab.
+
+{% enddocs %}
+
+{% docs counts_network_policy_drops %}
+
+Total count of network policy drop events since instance creation. This metric relates to Kubernetes network security enforcement.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_pipelines %}
+
+Count of users who used CI pipelines in the last 28 days. This metric measures active engagement with GitLab's continuous integration features.
+
+{% enddocs %}
+
+{% docs counts_requirement_test_reports_ci %}
+
+Total count of requirement test reports generated by CI since instance creation. This metric indicates usage of requirements management features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_container_scanning_jobs %}
+
+Count of users who ran container scanning jobs in the last 28 days. This metric indicates adoption of container security scanning features.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_active %}
+
+Total count of projects with active Jira integration since instance creation. This metric shows the cumulative adoption of Jira integration.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_builds %}
+
+Count of users who triggered CI builds in the last 28 days. This metric measures active engagement with GitLab's CI build features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_epics %}
+
+Count of users who interacted with epics in the last 28 days. This metric indicates adoption of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_issues %}
+
+Total count of issues created since instance creation. This is a fundamental metric showing cumulative issue tracking activity.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_total_unique_counts_monthly %}
+
+Count of unique users who edited issues in the last 28 days. This metric indicates active engagement with issue management.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_code_review_i_code_review_user_approve_mr_monthly %}
+
+Count of unique users who approved merge requests in the last 28 days. This metric measures engagement with code review processes.
+
+{% enddocs %}
+
+{% docs counts_requirements_with_test_report %}
+
+Total count of requirements with test reports since instance creation. This metric indicates usage of advanced requirements management features.
+
+{% enddocs %}
+
+{% docs counts_ci_internal_pipelines %}
+
+Total count of internal CI pipeline events since instance creation. This metric shows the cumulative usage of GitLab's native CI pipelines.
+
+{% enddocs %}
+
+{% docs counts_projects_github_active %}
+
+Total count of projects with active GitHub integration since instance creation. This metric indicates how many projects are using GitHub alongside GitLab.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_epics_usage_total_unique_counts_monthly %}
+
+Count of unique users who interacted with epics in the last 28 days. This metric indicates adoption of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_ci_runners %}
+
+Total count of CI runners registered since instance creation. This metric shows the scale of the CI execution infrastructure.
+
+{% enddocs %}
+
+{% docs counts_projects_drone_ci_active %}
+
+Total count of projects with active Drone CI integration since instance creation. This metric indicates how many projects are using Drone CI alongside GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_secret_detection_jobs %}
+
+Count of users who ran secret detection jobs in the last 28 days. This metric indicates adoption of security scanning for secrets in code.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_unique_users_all_secure_scanners %}
+
+Count of unique users who used any security scanner in the last 28 days. This is an aggregate metric indicating overall security scanning adoption.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_verify_ci_pipelines %}
+
+Total count of users who have ever used CI pipelines. This metric measures the cumulative adoption of GitLab's continuous integration features.
+
+{% enddocs %}
+
+{% docs counts_secret_detection_jobs %}
+
+Total count of secret detection job events since instance creation. This metric shows the cumulative usage of security scanning for secrets.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_user_packages_total_unique_counts_monthly %}
+
+Count of unique users who interacted with packages in the last 28 days. This metric indicates adoption of GitLab's package registry.
+
+{% enddocs %}
+
+{% docs counts_protected_branches %}
+
+Total count of protected branch events since instance creation. This metric indicates usage of branch protection features for code governance.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_release_deployments %}
+
+Count of users who performed deployments in the last 28 days. This metric measures engagement with GitLab's continuous deployment features.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_terraform_p_terraform_state_api_unique_users_monthly %}
+
+Count of unique users who accessed the Terraform state API in the last 28 days. This metric indicates adoption of GitLab's Terraform integration.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_dependency_scanning_jobs %}
+
+Count of users who ran dependency scanning jobs in the last 28 days. This metric indicates adoption of security scanning for vulnerabilities in dependencies.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_verify_ci_builds %}
+
+Total count of users who have ever run CI builds. This metric measures the cumulative adoption of GitLab's CI build features.
+
+{% enddocs %}
+
+{% docs counts_projects_with_repositories_enabled %}
+
+Total count of projects with repositories enabled since instance creation. This metric indicates the core SCM usage within GitLab.
+
+{% enddocs %}
+
+{% docs counts_merge_requests %}
+
+Total count of merge request events since instance creation. This is a fundamental metric showing cumulative code review activity.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_manage_issues_imported_jira %}
+
+Count of issues imported from Jira in the last 28 days. This metric has been deprecated but is retained for historical analysis.
+
+{% enddocs %}
+
+{% docs counts_epics %}
+
+Total count of epic events since instance creation. This metric shows the cumulative usage of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_dvcs_server_active %}
+
+Total count of projects with active Jira DVCS Server integration since instance creation. This metric indicates integration with self-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_merge_requests_with_required_codeowners %}
+
+Count of users who interacted with merge requests that have required code owners in the last 28 days. This metric indicates usage of advanced code governance features.
+
+{% enddocs %}
+
+{% docs counts_monthly_deployments %}
+
+Count of deployment events in the last 28 days. This metric measures recent continuous deployment activity.
+
+{% enddocs %}
+
+{% docs counts_monthly_packages %}
+
+Count of package events in the last 28 days. This metric measures recent activity in GitLab's package registry.
+
+{% enddocs %}
+
+{% docs counts_dast_jobs %}
+
+Total count of DAST (Dynamic Application Security Testing) job events since instance creation. This metric shows cumulative usage of dynamic web security scanning.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_issues %}
+
+Count of users who interacted with issues in the last 28 days. This metric indicates active engagement with issue management.
+
+{% enddocs %}
+
+{% docs counts_epics_deepest_relationship_level %}
+
+The deepest level of relationship in epic hierarchies within the namespace or instance. This metric indicates the complexity of portfolio management structures.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_manage_events %}
+
+Count of unique monthly active users (UMAU) in the last 28 days. This is a key metric indicating overall adoption and engagement with GitLab.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_dvcs_cloud_active %}
+
+Total count of projects with active Jira DVCS Cloud integration since instance creation. This metric indicates integration with cloud-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs counts_commit_comment %}
+
+Total count of commit comment events since instance creation. This metric indicates engagement with code review at the commit level.
+
+{% enddocs %}
+
+{% docs counts_projects_with_packages %}
+
+Total count of projects with packages since instance creation. This metric indicates adoption of GitLab's package registry features.
+
+{% enddocs %}
+
+{% docs counts_projects_bamboo_active %}
+
+Total count of projects with active Bamboo integration since instance creation. This metric indicates how many projects are using Bamboo alongside GitLab.
+
+{% enddocs %}
+
+{% docs counts_license_management_jobs %}
+
+Total count of license management job events since instance creation. This metric shows cumulative usage of license compliance scanning.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_pipeline_config_repository %}
+
+Count of users who configured CI pipelines in repositories in the last 28 days. This metric indicates active management of CI/CD configurations.
+
+{% enddocs %}
+
+{% docs counts_ci_external_pipelines %}
+
+Total count of external CI pipeline events since instance creation. This metric shows integration with external CI systems.
+
+{% enddocs %}
+
+{% docs counts_auto_devops_enabled %}
+
+Total count of Auto DevOps enabled events since instance creation. This metric indicates adoption of GitLab's automated DevOps capabilities.
+
+{% enddocs %}
+
+{% docs counts_service_desk_issues %}
+
+Total count of service desk issue events since instance creation. This metric shows cumulative usage of customer service capabilities.
+
+{% enddocs %}
+
+{% docs counts_remote_mirrors %}
+
+Total count of remote mirror events since instance creation. This metric indicates usage of repository mirroring features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_license_management_jobs %}
+
+Count of users who ran license management jobs in the last 28 days. This metric indicates adoption of license compliance scanning features.
+
+{% enddocs %}
+
+{% docs counts_projects %}
+
+Total count of project creation events since instance creation. This is a fundamental metric showing the scale of collaboration within GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_package_projects_with_packages %}
+
+Count of projects with package events in the last 28 days. This metric indicates recent adoption of GitLab's package registry features.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_g_project_management_issue_milestone_changed_monthly %}
+
+Count of unique users who changed issue milestones in the last 28 days. This metric indicates usage of project planning features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_merge_requests %}
+
+Count of users who created merge requests in the last 28 days. This metric indicates active engagement with code review processes.
+
+{% enddocs %}
+
+{% docs instance_auto_devops_enabled %}
+
+Boolean flag (1 or 0) indicating whether Auto DevOps is enabled at the instance level. This setting can influence the default behavior for new projects.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_dast_jobs %}
+
+Count of users who ran DAST (Dynamic Application Security Testing) jobs in the last 28 days. This metric indicates adoption of dynamic web security scanning.
 
 {% enddocs %}

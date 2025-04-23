@@ -3,6 +3,7 @@
 {{ simple_cte([
     ('mart_crm_opportunity','mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot','mart_crm_opportunity_daily_snapshot'),
+    ('dim_crm_account_daily_snapshot','dim_crm_account_daily_snapshot'),
     ('dim_crm_user','dim_crm_user'),
     ('mart_crm_person','mart_crm_person'),
     ('sfdc_lead','sfdc_lead'),
@@ -44,11 +45,22 @@ snapshot_dates_qtd AS (
     WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised-1
       AND date_day BETWEEN '2023-01-31' AND current_first_day_of_fiscal_quarter
 
+), account_snapshot_base AS (
+
+  SELECT
+    dim_crm_account_daily_snapshot.dim_crm_account_id,
+    IFF(dim_crm_account_daily_snapshot.bdr_prospecting_status = 'Actively Working', TRUE, FALSE) AS is_actively_working_bdr_status,
+    dim_crm_account_daily_snapshot.six_sense_account_buying_stage,
+    dim_crm_account_daily_snapshot.snapshot_date
+  FROM dim_crm_account_daily_snapshot
+  INNER JOIN snapshot_dates
+    ON dim_crm_account_daily_snapshot.snapshot_date = snapshot_dates.date_day
+
 ),
 
 opportunity_snapshot_base AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
@@ -68,7 +80,7 @@ opportunity_snapshot_base AS (
 
 opportunity_snapshot_base_qtd AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
@@ -185,7 +197,7 @@ sales_dev_opps AS (
         mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
-    END AS sdr_sao_id,
+    END AS sdr_sao_id, 
     CASE 
       WHEN  
         mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
@@ -249,7 +261,7 @@ sales_dev_opps AS (
 
 merged_person_base AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_person.dim_crm_person_id,
     sfdc_lead.converted_contact_id AS sfdc_record_id,
     sfdc_lead.lead_id              AS original_lead_id,
@@ -332,7 +344,7 @@ activity_base AS (
 
 activity_final AS (
 
-  SELECT DISTINCT
+  SELECT
     activity_base.activity_id,
     COALESCE(activity_base.booked_by_user_id, activity_base.dim_crm_user_id)       AS dim_crm_user_id,
     mart_crm_person.dim_crm_person_id,
@@ -353,13 +365,15 @@ activity_final AS (
 
 opp_to_lead AS (
 
-  SELECT DISTINCT
+  SELECT
     sales_dev_opps.*,
     merged_person_base.dim_crm_person_id                                                                                 AS converted_person_id,
     contacts_on_opps.dim_crm_person_id                                                                                   AS contact_person_id,
     activity_final.dim_crm_person_id                                                                                     AS activity_person_id,
     COALESCE(merged_person_base.dim_crm_person_id, contacts_on_opps.dim_crm_person_id, activity_final.dim_crm_person_id) AS waterfall_person_id,
-    COALESCE(DATEDIFF(DAY, activity_date, sales_dev_opps.stage_1_discovery_date), 0)                                     AS activity_to_sao_days
+    COALESCE(DATEDIFF(DAY, activity_date, sales_dev_opps.stage_1_discovery_date), 0)                                     AS activity_to_sao_days,
+    account_snapshot_base.is_actively_working_bdr_status,
+    account_snapshot_base.six_sense_account_buying_stage
   FROM sales_dev_opps
   LEFT JOIN merged_person_base
     ON sales_dev_opps.dim_crm_opportunity_id = merged_person_base.dim_crm_opportunity_id
@@ -369,6 +383,9 @@ opp_to_lead AS (
     ON sales_dev_opps.dim_crm_account_id = activity_final.dim_crm_account_id
       AND sales_dev_opps.stage_1_discovery_date >= activity_final.activity_date
       AND sales_dev_opps.sdr_bdr_user_id = activity_final.dim_crm_user_id
+  LEFT JOIN account_snapshot_base
+    ON activity_final.dim_crm_account_id = account_snapshot_base.dim_crm_account_id
+      AND activity_final.activity_date = account_snapshot_base.snapshot_date
 
 ),
 
@@ -577,6 +594,8 @@ final AS (
     opp_to_lead.is_net_arr_pipeline_created,
     opp_to_lead.is_eligible_age_analysis,
     opp_to_lead.is_eligible_open_pipeline,
+    opp_to_lead.is_actively_working_bdr_status AS activity_six_sense_account_buying_stage,
+    opp_to_lead.six_sense_account_buying_stage AS activity_is_actively_worked_account,
     opportunity_snapshot_hierarchy.dim_crm_user_id                                                         AS sales_dev_rep_user_id,
     opportunity_snapshot_hierarchy.sales_dev_rep_role_name,
     opportunity_snapshot_hierarchy.sales_dev_rep_email,
@@ -803,6 +822,8 @@ final AS (
     opps_missing_link.is_net_arr_pipeline_created,
     opps_missing_link.is_eligible_age_analysis,
     opps_missing_link.is_eligible_open_pipeline,
+    opps_missing_link.is_actively_working_bdr_status AS activity_six_sense_account_buying_stage,
+    opps_missing_link.six_sense_account_buying_stage AS activity_is_actively_worked_account,
     opportunity_snapshot_hierarchy.dim_crm_user_id                 AS sales_dev_rep_user_id,
     opportunity_snapshot_hierarchy.sales_dev_rep_role_name,
     opportunity_snapshot_hierarchy.sales_dev_rep_email,

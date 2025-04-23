@@ -276,3 +276,12 @@ Boolean flag indicating if the date is the third business day of its fiscal quar
 This flag enables automated refresh of end-of-quarter reporting on the third business day of the month, ensuring reports are updated as soon as the month-end close process is complete.
 
 {% enddocs %}
+
+{% docs days_in_current_fiscal_quarter %}
+
+This gives the number of days in the current fiscal quarter. For example if the current fiscal quarter were FY26-Q2 then this would be 89 for all rows.  
+
+{% enddocs %}
+
+
+

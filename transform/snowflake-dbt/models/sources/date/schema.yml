@@ -186,3 +186,5 @@ models:
               - not_null
           - name: is_third_business_day_of_fiscal_quarter
             description: '{{ doc("is_third_business_day_of_fiscal_quarter") }}'
+          - name: days_in_current_fiscal_quarter
+            description: '{{ doc("days_in_current_fiscal_quarter") }}'

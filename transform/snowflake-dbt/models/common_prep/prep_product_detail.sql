@@ -82,8 +82,10 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_oss_or_edu_rate_plan,
       CASE
-        WHEN zuora_product_rate_plan_charge.is_seat = TRUE THEN TRUE
-            ELSE FALSE
+        WHEN zuora_product_rate_plan_charge.is_seat = FALSE 
+        OR LOWER(name) ilike '%Administration%'
+        THEN FALSE
+            ELSE TRUE
       END                                                                               AS is_licensed_user,
       CASE
         WHEN common_product_tier_mapping.product_category != 'Base Products' THEN FALSE
@@ -106,9 +108,11 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_licensed_user_add_on,
       CASE
-         WHEN zuora_product_rate_plan_charge.is_seat = TRUE
-            AND is_oss_or_edu_rate_plan = FALSE THEN TRUE
-            ELSE FALSE
+         WHEN zuora_product_rate_plan_charge.is_seat = FALSE
+         OR is_oss_or_edu_rate_plan = TRUE 
+         OR LOWER(name) ilike '%Administration%' 
+            THEN FALSE
+            ELSE TRUE
       END                                                                               AS is_arpu,
       MIN(zuora_product_rate_plan_charge_tier.price)                                    AS billing_list_price
     FROM zuora_product
@@ -169,5 +173,5 @@ WITH zuora_product AS (
     created_by="@ischweickartDD",
     updated_by="@rakhireddy",
     created_date="2020-12-16",
-    updated_date="2025-04-17"
+    updated_date="2025-04-23"
 ) }}

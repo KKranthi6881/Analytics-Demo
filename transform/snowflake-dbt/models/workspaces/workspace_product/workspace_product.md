@@ -220,7 +220,7 @@ This model provides monthly aggregated CI/CD usage metrics for GitLab installati
 
 {% docs wk_namespace_attributes_and_ptp_score_change %}
 
-This model tracks changes in Product-to-Paid (PTP) scores for GitLab.com namespaces over time, alongside key namespace attributes. It combines namespace onboarding information with PTP scoring data to monitor score improvements or decreases between scoring periods. The model aggregates data by month, visibility level, and various namespace attributes to make the resulting dataset manageable for analysis. This workspace model supports conversion analysis, namespace health tracking, and identification of factors that may influence conversion to paid subscriptions.
+This model tracks changes in Propensity-to-Purchase (PTP) scores for GitLab.com namespaces over time, alongside key namespace attributes. It combines namespace onboarding information with PTP scoring data to monitor score improvements or decreases between scoring periods. The model aggregates data by month, visibility level, and various namespace attributes to make the resulting dataset manageable for analysis. This workspace model supports conversion analysis, namespace health tracking, and identification of factors that may influence conversion to paid subscriptions.
 
 
 {% enddocs %}

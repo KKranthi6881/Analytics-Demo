@@ -23,7 +23,7 @@ models:
       - name: event_action_type_id
         description: Numeric identifier representing the type of action performed.
       - name: target_type
-        description: '{{ doc("target_type") }}'
+        description: The type of object targeted by the event (e.g., DesignManagement::Design, WikiPage::Meta).
       - name: created_at
         description: '{{ doc("created_at") }}'
       - name: author_id

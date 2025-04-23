@@ -1038,19 +1038,19 @@ models:
       - name: ping_date
         description: '{{ doc("ping_date") }}'
       - name: usage_activity_by_stage_monthly.create.projects_with_repositories_enabled
-        description: '{{ doc("usage_activity_by_stage_monthly.create.projects_with_repositories_enabled") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_create_projects_with_repositories_enabled") }}'
       - name: usage_activity_by_stage_monthly.configure.project_clusters_enabled
-        description: '{{ doc("usage_activity_by_stage_monthly.configure.project_clusters_enabled") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_configure_project_clusters_enabled") }}'
       - name: object_store.packages.enabled
-        description: '{{ doc("object_store.packages.enabled") }}'
+        description: '{{ doc("object_store_packages_enabled") }}'
       - name: counts.template_repositories
-        description: '{{ doc("counts.template_repositories") }}'
+        description: '{{ doc("counts_template_repositories") }}'
       - name: usage_activity_by_stage.secure.dast_scans
         description: Count of DAST (Dynamic Application Security Testing) scans performed within the namespace.
       - name: usage_activity_by_stage_monthly.secure.user_sast_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_sast_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_sast_jobs") }}'
       - name: usage_activity_by_stage.create.projects_enforcing_code_owner_approval
-        description: '{{ doc("usage_activity_by_stage.create.projects_enforcing_code_owner_approval") }}'
+        description: '{{ doc("usage_activity_by_stage_create_projects_enforcing_code_owner_approval") }}'
       - name: redis_hll_counters.analytics.p_analytics_ci_cd_deployment_frequency_monthly
         description: Count of CI/CD deployment frequency analytics events within the namespace in the last 28 days.
       - name: usage_activity_by_stage_monthly.secure.user_preferences_group_overview_security_dashboard
@@ -1058,7 +1058,7 @@ models:
       - name: usage_activity_by_stage_monthly.manage.compliance_frameworks_with_pipeline
         description: Count of compliance frameworks with associated pipelines in the last 28 days.
       - name: redis_hll_counters.issues_edit.g_project_management_issue_iteration_changed_monthly
-        description: '{{ doc("redis_hll_counters.issues_edit.g_project_management_issue_iteration_changed_monthly") }}'
+        description: '{{ doc("redis_hll_counters_issues_edit_g_project_management_issue_iteration_changed_monthly") }}'
       - name: counts.projects_with_external_status_checks
         description: Count of projects with external status checks configured within the namespace.
       - name: counts.ci_pipeline_schedules
@@ -1066,71 +1066,71 @@ models:
       - name: usage_activity_by_stage_monthly.govern.user_merge_requests_for_projects_with_assigned_security_policy_project
         description: Count of users who created merge requests in projects with assigned security policies in the last 28 days.
       - name: usage_activity_by_stage_monthly.plan.projects_jira_dvcs_server_active
-        description: '{{ doc("usage_activity_by_stage_monthly.plan.projects_jira_dvcs_server_active") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_plan_projects_jira_dvcs_server_active") }}'
       - name: counts.projects_imported_from_github
-        description: '{{ doc("counts.projects_imported_from_github") }}'
+        description: '{{ doc("counts_projects_imported_from_github") }}'
       - name: usage_activity_by_stage_monthly.verify.ci_internal_pipelines
-        description: '{{ doc("usage_activity_by_stage_monthly.verify.ci_internal_pipelines") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_verify_ci_internal_pipelines") }}'
       - name: counts.todos
-        description: '{{ doc("counts.todos") }}'
+        description: '{{ doc("counts_todos") }}'
       - name: redis_hll_counters.incident_management.incident_management_total_unique_counts_monthly
-        description: '{{ doc("redis_hll_counters.incident_management.incident_management_total_unique_counts_monthly") }}'
+        description: '{{ doc("redis_hll_counters_incident_management_total_unique_counts_monthly") }}'
       - name: usage_activity_by_stage_monthly.release.releases
-        description: '{{ doc("usage_activity_by_stage_monthly.release.releases") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_release_releases") }}'
       - name: counts.projects_prometheus_active
         description: Count of projects with active Prometheus integration within the namespace.
       - name: usage_activity_by_stage_monthly.plan.projects_jira_active
-        description: '{{ doc("usage_activity_by_stage_monthly.plan.projects_jira_active") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_plan_projects_jira_active") }}'
       - name: counts.package_events_i_package_push_package_by_deploy_token
         description: Count of package push events performed using deploy tokens.
       - name: counts_monthly.ci_builds
         description: Count of CI builds run within the namespace in the current month.
       - name: redis_hll_counters.analytics.g_analytics_valuestream_monthly
-        description: '{{ doc("redis_hll_counters.analytics.g_analytics_valuestream_monthly") }}'
+        description: '{{ doc("redis_hll_counters_analytics_g_analytics_valuestream_monthly") }}'
       - name: counts.network_policy_forwards
-        description: '{{ doc("counts.network_policy_forwards") }}'
+        description: '{{ doc("counts_network_policy_forwards") }}'
       - name: usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo
-        description: '{{ doc("usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_create_action_monthly_active_users_project_repo") }}'
       - name: counts.ci_builds
-        description: '{{ doc("counts.ci_builds") }}'
+        description: '{{ doc("counts_ci_builds") }}'
       - name: usage_activity_by_stage.verify.ci_pipeline_config_repository
         description: Count of repositories with CI pipeline configurations within the namespace.
       - name: usage_activity_by_stage_monthly.plan.service_desk_issues
-        description: '{{ doc("usage_activity_by_stage_monthly.plan.service_desk_issues") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_plan_service_desk_issues") }}'
       - name: counts.source_code_pushes
-        description: '{{ doc("counts.source_code_pushes") }}'
+        description: '{{ doc("counts_source_code_pushes") }}'
       - name: counts.projects_jenkins_active
-        description: '{{ doc("counts.projects_jenkins_active") }}'
+        description: '{{ doc("counts_projects_jenkins_active") }}'
       - name: counts.network_policy_drops
-        description: '{{ doc("counts.network_policy_drops") }}'
+        description: '{{ doc("counts_network_policy_drops") }}'
       - name: counts.package_events_i_package_pull_package_by_guest
         description: Count of package pull events performed by users with Guest access level.
       - name: usage_activity_by_stage_monthly.verify.ci_pipelines
-        description: '{{ doc("usage_activity_by_stage_monthly.verify.ci_pipelines") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_verify_ci_pipelines") }}'
       - name: counts.requirement_test_reports_ci
-        description: '{{ doc("counts.requirement_test_reports_ci") }}'
+        description: '{{ doc("counts_requirement_test_reports_ci") }}'
       - name: usage_activity_by_stage_monthly.govern.merged_merge_requests_using_approval_rules_distinct
         description: Count of merge requests that were merged using approval rules in the last 28 days.
       - name: usage_activity_by_stage_monthly.verify.ci_pipeline_schedules
         description: Count of users who used CI pipeline schedules in the last 28 days.
       - name: usage_activity_by_stage_monthly.secure.user_container_scanning_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_container_scanning_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_container_scanning_jobs") }}'
       - name: redis_hll_counters.compliance.g_compliance_audit_events_monthly
         description: Count of unique users who generated compliance audit events in the last 28 days.
       - name: counts.projects_jira_active
-        description: '{{ doc("counts.projects_jira_active") }}'
+        description: '{{ doc("counts_projects_jira_active") }}'
       - name: usage_activity_by_stage_monthly.secure.dast_scans
         description: Count of DAST scans performed in the last 28 days.
       - name: usage_activity_by_stage_monthly.verify.ci_builds
-        description: '{{ doc("usage_activity_by_stage_monthly.verify.ci_builds") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_verify_ci_builds") }}'
       - name: usage_activity_by_stage_monthly.plan.epics
-        description: '{{ doc("usage_activity_by_stage_monthly.plan.epics") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_plan_epics") }}'
       - name: counts.issues
-        description: '{{ doc("counts.issues") }}'
+        description: '{{ doc("counts_issues") }}'
       - name: usage_activity_by_stage_monthly.secure.api_fuzzing_scans
         description: Count of API fuzzing scans performed in the last 28 days.
       - name: redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly
-        description: '{{ doc("redis_hll_counters.issues_edit.issues_edit_total_unique_counts_monthly") }}'
+        description: '{{ doc("redis_hll_counters_issues_edit_total_unique_counts_monthly") }}'
       - name: counts_monthly.ci_internal_pipelines
         description: Count of internal CI pipelines run in the current month.
       - name: counts.ci_runners_project_type_active
@@ -1138,17 +1138,17 @@ models:
       - name: usage_activity_by_stage.manage.project_imports.total
         description: Total count of project imports performed within the namespace.
       - name: redis_hll_counters.code_review.i_code_review_user_approve_mr_monthly
-        description: '{{ doc("redis_hll_counters.code_review.i_code_review_user_approve_mr_monthly") }}'
+        description: '{{ doc("redis_hll_counters_code_review_i_code_review_user_approve_mr_monthly") }}'
       - name: usage_activity_by_stage.secure.api_fuzzing_scans
         description: Count of API fuzzing scans performed within the namespace (total, not time-bound).
       - name: counts.requirements_with_test_report
-        description: '{{ doc("counts.requirements_with_test_report") }}'
+        description: '{{ doc("counts_requirements_with_test_report") }}'
       - name: counts.ci_internal_pipelines
-        description: '{{ doc("counts.ci_internal_pipelines") }}'
+        description: '{{ doc("counts_ci_internal_pipelines") }}'
       - name: usage_activity_by_stage_monthly.create.protected_branches
         description: Count of users who interacted with protected branches in the last 28 days.
       - name: counts.projects_github_active
-        description: '{{ doc("counts.projects_github_active") }}'
+        description: '{{ doc("counts_projects_github_active") }}'
       - name: counts_monthly.successful_deployments
         description: Count of successful deployments in the current month.
       - name: counts.feature_flags
@@ -1166,15 +1166,15 @@ models:
       - name: usage_activity_by_stage_monthly.secure.secret_detection_scans
         description: Count of secret detection scans performed in the last 28 days.
       - name: redis_hll_counters.epics_usage.epics_usage_total_unique_counts_monthly
-        description: '{{ doc("redis_hll_counters.epics_usage.epics_usage_total_unique_counts_monthly") }}'
+        description: '{{ doc("redis_hll_counters_epics_usage_total_unique_counts_monthly") }}'
       - name: counts.ci_runners
-        description: '{{ doc("counts.ci_runners") }}'
+        description: '{{ doc("counts_ci_runners") }}'
       - name: usage_activity_by_stage.plan.epics
         description: Count of epics created within the namespace (total, not time-bound).
       - name: counts.projects_drone_ci_active
-        description: '{{ doc("counts.projects_drone_ci_active") }}'
+        description: '{{ doc("counts_projects_drone_ci_active") }}'
       - name: usage_activity_by_stage_monthly.secure.user_secret_detection_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_secret_detection_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_secret_detection_jobs") }}'
       - name: analytics_unique_visits.i_analytics_dev_ops_adoption
         description: Count of unique visits to DevOps adoption analytics pages.
       - name: counts.ci_pipeline_config_auto_devops
@@ -1182,11 +1182,11 @@ models:
       - name: counts.groups
         description: Total count of groups within the namespace.
       - name: usage_activity_by_stage_monthly.secure.user_unique_users_all_secure_scanners
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_unique_users_all_secure_scanners") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_unique_users_all_secure_scanners") }}'
       - name: usage_activity_by_stage_monthly.release.successful_deployments
         description: Count of successful deployments in the last 28 days.
       - name: usage_activity_by_stage.verify.ci_pipelines
-        description: '{{ doc("usage_activity_by_stage.verify.ci_pipelines") }}'
+        description: '{{ doc("usage_activity_by_stage_verify_ci_pipelines") }}'
       - name: redis_hll_counters.pipeline_authoring.o_pipeline_authoring_unique_users_committing_ciconfigfile_monthly
         description: Count of unique users who committed CI configuration files in the last 28 days.
       - name: usage_activity_by_stage.create.projects_with_repositories_enabled
@@ -1198,11 +1198,11 @@ models:
       - name: usage_activity_by_stage.secure.coverage_fuzzing_scans
         description: Count of coverage fuzzing scans performed within the namespace (total, not time-bound).
       - name: counts.secret_detection_jobs
-        description: '{{ doc("counts.secret_detection_jobs") }}'
+        description: '{{ doc("counts_secret_detection_jobs") }}'
       - name: gitlab_shared_runners_enabled
         description: '{{ doc("gitlab_shared_runners_enabled") }}'
       - name: redis_hll_counters.user_packages.user_packages_total_unique_counts_monthly
-        description: '{{ doc("redis_hll_counters.user_packages.user_packages_total_unique_counts_monthly") }}'
+        description: '{{ doc("redis_hll_counters_user_packages_total_unique_counts_monthly") }}'
       - name: gitaly.servers
         description: Count of Gitaly servers used by the namespace.
       - name: counts.ci_runners_group_type_active
@@ -1210,27 +1210,27 @@ models:
       - name: usage_activity_by_stage.secure.container_scanning_scans
         description: Count of container scanning scans performed within the namespace (total, not time-bound).
       - name: counts.protected_branches
-        description: '{{ doc("counts.protected_branches") }}'
+        description: '{{ doc("counts_protected_branches") }}'
       - name: usage_activity_by_stage.secure.dependency_scanning_scans
         description: Count of dependency scanning scans performed within the namespace (total, not time-bound).
       - name: usage_activity_by_stage_monthly.release.deployments
-        description: '{{ doc("usage_activity_by_stage_monthly.release.deployments") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_release_deployments") }}'
       - name: geo_enabled
         description: '{{ doc("geo_enabled") }}'
       - name: redis_hll_counters.terraform.p_terraform_state_api_unique_users_monthly
-        description: '{{ doc("redis_hll_counters.terraform.p_terraform_state_api_unique_users_monthly") }}'
+        description: '{{ doc("redis_hll_counters_terraform_p_terraform_state_api_unique_users_monthly") }}'
       - name: usage_activity_by_stage_monthly.secure.user_dependency_scanning_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_dependency_scanning_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_dependency_scanning_jobs") }}'
       - name: usage_activity_by_stage_monthly.manage.projects_with_compliance_framework
         description: Count of projects with compliance frameworks in the last 28 days.
       - name: redis_hll_counters.analytics.p_analytics_ci_cd_lead_time_monthly
         description: Count of unique CI/CD lead time analytics events in the last 28 days.
       - name: usage_activity_by_stage.verify.ci_builds
-        description: '{{ doc("usage_activity_by_stage.verify.ci_builds") }}'
+        description: '{{ doc("usage_activity_by_stage_verify_ci_builds") }}'
       - name: usage_activity_by_stage.verify.ci_pipeline_schedules
         description: Count of CI pipeline schedules configured within the namespace (total, not time-bound).
       - name: counts.projects_with_repositories_enabled
-        description: '{{ doc("counts.projects_with_repositories_enabled") }}'
+        description: '{{ doc("counts_projects_with_repositories_enabled") }}'
       - name: usage_activity_by_stage.secure.sast_scans
         description: Count of SAST scans performed within the namespace (total, not time-bound).
       - name: counts_monthly.failed_deployments
@@ -1240,19 +1240,19 @@ models:
       - name: usage_activity_by_stage_monthly.manage.audit_event_destinations
         description: Count of audit event destinations configured in the last 28 days.
       - name: counts.merge_requests
-        description: '{{ doc("counts.merge_requests") }}'
+        description: '{{ doc("counts_merge_requests") }}'
       - name: usage_activity_by_stage_monthly.manage.issues_imported.jira
-        description: '{{ doc("usage_activity_by_stage_monthly.manage.issues_imported.jira") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_manage_issues_imported_jira") }}'
       - name: counts.epics
-        description: '{{ doc("counts.epics") }}'
+        description: '{{ doc("counts_epics") }}'
       - name: counts.projects_jira_dvcs_server_active
-        description: '{{ doc("counts.projects_jira_dvcs_server_active") }}'
+        description: '{{ doc("counts_projects_jira_dvcs_server_active") }}'
       - name: usage_activity_by_stage_monthly.create.merge_requests_with_required_codeowners
-        description: '{{ doc("usage_activity_by_stage_monthly.create.merge_requests_with_required_codeowners") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_create_merge_requests_with_required_codeowners") }}'
       - name: gitaly.clusters
-        description: '{{ doc("gitaly.clusters") }}'
+        description: '{{ doc("gitaly_clusters") }}'
       - name: counts_monthly.deployments
-        description: '{{ doc("counts_monthly.deployments") }}'
+        description: '{{ doc("counts_monthly_deployments") }}'
       - name: usage_activity_by_stage.manage.group_saml_enabled
         description: Boolean flag (1 or 0) indicating whether group SAML authentication is enabled.
       - name: usage_activity_by_stage.secure.secret_detection_scans
@@ -1264,11 +1264,11 @@ models:
       - name: redis_hll_counters.ide_edit.g_edit_by_sfe_monthly
         description: Count of unique users who used the single-file editor in the last 28 days.
       - name: counts_monthly.packages
-        description: '{{ doc("counts_monthly.packages") }}'
+        description: '{{ doc("counts_monthly_packages") }}'
       - name: usage_activity_by_stage.plan.issues
         description: Count of issues created within the namespace (total, not time-bound).
       - name: counts.dast_jobs
-        description: '{{ doc("counts.dast_jobs") }}'
+        description: '{{ doc("counts_dast_jobs") }}'
       - name: usage_activity_by_stage_monthly.govern.distinct_count_project_id_from_security_orchestration_policy_configurations
         description: Count of distinct projects with security orchestration policy configurations in the last 28 days.
       - name: compliance_unique_visits.g_compliance_audit_events
@@ -1276,15 +1276,15 @@ models:
       - name: redis_hll_counters.code_review.i_code_review_user_create_mr_monthly
         description: Count of unique users who created merge requests in the last 28 days.
       - name: usage_activity_by_stage_monthly.plan.issues
-        description: '{{ doc("usage_activity_by_stage_monthly.plan.issues") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_plan_issues") }}'
       - name: counts.epics_deepest_relationship_level
-        description: '{{ doc("counts.epics_deepest_relationship_level") }}'
+        description: '{{ doc("counts_epics_deepest_relationship_level") }}'
       - name: counts.environments
         description: Total count of environments created within the namespace.
       - name: usage_activity_by_stage_monthly.manage.events
-        description: '{{ doc("usage_activity_by_stage_monthly.manage.events") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_manage_events") }}'
       - name: counts.projects_jira_dvcs_cloud_active
-        description: '{{ doc("counts.projects_jira_dvcs_cloud_active") }}'
+        description: '{{ doc("counts_projects_jira_dvcs_cloud_active") }}'
       - name: usage_activity_by_stage_monthly.manage.custom_compliance_frameworks
         description: Count of custom compliance frameworks created or modified in the last 28 days.
       - name: usage_activity_by_stage_monthly.secure.sast_scans
@@ -1292,19 +1292,19 @@ models:
       - name: usage_activity_by_stage.manage.compliance_frameworks_with_pipeline
         description: Count of compliance frameworks with pipeline enforcement within the namespace (total, not time-bound).
       - name: counts.commit_comment
-        description: '{{ doc("counts.commit_comment") }}'
+        description: '{{ doc("counts_commit_comment") }}'
       - name: redis_hll_counters.pipeline_authoring.o_pipeline_authoring_unique_users_committing_ciconfigfile_weekly
         description: Count of unique users who committed CI configuration files in the last 7 days.
       - name: counts.projects_with_packages
-        description: '{{ doc("counts.projects_with_packages") }}'
+        description: '{{ doc("counts_projects_with_packages") }}'
       - name: redis_hll_counters.compliance.i_compliance_credential_inventory_monthly
         description: Count of unique users who accessed credential inventory features in the last 28 days.
       - name: counts.projects_bamboo_active
-        description: '{{ doc("counts.projects_bamboo_active") }}'
+        description: '{{ doc("counts_projects_bamboo_active") }}'
       - name: counts.license_management_jobs
-        description: '{{ doc("counts.license_management_jobs") }}'
+        description: '{{ doc("counts_license_management_jobs") }}'
       - name: usage_activity_by_stage_monthly.verify.ci_pipeline_config_repository
-        description: '{{ doc("usage_activity_by_stage_monthly.verify.ci_pipeline_config_repository") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_verify_ci_pipeline_config_repository") }}'
       - name: counts.ci_runners_instance_type_active
         description: Count of active instance-level CI runners used by the namespace.
       - name: counts.count_total_create_ci_build_monthly
@@ -1316,25 +1316,25 @@ models:
       - name: redis_hll_counters.manage.unique_active_users_monthly
         description: Count of unique active users across the namespace in the last 28 days.
       - name: counts.ci_external_pipelines
-        description: '{{ doc("counts.ci_external_pipelines") }}'
+        description: '{{ doc("counts_ci_external_pipelines") }}'
       - name: counts.external_status_checks
         description: Total count of external status checks performed within the namespace.
       - name: counts.auto_devops_enabled
-        description: '{{ doc("counts.auto_devops_enabled") }}'
+        description: '{{ doc("counts_auto_devops_enabled") }}'
       - name: counts.service_desk_issues
-        description: '{{ doc("counts.service_desk_issues") }}'
+        description: '{{ doc("counts_service_desk_issues") }}'
       - name: redis_hll_counters.code_review.i_code_review_create_mr_monthly
         description: Count of merge requests created in the last 28 days.
       - name: usage_activity_by_stage.manage.audit_event_destinations
         description: Count of audit event destinations configured within the namespace.
       - name: counts.remote_mirrors
-        description: '{{ doc("counts.remote_mirrors") }}'
+        description: '{{ doc("counts_remote_mirrors") }}'
       - name: redis_hll_counters.search.i_search_paid_monthly
         description: Count of unique users who used paid search features in the last 28 days.
       - name: usage_activity_by_stage_monthly.secure.user_license_management_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_license_management_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_license_management_jobs") }}'
       - name: counts.projects
-        description: '{{ doc("counts.projects") }}'
+        description: '{{ doc("counts_projects") }}'
       - name: usage_activity_by_stage.manage.groups_with_event_streaming_destinations
         description: Count of groups with configured event streaming destinations within the namespace.
       - name: container_registry_enabled
@@ -1342,15 +1342,15 @@ models:
       - name: counts_monthly.snippets
         description: Count of snippets created in the current month.
       - name: usage_activity_by_stage_monthly.package.projects_with_packages
-        description: '{{ doc("usage_activity_by_stage_monthly.package.projects_with_packages") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_package_projects_with_packages") }}'
       - name: redis_hll_counters.issues_edit.g_project_management_issue_milestone_changed_monthly
-        description: '{{ doc("redis_hll_counters.issues_edit.g_project_management_issue_milestone_changed_monthly") }}'
+        description: '{{ doc("redis_hll_counters_issues_edit_g_project_management_issue_milestone_changed_monthly") }}'
       - name: usage_activity_by_stage_monthly.create.merge_requests
-        description: '{{ doc("usage_activity_by_stage_monthly.create.merge_requests") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_create_merge_requests") }}'
       - name: instance_auto_devops_enabled
         description: '{{ doc("instance_auto_devops_enabled") }}'
       - name: usage_activity_by_stage_monthly.secure.user_dast_jobs
-        description: '{{ doc("usage_activity_by_stage_monthly.secure.user_dast_jobs") }}'
+        description: '{{ doc("usage_activity_by_stage_monthly_secure_user_dast_jobs") }}'
       - name: usage_activity_by_stage_monthly.secure.container_scanning_scans
         description: Count of container scanning scans performed in the last 28 days.
       - name: usage_activity_by_stage_monthly.verify.ci_pipeline_config_auto_devops
@@ -1371,6 +1371,7 @@ models:
         description: '{{ doc("dbt_updated_at") }}'
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
+
   - name: mart_behavior_structured_event_service_ping_metrics
     description: '{{ doc("mart_behavior_structured_event_service_ping_metrics") }}'
     columns:

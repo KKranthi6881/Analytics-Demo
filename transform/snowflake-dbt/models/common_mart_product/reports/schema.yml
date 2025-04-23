@@ -2354,6 +2354,6 @@ models:
     - name: account_level_duo_amazon_q_license_user_count
       description: The total number of licensed users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
     - name: account_level_duo_amazon_q_billable_user_count
-      description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.\
+      description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
     - name: account_level_duo_amazon_q_license_utilization
-      description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+      description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.

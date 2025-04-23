@@ -767,7 +767,7 @@ models:
           The number of billable users for GitLab.com Duo Enterprise add-on for the namespace on the reporting date.
           This count is derived from the Postgres Assignment tables and represents active assignments.
       - name: duo_amazon_q_license_users_zuora
-        description: Number of GitLabwith Amazon Q  license users reported in Zuora.
+        description: Number of GitLab with Amazon Q license users reported in Zuora.
       - name: duo_amazon_q_license_users_seat_link
         description: Number of GitLab with Amazon Q license users reported by Seat Link.
       - name: duo_amazon_q_license_users_service_ping

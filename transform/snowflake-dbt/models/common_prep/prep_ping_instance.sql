@@ -200,6 +200,10 @@
       raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                    AS duo_enterprise_purchased_seats,
       raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                     AS duo_enterprise_assigned_seats,
       raw_usage_data_payload:duo_seats.amazon_q_purchased::NUMBER                      AS duo_amazon_q_purchased_seats,
+      /*
+      Since there is no seat assignment for Gitlab Duo with Amazon Q at launch and the product is sold 1:1 with base tier seats,
+      we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats.
+      */
       IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)      AS duo_amazon_q_assigned_seats,
       IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
       CASE

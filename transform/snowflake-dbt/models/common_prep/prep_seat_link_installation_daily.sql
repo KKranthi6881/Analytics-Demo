@@ -93,6 +93,10 @@ WITH product_details AS (
     IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL)     AS duo_enterprise_license_users,
     IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL)      AS duo_enterprise_billable_users,
     IFF(add_on_type = 'GitLab Duo with Amazon Q', addon_purchased_seats, NULL)  AS duo_amazon_q_license_users,
+    /*
+    Since there is no seat assignment for Gitlab Duo with Amazon Q at launch and the product is sold 1:1 with base tier seats,
+    we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats.
+    */
     IFF(add_on_type = 'GitLab Duo with Amazon Q', active_user_count, NULL)      AS duo_amazon_q_billable_users,
 
     created_at,

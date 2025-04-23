@@ -107,7 +107,10 @@ sales_dev_opps AS (
     mart_crm_opportunity.dim_crm_opportunity_id,
     mart_crm_opportunity.sales_accepted_date,
     mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
-    dim_date.day_of_fiscal_quarter                                                                                                       AS sao_day_of_fiscal_quarter,
+    stage_1_date.day_of_fiscal_quarter_normalised                                                                                        AS sao_day_of_fiscal_quarter,
+    stage_1_date.fiscal_quarters_ago                                                                                                     AS sao_fiscal_quarters_ago,
+    pipeline_date.day_of_fiscal_quarter_normalised                                                                                       AS pipeline_day_of_fiscal_quarter,
+    pipeline_date.fiscal_quarters_ago                                                                                                    AS pipeline_fiscal_quarters_ago,
     mart_crm_opportunity.stage_0_pending_acceptance_date,
     mart_crm_opportunity.stage_0_pending_acceptance_month,
     mart_crm_opportunity.stage_0_pending_acceptance_fiscal_quarter_name,
@@ -184,10 +187,11 @@ sales_dev_opps AS (
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS sales_accepted_opportunity_id,
-     CASE 
-    WHEN  
+    CASE 
+      WHEN  
         mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.is_net_arr_pipeline_created = 1
+        mart_crm_opportunity.is_net_arr_pipeline_created = 1 AND 
+        mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS pipeline_opportunity_id,
     CASE 
@@ -249,8 +253,10 @@ sales_dev_opps AS (
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
   LEFT JOIN opportunity_snapshot_base_qtd
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base_qtd.dim_crm_opportunity_id
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity.stage_1_discovery_date = dim_date.date_day
+  LEFT JOIN dim_date stage_1_date 
+    ON mart_crm_opportunity.stage_1_discovery_date = stage_1_date.date_day
+    LEFT JOIN dim_date pipeline_date 
+    ON mart_crm_opportunity.pipeline_created_date = pipeline_date.date_day
   LEFT JOIN mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
   WHERE (sdr_bdr_user_id IS NOT NULL or sales_qualified_source_name = 'SDR Generated')
@@ -429,8 +435,8 @@ final AS (
     mql_date_first.fiscal_quarter_name_fy                                                                  AS first_mql_fiscal_quarter_name,
     mql_date_first.day_of_fiscal_quarter                                                                   AS first_mql_day_of_fiscal_quarter,
     mql_date_first.date_day                                                                                AS first_mql_date,
+    mql_date_first.fiscal_quarters_ago                                                                     AS fiscal_quarters_ago_mql_date_first,
     mart_crm_person.inquiry_date_pt,
-    mart_crm_person.true_inquiry_date,
     mart_crm_person.high_priority_datetime,
     dim_inquiry_date.day_of_fiscal_quarter                                                                 AS inquiry_day_of_fiscal_quarter,
     dim_inquiry_date.fiscal_quarter_name_fy                                                                AS inquiry_fiscal_quarter_name,
@@ -476,12 +482,10 @@ final AS (
     activity_final.activity_day_of_fiscal_quarter,
     activity_final.activity_fiscal_quarter_name,
     NULL                                                                                                   AS tasks_completed,
-    COALESCE(activity_final.activity_date >= mart_crm_person.mql_date_first_pt, FALSE)                      AS worked_after_mql_flag,
-
-    CASE 
-      WHEN worked_after_mql_flag = TRUE 
-      THEN mart_crm_person.dim_crm_person_id
-    END AS worked_mql_person_id, 
+    IFF(activity_final.activity_date >= mart_crm_person.mql_date_first_pt, TRUE, FALSE)                    AS worked_after_mql_flag,
+    IFF(activity_final.activity_date >= mart_crm_person.inquiry_date_pt, TRUE, FALSE)                      AS worked_after_inquiry_flag,
+    IFF(worked_after_mql_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)                             AS worked_mql_person_id,
+    IFF(worked_after_inquiry_flag = TRUE, mart_crm_person.dim_crm_person_id, NULL)                         AS worked_inquiry_person_id,
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -542,6 +546,11 @@ final AS (
     opp_to_lead.sales_accepted_date,
     opp_to_lead.sales_accepted_fiscal_quarter_name,
     opp_to_lead.sao_day_of_fiscal_quarter,
+    opp_to_lead.sao_fiscal_quarters_ago,
+    opp_to_lead.pipeline_day_of_fiscal_quarter,
+    opp_to_lead.pipeline_fiscal_quarters_ago,
+    IFF(opp_to_lead.pipeline_fiscal_quarters_ago - mql_date_first.fiscal_quarters_ago BETWEEN 0 AND 1 
+      AND worked_after_mql_flag,'Inbound','Outbound')  AS inbound_or_outbound_opportunity,
     opp_to_lead.stage_0_pending_acceptance_date,
     opp_to_lead.stage_0_pending_acceptance_month,
     opp_to_lead.stage_0_pending_acceptance_fiscal_quarter_name,
@@ -638,7 +647,7 @@ final AS (
   LEFT JOIN dim_date AS mql_date_first
     ON mart_crm_person.mql_date_first_pt = mql_date_first.date_day
   LEFT JOIN dim_date AS dim_inquiry_date
-    ON mart_crm_person.true_inquiry_date = dim_inquiry_date.date_day
+    ON mart_crm_person.inquiry_date_pt = dim_inquiry_date.date_day
   LEFT JOIN sixsense_6qa_lead_flag_base
     ON mart_crm_person.dim_crm_person_id = sixsense_6qa_lead_flag_base.dim_crm_person_id
   LEFT JOIN activity_final
@@ -668,7 +677,7 @@ final AS (
     NULL                                                           AS first_mql_day_of_fiscal_quarter,
     NULL                                                           AS first_mql_date,
     NULL                                                           AS inquiry_date_pt,
-    NULL                                                           AS true_inquiry_date,
+--    NULL                                                           AS true_inquiry_date,
     NULL                                                           AS high_priority_datetime,
     NULL                                                           AS inquiry_day_of_fiscal_quarter,
     NULL                                                           AS inquiry_fiscal_quarter_name,
@@ -715,7 +724,9 @@ final AS (
     NULL                                                           AS activity_fiscal_quarter_name,
     NULL                                                           AS tasks_completed,
     NULL                                                           AS worked_after_mql_flag,
+    NULL                                                           AS worked_after_inquiry_flag,
     NULL                                                           AS worked_mql_person_id,
+    NULL                                                           AS worked_inquiry_person_id,
     mart_crm_account.parent_crm_account_territory,
     mart_crm_account.parent_crm_account_sales_segment,
     mart_crm_account.parent_crm_account_geo,
@@ -770,6 +781,10 @@ final AS (
     opps_missing_link.sales_accepted_date,
     opps_missing_link.sales_accepted_fiscal_quarter_name,
     opps_missing_link.sao_day_of_fiscal_quarter,
+    opps_missing_link.sao_fiscal_quarters_ago,
+    opps_missing_link.pipeline_day_of_fiscal_quarter,
+    opps_missing_link.pipeline_fiscal_quarters_ago,
+    'Outbound'                                                    AS inbound_or_outbound_opportunity,
     opps_missing_link.stage_0_pending_acceptance_date,
     opps_missing_link.stage_0_pending_acceptance_month,
     opps_missing_link.stage_0_pending_acceptance_fiscal_quarter_name,

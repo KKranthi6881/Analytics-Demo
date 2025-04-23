@@ -7075,9 +7075,7 @@ models:
         data_tests:
           - not_null
           - unique
-    
     latest_version: 1
-  - name: fct_crm_opportunity_daily_snapshot_v2
 
   - name: fct_crm_opportunity_7th_day_weekly_snapshot
     description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'

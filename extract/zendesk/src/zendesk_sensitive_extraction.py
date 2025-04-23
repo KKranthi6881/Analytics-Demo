@@ -7,7 +7,6 @@ import sys
 from logging import basicConfig, getLogger, info
 
 import fire
-
 from zendesk_ticket_audits_refactor import refactor_ticket_audits_read_gcs
 from zendesk_tickets_refactor import refactor_tickets_read_gcs
 

@@ -16,6 +16,7 @@ candidates_raw AS (
 candidate AS (
   SELECT
     c1.candidate_id,
+    c1.candidate_preferred_name,
     c1.candidate_company,
     c1.candidate_title,
     c1.candidate_created_at,

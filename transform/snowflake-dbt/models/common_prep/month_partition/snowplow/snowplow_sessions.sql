@@ -8,17 +8,11 @@ WITH snowplow_sessions as (
 
 ),
 
-id_map as (
-
-    select * from {{ ref('snowplow_id_map') }}
-
-),
-
 stitched as (
 
     select
         user_custom_id,
-        coalesce(id.user_id, user_snowplow_domain_id) as inferred_user_id,
+        user_snowplow_domain_id as inferred_user_id,
         user_snowplow_domain_id,
         user_snowplow_crossdomain_id,
 
@@ -191,8 +185,7 @@ stitched as (
         , first_tt_label
         , last_tt_label
 
-    from snowplow_sessions as s
-    left outer join id_map as id on s.user_snowplow_domain_id = id.domain_userid
+    from snowplow_sessions
 
 )
 

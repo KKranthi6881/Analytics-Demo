@@ -1,4 +1,3 @@
-'''
 import os
 from datetime import datetime, timedelta
 
@@ -55,6 +54,7 @@ dag = DAG(
 # Task 1
 drop_clones_cmd = f"""
     {clone_repo_cmd} &&
+    {clone_permissions_repo_command} &&
     analytics/orchestration/drop_snowflake_objects.py drop_databases
 """
 purge_clones = KubernetesPodOperator(
@@ -68,6 +68,8 @@ purge_clones = KubernetesPodOperator(
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
+        PERMISSIONS_DEPLOY_TOKEN,
+        PERMISSIONS_USER_NAME,
     ],
     env_vars=pod_env_vars,
     arguments=[drop_clones_cmd],
@@ -79,6 +81,7 @@ purge_clones = KubernetesPodOperator(
 # Task 2
 drop_dev_cmd = f"""
     {clone_repo_cmd} &&
+    {clone_permissions_repo_command} &&
     analytics/orchestration/drop_snowflake_objects.py drop_stale_dev_tables
 """
 purge_dev_schemas = KubernetesPodOperator(
@@ -92,6 +95,8 @@ purge_dev_schemas = KubernetesPodOperator(
         SNOWFLAKE_ACCOUNT,
         SNOWFLAKE_LOAD_DATABASE,
         SNOWFLAKE_LOAD_WAREHOUSE,
+        PERMISSIONS_DEPLOY_TOKEN,
+        PERMISSIONS_USER_NAME,
     ],
     env_vars=pod_env_vars,
     arguments=[drop_dev_cmd],
@@ -126,4 +131,3 @@ purge_dev_schemas = KubernetesPodOperator(
     tolerations=get_toleration("extraction"),
     dag=dag,
 )
-'''

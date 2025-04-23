@@ -452,6 +452,7 @@ final AS (
     prep_crm_opportunity.is_new_logo_first_order,
     prep_crm_opportunity.is_booked_net_arr,
     prep_crm_opportunity.is_net_arr_pipeline_created,
+    prep_crm_opportunity.is_net_arr_pipeline_created_snapshot,
     prep_crm_opportunity.is_win_rate_calc,
     prep_crm_opportunity.is_closed_won,
     prep_crm_opportunity.is_eligible_open_pipeline,

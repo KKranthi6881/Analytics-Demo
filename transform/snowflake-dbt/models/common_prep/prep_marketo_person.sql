@@ -38,7 +38,7 @@ WITH final AS (
         behavior_score AS marketo_behavior_score,
         opt_in_date AS marketo_opt_in_date,
         active_user_c AS is_active_user,
-        created_date_time_c AS marketo_created_date_time,
+        created_at AS marketo_created_date_time,
         newsletter_segment_c_lead AS marketo_newsletter_segment,
         subscribe_webcast_c AS is_subscribed_webcast,
         subscribe_live_events_c AS is_subscribed_live_events,

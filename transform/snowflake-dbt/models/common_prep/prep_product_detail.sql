@@ -99,6 +99,8 @@ WITH zuora_product AS (
           '24x7 US Citizen Support - Monthly'
           )
         THEN FALSE
+        WHEN LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%duo%'
+        THEN FALSE
         ELSE is_licensed_user
       END                                                                               AS is_licensed_user_base_product,
       CASE

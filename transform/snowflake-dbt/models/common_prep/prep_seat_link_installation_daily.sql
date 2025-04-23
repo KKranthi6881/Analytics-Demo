@@ -52,6 +52,8 @@ WITH product_details AS (
         THEN 'GitLab Duo Pro'
       WHEN add_on_type_original = 'duo_enterprise'
         THEN 'GitLab Duo Enterprise'
+      WHEN add_on_type_original = 'duo_amazon_q'
+        THEN 'GitLab Duo with Amazon Q'
       ELSE add_on_type_original
     END AS add_on_type,
     unnest.value['assigned_seats'] AS addon_assigned_seats,
@@ -99,5 +101,5 @@ WITH product_details AS (
     created_by="@utkarsh060",
     updated_by="@utkarsh060",
     created_date="2024-10-30",
-    updated_date="2024-11-08"
+    updated_date="2025-04-11"
 ) }}

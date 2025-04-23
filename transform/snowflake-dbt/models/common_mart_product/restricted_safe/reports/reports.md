@@ -26,3 +26,24 @@ This model provides a comprehensive view of license and billable users for GitLa
 - Currently, Enterprise Agile Planning does not have any assigned seats metrics instrumented. As the data for those starts flowing, they will be added to this table.
 
 {% enddocs %}
+
+
+{% docs rpt_user_request_crm_account_issue_epic %}
+
+Aggregation of mart_user_request, which is at the issue/epic||link grain at the issue/epic||crm_account grain. This model connects customer account information with their associated issues and epics, allowing for analysis of customer requests and priorities across different dimensions. The model includes account metrics like ARR, growth scores, and priority calculations.
+
+{% enddocs %}
+
+
+{% docs rpt_user_request_issue_epic %}
+
+This report model aggregates mart_user_request at the issue/epic level, combining data from potentially multiple linked customer accounts. It summarizes issue and epic information, prioritization scores, and customer context for product requests in the GitLab product. The model calculates priority metrics based on customer ARR impact, opportunity value, and growth/retention potential for each issue or epic. This report is used to prioritize product development efforts by providing visibility into which feature requests have the highest business impact.
+
+{% enddocs %}
+
+
+{% docs rpt_product_usage_health_score_account_calcs %}
+
+This table calculates account-level scores for % of ARR reporting usage data, license utilization, User Engagement, SCM adoption, CI adoption, CD adoption, and Security Adoption. Its parent model, `rpt_product_usage_health_score` calculates these metrics at the installation/namespace-level. However, we need an installation/namespace-level with account-level metrics because in reporting, end users interact with instance specific scores and require flexibility to compare account scores against specific instances per account. This table also includes records of accounts that do not have any associated Service Ping data.
+
+{% enddocs %}

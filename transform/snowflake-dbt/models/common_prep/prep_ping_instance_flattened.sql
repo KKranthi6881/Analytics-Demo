@@ -47,6 +47,8 @@ WITH source AS (
         duo_pro_assigned_seats                                                                  AS duo_pro_assigned_seats,
         duo_enterprise_purchased_seats                                                          AS duo_enterprise_purchased_seats,
         duo_enterprise_assigned_seats                                                           AS duo_enterprise_assigned_seats,
+        duo_amazon_q_purchased_seats                                                            AS duo_amazon_q_purchased_seats,
+        duo_amazon_q_assigned_seats                                                             AS duo_amazon_q_assigned_seats,
         path                                                                                    AS metrics_path,
         IFF(value = -1, 0, value)                                                               AS metric_value,
         IFF(value = -1, TRUE, FALSE)                                                            AS has_timed_out,
@@ -62,5 +64,5 @@ WITH source AS (
       created_by="@icooper-acp",
       updated_by="@utkarsh060",
       created_date="2022-03-17",
-      updated_date="2024-10-29"
+      updated_date="2025-04-16"
   ) }}

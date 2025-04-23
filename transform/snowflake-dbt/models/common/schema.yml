@@ -3956,6 +3956,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_license_mapped_to_subscription
@@ -4038,6 +4042,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_rolling_13_months
     description: ' {{ doc("fct_ping_instance_metric_rolling_13_months") }} '
@@ -4102,6 +4110,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_wave
     description: ' {{ doc("fct_ping_instance_metric") }} '
@@ -4828,6 +4840,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_trial

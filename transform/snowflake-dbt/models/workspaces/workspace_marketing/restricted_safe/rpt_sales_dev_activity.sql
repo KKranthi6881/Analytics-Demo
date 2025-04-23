@@ -53,11 +53,14 @@ snapshot_dates_qtd AS (
     dim_crm_account_daily_snapshot.six_sense_account_buying_stage,
     dim_crm_account_daily_snapshot.snapshot_date
   FROM dim_crm_account_daily_snapshot
+  INNER JOIN snapshot_dates
+    ON dim_crm_account_daily_snapshot.snapshot_date = snapshot_dates.date_day
+
 ),
 
 opportunity_snapshot_base AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
@@ -77,7 +80,7 @@ opportunity_snapshot_base AS (
 
 opportunity_snapshot_base_qtd AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot.order_type,
     mart_crm_opportunity_daily_snapshot.net_arr,
@@ -258,7 +261,7 @@ sales_dev_opps AS (
 
 merged_person_base AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_person.dim_crm_person_id,
     sfdc_lead.converted_contact_id AS sfdc_record_id,
     sfdc_lead.lead_id              AS original_lead_id,
@@ -341,7 +344,7 @@ activity_base AS (
 
 activity_final AS (
 
-  SELECT DISTINCT
+  SELECT
     activity_base.activity_id,
     COALESCE(activity_base.booked_by_user_id, activity_base.dim_crm_user_id)       AS dim_crm_user_id,
     mart_crm_person.dim_crm_person_id,
@@ -362,7 +365,7 @@ activity_final AS (
 
 opp_to_lead AS (
 
-  SELECT DISTINCT
+  SELECT
     sales_dev_opps.*,
     merged_person_base.dim_crm_person_id                                                                                 AS converted_person_id,
     contacts_on_opps.dim_crm_person_id                                                                                   AS contact_person_id,

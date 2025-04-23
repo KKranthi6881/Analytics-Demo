@@ -10,7 +10,7 @@ WITH prep_crm_opportunity AS (
     FROM {{ref('prep_crm_opportunity')}}
     {% if is_incremental() %}
 
-    WHERE dbt_updated_at >= (CURRENT_DATE - 1)
+    WHERE snapshot_date >= (CURRENT_DATE - 1)
 
     {% endif %}
 ),

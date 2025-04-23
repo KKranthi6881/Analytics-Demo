@@ -32,7 +32,7 @@ Describe the solution. Include links to any related MRs and/or issues.
 
 * [ ] Step 4: Next in this MR, head to transform --> snowflake-dbt --> models --> sources --> sheetload--> [Edit the sources.yml](https://gitlab.com/gitlab-data/analytics/-/blob/master/transform/snowflake-dbt/models/sources/sheetload/sources.yml). Add the file name as `sheetload_file_name_source`
 
-* [ ] Step 5: In the same repoistory folder as the sources.yml file, you will [add the base model to sources.sheetload repository](https://gitlab.com/gitlab-data/analytics/-/tree/master/transform/snowflake-dbt/models/sources/sheetload). Naming the file as sheetload_file_name_source.sql.
+* [ ] Step 5: In the same repository folder as the sources.yml file, you will [add the base model to sources.sheetload repository](https://gitlab.com/gitlab-data/analytics/-/tree/master/transform/snowflake-dbt/models/sources/sheetload). Naming the file as sheetload_file_name_source.sql.
         This file will have the following code, but can also be restricted down to specific columns. Update data type of columns in this file (i.e converting value to decimal or varchar)
 ```sql
         WITH source AS (

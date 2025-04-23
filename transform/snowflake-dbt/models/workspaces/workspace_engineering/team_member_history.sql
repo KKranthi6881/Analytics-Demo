@@ -86,7 +86,14 @@ directory_mapping AS (
     END                                                                                                                                                                 AS technology_group,
     f.teams_list,
     MAX(CASE WHEN CONTAINS(LOWER(job_specialty), 'mlops') THEN 'mlops'
-      WHEN CONTAINS(LOWER(job_specialty), c.group_name) THEN c.group_name ELSE NULL END)                                                                                AS user_group,--this is to fix fuzzy matching error that matches "mlops" to "ops" group_name.
+      WHEN CONTAINS(LOWER(job_specialty), 'ai framework') THEN 'ai framework'
+      WHEN CONTAINS(LOWER(job_specialty), 'database framework') THEN 'database framework'
+      WHEN CONTAINS(LOWER(job_specialty), 'database operations') THEN 'database operations'
+      WHEN CONTAINS(LOWER(job_specialty), 'cells infrastructure') THEN 'cells infrastructure'
+      WHEN CONTAINS(LOWER(job_specialty), 'security infrastructure') THEN 'security infrastructure'
+      WHEN CONTAINS(LOWER(job_specialty), 'environment automation') THEN 'environment automation'
+      WHEN CONTAINS(LOWER(job_specialty), 'package registry') THEN 'package registry'
+      WHEN CONTAINS(LOWER(job_specialty), c.group_name) THEN c.group_name ELSE NULL END)                                                                                AS user_group,--this is to fix fuzzy matching error that matches substring of a full group name, e.g. "mlops" to "ops", or "ai framework" to "framework".
     ARRAY_AGG(DISTINCT e.source_id) WITHIN GROUP (ORDER BY e.source_id)                                                                                                 AS is_member_in_namespace
   FROM dates AS a
   INNER JOIN {{ ref('mart_team_member_directory') }} AS b

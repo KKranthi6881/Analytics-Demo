@@ -197,21 +197,21 @@ service_ping_base AS (
       OR duo_pro_assigned_seats IS NOT NULL
     )
 
-  -- UNION ALL
+  UNION ALL
 
-  -- SELECT
-  --   ping_created_at::DATE                    AS report_date,
-  --   dim_subscription_id,
-  --   dim_installation_id,
-  --   'Duo with Amazon Q'                      AS assignable_feature_set,
-  --   duo_pro_purchased_seats                  AS license_users,
-  --   duo_pro_assigned_seats                   AS billable_users
-  -- FROM most_recent_installation_ping
-  -- WHERE dim_installation_id IS NOT NULL
-  --   AND (
-  --     duo_amazon_q_purchased_seats IS NOT NULL
-  --     OR duo_amazon_q_assigned_seats IS NOT NULL
-  --   )
+  SELECT
+    ping_created_at::DATE                    AS report_date,
+    dim_subscription_id,
+    dim_installation_id,
+    'Duo with Amazon Q'                      AS assignable_feature_set,
+    duo_pro_purchased_seats                  AS license_users,
+    duo_pro_assigned_seats                   AS billable_users
+  FROM most_recent_installation_ping
+  WHERE dim_installation_id IS NOT NULL
+    AND (
+      duo_amazon_q_purchased_seats IS NOT NULL
+      OR duo_amazon_q_assigned_seats IS NOT NULL
+    )
 
   UNION ALL
 
@@ -270,7 +270,7 @@ sm_dedicated_duo_trials AS (
     map_installation_subscription_product.dim_subscription_id,
     TRIM(SPLIT_PART(SPLIT_PART(prep_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_category,
     customers_db_trials.start_date::DATE                                                          AS trial_start_date,
-    customers_db_trials.end_date::DATE                                                            AS trial_end_date,    
+    customers_db_trials.end_date::DATE                                                            AS trial_end_date,
   FROM customers_db_trials
   LEFT JOIN prep_product_detail
     ON customers_db_trials.product_rate_plan_id = prep_product_detail.product_rate_plan_id
@@ -356,19 +356,7 @@ SELECT
   joined.dim_namespace_id,
   joined.dim_subscription_id,
   IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                AS namespace_is_internal,
-  CASE joined.assignable_feature_set
-    WHEN 'Duo Enterprise'
-      THEN 'DUO_ENTERPRISE'
-    WHEN 'Duo Pro'
-      THEN 'DUO_PRO'
-    WHEN 'Duo with Amazon Q'
-      THEN 'DUO_AMAZON_Q'
-    WHEN 'GitLab'
-      THEN 'GITLAB'
-    WHEN 'Enterprise Agile Planning'
-      THEN 'ENTERPRISE_AGILE_PLANNING'
-    ELSE joined.assignable_feature_set
-  END                                                                                   AS assignable_feature_set,
+  joined.assignable_feature_set                                                         AS assignable_feature_set,
   CASE
     WHEN EXISTS (
       SELECT 1

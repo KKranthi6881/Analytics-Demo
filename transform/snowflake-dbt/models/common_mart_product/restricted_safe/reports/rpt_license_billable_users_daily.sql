@@ -4,6 +4,8 @@
   )
 }}
 
+{% set assignable_feature_set_clean = dbt_utils.get_column_values(ref('fct_license_utilization'),column="REPLACE(assignable_feature_set,' ','_')", where="assignable_feature_set IS NOT NULL") | upper | list %}
+
 WITH pivoted AS (
 
   SELECT 
@@ -16,10 +18,7 @@ WITH pivoted AS (
     is_duo_enterprise_trial,
     {{ dbt_utils.pivot(
           'assignable_feature_set', 
-          dbt_utils.get_column_values(
-            ref('fct_license_utilization'),
-            column='assignable_feature_set'
-          ),
+          dbt_utils.get_column_values(ref('fct_license_utilization'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
           agg='max',
           then_value='license_users',
           else_value="NULL",
@@ -27,17 +26,13 @@ WITH pivoted AS (
       ) }},
     {{ dbt_utils.pivot(
           'assignable_feature_set', 
-           dbt_utils.get_column_values(
-             ref('fct_license_utilization'),
-             column='assignable_feature_set'
-          ),
+          dbt_utils.get_column_values(ref('fct_license_utilization'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
           agg='max',
           then_value='billable_users',
           else_value="NULL",
           suffix='_BILLABLE_USERS'
       ) }}
   FROM {{ ref('fct_license_utilization') }}
-  WHERE assignable_feature_set IN ('GITLAB', 'DUO_PRO', 'DUO_ENTERPRISE', 'DUO_AMAZON_Q')
   GROUP BY ALL
 
 )
@@ -45,3 +40,4 @@ SELECT *
 FROM pivoted
 WHERE duo_pro_license_users != 0
   OR duo_enterprise_license_users != 0
+  OR duo_with_amazon_q_license_users != 0

@@ -55,8 +55,8 @@
       ci_job_artifacts.project_id                           AS dim_project_id,
       IFNULL(dim_project.ultimate_parent_namespace_id, -1)  AS ultimate_parent_namespace_id,
       IFNULL(dim_namespace_agg.dim_plan_id, 34)             AS dim_plan_id,
-      file_type,
-      size,
+      ci_job_artifacts.file_type,
+      ci_job_artifacts.size,
       ci_job_artifacts.created_at,
       ci_job_artifacts.updated_at,
       dim_date.date_id                                      AS created_date_id

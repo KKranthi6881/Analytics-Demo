@@ -5,7 +5,8 @@
 
 {{ config({
     "materialized": "incremental",
-    "unique_key": "dim_ci_job_artifact_id"
+    "unique_key": "dim_ci_job_artifact_id",
+    "on_schema_change": "sync_all_columns"
     })
 }}
 

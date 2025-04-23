@@ -71,7 +71,7 @@ renamed AS (
     core_check_in_notes__c AS core_check_in_notes,
     industry AS industry,
     largeaccount__c AS is_large_account,
-    outreach_stage__c AS outreach_stage,
+    NULL AS outreach_stage, -- field was deprecated on Lead object in Salesforce
     sequence_step_number__c AS outreach_step_number,
     interested_in_gitlab_ee__c AS is_interested_gitlab_ee,
     interested_in_hosted_solution__c AS is_interested_in_hosted,
@@ -97,7 +97,7 @@ renamed AS (
     bad_data_datetime__c AS bad_data_datetime,
     worked_date__c AS worked_datetime,
     web_portal_purchase_datetime__c AS web_portal_purchase_datetime,
-    {{ sales_segment_cleaning('sales_segmentation__c') }} AS sales_segmentation,
+    NULL AS sales_segmentation, -- field was deprecated on Lead object in Salesforce
     mkto71_lead_score__c AS person_score,
     status AS lead_status,
     last_utm_campaign__c AS last_utm_campaign,

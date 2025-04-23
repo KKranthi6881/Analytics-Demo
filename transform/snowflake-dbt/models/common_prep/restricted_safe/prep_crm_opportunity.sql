@@ -69,15 +69,15 @@ base AS (
       sfdc_user_snapshot.user_role_name
     )                                            AS opportunity_owner_role,
     COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_1_stamped
+      sfdc_opportunity.crm_opp_owner_role_level_1_stamped,
       sfdc_user_snapshot.user_role_level_1
     )                                            AS crm_opp_owner_role_level_1,
     COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_2_stamped
+      sfdc_opportunity.crm_opp_owner_role_level_2_stamped,
       sfdc_user_snapshot.user_role_level_2
     )                                            AS crm_opp_owner_role_level_2,
     COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_3_stamped
+      sfdc_opportunity.crm_opp_owner_role_level_3_stamped,
       sfdc_user_snapshot.user_role_level_3
     )                                            AS crm_opp_owner_role_level_3,
     NULL                                         AS crm_opp_owner_role_level_4,

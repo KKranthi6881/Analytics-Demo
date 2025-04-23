@@ -74,7 +74,7 @@
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@chrissharp",
-    updated_by="@chrissharp",
+    updated_by="@pempey",
     created_date="2022-03-24",
-    updated_date="2024-10-17"
+    updated_date="2025-04-23"
 ) }}

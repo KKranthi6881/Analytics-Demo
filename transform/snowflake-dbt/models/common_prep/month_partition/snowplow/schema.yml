@@ -245,3 +245,6 @@ models:
           description: ' {{ doc("total_tokens") }}'
         - name: feature_enablement_type
           description: ' {{ doc("feature_enablement_type") }}'
+
+    - name: snowplow_sessions_tmp
+      description: '{{ doc("snowplow_sessions_tmp") }}'

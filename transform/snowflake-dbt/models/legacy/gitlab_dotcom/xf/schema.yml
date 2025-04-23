@@ -375,3 +375,52 @@ models:
         description: '{{ doc("plan_was_paid_at_event_date") }}'
       - name: user_created_at
         description: '{{ doc("user_created_at") }}'
+
+  - name: gitlab_dotcom_epic_notes_xf
+    description: '{{ doc("gitlab_dotcom_epic_notes_xf") }}'
+    columns:
+      - name: note_id
+        description: '{{ doc("dim_note_id") }}'
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: note_author_id
+        description: '{{ doc("author_id") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: system
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: note_html
+        description: HTML representation of the note content.
+      - name: note
+        description: The content of the note. Masked as 'confidential - masked' if the note is from a non-public, non-internal namespace.
+      - name: ultimate_parent_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+

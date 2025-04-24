@@ -28,6 +28,14 @@ WITH pipeline_activity AS (
     END AS runner_type,
     ci_pipeline_source,
     executor_type,
+    CASE WHEN DATEDIFF('day', contacted_at, current_date) >= 7
+      THEN 'stale'
+      WHEN contacted_at IS NULL
+      THEN 'never_contacted'
+      WHEN DATEDIFF('day', contacted_at, current_date) <= 7
+      THEN 'active'
+      ELSE 'inactive'
+    END AS runner_status,
     ci_runner_machine_type,
     cost_factor,
     COUNT(DISTINCT mart_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
@@ -78,6 +86,7 @@ WITH pipeline_activity AS (
    runner_type,
    ci_pipeline_source,
    executor_type,
+   runner_status,
    ci_runner_machine_type,
    count_of_runners,
    count_of_pipelines,

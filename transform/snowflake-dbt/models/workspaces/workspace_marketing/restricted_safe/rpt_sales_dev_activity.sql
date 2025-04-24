@@ -549,13 +549,13 @@ final AS (
     opp_to_lead.sao_fiscal_quarters_ago,
     opp_to_lead.pipeline_day_of_fiscal_quarter,
     opp_to_lead.pipeline_fiscal_quarters_ago,
-    IFF(opp_to_lead.pipeline_fiscal_quarters_ago - mql_date_first.fiscal_quarters_ago BETWEEN 0 AND 1 
     CASE 
         WHEN (opp_to_lead.pipeline_fiscal_quarters_ago - mql_date_first.fiscal_quarters_ago BETWEEN 0 AND 1)
         AND worked_after_mql_flag = TRUE 
         THEN 'Inbound' 
-        ELSE 'Outbound' 
-    END AS opportunity_source_type
+        WHEN opp_to_lead.dim_crm_opportunity_id IS NOT NULL 
+        THEN 'Outbound'
+    END AS opportunity_source_type,
     opp_to_lead.stage_0_pending_acceptance_date,
     opp_to_lead.stage_0_pending_acceptance_month,
     opp_to_lead.stage_0_pending_acceptance_fiscal_quarter_name,

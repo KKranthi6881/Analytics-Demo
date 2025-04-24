@@ -326,13 +326,17 @@
     mart_crm_attribution_touchpoint.touchpoint_sales_stage,
     mart_crm_attribution_touchpoint.pipeline_created_date 
   FROM mart_crm_attribution_touchpoint
+  LEFT JOIN mart_crm_touchpoint
+    ON mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
   LEFT JOIN dim_campaign
     ON mart_crm_attribution_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
-  WHERE mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id IS NULL 
+  LEFT JOIN dim_campaign AS parent_campaign
+    ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
     AND mart_crm_attribution_touchpoint.pipeline_created_date >= '2023-02-01'
 )
 

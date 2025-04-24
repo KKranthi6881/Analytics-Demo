@@ -39,12 +39,12 @@ WITH base_mrr AS (
           product_category,
           delivery,
           unit_of_measure,
-          service_type,
+          array_agg(service_type)   AS service_type,
           array_agg(rate_plan_name) AS rate_plan_name,
           sum(quantity)             AS quantity,
           sum(mrr)                  AS mrr
     FROM service_type
-    {{ dbt_utils.group_by(n=14) }}
+    {{ dbt_utils.group_by(n=13) }}
 
 )
 

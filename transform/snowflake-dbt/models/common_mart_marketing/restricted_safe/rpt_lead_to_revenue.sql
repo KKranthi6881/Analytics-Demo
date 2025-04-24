@@ -453,9 +453,9 @@
   
   --Touchpoint Data
       CASE
-        WHEN touchpoint_type = 'Buyer Touchpoint'
+        WHEN mart_crm_person_with_tp.touchpoint_type = 'Buyer Touchpoint'
           THEN 'Buyer Touchpoint'
-        WHEN touchpoint_type = 'Attribution Touchpoint'
+        WHEN opp_base_with_batp.touchpoint_type = 'Attribution Touchpoint'
           THEN 'Attribution Touchpoint'
       END AS touchpoint_type,
       COALESCE(mart_crm_person_with_tp.touchpoint_offer_type_grouped,opp_base_with_batp.touchpoint_offer_type_grouped) AS touchpoint_offer_type_grouped, 

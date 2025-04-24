@@ -11,7 +11,7 @@ WITH pipeline_activity AS (
     dim_namespace.ultimate_parent_namespace_id,
     dim_project_id, 
     dim_user_id,
-    dim_ci_runner_id,
+    mart_ci_runner_activity.dim_ci_runner_id,
     CASE 
       WHEN plan_name_modified LIKE '%trial%' 
         THEN 'Trial' --plan_name_modified maps to current plan names

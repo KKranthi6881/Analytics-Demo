@@ -357,6 +357,7 @@ SELECT
   joined.dim_subscription_id,
   IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                AS namespace_is_internal,
   joined.assignable_feature_set                                                         AS assignable_feature_set,
+  UPPER(REPLACE(assignable_feature_set,' ', '_'))                                       AS assignable_feature_set_clean,
   CASE
     WHEN EXISTS (
       SELECT 1

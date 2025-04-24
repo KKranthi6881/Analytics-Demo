@@ -17,16 +17,16 @@ WITH pivoted AS (
     is_duo_pro_trial,
     is_duo_enterprise_trial,
     {{ dbt_utils.pivot(
-          'assignable_feature_set', 
-          dbt_utils.get_column_values(ref('fct_license_utilization'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
+          'assignable_feature_set_clean', 
+          dbt_utils.get_column_values(ref('fct_license_utilization'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
           agg='max',
           then_value='license_users',
           else_value="NULL",
           suffix='_LICENSE_USERS'
       ) }},
     {{ dbt_utils.pivot(
-          'assignable_feature_set', 
-          dbt_utils.get_column_values(ref('fct_license_utilization'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
+          'assignable_feature_set_clean', 
+          dbt_utils.get_column_values(ref('fct_license_utilization'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
           agg='max',
           then_value='billable_users',
           else_value="NULL",

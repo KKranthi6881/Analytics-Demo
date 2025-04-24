@@ -683,7 +683,6 @@ final AS (
     NULL                                                           AS first_mql_date,
     NULL                                                           AS fiscal_quarters_ago_mql_date_first,
     NULL                                                           AS inquiry_date_pt,
---    NULL                                                           AS true_inquiry_date,
     NULL                                                           AS high_priority_datetime,
     NULL                                                           AS inquiry_day_of_fiscal_quarter,
     NULL                                                           AS inquiry_fiscal_quarter_name,

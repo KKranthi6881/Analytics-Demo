@@ -116,6 +116,6 @@ WITH pipeline_activity AS (
     created_by="@nhervas",
     updated_by="@nhervas",
     created_date="2024-01-02",
-    updated_date="2025-03-26"
+    updated_date="2025-04-24"
 ) }}
 

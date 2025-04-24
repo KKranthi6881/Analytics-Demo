@@ -334,8 +334,6 @@
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
-  LEFT JOIN dim_campaign AS parent_campaign
-    ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
     AND mart_crm_attribution_touchpoint.pipeline_created_date >= '2023-02-01'
 )

@@ -11,6 +11,7 @@ WITH pipeline_activity AS (
     dim_namespace.ultimate_parent_namespace_id,
     dim_project_id, 
     dim_user_id,
+    dim_runner_id,
     CASE 
       WHEN plan_name_modified LIKE '%trial%' 
         THEN 'Trial' --plan_name_modified maps to current plan names
@@ -38,7 +39,6 @@ WITH pipeline_activity AS (
     END AS runner_status,
     ci_runner_machine_type,
     cost_factor,
-    COUNT(DISTINCT mart_ci_runner_activity.dim_ci_runner_id)         AS count_of_runners,
     COUNT(DISTINCT mart_ci_runner_activity.dim_ci_pipeline_id)       AS count_of_pipelines,
     SUM(ci_build_duration_in_s) / 60                                AS ci_build_minutes
   FROM {{ ref('mart_ci_runner_activity') }}
@@ -82,13 +82,11 @@ WITH pipeline_activity AS (
    pipeline_activity.ultimate_parent_namespace_id, 
    dim_project_id,
    dim_user_id, 
-   plan_title, 
-   runner_type,
+   dim_runner_id,
    ci_pipeline_source,
    executor_type,
    runner_status,
    ci_runner_machine_type,
-   count_of_runners,
    count_of_pipelines,
    ci_build_minutes,
    CASE 

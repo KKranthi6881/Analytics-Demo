@@ -1074,3 +1074,35 @@ models:
         - name: decision_maker_persona_cnt
         - name: admin_persona_cnt
         - name: healthy_personas_cnt
+    - name: wk_gs_csat_survey_flattened
+      description: '{{ doc("wk_gs_csat_survey_flattened") }}'
+      columns:
+        - name: gsid
+        - name: _fivetran_deleted
+        - name: _fivetran_synced
+        - name: sq_000574_value
+        - name: saa_0002363_sq_000579_value
+        - name: sq_000576_score
+        - name: survey_id
+        - name: created_at
+        - name: modified_by
+        - name: participant_id
+        - name: saa_0002361_sq_000579_value
+        - name: modified_at
+        - name: sq_000577_value
+        - name: saa_0002364_sq_000579_value
+        - name: sq_000577_score
+        - name: sq_000574_score
+        - name: deleted
+        - name: responded_date
+        - name: sq_000575_score
+        - name: created_by
+        - name: company_id
+        - name: saa_0002401_sq_000579_value
+        - name: saa_0002362_sq_000579_value
+        - name: sq_000575_value
+        - name: sq_000578
+        - name: person_id
+        - name: sq_000576_value
+        - name: saa_0002360_sq_000579_value
+        - name: sq_000579_answers

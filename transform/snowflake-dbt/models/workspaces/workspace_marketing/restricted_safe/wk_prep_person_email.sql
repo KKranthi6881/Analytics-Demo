@@ -53,6 +53,7 @@
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
       AND created_at IS NOT NULL
+    QUALIFY ROW_NUMBER () (PARTITION BY email ORDER BY updated_at) = 1
 
 ), iterable_person AS (
 
@@ -66,6 +67,7 @@
         iterable_user_email AS email
     FROM iterable_user_history_source
     WHERE iterable_user_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () (PARTITION BY iterable_user_email ORDER BY iterable_user_updated_at) = 1
 
 ), crm_person AS (
 
@@ -108,6 +110,7 @@
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () (PARTITION BY contact_email ORDER BY last_modified_date) = 1
     
     UNION ALL
     
@@ -151,6 +154,7 @@
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
         AND lead_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () (PARTITION BY lead_email ORDER BY last_modified_date) = 1
 
 ), commonroom_person AS (
 
@@ -164,6 +168,7 @@
         organization_name AS account_name
     FROM commonroom_community_members_source
     WHERE primary_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () (PARTITION BY primary_email ORDER BY last_activity_date) = 1
 
 ), gitlab_dotcom_person AS (
 
@@ -184,7 +189,7 @@
     WHERE email IS NOT NULL
     AND email != ''
     AND state = 'active'
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY gitlab_dotcom_users_source.email ORDER BY gitlab_dotcom_users_source.updated_at DESC)=1
 
 ), zuora_person AS (
 
@@ -204,6 +209,7 @@
         postal_code
     FROM zuora_contact_source
     WHERE work_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () (PARTITION BY work_email ORDER BY updated_date) = 1
 
 ), customer_dot_person AS (
 
@@ -222,6 +228,7 @@
         customer_email AS email
     FROM customers_db_customers_source
     WHERE customer_email IS NOT NULL
+    QUALIFY ROW_NUMBER () (PARTITION BY customer_email ORDER BY customer_updated_at) = 1
 
 ), zendesk_person AS (
 
@@ -235,6 +242,7 @@
         phone
     FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
+    QUALIFY ROW_NUMBER () (PARTITION BY email ORDER BY updated_at) = 1
 
 ), qualtrics_person AS (
 
@@ -265,6 +273,7 @@
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
     WHERE email_log_v2.email_id IS NOT NULL
+    QUALIFY ROW_NUMBER () (PARTITION BY email_log_v2.email_id ORDER BY company_person.modified_date) = 1
 
 ), level_up_person AS (
 
@@ -281,6 +290,7 @@
         username AS email
     FROM level_up_users_source
     WHERE username IS NOT NULL
+    QUALIFY ROW_NUMBER () (PARTITION BY username ORDER BY last_active_at) = 1
 
 ), rally_person AS (
 

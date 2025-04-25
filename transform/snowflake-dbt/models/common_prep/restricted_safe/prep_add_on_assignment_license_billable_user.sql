@@ -1,7 +1,6 @@
 {{
   config(
     materialized='table'
-    tags='mnpi_exception' --temporarily adding for testing
   )
 }}
 
@@ -164,6 +163,3 @@ dotcom_assignment_base AS (
 
 SELECT *
 FROM dotcom_assignment_base
-
-
-

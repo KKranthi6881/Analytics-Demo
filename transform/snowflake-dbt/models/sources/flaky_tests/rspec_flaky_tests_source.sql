@@ -27,7 +27,7 @@ final AS (
     payload:stacktrace::VARCHAR                 AS stacktrace,
     payload:test_level::VARCHAR                 AS test_level,
     uploaded_at                                 AS uploaded_at,
-    {{ dbt_utils.generate_surrogate_key(['category_label', 'created_at', 'description', 'filename', 'gitlab_project_id', 'id', 'product_group', 'hash', 'issue_url', 'job_id', 'job_web_url', 'pipeline_id', 'pipeline_ref', 'pipeline_web_url', 'stacktrace', 'test_level', 'uploaded_at']) }} AS combined_composite_keys
+    {{ dbt_utils.generate_surrogate_key(['feature_category', 'created_at', 'description', 'filename', 'gitlab_project_id', 'id', 'product_group', 'hash', 'issue_url', 'job_id', 'job_web_url', 'pipeline_id', 'pipeline_ref', 'pipeline_web_url', 'stacktrace', 'test_level', 'uploaded_at']) }} AS combined_composite_keys
   FROM source
 )
 

@@ -489,7 +489,39 @@ final AS (
     base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
 
     -- opportunity attributes
+    -- To be deprecated: deal_size, calculated_deal_size (deal_size_bucket is now the SSOT field)
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1 - Small (<5k)'
+      WHEN net_arr >= 5000 AND net_arr < 25000
+        THEN '2 - Medium (5k - 25k)'
+      WHEN net_arr >= 25000 AND net_arr < 100000
+        THEN '3 - Big (25k - 100k)'
+      WHEN net_arr >= 100000
+        THEN '4 - Jumbo (>100k)'
+      ELSE 'Other'
+    END                                                                                               AS deal_size,
+    CASE
+      WHEN net_arr > 0 AND net_arr < 1000
+        THEN '1. (0k -1k)'
+      WHEN net_arr >= 1000 AND net_arr < 10000
+        THEN '2. (1k - 10k)'
+      WHEN net_arr >= 10000 AND net_arr < 50000
+        THEN '3. (10k - 50k)'
+      WHEN net_arr >= 50000 AND net_arr < 100000
+        THEN '4. (50k - 100k)'
+      WHEN net_arr >= 100000 AND net_arr < 250000
+        THEN '5. (100k - 250k)'
+      WHEN net_arr >= 250000 AND net_arr < 500000
+        THEN '6. (250k - 500k)'
+      WHEN net_arr >= 500000 AND net_arr < 1000000
+        THEN '7. (500k-1000k)'
+      WHEN net_arr >= 1000000
+        THEN '8. (>1000k)'
+      ELSE 'Other'
+    END                                                                                               AS calculated_deal_size,
 
+    -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
         THEN '1. $0-$5K'

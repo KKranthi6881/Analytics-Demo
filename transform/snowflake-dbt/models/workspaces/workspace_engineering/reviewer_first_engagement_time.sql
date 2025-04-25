@@ -28,7 +28,7 @@ dim_merge_request AS (
 ),
 SIZES_PART_OF_PRODUCT_MERGE_REQUESTS AS (
     SELECT *
-    FROM {{ ref('SIZES_PART_OF_PRODUCT_MERGE_REQUESTS') }}
+    FROM {{ ref('sizes_part_of_product_merge_requests') }}
 ),
 -- Fetches notes related to review requests and removals from merge requests
 review_notes AS (

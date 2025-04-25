@@ -11,8 +11,6 @@
   config(
     materialized='incremental',
     unique_key='namespace_id',
-    incremental_strategy='merge',
-    on_schema_change='ignore',
     full_refresh = false
   )
 }}

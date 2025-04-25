@@ -12,8 +12,8 @@
     ('product_tiers', 'prep_product_tier'),
     ('members_source', 'gitlab_dotcom_members_source'),
     ('projects_source', 'gitlab_dotcom_projects_source'),
-    ('audit_events', 'gitlab_dotcom_audit_events_source'),
-    ('audit_event_details', 'gitlab_dotcom_audit_event_details'),
+    ('namespace_details', 'gitlab_dotcom_namespace_details'),
+    ('namespace_creator_historical', 'prep_namespace_creator_historical'),
     ('users', 'prep_user')
 ]) }},
 
@@ -43,18 +43,15 @@ projects AS (
 creators AS (
 
   SELECT
-    audit_events.author_id AS creator_id,
-    audit_events.entity_id AS group_id
-  FROM audit_events
-  INNER JOIN audit_event_details
-    ON audit_events.audit_event_id = audit_event_details.audit_event_id
-  WHERE audit_events.entity_type = 'Group'
-    AND (
-      (audit_event_details.key_name = 'add' AND audit_event_details.key_value = 'group')
-      OR
-      (audit_event_details.key_name = 'custom_message' AND audit_event_details.key_value = 'Added group')
-    )
-  GROUP BY 1, 2
+    namespaces.namespace_id,
+    COALESCE(namespace_details.creator_id, 
+             namespace_creator_historical.creator_id,
+             namespaces.owner_id) AS creator_id
+  FROM namespaces
+  LEFT JOIN namespace_details
+    ON namespaces.namespace_id = namespace_details.namespace_id
+  LEFT JOIN namespace_creator_historical
+    ON namespaces.namespace_id = namespace_creator_historical.namespace_id
 
 ),
 
@@ -74,7 +71,7 @@ joined AS (
     -- Foreign Keys
     namespaces.owner_id,
     namespaces.parent_id,
-    COALESCE(creators.creator_id, namespaces.owner_id)                      AS creator_id,
+    creators.creator_id                                                     AS creator_id,
     namespace_lineage.ultimate_parent_plan_id                               AS gitlab_plan_id,
     COALESCE(namespace_lineage.ultimate_parent_id,
       namespaces.parent_id,
@@ -147,7 +144,7 @@ joined AS (
   LEFT JOIN projects
     ON namespaces.namespace_id = projects.namespace_id
   LEFT JOIN creators
-    ON namespaces.namespace_id = creators.group_id
+    ON namespaces.namespace_id = creators.namespace_id
   LEFT JOIN users
     ON creators.creator_id = users.dim_user_id
   LEFT JOIN namespaces internal_namespaces
@@ -160,10 +157,5 @@ joined AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="joined",
-    created_by="@ischweickartDD",
-    updated_by="@michellecooper",
-    created_date="2021-01-14",
-    updated_date="2024-11-15"
-) }}
+SELECT * 
+FROM joined

@@ -827,6 +827,27 @@ tables:
       FROM container_repositories
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  compliance_framework_security_policies:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'compliance_framework_security_policies'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , framework_id
+      , policy_configuration_id
+      , created_at
+      , updated_at
+      , policy_index
+      , project_id
+      , namespace_id
+      , security_policy_id
+      FROM compliance_framework_security_policies
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   compliance_management_frameworks:
     deletes_exempt: True
     is_incremental: True

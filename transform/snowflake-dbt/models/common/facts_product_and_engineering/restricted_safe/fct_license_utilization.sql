@@ -35,6 +35,7 @@ zuora_base AS (
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS report_date,
     prep_charge_mrr_daily.dim_subscription_id,
+    prep_subscription.dim_subscription_id_original,
     prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
     prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
     prep_product_detail.assignable_feature_set,
@@ -42,6 +43,8 @@ zuora_base AS (
   FROM prep_charge_mrr_daily
   INNER JOIN prep_product_detail
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  LEFT JOIN prep_subscription
+    ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id
   WHERE prep_product_detail.is_licensed_user = TRUE
     AND (
         prep_charge_mrr_daily.dim_namespace_id IS NOT NULL 
@@ -55,6 +58,7 @@ zuora_base AS (
       md5(cast(coalesce(cast(prep_host.dim_host_id as TEXT), '_dbt_utils_surrogate_key_null_') || '-' || coalesce(cast(customers_db_license_seat_links_source.uuid as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT))      AS dim_installation_id,
       customers_db_license_seat_links_source.zuora_subscription_id                                                         AS dim_subscription_id,
       customers_db_license_seat_links_source.zuora_subscription_name                                                       AS subscription_name,
+      prep_subscription.dim_subscription_id_original,
       customers_db_license_seat_links_source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       customers_db_license_seat_links_source.uuid                                                                          AS dim_instance_id,
@@ -76,6 +80,8 @@ zuora_base AS (
       ON customers_db_license_seat_links_source.hostname = prep_host.host_name
     LEFT OUTER JOIN prep_product_detail
       ON prep_order.product_rate_plan_id = prep_product_detail.product_rate_plan_id
+    LEFT JOIN prep_subscription
+      ON customers_db_license_seat_links_source.zuora_subscription_id = prep_subscription.dim_subscription_id
     WHERE prep_host.dim_host_id IS NOT NULL AND customers_db_license_seat_links_source.uuid IS NOT NULL
 
 ), add_on_records AS (
@@ -83,6 +89,7 @@ zuora_base AS (
   SELECT
     seat_link.dim_installation_id,
     seat_link.dim_subscription_id,
+    seat_link.dim_subscription_id_original,
     seat_link.subscription_name,
     seat_link.host_name,
     seat_link.dim_host_id,
@@ -113,6 +120,7 @@ zuora_base AS (
   SELECT
     dim_installation_id,
     dim_subscription_id,
+    dim_subscription_id_original,
     subscription_name,
     host_name,
     dim_host_id,
@@ -143,6 +151,7 @@ zuora_base AS (
     report_date,
     dim_installation_id,
     dim_subscription_id,
+    dim_subscription_id_original,
     assignable_feature_set,
     license_user_count        AS license_users,
     active_user_count         AS billable_users
@@ -154,8 +163,12 @@ zuora_base AS (
 
 most_recent_installation_ping AS (
 
-  SELECT *
+  SELECT 
+    fct_ping_instance.*,
+    prep_subscription.dim_subscription_id_original
   FROM fct_ping_instance
+  LEFT JOIN prep_subscription
+    ON fct_ping_instance.dim_subscription_id = prep_subscription.dim_subscription_id
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       ping_created_at::DATE,
@@ -170,6 +183,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS report_date,
     dim_subscription_id,
+    dim_subscription_id_original,
     dim_installation_id,
     'Duo Enterprise'                         AS assignable_feature_set,
     duo_enterprise_purchased_seats           AS license_users,
@@ -186,6 +200,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS report_date,
     dim_subscription_id,
+    dim_subscription_id_original,
     dim_installation_id,
     'Duo Pro'                                AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
@@ -202,6 +217,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS report_date,
     dim_subscription_id,
+    dim_subscription_id_original,
     dim_installation_id,
     'Duo with Amazon Q'                      AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
@@ -218,6 +234,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS report_date,
     dim_subscription_id,
+    dim_subscription_id_original,
     dim_installation_id,
     'GitLab'                                 AS assignable_feature_set,
     license_user_count                       AS license_users,
@@ -307,7 +324,8 @@ joined AS (
     COALESCE(
       zuora_base.dim_subscription_id,
       seat_link_base.dim_subscription_id,
-      service_ping_base.dim_subscription_id
+      service_ping_base.dim_subscription_id,
+      dotcom_assignment_base.dim_subscription_id
     )::VARCHAR                                                                 AS dim_subscription_id,
 
     -- License Users
@@ -337,12 +355,12 @@ joined AS (
     ON zuora_base.report_date = seat_link_base.report_date
       AND zuora_base.dim_installation_id = seat_link_base.dim_installation_id
         AND zuora_base.assignable_feature_set = seat_link_base.assignable_feature_set
-          AND zuora_base.dim_subscription_id = seat_link_base.dim_subscription_id
+          AND zuora_base.dim_subscription_id_original = seat_link_base.dim_subscription_id_original
   FULL OUTER JOIN service_ping_base
     ON COALESCE(zuora_base.report_date, seat_link_base.report_date) = service_ping_base.report_date
       AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id
         AND COALESCE(zuora_base.assignable_feature_set, seat_link_base.assignable_feature_set) = service_ping_base.assignable_feature_set
-          AND COALESCE(zuora_base.dim_subscription_id, seat_link_base.dim_subscription_id) = service_ping_base.dim_subscription_id
+          AND COALESCE(zuora_base.dim_subscription_id_original, seat_link_base.dim_subscription_id_original) = service_ping_base.dim_subscription_id_original
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.report_date = dotcom_assignment_base.report_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
@@ -373,7 +391,8 @@ SELECT
         AND joined.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
         AND joined.license_users > 0 
         AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
-    ) THEN TRUE
+    )  --OR prep_subscription.is_trial_subscription = TRUE
+      THEN TRUE
     ELSE FALSE
   END                                                                                 AS is_duo_pro_trial,
 
@@ -392,7 +411,8 @@ SELECT
         AND joined.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
         AND joined.license_users > 0 
         AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
-    ) THEN TRUE
+    ) --OR prep_subscription.is_trial_subscription = TRUE
+      THEN TRUE
     ELSE FALSE
   END                                                                               AS is_duo_enterprise_trial,
   joined.license_users,
@@ -401,4 +421,7 @@ SELECT
 FROM joined
 LEFT JOIN prep_namespace
   ON joined.dim_namespace_id = prep_namespace.dim_namespace_id
+LEFT JOIN prep_subscription
+  ON joined.dim_subscription_id = prep_subscription.dim_subscription_id
 WHERE report_date <= CURRENT_DATE
+QUALIFY ROW_NUMBER() OVER (PARTITION BY joined.report_date, joined.dim_installation_id, joined.dim_namespace_id, joined.assignable_feature_set ORDER BY prep_subscription.is_trial_subscription ASC) = 1

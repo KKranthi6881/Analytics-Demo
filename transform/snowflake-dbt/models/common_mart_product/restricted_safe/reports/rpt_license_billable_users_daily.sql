@@ -4,8 +4,6 @@
   )
 }}
 
-{% set assignable_feature_set_clean = dbt_utils.get_column_values(ref('fct_license_utilization'),column="REPLACE(assignable_feature_set,' ','_')", where="assignable_feature_set IS NOT NULL") | upper | list %}
-
 WITH pivoted AS (
 
   SELECT 
@@ -19,7 +17,7 @@ WITH pivoted AS (
     {{ dbt_utils.pivot(
           'assignable_feature_set_clean', 
           dbt_utils.get_column_values(ref('fct_license_utilization'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
-          agg='max',
+          agg='sum',
           then_value='license_users',
           else_value="NULL",
           suffix='_LICENSE_USERS'
@@ -27,7 +25,7 @@ WITH pivoted AS (
     {{ dbt_utils.pivot(
           'assignable_feature_set_clean', 
           dbt_utils.get_column_values(ref('fct_license_utilization'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
-          agg='max',
+          agg='sum',
           then_value='billable_users',
           else_value="NULL",
           suffix='_BILLABLE_USERS'

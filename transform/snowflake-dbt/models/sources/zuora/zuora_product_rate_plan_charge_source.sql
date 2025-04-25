@@ -9,7 +9,8 @@ WITH source AS (
       id                    AS product_rate_plan_charge_id,
       productrateplanid     AS product_rate_plan_id,
       name                  AS product_rate_plan_charge_name,
-      chargetype            AS charge_type
+      chargetype            AS charge_type,
+      isseat__c             AS is_seat
     FROM source
     
 )

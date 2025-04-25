@@ -107,6 +107,7 @@ WITH prep_amendment AS (
     subscription.ramp_id,
     subscription.is_ramp,
     COALESCE(dqf.is_data_quality_filter_subscription_slugify_flag, 0)               AS is_data_quality_filter_subscription_slugify_flag,
+    subscription.is_trial_subscription,
 
     --Date Information
     subscription.subscription_start_date,
@@ -202,6 +203,7 @@ WITH prep_amendment AS (
       subscription.multi_year_deal_subscription_linkage,
       subscription.ramp_id,
       subscription.is_ramp,
+      subscription.is_trial_subscription,
 
       -- Oldest subscription date and cohort information
       oldest_subscription.subscription_start_date   AS oldest_subscription_start_date,
@@ -245,7 +247,7 @@ WITH prep_amendment AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@apiaseczna",
+    updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2025-04-04"
+    updated_date="2025-04-24"
 ) }}

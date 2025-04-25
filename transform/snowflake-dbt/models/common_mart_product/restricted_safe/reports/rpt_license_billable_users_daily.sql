@@ -39,3 +39,4 @@ FROM pivoted
 WHERE duo_pro_license_users != 0
   OR duo_enterprise_license_users != 0
   OR duo_with_amazon_q_license_users != 0
+  OR enterprise_agile_planning_license_users !=0

@@ -122,6 +122,7 @@ final AS (
     fct_crm_opportunity.deal_group,
     fct_crm_opportunity.deal_size,
     fct_crm_opportunity.calculated_deal_size,
+    fct_crm_opportunity.deal_size_bucket,
     fct_crm_opportunity.dr_partner_engagement,
     fct_crm_opportunity.deal_path_engagement,
     fct_crm_opportunity.forecast_category_name,

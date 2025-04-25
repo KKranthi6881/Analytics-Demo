@@ -1,6 +1,6 @@
 {{ config(
     materialized='incremental',
-    unique_key='field_id'
+    unique_key='entries_id'
     )
 }}
 

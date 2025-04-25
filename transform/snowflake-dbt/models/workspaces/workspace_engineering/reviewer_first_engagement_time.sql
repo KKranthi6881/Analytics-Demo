@@ -108,15 +108,18 @@ deduped_users AS (
     GROUP BY merge_request_id, username
     HAVING action_count = 1
 ),
--- Retrieves the first time a review was requested for each user on a merge request
+-- Appends user_id and retrieves the first time a review was requested for each user on a merge request
 review_history AS (
     SELECT 
-        merge_request_id, 
-        username, 
-        user_id, 
+        flattened_usernames.merge_request_id, 
+        flattened_usernames.username, 
+        gitlab_dotcom_users.user_id, 
+        CASE WHEN deduped_users.username IS NOT NULL THEN 0 ELSE 1 END AS reviewer_removed_flag,
         min(flattened_usernames.created_at) AS review_requested_at
     FROM flattened_usernames
     JOIN gitlab_dotcom_users ON flattened_usernames.username = gitlab_dotcom_users.user_name
+    LEFT JOIN deduped_users ON flattened_usernames.merge_request_id = deduped_users.merge_request_id
+    AND flattened_usernames.username = deduped_users.username
     WHERE action = 'request'
     GROUP BY ALL
 ),
@@ -233,6 +236,7 @@ combined AS (
         review_history.username,
         review_history.user_id,
         review_history.review_requested_at,
+        review_history.reviewer_removed_flag,
         notes.note_id,
         notes.note,
         notes.note_author_id,

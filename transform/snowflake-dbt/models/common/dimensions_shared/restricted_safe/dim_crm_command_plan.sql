@@ -49,29 +49,20 @@ distinct_values AS (
     FROM prep_crm_opportunity
 ),
 
-{% if is_incremental() %}
--- Only include records that don't already exist in the target on incremental runs
 distinct_values_with_key AS (
+
     SELECT 
         {{ dbt_utils.generate_surrogate_key(get_opportunity_command_plan_fields()) }} AS dim_crm_command_plan_sk,
         *
     FROM distinct_values
-    WHERE dim_crm_command_plan_sk NOT IN (
-        SELECT dim_crm_command_plan_sk FROM {{ this }})
+    
 ),
-{% else %}
-distinct_values_with_key AS (
-    SELECT 
-        {{ dbt_utils.generate_surrogate_key(get_opportunity_command_plan_fields()) }} AS dim_crm_command_plan_sk,
-        *
-    FROM distinct_values
-),
-{% endif %}
 
 final AS (
 
 -- Final output
-SELECT * FROM distinct_values_with_key
+SELECT * 
+FROM distinct_values_with_key
 
 {% if not is_incremental() %}
 UNION ALL

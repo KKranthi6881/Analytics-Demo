@@ -1117,28 +1117,37 @@ This model represents the relationship between epics and issues in GitLab, formi
   It is designed to run ONLY ONCE and never update after the initial build.
 
 **BACKGROUND**:
-  Historically, namespace creator_ids were not stored directly in the namespaces table but 
-  had to be derived from `audit_events` and `audit_event_details`. The engineering team has now added a proper `creator_id`
-  column to the namespace details table going forward, but we still need this historical lookup for
-  existing namespaces.
+  Prior to April 2024, namespace `creator_ids` were not directly available in any table. To identify who created a namespace, we had to derive this information by analyzing the `audit_events` and `audit_event_details` tables. In April 2024, the engineering team added a proper `creator_id` column to the `namespace_details` table, which captures this information going forward. However, for namespaces created before this change, we still need this historical mapping to identify their creators.
   
-  The `audit_events` table currently contains over 3 billion rows, making filtering and extraction
-  extremely resource-intensive. Our data pipeline uses this case statement for extraction:
+  The `audit_event_details` table contains red data which cannot be stored in Snowflake due to data protection requirements 
+  (For more background information on the red data requirements, see:
+  https://gitlab.com/gitlab-data/analytics/-/issues/18101#note_1550510426).
+
+  To ensure compliance, we use a case statement in the extraction manifest that explicitly selects only approved, non-red data:
   
   ```
   CASE
    WHEN details ILIKE '%%custom_message: Added group%%' THEN 'custom_message: Added group'
    WHEN details ILIKE '%%add: group%%' THEN 'add: group'
    WHEN details ILIKE '%%remove: group%%' THEN 'remove: group'
-   WHEN details ILIKE '%%banned%%' THEN 'banned'
+   WHEN details ILIKE '%%banned%%' THEN 'banned'π
    WHEN details ILIKE '%%blocked%%' THEN 'blocked'
   ELSE NULL END as details
   ```
   
-  After this model is built, we plan to remove the first three cases from the extraction
-  pipeline to significantly reduce processing load. If the data needs to be rebuilt at some point, 
-  the case statement in the manifest file would need to be updated to include the namespace creation events.
+  With over 3 billion rows in the `audit_events_details` table, running the case statement is resource-intensive.
+
   
+  Following the creation of this historical mapping table, we will remove the first three cases from the extraction
+  pipeline to reduce processing load while preserving the security-related cases for banned and
+  blocked users.
+
+  Having fewer cases also ensures that security-related events aren't missed. Since the CASE statement exits after
+  the first match, removing the namespace creation patterns (which appear earlier in the statement) ensures that
+  any record containing both a creation pattern and a security pattern will be properly captured as a security event. More information about the security requirements can be found here: https://gitlab.com/gitlab-data/analytics/-/issues/18693#note_1721782388
+  
+  This means that **this table cannot be rebuilt** without first modifying the extraction manifest to re-include
+  the namespace creation event patterns once they are removed.
 
 **IMPLEMENTATION DETAILS**:
   - This model is configured as incremental with `full_refresh=false` to prevent it from being rebuilt, even with a `--full-refresh` flag.

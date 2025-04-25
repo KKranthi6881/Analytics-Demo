@@ -1113,7 +1113,7 @@ This model represents the relationship between epics and issues in GitLab, formi
 {% docs prep_namespace_creator_historical %}
 
 **PURPOSE**:
-  This model extracts the creator_id for namespaces from the `audit_events` table.
+  This model extracts the `creator_id` for namespaces from the `audit_events` table.
   It is designed to run ONLY ONCE and never update after the initial build.
 
 **BACKGROUND**:
@@ -1135,8 +1135,9 @@ This model represents the relationship between epics and issues in GitLab, formi
   ELSE NULL END as details
   ```
   
-  After this model is built, we plan to remove the first two cases from the extraction
-  pipeline to significantly reduce processing load.
+  After this model is built, we plan to remove the first three cases from the extraction
+  pipeline to significantly reduce processing load. If the data needs to be rebuilt at some point, 
+  the case statement in the manifest file would need to be updated to include the namespace creation events.
   
 
 **IMPLEMENTATION DETAILS**:

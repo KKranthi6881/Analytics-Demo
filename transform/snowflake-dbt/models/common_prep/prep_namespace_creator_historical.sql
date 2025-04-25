@@ -1,19 +1,9 @@
 /*
-
-  PURPOSE:
-  This model extracts the creator_id for namespaces from the audit_events table.
-  It is designed to run ONLY ONCE and never update after the initial build.
+  This model preserves historical namespace creator_ids from audit_events.
+  It was designed to run ONLY ONCE and never update after initial build.
   
-  BACKGROUND:
-  Historically, the creator_id for namespaces was only available in the audit_events table. 
-  Engineering has added the column to the namespaces table going forward, but historical data 
-  still requires this lookup.
-  
-  IMPLEMENTATION DETAILS:
-  - This model is configured as incremental with full_refresh=false to prevent 
-    it from being rebuilt, even with a --full-refresh flag.
-  - On the initial run, it extracts all historical creator_id data from audit_events.
-  - On all subsequent runs, it returns an empty result set (WHERE 1=0).
+  IMPORTANT: This table CANNOT be rebuilt because the extraction pipeline no longer 
+  captures the namespace creation events
 */
 
 

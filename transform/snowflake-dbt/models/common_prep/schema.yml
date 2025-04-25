@@ -4111,3 +4111,8 @@ models:
         description: '{{ doc("dbt_updated_at") }}'
       - name: dbt_created_at
         description: '{{ doc("dbt_created_at") }}'
+  - name: prep_namespace_creator_historical
+    description: '{{ doc("prep_namespace_creator_historical") }}'
+    columns:
+      - name: creator_id
+      - name: namespace_id

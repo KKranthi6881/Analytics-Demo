@@ -1108,3 +1108,41 @@ This model captures events related to milestone assignments for issues and merge
 This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
 
 {% enddocs %}
+
+
+{% docs prep_namespace_creator_historical %}
+
+**PURPOSE**:
+  This model extracts the creator_id for namespaces from the `audit_events` table.
+  It is designed to run ONLY ONCE and never update after the initial build.
+
+**BACKGROUND**:
+  Historically, namespace creator_ids were not stored directly in the namespaces table but 
+  had to be derived from `audit_events` and `audit_event_details`. The engineering team has now added a proper `creator_id`
+  column to the namespace details table going forward, but we still need this historical lookup for
+  existing namespaces.
+  
+  The `audit_events` table currently contains over 3 billion rows, making filtering and extraction
+  extremely resource-intensive. Our data pipeline uses this case statement for extraction:
+  
+  ```
+  CASE
+   WHEN details ILIKE '%%custom_message: Added group%%' THEN 'custom_message: Added group'
+   WHEN details ILIKE '%%add: group%%' THEN 'add: group'
+   WHEN details ILIKE '%%remove: group%%' THEN 'remove: group'
+   WHEN details ILIKE '%%banned%%' THEN 'banned'
+   WHEN details ILIKE '%%blocked%%' THEN 'blocked'
+  ELSE NULL END as details
+  ```
+  
+  After this model is built, we plan to remove the first two cases from the extraction
+  pipeline to significantly reduce processing load.
+  
+
+**IMPLEMENTATION DETAILS**:
+  - This model is configured as incremental with `full_refresh=false` to prevent it from being rebuilt, even with a `--full-refresh` flag.
+  - On the initial run, it extracts all historical `creator_id` data from `audit_events`.
+  - On all subsequent runs, it returns an empty result set (WHERE 1=0).
+
+
+{% enddocs %}

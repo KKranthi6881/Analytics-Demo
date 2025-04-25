@@ -1,6 +1,7 @@
 {{
   config(
     materialized='table'
+    tags='mnpi_exception' --temporarily adding for testing
   )
 }}
 

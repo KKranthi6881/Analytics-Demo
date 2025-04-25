@@ -266,7 +266,7 @@
 
 ), gainsight_person AS (
 
-    SELECT DISTINCT
+    SELECT
         'Gainsight' AS source_system,
         email_log_v2.gs_person_id AS gainsight_person_id,
         email_log_v2.created_date,

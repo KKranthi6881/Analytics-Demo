@@ -10,15 +10,15 @@ WITH source AS (
 final AS (
 
   SELECT
-    payload:category_label::VARCHAR             AS category_label,
     payload:created_at::TIMESTAMP               AS created_at,
     payload:description::VARCHAR                AS description,
+    payload:feature_category::VARCHAR           AS feature_category,
     payload:filename::VARCHAR                   AS filename,
     payload:gitlab_project_id::NUMBER           AS gitlab_project_id,
     payload:product_group::VARCHAR              AS product_group,
     payload:hash::VARCHAR                       AS hash,
-    payload:issue_url::VARCHAR                  AS issue_url,
     payload:id::VARCHAR                         AS id,
+    payload:issue_url::VARCHAR                  AS issue_url,
     payload:job_id::NUMBER                      AS job_id,
     payload:job_web_url::VARCHAR                AS job_web_url,
     payload:pipeline_id::NUMBER                 AS pipeline_id,

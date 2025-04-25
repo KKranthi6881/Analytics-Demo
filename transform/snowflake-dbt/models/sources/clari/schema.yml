@@ -174,7 +174,7 @@ models:
         description: Timestamp when this record was loaded into the data warehouse
         data_tests:
           - not_null
-  - name: clari_new_logo_entries_source
+  - name: clari_new_logo_source
     description: New logo forecast entries for each combination of fiscal_quarter/week/user/field
     columns:
       - name: forecast_id
@@ -204,7 +204,6 @@ models:
         description: Identifier for the forecast field type being reported
         data_tests:
           - not_null
-          - unique
           - relationships:
               to: ref('clari_fields_source')
               field: field_id

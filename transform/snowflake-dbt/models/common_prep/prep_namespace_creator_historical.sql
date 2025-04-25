@@ -1,8 +1,8 @@
 /*
   This model preserves historical namespace creator_ids from audit_events.
   It was designed to run ONLY ONCE and never update after initial build.
-  
-  IMPORTANT: This table CANNOT be rebuilt because the extraction pipeline no longer 
+
+  IMPORTANT: This table CANNOT be rebuilt because the extraction pipeline no longer
   captures the namespace creation events
 */
 
@@ -17,11 +17,11 @@
 
 WITH historical_namespace_creators AS (
 
-SELECT
+  SELECT
     audit_events.author_id AS creator_id,
     audit_events.entity_id AS namespace_id
-  FROM {{ref('gitlab_dotcom_audit_events_source')}} AS audit_events
-  INNER JOIN {{ref('gitlab_dotcom_audit_event_details')}} AS audit_event_details
+  FROM {{ ref('gitlab_dotcom_audit_events_source') }} AS audit_events
+  INNER JOIN {{ ref('gitlab_dotcom_audit_event_details') }} AS audit_event_details
     ON audit_events.audit_event_id = audit_event_details.audit_event_id
   WHERE audit_events.entity_type = 'Group'
     AND (

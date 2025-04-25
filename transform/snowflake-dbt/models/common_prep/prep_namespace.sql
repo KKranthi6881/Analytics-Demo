@@ -12,7 +12,7 @@
     ('product_tiers', 'prep_product_tier'),
     ('members_source', 'gitlab_dotcom_members_source'),
     ('projects_source', 'gitlab_dotcom_projects_source'),
-    ('namespace_details', 'gitlab_dotcom_namespace_details'),
+    ('namespace_details', 'gitlab_dotcom_namespace_details_source'),
     ('namespace_creator_historical', 'prep_namespace_creator_historical'),
     ('users', 'prep_user')
 ]) }},
@@ -44,9 +44,11 @@ creators AS (
 
   SELECT
     namespaces.namespace_id,
-    COALESCE(namespace_details.creator_id, 
-             namespace_creator_historical.creator_id,
-             namespaces.owner_id) AS creator_id
+    COALESCE(
+      namespace_details.creator_id,
+      namespace_creator_historical.creator_id,
+      namespaces.owner_id
+    ) AS creator_id
   FROM namespaces
   LEFT JOIN namespace_details
     ON namespaces.namespace_id = namespace_details.namespace_id
@@ -60,47 +62,51 @@ joined AS (
   SELECT
 
     -- Surrogate Key
-    {{ dbt_utils.generate_surrogate_key(['namespaces.namespace_id']) }}              AS dim_namespace_sk,
+    {{ dbt_utils.generate_surrogate_key(['namespaces.namespace_id']) }} AS dim_namespace_sk,
 
     -- Natural Key
-    namespaces.namespace_id                                                 AS namespace_id,
+    namespaces.namespace_id,
 
     -- Legacy Natural Key
-    namespaces.namespace_id                                                 AS dim_namespace_id,
+    namespaces.namespace_id                                                                              AS dim_namespace_id,
 
     -- Foreign Keys
     namespaces.owner_id,
     namespaces.parent_id,
-    creators.creator_id                                                     AS creator_id,
-    namespace_lineage.ultimate_parent_plan_id                               AS gitlab_plan_id,
-    COALESCE(namespace_lineage.ultimate_parent_id,
+    creators.creator_id,
+    namespace_lineage.ultimate_parent_plan_id                                                            AS gitlab_plan_id,
+    COALESCE(
+      namespace_lineage.ultimate_parent_id,
       namespaces.parent_id,
-      namespaces.namespace_id)                                              AS ultimate_parent_namespace_id,
+      namespaces.namespace_id
+    )                                                                                                    AS ultimate_parent_namespace_id,
     {{ get_keyed_nulls('saas_product_tiers.dim_product_tier_id') }}         AS dim_product_tier_id,
 
     -- Attributes
-    IFF(namespaces.namespace_id = COALESCE(namespace_lineage.ultimate_parent_id,
+    IFF(namespaces.namespace_id = COALESCE(
+      namespace_lineage.ultimate_parent_id,
       namespaces.parent_id,
-      namespaces.namespace_id),
-      TRUE, FALSE)                                                          AS namespace_is_ultimate_parent,
-    IFF(internal_namespaces.namespace_is_internal = TRUE, TRUE, FALSE)      AS namespace_is_internal,
+      namespaces.namespace_id
+    ),
+    TRUE, FALSE)                                                                                         AS namespace_is_ultimate_parent,
+    IFF(internal_namespaces.namespace_is_internal = TRUE, TRUE, FALSE)                                   AS namespace_is_internal,
     CASE
       WHEN namespaces.visibility_level = 'public'
         OR namespaces.namespace_is_internal THEN namespaces.namespace_name
       WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
       WHEN namespaces.visibility_level = 'private' THEN 'private - masked'
-    END                                                                     AS namespace_name,
-    namespaces.namespace_name                                               AS namespace_name_unmasked,
+    END                                                                                                  AS namespace_name,
+    namespaces.namespace_name                                                                            AS namespace_name_unmasked,
     CASE
       WHEN namespaces.visibility_level = 'public'
         OR namespaces.namespace_is_internal THEN namespaces.namespace_path
       WHEN namespaces.visibility_level = 'internal' THEN 'internal - masked'
       WHEN namespaces.visibility_level = 'private' THEN 'private - masked'
-    END                                                                     AS namespace_path,
-    namespaces.namespace_type                                               AS namespace_type,
+    END                                                                                                  AS namespace_path,
+    namespaces.namespace_type,
     namespaces.has_avatar,
-    namespaces.created_at                                                   AS created_at,
-    namespaces.updated_at                                                   AS updated_at,
+    namespaces.created_at,
+    namespaces.updated_at,
     namespaces.is_membership_locked,
     namespaces.has_request_access_enabled,
     namespaces.has_share_with_group_locked,
@@ -120,19 +126,19 @@ joined AS (
     namespaces.two_factor_grace_period,
     namespaces.project_creation_level,
     namespaces.push_rule_id,
-    COALESCE(users.is_blocked_user, FALSE)                                  AS namespace_creator_is_blocked,
-    namespace_lineage.ultimate_parent_plan_title                            AS gitlab_plan_title,
-    namespace_lineage.ultimate_parent_plan_is_paid                          AS gitlab_plan_is_paid,
-    namespace_lineage.seats                                                 AS gitlab_plan_seats,
-    namespace_lineage.seats_in_use                                          AS gitlab_plan_seats_in_use,
-    namespace_lineage.max_seats_used                                        AS gitlab_plan_max_seats_used,
-    COALESCE(members.member_count, 0)                                       AS namespace_member_count,
-    COALESCE(projects.project_count, 0)                                     AS namespace_project_count,
-    namespace_settings.code_suggestions                                     AS has_code_suggestions_enabled,
+    COALESCE(users.is_blocked_user, FALSE)                                                               AS namespace_creator_is_blocked,
+    namespace_lineage.ultimate_parent_plan_title                                                         AS gitlab_plan_title,
+    namespace_lineage.ultimate_parent_plan_is_paid                                                       AS gitlab_plan_is_paid,
+    namespace_lineage.seats                                                                              AS gitlab_plan_seats,
+    namespace_lineage.seats_in_use                                                                       AS gitlab_plan_seats_in_use,
+    namespace_lineage.max_seats_used                                                                     AS gitlab_plan_max_seats_used,
+    COALESCE(members.member_count, 0)                                                                    AS namespace_member_count,
+    COALESCE(projects.project_count, 0)                                                                  AS namespace_project_count,
+    namespace_settings.code_suggestions                                                                  AS has_code_suggestions_enabled,
     -- keep as legacy field until code can be refactored
-    TRUE                                                                    AS is_currently_valid,
-    namespaces.is_deleted                                                   AS is_deleted,
-    namespaces.is_deleted_updated_at                                        AS is_deleted_updated_at
+    TRUE                                                                                                 AS is_currently_valid,
+    namespaces.is_deleted,
+    namespaces.is_deleted_updated_at
   FROM namespaces
   LEFT JOIN namespace_lineage
     ON namespaces.namespace_id = namespace_lineage.namespace_id
@@ -147,15 +153,17 @@ joined AS (
     ON namespaces.namespace_id = creators.namespace_id
   LEFT JOIN users
     ON creators.creator_id = users.dim_user_id
-  LEFT JOIN namespaces internal_namespaces
+  LEFT JOIN namespaces AS internal_namespaces
     ON namespace_lineage.ultimate_parent_id = internal_namespaces.namespace_id
-  LEFT JOIN product_tiers saas_product_tiers
+  LEFT JOIN product_tiers AS saas_product_tiers
     ON saas_product_tiers.product_deployment_type = 'GitLab.com'
-      AND namespace_lineage.ultimate_parent_plan_name = LOWER(IFF(saas_product_tiers.product_tier_name_short != 'Trial: Ultimate',
+      AND namespace_lineage.ultimate_parent_plan_name = LOWER(IFF(
+        saas_product_tiers.product_tier_name_short != 'Trial: Ultimate',
         saas_product_tiers.product_tier_historical_short,
-        'ultimate_trial'))
+        'ultimate_trial'
+      ))
 
 )
 
-SELECT * 
+SELECT *
 FROM joined

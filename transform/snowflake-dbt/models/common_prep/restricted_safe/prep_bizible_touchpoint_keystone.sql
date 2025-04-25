@@ -306,10 +306,10 @@ WITH parse_keystone AS (
         ON create_content_code_offline.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
     LEFT JOIN create_content_code_online
         ON create_content_code_online.dim_crm_touchpoint_id = prep_crm_unioned_touchpoint.dim_crm_touchpoint_id
-    QUALIFY ROW_NUMBER () OVER (PARTITION BY prep_crm_unioned_touchpoint.dim_crm_touchpoint_id ORDER BY content_name,type ) = 1
 
 )
 
 SELECT *
 FROM combined_model
 WHERE content_name IS NOT NULL
+QUALIFY ROW_NUMBER () OVER (PARTITION BY dim_crm_touchpoint_id ORDER BY content_name,type ) = 1

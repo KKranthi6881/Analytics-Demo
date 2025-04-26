@@ -8,8 +8,8 @@
         )
     }}
     
-    SELECT * EXCLUDE(greenhouse_candidate_id),
-    REGEXP_REPLACE (greenhouse_candidate_id, '^[A-Za-z]-', '') AS greenhouse_candidate_id
+    SELECT * /*EXCLUDE(greenhouse_candidate_id),
+    REGEXP_REPLACE (greenhouse_candidate_id, '^[A-Za-z]-', '') AS greenhouse_candidate_id */
     FROM {{ source('workday','employee_mapping') }}
     /* 
     greenhouse_candidate_id can erroneously and temporally contain text values,

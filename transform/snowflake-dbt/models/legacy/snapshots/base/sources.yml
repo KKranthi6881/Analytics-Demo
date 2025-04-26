@@ -44,7 +44,6 @@ sources:
       - name: sfdc_user_snapshots
       - name: sfdc_sandbox_user_snapshots
       - name: workday_employee_directory_snapshots
-      - name: workday_employee_mapping_snapshots
       - name: workday_supervisory_org_snapshots
       - name: zuora_account_snapshots
       - name: zuora_amendment_snapshots
@@ -78,3 +77,13 @@ sources:
       - name: customers_db_cloud_activations_snapshots
       - name: cost_centers_snapshots
       - name: workday_hcm_job_profiles_snapshots
+      - name: workday_employee_mapping_snapshots
+        description: Snapshot table tracking changes to employee mappings over time
+        columns:
+          - name: greenhouse_candidate_id
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
+                  config:
+                    severity: error

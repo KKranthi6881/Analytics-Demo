@@ -27,15 +27,15 @@
     date_of_birth::DATE AS date_of_birth,
     job_grade::FLOAT AS job_grade,
     pay_frequency::FLOAT AS pay_frequency,
+    ethnicity::VARCHAR AS ethnicity,
     age::NUMBER AS age,
+    gender_dropdown::VARCHAR AS gender_dropdown,
+    termination_date::DATE AS termination_date,
     _fivetran_deleted::BOOLEAN AS _fivetran_deleted,
     _fivetran_synced::TIMESTAMP AS _fivetran_synced,
     jobtitle_speciality_multi_select::VARCHAR AS jobtitle_speciality_multi_select,
     jobtitle_speciality_single_select::VARCHAR AS jobtitle_speciality_single_select,
-    ethnicity::VARCHAR AS ethnicity,
-    gender_dropdown::VARCHAR AS gender_dropdown,
-    termination_date::DATE AS termination_date,
-    REGEXP_REPLACE (greenhouse_candidate_id, '^[A-Za-z]-', '') AS greenhouse_candidate_id */
+    REGEXP_REPLACE (greenhouse_candidate_id, '^[A-Za-z]-', '') AS greenhouse_candidate_id
     FROM {{ source('workday','employee_mapping') }}
     /* 
     greenhouse_candidate_id can erroneously and temporally contain text values,

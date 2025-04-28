@@ -109,6 +109,15 @@
     pipeline_created_date >= {{ min_date }}
 )
 
+, mart_crm_attribution_touchpoint_filtered AS (
+  SELECT 
+    *
+  FROM mart_crm_attribution_touchpoint
+  WHERE 
+    gitlab_model_weight != 0 AND 
+    pipeline_created_date >= {{ min_date }}
+)
+
 , opportunity_snapshot_base AS (
   SELECT
     mart_crm_opportunity_daily_snapshot_filtered.dim_crm_opportunity_id,
@@ -234,12 +243,12 @@
     mart_crm_touchpoint.dim_crm_account_id,
     mart_crm_touchpoint.dim_crm_person_id,
     mart_crm_touchpoint.dim_crm_touchpoint_id,
-    mart_crm_attribution_touchpoint.dim_crm_touchpoint_id AS dim_crm_attribution_touchpoint_id, 
+    mart_crm_attribution_touchpoint_filtered.dim_crm_touchpoint_id AS dim_crm_attribution_touchpoint_id, 
     mart_crm_touchpoint.dim_parent_crm_account_id,
     mart_crm_touchpoint.sfdc_record_id,
     dim_campaign.series_campaign_id,
     fct_campaign.dim_parent_campaign_id,
-    mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
+    mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
     mart_crm_touchpoint.bizible_touchpoint_date,    
@@ -295,19 +304,18 @@
     mart_crm_touchpoint.utm_medium,
     mart_crm_touchpoint.utm_partnerid,
     mart_crm_touchpoint.utm_source,
-    mart_crm_attribution_touchpoint.bizible_count_custom_model,
-    mart_crm_attribution_touchpoint.bizible_weight_first_touch,
-    mart_crm_attribution_touchpoint.data_driven_model_weight,
-    mart_crm_attribution_touchpoint.gitlab_model_weight,
-    mart_crm_attribution_touchpoint.is_mgp_channel_based,
-    mart_crm_attribution_touchpoint.is_mgp_opportunity,
-    mart_crm_attribution_touchpoint.time_decay_model_weight,
-    mart_crm_attribution_touchpoint.touchpoint_sales_stage,
-    mart_crm_attribution_touchpoint.pipeline_created_date 
+    mart_crm_attribution_touchpoint_filtered.bizible_count_custom_model,
+    mart_crm_attribution_touchpoint_filtered.bizible_weight_first_touch,
+    mart_crm_attribution_touchpoint_filtered.data_driven_model_weight,
+    mart_crm_attribution_touchpoint_filtered.gitlab_model_weight,
+    mart_crm_attribution_touchpoint_filtered.is_mgp_channel_based,
+    mart_crm_attribution_touchpoint_filtered.is_mgp_opportunity,
+    mart_crm_attribution_touchpoint_filtered.time_decay_model_weight,
+    mart_crm_attribution_touchpoint_filtered.touchpoint_sales_stage,
+    mart_crm_attribution_touchpoint_filtered.pipeline_created_date 
   FROM mart_crm_touchpoint
-  LEFT JOIN mart_crm_attribution_touchpoint
-    ON mart_crm_touchpoint.dim_crm_touchpoint_id = mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id
-    AND mart_crm_attribution_touchpoint.pipeline_created_date >= {{ min_date }}
+  LEFT JOIN mart_crm_attribution_touchpoint_filtered
+    ON mart_crm_touchpoint.dim_crm_touchpoint_id = mart_crm_attribution_touchpoint_filtered.dim_crm_buyer_touchpoint_id
   LEFT JOIN dim_campaign
     ON mart_crm_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
@@ -316,98 +324,98 @@
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   WHERE  
     mart_crm_touchpoint.bizible_touchpoint_date >= {{ min_date }} OR 
-    mart_crm_attribution_touchpoint.pipeline_created_date >= {{ min_date }}
+    mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
 
   UNION ALL
 
   -- Second part: Attribution touchpoints that don't exist in the main touchpoint table
   SELECT 
-    mart_crm_attribution_touchpoint.crm_partner_id,
-    mart_crm_attribution_touchpoint.dim_campaign_id,
-    mart_crm_attribution_touchpoint.dim_crm_account_id,
-    mart_crm_attribution_touchpoint.dim_crm_person_id,
+    mart_crm_attribution_touchpoint_filtered.crm_partner_id,
+    mart_crm_attribution_touchpoint_filtered.dim_campaign_id,
+    mart_crm_attribution_touchpoint_filtered.dim_crm_account_id,
+    mart_crm_attribution_touchpoint_filtered.dim_crm_person_id,
     NULL AS dim_crm_touchpoint_id, -- This will be NULL for these records
-    mart_crm_attribution_touchpoint.dim_crm_touchpoint_id AS dim_crm_attribution_touchpoint_id,
-    mart_crm_attribution_touchpoint.dim_parent_crm_account_id,
-    mart_crm_attribution_touchpoint.sfdc_record_id,
+    mart_crm_attribution_touchpoint_filtered.dim_crm_touchpoint_id AS dim_crm_attribution_touchpoint_id,
+    mart_crm_attribution_touchpoint_filtered.dim_parent_crm_account_id,
+    mart_crm_attribution_touchpoint_filtered.sfdc_record_id,
     dim_campaign.series_campaign_id,
     fct_campaign.dim_parent_campaign_id,
-    mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
+    mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
-    mart_crm_attribution_touchpoint.bizible_touchpoint_date,
+    mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_date,
     NULL AS utm_campaign_date, -- Fields only in mart_crm_touchpoint
     NULL AS actual_cost,
-    mart_crm_attribution_touchpoint.alliance_partner_name,
-    mart_crm_attribution_touchpoint.bizible_ad_campaign_name,
-    mart_crm_attribution_touchpoint.bizible_form_url,
-    mart_crm_attribution_touchpoint.bizible_form_url_raw,
-    mart_crm_attribution_touchpoint.bizible_integrated_campaign_grouping,
-    mart_crm_attribution_touchpoint.bizible_landing_page,
-    mart_crm_attribution_touchpoint.bizible_landing_page_raw,
-    mart_crm_attribution_touchpoint.bizible_marketing_channel,
-    mart_crm_attribution_touchpoint.bizible_marketing_channel_path,
-    mart_crm_attribution_touchpoint.bizible_referrer_page,
-    mart_crm_attribution_touchpoint.bizible_referrer_page_raw,
-    mart_crm_attribution_touchpoint.bizible_salesforce_campaign,
-    mart_crm_attribution_touchpoint.bizible_touchpoint_position,
-    mart_crm_attribution_touchpoint.bizible_touchpoint_type,
-    mart_crm_attribution_touchpoint.budgeted_cost,
-    mart_crm_attribution_touchpoint.campaign_region,
-    mart_crm_attribution_touchpoint.campaign_sub_region,
-    mart_crm_attribution_touchpoint.channel_partner_name,
-    mart_crm_attribution_touchpoint.crm_person_status,
-    mart_crm_attribution_touchpoint.devrel_campaign_description,
-    mart_crm_attribution_touchpoint.devrel_campaign_influence_type,
-    mart_crm_attribution_touchpoint.devrel_campaign_type,
-    mart_crm_attribution_touchpoint.gtm_motion,
-    mart_crm_attribution_touchpoint.integrated_budget_holder,
-    mart_crm_attribution_touchpoint.is_a_channel_partner_involved,
-    mart_crm_attribution_touchpoint.is_an_alliance_partner_involved,
-    mart_crm_attribution_touchpoint.keystone_content_name,
-    mart_crm_attribution_touchpoint.keystone_gitlab_epic,
-    mart_crm_attribution_touchpoint.keystone_gtm,
-    mart_crm_attribution_touchpoint.keystone_type,
-    mart_crm_attribution_touchpoint.keystone_url_slug,
-    mart_crm_attribution_touchpoint.marketing_review_channel_grouping,
-    mart_crm_attribution_touchpoint.touchpoint_offer_type,
-    mart_crm_attribution_touchpoint.touchpoint_offer_type_grouped,
-    mart_crm_attribution_touchpoint.touchpoint_segment,
-    mart_crm_attribution_touchpoint.utm_allptnr,
-    mart_crm_attribution_touchpoint.utm_campaign,
-    mart_crm_attribution_touchpoint.utm_campaign_agency,
-    mart_crm_attribution_touchpoint.utm_campaign_gtm,
-    mart_crm_attribution_touchpoint.utm_campaign_language,
-    mart_crm_attribution_touchpoint.utm_campaign_name,
-    mart_crm_attribution_touchpoint.utm_campaign_region,
-    mart_crm_attribution_touchpoint.utm_campaign_type,
-    mart_crm_attribution_touchpoint.utm_content,
-    mart_crm_attribution_touchpoint.utm_content_asset_type,
-    mart_crm_attribution_touchpoint.utm_content_industry,
-    mart_crm_attribution_touchpoint.utm_content_offer,
-    mart_crm_attribution_touchpoint.utm_medium,
-    mart_crm_attribution_touchpoint.utm_partnerid,
-    mart_crm_attribution_touchpoint.utm_source,
-    mart_crm_attribution_touchpoint.bizible_count_custom_model,
-    mart_crm_attribution_touchpoint.bizible_weight_first_touch,
-    mart_crm_attribution_touchpoint.data_driven_model_weight,
-    mart_crm_attribution_touchpoint.gitlab_model_weight,
-    mart_crm_attribution_touchpoint.is_mgp_channel_based,
-    mart_crm_attribution_touchpoint.is_mgp_opportunity,
-    mart_crm_attribution_touchpoint.time_decay_model_weight,
-    mart_crm_attribution_touchpoint.touchpoint_sales_stage,
-    mart_crm_attribution_touchpoint.pipeline_created_date 
+    mart_crm_attribution_touchpoint_filtered.alliance_partner_name,
+    mart_crm_attribution_touchpoint_filtered.bizible_ad_campaign_name,
+    mart_crm_attribution_touchpoint_filtered.bizible_form_url,
+    mart_crm_attribution_touchpoint_filtered.bizible_form_url_raw,
+    mart_crm_attribution_touchpoint_filtered.bizible_integrated_campaign_grouping,
+    mart_crm_attribution_touchpoint_filtered.bizible_landing_page,
+    mart_crm_attribution_touchpoint_filtered.bizible_landing_page_raw,
+    mart_crm_attribution_touchpoint_filtered.bizible_marketing_channel,
+    mart_crm_attribution_touchpoint_filtered.bizible_marketing_channel_path,
+    mart_crm_attribution_touchpoint_filtered.bizible_referrer_page,
+    mart_crm_attribution_touchpoint_filtered.bizible_referrer_page_raw,
+    mart_crm_attribution_touchpoint_filtered.bizible_salesforce_campaign,
+    mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_position,
+    mart_crm_attribution_touchpoint_filtered.bizible_touchpoint_type,
+    mart_crm_attribution_touchpoint_filtered.budgeted_cost,
+    mart_crm_attribution_touchpoint_filtered.campaign_region,
+    mart_crm_attribution_touchpoint_filtered.campaign_sub_region,
+    mart_crm_attribution_touchpoint_filtered.channel_partner_name,
+    mart_crm_attribution_touchpoint_filtered.crm_person_status,
+    mart_crm_attribution_touchpoint_filtered.devrel_campaign_description,
+    mart_crm_attribution_touchpoint_filtered.devrel_campaign_influence_type,
+    mart_crm_attribution_touchpoint_filtered.devrel_campaign_type,
+    mart_crm_attribution_touchpoint_filtered.gtm_motion,
+    mart_crm_attribution_touchpoint_filtered.integrated_budget_holder,
+    mart_crm_attribution_touchpoint_filtered.is_a_channel_partner_involved,
+    mart_crm_attribution_touchpoint_filtered.is_an_alliance_partner_involved,
+    mart_crm_attribution_touchpoint_filtered.keystone_content_name,
+    mart_crm_attribution_touchpoint_filtered.keystone_gitlab_epic,
+    mart_crm_attribution_touchpoint_filtered.keystone_gtm,
+    mart_crm_attribution_touchpoint_filtered.keystone_type,
+    mart_crm_attribution_touchpoint_filtered.keystone_url_slug,
+    mart_crm_attribution_touchpoint_filtered.marketing_review_channel_grouping,
+    mart_crm_attribution_touchpoint_filtered.touchpoint_offer_type,
+    mart_crm_attribution_touchpoint_filtered.touchpoint_offer_type_grouped,
+    mart_crm_attribution_touchpoint_filtered.touchpoint_segment,
+    mart_crm_attribution_touchpoint_filtered.utm_allptnr,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_agency,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_gtm,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_language,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_name,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_region,
+    mart_crm_attribution_touchpoint_filtered.utm_campaign_type,
+    mart_crm_attribution_touchpoint_filtered.utm_content,
+    mart_crm_attribution_touchpoint_filtered.utm_content_asset_type,
+    mart_crm_attribution_touchpoint_filtered.utm_content_industry,
+    mart_crm_attribution_touchpoint_filtered.utm_content_offer,
+    mart_crm_attribution_touchpoint_filtered.utm_medium,
+    mart_crm_attribution_touchpoint_filtered.utm_partnerid,
+    mart_crm_attribution_touchpoint_filtered.utm_source,
+    mart_crm_attribution_touchpoint_filtered.bizible_count_custom_model,
+    mart_crm_attribution_touchpoint_filtered.bizible_weight_first_touch,
+    mart_crm_attribution_touchpoint_filtered.data_driven_model_weight,
+    mart_crm_attribution_touchpoint_filtered.gitlab_model_weight,
+    mart_crm_attribution_touchpoint_filtered.is_mgp_channel_based,
+    mart_crm_attribution_touchpoint_filtered.is_mgp_opportunity,
+    mart_crm_attribution_touchpoint_filtered.time_decay_model_weight,
+    mart_crm_attribution_touchpoint_filtered.touchpoint_sales_stage,
+    mart_crm_attribution_touchpoint_filtered.pipeline_created_date 
   FROM mart_crm_attribution_touchpoint
   LEFT JOIN mart_crm_touchpoint
-    ON mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
+    ON mart_crm_attribution_touchpoint_filtered.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
   LEFT JOIN dim_campaign
-    ON mart_crm_attribution_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id
+    ON mart_crm_attribution_touchpoint_filtered.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
-    AND mart_crm_attribution_touchpoint.pipeline_created_date >= {{ min_date }}
+    AND mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
 )
 
 , person_touchpoint_combined AS (

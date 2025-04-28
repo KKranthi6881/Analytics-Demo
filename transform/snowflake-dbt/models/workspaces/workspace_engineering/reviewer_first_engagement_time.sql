@@ -292,5 +292,6 @@ FINAL AS (
         datediff('day', created_at, merged_at) AS days_from_creation_to_merge
     FROM combined
 )
+
 SELECT *
 FROM FINAL

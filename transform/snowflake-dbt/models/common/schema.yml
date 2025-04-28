@@ -7107,24 +7107,36 @@ models:
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
     latest_version: 1
+
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
-    columns:
+    versions:
+    - v: 1
+      defined_in: fct_crm_opportunity_daily_snapshot.sql
+      columns:
+        - name: crm_opportunity_snapshot_id
+          description: Unique identifier of a crm opportunity in the daily snapshot models
+          data_tests:
+            - not_null
+            - unique
+        - name: professional_services_value
+          description: Amount on an opportunity that is from Professional Services only
+        - name: edu_services_value
+          description: Amount on an opportunity that is from Educational Services only
+        - name: investment_services_value
+          description: Amount on an opportunity that is from Investment Services only
+        - name: aggregate_partner
+          description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+    - v: 2
+      columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
         data_tests:
           - not_null
           - unique
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
-      - name: aggregate_partner
-        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-      
+    latest_version: 1
+
   - name: fct_crm_opportunity_7th_day_weekly_snapshot
     description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'
     columns:

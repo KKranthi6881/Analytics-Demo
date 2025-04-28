@@ -312,3 +312,4 @@ WITH parse_keystone AS (
 SELECT *
 FROM combined_model
 WHERE content_name IS NOT NULL
+QUALIFY ROW_NUMBER () OVER (PARTITION BY dim_crm_touchpoint_id ORDER BY content_name,type ) = 1

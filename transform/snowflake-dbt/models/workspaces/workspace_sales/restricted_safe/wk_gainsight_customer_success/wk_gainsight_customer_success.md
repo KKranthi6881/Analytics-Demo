@@ -125,3 +125,7 @@ For example: to retrieve analytics on Program Participant Activities through Rep
 {% docs wk_gs_persona_healthy_activity %}	 
 This object is used to calculate healthy activity counts for gainsight personas. 
 {% enddocs %}
+
+{% docs wk_gs_csat_survey_flattened %}	 
+This object is used to gain insights and build dashboards on CSAT survey responses from cutomers.
+{% enddocs %}

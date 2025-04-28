@@ -66,6 +66,7 @@ WITH zuora_product AS (
       common_product_tier_mapping.product_category                                      AS product_category,
       sfdc_zuora_product_rate_plan.product_category                                     AS product_rate_plan_category,
       zuora_product_rate_plan_charge.charge_type                                        AS charge_type,
+      zuora_product_rate_plan_charge.is_seat                                            AS is_seat,
       CASE
         WHEN LOWER(zuora_product_rate_plan.product_rate_plan_name) LIKE '%support%'
           THEN 'Support Only'
@@ -81,12 +82,8 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_oss_or_edu_rate_plan,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE '%Storage%'
-            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
-            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+        WHEN zuora_product_rate_plan_charge.is_seat = FALSE 
+        OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%administration%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_licensed_user,
@@ -113,14 +110,11 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_licensed_user_add_on,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR LOWER(zuora_product_rate_plan.product_rate_plan_name) ILIKE ANY ('%oss%', '%edu%')
-            OR product_rate_plan_charge_name LIKE '%Administration%' 
-            OR product_rate_plan_charge_name LIKE '%Storage%'
-            OR product_rate_plan_charge_name LIKE 'Success Advanced%'
-            OR product_rate_plan_charge_name LIKE 'Hosted Runners%'
-        THEN FALSE
-        ELSE TRUE
+         WHEN zuora_product_rate_plan_charge.is_seat = FALSE
+         OR is_oss_or_edu_rate_plan = TRUE 
+         OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%administration%' 
+            THEN FALSE
+            ELSE TRUE
       END                                                                               AS is_arpu,
       zuora_product_rate_plan_charge.is_seat,
       MIN(zuora_product_rate_plan_charge_tier.price)                                    AS billing_list_price
@@ -205,5 +199,5 @@ WITH zuora_product AS (
     created_by="@ischweickartDD",
     updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2025-04-24"
+    updated_date="2025-04-28"
 ) }}

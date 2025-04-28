@@ -85,6 +85,8 @@
       add_country_info_to_usage_ping.duo_amazon_q_assigned_seats                         AS duo_amazon_q_assigned_seats,
       add_country_info_to_usage_ping.product_tier                                        AS product_tier,
       add_country_info_to_usage_ping.main_edition                                        AS main_edition,
+      add_country_info_to_usage_ping.dim_subscription_id                                 AS dim_subscription_id,
+      add_country_info_to_usage_ping.dim_license_id                                      AS dim_license_id
     FROM add_country_info_to_usage_ping
     LEFT JOIN dim_product_tier
       ON TRIM(LOWER(add_country_info_to_usage_ping.product_tier)) = TRIM(LOWER(dim_product_tier.product_tier_historical_short))
@@ -109,14 +111,14 @@
       prep_usage_ping_cte.ping_created_at                                                                 AS ping_created_at,
       prep_usage_ping_cte.uploaded_at                                                                     AS uploaded_at,
       prep_usage_ping_cte.dim_product_tier_id                                                             AS dim_product_tier_id,
-      COALESCE(sha256.dim_subscription_id, md5.dim_subscription_id)                                       AS dim_subscription_id,
+      prep_usage_ping_cte.dim_subscription_id                                                             AS dim_subscription_id,
       prep_usage_ping_cte.license_subscription_id                                                         AS license_subscription_id,
       prep_usage_ping_cte.dim_location_country_id                                                         AS dim_location_country_id,
       dim_date.date_id                                                                                    AS dim_ping_date_id,
       prep_usage_ping_cte.dim_instance_id                                                                 AS dim_instance_id,
       prep_usage_ping_cte.dim_host_id                                                                     AS dim_host_id,
       prep_usage_ping_cte.dim_installation_id                                                             AS dim_installation_id,
-      COALESCE(sha256.dim_license_id, md5.dim_license_id)                                                 AS dim_license_id,
+      prep_usage_ping_cte.dim_license_id                                                                  AS dim_license_id,
       prep_usage_ping_cte.dim_app_release_major_minor_sk                                                  AS dim_app_release_major_minor_sk,
       prep_usage_ping_cte.dim_latest_available_app_release_major_minor_sk                                 AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_cte.license_sha256                                                                  AS license_sha256,
@@ -140,10 +142,6 @@
       prep_usage_ping_cte.main_edition                                                                    AS main_edition_product_tier,
       'VERSION_DB'                                                                                        AS data_source,
     FROM prep_usage_ping_cte
-    LEFT JOIN prep_license AS md5
-      ON prep_usage_ping_cte.license_md5 = md5.license_md5
-    LEFT JOIN prep_license AS sha256
-      ON prep_usage_ping_cte.license_sha256 = sha256.license_sha256
     LEFT JOIN dim_date
       ON TO_DATE(prep_usage_ping_cte.ping_created_at) = dim_date.date_day
 

@@ -30,7 +30,7 @@ WITH pivoted AS (
           else_value="NULL",
           suffix='_BILLABLE_USERS'
       ) }}
-  FROM {{ ref('fct_license_utilization') }}
+  FROM {{ ref('mart_license_utilization_daily') }}
   GROUP BY ALL
 
 )

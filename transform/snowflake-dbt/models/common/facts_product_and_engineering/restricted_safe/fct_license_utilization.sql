@@ -1,21 +1,7 @@
-{{
-  config(
-    materialized='table'
-  )
-}}
-
 {{ simple_cte([
     ('prep_charge_mrr_daily', 'prep_charge_mrr_daily_with_namespace_and_installation'),
-    ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
-    ('map_installation_subscription_product','map_installation_subscription_product'),
     ('prep_product_detail', 'prep_product_detail'),
-    ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
-    ('fct_ping_instance', 'fct_ping_instance'),
-    ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
-    ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
-    ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
-    ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
-    ('dim_date', 'dim_date'),
+    ('prep_ping_instance', 'prep_ping_instance'),
     ('prep_subscription', 'prep_subscription'),
     ('customers_db_license_seat_links_source', 'customers_db_license_seat_links_source'),
     ('prep_order', 'prep_order'),
@@ -52,14 +38,14 @@ zuora_base AS (
 ), seat_link AS (
 
     SELECT
-      md5(cast(coalesce(cast(prep_host.dim_host_id as TEXT), '_dbt_utils_surrogate_key_null_') || '-' || coalesce(cast(customers_db_license_seat_links_source.uuid as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT))      AS dim_installation_id,
+      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'customers_db_license_seat_links_source.uuid'])}}      AS dim_installation_id,
       customers_db_license_seat_links_source.zuora_subscription_id                                                         AS dim_subscription_id,
       customers_db_license_seat_links_source.zuora_subscription_name                                                       AS subscription_name,
       prep_subscription.dim_subscription_id_original,
       customers_db_license_seat_links_source.hostname                                                                      AS host_name,
       prep_host.dim_host_id,
       customers_db_license_seat_links_source.uuid                                                                          AS dim_instance_id,
-      COALESCE(prep_product_detail.dim_product_tier_id, MD5(-1))                                                           AS dim_product_tier_id,
+      {{ get_keyed_nulls('prep_product_detail.dim_product_tier_id') }}                                                     AS dim_product_tier_id,
       prep_product_detail.product_delivery_type,
       prep_product_detail.product_deployment_type,
       prep_product_detail.assignable_feature_set,
@@ -162,11 +148,12 @@ zuora_base AS (
 most_recent_installation_ping AS (
 
   SELECT 
-    fct_ping_instance.*,
+    prep_ping_instance.*,
+    prep_ping_instance.ping_deployment_type AS product_deployment_type,
     prep_subscription.dim_subscription_id_original
-  FROM fct_ping_instance
+  FROM prep_ping_instance
   LEFT JOIN prep_subscription
-    ON fct_ping_instance.dim_subscription_id = prep_subscription.dim_subscription_id
+    ON prep_ping_instance.dim_subscription_id = prep_subscription.dim_subscription_id
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       ping_created_at::DATE,
@@ -250,19 +237,12 @@ service_ping_base AS (
 
 ),
 
-dotcom_assignment_base AS (
-
-  SELECT *
-  FROM prep_add_on_assignment_license_billable_user
-
-),
-
 joined AS (
 
   SELECT DISTINCT
     COALESCE(
       zuora_base.report_date,
-      dotcom_assignment_base.report_date,
+      prep_add_on_assignment_license_billable_user.report_date,
       seat_link_base.report_date,
       service_ping_base.report_date
     )::DATE                                                                    AS report_date,
@@ -275,58 +255,65 @@ joined AS (
 
     COALESCE(
       zuora_base.dim_namespace_id,
-      dotcom_assignment_base.dim_namespace_id
+      prep_add_on_assignment_license_billable_user.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
     COALESCE(
       zuora_base.dim_subscription_id,
       seat_link_base.dim_subscription_id,
       service_ping_base.dim_subscription_id,
-      dotcom_assignment_base.dim_subscription_id
+      prep_add_on_assignment_license_billable_user.dim_subscription_id
     )::VARCHAR                                                                 AS dim_subscription_id,
 
     -- License Users
     COALESCE(
       zuora_base.license_users,
-      dotcom_assignment_base.license_users,
+      prep_add_on_assignment_license_billable_user.license_users,
       service_ping_base.license_users,
       seat_link_base.license_users
     )::INT                                                                     AS license_users,
 
     -- Billable Users
     COALESCE(
-      dotcom_assignment_base.billable_users,
+      prep_add_on_assignment_license_billable_user.billable_users,
       service_ping_base.billable_users,
       seat_link_base.billable_users
     )::INT                                                                     AS billable_users,
 
     -- License Users Source
     CASE
-      WHEN zuora_base.license_users IS NOT NULL THEN 'zuora'
-      WHEN dotcom_assignment_base.license_users IS NOT NULL THEN 'dotcom_assignment'
-      WHEN service_ping_base.license_users IS NOT NULL THEN 'service_ping'
-      WHEN seat_link_base.license_users IS NOT NULL THEN 'seat_link'
+      WHEN zuora_base.license_users IS NOT NULL 
+        THEN 'zuora'
+      WHEN prep_add_on_assignment_license_billable_user.license_users IS NOT NULL 
+        THEN 'dotcom_assignment'
+      WHEN service_ping_base.license_users IS NOT NULL 
+        THEN 'service_ping'
+      WHEN seat_link_base.license_users IS NOT NULL 
+        THEN 'seat_link'
       ELSE 'unknown'
     END                                                                        AS license_users_source,
 
     -- Billable Users Source
     CASE
-      WHEN dotcom_assignment_base.billable_users IS NOT NULL THEN 'dotcom_assignment'
-      WHEN service_ping_base.billable_users IS NOT NULL THEN 'service_ping'
-      WHEN seat_link_base.billable_users IS NOT NULL THEN 'seat_link'
+      WHEN prep_add_on_assignment_license_billable_user.billable_users IS NOT NULL 
+        THEN 'dotcom_assignment'
+      WHEN service_ping_base.billable_users IS NOT NULL 
+        THEN 'service_ping'
+      WHEN seat_link_base.billable_users IS NOT NULL 
+        THEN 'seat_link'
       ELSE 'unknown'
     END                                                                        AS billable_users_source,
 
     COALESCE(
       zuora_base.assignable_feature_set,
-      dotcom_assignment_base.assignable_feature_set,
+      prep_add_on_assignment_license_billable_user.assignable_feature_set,
       service_ping_base.assignable_feature_set,
       seat_link_base.assignable_feature_set
     )::VARCHAR                                                                 AS assignable_feature_set,
 
     COALESCE(
       zuora_base.product_deployment_type,
-      dotcom_assignment_base.product_deployment_type,
+      prep_add_on_assignment_license_billable_user.product_deployment_type,
       service_ping_base.product_deployment_type,
       seat_link_base.product_deployment_type
     )::VARCHAR                                                                 AS product_deployment_type
@@ -342,10 +329,10 @@ joined AS (
       AND COALESCE(zuora_base.dim_installation_id, seat_link_base.dim_installation_id) = service_ping_base.dim_installation_id
         AND COALESCE(zuora_base.assignable_feature_set, seat_link_base.assignable_feature_set) = service_ping_base.assignable_feature_set
           AND COALESCE(zuora_base.dim_subscription_id_original, seat_link_base.dim_subscription_id_original) = service_ping_base.dim_subscription_id_original
-  FULL OUTER JOIN dotcom_assignment_base
-    ON zuora_base.report_date = dotcom_assignment_base.report_date
-      AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
-        AND zuora_base.assignable_feature_set = dotcom_assignment_base.assignable_feature_set
+  FULL OUTER JOIN prep_add_on_assignment_license_billable_user
+    ON zuora_base.report_date = prep_add_on_assignment_license_billable_user.report_date
+      AND zuora_base.dim_namespace_id = prep_add_on_assignment_license_billable_user.dim_namespace_id
+        AND zuora_base.assignable_feature_set = prep_add_on_assignment_license_billable_user.assignable_feature_set
 
 )
 
@@ -354,11 +341,14 @@ SELECT
   joined.dim_installation_id,
   joined.dim_namespace_id,
   joined.dim_subscription_id,
+  prep_subscription.dim_subscription_id_original,
+  prep_subscription.dim_crm_account_id,
   joined.assignable_feature_set                                                         AS assignable_feature_set,
   UPPER(REPLACE(assignable_feature_set,' ', '_'))                                       AS assignable_feature_set_clean,
   joined.product_deployment_type,
   joined.license_users_source,
   joined.billable_users_source,
+  ZEROIFNULL(joined.license_users / NULLIF(joined.billable_users, 0))                   AS utilization_rate,
   joined.license_users,
   joined.billable_users
 

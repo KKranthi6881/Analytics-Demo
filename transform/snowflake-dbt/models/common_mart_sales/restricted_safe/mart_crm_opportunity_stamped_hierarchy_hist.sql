@@ -107,7 +107,6 @@
       dim_crm_opportunity.opportunity_owner_manager,
       dim_crm_opportunity.opportunity_owner_department,
       dim_crm_opportunity.opportunity_owner_role,
-      dim_crm_opportunity.opportunity_owner_title,
       dim_crm_opportunity.solutions_to_be_replaced,
       dim_crm_opportunity.opportunity_health,
       dim_crm_opportunity.tam_notes,

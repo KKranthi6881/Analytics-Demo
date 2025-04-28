@@ -263,8 +263,6 @@ final as (
     dim_crm_opportunity.opportunity_owner_role,
     dim_crm_opportunity.opportunity_owner_manager,
     dim_crm_opportunity.opportunity_owner_department,
-    dim_crm_opportunity.opportunity_owner_title,
-
 
     -- Sales Qualified Source fields
     dim_sales_qualified_source.sales_qualified_source_name,

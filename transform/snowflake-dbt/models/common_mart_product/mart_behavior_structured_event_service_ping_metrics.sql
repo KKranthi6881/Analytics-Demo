@@ -4,7 +4,9 @@
     unique_key = "snowplow_events_service_ping_metrics_sk",
     on_schema_change = "sync_all_columns",
     tags=["product", "mnpi_exception"],
-    snowflake_warehouse=generate_warehouse_name('XL')
+    pre_hook = [
+      "{{'USE WAREHOUSE ' ~ generate_warehouse_name('4XL') ~ ';' if not is_incremental() else 'USE WAREHOUSE ' ~ generate_warehouse_name('XL') ~ ';' }}"
+    ]
   )
 }}
 

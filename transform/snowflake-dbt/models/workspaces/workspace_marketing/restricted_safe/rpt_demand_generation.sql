@@ -43,6 +43,7 @@
 , mart_crm_opportunity_daily_snapshot_filtered AS (
   SELECT 
   dim_crm_opportunity_id,
+  dim_crm_account_id,
   order_type,
   net_arr,
   pipeline_created_fiscal_quarter_name,
@@ -136,7 +137,6 @@
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot_filtered.pipeline_created_date = dim_date.date_day
   WHERE mart_crm_opportunity_daily_snapshot_filtered.pipeline_created_fiscal_quarter_name = snapshot_dates.fiscal_quarter_name_fy
-    AND mart_crm_opportunity_daily_snapshot_filtered.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
   QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date ASC) = 1
 )
 

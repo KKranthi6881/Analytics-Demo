@@ -63,6 +63,7 @@
       dim_product_tier.dim_product_tier_id                                               AS dim_product_tier_id,
       prep_app_release_major_minor.dim_app_release_major_minor_sk                        AS dim_app_release_major_minor_sk,
       latest_version.dim_app_release_major_minor_sk                                      AS dim_latest_available_app_release_major_minor_sk,
+      add_country_info_to_usage_ping.ping_deployment_type                                AS product_deployment_type,
       add_country_info_to_usage_ping.ping_created_at                                     AS ping_created_at,
       add_country_info_to_usage_ping.uploaded_at                                         AS uploaded_at,
       add_country_info_to_usage_ping.hostname                                            AS hostname,
@@ -120,6 +121,7 @@
       prep_usage_ping_cte.dim_latest_available_app_release_major_minor_sk                                 AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_cte.license_sha256                                                                  AS license_sha256,
       prep_usage_ping_cte.license_md5                                                                     AS license_md5,
+      prep_usage_ping_cte.product_deployment_type                                                         AS product_deployment_type,
       prep_usage_ping_cte.license_billable_users                                                          AS license_billable_users,
       prep_usage_ping_cte.Instance_user_count                                                             AS instance_user_count,
       prep_usage_ping_cte.historical_max_users                                                            AS historical_max_user_count,
@@ -166,6 +168,7 @@
       prep_usage_ping_and_license.dim_latest_available_app_release_major_minor_sk                            AS dim_latest_available_app_release_major_minor_sk,
       prep_usage_ping_and_license.license_sha256                                                             AS license_sha256,
       prep_usage_ping_and_license.license_md5                                                                AS license_md5,
+      prep_usage_ping_and_license.product_deployment_type                                                    AS product_deployment_type,
       prep_usage_ping_and_license.license_billable_users                                                     AS license_billable_users,
       prep_usage_ping_and_license.instance_user_count                                                        AS instance_user_count,
       dim_installation.installation_creation_date                                                            AS installation_creation_date,
@@ -197,7 +200,7 @@
 {{ dbt_audit(
     cte_ref="joined_payload",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2022-03-08",
-    updated_date="2025-04-16"
+    updated_date="2025-04-28"
 ) }}

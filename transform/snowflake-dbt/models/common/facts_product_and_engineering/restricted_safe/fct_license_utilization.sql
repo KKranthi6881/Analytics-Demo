@@ -17,10 +17,6 @@
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('dim_date', 'dim_date'),
     ('prep_subscription', 'prep_subscription'),
-    ('customers_db_trials', 'customers_db_trials'),
-    ('prep_namespace', 'prep_namespace'),
-    ('prep_namespace_order_trial', 'prep_namespace_order_trial'),
-    ('prep_trial', 'prep_trial'),
     ('customers_db_license_seat_links_source', 'customers_db_license_seat_links_source'),
     ('prep_order', 'prep_order'),
     ('prep_host', 'prep_host'), 
@@ -38,6 +34,7 @@ zuora_base AS (
     prep_subscription.dim_subscription_id_original,
     prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
     prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
+    prep_product_detail.product_deployment_type,
     prep_product_detail.assignable_feature_set,
     SUM(prep_charge_mrr_daily.quantity)                                                                                                                AS license_users
   FROM prep_charge_mrr_daily
@@ -153,6 +150,7 @@ zuora_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     assignable_feature_set,
+    product_deployment_type,
     license_user_count        AS license_users,
     active_user_count         AS billable_users
   FROM unioned_seat_link
@@ -185,6 +183,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    product_deployment_type,
     'Duo Enterprise'                         AS assignable_feature_set,
     duo_enterprise_purchased_seats           AS license_users,
     duo_enterprise_assigned_seats            AS billable_users
@@ -202,6 +201,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    product_deployment_type,
     'Duo Pro'                                AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
     duo_pro_assigned_seats                   AS billable_users
@@ -219,6 +219,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    product_deployment_type,
     'Duo with Amazon Q'                      AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
     duo_pro_assigned_seats                   AS billable_users
@@ -236,6 +237,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    product_deployment_type,
     'GitLab'                                 AS assignable_feature_set,
     license_user_count                       AS license_users,
     license_billable_users                   AS billable_users
@@ -252,51 +254,6 @@ dotcom_assignment_base AS (
 
   SELECT *
   FROM prep_add_on_assignment_license_billable_user
-
-),
-
-dotcom_duo_trials AS (
-
-  SELECT DISTINCT
-    prep_namespace.dim_namespace_id,
-    CASE
-      WHEN prep_namespace_order_trial.trial_type = 2
-        THEN 'GitLab Duo Pro'
-      WHEN prep_namespace_order_trial.trial_type IN (3,5,6)
-        THEN 'GitLab Duo Enterprise'
-    END                                                               AS product_category,
-    prep_namespace_order_trial.order_start_date                       AS trial_start_date,
-    MAX(prep_trial.trial_end_date)                                    AS trial_end_date
-  FROM prep_namespace_order_trial
-  LEFT JOIN prep_trial
-    ON prep_namespace_order_trial.dim_namespace_id = prep_trial.dim_namespace_id
-    AND prep_namespace_order_trial.order_start_date = prep_trial.trial_start_date
-    AND prep_trial.product_rate_plan_id LIKE '%duo%'
-  INNER JOIN prep_namespace
-    ON prep_namespace_order_trial.dim_namespace_id = prep_namespace.dim_namespace_id
-  WHERE prep_namespace.namespace_creator_is_blocked = FALSE 
-    AND prep_namespace.namespace_is_ultimate_parent = TRUE
-  GROUP BY ALL
-
-),
-
-sm_dedicated_duo_trials AS (
-
-  SELECT DISTINCT
-    map_installation_subscription_product.dim_installation_id::VARCHAR                            AS dim_installation_id,
-    map_installation_subscription_product.dim_subscription_id,
-    TRIM(SPLIT_PART(SPLIT_PART(prep_product_detail.product_rate_plan_category, '(', 1), '- ', 2)) AS product_category,
-    customers_db_trials.start_date::DATE                                                          AS trial_start_date,
-    customers_db_trials.end_date::DATE                                                            AS trial_end_date,
-  FROM customers_db_trials
-  LEFT JOIN prep_product_detail
-    ON customers_db_trials.product_rate_plan_id = prep_product_detail.product_rate_plan_id
-  LEFT JOIN prep_subscription
-    ON customers_db_trials.subscription_name = prep_subscription.subscription_name
-     AND prep_subscription.subscription_version = 1
-  INNER JOIN map_installation_subscription_product
-    ON prep_subscription.dim_subscription_id_original = map_installation_subscription_product.dim_subscription_id_original
-      AND map_installation_subscription_product.date_actual BETWEEN customers_db_trials.start_date AND customers_db_trials.end_date
 
 ),
 
@@ -343,12 +300,36 @@ joined AS (
       seat_link_base.billable_users
     )::INT                                                                     AS billable_users,
 
+    -- License Users Source
+    CASE
+      WHEN zuora_base.license_users IS NOT NULL THEN 'zuora'
+      WHEN dotcom_assignment_base.license_users IS NOT NULL THEN 'dotcom_assignment'
+      WHEN service_ping_base.license_users IS NOT NULL THEN 'service_ping'
+      WHEN seat_link_base.license_users IS NOT NULL THEN 'seat_link'
+      ELSE 'unknown'
+    END                                                                        AS license_users_source,
+
+    -- Billable Users Source
+    CASE
+      WHEN dotcom_assignment_base.billable_users IS NOT NULL THEN 'dotcom_assignment'
+      WHEN service_ping_base.billable_users IS NOT NULL THEN 'service_ping'
+      WHEN seat_link_base.billable_users IS NOT NULL THEN 'seat_link'
+      ELSE 'unknown'
+    END                                                                        AS billable_users_source,
+
     COALESCE(
       zuora_base.assignable_feature_set,
       dotcom_assignment_base.assignable_feature_set,
       service_ping_base.assignable_feature_set,
       seat_link_base.assignable_feature_set
-    )::VARCHAR                                                                 AS assignable_feature_set
+    )::VARCHAR                                                                 AS assignable_feature_set,
+
+    COALESCE(
+      zuora_base.product_deployment_type,
+      dotcom_assignment_base.product_deployment_type,
+      service_ping_base.product_deployment_type,
+      seat_link_base.product_deployment_type
+    )::VARCHAR                                                                 AS product_deployment_type
 
   FROM zuora_base
   FULL OUTER JOIN seat_link_base
@@ -368,59 +349,20 @@ joined AS (
 
 )
 
-SELECT 
+SELECT
   joined.report_date,
   joined.dim_installation_id,
   joined.dim_namespace_id,
   joined.dim_subscription_id,
-  IFF(prep_namespace.namespace_is_internal = TRUE, TRUE, FALSE)::BOOLEAN                AS namespace_is_internal,
   joined.assignable_feature_set                                                         AS assignable_feature_set,
   UPPER(REPLACE(assignable_feature_set,' ', '_'))                                       AS assignable_feature_set_clean,
-  CASE
-    WHEN EXISTS (
-      SELECT 1
-      FROM sm_dedicated_duo_trials
-      WHERE sm_dedicated_duo_trials.dim_installation_id = joined.dim_installation_id
-        AND joined.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-        AND joined.license_users > 0 
-        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro'
-    ) OR EXISTS (
-      SELECT 1
-      FROM dotcom_duo_trials
-      WHERE dotcom_duo_trials.dim_namespace_id = joined.dim_namespace_id
-        AND joined.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-        AND joined.license_users > 0 
-        AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
-    )  --OR prep_subscription.is_trial_subscription = TRUE
-      THEN TRUE
-    ELSE FALSE
-  END                                                                                 AS is_duo_pro_trial,
-
-  CASE
-    WHEN EXISTS (
-      SELECT 1
-      FROM sm_dedicated_duo_trials
-      WHERE sm_dedicated_duo_trials.dim_installation_id = joined.dim_installation_id
-        AND joined.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-        AND joined.license_users > 0 
-        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'
-    ) OR EXISTS (
-      SELECT 1
-      FROM dotcom_duo_trials
-      WHERE dotcom_duo_trials.dim_namespace_id = joined.dim_namespace_id
-        AND joined.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-        AND joined.license_users > 0 
-        AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
-    ) --OR prep_subscription.is_trial_subscription = TRUE
-      THEN TRUE
-    ELSE FALSE
-  END                                                                               AS is_duo_enterprise_trial,
+  joined.product_deployment_type,
+  joined.license_users_source,
+  joined.billable_users_source,
   joined.license_users,
   joined.billable_users
 
 FROM joined
-LEFT JOIN prep_namespace
-  ON joined.dim_namespace_id = prep_namespace.dim_namespace_id
 LEFT JOIN prep_subscription
   ON joined.dim_subscription_id = prep_subscription.dim_subscription_id
 WHERE report_date <= CURRENT_DATE

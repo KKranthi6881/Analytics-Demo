@@ -28,8 +28,9 @@ dotcom_add_on_purchases AS (
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000002
         THEN 'Duo Pro'
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000035
-        THEN 'Duo Enterprise'                                         
+        THEN 'Duo Enterprise'
     END                                                               AS assignable_feature_set,
+    'GitLab.com'                                                      AS product_deployment_type,
     prep_subscription.dim_subscription_id,
     prep_trial.trial_pk
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base
@@ -109,6 +110,7 @@ dotcom_add_on_daily_purchases_assignments AS (
     COALESCE(dotcom_add_on_assignments.trial_pk, dotcom_add_on_purchases.trial_pk)                        AS trial_pk,
     dim_date.date_day,
     dotcom_add_on_purchases.subscription_add_on_id,
+    dotcom_add_on_purchases.product_deployment_type,
     dotcom_add_on_purchases.assignable_feature_set,
     -- Use MAX as a selector to pick the single quantity value for each unique combination of 
     -- namespace, date, and subscription add-on
@@ -149,6 +151,7 @@ dotcom_assignment_base AS (
     namespace_id::INT                                                 AS dim_namespace_id,
     dim_subscription_id,
     trial_pk,
+    product_deployment_type,
     assignable_feature_set,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
     MAX(purchased_seats)                                              AS license_users,

@@ -108,8 +108,9 @@
             
     {%- else -%}
 
-
-        {{ return("/* No models found to union in schema_union_all */") }}
+        SELECT *
+        FROM {{ current_relation }}
+        /* No models found to union in schema_union_all */
 
     {%- endif %}
 

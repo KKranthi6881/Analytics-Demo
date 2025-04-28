@@ -245,7 +245,7 @@ eda AS (
     start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses,
-    COALESCE(key_talent.key_talent,'No')                                                                            AS is_key_talent,
+    COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
     performance_review.performance_rating,
     performance_review.growth_potential_rating                                                                      AS potential_rating        
   FROM eda_stage
@@ -353,7 +353,7 @@ eda AS (
     start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
     bonus.total_discretionary_bonuses,
-    COALESCE(key_talent.key_talent,'No')                                                                            AS is_key_talent,
+    COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
     performance_review.performance_rating,
     performance_review.growth_potential_rating                                                                      AS potential_rating
   FROM eda_stage
@@ -507,7 +507,7 @@ hist_stage AS (
       WHEN cur_is_promotion = 'TRUE' THEN 1
       WHEN cur_is_transfer = 'TRUE' AND cur_transfer_job_change = 'TRUE' THEN 1
       WHEN total_discretionary_bonuses >= 1 THEN 1
-      WHEN COALESCE(is_key_talent,'1') != COALESCE(pr_is_key_talent,'1') THEN 1
+      WHEN COALESCE(is_key_talent, FALSE) != COALESCE(pr_is_key_talent, FALSE) THEN 1
       WHEN COALESCE(performance_rating,'1') != COALESCE(pr_performance_rating,'1') THEN 1
       WHEN COALESCE(potential_rating,'1') != COALESCE(pr_potential_rating,'1') THEN 1      
       ELSE 0
@@ -599,7 +599,7 @@ SELECT
     WHEN COALESCE(hist_stage.cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 'Job Title Change'
     WHEN COALESCE(hist_stage.cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 'Job Family Change'
     WHEN hist_stage.total_discretionary_bonuses >= 1 THEN 'Discretionary Bonus'
-    WHEN COALESCE(hist_stage.is_key_talent, '1') != COALESCE(pr_is_key_talent, '1') THEN 'Talent Change'
+    WHEN COALESCE(hist_stage.is_key_talent, FALSE) != COALESCE(pr_is_key_talent, FALSE) THEN 'Talent Change'
     WHEN COALESCE(hist_stage.performance_rating, '1') != COALESCE(pr_performance_rating, '1') THEN 'Talent Change'
     WHEN COALESCE(hist_stage.potential_rating, '1') != COALESCE(pr_potential_rating, '1') THEN 'Talent Change'    
     ELSE NULL

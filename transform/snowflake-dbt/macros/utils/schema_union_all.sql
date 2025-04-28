@@ -49,6 +49,8 @@
 
   {%- endset -%}
 
+  {%- set current_relation = ref(table_name) -%}
+
   {%- set value_list = dbt_utils.get_query_results_as_dict(sql_statement) -%}
               
     {%- if value_list and value_list['TABLE_SCHEMA'] -%}
@@ -63,9 +65,7 @@
 
           {% endfor %}
 
-        {%- endif -%}
-
-        {%- set current_relation = ref(table_name) -%}
+        {%- endif -%}        
           
         {% for qualified_name in value_list['TABLE_SCHEMA'] -%} 
 

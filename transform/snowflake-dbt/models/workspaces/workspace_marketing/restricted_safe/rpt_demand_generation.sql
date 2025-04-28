@@ -37,7 +37,7 @@
     fiscal_quarter_name_fy
   FROM dim_date
   WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised - 1
-    AND date_day BETWEEN '2023-01-31' AND MIN(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
+    AND date_day BETWEEN '2023-01-31' AND LEAST(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
 ) 
 
 , mart_crm_opportunity_daily_snapshot_filtered AS (

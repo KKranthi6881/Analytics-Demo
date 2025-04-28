@@ -1,4 +1,5 @@
 {{ config(materialized='table') }}
+{% set min_date = "'2023-02-01'" %} -- earliest date required for reporting in this table
 
 {{ simple_cte([
     ('mart_crm_person', 'mart_crm_person'),
@@ -36,8 +37,7 @@
     fiscal_quarter_name_fy
   FROM dim_date
   WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised - 1
-    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
-    AND date_day BETWEEN '2023-01-31' AND current_first_day_of_fiscal_quarter
+    AND date_day BETWEEN '2023-01-31' AND MIN(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
 )
 
 , opportunity_snapshot_base AS (
@@ -153,7 +153,7 @@
     ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base_qtd.dim_crm_opportunity_id
   LEFT JOIN dim_date AS pipeline_created_date 
     ON mart_crm_opportunity.pipeline_created_date = pipeline_created_date.date_day
-  WHERE mart_crm_opportunity.pipeline_created_date >= '2023-02-01' 
+  WHERE mart_crm_opportunity.pipeline_created_date >= {{ min_date }}
     AND is_net_arr_pipeline_created = 1
 )
 
@@ -238,7 +238,7 @@
   FROM mart_crm_touchpoint
   LEFT JOIN mart_crm_attribution_touchpoint
     ON mart_crm_touchpoint.dim_crm_touchpoint_id = mart_crm_attribution_touchpoint.dim_crm_buyer_touchpoint_id
-    AND mart_crm_attribution_touchpoint.pipeline_created_date >= '2023-02-01'
+    AND mart_crm_attribution_touchpoint.pipeline_created_date >= {{ min_date }}
   LEFT JOIN dim_campaign
     ON mart_crm_touchpoint.dim_campaign_id = dim_campaign.dim_campaign_id
   LEFT JOIN fct_campaign
@@ -335,7 +335,7 @@
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
-    AND mart_crm_attribution_touchpoint.pipeline_created_date >= '2023-02-01'
+    AND mart_crm_attribution_touchpoint.pipeline_created_date >= {{ min_date }}
 )
 
 , person_touchpoint_combined AS (
@@ -446,10 +446,10 @@
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
   WHERE 
     -- Filter to reduce data source size to be accurate from FY24+ 
-    mart_crm_person.inquiry_date_pt >= '2023-02-01' OR 
-    mart_crm_person.mql_date_first_pt >= '2023-02-01' OR
-    touchpoint_base.bizible_touchpoint_date >= '2023-02-01' OR 
-    touchpoint_base.pipeline_created_date >= '2023-02-01'
+    mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
+    mart_crm_person.mql_date_first_pt >= {{ min_date }} OR
+    touchpoint_base.bizible_touchpoint_date >= {{ min_date }} OR 
+    touchpoint_base.pipeline_created_date >= {{ min_date }}
 )
 
 , final AS (

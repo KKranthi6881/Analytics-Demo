@@ -110,7 +110,7 @@ staff_hist AS (
   
   SELECT  
     *,
-    COALESCE(LAG(effective_date) OVER ( PARTITION BY employee_id ORDER BY effective_date DESC,date_time_initiated DESC ), '2099-01-01') AS next_effective_date
+    LAG(effective_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER (PARTITION BY employee_id ORDER BY effective_date DESC,date_time_initiated DESC) AS next_effective_date
   FROM {{ ref('staffing_history_approved_source')}}
   
 ),
@@ -168,7 +168,7 @@ staff_hist_promo AS (
 key_talent AS (
 
   SELECT *,
-    COALESCE(LAG(effective_date) OVER(PARTITION BY employee_id ORDER BY effective_date DESC, uploaded_at DESC),'2099-01-01') AS next_effective_date
+    LAG(effective_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER(PARTITION BY employee_id ORDER BY effective_date DESC, uploaded_at DESC) AS next_effective_date
   FROM {{ ref('assess_talent_source') }} 
   WHERE is_deleted = FALSE
 
@@ -177,7 +177,7 @@ key_talent AS (
 performance_review AS (
 
   SELECT *,
-    COALESCE(LAG(review_period_start_date) OVER(PARTITION BY employee_id ORDER BY review_period_start_date DESC, review_period_end_date DESC), '2099-01-01') AS review_end_date
+    LAG(review_period_start_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER(PARTITION BY employee_id ORDER BY review_period_start_date DESC, review_period_end_date DESC) AS review_end_date
   FROM {{ ref('performance_growth_potential_source') }} 
 
 ),

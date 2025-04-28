@@ -185,7 +185,7 @@ mrs AS (
 -- Fetches notes related to approvals for merge requests
 dim_note_approval AS (
     SELECT *
-    FROM common.dim_note
+    FROM dim_note
     WHERE noteable_type = 'MergeRequest'
         AND action_type = 'approved'
 ),

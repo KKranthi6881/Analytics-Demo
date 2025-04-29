@@ -6829,14 +6829,6 @@ The record type name in Salesforce.
 
 {% enddocs %}
 
-[//]: # ({% docs qsr_notes %})
-
-[//]: # ()
-[//]: # (Read more about Quarterly Subscription Reconciliation in the [fulfillment handbook page]&#40;https://about.gitlab.com/handbook/product/fulfillment-guide/#quarterly-subscription-reconciliation-qsr&#41;)
-
-[//]: # ()
-[//]: # ({% enddocs %})
-
 {% docs qsr_status %}
 
 The picklist field on Salesforce Opportunity objects that tracks the Quarterly Subscription Reconciliation process status with values "Pending, Processed, Failed".

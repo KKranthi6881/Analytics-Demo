@@ -182,8 +182,8 @@ sales_dev_opps AS (
     COALESCE(mart_crm_opportunity.crm_business_dev_rep_id, mart_crm_opportunity.crm_sales_dev_rep_id)                                    AS sdr_bdr_user_id,
     CASE 
       WHEN  
-        mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal') AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS sales_accepted_opportunity_id,
@@ -197,8 +197,8 @@ sales_dev_opps AS (
     CASE 
       WHEN  
         mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL AND 
-        mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal') AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS sdr_sao_id, 
@@ -206,23 +206,23 @@ sales_dev_opps AS (
       WHEN  
         mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
         mart_crm_opportunity.new_logo_count = 1 AND 
-        mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified') AND 
+        mart_crm_opportunity.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal') AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance') AND 
         mart_crm_opportunity.stage_1_discovery_date IS NOT NULL 
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS bdr_first_order_sao_id,
         CASE 
       WHEN  
         mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
-        mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
+        mart_crm_opportunity.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal') AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance') AND 
       THEN mart_crm_opportunity.net_arr_stage_1
     END AS bdr_stage_1_net_arr,
     CASE 
       WHEN  
         mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL AND 
-        mart_crm_opportunity.opportunity_category != 'Credit' AND 
-        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified')
+        mart_crm_opportunity.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal') AND 
+        mart_crm_opportunity.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance') AND 
       THEN mart_crm_opportunity.xdr_net_arr_stage_3
     END AS bdr_stage_3_net_arr,
 

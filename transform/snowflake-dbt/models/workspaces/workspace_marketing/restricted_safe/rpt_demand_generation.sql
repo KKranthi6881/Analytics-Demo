@@ -238,7 +238,6 @@
 , touchpoint_base AS (
   -- First part: All touchpoints with their attribution data when available
   SELECT 
-    mart_crm_touchpoint.crm_partner_id,
     mart_crm_touchpoint.dim_campaign_id,
     mart_crm_touchpoint.dim_crm_account_id,
     mart_crm_touchpoint.dim_crm_person_id,
@@ -330,7 +329,6 @@
 
   -- Second part: Attribution touchpoints that don't exist in the main touchpoint table
   SELECT 
-    mart_crm_attribution_touchpoint_filtered.crm_partner_id,
     mart_crm_attribution_touchpoint_filtered.dim_campaign_id,
     mart_crm_attribution_touchpoint_filtered.dim_crm_account_id,
     mart_crm_attribution_touchpoint_filtered.dim_crm_person_id,

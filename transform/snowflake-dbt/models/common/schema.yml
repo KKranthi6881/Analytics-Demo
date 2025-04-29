@@ -6110,8 +6110,20 @@ models:
           description: Manager of the opportunity owner
         - name: opportunity_owner_department
           description: Department of the opportunity owner
+        - name: opportunity_owner_title
+          description: Title of the opportunity owner
         - name: opportunity_account_owner_role
           description: Role of the opportunity account owner
+        - name: crm_opp_owner_role_level_1
+          description: Role level 1 of the opportunity owner
+        - name: crm_opp_owner_role_level_2
+          description: Role level 2 of the opportunity owner
+        - name: crm_opp_owner_role_level_3
+          description: Role level 3 of the opportunity owner
+        - name: crm_opp_owner_role_level_4
+          description: This field has been set to NULL due to potential inaccurate content. Stamped values up to level 3 are available.
+        - name: crm_opp_owner_role_level_5
+          description: This field has been set to NULL due to potential inaccurate content. Stamped values up to level 3 are available.
         - name: crm_opp_owner_stamped_name
           description: Stamped name of the opportunity owner
         - name: crm_account_owner_stamped_name

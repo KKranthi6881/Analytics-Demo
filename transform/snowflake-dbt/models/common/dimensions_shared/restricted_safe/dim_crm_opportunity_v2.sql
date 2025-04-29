@@ -88,7 +88,14 @@ WITH prep_crm_opportunity AS (
     opportunity_owner_role,
     opportunity_owner_manager,
     opportunity_owner_department,
+    opportunity_owner_title,
     opportunity_account_owner_role,   
+    
+    crm_opp_owner_role_level_1,
+    crm_opp_owner_role_level_2,
+    crm_opp_owner_role_level_3,
+    crm_opp_owner_role_level_4,
+    crm_opp_owner_role_level_5,
 
     -- Opportunity Owner Stamped fields at date of Sales Accepted Opportunity
     crm_opp_owner_stamped_name,

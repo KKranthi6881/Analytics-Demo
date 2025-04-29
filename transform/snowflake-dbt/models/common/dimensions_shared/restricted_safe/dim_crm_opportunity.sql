@@ -100,6 +100,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.opportunity_owner_manager,
       prep_crm_opportunity.opportunity_owner_department,
       prep_crm_opportunity.opportunity_owner_role,
+      prep_crm_opportunity.opportunity_owner_title,
       prep_crm_opportunity.sqs_bucket_engagement,
       prep_crm_opportunity.sa_tech_evaluation_end_date,
       prep_crm_opportunity.sa_tech_evaluation_start_date,

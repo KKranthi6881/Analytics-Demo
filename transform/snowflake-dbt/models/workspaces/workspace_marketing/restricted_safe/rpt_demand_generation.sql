@@ -403,7 +403,7 @@
     mart_crm_attribution_touchpoint_filtered.time_decay_model_weight,
     mart_crm_attribution_touchpoint_filtered.touchpoint_sales_stage,
     mart_crm_attribution_touchpoint_filtered.pipeline_created_date 
-  FROM mart_crm_attribution_touchpoint
+  FROM mart_crm_attribution_touchpoint_filtered
   LEFT JOIN mart_crm_touchpoint
     ON mart_crm_attribution_touchpoint_filtered.dim_crm_buyer_touchpoint_id = mart_crm_touchpoint.dim_crm_touchpoint_id
   LEFT JOIN dim_campaign

@@ -227,6 +227,26 @@ renamed AS (
     gitlab_partner_programs__c                                                        AS gitlab_partner_program,
     focus_partner__c                                                                  AS is_focus_partner,
 
+    --Product Activity
+    number_of_active_namespace__c                                                     AS number_of_active_namespaces,
+    last_updated_date_usage_data__c                                                   AS last_updated_date_usage_data,
+    first_ping__c                                                                     AS first_ping_date,
+    last_ping__c                                                                      AS last_ping_date,
+    number_of_active_stages_in_company__c                                             AS number_of_active_stages_in_company,
+    number_of_active_users_in_company__c                                              AS number_of_active_users_in_company,
+    num_active_namespace_exceeding_storage__c                                         AS number_of_active_namespaces_exceeding_storage,
+    git_operation_users__c                                                            AS git_operation_users,
+    account_count__c                                                                  AS account_count,
+    ci_builds_count_all_time__c                                                       AS count_of_ci_builds_all_time,
+    activity_level__c                                                                 AS activity_level,
+    match_confidence__c                                                               AS match_confidence,
+    gitlab_edition__c                                                                 AS gitlab_edition,
+    list_of_shared_accounts__c                                                        AS list_of_shared_accounts,
+    list_of_namespaces__c                                                             AS list_of_namespaces,
+    total_billable_users__c                                                           AS total_billable_users,
+    host_name__c                                                                      AS host_name,
+    ptp_insight__c                                                                    AS ptp_insight,
+
     --*************************************
     -- Zoom Info Fields
     zi_account_name__c                                                                AS zoom_info_company_name,

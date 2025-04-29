@@ -205,6 +205,26 @@ final AS (
     prep_crm_account.six_sense_account_intent_score,
     prep_crm_account.six_sense_segments,
 
+    --Product Activity
+    prep_crm_account.number_of_active_namespaces,
+    prep_crm_account.last_updated_date_usage_data,
+    prep_crm_account.first_ping_date,
+    prep_crm_account.last_ping_date,
+    prep_crm_account.number_of_active_stages_in_company,
+    prep_crm_account.number_of_active_users_in_company,
+    prep_crm_account.number_of_active_namespaces_exceeding_storage,
+    prep_crm_account.git_operation_users,
+    prep_crm_account.account_count,
+    prep_crm_account.count_of_ci_builds_all_time,
+    prep_crm_account.activity_level,
+    prep_crm_account.match_confidence,
+    prep_crm_account.gitlab_edition,
+    prep_crm_account.list_of_shared_accounts,
+    prep_crm_account.list_of_namespaces,
+    prep_crm_account.total_billable_users,
+    prep_crm_account.host_name,
+    prep_crm_account.ptp_insight,
+
     --Qualified Fields
     prep_crm_account.qualified_days_since_last_activity,
     prep_crm_account.qualified_signals_active_session_time,

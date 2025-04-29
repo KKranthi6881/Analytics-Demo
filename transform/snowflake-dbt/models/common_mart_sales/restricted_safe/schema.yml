@@ -507,6 +507,37 @@ models:
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
+      - name: number_of_active_namespaces
+        description: Total count of namespaces associated with the Account in SFDC. 
+      - name: last_updated_date_usage_data
+        description: The date the usage data was last updated. 
+      - name: first_ping_date
+        description: Date of the first telemetry ping received from this GitLab instance, indicating when usage tracking began.
+      - name: last_ping_date
+        description: Date of the most recent telemetry ping received from this GitLab instance. Helps identify active vs inactive instances.
+      - name: number_of_active_stages_in_company
+        description: Total count of active stages. 
+      - name: number_of_active_users_in_company
+        description: Total count of active users. 
+      - name: number_of_active_namespaces_exceeding_storage
+        description: Total count of active namespaces that are exceeding storage.
+      - name: git_operation_users
+      - name: account_count
+      - name: count_of_ci_builds_all_time
+        description: Total count of CI Builds associated with the Account.
+      - name: activity_level
+        description: Categorizes instance usage as Minimal, Light, Moderate, Active, or Power Users based on Total Activity Score percentile ranking.
+      - name: match_confidence
+        description: Indicates the reliability of matching this instance to this account (High/Medium/Low).
+      - name: gitlab_edition
+        description: Specifies which free GitLab edition is installed (e.g., Community Edition or Enterprise Edition). Helps identify the feature set available to the customer.
+      - name: list_of_shared_accounts
+      - name: list_of_namespaces
+      - name: total_billable_users
+      - name: host_name
+        description: The domain name of the self-managed GitLab instance. This is the URL where the GitLab instance is hosted.
+      - name: ptp_insight
+        description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
 
   - name: mart_crm_opportunity
     description:  >-

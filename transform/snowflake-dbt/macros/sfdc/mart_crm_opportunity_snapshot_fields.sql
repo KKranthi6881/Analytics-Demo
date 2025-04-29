@@ -108,6 +108,7 @@ final AS (
     fct_crm_opportunity.opportunity_owner_manager,
     fct_crm_opportunity.opportunity_owner_department,
     fct_crm_opportunity.opportunity_owner_role,
+    fct_crm_opportunity.opportunity_owner_title,
     fct_crm_opportunity.solutions_to_be_replaced,
     fct_crm_opportunity.opportunity_health,
     fct_crm_opportunity.tam_notes,

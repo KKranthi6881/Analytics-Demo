@@ -127,15 +127,20 @@ duo_seat_assignments AS (
         snapshot_month                                                                          AS reporting_month,
         COALESCE(dim_installation_id::VARCHAR, dim_namespace_id::VARCHAR)                       AS product_entity_id,
         deployment_type,
-        IFF(duo_pro_billable_user_count IS NOT NULL, 'GitLab Duo Pro', 'GitLab Duo Enterprise') AS add_on_type,
-        COALESCE(duo_pro_billable_user_count, duo_enterprise_billable_user_count)               AS duo_billable_user_count
+        CASE
+          WHEN duo_pro_billable_user_count IS NOT NULL THEN 'GitLab Duo Pro'
+          WHEN duo_enterprise_billable_user_count IS NOT NULL THEN 'GitLab Duo Enterprise'
+          WHEN duo_amazon_q_billable_user_count IS NOT NULL THEN 'GitLab Duo with Amazon Q'
+        END                                                                                     AS add_on_type,
+        COALESCE(duo_pro_billable_user_count,
+            duo_enterprise_billable_user_count, duo_amazon_q_billable_user_count)               AS duo_billable_user_count
     FROM rpt_product_usage_health_score
     QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY 
+        PARTITION BY
             snapshot_month, 
             dim_subscription_id_original, 
             delivery_type 
-        ORDER BY 
+        ORDER BY
             billable_user_count DESC NULLS LAST, 
             ping_created_at DESC NULLS LAST
         ) = 1

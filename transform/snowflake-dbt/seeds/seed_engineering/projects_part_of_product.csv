@@ -393,3 +393,6 @@ gitlab-org/ci-cd/shared-runners/images/aws/grit-images,54252315
 gitlab-org/ci-cd/shared-runners/images/macos-image-inventory,61539293
 gitlab-org/ci-cd/runner-tools/base-images,62859555
 gitlab-org/analytics-section/siphon,63106760,@ahegyi
+gitlab-org/rust/gitalisk,69069538
+gitlab-org/rust/gitlab-code-parser,69095259
+gitlab-org/rust/knowledge-graph,69095239

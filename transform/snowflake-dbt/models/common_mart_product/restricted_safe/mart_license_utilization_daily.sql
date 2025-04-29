@@ -55,55 +55,87 @@ sm_dedicated_duo_trials AS (
 
 )
 
-SELECT 
-  fct_license_utilization.*,
-  CASE
-    WHEN EXISTS (
-      SELECT 1
-      FROM sm_dedicated_duo_trials
-      WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
-        AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-        AND fct_license_utilization.license_users > 0 
-        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro'
-    ) OR EXISTS (
-      SELECT 1
-      FROM dotcom_duo_trials
-      WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
-        AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-        AND fct_license_utilization.license_users > 0 
-        AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
-    )  --OR dim_subscription.is_trial_subscription = TRUE
-      THEN TRUE
-    ELSE FALSE
-  END                                                                                 AS is_duo_pro_trial,
+joined AS (
 
-  CASE
-    WHEN EXISTS (
-      SELECT 1
-      FROM sm_dedicated_duo_trials
-      WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
-        AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
-        AND fct_license_utilization.license_users > 0 
-        AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'
-    ) OR EXISTS (
-      SELECT 1
-      FROM dotcom_duo_trials
-      WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
-        AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
-        AND fct_license_utilization.license_users > 0 
-        AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
-    ) --OR dim_subscription.is_trial_subscription = TRUE
-      THEN TRUE
-    ELSE FALSE
-  END                                                                               AS is_duo_enterprise_trial,
-  dim_namespace.namespace_is_internal,
-  dim_host_instance_type.instance_type,
-  dim_host_instance_type.instance_type_ordering_field,
-  dim_host_instance_type.health_score_ordering_field
+  SELECT 
+    fct_license_utilization.*,
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM sm_dedicated_duo_trials
+        WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
+          AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
+          AND fct_license_utilization.license_users > 0 
+          AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Pro'
+      ) OR EXISTS (
+        SELECT 1
+        FROM dotcom_duo_trials
+        WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
+          AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
+          AND fct_license_utilization.license_users > 0 
+          AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
+      )  --OR dim_subscription.is_trial_subscription = TRUE
+        THEN TRUE
+      ELSE FALSE
+    END                                                                                 AS is_duo_pro_trial,
+
+    CASE
+      WHEN EXISTS (
+        SELECT 1
+        FROM sm_dedicated_duo_trials
+        WHERE sm_dedicated_duo_trials.dim_installation_id = fct_license_utilization.dim_installation_id
+          AND fct_license_utilization.report_date BETWEEN sm_dedicated_duo_trials.trial_start_date AND sm_dedicated_duo_trials.trial_end_date
+          AND fct_license_utilization.license_users > 0 
+          AND sm_dedicated_duo_trials.product_category = 'GitLab Duo Enterprise'
+      ) OR EXISTS (
+        SELECT 1
+        FROM dotcom_duo_trials
+        WHERE dotcom_duo_trials.dim_namespace_id = fct_license_utilization.dim_namespace_id
+          AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
+          AND fct_license_utilization.license_users > 0 
+          AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
+      ) --OR dim_subscription.is_trial_subscription = TRUE
+        THEN TRUE
+      ELSE FALSE
+    END                                                                               AS is_duo_enterprise_trial,
+    dim_namespace.namespace_is_internal,
+    dim_host_instance_type.instance_type,
+    dim_host_instance_type.instance_type_ordering_field,
+    dim_host_instance_type.health_score_ordering_field
+
+  FROM fct_license_utilization
+  LEFT JOIN dim_namespace
+    ON fct_license_utilization.dim_namespace_id = dim_namespace.dim_namespace_id
+  LEFT JOIN dim_host_instance_type
+    ON fct_license_utilization.dim_installation_id = dim_host_instance_type.dim_installation_id
+      OR fct_license_utilization.dim_namespace_id::VARCHAR = dim_host_instance_type.namespace_id::VARCHAR
+)
+
+SELECT
+  joined.report_date,
   
-FROM fct_license_utilization
-LEFT JOIN dim_namespace
-  ON fct_license_utilization.dim_namespace_id = dim_namespace.dim_namespace_id
-LEFT JOIN dim_host_instance_type
-  ON fct_license_utilization.dim_installation_id = dim_host_instance_type.dim_installation_id
-    OR fct_license_utilization.dim_namespace_id::VARCHAR = dim_host_instance_type.namespace_id::VARCHAR
+  joined.dim_installation_id,
+  joined.dim_namespace_id,
+  joined.dim_subscription_id,
+  joined.dim_subscription_id_original,
+  joined.dim_crm_account_id,
+
+  joined.assignable_feature_set,
+  joined.assignable_feature_set_clean,
+  joined.product_deployment_type,
+
+  joined.is_duo_pro_trial,
+  joined.is_duo_enterprise_trial,
+  joined.namespace_is_internal,
+  joined.instance_type,
+  joined.instance_type_ordering_field,
+  joined.health_score_ordering_field,
+
+  joined.license_users_source,
+  joined.billable_users_source,
+
+  joined.license_users,
+  joined.billable_users,
+  joined.utilization_rate
+
+FROM joined

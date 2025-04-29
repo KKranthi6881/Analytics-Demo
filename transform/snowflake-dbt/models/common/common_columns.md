@@ -7722,7 +7722,7 @@ Classification of the engagement path for the deal based on live `deal_path` fie
 
 {% enddocs %}
 
-{% docs stage_name %}
+{% docs sfdc_opportunity_stage_name %}
 
 Stage name of the Opportunity in the sales process.
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/StageName/view)

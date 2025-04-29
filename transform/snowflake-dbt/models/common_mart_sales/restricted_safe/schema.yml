@@ -824,7 +824,7 @@ models:
       - name: deal_path_engagement
         description: '{{ doc("deal_path_engagement") }}'
       - name: stage_name
-        description: '{{ doc("stage_name") }}'
+        description: '{{ doc("sfdc_opportunity_stage_name") }}'
       - name: stage_name_3plus
         description: '{{ doc("stage_name_3plus") }}'
       - name: stage_name_4plus

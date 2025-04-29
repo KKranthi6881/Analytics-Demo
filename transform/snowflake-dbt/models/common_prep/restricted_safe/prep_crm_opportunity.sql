@@ -63,27 +63,15 @@ base AS (
         OR is_open = 1
         THEN sfdc_account_snapshot.crm_account_owner_sales_segment
       ELSE sfdc_opportunity.user_segment_stamped
-    END                                          AS opportunity_owner_user_segment,
-    COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_stamped,
-      sfdc_user_snapshot.user_role_name
-    )                                            AS opportunity_owner_role,
-    COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_1_stamped,
-      sfdc_user_snapshot.user_role_level_1
-    )                                            AS crm_opp_owner_role_level_1,
-    COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_2_stamped,
-      sfdc_user_snapshot.user_role_level_2
-    )                                            AS crm_opp_owner_role_level_2,
-    COALESCE(
-      sfdc_opportunity.crm_opp_owner_role_level_3_stamped,
-      sfdc_user_snapshot.user_role_level_3
-    )                                            AS crm_opp_owner_role_level_3,
-    NULL                                         AS crm_opp_owner_role_level_4,
-    NULL                                         AS crm_opp_owner_role_level_5,
-    sfdc_user_snapshot.title                     AS opportunity_owner_title,
-    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
+    END                                                 AS opportunity_owner_user_segment,
+    sfdc_opportunity.crm_opp_owner_role_stamped         AS opportunity_owner_role,
+    sfdc_opportunity.crm_opp_owner_role_level_1_stamped AS crm_opp_owner_role_level_1,
+    sfdc_opportunity.crm_opp_owner_role_level_2_stamped AS crm_opp_owner_role_level_2,
+    sfdc_opportunity.crm_opp_owner_role_level_3_stamped AS crm_opp_owner_role_level_3,
+    NULL                                                AS crm_opp_owner_role_level_4,
+    NULL                                                AS crm_opp_owner_role_level_5,
+    NULL                                                AS opportunity_owner_title,
+    sfdc_account_snapshot.crm_account_owner_role        AS opportunity_account_owner_role
   FROM sfdc_opportunity
   LEFT JOIN sfdc_account_snapshot
     ON sfdc_opportunity.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
@@ -94,9 +82,6 @@ base AS (
   LEFT JOIN sfdc_account_snapshot AS partner_account
     ON sfdc_opportunity.partner_account = partner_account.dim_crm_account_id
       AND sfdc_opportunity.snapshot_id = partner_account.snapshot_id
-  LEFT JOIN sfdc_user_snapshot
-    ON sfdc_opportunity.dim_crm_user_id = sfdc_user_snapshot.dim_crm_user_id
-      AND sfdc_opportunity.snapshot_id = sfdc_user_snapshot.snapshot_id
   LEFT JOIN sfdc_user_snapshot AS account_owner
     ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
       AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id

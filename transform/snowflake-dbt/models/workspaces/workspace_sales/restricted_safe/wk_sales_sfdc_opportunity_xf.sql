@@ -134,6 +134,7 @@ WITH edm_opty AS (
     edm_opty.opportunity_owner_department,
     edm_opty.opportunity_owner_manager,
     edm_opty.opportunity_owner_role,
+    edm_opty.opportunity_owner_title,
     ----------------------------------------------------------
     ----------------------------------------------------------
     edm_opty.opportunity_term,

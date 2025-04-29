@@ -103,6 +103,7 @@ WITH sfdc_users_xf AS (
        opportunity_owner_manager,
        opportunity_owner_department,
        opportunity_owner_role,
+       opportunity_owner_title,
        solutions_to_be_replaced,
        opportunity_health,
        tam_notes,

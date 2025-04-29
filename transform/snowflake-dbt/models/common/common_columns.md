@@ -7474,12 +7474,6 @@ Please refer to `sales_qualified_source_cleaning` macro
 
 {% enddocs %}
 
-{% docs sales_qualified_source_grouped %}
-
-Grouped classification of the sales qualified source.
-
-{% enddocs %}
-
 {% docs sfdc_opportunity_sqs_bucket_engagement %}
 
 Engagement bucket classification based on the sales qualified source.

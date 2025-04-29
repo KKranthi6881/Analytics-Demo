@@ -524,7 +524,7 @@ final AS (
     -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
-        THEN '1. $0-$5K'
+        THEN '1. <$5K'
       WHEN net_arr >= 5000 AND net_arr < 30000
         THEN '2. $5K-$30K'
       WHEN net_arr >= 30000 AND net_arr < 100000

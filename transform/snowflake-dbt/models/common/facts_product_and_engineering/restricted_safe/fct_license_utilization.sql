@@ -6,7 +6,10 @@
     ('customers_db_license_seat_links_source', 'customers_db_license_seat_links_source'),
     ('prep_order', 'prep_order'),
     ('prep_host', 'prep_host'), 
-    ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user')
+    ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user'),
+    ('gitlab_dotcom_gitlab_subscriptions', 'gitlab_dotcom_gitlab_subscriptions'),
+    ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
+    ('prep_date', 'prep_date')
 
 ])}},
 
@@ -35,7 +38,9 @@ zuora_base AS (
         ) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
   GROUP BY ALL
 
-), seat_link AS (
+), 
+
+seat_link AS (
 
     SELECT
       {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'customers_db_license_seat_links_source.uuid'])}}      AS dim_installation_id,
@@ -67,7 +72,9 @@ zuora_base AS (
       ON customers_db_license_seat_links_source.zuora_subscription_id = prep_subscription.dim_subscription_id
     WHERE prep_host.dim_host_id IS NOT NULL AND customers_db_license_seat_links_source.uuid IS NOT NULL
 
-), add_on_records AS (
+), 
+
+add_on_records AS (
 
   SELECT
     seat_link.dim_installation_id,
@@ -98,7 +105,9 @@ zuora_base AS (
   FROM seat_link
   LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(seat_link.add_on_metrics_user_count), OUTER => FALSE) AS unnest
 
-), base_tier_records AS (
+), 
+
+base_tier_records AS (
 
   SELECT
     dim_installation_id,
@@ -120,7 +129,9 @@ zuora_base AS (
     max_historical_user_count
   FROM seat_link
 
-), unioned_seat_link AS (
+), 
+
+unioned_seat_link AS (
 
   SELECT *
   FROM base_tier_records
@@ -128,7 +139,9 @@ zuora_base AS (
   SELECT *
   FROM add_on_records
 
-), seat_link_base AS (
+), 
+
+seat_link_base AS (
 
   SELECT
     report_date,
@@ -237,6 +250,43 @@ service_ping_base AS (
 
 ),
 
+map_subscription_namespace_product_gitlab AS (
+
+  SELECT DISTINCT
+    map_namespace_subscription_product.date_actual,
+    map_namespace_subscription_product.dim_namespace_id,
+    map_namespace_subscription_product.dim_subscription_id,
+    map_namespace_subscription_product.dim_subscription_id_original,
+    prep_product_detail.assignable_feature_set,
+    prep_product_detail.product_deployment_type
+  FROM map_namespace_subscription_product
+  LEFT JOIN prep_product_detail
+    ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+  WHERE prep_product_detail.product_category = 'Base Products'
+
+),
+
+saas_subscriptions AS (
+
+  SELECT
+    prep_date.date_actual                                                   AS report_date,
+    map_subscription_namespace_product_gitlab.dim_subscription_id,
+    map_subscription_namespace_product_gitlab.dim_subscription_id_original,
+    gitlab_dotcom_gitlab_subscriptions.namespace_id                         AS dim_namespace_id,
+    map_subscription_namespace_product_gitlab.assignable_feature_set,
+    gitlab_dotcom_gitlab_subscriptions.seats                                AS license_users,
+    gitlab_dotcom_gitlab_subscriptions.seats_in_use                         AS billable_users,
+  FROM prod.legacy.gitlab_dotcom_gitlab_subscriptions
+  INNER JOIN prod.common_prep.prep_date
+    ON gitlab_dotcom_gitlab_subscriptions.valid_from >= prep_date.date_actual
+      AND gitlab_dotcom_gitlab_subscriptions.valid_to < prep_date.date_actual
+  LEFT JOIN map_subscription_namespace_product_gitlab
+    ON prep_date.date_actual = map_subscription_namespace_product_gitlab.date_actual
+      AND gitlab_dotcom_gitlab_subscriptions.namespace_id = map_subscription_namespace_product_gitlab.dim_namespace_id
+  WHERE map_subscription_namespace_product_gitlab.dim_subscription_id IS NOT NULL
+
+),
+
 joined AS (
 
   SELECT DISTINCT
@@ -256,13 +306,15 @@ joined AS (
     COALESCE(
       zuora_base.dim_namespace_id,
       prep_add_on_assignment_license_billable_user.dim_namespace_id
+      saas_subscriptions.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 
     COALESCE(
       zuora_base.dim_subscription_id,
       seat_link_base.dim_subscription_id,
       service_ping_base.dim_subscription_id,
-      prep_add_on_assignment_license_billable_user.dim_subscription_id
+      prep_add_on_assignment_license_billable_user.dim_subscription_id,
+      saas_subscriptions.dim_subscription_id
     )::VARCHAR                                                                 AS dim_subscription_id,
 
     -- License Users
@@ -270,14 +322,16 @@ joined AS (
       zuora_base.license_users,
       prep_add_on_assignment_license_billable_user.license_users,
       service_ping_base.license_users,
-      seat_link_base.license_users
+      seat_link_base.license_users,
+      saas_subscriptions.license_users
     )::INT                                                                     AS license_users,
 
     -- Billable Users
     COALESCE(
       prep_add_on_assignment_license_billable_user.billable_users,
       service_ping_base.billable_users,
-      seat_link_base.billable_users
+      seat_link_base.billable_users,
+      saas_subscriptions.billable_users
     )::INT                                                                     AS billable_users,
 
     -- License Users Source
@@ -290,6 +344,8 @@ joined AS (
         THEN 'service_ping'
       WHEN seat_link_base.license_users IS NOT NULL 
         THEN 'seat_link'
+      WHEN saas_subscriptions.license_users IS NOT NULL
+        THEN 'gitlab_dotcom_gitlab_subscriptions'
       ELSE 'unknown'
     END                                                                        AS license_users_source,
 
@@ -301,6 +357,8 @@ joined AS (
         THEN 'service_ping'
       WHEN seat_link_base.billable_users IS NOT NULL 
         THEN 'seat_link'
+      WHEN saas_subscriptions.billable_users IS NOT NULL
+        THEN 'gitlab_dotcom_gitlab_subscriptions'
       ELSE 'unknown'
     END                                                                        AS billable_users_source,
 
@@ -308,14 +366,16 @@ joined AS (
       zuora_base.assignable_feature_set,
       prep_add_on_assignment_license_billable_user.assignable_feature_set,
       service_ping_base.assignable_feature_set,
-      seat_link_base.assignable_feature_set
+      seat_link_base.assignable_feature_set,
+      saas_subscriptions.assignable_feature_set
     )::VARCHAR                                                                 AS assignable_feature_set,
 
     COALESCE(
       zuora_base.product_deployment_type,
       prep_add_on_assignment_license_billable_user.product_deployment_type,
       service_ping_base.product_deployment_type,
-      seat_link_base.product_deployment_type
+      seat_link_base.product_deployment_type,
+      saas_subscriptions.product_deployment_type
     )::VARCHAR                                                                 AS product_deployment_type
 
   FROM zuora_base
@@ -333,6 +393,10 @@ joined AS (
     ON zuora_base.report_date = prep_add_on_assignment_license_billable_user.report_date
       AND zuora_base.dim_namespace_id = prep_add_on_assignment_license_billable_user.dim_namespace_id
         AND zuora_base.assignable_feature_set = prep_add_on_assignment_license_billable_user.assignable_feature_set
+  FULL OUTER JOIN saas_subscriptions
+    ON zuora_base.report_date = saas_subscriptions.report_date
+      AND zuora_base.dim_namespace_id = saas_subscriptions.dim_namespace_id
+      AND zuora_base.dim_subscription_id = saas_subscriptions.dim_subscription_id
 
 )
 

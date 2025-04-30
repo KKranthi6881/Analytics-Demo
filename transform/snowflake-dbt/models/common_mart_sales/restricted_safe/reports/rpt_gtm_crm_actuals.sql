@@ -32,10 +32,10 @@ created_actuals AS (
     CASE WHEN dim_crm_opportunity_flags.is_sao = TRUE
         THEN 1
     END                                                                     AS sao_opportunity_id_count,
-    CASE WHEN fct_crm_opportunity.new_logo_count <> 0
+    CASE WHEN fct_crm_opportunity.new_logo_count != 0
         THEN new_logo_count
     END                                                                     AS pipegen_new_logos,
-    CASE WHEN fct_crm_opportunity.new_logo_count <> 0
+    CASE WHEN fct_crm_opportunity.new_logo_count != 0
           AND dim_crm_opportunity_flags.is_open = 1
         THEN new_logo_count
     END                                                                     AS open_new_logos, -- will need to use this with 'today', as the date is the date it was created

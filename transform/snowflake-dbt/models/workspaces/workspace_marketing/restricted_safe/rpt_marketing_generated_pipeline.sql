@@ -20,7 +20,7 @@
     is_third_business_day_of_fiscal_quarter = 1
     AND date_day <= current_date_actual
   )
-    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
+    AND date_day BETWEEN {{ min_date }}-1 AND CURRENT_DATE - 1
   QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
 )
 
@@ -32,7 +32,7 @@
     fiscal_quarter_name_fy
   FROM dim_date
   WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised - 1
-    AND date_day BETWEEN '2023-01-31' AND LEAST(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
+    AND date_day BETWEEN {{ min_date }}  AND LEAST(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
 ) 
 
 , mart_crm_opportunity_daily_snapshot_filtered AS (
@@ -84,7 +84,7 @@
 
 , opportunity_snapshot_base_qtd AS (
 
-  SELECT DISTINCT
+  SELECT
     mart_crm_opportunity_daily_snapshot_filtered.dim_crm_opportunity_id,
     mart_crm_opportunity_daily_snapshot_filtered.order_type,
     mart_crm_opportunity_daily_snapshot_filtered.net_arr,

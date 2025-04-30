@@ -492,6 +492,7 @@ final AS (
     prep_crm_opportunity.deal_path_engagement,
     prep_crm_opportunity.deal_size,
     prep_crm_opportunity.calculated_deal_size,
+    prep_crm_opportunity.deal_size_bucket,
     prep_crm_opportunity.stage_name_3plus,
     prep_crm_opportunity.stage_name_4plus,
     prep_crm_opportunity.calculated_deal_count,

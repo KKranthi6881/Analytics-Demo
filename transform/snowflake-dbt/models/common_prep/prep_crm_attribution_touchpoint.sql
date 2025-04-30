@@ -37,7 +37,6 @@ WITH prep_crm_person AS (
         'utm_source',
         'utm_medium',
         'utm_campaign',
-        'utm_content',
         'bizible_form_url'
     ]) }} AS touchpoint_composite_key
     FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}

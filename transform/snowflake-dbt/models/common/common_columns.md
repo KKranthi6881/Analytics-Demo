@@ -6709,7 +6709,7 @@ Unique identifier of a Salesforce user.
 
 {% docs owner_id %}
 
-The Salesforce ID of the user who owns the person record.
+The Salesforce ID of the user who owns the opportunity.
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Owner/view)
 
 {% enddocs %}

@@ -4,7 +4,8 @@
 
 {{ simple_cte([
     ('crm_accounts', 'dim_crm_account'),
-    ('gainsight_instance_info', 'gainsight_instance_info_source')
+    ('gainsight_instance_info', 'gainsight_instance_info_source'),
+    ('prep_host', 'prep_host')
 ]) }}
 
 , final AS (

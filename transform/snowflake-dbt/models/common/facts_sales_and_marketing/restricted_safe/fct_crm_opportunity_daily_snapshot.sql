@@ -557,6 +557,10 @@ final AS (
     prep_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
     prep_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
     prep_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_won_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_net_arr_in_snapshot_quarter,
 
     prep_crm_opportunity.created_arr,
     prep_crm_opportunity.closed_won_opps,
@@ -586,7 +590,11 @@ final AS (
     prep_crm_opportunity.first_order_open_3plus_pipeline,
     prep_crm_opportunity.first_order_open_4plus_pipeline,
     prep_crm_opportunity.first_order_pipeline_generated,
-    prep_crm_opportunity.first_order_bookings
+    prep_crm_opportunity.first_order_bookings,
+    prep_crm_opportunity.first_order_closed_deals,
+    prep_crm_opportunity.first_order_closed_opps,
+    prep_crm_opportunity.first_order_closed_won_opps,
+    prep_crm_opportunity.first_order_closed_net_arr
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_user_hierarchy

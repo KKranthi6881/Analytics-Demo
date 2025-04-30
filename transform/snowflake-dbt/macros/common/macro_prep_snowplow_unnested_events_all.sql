@@ -27,6 +27,12 @@ SELECT
   gsc_pseudonymized_user_id                                                                                         AS gsc_pseudonymized_user_id,
   page_urlhost                                                                                                      AS page_url_host,
   app_id                                                                                                            AS app_id,
+  CASE 
+    WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
+    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed' 
+    WHEN delivery_type = 'SaaS' THEN 'GitLab.com' 
+    ELSE 'GitLab.com'
+  END                                                                                                               AS deployment_type,
   domain_sessionid                                                                                                  AS session_id,
   lc_targeturl                                                                                                      AS link_click_target_url,
   NULLIF(lc_elementid,'')                                                                                           AS link_click_element_id,

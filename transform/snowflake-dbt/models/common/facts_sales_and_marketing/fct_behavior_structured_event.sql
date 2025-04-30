@@ -41,6 +41,7 @@ structured_event_renamed AS (
       clean_url_path,
       page_url_fragment,
       app_id,
+      deployment_type,
       dim_behavior_browser_sk,
       dim_behavior_operating_system_sk,
       dim_behavior_website_page_sk,

@@ -1,26 +1,41 @@
 {{ config(
-    materialized="incremental",
-    unique_key="field_id"
+    materialized="table"
     )
 }}
 
 WITH
-source AS (
+net_arr_source AS (
   SELECT * FROM
     {{ source('clari', 'net_arr') }}
 ),
 
-intermediate AS (
+new_logo_source AS (
+  SELECT * FROM
+    {{ source('clari', 'new_logo') }}
+),
+
+net_arr_intermediate AS (
   SELECT
     d.value,
     source.uploaded_at
   FROM
-    source,
+    net_arr_source AS source,
     LATERAL FLATTEN(input => jsontext['data']['fields']) AS d
+),
 
-  {% if is_incremental() %}
-    WHERE source.uploaded_at > (SELECT MAX(t.uploaded_at) FROM {{ this }} AS t)
-  {% endif %}
+new_logo_intermediate AS (
+  SELECT
+    d.value,
+    source.uploaded_at
+  FROM
+    new_logo_source AS source,
+    LATERAL FLATTEN(input => jsontext['data']['fields']) AS d
+),
+
+combined_intermediate AS (
+  SELECT * FROM net_arr_intermediate
+  UNION ALL
+  SELECT * FROM new_logo_intermediate
 ),
 
 parsed AS (
@@ -30,8 +45,7 @@ parsed AS (
     value['fieldType']::VARCHAR AS field_type,
     uploaded_at
   FROM
-    intermediate
-
+    combined_intermediate
   -- remove dups in case of overlapping data from daily/quarter loads
   QUALIFY
     ROW_NUMBER() OVER (

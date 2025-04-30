@@ -18,6 +18,7 @@ WITH prep_crm_opportunity AS (
       deal_group,
       deal_size,
       calculated_deal_size,
+      deal_size_bucket,
       deal_path_engagement
 
     FROM prep_crm_opportunity
@@ -41,6 +42,7 @@ unioned AS (
   'Missing deal_group'                                                      AS deal_group,
   'Missing deal_size'                                                       AS deal_size,
   'Missing calculated_deal_size'                                            AS calculated_deal_size,
+  'Missing deal_size_bucket'                                                AS deal_size_bucket,
   'Missing deal_path_engagement'                                            AS deal_path_engagement
 
 )

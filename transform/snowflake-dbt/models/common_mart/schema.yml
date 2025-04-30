@@ -504,6 +504,10 @@ models:
       description: '{{ doc("duo_enterprise_purchased_seats") }}'
     - name: duo_enterprise_assigned_seats
       description: '{{ doc("duo_enterprise_assigned_seats") }}'
+    - name: duo_amazon_q_purchased_seats
+      description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+    - name: duo_amazon_q_assigned_seats
+      description: '{{ doc("duo_amazon_q_assigned_seats") }}'
     - name: instance_user_count
       description: '{{ doc("instance_user_count") }}'
     - name: collected_data_categories

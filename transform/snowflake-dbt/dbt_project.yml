@@ -142,9 +142,12 @@ models:
     +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
     +tags: ["product"]
     +incremental_strategy: "delete+insert"
+    +enabled: false
     page_views:
       default:
         snowplow_web_events:
+          +enabled: false
+        snowplow_page_views:
           +enabled: false
   # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
   # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
@@ -292,6 +295,9 @@ models:
 
       facebook_ads:
         +schema: facebook_ads
+
+      flaky_tests:
+        +schema: flaky_tests
 
       gainsight:
         +materialized: table

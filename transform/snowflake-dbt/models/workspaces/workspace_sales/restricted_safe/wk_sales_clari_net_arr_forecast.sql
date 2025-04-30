@@ -5,8 +5,8 @@
 
 {{ simple_cte([
     ('entries', 'clari_net_arr_entries_source'),
-    ('users', 'clari_net_arr_users_source'),
-    ('fields', 'clari_net_arr_fields_source'),
+    ('users', 'clari_users_source'),
+    ('fields', 'clari_fields_source'),
     ('time_frames', 'clari_net_arr_time_frames_source')
 ]) }},
 

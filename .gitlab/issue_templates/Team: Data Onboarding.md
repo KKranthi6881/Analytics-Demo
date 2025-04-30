@@ -19,8 +19,8 @@ Welcome to the GitLab Data Program -- we're excited to have you! The goal of thi
 - [ ] Create a new issue in the Analytics project (this project). As you proceed and things are unclear, document it in the issue. Don't worry about organizing it; just brain dump it into the issue! This will help us iterate on the onboarding process. Please tag your manager and the Director of the team.
 - [ ] Read the following pages of the handbook in their entirety. Bookmark them as you should soon be making MR's to improve our documentation!
    - [ ] [Data Team](https://handbook.gitlab.com/handbook/enterprise-data/)
-   - [ ] [Data Direction page](https://handbook.gitlab.com/handbook/enterprise-data/direction/) to get a sense of what our short and longer-term roadmap.
-   - [ ] [Data Catalog](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/)
+   - [ ] [Data Direction page](https://internal.gitlab.com/handbook/enterprise-data/direction/) to get a sense of what our short and longer-term roadmap.
+   - [ ] [Data Catalog](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/)
 - [ ] Watch @rbacovic [talk at the DevOps Days Europe](https://www.youtube.com/watch?v=9b4KCKbXLP4) Conference, that gives a phenomenal overview of how the team works.
    - Optional: Watch former GitLab Team Member Thomas La Piana [talk at DataEngConf](https://www.youtube.com/watch?v=eu623QBwakc) that gives a phenomenal overview of how the team worked back in 2018.
 - [ ] Watch [this great talk](https://www.youtube.com/watch?v=prcz0ubTAAg) on what Analytics is.
@@ -355,7 +355,7 @@ _Ensure you've set up your SSH configuration in the previous step as this is req
 
 Tableau is our enterprise standard data visualization application.
 
-- [ ] Review the [Data Team handbook page on Tableau](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/tableau/).
+- [ ] Review the [Data Team handbook page on Tableau](https://handbook.gitlab.com/handbook/enterprise-data/platform/tableau/).
 
 </details>
 

@@ -6,6 +6,7 @@
         'deal_group',
         'deal_size',
         'calculated_deal_size',
+        'deal_size_bucket',
         'deal_path_engagement'
     ] %}
     {{ return(deal_fields) }}

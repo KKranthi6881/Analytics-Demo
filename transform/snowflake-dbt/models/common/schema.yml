@@ -3956,6 +3956,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_license_mapped_to_subscription
@@ -4038,6 +4042,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_rolling_13_months
     description: ' {{ doc("fct_ping_instance_metric_rolling_13_months") }} '
@@ -4102,6 +4110,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_wave
     description: ' {{ doc("fct_ping_instance_metric") }} '
@@ -4828,6 +4840,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_trial
@@ -7091,24 +7107,36 @@ models:
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
     latest_version: 1
+
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
     tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
-    columns:
+    versions:
+    - v: 1
+      defined_in: fct_crm_opportunity_daily_snapshot.sql
+      columns:
+        - name: crm_opportunity_snapshot_id
+          description: Unique identifier of a crm opportunity in the daily snapshot models
+          data_tests:
+            - not_null
+            - unique
+        - name: professional_services_value
+          description: Amount on an opportunity that is from Professional Services only
+        - name: edu_services_value
+          description: Amount on an opportunity that is from Educational Services only
+        - name: investment_services_value
+          description: Amount on an opportunity that is from Investment Services only
+        - name: aggregate_partner
+          description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+    - v: 2
+      columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
         data_tests:
           - not_null
           - unique
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
-      - name: aggregate_partner
-        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-      
+    latest_version: 1
+
   - name: fct_crm_opportunity_7th_day_weekly_snapshot
     description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'
     columns:
@@ -7510,8 +7538,12 @@ models:
         description: '{{ doc("ytd_allocated_target") }}'
 
   - name: fct_sales_funnel_target_pivoted
-    description: A table that pivots out monthly and quarterly targets for each of our Sales targets.
+    description: '{{ doc("fct_sales_funnel_target_pivoted") }}'
     columns:
+      - name: target_date_category_sk
+        data_tests:
+          - unique
+          - not_null
       - name: target_month_date
         data_tests:
           - not_null
@@ -9039,6 +9071,7 @@ models:
               config:
                 severity: error
                 error_if: ">5784"
+                warn_if: ">5784"
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:

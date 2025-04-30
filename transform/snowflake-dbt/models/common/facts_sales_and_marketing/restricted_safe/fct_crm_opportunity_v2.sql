@@ -218,6 +218,7 @@ prep_crm_opportunity AS (
     first_order_open_4plus_pipeline,
     first_order_pipeline_generated,
     first_order_bookings,
+    first_order_closed_net_arr,
 
     -- Deal & Logo Counts
     new_logo_count,
@@ -237,6 +238,9 @@ prep_crm_opportunity AS (
     first_order_open_4plus_saos,
     first_order_saos_generated,
     first_order_booked_deals,
+    first_order_closed_deals,
+    first_order_closed_opps,
+    first_order_closed_won_opps,
 
     -- Churn AND Contraction Metrics
     prep_crm_opportunity.churned_contraction_deal_count,

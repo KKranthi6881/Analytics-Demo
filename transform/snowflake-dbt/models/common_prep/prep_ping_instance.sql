@@ -11,7 +11,8 @@
     ('raw_usage_data', 'version_raw_usage_data_source'),
     ('automated_instance_service_ping', 'instance_combined_metrics'),
     ('internal_installations', 'internal_gitlab_installations'),
-    ('prep_license', 'prep_license')
+    ('prep_license', 'prep_license'),
+    ('prep_product_tier', 'prep_product_tier')
     ])
 
 }}
@@ -200,6 +201,12 @@
   LEFT JOIN prep_license AS sha256
     ON combined_ping.license_sha256 = sha256.license_sha256
 
+), self_managed_product_tier AS (
+
+  SELECT *
+  FROM prep_product_tier
+  WHERE product_delivery_type = 'Self-Managed'
+
 
 ), final AS (
 
@@ -225,11 +232,14 @@
           OR combined_ping_with_subscription_id.hostname = 'dr.gitlab.com' THEN TRUE
         ELSE FALSE 
       END                                                                                                           AS is_staging,
-      COALESCE(license_subscription_id, combined_ping_with_subscription_id.dim_subscription_id_license)             AS dim_subscription_id
+      COALESCE(license_subscription_id, combined_ping_with_subscription_id.dim_subscription_id_license)             AS dim_subscription_id,
+      self_managed_product_tier.dim_product_tier_id
 
     FROM combined_ping_with_subscription_id
     LEFT JOIN internal_installations
       ON combined_ping_with_subscription_id.dim_installation_id = internal_installations.dim_installation_id
+    LEFT JOIN self_managed_product_tier
+      ON combined_ping_with_subscription_id.product_tier = self_managed_product_tier.product_tier_name_short
 
 )
 
@@ -238,5 +248,5 @@
     created_by="@icooper-acp",
     updated_by="@michellecooper",
     created_date="2022-03-17",
-    updated_date="2025-04-28"
+    updated_date="2025-05-01"
 ) }}

@@ -7,7 +7,8 @@
     ('dim_subscription','dim_subscription'),
     ('dim_product_detail','dim_product_detail'),
     ('map_installation_subscription_product', 'map_installation_subscription_product'),
-    ('dim_host_instance_type', 'dim_host_instance_type')
+    ('dim_host_instance_type', 'dim_host_instance_type'),
+    ('dim_product_tier', 'dim_product_tier')
 ])}},
 
 dotcom_duo_trials AS (
@@ -101,7 +102,8 @@ joined AS (
     dim_namespace.namespace_is_internal,
     dim_host_instance_type.instance_type,
     dim_host_instance_type.instance_type_ordering_field,
-    dim_host_instance_type.health_score_ordering_field
+    dim_host_instance_type.health_score_ordering_field,
+    dim_product_tier.product_tier_name
 
   FROM fct_license_utilization
   LEFT JOIN dim_namespace
@@ -109,6 +111,8 @@ joined AS (
   LEFT JOIN dim_host_instance_type
     ON fct_license_utilization.dim_installation_id = dim_host_instance_type.dim_installation_id
       OR fct_license_utilization.dim_namespace_id::VARCHAR = dim_host_instance_type.namespace_id::VARCHAR
+  LEFT JOIN dim_product_tier
+    ON fct_license_utilization.dim_product_tier_id = dim_product_tier.dim_product_tier_id
 )
 
 SELECT
@@ -119,10 +123,12 @@ SELECT
   joined.dim_subscription_id,
   joined.dim_subscription_id_original,
   joined.dim_crm_account_id,
+  joined.dim_product_tier_id,
 
   joined.assignable_feature_set,
   joined.assignable_feature_set_clean,
   joined.product_deployment_type,
+  joined.product_tier_name,
 
   joined.is_duo_pro_trial,
   joined.is_duo_enterprise_trial,

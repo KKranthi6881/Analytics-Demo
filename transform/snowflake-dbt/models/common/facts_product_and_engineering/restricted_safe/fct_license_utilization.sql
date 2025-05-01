@@ -24,6 +24,7 @@ zuora_base AS (
     prep_charge_mrr_daily.dim_namespace_id::INT                                                                                                        AS dim_namespace_id,
     prep_charge_mrr_daily.dim_installation_id::VARCHAR                                                                                                 AS dim_installation_id,
     prep_product_detail.product_deployment_type,
+    prep_product_detail.dim_product_tier_id,
     prep_product_detail.assignable_feature_set,
     SUM(prep_charge_mrr_daily.quantity)                                                                                                                AS license_users
   FROM prep_charge_mrr_daily
@@ -35,7 +36,7 @@ zuora_base AS (
     AND (
         prep_charge_mrr_daily.dim_namespace_id IS NOT NULL 
           OR prep_charge_mrr_daily.dim_installation_id IS NOT NULL
-        ) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
+        )
   GROUP BY ALL
 
 ), 
@@ -149,6 +150,7 @@ seat_link_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     assignable_feature_set,
+    dim_product_tier_id,
     product_deployment_type,
     license_user_count        AS license_users,
     active_user_count         AS billable_users
@@ -183,6 +185,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    dim_product_tier_id,
     product_deployment_type,
     'Duo Enterprise'                         AS assignable_feature_set,
     duo_enterprise_purchased_seats           AS license_users,
@@ -201,6 +204,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    dim_product_tier_id,
     product_deployment_type,
     'Duo Pro'                                AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
@@ -219,6 +223,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    dim_product_tier_id,
     product_deployment_type,
     'Duo with Amazon Q'                      AS assignable_feature_set,
     duo_pro_purchased_seats                  AS license_users,
@@ -237,6 +242,7 @@ service_ping_base AS (
     dim_subscription_id,
     dim_subscription_id_original,
     dim_installation_id,
+    dim_product_tier_id,
     product_deployment_type,
     'GitLab'                                 AS assignable_feature_set,
     license_user_count                       AS license_users,
@@ -258,6 +264,7 @@ map_subscription_namespace_product_gitlab AS (
     map_namespace_subscription_product.dim_subscription_id,
     map_namespace_subscription_product.dim_subscription_id_original,
     prep_product_detail.assignable_feature_set,
+    prep_product_detail.dim_product_tier_id,
     prep_product_detail.product_deployment_type
   FROM map_namespace_subscription_product
   LEFT JOIN prep_product_detail
@@ -273,9 +280,11 @@ saas_subscriptions AS (
     map_subscription_namespace_product_gitlab.dim_subscription_id,
     map_subscription_namespace_product_gitlab.dim_subscription_id_original,
     gitlab_dotcom_gitlab_subscriptions.namespace_id                         AS dim_namespace_id,
+    map_subscription_namespace_product_gitlab.dim_product_tier_id,
+    map_subscription_namespace_product_gitlab.product_deployment_type,
     map_subscription_namespace_product_gitlab.assignable_feature_set,
     gitlab_dotcom_gitlab_subscriptions.seats                                AS license_users,
-    gitlab_dotcom_gitlab_subscriptions.seats_in_use                         AS billable_users,
+    gitlab_dotcom_gitlab_subscriptions.seats_in_use                         AS billable_users
   FROM prod.legacy.gitlab_dotcom_gitlab_subscriptions
   INNER JOIN prod.common_prep.prep_date
     ON gitlab_dotcom_gitlab_subscriptions.valid_from >= prep_date.date_actual
@@ -316,6 +325,14 @@ joined AS (
       prep_add_on_assignment_license_billable_user.dim_subscription_id,
       saas_subscriptions.dim_subscription_id
     )::VARCHAR                                                                 AS dim_subscription_id,
+
+    COALESCE(
+      zuora_base.dim_product_tier_id,
+      seat_link_base.dim_product_tier_id,
+      service_ping_base.dim_product_tier_id,
+      prep_add_on_assignment_license_billable_user.dim_product_tier_id,
+      saas_subscriptions.dim_product_tier_id
+    )::VARCHAR                                                                 AS dim_product_tier_id,
 
     -- License Users
     COALESCE(

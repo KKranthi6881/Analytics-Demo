@@ -91,7 +91,7 @@ filtered_source as (
             {'field':'model_name','alias':'gsc_model_name'},
             {'field':'model_provider'},
             {'field':'feature_enablement_type'},
-            {'field': 'unique_instance_id'}
+            {'field':'unique_instance_id'}
             ]
         )
       }},

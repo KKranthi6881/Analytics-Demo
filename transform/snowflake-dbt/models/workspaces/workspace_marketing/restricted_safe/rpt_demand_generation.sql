@@ -520,12 +520,12 @@
     touchpoint_base.time_decay_model_weight,
     touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
-  LEFT JOIN touchpoint_base
+  FULL JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
-  WHERE 
+    OR 
     -- Filter to reduce data source size to be accurate from FY24+ 
-    mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
-    mart_crm_person.mql_date_first_pt >= {{ min_date }} 
+    (mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
+    mart_crm_person.mql_date_first_pt >= {{ min_date }} )
 )
 
 , final AS (

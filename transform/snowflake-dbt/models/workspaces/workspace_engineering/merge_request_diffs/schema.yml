@@ -22,6 +22,7 @@ models:
       - name: files_count
       - name: sorted
       - name: diff_type
+        description: Values are either 1 - regular (base diff), or 2 - merge_head (HEAD diff). In merged/closed MRs, only the latest regular diffs are shown. Detailed description of how to work with this column is available at https://gitlab.com/gitlab-data/product-analytics/-/issues/2436#note_2284796709.
       - name: _uploaded_at
         data_tests:
           - not_null

@@ -7,6 +7,8 @@ models:
         - name: dim_crm_touchpoint_id
           data_tests:
               - not_null
+        - name: dim_crm_buyer_touchpoint_id
+          description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
         - name: touchpoint_person_campaign_date_id
           description: A concatenation of fields from the mart that can be used to join attribution and person touchpoints together. 
         - name: bizible_touchpoint_date_time
@@ -300,6 +302,10 @@ models:
           description: The Salesforce grade of the lead score for a lead/contact. 
         - name: is_defaulted_trial
           description: Boolean value of whether or not a lead/contact was defaulted to a trial.
+        - name: number_of_employees
+          description: The total count of employees at the SFDC record's company/account. 
+        - name: company_address_country
+          description: The record's company's country of address. 
         - name: bizible_mql_touchpoint_id
           description: The bizible touchpoint id, of the touchpoint directly preceding the person's Marketo MQL Date. 
         - name: bizible_mql_touchpoint_date
@@ -356,6 +362,8 @@ models:
           description: The contact's relationship of the UserGem's past account.
         - name: usergem_past_company
           description: The name of the UserGem's past account.
+        - name: is_no_longer_at_company
+          description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.

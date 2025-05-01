@@ -727,6 +727,10 @@ models:
         description: When the mitigation plan was executed
       - name: executed_by_id
         description: The ID of the user who executed the mitigation plan
+      - name: closed_at
+        description: When the mitigation plan was closed without action
+      - name: closed_by_id
+        description: The ID of the user who closed the mitigation plan without action
       - name: updated_at
         description: When the mitigation plan was last updated
         data_tests:
@@ -944,3 +948,5 @@ models:
 
   - name: demo_labs
     description: A model containing data from demo labs
+  - name: rspec_flaky_tests
+    description: A model containing data for flaky_tests

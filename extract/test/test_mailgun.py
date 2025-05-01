@@ -9,10 +9,10 @@ from unittest.mock import patch
 import pytest
 import requests
 from extract.mailgun.src.execute import (
-    prepare_data,
-    get_mailgun_events,
     get_mailgun_chunk_size,
+    get_mailgun_events,
     mailgun_config,
+    prepare_data,
     prepare_upload_file,
 )
 from extract.mailgun.src.mailgun_utils import Config

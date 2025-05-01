@@ -572,6 +572,12 @@ Derived fact table from `fct_sales_funnel_target` that transforms the monthly ta
 
 {% enddocs %}
 
+{% docs fct_sales_funnel_target_pivoted %}
+
+This model constructs a multi-dimensional sales target fact table by processing data through two parallel transformation streams. The first stream enriches monthly targets from fct_sales_funnel_target with daily date attributes, enabling the calculation of cumulative "to date" metrics using window functions partitioned by target category and time period. The second stream maintains monthly targets that are properly aggregated to quarterly and yearly levels without overcounting. The final CTE joins these streams, producing a unified view of all KPIs (Deals, New Logos, SAOs, Net ARR, etc.) across daily, monthly, quarterly, and yearly granularities, plus their progressive accumulations at each date (i.e. if the target number were hit on a given day, this indicates how much that would contribute to the monthly, quarterly and yearly targets).
+
+{% enddocs %}
+
 
 {% docs fct_usage_ci_minutes %}
 
@@ -2138,5 +2144,35 @@ Contains the team members' employment history.
 {% docs fct_ping_namespace_metric %}
 
 Unions together Gitlabdotcom Namespace Service Ping prep data for both database metrics and internal events metrics; each record represents one metric in one ping for one namespace. It is the Gitlabdotcom-equivalent model of `fct_ping_instance_metric`, which contains metric-level data for Self-Managed.
+
+{% enddocs %}
+
+{% docs fct_project_statistics_daily_snapshot %}
+
+Daily snapshot of metrics related to a GitLab project
+
+{% enddocs %}
+
+{% docs dim_ai_gateway_unit_primitives %}
+
+Dimensional model to enrich unit primitive information coming from the AI Gateway. This provides contextual information about the unit primitive, when it was introduced, what add-ons and licenses can be associated with the unit primitive, etc.
+
+{% enddocs %}
+
+{% docs dim_channel_type %}
+
+Dimension table representing each Channel Type. Channel Type is derived from `sqs_bucket_engagement` and `order_type` of each Opportunity.
+
+{% enddocs %}
+
+{% docs dim_partner_category %}
+
+Dimension table representing each Partner Category. Partner Category is derived from `sales_qualified_source` and `fulfillment_partner_name`.
+
+{% enddocs %}
+
+{% docs fct_gcp_billing_line_item %}
+
+GCP billing line items with credits
 
 {% enddocs %}

@@ -119,7 +119,7 @@ ORDER BY 1,2,3
 **Other Comments:**
 - Metrics can be introduced on different versions for CE and EE.
 - The `milestone` field of the [metrics dictionary](https://metrics.gitlab.com/) can also be used to identify the version when a metric was instrumented, but there are a couple of limitations. First, many metrics are just labeled `< 13.9`, so there is a lack of more detail for older metrics. Second, since metrics can be introduced on different versions for CE and EE, `milestone` could be incorrect for one edition/distribution.
-- First/last version is dependent on the metric appearing in a Service Ping payload. There are cases where this value is incorrect due to installations somehow sending the metrics from previous versions, but there is no other complete SSOT for when a metric was introduced.
+- First/last version is dependent on the metric appearing in a Service Ping payload. As discussed [here](https://gitlab.com/gitlab-data/analytics/-/issues/13411#note_2426862410), there are cases where this value is incorrect due to installations sending the metrics from previous versions. An example of how this could happen is something goes wrong in the upgrade process and the installation reports a GitLab version that it is not truly on. However, there is no other complete SSOT for when a metric was introduced.
 
 {% enddocs %}
 
@@ -579,5 +579,19 @@ of `suggestions_requested` or `suggestion_requested`. Therefore these events can
 **Other Comments:**
 - Schema for `code_suggestions_context` [here](https://gitlab.com/gitlab-org/iglu/-/tree/master/public/schemas/com.gitlab/code_suggestions_context)
   - Note: Not all fields in the context are available on the gateway request event (ex: `model_name` is not available)
+
+{% enddocs %}
+
+
+{% docs rpt_product_usage_health_score_account_roll_up %}
+
+Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granularity from one record per _installation/namespace_ and subscription per month to one record per _account_ per month. This table is the SSOT for Use Case Adoption scores in the Gainsight scorecard. The model includes aggregated usage metrics, weighted utilization scores, and color-coded health indicators.
+
+{% enddocs %}
+
+
+{% docs rpt_webstore_subscription_purchase_flow_funnel_base %}
+
+This data model stores Snowplow events related to the purchases on the Webstore for GitLab.com. This dataset can be used to understand user purchase journeys in detail and run funnel analysis to commute metrics like conversion rate, drop-off points etc. The model only includes events from March 7, 2022 onward, when the correct tracking was  first implemented for the purchase funnel.
 
 {% enddocs %}

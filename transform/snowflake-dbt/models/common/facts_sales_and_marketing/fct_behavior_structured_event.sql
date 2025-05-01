@@ -154,8 +154,10 @@ structured_event_renamed AS (
       client_version,
       feature_category,
       region,
-      resolution_strategy
-
+      resolution_strategies,
+      model_provider,
+      total_tokens,
+      feature_enablement_type
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -239,6 +241,13 @@ structured_events_w_dim AS (
       events_with_plan.client_name,
       events_with_plan.client_version,
       events_with_plan.feature_category,
+      events_with_plan.total_tokens,
+      events_with_plan.input_tokens,
+      events_with_plan.output_tokens,
+      events_with_plan.model_provider,
+      events_with_plan.model_engine,
+      events_with_plan.model_name,
+      events_with_plan.feature_enablement_type,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,
@@ -265,8 +274,6 @@ structured_events_w_dim AS (
 
       -- Degenerate Dimensions (Code Suggestions)
       events_with_plan.code_suggestions_context,
-      events_with_plan.model_engine,
-      events_with_plan.model_name,
       events_with_plan.prefix_length,
       events_with_plan.suffix_length,
       events_with_plan.language,
@@ -288,13 +295,11 @@ structured_events_w_dim AS (
       events_with_plan.content_below_cursor_size_bytes,
       events_with_plan.context_items,
       events_with_plan.context_items_count,
-      events_with_plan.input_tokens,
-      events_with_plan.output_tokens,
       events_with_plan.context_tokens_sent,
       events_with_plan.context_tokens_used,
       events_with_plan.debounce_interval,
       events_with_plan.region,
-      events_with_plan.resolution_strategy,
+      events_with_plan.resolution_strategies,
 
       -- Degenerate Dimensions (Service Ping)
       events_with_plan.gitlab_service_ping_context,

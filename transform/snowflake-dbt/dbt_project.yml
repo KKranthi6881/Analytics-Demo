@@ -103,7 +103,6 @@ vars:
   local_data: sample
   dev_db_object_expiration: -80
 
-
   warehouse_name: "{{ env_var('SNOWFLAKE_TRANSFORM_WAREHOUSE') }}"
   valid_at: '{{ run_started_at.strftime("%Y-%m-%d %H:%M:%S%z") }}'
 
@@ -143,9 +142,12 @@ models:
     +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
     +tags: ["product"]
     +incremental_strategy: "delete+insert"
+    +enabled: false
     page_views:
       default:
         snowplow_web_events:
+          +enabled: false
+        snowplow_page_views:
           +enabled: false
   # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
   # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
@@ -231,6 +233,9 @@ models:
         +schema: commonroom
         +tags: ["commonroom"]
 
+      coupa:
+        +schema: coupa
+
       customers:
         +schema: customers
         sensitive:
@@ -277,6 +282,9 @@ models:
         +materialized: table
         +schema: e2e_metrics
 
+      ecosystems:
+        +schema: ecosystems
+
       elastic_billing:
         +materialized: table
         +schema: elastic_billing
@@ -288,6 +296,9 @@ models:
       facebook_ads:
         +schema: facebook_ads
 
+      flaky_tests:
+        +schema: flaky_tests
+
       gainsight:
         +materialized: table
         +schema: gainsight
@@ -295,6 +306,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_bigquery:
+        +schema: gitlab_bigquery
 
       gcp_billing:
         +materialized: table
@@ -372,9 +386,6 @@ models:
 
       mailgun:
         +schema: sensitive
-        sensitive:
-          +schema: sensitive
-          secure: true
 
       marketo:
         +schema: marketo
@@ -413,6 +424,10 @@ models:
       rspec:
         +schema: rspec
 
+      runner_usage:
+        +schema: runner_usage
+        +materialized: table
+
       saas_usage_ping:
         +schema: saas_usage_ping
         +tags: ["product", "service_ping"]
@@ -432,6 +447,9 @@ models:
       sirt_alertapp:
         +materialized: table
         +schema: sirt_alertapp
+
+      servicenow_prd:
+        +schema: servicenow_prd
 
       snowflake:
         +schema: snowflake
@@ -505,6 +523,13 @@ models:
       zuora_order:
         +schema: zuora_order
         +tags: ["zuora_order"]
+  
+      gong:
+        +schema: gong
+        sensitive:
+          +schema: gong_sensitive
+        +materialized: view
+        +tags: ["gong"] 
 
     # ------------------
     # Common
@@ -558,6 +583,11 @@ models:
     common_mart:
       +materialized: table
       +schema: common_mart
+      +tags: ["product"]
+
+    common_mart_engineering:
+      +materialized: table
+      +schema: common_mart_engineering
       +tags: ["product"]
 
     common_mart_product:
@@ -671,9 +701,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      snowflake:
-        +materialized: view
-
       snowplow:
         +tags: ["product"]
         month_partition:
@@ -736,9 +763,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      workspace_saas_usage_ping:
-        +tags: ["product", "service_ping"]
-
       workspace_sales:
         +materialized: table
         +schema: workspace_sales
@@ -746,6 +770,9 @@ models:
           +schema: restricted_safe_workspace_sales
           +tags: ["safe"]
           secure: true
+
+      workspace_security:
+        +schema: workspace_security
 
       workspace_finance:
         +schema: workspace_finance
@@ -770,6 +797,7 @@ models:
         restricted:
           +materialized: view
           +schema: restricted_workspace_people
+          +tags: ["restricted_people"]
 
     # ------------------
     # Marts

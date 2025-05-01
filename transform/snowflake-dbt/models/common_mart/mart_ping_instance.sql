@@ -119,7 +119,7 @@ license_subscriptions AS (
 joined AS (
 
   SELECT
-    fct_ping_instance.ping_instance_id                                                               AS ping_instance_id,
+    fct_ping_instance.ping_instance_id                                                                      AS ping_instance_id,
     fct_ping_instance.dim_ping_date_id                                                                      AS dim_ping_date_id,
     fct_ping_instance.dim_license_id                                                                        AS dim_license_id,
     fct_ping_instance.dim_installation_id                                                                   AS dim_installation_id,
@@ -135,6 +135,8 @@ joined AS (
     fct_ping_instance.duo_pro_assigned_seats                                                                AS duo_pro_assigned_seats,
     fct_ping_instance.duo_enterprise_purchased_seats                                                        AS duo_enterprise_purchased_seats,
     fct_ping_instance.duo_enterprise_assigned_seats                                                         AS duo_enterprise_assigned_seats,
+    fct_ping_instance.duo_amazon_q_purchased_seats                                                          AS duo_amazon_q_purchased_seats,
+    fct_ping_instance.duo_amazon_q_assigned_seats                                                           AS duo_amazon_q_assigned_seats,
     COALESCE(sha256.license_id, md5.license_id)                                                             AS license_id,
     COALESCE(sha256.license_company_name, md5.license_company_name)                                         AS license_company_name,
     COALESCE(sha256.latest_subscription_id, md5.latest_subscription_id)                                     AS latest_subscription_id,
@@ -186,10 +188,12 @@ joined AS (
     dim_ping_instance.instance_user_count                                                                   AS instance_user_count,
     dim_ping_instance.ping_created_at                                                                       AS ping_created_at,
     dim_date.first_day_of_month                                                                             AS ping_created_date_month,
+    dim_ping_instance.ping_created_date_week                                                                AS ping_created_date_week,
     fct_ping_instance.dim_host_id                                                                           AS dim_host_id,
     fct_ping_instance.dim_instance_id                                                                       AS dim_instance_id,
     dim_ping_instance.host_name                                                                             AS host_name,
     dim_ping_instance.is_last_ping_of_month                                                                 AS is_last_ping_of_month,
+    dim_ping_instance.is_last_ping_of_week                                                                  AS is_last_ping_of_week,
     fct_ping_instance.dim_location_country_id                                                               AS dim_location_country_id,
     dim_location.country_name                                                                               AS country_name,
     dim_location.iso_2_country_code                                                                         AS iso_2_country_code,
@@ -265,6 +269,8 @@ sorted AS (
     duo_pro_assigned_seats,
     duo_enterprise_purchased_seats,
     duo_enterprise_assigned_seats,
+    duo_amazon_q_purchased_seats,
+    duo_amazon_q_assigned_seats,
 
     --installation metadata
     instance_user_count,
@@ -294,7 +300,9 @@ sorted AS (
 
     ping_created_at,
     ping_created_date_month,
-    is_last_ping_of_month
+    ping_created_date_week,
+    is_last_ping_of_month,
+    is_last_ping_of_week
 
   FROM joined
 
@@ -303,7 +311,7 @@ sorted AS (
 {{ dbt_audit(
     cte_ref="sorted",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-11",
-    updated_date="2024-10-29"
+    updated_date="2025-04-16"
 ) }}

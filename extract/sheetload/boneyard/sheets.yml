@@ -45,7 +45,7 @@ sheets:
     tabs:
       - icp_non_successful_customer_predictions
       - icp_non_successful_customer_lookalike
-      - icp_leads     
+      - icp_leads
   - name: low_touch_targets_fy23
     owner: '@mfleisher'
     tabs:

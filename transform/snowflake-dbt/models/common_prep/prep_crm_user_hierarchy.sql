@@ -438,7 +438,6 @@ fy25_and_beyond_hierarchy_cleanup AS (
       WHEN fiscal_year = 2025 THEN user_role_level_2
       WHEN fiscal_year >= 2026 THEN
         CASE
-          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
           WHEN user_role_level_2 IS NULL THEN user_role_level_1
           ELSE user_role_level_2
         END
@@ -449,10 +448,8 @@ fy25_and_beyond_hierarchy_cleanup AS (
       WHEN fiscal_year = 2025 THEN user_role_level_3
       WHEN fiscal_year >= 2026 THEN
         CASE 
-          WHEN user_role_level_1 = 'SMB' THEN 'SMB'
           WHEN user_role_level_3 IS NULL THEN
             CASE
-              WHEN user_role_level_1 = 'SMB' THEN 'SMB'
               WHEN user_role_level_2 IS NULL THEN user_role_level_1
               ELSE user_role_level_2
             END

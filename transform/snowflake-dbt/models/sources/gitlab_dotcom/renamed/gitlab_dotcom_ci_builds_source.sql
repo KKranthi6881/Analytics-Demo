@@ -45,7 +45,8 @@ WITH all_rows_source AS (
     protected::BOOLEAN                AS protected,
     failure_reason::VARCHAR           AS failure_reason,
     scheduled_at::TIMESTAMP           AS ci_build_scheduled_at,
-    upstream_pipeline_id::NUMBER      AS upstream_pipeline_id
+    upstream_pipeline_id::NUMBER      AS upstream_pipeline_id,
+    scheduling_type::NUMBER           AS scheduling_type
 
   FROM all_rows_source
 
@@ -99,7 +100,8 @@ WITH all_rows_source AS (
     protected                                         AS protected,
     failure_reason                                    AS failure_reason,
     ci_build_scheduled_at                             AS ci_build_scheduled_at,
-    upstream_pipeline_id                              AS upstream_pipeline_id
+    upstream_pipeline_id                              AS upstream_pipeline_id,
+    scheduling_type                                   AS scheduling_type
 
   FROM all_rows_renamed
   LEFT JOIN internal_rows_renamed 

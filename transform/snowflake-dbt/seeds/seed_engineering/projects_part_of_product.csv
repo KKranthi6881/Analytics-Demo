@@ -1,4 +1,5 @@
 project_path,project_id, owner
+gitlab-org/api/client-go,65271576
 gitlab-org/build/CNG,4359271
 gitlab-org/cells/http-router,54957577
 gitlab-org/cells/topology-service,56726842
@@ -295,6 +296,7 @@ gitlab-org/quality/testcases,11229385
 gitlab-org/quality/insights-config,11880131
 gitlab-org/cluster-integration/test-utils/k3s-gitlab-ci,12450931
 gitlab-com/gl-infra/gitlab-gcp-janitor,13613417
+gitlab-com/gl-infra/gitlab-dedicated/switchboard,38014502
 gitlab-org/gitlab-design,443787
 gitlab-org/gitlab-svgs,4149988
 gitlab-org/csslab,4382108
@@ -315,10 +317,15 @@ gitlab-com/gl-infra/customersdot-ansible,26392061
 gitlab-org/ruby/gems/tanuki_emoji,27628435
 gitlab-org/opstrace/opstrace,32149347
 gitlab-org/opstrace/opstrace-ui,32189602
+gitlab-org/analytics-section/platform-insights/core,67573013
+gitlab-org/analytics-section/platform-insights/data-insights-platform-sandbox,67628904
 gitlab-org/analytics-section/product-intelligence/snowplow-pseudonymization,28496898
 gitlab-org/analytics-section/product-intelligence/metric-dictionary,27919014, @timzallmann
 gitlab-org/analytics-section/product-analytics/devkit,37877679
 gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library,46678122,@oregand
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets,54476759,@oregand
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner,62850292,@oregand
+gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/load-test,67759689,@oregand
 gitlab-org/modelops/applied-ml/code-suggestions/ai-assist,39903947,@oregand
 gitlab-org/modelops/applied-ml/review-recommender/recommendation-engine,31203840
 gitlab-org/modelops/applied-ml/review-recommender/recommender-bot-service,32318686
@@ -385,3 +392,7 @@ gitlab-org/ci-cd/runner-tools/echo-step,52701382
 gitlab-org/ci-cd/shared-runners/images/aws/grit-images,54252315
 gitlab-org/ci-cd/shared-runners/images/macos-image-inventory,61539293
 gitlab-org/ci-cd/runner-tools/base-images,62859555
+gitlab-org/analytics-section/siphon,63106760,@ahegyi
+gitlab-org/rust/gitalisk,69069538
+gitlab-org/rust/gitlab-code-parser,69095259
+gitlab-org/rust/knowledge-graph,69095239

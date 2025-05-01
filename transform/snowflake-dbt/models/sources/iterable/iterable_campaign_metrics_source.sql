@@ -9,6 +9,8 @@ WITH source AS (
         id::VARCHAR                                AS iterable_campaign_id,
         date::TIMESTAMP                            AS iterable_campaign_datetime,
         date::DATE                                 AS iterable_campaign_date,
+        {{ dbt_utils.generate_surrogate_key(['iterable_campaign_id','iterable_campaign_date']) }} 
+                                                   AS iterable_campaign_sk,
         _fivetran_deleted::BOOLEAN                 AS is_iterable_campaign_deleted,
         average_order_value::NUMBER                AS iterable_campaign_average_order_value,
         purchases::NUMBER                          AS iterable_campaign_purchases,

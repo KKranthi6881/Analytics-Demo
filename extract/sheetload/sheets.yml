@@ -79,6 +79,10 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - fy25_account_geo_map
+  - name: fy_mgp_targets
+    owner: '@degan'
+    tabs: 
+      - fy_mgp_targets
   - name: engineering_contributing_organizations
     owner: '@kwiebers'
     tabs:
@@ -389,3 +393,11 @@ sheets:
     owner: '@keith.gliksman'
     tabs:
       - hostnames_to_domains
+  - name: crowdin_translation_contributions
+    owner: '@mxiao-gitlab'
+    tabs:
+      - crowdin_translation_contributions
+  - name: static_targets_web_direct_fy26
+    owner: '@annie'
+    tabs:
+      - static_targets_web_direct_fy26

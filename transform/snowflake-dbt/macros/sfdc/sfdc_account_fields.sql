@@ -204,7 +204,7 @@ WITH map_merged_crm_account AS (
       account_owner.user_area                                             AS crm_account_owner_area,
       account_owner.user_segment_geo_region_area                          AS crm_account_owner_sales_segment_geo_region_area,
       account_owner.title                                                 AS crm_account_owner_title,
-      sfdc_user_roles_source.name                                         AS crm_account_owner_role,
+      sfdc_user_roles_source.developername                                AS crm_account_owner_role,
 
       ----ultimate parent crm account info
        sfdc_account.ultimate_parent_account_name                          AS parent_crm_account_name,
@@ -265,6 +265,8 @@ WITH map_merged_crm_account AS (
       sfdc_account.account_territory                                      AS parent_crm_account_territory,
       sfdc_account.account_business_unit                                  AS parent_crm_account_business_unit,
       sfdc_account.account_role_type                                      AS parent_crm_account_role_type,
+      sfdc_account.is_base_prospect_account,
+      sfdc_account.it_spend,
 
       {%- if model_type == 'live' %}
         CONCAT(

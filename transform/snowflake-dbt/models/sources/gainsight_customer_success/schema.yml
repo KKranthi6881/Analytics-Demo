@@ -1251,3 +1251,10 @@ models:
         - name: _fivetran_synced
           data_tests:
             - not_null
+    - name: csat_survey_flattened
+      description: '{{ doc("csat_survey_flattened") }}'
+      columns:
+        - name: gsid
+          data_tests:
+            - not_null
+            - unique

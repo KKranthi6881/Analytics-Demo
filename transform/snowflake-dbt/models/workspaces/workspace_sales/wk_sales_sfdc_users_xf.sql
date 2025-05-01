@@ -3,10 +3,10 @@
 WITH source_user AS (
 
     SELECT 
-        sfdc_users.id                   AS user_id,
-        sfdc_users.user_segment__c      AS user_segment,
-        sfdc_users.user_role_type__c    AS user_role_type,
-        sfdc_user_roles_source.name     AS user_role_name,
+        sfdc_users.id                            AS user_id,
+        sfdc_users.user_segment__c               AS user_segment,
+        sfdc_users.user_role_type__c             AS user_role_type,
+        sfdc_user_roles_source.developername     AS user_role_name,
         COALESCE(CAST(REPLACE(
                 REPLACE(sfdc_users.hybrid__c,'Yes','1')
                 ,'No','0') 

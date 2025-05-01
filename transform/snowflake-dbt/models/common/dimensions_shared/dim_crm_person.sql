@@ -40,11 +40,13 @@ WITH final AS (
       status,
       lead_source,
       lead_source_type,
-      inactive_contact,
+      is_no_longer_at_company,
       was_converted_lead,
       source_buckets,
       employee_bucket,
       net_new_source_categories,
+      number_of_employees,
+      company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -189,5 +191,5 @@ WITH final AS (
     created_by="@jjstark",
     updated_by="@rkohnke",
     created_date="2020-09-10",
-    updated_date="2024-12-02"
+    updated_date="2025-03-03"
 ) }}

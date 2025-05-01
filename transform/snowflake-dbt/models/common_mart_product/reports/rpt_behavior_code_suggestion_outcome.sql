@@ -162,6 +162,7 @@ suggestion_level AS (
     requested.dim_crm_account_ids,
     requested.crm_account_names,
     requested.namespace_is_internal,
+    requested.installation_is_internal,
     requested.product_deployment_type,
     requested.gsc_instance_version,
     requested.total_context_size_bytes,
@@ -170,11 +171,13 @@ suggestion_level AS (
     requested.context_items,
     requested.context_items_count,
     requested.debounce_interval,
-    requested.region,
-    requested.resolution_strategy,
+    requested.resolution_strategies,
 
     --Fields that are not available on requested event. If not limited to a single possible event type, default to loaded event, fall back to others to maximize coverage
     accepted.accepted_option,
+    COALESCE(requested.region, loaded.region, shown.region,
+      accepted.region, rejected.region,
+      cancelled.region)                                                                             AS region,
     COALESCE(loaded.model_engine, shown.model_engine,
       accepted.model_engine, rejected.model_engine,
       cancelled.model_engine)                                                                       AS model_engine,
@@ -269,6 +272,6 @@ suggestion_level AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-04-09",
-    updated_date="2025-01-15"
+    updated_date="2025-04-29"
 ) }}
 

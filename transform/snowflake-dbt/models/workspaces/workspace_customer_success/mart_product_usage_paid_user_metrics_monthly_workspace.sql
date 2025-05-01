@@ -19,7 +19,7 @@
     ('dim_product_detail', 'dim_product_detail'),
     ('sheetload_zero_dollar_subscription_to_paid_subscription', 'sheetload_zero_dollar_subscription_to_paid_subscription'),
     ('exclude_charge_ids', 'sheetload_multiple_delivery_types_per_month_charge_ids'),
-    ('addon_license_billable_users', 'wk_license_billable_users')
+    ('addon_license_billable_users', 'rpt_license_billable_users_daily')
 
 ]) }}
 
@@ -182,6 +182,8 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
+      addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -352,6 +354,8 @@
       monthly_sm_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_event,
       monthly_sm_metrics.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      monthly_sm_metrics.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flag
       monthly_sm_metrics.is_latest_data
     FROM monthly_sm_metrics
@@ -435,6 +439,8 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
+      addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(monthly_saas_metrics.action_monthly_active_users_project_repo_28_days_user, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,
@@ -605,6 +611,8 @@
       monthly_saas_metrics.ci_pipeline_config_repository_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_event,
       monthly_saas_metrics.pipeline_schedules_all_time_user,
+      -- CI Lighthouse Metric
+      monthly_saas_metrics.ci_builds_28_days_event_post_16_9,
       -- Data Quality Flag
       monthly_saas_metrics.is_latest_data
     FROM monthly_saas_metrics
@@ -679,7 +687,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mdrussell",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-01-14",
-    updated_date="2025-01-21"
+    updated_date="2025-04-16"
 ) }}

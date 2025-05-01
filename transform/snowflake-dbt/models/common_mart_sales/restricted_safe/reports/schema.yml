@@ -1,6 +1,15 @@
 version: 2
 
 models:
+  
+  - name: rpt_base_prospects
+    description: A report that enables year on year segmentation of base prospect accounts.
+    columns:
+      - name: dim_crm_opportunity_id
+        data_tests:
+          - not_null
+          - unique
+  
   - name: rpt_delta_arr_parent_month_8th_calendar_day
     description: '{{ doc("rpt_delta_arr_parent_month_8th_calendar_day") }}'
 
@@ -66,5 +75,43 @@ models:
   - name: rpt_pipeline_coverage
     description: '{{ doc("rpt_pipeline_coverage") }}'
 
+  - name: rpt_sales_clari_net_arr_forecast
+    description: '{{ doc("rpt_sales_clari_net_arr_forecast") }}'
+    columns:
+    - name: forecast_id
+      description: "Unique identifier for each forecast entry"
+    - name: user_full_name
+      description: "Full name of the user who created the forecast"
+    - name: user_email
+      description: "Email address of the user who created the forecast"
+    - name: crm_user_id
+      description: "CRM system's unique identifier for the user"
+    - name: sales_team_role
+      description: "User's role within the sales team"
+    - name: parent_role
+      description: "Parent or supervisor role in the sales hierarchy"
+    - name: fiscal_quarter
+      description: "Fiscal quarter the forecast applies to"
+    - name: field_name
+      description: "Name of the forecast field being populated"
+    - name: week_number
+      description: "Sequential week number within the fiscal period"
+    - name: week_start_date
+      description: "Start date of the forecast week"
+    - name: week_end_date
+      description: "End date of the forecast week"
+    - name: field_type
+      description: "Type classification of the forecast field"
+    - name: forecast_value
+      description: "Numerical value of the forecast"
+    - name: is_updated
+      description: "Boolean indicating if forecast has been updated"
+
   - name: rpt_targets_actuals_multi_grain_daily
     description: '{{ doc("rpt_targets_actuals_multi_grain_daily") }}'
+
+  - name: rpt_crm_person_with_opp
+    description: This model combines Opportunity and Person data, from SFDC, by joining on the shared Account ID. It surfaces key fields from both sources.
+
+  - name: rpt_arr_snapshot_combined
+    description: This snapshot model combines ARR (Annual Recurring Revenue) data from two different snapshot tables, using the 8th calendar day report for months before March 2024 and the 5th calendar day report for March 2024 onward.

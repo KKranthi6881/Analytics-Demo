@@ -29,6 +29,7 @@ final AS (
       'sales_qualified_source',
       'sales_qualified_source_grouped',
       'close_fiscal_quarter_date',
+      'close_fiscal_quarter_name_for_pipegen_grouping',
       'created_fiscal_quarter_date',
       'arr_created_fiscal_quarter_date',
       'deal_path_live',
@@ -49,6 +50,7 @@ final AS (
     sales_qualified_source_grouped,
     order_type,
     order_type_grouped,
+    is_stage_1_plus,
     is_stage_3_plus,
     is_stage_4_plus,
     
@@ -71,6 +73,7 @@ final AS (
     snapshot_last_day_of_fiscal_quarter,
 
     close_fiscal_quarter_date,
+    close_fiscal_quarter_name_for_pipegen_grouping,
     created_fiscal_quarter_date,
     arr_created_fiscal_quarter_date,
     landing_quarter_relative_to_arr_created_date,
@@ -98,6 +101,21 @@ final AS (
     SUM(positive_open_net_arr_in_snapshot_quarter)                     AS positive_open_net_arr_in_snapshot_quarter,
     SUM(closed_deals_in_snapshot_quarter)                              AS closed_deals_in_snapshot_quarter,
     SUM(closed_net_arr_in_snapshot_quarter)                            AS closed_net_arr_in_snapshot_quarter,
+
+    SUM(first_order_open_1plus_saos_in_snapshot_quarter)               AS first_order_open_1plus_saos_in_snapshot_quarter,
+    SUM(first_order_open_3plus_saos_in_snapshot_quarter)               AS first_order_open_3plus_saos_in_snapshot_quarter,
+    SUM(first_order_open_4plus_saos_in_snapshot_quarter)               AS first_order_open_4plus_saos_in_snapshot_quarter,
+    SUM(first_order_saos_generated_in_snapshot_quarter)                AS first_order_saos_generated_in_snapshot_quarter,
+    SUM(first_order_booked_deals_in_snapshot_quarter)                  AS first_order_booked_deals_in_snapshot_quarter,
+    SUM(first_order_open_1plus_pipeline_in_snapshot_quarter)           AS first_order_open_1plus_pipeline_in_snapshot_quarter,
+    SUM(first_order_open_3plus_pipeline_in_snapshot_quarter)           AS first_order_open_3plus_pipeline_in_snapshot_quarter,
+    SUM(first_order_open_4plus_pipeline_in_snapshot_quarter)           AS first_order_open_4plus_pipeline_in_snapshot_quarter,
+    SUM(first_order_pipeline_generated_in_snapshot_quarter)            AS first_order_pipeline_generated_in_snapshot_quarter,
+    SUM(first_order_bookings_in_snapshot_quarter)                      AS first_order_bookings_in_snapshot_quarter,
+    SUM(first_order_closed_deals_in_snapshot_quarter)                  AS first_order_closed_deals_in_snapshot_quarter,
+    SUM(first_order_closed_opps_in_snapshot_quarter)                   AS first_order_closed_opps_in_snapshot_quarter,
+    SUM(first_order_closed_won_opps_in_snapshot_quarter)               AS first_order_closed_won_opps_in_snapshot_quarter,
+    SUM(first_order_closed_net_arr_in_snapshot_quarter)                AS first_order_closed_net_arr_in_snapshot_quarter,
 
     -- Additive fields
     SUM(net_incremental_acv)                                           AS net_incremental_acv,
@@ -156,7 +174,22 @@ final AS (
     SUM(positive_open_deal_count)                                      AS positive_open_deal_count,
     SUM(positive_open_net_arr)                                         AS positive_open_net_arr,
     SUM(closed_deals)                                                  AS closed_deals,
-    SUM(closed_net_arr)                                                AS closed_net_arr
+    SUM(closed_net_arr)                                                AS closed_net_arr,
+
+    SUM(first_order_open_1plus_saos)                                   AS first_order_open_1plus_saos,
+    SUM(first_order_open_3plus_saos)                                   AS first_order_open_3plus_saos,
+    SUM(first_order_open_4plus_saos)                                   AS first_order_open_4plus_saos,
+    SUM(first_order_saos_generated)                                    AS first_order_saos_generated,
+    SUM(first_order_booked_deals)                                      AS first_order_booked_deals,
+    SUM(first_order_open_1plus_pipeline)                               AS first_order_open_1plus_pipeline,
+    SUM(first_order_open_3plus_pipeline)                               AS first_order_open_3plus_pipeline,
+    SUM(first_order_open_4plus_pipeline)                               AS first_order_open_4plus_pipeline,
+    SUM(first_order_pipeline_generated)                                AS first_order_pipeline_generated,
+    SUM(first_order_bookings)                                          AS first_order_bookings,
+    SUM(first_order_closed_deals)                                      AS first_order_closed_deals,
+    SUM(first_order_closed_opps)                                       AS first_order_closed_opps,
+    SUM(first_order_closed_won_opps)                                   AS first_order_closed_won_opps,
+    SUM(first_order_closed_net_arr)                                    AS first_order_closed_net_arr
   FROM actuals
   GROUP BY ALL
 

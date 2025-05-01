@@ -98,7 +98,7 @@
       mart_crm_account.groove_inferred_status AS account_groove_inferred_status,
 
   --Touchpoint Data
-      'Person Touchpoint' AS touchpoint_type,
+      'Buyer Touchpoint' AS touchpoint_type,
       mart_crm_touchpoint.bizible_touchpoint_date,
       mart_crm_touchpoint.bizible_touchpoint_position,
       mart_crm_touchpoint.bizible_touchpoint_source,
@@ -452,6 +452,12 @@
       COALESCE(mart_crm_person_with_tp.account_groove_inferred_status,opp_base_with_batp.account_groove_inferred_status) AS account_groove_inferred_status,
   
   --Touchpoint Data
+      CASE
+        WHEN mart_crm_person_with_tp.touchpoint_type = 'Buyer Touchpoint'
+          THEN 'Buyer Touchpoint'
+        WHEN opp_base_with_batp.touchpoint_type = 'Attribution Touchpoint'
+          THEN 'Attribution Touchpoint'
+      END AS touchpoint_type,
       COALESCE(mart_crm_person_with_tp.touchpoint_offer_type_grouped,opp_base_with_batp.touchpoint_offer_type_grouped) AS touchpoint_offer_type_grouped, 
       COALESCE(mart_crm_person_with_tp.touchpoint_offer_type,opp_base_with_batp.touchpoint_offer_type) AS touchpoint_offer_type,
       opp_base_with_batp.touchpoint_offer_type_grouped AS opp_touchpoint_offer_type_grouped,

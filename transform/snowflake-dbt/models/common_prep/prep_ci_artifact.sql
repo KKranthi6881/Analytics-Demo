@@ -5,7 +5,8 @@
 
 {{ config({
     "materialized": "incremental",
-    "unique_key": "dim_ci_job_artifact_id"
+    "unique_key": "dim_ci_job_artifact_id",
+    "on_schema_change": "sync_all_columns"
     })
 }}
 
@@ -55,7 +56,8 @@
       ci_job_artifacts.project_id                           AS dim_project_id,
       IFNULL(dim_project.ultimate_parent_namespace_id, -1)  AS ultimate_parent_namespace_id,
       IFNULL(dim_namespace_agg.dim_plan_id, 34)             AS dim_plan_id,
-      file_type,
+      ci_job_artifacts.file_type,
+      ci_job_artifacts.size,
       ci_job_artifacts.created_at,
       ci_job_artifacts.updated_at,
       dim_date.date_id                                      AS created_date_id
@@ -73,7 +75,7 @@
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@chrissharp",
-    updated_by="@chrissharp",
+    updated_by="@pempey",
     created_date="2022-03-24",
-    updated_date="2024-10-17"
+    updated_date="2025-04-23"
 ) }}

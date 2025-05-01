@@ -3,11 +3,18 @@
 ) }}
 
 {{ simple_cte([
-    ('fct_crm_opportunity', 'fct_crm_opportunity'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
     ('fct_crm_person', 'fct_crm_person'),
     ('prep_date', 'prep_date'),
     ('prep_order_type', 'prep_order_type')
 ]) }}
+
+, fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+)
 
 , first_order_key AS (
 
@@ -18,16 +25,16 @@
 ), net_arr AS (
 
   SELECT
-    close_date_id                               AS actual_date_id,
-    close_date::DATE                            AS actual_date,
-    'Net ARR'                                   AS sales_funnel_kpi_name,
+    close_date_id                                 AS actual_date_id,
+    close_date::DATE                              AS actual_date,
+    'Net ARR'                                     AS sales_funnel_kpi_name,
 
     dim_crm_opportunity_id,
     dim_crm_account_id,
-    {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
+    {{ get_keyed_nulls('NULL') }}                 AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -42,26 +49,28 @@
     dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
     dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
 
-    NULL                                        AS email_hash,
+    NULL                                          AS email_hash,
     new_logo_count,
     net_arr
 
   FROM fct_crm_opportunity
-  WHERE fpa_master_bookings_flag = TRUE
+  INNER JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
 
 ), closed_deals AS (
 
   SELECT
-    close_date_id                               AS actual_date_id,
-    close_date::DATE                            AS actual_date,
-    'Deals'                                     AS sales_funnel_kpi_name,
+    close_date_id                                 AS actual_date_id,
+    close_date::DATE                              AS actual_date,
+    'Deals'                                       AS sales_funnel_kpi_name,
 
     dim_crm_opportunity_id,
     dim_crm_account_id,
-    {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
+    {{ get_keyed_nulls('NULL') }}                 AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -76,26 +85,28 @@
     dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
     dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
 
-    NULL AS email_hash,
+    NULL                                          AS email_hash,
     new_logo_count,
     net_arr
 
   FROM fct_crm_opportunity
-  WHERE fpa_master_bookings_flag = TRUE
+  INNER JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
 
 ), new_logos AS (
 
   SELECT
-    close_date_id                               AS actual_date_id,
-    close_date::DATE                            AS actual_date,
-    'New Logos'                                 AS sales_funnel_kpi_name,
+    close_date_id                                 AS actual_date_id,
+    close_date::DATE                              AS actual_date,
+    'New Logos'                                   AS sales_funnel_kpi_name,
 
     dim_crm_opportunity_id,
     dim_crm_account_id,
-    {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
+    {{ get_keyed_nulls('NULL') }}                 AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -110,26 +121,28 @@
     dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
     dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
 
-    NULL AS email_hash,
+    NULL                                          AS email_hash,
     new_logo_count,
     net_arr
 
   FROM fct_crm_opportunity
-  WHERE is_new_logo_first_order = TRUE
+  INNER JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.is_new_logo_first_order = TRUE
 
 ), saos AS (
 
   SELECT
-    sales_accepted_date_id                      AS actual_date_id,
-    sales_accepted_date::DATE                   AS actual_date,
-    'Stage 1 Opportunities'                     AS sales_funnel_kpi_name,
+    sales_accepted_date_id                        AS actual_date_id,
+    sales_accepted_date::DATE                     AS actual_date,
+    'Stage 1 Opportunities'                       AS sales_funnel_kpi_name,
 
     dim_crm_opportunity_id,
     dim_crm_account_id,
-    {{ get_keyed_nulls('NULL') }}               AS dim_crm_person_id,
+    {{ get_keyed_nulls('NULL') }}                 AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -144,25 +157,27 @@
     dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
     dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
 
-    NULL AS email_hash,
+    NULL                                          AS email_hash,
     new_logo_count,
     net_arr
   FROM fct_crm_opportunity
-  WHERE is_sao = TRUE
+  INNER JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.is_sao = TRUE
 
 ), pipeline_created AS (
 
   SELECT
-    arr_created_date_id                        AS actual_date_id,
-    arr_created_date::DATE                     AS actual_date,
-    'Net ARR Pipeline Created'                 AS sales_funnel_kpi_name,
+    arr_created_date_id                           AS actual_date_id,
+    arr_created_date::DATE                        AS actual_date,
+    'Net ARR Pipeline Created'                    AS sales_funnel_kpi_name,
 
     dim_crm_opportunity_id,
     dim_crm_account_id,
-    {{ get_keyed_nulls('NULL') }}              AS dim_crm_person_id,
+    {{ get_keyed_nulls('NULL') }}                 AS dim_crm_person_id,
 
     dim_order_type_id,
-    dim_sales_qualified_source_id,
+    dim_sales_qualified_source_id_simplified      AS dim_sales_qualified_source_id,
 
     dim_crm_current_account_set_hierarchy_sk      AS dim_hierarchy_sk,
     dim_crm_current_account_set_business_unit_id  AS dim_business_unit_id,
@@ -177,21 +192,23 @@
     dim_crm_current_account_set_role_level_4_id   AS dim_role_level_4_id,
     dim_crm_current_account_set_role_level_5_id   AS dim_role_level_5_id,
 
-    NULL                                      AS email_hash,
+    NULL                                          AS email_hash,
     new_logo_count,
     net_arr
   FROM fct_crm_opportunity
-  WHERE is_net_arr_pipeline_created = TRUE
+  INNER JOIN dim_crm_opportunity_flags
+    ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
+  WHERE dim_crm_opportunity_flags.is_net_arr_pipeline_created = TRUE
     AND arr_created_date IS NOT NULL
 
 ), mqls AS (
 
   SELECT
-    mql_date_first_pt_id                      AS actual_date_id,
-    prep_date.date_actual                     AS actual_date,
-    'MQL'                                     AS sales_funnel_kpi_name,
+    mql_date_first_pt_id                         AS actual_date_id,
+    prep_date.date_actual                        AS actual_date,
+    'MQL'                                        AS sales_funnel_kpi_name,
 
-    {{ get_keyed_nulls('NULL') }}             AS dim_crm_opportunity_id,
+    {{ get_keyed_nulls('NULL') }}                AS dim_crm_opportunity_id,
     dim_crm_account_id,
     dim_crm_person_id,
 
@@ -213,8 +230,8 @@
     {{ get_keyed_nulls('NULL') }}                AS dim_role_level_5_id,
 
     email_hash,
-    NULL                                      AS new_logo_count,
-    NULL                                      AS net_arr
+    NULL                                         AS new_logo_count,
+    NULL                                         AS net_arr
   FROM fct_crm_person
   LEFT JOIN prep_date
     ON fct_crm_person.mql_date_first_pt_id = prep_date.date_id
@@ -224,17 +241,17 @@
 ), trials AS (
 
   SELECT
-    created_date_pt_id                        AS actual_date_id,
-    prep_date.date_actual                     AS actual_date,
-    'Trials'                                  AS sales_funnel_kpi_name,
+    created_date_pt_id                           AS actual_date_id,
+    prep_date.date_actual                        AS actual_date,
+    'Trials'                                     AS sales_funnel_kpi_name,
 
-    {{ get_keyed_nulls('NULL') }}             AS dim_crm_opportunity_id,
+    {{ get_keyed_nulls('NULL') }}                AS dim_crm_opportunity_id,
     dim_crm_account_id,
     dim_crm_person_id,
 
     -- we need to add the order_type key for first order because fct_sales_funnel_target has first order for all MQL targets
     first_order_key.dim_order_type_id,
-    {{ get_keyed_nulls('NULL') }}             AS dim_sales_qualified_source_id,
+    {{ get_keyed_nulls('NULL') }}                AS dim_sales_qualified_source_id,
 
     dim_account_demographics_hierarchy_sk,
     {{ get_keyed_nulls('NULL') }}                AS dim_crm_user_business_unit_id,
@@ -250,8 +267,8 @@
     {{ get_keyed_nulls('NULL') }}                AS dim_role_level_5_id,
 
     email_hash,
-    NULL                                      AS new_logo_count,
-    NULL                                      AS net_arr
+    NULL                                         AS new_logo_count,
+    NULL                                         AS net_arr
   FROM fct_crm_person
   LEFT JOIN prep_date
     ON fct_crm_person.created_date_pt_id = prep_date.date_id
@@ -296,8 +313,12 @@
 )
 
 SELECT
-  {{ dbt_utils.generate_surrogate_key(['metrics.actual_date_id', 'metrics.sales_funnel_kpi_name', 'metrics.dim_crm_opportunity_id', 'metrics.dim_crm_person_id']) }} AS sales_funnel_actual_sk,
-  {{ dbt_utils.generate_surrogate_key(['metrics.sales_funnel_kpi_name'])}} AS dim_sales_funnel_kpi_sk,
+  {{ dbt_utils.generate_surrogate_key([
+      'metrics.actual_date_id', 
+      'metrics.sales_funnel_kpi_name', 
+      'metrics.dim_crm_opportunity_id', 
+      'metrics.dim_crm_person_id']) }}                                      AS sales_funnel_actual_sk,
+  {{ dbt_utils.generate_surrogate_key(['metrics.sales_funnel_kpi_name'])}}  AS dim_sales_funnel_kpi_sk,
   metrics.actual_date_id,
   metrics.actual_date,
   metrics.sales_funnel_kpi_name,
@@ -306,7 +327,7 @@ SELECT
   metrics.dim_crm_person_id,
   metrics.dim_order_type_id,
   metrics.dim_sales_qualified_source_id,
-  {{ get_keyed_nulls('metrics.dim_hierarchy_sk') }} AS dim_hierarchy_sk,
+  {{ get_keyed_nulls('metrics.dim_hierarchy_sk') }}                         AS dim_hierarchy_sk,
   metrics.dim_business_unit_id,
   metrics.dim_sales_segment_id,
   metrics.dim_geo_id,

@@ -7,29 +7,28 @@ from airflow import DAG
 from airflow.operators.dummy_operator import DummyOperator
 from airflow_utils import (
     generate_namespace_task,
-    service_ping_dag_config,
     service_ping_default_args,
 )
 
-metrics_type = "internal_events_namespace_metrics"
-config = service_ping_dag_config[metrics_type]
-NUMBER_OF_TASKS = config["NUMBER_OF_TASKS"]
+task_name = "internal-events-namespace-metrics-chunk"
+NUMBER_OF_TASKS = 30
 
 dag = DAG(
-    config["DAG_NAME"],
+    "service_ping_internal_events_namespace_metrics",
     default_args=service_ping_default_args,
     concurrency=5,
-    description=config["DAG_DESCRIPTION"],
+    description="This DAG run to calculate metrics: Internal events namespace metrics",
     schedule_interval="0 9 * * 1",
     catchup=False,
 )
 
-dummy_start = DummyOperator(task_id=f"start_{config['task_name']}", dag=dag)
+dummy_start = DummyOperator(task_id=f"start_{task_name}", dag=dag)
 
 for i in range(1, NUMBER_OF_TASKS + 1):
     dummy_start >> generate_namespace_task(
-        metrics_type=metrics_type,
         dag=dag,
+        metrics_type="internal_events_namespace_metrics",
         current_chunk=i,
         number_of_tasks=NUMBER_OF_TASKS,
+        task_name=task_name,
     )

@@ -25,6 +25,8 @@ models:
           - not_null
       - name: oldest_subscription_in_cohort
       - name: subscription_lineage
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
       - name: arr_month
         data_tests:
           - not_null
@@ -77,6 +79,8 @@ models:
         description: '{{ doc("is_licensed_user_add_on") }}'
       - name: is_arpu
         description: Flag to identify what counts towards Annual Revenue Per User (ARPU). It works by excluding `Storage` product_tier and `EDU` product_rate_plan.
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
       - name: dim_charge_id
         description: Unique identifier for a rate plan charge in Zuora. Can be joined to dim_charge.
       - name: product_deployment_type
@@ -85,6 +89,8 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
   - name: mart_arr_jihu
     description: '{{ doc("mart_arr_jihu") }}'
@@ -152,6 +158,13 @@ models:
         description: '{{ doc("mart_arr_col_quarters_since_parent_cohort_start") }}'
       - name: dim_subscription_id
       - name: dim_subscription_id_original
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
+      - name: product_rate_plan_category
+        description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+
 
   - name: mart_arr_snapshot_bottom_up
     description: Daily snapshots of MRR/ARR by month values per customer, subscription and product. Built using the snapshotted source tables.
@@ -349,6 +362,8 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
 
 
   - name: mart_crm_account
@@ -490,6 +505,8 @@ models:
         description: A visual representation of the Propensity to Purchase score
       - name: pubsec_type
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
+      - name: is_base_prospect_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
 
   - name: mart_crm_opportunity
     description:  >-
@@ -501,10 +518,359 @@ models:
             - not_null
             - unique
         tags: ["tdf", "mart", "sales_funnel"]
+        description: '{{ doc("dim_crm_opportunity_id") }}'
+      - name: merged_crm_opportunity_id
+        description: '{{ doc("merged_crm_opportunity_id") }}'
+      - name: duplicate_opportunity_id
+        description: '{{ doc("duplicate_opportunity_id") }}'
+      - name: dim_crm_user_hierarchy_sk
+        description: '{{ doc("dim_crm_user_hierarchy_sk") }}'
+      - name: dim_crm_user_id
+        description: '{{ doc("dim_crm_user_id") }}'
+      - name: owner_id
+        description: '{{ doc("owner_id") }}'
+      - name: opportunity_owner
+        description: '{{ doc("opportunity_owner") }}'
+      - name: crm_sales_dev_rep_id
+        description: '{{ doc("crm_sales_dev_rep_id") }}'
+      - name: crm_business_dev_rep_id
+        description: '{{ doc("crm_business_dev_rep_id") }}'
+      - name: record_type_id
+        description: '{{ doc("record_type_id") }}'
+      - name: ssp_id
+        description: '{{ doc("ssp_id") }}'
+      - name: ga_client_id
+        description: '{{ doc("ga_client_id") }}'
+      - name: contract_reset_opportunity_id
+        description: '{{ doc("contract_reset_opportunity_id") }}'
+      - name: invoice_number
+        description: '{{ doc("invoice_number") }}'
+      - name: opportunity_name
+        description: '{{ doc("opportunity_name") }}'
+      - name: forecast_category_name
+        description: '{{ doc("forecast_category_name") }}'
+      - name: opportunity_category
+        description: '{{ doc("opportunity_category") }}'
+      - name: tam_notes
+        description: '{{ doc("tam_notes") }}'
+      - name: opportunity_term
+        description: '{{ doc("opportunity_term") }}'
+      - name: growth_type
+        description: '{{ doc("sfdc_opportunity_growth_type") }}'
+      - name: deployment_preference
+        description: '{{ doc("deployment_preference") }}'
+      - name: record_type_name
+        description: '{{ doc("record_type_name") }}'
+      - name: qsr_status
+        description: '{{ doc("qsr_status") }}'
+      - name: startup_type
+        description: '{{ doc("startup_type") }}'
+      - name: next_steps
+        description: '{{ doc("next_steps") }}'
+      - name: competitors
+        description: '{{ doc("competitors") }}'
+      - name: solutions_to_be_replaced
+        description: '{{ doc("solutions_to_be_replaced") }}'
+      - name: professional_services_value
+        description: '{{ doc("professional_services_value") }}'
+      - name: edu_services_value
+        description: '{{ doc("edu_services_value") }}'
+      - name: investment_services_value
+        description: '{{ doc("investment_services_value") }}'
+      - name: primary_solution_architect
+        description: '{{ doc("primary_solution_architect") }}'
+      - name: product_category
+        description: '{{ doc("sfdc_opportunity_product_category") }}'
+      - name: product_details
+        description: '{{ doc("product_details") }}'
+      - name: products_purchased
+        description: '{{ doc("products_purchased") }}'
+      - name: opportunity_health
+        description: '{{ doc("opportunity_health") }}'
+      - name: manager_confidence
+        description: '{{ doc("manager_confidence") }}'
+      - name: reason_for_loss
+        description: '{{ doc("reason_for_loss") }}'
+      - name: reason_for_loss_details
+        description: '{{ doc("reason_for_loss_details") }}'
+      - name: reason_for_loss_staged
+        description: '{{ doc("reason_for_loss_staged") }}'
+      - name: reason_for_loss_calc
+        description: '{{ doc("reason_for_loss_calc") }}'
+      - name: downgrade_reason
+        description: '{{ doc("downgrade_reason") }}'
+      - name: churn_contraction_type
+        description: '{{ doc("churn_contraction_type") }}'
+      - name: churn_contraction_net_arr_bucket
+        description: '{{ doc("churn_contraction_net_arr_bucket") }}'
+      - name: auto_renewal_status
+        description: '{{ doc("auto_renewal_status") }}'
+      - name: renewal_risk_category
+        description: '{{ doc("renewal_risk_category") }}'
+      - name: renewal_swing_arr
+        description: '{{ doc("renewal_swing_arr") }}'
+      - name: renewal_manager
+        description: '{{ doc("renewal_manager") }}'
+      - name: renewal_forecast_health
+        description: '{{ doc("renewal_forecast_health") }}'
+      - name: is_won
+        description: '{{ doc("is_won") }}'
+      - name: is_closed
+        description: '{{ doc("is_closed") }}'
+      - name: is_lost
+        description: '{{ doc("is_lost") }}'
+      - name: is_open
+        description: '{{ doc("is_open") }}'
+      - name: is_active
+        description: '{{ doc("sfdc_opportunity_is_active") }}'
+      - name: is_stage_1_plus
+        description: '{{ doc("is_stage_1_plus") }}'
+      - name: is_stage_3_plus
+        description: '{{ doc("is_stage_3_plus") }}'
+      - name: is_stage_4_plus
+        description: '{{ doc("is_stage_4_plus") }}'
+      - name: is_closed_won
+        description: '{{ doc("is_closed_won") }}'
+      - name: is_edu_oss
+        description: '{{ doc("is_edu_oss") }}'
+      - name: is_ps_opp
+        description: '{{ doc("is_ps_opp") }}'
+      - name: is_public_sector_opp
+        description: '{{ doc("is_public_sector_opp") }}'
+      - name: is_sao
+        description: '{{ doc("is_sao") }}'
+      - name: is_new_logo_first_order
+        description: '{{ doc("is_new_logo_first_order") }}'
+      - name: is_renewal
+        description: '{{ doc("is_renewal") }}'
+      - name: is_refund
+        description: '{{ doc("is_refund") }}'
+      - name: is_web_portal_purchase
+        description: '{{ doc("is_web_portal_purchase") }}'
+      - name: is_registration_from_portal
+        description: '{{ doc("is_registration_from_portal") }}'
+      - name: is_credit
+        description: '{{ doc("is_credit") }}'
+      - name: is_downgrade
+        description: '{{ doc("is_downgrade") }}'
+      - name: is_contract_reset
+        description: '{{ doc("is_contract_reset") }}'
+      - name: fpa_master_bookings_flag
+        description: '{{ doc("fpa_master_bookings_flag") }}'
+      - name: is_net_arr_pipeline_created
+        description: '{{ doc("is_net_arr_pipeline_created") }}'
+      - name: is_net_arr_closed_deal
+        description: '{{ doc("is_net_arr_closed_deal") }}'
+      - name: is_booked_net_arr
+        description: '{{ doc("is_booked_net_arr") }}'
+      - name: is_win_rate_calc
+        description: '{{ doc("is_win_rate_calc") }}'
+      - name: is_risky
+        description: '{{ doc("is_risky") }}'
+      - name: critical_deal_flag
+        description: '{{ doc("critical_deal_flag") }}'
+      - name: valid_deal_count
+        description: '{{ doc("valid_deal_count") }}'
+      - name: is_abm_tier_sao
+        description: '{{ doc("is_abm_tier_sao") }}'
+      - name: is_abm_tier_closed_won
+        description: '{{ doc("is_abm_tier_closed_won") }}'
+      - name: is_deleted
+        description: '{{ doc("sfdc_opportunity_is_deleted") }}'
+      - name: is_duplicate
+        description: '{{ doc("sfdc_opportunity_is_duplicate") }}'
+      - name: is_excluded_from_pipeline_created
+        description: '{{ doc("is_excluded_from_pipeline_created") }}'
+      - name: is_comp_new_logo_override
+        description: '{{ doc("is_comp_new_logo_override") }}'
+      - name: is_eligible_open_pipeline
+        description: '{{ doc("is_eligible_open_pipeline") }}'
+      - name: is_eligible_asp_analysis
+        description: '{{ doc("is_eligible_asp_analysis") }}'
+      - name: is_eligible_age_analysis
+        description: '{{ doc("is_eligible_age_analysis") }}'
+      - name: is_eligible_churn_contraction
+        description: '{{ doc("is_eligible_churn_contraction") }}'
+      - name: competitors_other_flag
+        description: '{{ doc("competitors_other_flag") }}'
+      - name: competitors_gitlab_core_flag
+        description: '{{ doc("competitors_gitlab_core_flag") }}'
+      - name: competitors_none_flag
+        description: '{{ doc("competitors_none_flag") }}'
+      - name: competitors_github_enterprise_flag
+        description: '{{ doc("competitors_github_enterprise_flag") }}'
+      - name: competitors_bitbucket_server_flag
+        description: '{{ doc("competitors_bitbucket_server_flag") }}'
+      - name: competitors_unknown_flag
+        description: '{{ doc("competitors_unknown_flag") }}'
+      - name: competitors_github_flag
+        description: '{{ doc("competitors_github_flag") }}'
+      - name: competitors_gitlab_flag
+        description: '{{ doc("competitors_gitlab_flag") }}'
+      - name: competitors_jenkins_flag
+        description: '{{ doc("competitors_jenkins_flag") }}'
+      - name: competitors_azure_devops_flag
+        description: '{{ doc("competitors_azure_devops_flag") }}'
+      - name: competitors_svn_flag
+        description: '{{ doc("competitors_svn_flag") }}'
+      - name: competitors_bitbucket_flag
+        description: '{{ doc("competitors_bitbucket_flag") }}'
+      - name: competitors_atlassian_flag
+        description: '{{ doc("competitors_atlassian_flag") }}'
+      - name: competitors_perforce_flag
+        description: '{{ doc("competitors_perforce_flag") }}'
+      - name: competitors_visual_studio_flag
+        description: '{{ doc("competitors_visual_studio_flag") }}'
+      - name: competitors_azure_flag
+        description: '{{ doc("competitors_azure_flag") }}'
+      - name: competitors_amazon_code_commit_flag
+        description: '{{ doc("competitors_amazon_code_commit_flag") }}'
+      - name: competitors_circleci_flag
+        description: '{{ doc("competitors_circleci_flag") }}'
+      - name: competitors_bamboo_flag
+        description: '{{ doc("competitors_bamboo_flag") }}'
+      - name: competitors_aws_flag
+        description: '{{ doc("competitors_aws_flag") }}'
+      - name: opportunity_owner_role
+        description: '{{ doc("opportunity_owner_role") }}'
+      - name: opportunity_owner_manager
+        description: '{{ doc("opportunity_owner_manager") }}'
+      - name: opportunity_owner_department
+        description: '{{ doc("opportunity_owner_department") }}'
+      - name: opportunity_owner_title
+        description: '{{ doc("opportunity_owner_title") }}'
+      - name: sales_qualified_source_name
+        description: '{{ doc("sales_qualified_source_name") }}'
+      - name: sales_qualified_source_grouped
+        description: '{{ doc("sales_qualified_source_grouped") }}'
+      - name: sqs_bucket_engagement
+        description: '{{ doc("sfdc_opportunity_sqs_bucket_engagement") }}'
+      - name: sales_qualified_source_name_simplified
+        description: '{{ doc("sales_qualified_source_name_simplified") }}'
       - name: order_type
         description: '{{ doc("order_type") }}'
       - name: order_type_current
         description: '{{ doc("order_type_current") }}'
+      - name: order_type_grouped
+        description: '{{ doc("order_type_grouped") }}'
+      - name: dr_partner_engagement_name
+        description: '{{ doc("dr_partner_engagement_name") }}'
+      - name: dr_partner_deal_type
+        description: '{{ doc("dr_partner_deal_type") }}'
+      - name: dr_partner_engagement
+        description: '{{ doc("dr_partner_engagement") }}'
+      - name: dr_status
+        description: '{{ doc("dr_status") }}'
+      - name: dr_primary_registration
+        description: '{{ doc("dr_primary_registration") }}'
+      - name: dr_deal_id
+        description: '{{ doc("dr_deal_id") }}'
+      - name: aggregate_partner
+        description: '{{ doc("aggregate_partner") }}'
+      - name: calculated_partner_track
+        description: '{{ doc("calculated_partner_track") }}'
+      - name: partner_account
+        description: '{{ doc("partner_account") }}'
+      - name: partner_discount
+        description: '{{ doc("partner_discount") }}'
+      - name: partner_discount_calc
+        description: '{{ doc("partner_discount_calc") }}'
+      - name: partner_margin_percentage
+        description: '{{ doc("partner_margin_percentage") }}'
+      - name: partner_track
+        description: '{{ doc("partner_track") }}'
+      - name: platform_partner
+        description: '{{ doc("platform_partner") }}'
+      - name: resale_partner_track
+        description: '{{ doc("resale_partner_track") }}'
+      - name: resale_partner_name
+        description: '{{ doc("resale_partner_name") }}'
+      - name: fulfillment_partner
+        description: '{{ doc("fulfillment_partner") }}'
+      - name: influence_partner
+        description: '{{ doc("influence_partner") }}'
+      - name: distributor
+        description: '{{ doc("distributor") }}'
+      - name: fulfillment_partner_name
+        description: '{{ doc("fulfillment_partner_name") }}'
+      - name: partner_account_name
+        description: '{{ doc("partner_account_name") }}'
+      - name: partner_gitlab_program
+        description: '{{ doc("partner_gitlab_program") }}'
+      - name: alliance_type_name
+        description: '{{ doc("alliance_type_name") }}'
+      - name: alliance_type_short_name
+        description: '{{ doc("alliance_type_short_name") }}'
+      - name: sdr_or_bdr
+        description: '{{ doc("sdr_or_bdr") }}'
+      - name: iqm_submitted_by_role
+        description: '{{ doc("iqm_submitted_by_role") }}'
+      - name: sdr_pipeline_contribution
+        description: '{{ doc("sdr_pipeline_contribution") }}'
+      - name: channel_type_name
+        description: '{{ doc("channel_type_name") }}'
+      - name: deal_path_name
+        description: '{{ doc("deal_path_name") }}'
+      - name: opportunity_deal_size
+        description: '{{ doc("opportunity_deal_size") }}'
+      - name: deal_category
+        description: '{{ doc("deal_category") }}'
+      - name: deal_group
+        description: '{{ doc("deal_group") }}'
+      - name: deal_size
+        description: '{{ doc("deal_size") }}'
+      - name: calculated_deal_size
+        description: '{{ doc("calculated_deal_size") }}'
+      - name: deal_path_engagement
+        description: '{{ doc("deal_path_engagement") }}'
+      - name: stage_name
+        description: '{{ doc("sfdc_opportunity_stage_name") }}'
+      - name: stage_name_3plus
+        description: '{{ doc("stage_name_3plus") }}'
+      - name: stage_name_4plus
+        description: '{{ doc("stage_name_4plus") }}'
+      - name: stage_category
+        description: '{{ doc("stage_category") }}'
+      - name: days_in_0_pending_acceptance
+        description: '{{ doc("days_in_0_pending_acceptance") }}'
+      - name: days_in_1_discovery
+        description: '{{ doc("days_in_1_discovery") }}'
+      - name: days_in_2_scoping
+        description: '{{ doc("days_in_2_scoping") }}'
+      - name: days_in_3_technical_evaluation
+        description: '{{ doc("days_in_3_technical_evaluation") }}'
+      - name: days_in_4_proposal
+        description: '{{ doc("days_in_4_proposal") }}'
+      - name: days_in_5_negotiating
+        description: '{{ doc("days_in_5_negotiating") }}'
+      - name: days_in_stage
+        description: '{{ doc("days_in_stage") }}'
+      - name: calculated_age_in_days
+        description: '{{ doc("calculated_age_in_days") }}'
+      - name: days_in_sao
+        description: '{{ doc("days_in_sao") }}'
+      - name: days_since_last_activity
+        description: '{{ doc("days_since_last_activity") }}'
+      - name: first_order_open_1plus_pipeline
+        description: '{{ doc("first_order_open_1plus_pipeline") }}'
+      - name: first_order_open_3plus_pipeline
+        description: '{{ doc("first_order_open_3plus_pipeline") }}'
+      - name: first_order_open_4plus_pipeline
+        description: '{{ doc("first_order_open_4plus_pipeline") }}'
+      - name: first_order_pipeline_generated
+        description: '{{ doc("first_order_pipeline_generated") }}'
+      - name: first_order_bookings
+        description: '{{ doc("first_order_bookings") }}'
+      - name: first_order_open_1plus_saos
+        description: '{{ doc("first_order_open_1plus_saos") }}'
+      - name: first_order_open_3plus_saos
+        description: '{{ doc("first_order_open_3plus_saos") }}'
+      - name: first_order_open_4plus_saos
+        description: '{{ doc("first_order_open_4plus_saos") }}'
+      - name: first_order_saos_generated
+        description: '{{ doc("first_order_saos_generated") }}'
+      - name: first_order_booked_deals
+        description: '{{ doc("first_order_booked_deals") }}'
       - name: vsa_readout
         description: '{{ doc("vsa_readout") }}'
       - name: vsa_start_date_net_arr
@@ -531,27 +897,8 @@ models:
         description: '{{ doc("intended_product_tier") }}'
       - name: dim_parent_crm_opportunity_id
         description: '{{ doc("dim_parent_crm_opportunity_id") }}'
-      - name: next_steps
-        description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
-      - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
-      - name: qsr_status  
-        description: Quarterly Subscription Reconciliation status (Pending, failed, processed)
-      - name: manager_confidence
-      - name: renewal_risk_category
-        description: Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
-      - name: renewal_swing_arr
-        description: The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
-      - name: renewal_manager
-        description:  Renewals Manager supporting this Opportunity
-      - name: renewal_forecast_health
-        description: Red, Yellow, Green health rating based on the Net ARR field
-      - name: is_abm_tier_sao
-        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of SAO
-      - name: is_abm_tier_closed_won
-        description: A flag that indicates whether or not the opportunity's account was in an ABM Tier at the time of Closed Won
       - name: ptc_predicted_arr
         description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
       - name: ptc_predicted_renewal_risk_category
@@ -564,18 +911,8 @@ models:
         description: The net arr related to the Enterprise Agile Planning element of the opportunity.
       - name: duo_net_arr
         description: The net arr related to the GitLab Duo element of the opportunity.
-      - name: partner_margin_percentage
-        description: The percentage of the opportunity net arr to which the partner is entitled.
       - name: net_arr_stage_1
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
-      - name: valid_deal_count
-        description: A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
       - name: sales_dev_rep_user_role_level_1
         description: The Sales Dev Rep's role hierarchy level 1
       - name: sales_dev_rep_user_role_level_2
@@ -588,15 +925,18 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
-      - name: aggregate_partner
-        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-      - name: startup_type
-        description: Indicates what type of startup opportunity (Seed vs. Early Stage)
+      - name: is_compensation_target_account
+        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
+      - name: is_base_prospect_account
+        description: Boolean field to indicate if the account is a base prospect account in SFDC.
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
-      - name: number_of_sa_activity_tasks
-        description: Count of SFDC Tasks completed by Solutions Architects on a given Opportunity. 
+      - name: base_account_report_segment
+        description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+      - name: potential_seat_count
+        description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
 
+    
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
     columns:
@@ -704,7 +1044,7 @@ models:
       - name: next_steps
         description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
       - name: auto_renewal_status
-        descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+        description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
       - name: qsr_status  
@@ -859,6 +1199,8 @@ models:
       - name: fiscal_year
       - name: subscription_start_month
       - name: subscription_end_month
+      - name: dim_crm_opportunity_id
+        description: opportunity_id related to the given subscription version
       - name: sold_to_country
       - name: billing_account_number
       - name: ssp_channel
@@ -942,6 +1284,11 @@ models:
         description: Categorizes Zuora products as either Add On Services or Base Products
       - name: product_rate_plan_category
         description: On created opportunities (Web store/Sales assisted), the Product category field is be populated at the Rate plan level in Salesforce. Aides identification of Agile Planning and Duo Pro SKUs, flowing from salesforce.
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
+
 
   - name: mart_targets_actuals_7th_day_weekly_snapshot
     columns: 
@@ -954,6 +1301,7 @@ models:
               field: targets_actuals_weekly_snapshot_pk
 
   - name: mart_crm_opportunity_7th_day_weekly_snapshot
+    description: mart model derived from `fct_targets_actuals_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
@@ -964,6 +1312,7 @@ models:
               to: ref('fct_crm_opportunity_7th_day_weekly_snapshot')
               field: crm_opportunity_snapshot_id
   - name: mart_crm_opportunity_7th_day_weekly_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_weekly_snapshot_aggregate_pk
         data_tests:
@@ -974,6 +1323,7 @@ models:
               field: opportunity_weekly_snapshot_aggregate_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate
+    description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
     columns:
       - name: opportunity_daily_snapshot_aggregate_pk
         data_tests:
@@ -1053,4 +1403,14 @@ models:
       - name: opportunity_owner_manager_email
       - name: opportunity_owner_3rd_line_manager_email
       - name: opportunity_owner_4th_line_manager_email
+      - name: is_oss_or_edu_rate_plan
+        description: boolean field indicating edu or oss rate plan
+      - name: is_landed_arr_first_order
+        description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
+
+  - name: mart_crm_opportunity_snapshot_vs_live
+    description: mart model combining live `mart_crm_opportunity` and `mart_crm_opportunity_daily_snapshot`. You can compare attributes of each `dim_crm_opportunity_id` between live and snapshot models on a given `snapshot_date`.
+
+  - name: mart_retention_parent_account_snapshot_model
+    description: This is an incremental snapshot model of customer retention data, tracking changes over time at the parent account level for each subscription and product per month. It joins a date dimension table with a base retention table to create a historical spine, ensuring each record is valid for specific time periods starting from March 2020.

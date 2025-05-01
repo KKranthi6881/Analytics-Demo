@@ -996,13 +996,6 @@ A table to show the ramps booked - union of the legacy and new ramp structure.
     Objective: Provide daily repository storage usage data by pl_category for cost analysis and reporting.
     Granularity: Daily
     Inputs: GitLab API: repository storage usage per day and per namespace plan type
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    snapshot_day: date - Date of the snapshot
-    finance_pl_category: varchar - Profit & Loss category
-    repo_size_gb: float - Repository size in GB
-    percent_repo_size_gb: float - Percentage of repository size
 
 {% enddocs %}
 
@@ -1014,13 +1007,6 @@ A table to show the ramps booked - union of the legacy and new ramp structure.
     Objective: Provide daily container registry usage data by pl_category for cost analysis and reporting.
     Granularity: Daily
     Inputs: GitLab API: Container registry usage per namespace per day
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    snapshot_day: date - Date of the snapshot
-    finance_pl_category: varchar - Profit & Loss category
-    container_registry_gb: float - Container registry size in GB
-    percent_container_registry_size: float - Percentage of container registry size
 
 {% enddocs %}
 
@@ -1032,14 +1018,6 @@ A table to show the ramps booked - union of the legacy and new ramp structure.
     Objective: Provide daily CI runner usage data by pl_category for cost analysis and reporting.
     Granularity: Daily
     Inputs: GitLab API: ci_minutes consumption per type of customer and plan over time
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    reporting_day: date - Date of the report
-    mapping: varchar - Mapping data
-    finance_pl_category: varchar - Profit & Loss category
-    total_ci_minutes: number - Total CI minutes used
-    pct_ci_minutes: number - Percentage of CI minutes used
 
 {% enddocs %}
 
@@ -1051,12 +1029,82 @@ A table to show the ramps booked - union of the legacy and new ramp structure.
     Objective: Provide daily build artifacts usage data by pl_category for cost analysis and reporting.
     Granularity: Daily
     Inputs: GitLab Storage per namespace statistics, namespace_pl_daily
-    Accuracy rating: Very High
-    Completeness rating: Very High
 
-    snapshot_day: date - Date of the snapshot
-    finance_pl_category: varchar - Profit & Loss category
-    build_artifacts_gb: float - Build artifacts size in GB
-    percent_build_artifacts_size: float - Percentage of build artifacts size
+{% enddocs %}
+
+{% docs prep_gitlab_dotcom_project_statistics_daily_snapshot %}
+
+Daily snapshot of statitics related to a GitLab project
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_attribute_ratio_daily %}
+
+**prep_gcp_billing_attribute_daily**
+
+    Mission: Map daily GCP Billing attributes (folder/project/etc.) to Profit & Loss categories.
+    Objective: Provide daily GCP attributes by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: Seed files mapping GCP attributes to P&L categories
+
+{% enddocs %}
+
+{% docs prep_haproxy_ratio_daily %}
+
+**prep_haproxy_ratio_daily**
+
+    Mission: Map daily HAProxy usage to Profit & Loss categories.
+    Objective: Provide daily HAProxy usage by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: Mimir logging of egress bytes
+
+{% enddocs %}
+
+{% docs prep_pubsub_ratio_daily %}
+
+**prep_pubsub_ratio_daily**
+
+    Mission: Map daily PubSub usage to Profit & Loss categories.
+    Objective: Provide daily PubSub usage by pl_category for cost analysis and reporting.
+    Granularity: Daily
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_credit %}
+
+Credits associated with a GCP Billing line item. These will be combined with the costs before credits to undestand the net cost of a line item.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_project_ancestry %}
+
+Hierarchical resource information for each GCP project.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_project_full_path %}
+
+A full path for each GCP project calculated from the project's ancestors on a given day.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_resource_label %}
+
+Labels (key/value pairs) associated with a GCP project.
+
+{% enddocs %}
+
+
+
+{% docs prep_resource_milestone %}
+
+This model captures events related to milestone assignments for issues and merge requests in GitLab. It extracts and transforms data from resource_milestone_events and joins with related dimensions such as projects, issues, and merge requests. The model includes important metadata about who performed the milestone assignment action and when it occurred. This serves as a foundation for analyses of project planning, milestone utilization, and release management processes.
+
+{% enddocs %}
+
+
+{% docs prep_epic_issue %}
+
+This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
 
 {% enddocs %}

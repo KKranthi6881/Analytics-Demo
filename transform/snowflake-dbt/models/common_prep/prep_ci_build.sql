@@ -176,7 +176,8 @@ renamed AS (
         THEN 'sast'
       WHEN gitlab_dotcom_ci_builds_source.ci_build_name LIKE '%secret_detection%'
         THEN 'secret_detection'
-    END                                                                                                                     AS secure_ci_build_type
+    END                                                                                                                     AS secure_ci_build_type,
+    gitlab_dotcom_ci_builds_source.scheduling_type                                                                          AS scheduling_type
 
   FROM gitlab_dotcom_ci_builds_source
   LEFT JOIN prep_project

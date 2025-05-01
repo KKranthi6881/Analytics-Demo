@@ -167,7 +167,7 @@ gitlab-org/security-products/demos/pmd,25582534
 gitlab-org/security-products/demos/socket-io,25582535
 gitlab-org/security-products/demos/spring-framework,25582562
 gitlab-com/gl-security/product-security/inventory,26580586
-gitlab-com/gl-security/product-security/vulnerability-management-internal,56897439
+gitlab-com/gl-security/product-security/vulnerability-management/vulnerability-management-internal/aws-inspector-vulnerabilities,56897439
 gitlab-org/opstrace/cortex-operator,32304444
 gitlab-com/gl-security/security-assurance/team-security-dedicated-compliance/team-files,35717415
 gitlab-org/plan-stage/frontend-engineers/test-project,37633363

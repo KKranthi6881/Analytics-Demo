@@ -100,8 +100,6 @@ combined_touchpoints AS (
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_budget']::VARCHAR      AS bizible_landing_page_utm_budget,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_allptnr']::VARCHAR     AS bizible_landing_page_utm_allptnr,
     PARSE_URL(bizible_landing_page_raw)['parameters']['utm_partnerid']::VARCHAR   AS bizible_landing_page_utm_partnerid,
-    -- UTM Budget pre-FY25 UTM Update
-    PARSE_URL(bizible_landing_page_raw)['parameters']['utm_budget']::VARCHAR      AS bizible_landing_page_utm_budget,
     --UTMs not captured by the Bizible - Form Page
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_campaign']::VARCHAR        AS bizible_form_page_utm_campaign,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_medium']::VARCHAR          AS bizible_form_page_utm_medium,
@@ -110,9 +108,6 @@ combined_touchpoints AS (
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_budget']::VARCHAR          AS bizible_form_page_utm_budget,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_allptnr']::VARCHAR         AS bizible_form_page_utm_allptnr,
     PARSE_URL(bizible_form_url_raw)['parameters']['utm_partnerid']::VARCHAR       AS bizible_form_page_utm_partnerid,
-    -- UTM Budget pre-FY25 UTM Update
-    PARSE_URL(bizible_form_url_raw)['parameters']['utm_budget']::VARCHAR          AS bizible_form_page_utm_budget,
-
     --Final UTM Parameters
     COALESCE(bizible_landing_page_utm_campaign, bizible_form_page_utm_campaign)   AS utm_campaign,
     COALESCE(bizible_landing_page_utm_medium, bizible_form_page_utm_medium)       AS utm_medium,
@@ -122,9 +117,6 @@ combined_touchpoints AS (
     COALESCE(bizible_landing_page_utm_allptnr, bizible_form_page_utm_allptnr)     AS utm_allptnr,
     COALESCE(bizible_landing_page_utm_partnerid, bizible_form_page_utm_partnerid) AS utm_partnerid,
 
-
-
-    
     -- new utm parsing
     {{ utm_campaign_parsing('utm_campaign') }}
     {{ utm_content_parsing('utm_content') }}

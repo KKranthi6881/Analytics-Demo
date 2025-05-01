@@ -1,5 +1,5 @@
 {{ config({
-    "tags": ["true_up"]
+        "materialized": "table",
     })
 }}
 

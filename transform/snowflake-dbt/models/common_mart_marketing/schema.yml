@@ -235,7 +235,7 @@ models:
           data_tests:
               - not_null
               - unique
-          tags: ["tdf", "mart", "sales_funnel"]
+          tags: ["tdf"]
         - name: sdr_sales_segment
           description: Sales segment of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
         - name: sdr_region

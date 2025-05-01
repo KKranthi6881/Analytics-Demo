@@ -2853,6 +2853,12 @@ Enablement type (`add_on` or `tier`) for the namespace that allow the user to us
 
 {% enddocs %}
 
+{% docs unique_instance_id %}
+
+Unique ID of the GitLab instance, updated to ensure uniqueness
+
+{% enddocs %}
+
 {% docs model_provider %}
 
 Source of the model (Amazon Q, self-hosted, etc.)

@@ -69,7 +69,11 @@
           
         {% for qualified_name in value_list['TABLE_SCHEMA'] -%} 
 
-            {%- set partition_relation = ref(table_name).replace_path(database=database, schema=qualified_name|lower) -%}
+            {% if qualified_name|lower == current_relation.schema|lower %}
+              {% set partition_relation = current_relation %}
+            {% else %}
+              {%- set partition_relation = current_relation.replace_path(database=database, schema=qualified_name|lower) -%}
+            {% endif %}
 
             {%- set schema_changes =  check_for_schema_changes(current_relation, partition_relation) -%}
 

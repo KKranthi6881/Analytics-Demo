@@ -35,4 +35,5 @@ SELECT *
 FROM renamed
 QUALIFY ROW_NUMBER() OVER (
   PARTITION BY campaign_id, campaign_updated_at
+  ORDER BY _fivetran_synced DESC
 ) = 1

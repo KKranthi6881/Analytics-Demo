@@ -29,16 +29,10 @@ renamed AS (
     video_brand_safety_suitability::VARCHAR AS campaign_video_brand_safety_suitability,
     _fivetran_synced::TIMESTAMP AS _fivetran_synced
   FROM source
-),
-
-dedupe AS (
-
- SELECT *
- FROM renamed
- QUALIFY COUNT(*) OVER (PARTITION BY campaign_id, campaign_updated_at) > 1
 )
 
 SELECT *
-FROM dedupe
-
-
+FROM renamed
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY campaign_id, campaign_updated_at
+) = 1

@@ -305,7 +305,7 @@ joined AS (
 
     COALESCE(
       zuora_base.dim_namespace_id,
-      prep_add_on_assignment_license_billable_user.dim_namespace_id
+      prep_add_on_assignment_license_billable_user.dim_namespace_id,
       saas_subscriptions.dim_namespace_id
     )::INT                                                                     AS dim_namespace_id,
 

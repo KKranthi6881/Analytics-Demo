@@ -98,6 +98,10 @@
             {%- endif -%} 
 
             {%- set columns_without_exclusions = columns_without_exclusions  | join(', ') -%}
+
+            {% if columns_without_exclusions|length == 0 %}
+              {{ exceptions.raise_compiler_error("No columns found for relation: " ~ partition_relation) }}
+            {% endif %}
               
               SELECT {{columns_without_exclusions}}
               FROM {{ partition_relation }}

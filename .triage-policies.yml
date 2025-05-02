@@ -22,7 +22,7 @@ resource_rules:
 
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            work_category_labels = issue_labels.select { |label| label.start_with?('work category::') }
+            work_category_labels = issue_labels.select { |label| label.start_with?('work_category::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
@@ -97,7 +97,7 @@ resource_rules:
 
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            work_category_labels = issue_labels.select { |label| label.start_with?('work category::') }
+            work_category_labels = issue_labels.select { |label| label.start_with?('work_category::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 
@@ -140,7 +140,7 @@ resource_rules:
             
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            work_category_labels = issue_labels.select { |label| label.start_with?('work category::') }
+            work_category_labels = issue_labels.select { |label| label.start_with?('work_category::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
             
@@ -178,7 +178,7 @@ resource_rules:
 
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
-            work_category_labels = issue_labels.select { |label| label.start_with?('work category::') }
+            work_category_labels = issue_labels.select { |label| label.start_with?('work_category::') }
             champion_labels = issue_labels.select { |label| label.start_with?('champion::') }
             workflow_labels = issue_labels.select { |label| label.start_with?('workflow::') }
 

@@ -522,7 +522,7 @@
   FROM mart_crm_person
   FULL JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
-    OR 
+    AND
     -- Filter to reduce data source size to be accurate from FY24+ 
     (mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
     mart_crm_person.mql_date_first_pt >= {{ min_date }} )

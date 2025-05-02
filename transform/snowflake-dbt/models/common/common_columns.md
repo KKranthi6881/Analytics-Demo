@@ -2855,7 +2855,7 @@ Enablement type (`add_on` or `tier`) for the namespace that allow the user to us
 
 {% docs unique_instance_id %}
 
-Unique ID of the GitLab instance, updated to ensure uniqueness
+[Unique ID of the GitLab instance](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/settings/unique_instance_id.yml), updated to ensure uniqueness
 
 {% enddocs %}
 

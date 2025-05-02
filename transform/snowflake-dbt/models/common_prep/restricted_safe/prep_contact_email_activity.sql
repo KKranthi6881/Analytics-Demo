@@ -507,12 +507,12 @@ final AS (
             THEN gainsight_emails.batch_name 
           WHEN zendesk_emails.email_subject_line  IS NOT NULL
             THEN zendesk_emails.email_subject_line 
-        END AS email_subject_line,
--- marketo_emails.campaign_id                                                                                                                                                                                  AS marketo_campaign_id,                                                                                                                                                                         AS marketo_email_name,
+        END AS email_subject_line
+-- marketo_emails.campaign_id
 -- marketo_emails.marketo_email_id,
--- gainsight_emails.template_id                                                                                                                                                                                AS gainsight_template_id,
--- gainsight_emails.template_name                                                                                                                                                                              AS gainsight_template_name,                                                                                                                                                                         AS zendesk_email_subject_line,
--- zendesk_emails.from_email                                                                                                                                                                                   AS zendesk_from_email
+-- gainsight_emails.template_id,
+-- gainsight_emails.template_name,
+-- zendesk_emails.from_email 
   FROM combined_emails
   LEFT JOIN marketo_emails
     ON combined_emails.source_system = marketo_emails.source_system

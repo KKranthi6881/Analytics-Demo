@@ -11,8 +11,25 @@
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
     ('dim_date', 'dim_date'),
     ('prep_trial', 'prep_trial'),
-    ('prep_subscription', 'prep_subscription')
+    ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
+    ('prep_subscription', 'prep_subscription'),
+    ('prep_product_detail', 'prep_product_detail')
 ])}},
+
+namespace_subscription_mapping AS (
+
+    SELECT 
+      map_namespace_subscription_product.*,
+      prep_subscription.subscription_name,
+      prep_product_detail.dim_product_tier_id,
+      prep_product_detail.assignable_feature_set
+    FROM map_namespace_subscription_product
+    LEFT JOIN prep_subscription
+      ON map_namespace_subscription_product.dim_subscription_id = prep_subscription.dim_subscription_id
+    LEFT JOIN prep_product_detail
+      ON map_namespace_subscription_product.dim_product_detail_id = prep_product_detail.dim_product_detail_id
+
+), 
 
 dotcom_add_on_purchases AS (
 
@@ -22,6 +39,7 @@ dotcom_add_on_purchases AS (
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.quantity,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.created_at,
+    gitlab_dotcom_subscription_add_on_purchases_snapshots_base.purchase_xid,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_purchase_date,
     gitlab_dotcom_subscription_add_on_purchases_snapshots_base.corrected_expires_on_date,
     CASE 
@@ -30,16 +48,9 @@ dotcom_add_on_purchases AS (
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000035
         THEN 'Duo Enterprise'
     END                                                               AS assignable_feature_set,
-    'GitLab.com'                                                      AS product_deployment_type,
-    prep_subscription.dim_subscription_id,
-    prep_trial.trial_pk
+    'GitLab.com'                                                      AS product_deployment_type
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base
   -- get the most recent record for each namespace/subscription combination.
-  LEFT JOIN prep_subscription
-    ON gitlab_dotcom_subscription_add_on_purchases_snapshots_base.purchase_xid = prep_subscription.subscription_name
-  LEFT JOIN prep_trial
-    ON SPLIT_PART(gitlab_dotcom_subscription_add_on_purchases_snapshots_base.purchase_xid, '-', -1)::VARCHAR = prep_trial.internal_order_id::VARCHAR
-      AND assignable_feature_set = prep_trial.trial_type_name
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       gitlab_dotcom_subscription_add_on_purchases_snapshots_base.namespace_id,
@@ -70,8 +81,6 @@ dotcom_add_on_assignments AS (
   SELECT
     DISTINCT -- Unique assignments per namespace_id
     gitlab_dotcom_memberships.namespace_id,
-    dotcom_add_on_purchases.dim_subscription_id,
-    dotcom_add_on_purchases.trial_pk,
     gitlab_dotcom_subscription_user_add_on_assignments.add_on_purchase_id,
     gitlab_dotcom_subscription_user_add_on_assignments.user_id,
     gitlab_dotcom_subscription_user_add_on_assignments.created_at,
@@ -106,8 +115,7 @@ dotcom_add_on_daily_purchases_assignments AS (
   SELECT
     -- Use COALESCE to handle cases where assignments might be NULL
     COALESCE(dotcom_add_on_assignments.namespace_id, dotcom_add_on_purchases.namespace_id)                AS namespace_id,
-    COALESCE(dotcom_add_on_assignments.dim_subscription_id, dotcom_add_on_purchases.dim_subscription_id)  AS dim_subscription_id,
-    COALESCE(dotcom_add_on_assignments.trial_pk, dotcom_add_on_purchases.trial_pk)                        AS trial_pk,
+    dotcom_add_on_purchases.purchase_xid,
     dim_date.date_day,
     dotcom_add_on_purchases.subscription_add_on_id,
     dotcom_add_on_purchases.product_deployment_type,
@@ -132,8 +140,6 @@ dotcom_add_on_daily_purchases_assignments AS (
   LEFT OUTER JOIN dotcom_add_on_assignments
     ON dotcom_add_on_assignments.namespace_id = dotcom_add_on_purchases.namespace_id
       AND dotcom_add_on_assignments.add_on_purchase_id = dotcom_add_on_purchases.id
-      AND IFNULL(dotcom_add_on_assignments.dim_subscription_id,'-1') = IFNULL(dotcom_add_on_purchases.dim_subscription_id,'-1')
-      AND IFNULL(dotcom_add_on_assignments.trial_pk,'-1') = IFNULL(dotcom_add_on_purchases.trial_pk,'-1')
   CROSS JOIN dim_date
   WHERE 
     -- Main date range: from purchase date to expiration date (or current date if no expiration)
@@ -147,18 +153,26 @@ dotcom_assignment_base AS (
 
   SELECT
     -- Compared to the FulfillmentProvisionGitLab_comDuoProSeatAdoption Dashboard this logic contains upgrades/downgrades from Duo Pro and has all the inactive susbcriptions (records which have an expires_on > CURRENT_DATE())
-    date_day::DATE                                                    AS report_date,
-    namespace_id::INT                                                 AS dim_namespace_id,
-    dim_subscription_id,
-    trial_pk,
-    product_deployment_type,
-    assignable_feature_set,
+    dotcom_add_on_daily_purchases_assignments.date_day::DATE                                                    AS report_date,
+    dotcom_add_on_daily_purchases_assignments.namespace_id::INT                                                 AS dim_namespace_id,
+    namespace_subscription_mapping.dim_subscription_id,
+    prep_trial.trial_pk,
+    namespace_subscription_mapping.dim_product_tier_id,
+    dotcom_add_on_daily_purchases_assignments.product_deployment_type,
+    dotcom_add_on_daily_purchases_assignments.assignable_feature_set,
     -- MAX is used here to select the non-NULL value for each product type (Duo Pro or Duo Enterprise) within each namespace and date group.
-    MAX(purchased_seats)                                              AS license_users,
-    MAX(assigned_seats)                                               AS billable_users
+    MAX(dotcom_add_on_daily_purchases_assignments.purchased_seats)                                              AS license_users,
+    MAX(dotcom_add_on_daily_purchases_assignments.assigned_seats)                                               AS billable_users
   FROM dotcom_add_on_daily_purchases_assignments
   -- Exclude assignment records where subscription_add_on_id is null because either the associated purchase got filtered in the dotcom_add_on_purchases CTE due to the purchase_xid criteria but dotcom_add_on_assignments has data because the ID for the other purchase was same 
   -- OR the subscription was upgraded, but no new assignment record was created after the upgrade date. This prevents attributing old assignments to a new subscription type.
+  LEFT JOIN namespace_subscription_mapping
+    ON dotcom_add_on_daily_purchases_assignments.purchase_xid = namespace_subscription_mapping.subscription_name
+      AND dotcom_add_on_daily_purchases_assignments.date_day = namespace_subscription_mapping.date_actual
+        AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set = namespace_subscription_mapping.assignable_feature_set
+  LEFT JOIN prep_trial
+    ON SPLIT_PART(dotcom_add_on_daily_purchases_assignments.purchase_xid, '-', -1)::VARCHAR = prep_trial.internal_order_id::VARCHAR
+      AND dotcom_add_on_daily_purchases_assignments.assignable_feature_set = prep_trial.trial_type_name
   WHERE subscription_add_on_id IS NOT NULL
   GROUP BY ALL
 

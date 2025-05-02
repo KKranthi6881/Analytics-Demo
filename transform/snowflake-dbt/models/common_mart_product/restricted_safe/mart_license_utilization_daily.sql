@@ -56,7 +56,7 @@ sm_dedicated_duo_trials AS (
 
 )
 
-joined AS (
+, joined AS (
 
   SELECT 
     fct_license_utilization.*,

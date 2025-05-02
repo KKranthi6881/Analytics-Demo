@@ -2,7 +2,26 @@
     materialized='table'
 ) }}
 
-WITH marketo_activity_send_email_source AS (
+{{
+    simple_cte([
+        ('marketo_activity_send_email', 'marketo_activity_send_email_source'),
+        ('marketo_activity_open_email', 'marketo_activity_open_email_source'),
+        ('marketo_activity_click_email', 'marketo_activity_click_email_source'),
+        ('marketo_activity_email_bounced', 'marketo_activity_email_bounced_source'),
+        ('marketo_activity_email_bounced_soft', 'marketo_activity_email_bounced_soft_source'),
+        ('marketo_activity_unsubscribe_email', 'marketo_activity_unsubscribe_email_source'),
+        ('email_logs', 'email_logs'),
+        ('level_up_email_activity_source', 'level_up_email_activity_source'),
+        ('zuora_invoice_source', 'zuora_invoice_source'),
+        ('zuora_contact_source', 'zuora_contact_source'),
+        ('zendesk_tickets_source', 'zendesk_tickets_source'),
+        ('zendesk_users_source', 'zendesk_users_source'),
+        ('mart_marketo_person_source', 'mart_marketo_person'),
+        ('marketo_lead_source', 'marketo_lead_source')
+    ])
+}}
+
+, marketo_activity_send_email_source AS (
 
   SELECT
     'Marketo'                      AS source_system,
@@ -13,7 +32,7 @@ WITH marketo_activity_send_email_source AS (
     campaign_id,
     primary_attribute_value        AS email_name,
     primary_attribute_value_id     AS marketo_email_id
-  FROM {{ ref('marketo_activity_send_email_source') }}
+  FROM marketo_activity_send_email
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 ),
@@ -28,7 +47,7 @@ marketo_activity_open_email_source AS (
     campaign_id,
     primary_attribute_value        AS email_name,
     primary_attribute_value_id     AS marketo_email_id
-  FROM {{ ref('marketo_activity_open_email_source') }}
+  FROM marketo_activity_open_email
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 ),
@@ -43,7 +62,7 @@ marketo_activity_click_email_source AS (
     campaign_id,
     primary_attribute_value         AS email_name,
     primary_attribute_value_id      AS marketo_email_id
-  FROM {{ ref('marketo_activity_click_email_source') }}
+  FROM marketo_activity_click_email
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 ),
@@ -58,7 +77,7 @@ marketo_activity_email_bounced_source AS (
     campaign_id,
     primary_attribute_value           AS email_name,
     primary_attribute_value_id        AS marketo_email_id
-  FROM {{ ref('marketo_activity_email_bounced_source') }}
+  FROM marketo_activity_email_bounced
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 ),
@@ -73,7 +92,7 @@ marketo_activity_email_bounced_soft_source AS (
     campaign_id,
     primary_attribute_value                AS email_name,
     primary_attribute_value_id             AS marketo_email_id
-  FROM {{ ref('marketo_activity_email_bounced_soft_source') }}
+  FROM marketo_activity_email_bounced_soft
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 ),
@@ -88,7 +107,7 @@ marketo_activity_unsubscribe_email_source AS (
     campaign_id,
     primary_attribute_value               AS email_name,
     primary_attribute_value_id            AS marketo_email_id
-  FROM {{ ref('marketo_activity_unsubscribe_email_source') }}
+  FROM marketo_activity_unsubscribe_email
   WHERE email_name IS NOT NULL
     AND activity_date IS NOT NULL
 )
@@ -100,11 +119,12 @@ gainsight_sends AS (
     'Send'             AS email_activity_type,
     id                 AS email_activity_id,
     person_id          AS gainsight_person_id,
+    email_address      AS gainsight_email_address,
     triggered_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE sent = 1
 ),
 
@@ -114,11 +134,12 @@ gainsight_opens AS (
     'Open'          AS email_activity_type,
     id              AS email_activity_id,
     person_id       AS gainsight_person_id,
+    email_address   AS gainsight_email_address,
     opened_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE opened = 1
 ),
 
@@ -128,11 +149,12 @@ gainsight_clicks AS (
     'Click'          AS email_activity_type,
     id               AS email_activity_id,
     person_id        AS gainsight_person_id,
+    email_address    AS gainsight_email_address,
     clicked_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE clicked = 1
 ),
 
@@ -142,11 +164,12 @@ gainsight_bounces AS (
     'Bounce'             AS email_activity_type,
     id                   AS email_activity_id,
     person_id            AS gainsight_person_id,
+    email_address        AS gainsight_email_address,
     hard_bounce_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE hard_bounced = 1
 ),
 
@@ -156,11 +179,12 @@ gainsight_soft_bounces AS (
     'Soft Bounce'        AS email_activity_type,
     id                   AS email_activity_id,
     person_id            AS gainsight_person_id,
+    email_address        AS gainsight_email_address,
     soft_bounce_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE soft_bounced = 1
 ),
 
@@ -170,15 +194,52 @@ gainsight_unsubscribes AS (
     'Unsubscribe'         AS email_activity_type,
     id                    AS email_activity_id,
     person_id             AS gainsight_person_id,
+    email_address         AS gainsight_email_address,
     unsubscribed_on::DATE AS activity_date,
     batch_name,
     template_id,
     template_name
-  FROM {{ ref('email_logs') }}
+  FROM email_logs
   WHERE unsubscribed = 1
-)
-,
+),
 
+levelup_bounce AS (
+
+  SELECT
+    'Levelup'            AS source_system,
+    'Bounce'             AS email_activity_type,
+    category,
+    email                AS levelup_email_address,
+    timestamp_time::DATE AS activity_date
+  FROM level_up_email_activity_source
+  WHERE event = 'bounce'
+--Levelup source captures the events: deferred, group_resubscribe, group_unsubscribe, delivered and bounce
+
+),
+
+levelup_unsubscribe AS (
+
+  SELECT
+    'Levelup'            AS source_system,
+    'Unsubscribe'        AS email_activity_type,
+    category,
+    email                AS levelup_email_address,
+    timestamp_time::DATE AS activity_date
+  FROM level_up_email_activity_source
+  WHERE event = 'group_unsubscribe'
+--Levelup source captures the events: deferred, group_resubscribe, group_unsubscribe, delivered and bounce
+
+),
+
+levelup_emails AS (
+  SELECT *
+  FROM levelup_bounce
+
+  UNION ALL
+
+  SELECT *
+  FROM levelup_unsubscribe
+),
 -- ), iterable_emails AS (
 
 --     SELECT
@@ -190,10 +251,11 @@ zuora_emails AS (
     'Zuora'                                         AS source_system,
     'Send'                                          AS email_activity_type,
     zuora_contact_source.contact_id                 AS zuora_person_id,
+    zuora_contact_source.work_email                 AS zuora_work_email_address,
     zuora_invoice_source.invoice_id                 AS email_activity_id,
     zuora_invoice_source.last_email_sent_date::DATE AS activity_date
-  FROM {{ ref('zuora_invoice_source') }}
-  LEFT JOIN {{ ref('zuora_contact_source') }}
+  FROM zuora_invoice_source
+  LEFT JOIN zuora_contact_source
     ON zuora_invoice_source.account_id = zuora_contact_source.account_id
 
 ),
@@ -207,20 +269,15 @@ zendesk_emails AS (
     zendesk_tickets_source.ticket_id               AS email_activity_id,
     zendesk_tickets_source.ticket_created_at::DATE AS activity_date,
     zendesk_tickets_source.ticket_subject          AS email_subject_line,
-    zendesk_users_source.email                     AS from_email
-  FROM {{ ref('zendesk_tickets_source') }}
-  LEFT JOIN {{ ref('zendesk_users_source') }}
-    ON zendesk_tickets_source.assignee_id = zendesk_users_source.user_id
+    user.email                                     AS from_email,
+    requester.email                                AS zendesk_email_address
+  FROM zendesk_tickets_source
+  LEFT JOIN zendesk_users_source AS user
+    ON zendesk_tickets_source.assignee_id = user.user_id
+  LEFT JOIN zendesk_users_source AS requester
+    ON zendesk_tickets_source.requester_id = requester.user_id
 ),
-
--- ), levelup_emails AS (
-
---     SELECT DISTINCT
---         source
---     FROM PROD.WORKSPACE_PEOPLE.WK_LEVEL_UP_EMAIL_CAPTURES
--- doesn't capture engagement type (open, click, etc.)
-
--- ), qualtrics_emails AS (
+-- qualtrics_emails AS (
 
 --     SELECT
 --         qualtrics_distribution.distribution_id,
@@ -241,9 +298,11 @@ zendesk_emails AS (
 
 mart_marketo_person AS (
   SELECT DISTINCT
-    dim_marketo_person_id,
-    email_hash
-  FROM {{ ref('mart_marketo_person') }}
+    mart_marketo_person_source.dim_marketo_person_id,
+    marketo_lead_source.email AS marketo_email_address
+  FROM mart_marketo_person_source
+  LEFT JOIN marketo_lead_source
+    ON mart_marketo_person_source.email_hash = marketo_lead_source.email_hash
 ),
 
 --marketo union all
@@ -258,7 +317,6 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_send_email_source
-
   UNION ALL
   SELECT
     source_system,
@@ -314,13 +372,14 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_unsubscribe_email_source
+
 ),
 
 marketo_emails AS (
 
   SELECT
     marketo_emails_base.*,
-    mart_marketo_person.email_hash
+    mart_marketo_person.marketo_email_address
   FROM marketo_emails_base
   LEFT JOIN mart_marketo_person
     ON marketo_emails_base.dim_marketo_person_id = mart_marketo_person.dim_marketo_person_id
@@ -328,6 +387,7 @@ marketo_emails AS (
 ),
 
 gainsight_emails AS (
+
   SELECT * FROM gainsight_sends
   UNION ALL
   SELECT * FROM gainsight_opens
@@ -339,8 +399,8 @@ gainsight_emails AS (
   SELECT * FROM gainsight_soft_bounces
   UNION ALL
   SELECT * FROM gainsight_unsubscribes
-),
 
+),
 -- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, and zendesk_emails are up until here 
 
 combined_emails AS (
@@ -377,12 +437,12 @@ combined_emails AS (
         email_activity_type,
         activity_date
       FROM zendesk_emails
-    -- UNION ALL
-    -- SELECT
-    --     source_system,
-    --     email_activity_type,
-    --     activity_date
-    -- FROM levelup_emails
+      UNION ALL
+      SELECT
+        source_system,
+        email_activity_type,
+        activity_date
+      FROM levelup_emails
     -- UNION ALL
     -- SELECT
     --     source_system,
@@ -405,25 +465,54 @@ combined_emails AS (
 
 final AS (
   SELECT
-    combined_emails.source_system         AS source_system,
-    combined_emails.email_activity_type   AS email_activity_type,
-    combined_emails.activity_date         AS activity_date,
-    marketo_emails.dim_marketo_person_id  AS dim_marketo_person_id,
-    marketo_emails.email_activity_id      AS marketo_email_activity_id,
-    gainsight_emails.gainsight_person_id  AS gainsight_person_id,
-    gainsight_emails.email_activity_id AS gainsight_email_activity_id,
-    zuora_emails.zuora_person_id       AS zuora_person_id,
-    zuora_emails.email_activity_id     AS zuora_email_activity_id,
-    zendesk_emails.zendesk_person_id   AS zendesk_person_id,
-    zendesk_emails.email_activity_id   AS zendesk_email_activity_id,
-    marketo_emails.campaign_id         AS marketo_campaign_id,
-    marketo_emails.email_name          AS marketo_email_name,
-    marketo_emails.marketo_email_id    AS marketo_email_id,
-    gainsight_emails.batch_name        AS gainsight_batch_name,
-    gainsight_emails.template_id       AS gainsight_template_id,
-    gainsight_emails.template_name     AS gainsight_template_name,
-    zendesk_emails.email_subject_line  AS zendesk_email_subject_line,
-    zendesk_emails.from_email          AS zendesk_from_email
+    combined_emails.source_system,
+    combined_emails.email_activity_type,
+    combined_emails.activity_date,
+    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address) AS contact_email_address,
+-- marketo_emails.email_activity_id 
+-- gainsight_emails.email_activity_id,
+-- zuora_emails.email_activity_id,
+-- zendesk_emails.email_activity_id,
+    CASE 
+          WHEN marketo_emails.email_activity_id  IS NOT NULL
+            THEN marketo_emails.email_activity_id::VARCHAR
+          WHEN gainsight_emails.email_activity_id IS NOT NULL
+            THEN gainsight_emails.email_activity_id::VARCHAR
+          WHEN zuora_emails.email_activity_id IS NOT NULL
+            THEN zuora_emails.email_activity_id::VARCHAR
+          WHEN zendesk_emails.email_activity_id IS NOT NULL
+            THEN zendesk_emails.email_activity_id::VARCHAR
+        END AS email_activity_id, --sequence decided based on completeness % for each source
+--    marketo_emails.dim_marketo_person_id,
+--    gainsight_emails.gainsight_person_id,
+--    zuora_emails.zuora_person_id,
+--    zendesk_emails.zendesk_person_id,
+      CASE 
+          WHEN marketo_emails.dim_marketo_person_id  IS NOT NULL
+            THEN marketo_emails.dim_marketo_person_id::VARCHAR
+          WHEN gainsight_emails.gainsight_person_id IS NOT NULL
+            THEN gainsight_emails.gainsight_person_id::VARCHAR
+          WHEN zuora_emails.zuora_person_id IS NOT NULL
+            THEN zuora_emails.zuora_person_id::VARCHAR
+          WHEN zendesk_emails.zendesk_person_id IS NOT NULL
+            THEN zendesk_emails.zendesk_person_id::VARCHAR
+        END AS person_id,
+--    marketo_emails.email_name  
+--    gainsight_emails.batch_name
+--    zendesk_emails.email_subject_line
+        CASE 
+          WHEN   marketo_emails.email_name  IS NOT NULL
+            THEN   marketo_emails.email_name
+          WHEN gainsight_emails.batch_name   IS NOT NULL
+            THEN gainsight_emails.batch_name 
+          WHEN zendesk_emails.email_subject_line  IS NOT NULL
+            THEN zendesk_emails.email_subject_line 
+        END AS email_subject_line,
+-- marketo_emails.campaign_id                                                                                                                                                                                  AS marketo_campaign_id,                                                                                                                                                                         AS marketo_email_name,
+-- marketo_emails.marketo_email_id,
+-- gainsight_emails.template_id                                                                                                                                                                                AS gainsight_template_id,
+-- gainsight_emails.template_name                                                                                                                                                                              AS gainsight_template_name,                                                                                                                                                                         AS zendesk_email_subject_line,
+-- zendesk_emails.from_email                                                                                                                                                                                   AS zendesk_from_email
   FROM combined_emails
   LEFT JOIN marketo_emails
     ON combined_emails.source_system = marketo_emails.source_system
@@ -441,7 +530,13 @@ final AS (
     ON combined_emails.source_system = zendesk_emails.source_system
       AND combined_emails.email_activity_type = zendesk_emails.email_activity_type
       AND combined_emails.activity_date = zendesk_emails.activity_date
+  LEFT JOIN levelup_emails
+    ON combined_emails.source_system = levelup_emails.source_system
+      AND combined_emails.email_activity_type = levelup_emails.email_activity_type
+      AND combined_emails.activity_date = levelup_emails.activity_date
 )
 
 SELECT *
 FROM final
+WHERE NOT contact_email_address IN ('noreply@gitlablevelup.com') --group email
+AND NOT contact_email_address IS NULL

@@ -208,7 +208,6 @@ levelup_bounce AS (
   SELECT
     'Levelup'            AS source_system,
     'Bounce'             AS email_activity_type,
-    category,
     email                AS levelup_email_address,
     timestamp_time::DATE AS activity_date
   FROM level_up_email_activity_source
@@ -222,7 +221,6 @@ levelup_unsubscribe AS (
   SELECT
     'Levelup'            AS source_system,
     'Unsubscribe'        AS email_activity_type,
-    category,
     email                AS levelup_email_address,
     timestamp_time::DATE AS activity_date
   FROM level_up_email_activity_source
@@ -232,12 +230,12 @@ levelup_unsubscribe AS (
 ),
 
 levelup_emails AS (
-  SELECT *
+  SELECT DISTINCT *
   FROM levelup_bounce
 
   UNION ALL
 
-  SELECT *
+  SELECT DISTINCT *
   FROM levelup_unsubscribe
 ),
 -- ), iterable_emails AS (
@@ -458,9 +456,9 @@ combined_emails AS (
     )
   )
 
-  SELECT * FROM marketo_base
+  SELECT DISTINCT * FROM marketo_base
   UNION ALL
-  SELECT * FROM other_sources
+  SELECT DISTINCT * FROM other_sources
 ),
 
 final AS (
@@ -538,5 +536,4 @@ final AS (
 
 SELECT *
 FROM final
-WHERE NOT contact_email_address IN ('noreply@gitlablevelup.com') --group email
-AND NOT contact_email_address IS NULL
+WHERE NOT contact_email_address IS NULL

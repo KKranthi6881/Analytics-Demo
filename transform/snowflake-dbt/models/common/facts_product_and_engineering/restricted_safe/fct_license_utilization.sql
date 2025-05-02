@@ -330,7 +330,6 @@ joined AS (
       zuora_base.dim_product_tier_id,
       seat_link_base.dim_product_tier_id,
       service_ping_base.dim_product_tier_id,
-      prep_add_on_assignment_license_billable_user.dim_product_tier_id,
       saas_subscriptions.dim_product_tier_id
     )::VARCHAR                                                                 AS dim_product_tier_id,
 

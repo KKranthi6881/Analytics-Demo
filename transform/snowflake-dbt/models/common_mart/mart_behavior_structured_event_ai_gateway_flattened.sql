@@ -196,7 +196,10 @@ add_on_installation_sub_product AS (
     ARRAY_UNIQUE_AGG(installation_sub_product.crm_account_name)                   AS add_on_crm_account_names,
     ARRAY_UNIQUE_AGG(installation_sub_product.product_rate_plan_category_general) AS add_on_product_categories
   FROM installation_sub_product
-  WHERE product_category = 'Add On Services'
+   WHERE (
+        product_category = 'Add On Services' 
+          OR SPLIT_PART(arr.product_rate_plan_category, ' - ', 2) = 'GitLab Duo with Amazon Q' --specified because this bundled add-on is sold under product_category = 'Base Products' (issue: https://gitlab.com/gitlab-data/analytics/-/issues/23730)
+        )
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE
   {{ dbt_utils.group_by(n=2) }}
@@ -259,18 +262,19 @@ namespace_subscription AS (
 
 add_on_namespace_sub_product AS (
 
-  SELECT DISTINCT
-    date_actual,
-    dim_namespace_id,
-    ARRAY_UNIQUE_AGG(namespace_sub_product.dim_subscription_id)                AS enabled_by_add_on_dim_subscription_ids,
-    ARRAY_UNIQUE_AGG(namespace_sub_product.dim_crm_account_id)                 AS enabled_by_add_on_dim_crm_account_ids,
-    ARRAY_UNIQUE_AGG(namespace_sub_product.crm_account_name)                   AS enabled_by_add_on_crm_account_names,
-    ARRAY_UNIQUE_AGG(namespace_sub_product.product_rate_plan_category_general) AS enabled_by_add_on_product_categories
-  FROM namespace_sub_product
-  WHERE product_category = 'Add On Services'
-    AND charge_type = 'Recurring'
-    AND is_licensed_user = TRUE
-  {{ dbt_utils.group_by(n=2) }}
+ SELECT DISTINCT
+   date_actual,
+   dim_namespace_id,
+   ARRAY_UNIQUE_AGG(namespace_sub_product.dim_subscription_id)                AS enabled_by_add_on_dim_subscription_ids,
+   ARRAY_UNIQUE_AGG(namespace_sub_product.dim_crm_account_id)                 AS enabled_by_add_on_dim_crm_account_ids,
+   ARRAY_UNIQUE_AGG(namespace_sub_product.crm_account_name)                   AS enabled_by_add_on_crm_account_names,
+   ARRAY_UNIQUE_AGG(namespace_sub_product.product_rate_plan_category_general) AS enabled_by_add_on_product_categories
+ FROM namespace_sub_product
+ WHERE product_category = 'Add On Services' 
+   AND charge_type = 'Recurring'
+   AND is_licensed_user = TRUE
+ {{ dbt_utils.group_by(n=2) }}
+
 
 ),
 

@@ -319,6 +319,7 @@ joined AS (
 
     -- degenerate dimensions
     flattened_with_installation_id.dim_instance_id,
+    flattened_with_installation_id.unique_instance_id,
     flattened_with_installation_id.host_name,
     flattened_with_installation_id.is_internal                                                                                               AS enabled_by_internal_installation,
     dim_namespace.namespace_is_internal                                                                                                      AS enabled_by_internal_namespace,

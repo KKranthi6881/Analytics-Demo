@@ -489,6 +489,7 @@ final AS (
     base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
 
     -- opportunity attributes
+    -- To be deprecated: deal_size, calculated_deal_size (deal_size_bucket is now the SSOT field)
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
         THEN '1 - Small (<5k)'
@@ -519,6 +520,21 @@ final AS (
         THEN '8. (>1000k)'
       ELSE 'Other'
     END                                                                                               AS calculated_deal_size,
+
+    -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1. <$5K'
+      WHEN net_arr >= 5000 AND net_arr < 30000
+        THEN '2. $5K-$30K'
+      WHEN net_arr >= 30000 AND net_arr < 100000
+        THEN '3. $30K-$100K'
+      WHEN net_arr >= 100000 AND net_arr < 300000
+        THEN '4. $100K-$300K'
+      WHEN net_arr >= 300000 
+        THEN '5. $300K+'
+      ELSE 'Other'
+    END                                                                                               AS deal_size_bucket,
     CASE
       WHEN net_arr > -5000
         THEN '1. < 5k'
@@ -1024,6 +1040,28 @@ final AS (
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals,
+    -- FO closed deals count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals,
+    -- FO closed opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps,
+    -- FO closed won opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps,
     -- FO open 1+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
@@ -1061,6 +1099,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings,
+    -- FO closed net arr sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr,
 
     -- First Order in snapshot quarter fields
     CASE 
@@ -1101,6 +1146,28 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
     CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_closed = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals_in_snapshot_quarter,    
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps_in_snapshot_quarter,
+    CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
           AND is_eligible_open_pipeline = 1 
@@ -1137,6 +1204,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        

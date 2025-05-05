@@ -758,10 +758,6 @@ Type of the charge
 
 {% enddocs %}
 
-{% docs parent_crm_account_upa_country %}
-
-{% enddocs %}
-
 {% docs crm_account_name %}
 
 The name of the crm account coming from SFDC
@@ -2179,6 +2175,7 @@ The unique identifier of the release of an application.
 {% docs vsa_readout %}
 
 The sentiment from the Value Stream Assessment readout meeting.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElh/view)
 
 {% enddocs %}
 
@@ -2191,24 +2188,28 @@ The stamped Opportunity Net ARR when Value Stream Assessment start date is popul
 {% docs vsa_start_date %}
 
 Date of the Value Stream Assessment kickoff call with the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationship
 
 {% enddocs %}
 
 {% docs vsa_url %}
 
 The URL to the Value Stream Assesment readout presentation.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGEll/view)
 
 {% enddocs %}
 
 {% docs vsa_status %}
 
 The status of the Value Stream Assessment.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElk/view)
 
 {% enddocs %}
 
 {% docs vsa_end_date %}
 
 The date the Value Stream Assessment readout is presented to the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElf/view)
 
 {% enddocs %}
 
@@ -2229,30 +2230,35 @@ The most recent Account-level At-Risk Update timeline activity in Gainsight, syn
 {% docs won_arr_basis_for_clari %}
 
 This will be used for forecasting, and depending on the Renewal Forecast field would calculate the Won ARR Basis portion for a given opp. For example, reduce ARR Basis being booked if Net ARR is negative in contractions.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgys/view)
 
 {% enddocs %}
 
 {% docs arr_basis_for_clari %}
 
 This is the ARR Basis of the opportunity, except for contract resets where we are taking it from the subscription. In some cases where we have more than 1 credit opp, we would require a manual override of this value in order to capture the ARR Basis for all the subscriptions being consolidated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyp/view)
 
 {% enddocs %}
 
 {% docs forecasted_churn_for_clari %}
 
 This field forecasts churn before the opportunity is closed as lost or won if it is contraction.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyq/view)
 
 {% enddocs %}
 
 {% docs override_arr_basis_clari %}
 
 Field that allows for manual overrides in the event when the reset is a consolidation of more than 1 subscription.  This field allows us to manually override the ARR Basis (for Clari) value since we would need to take into account all of the subscriptions consolidated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyr/view)
 
 {% enddocs %}
 
 {% docs downgrade_details %}
 
 Field where rep can add in more details as to why the customer has downgraded.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ibf7r/view)
 
 {% enddocs %}
 
@@ -2336,7 +2342,8 @@ Boolean flag set to True if the namespace has code suggestions enabled. This app
 
 {% docs intended_product_tier %}
 
-The intended product tier looking to be purchased for this opportunity.
+The intended product tier looking to be purchased for this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000Foah1/view)
 
 {% enddocs %}
 
@@ -2844,6 +2851,12 @@ Unique request id for each request in Snowplow.
 {% docs feature_enablement_type %}
 
 Enablement type (`add_on` or `tier`) for the namespace that allow the user to use the tracked feature in Snowplow
+
+{% enddocs %}
+
+{% docs unique_instance_id %}
+
+[Unique ID of the GitLab instance](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/settings/unique_instance_id.yml), updated to ensure uniqueness
 
 {% enddocs %}
 
@@ -6666,5 +6679,2311 @@ Boolean flag (1 or 0) indicating whether Auto DevOps is enabled at the instance 
 {% docs usage_activity_by_stage_monthly_secure_user_dast_jobs %}
 
 Count of users who ran DAST (Dynamic Application Security Testing) jobs in the last 28 days. This metric indicates adoption of dynamic web security scanning.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_id %}
+
+Unique identifier for the Salesforce Opportunities.
+
+{% enddocs %}
+
+{% docs merged_crm_opportunity_id %}
+
+If the closed lost reason is that the Opp was merged into another Opportunity than this field will be the id for that opportunity record.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJHnI/view) 
+
+{% enddocs %}
+
+{% docs duplicate_opportunity_id %}
+
+ID of a duplicate Opportunity, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVvZC/view) 
+
+{% enddocs %}
+
+{% docs dim_crm_user_hierarchy_sk %}
+
+Surrogate key for the CRM user hierarchy, connecting the Opportunity to the sales organization structure.
+
+{% enddocs %}
+
+{% docs dim_crm_user_id %}
+
+Unique identifier of a Salesforce user.
+
+{% enddocs %}
+
+{% docs owner_id %}
+
+The Salesforce ID of the user who owns the opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Owner/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner %}
+
+Full name of the user who owns the Opportunity in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1Xya/view)
+
+{% enddocs %}
+
+{% docs crm_sales_dev_rep_id %}
+
+ID of the Sales Development Representative.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HmyBe/view)
+
+{% enddocs %}
+
+{% docs crm_business_dev_rep_id %}
+
+ID of the Business Development Representative.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWRT3/view)
+
+
+{% enddocs %}
+
+{% docs record_type_id %}
+
+Identifier for the record type classification of the Opportunity in Salesforce.
+The sub-type of the [contact](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Contact&setupid=ContactRecords&retURL=%2Fui%2Fsetup%2FSetup%3Fsetupid%3DContact) or [lead](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Lead&setupid=LeadRecords&) defined in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/RecordType/view)
+
+{% enddocs %}
+
+{% docs ssp_id %}
+
+Salesforce Opportunity field that stores the original dim_crm_opportunity_id in a multi-year ramp deal structure, enabling proper revenue allocation by linking related opportunities across the deal lifecycle.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijfs3/view)
+
+{% enddocs %}
+
+{% docs ga_client_id %}
+
+Google Analytics client ID associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbA02/view)
+
+{% enddocs %}
+
+{% docs contract_reset_opportunity_id %}
+
+Lookup field that looks from a Credit Opportunity to a Contract Reset Opportunity. 
+[ISSUE](https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/2262)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWR5u/view)
+
+{% enddocs %}
+
+{% docs invoice_number %}
+
+The invoice number associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N610000039vZg/view)
+
+{% enddocs %}
+
+{% docs opportunity_name %}
+
+The name of the Opportunity in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Name/view)
+
+{% enddocs %}
+
+{% docs forecast_category_name %}
+
+The forecast category assigned to the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/ForecastCategoryName/view)
+
+{% enddocs %}
+
+{% docs opportunity_category %}
+
+The category of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDSW/view)
+
+{% enddocs %}
+
+{% docs tam_notes %}
+
+Notes entered by the Technical Account Manager/ Customer Success Manager regarding the Opportunity. They are entered through Gainsight.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDjb/view)
+
+
+{% enddocs %}
+
+{% docs opportunity_term %}
+
+The term length of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFw/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_growth_type %}
+
+Classification of the Opportunity into four categories: Add-On Growth, Growth on Renewal, Contraction on Renewal, Lost on Renewal.
+Based on macro growth_type using `order_type` and `arr_basis`
+
+{% enddocs %}
+
+{% docs deployment_preference %}
+
+The deployment preferences for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I0f6H/view)
+
+{% enddocs %}
+
+{% docs record_type_name %}
+
+The record type name in Salesforce.
+
+{% enddocs %}
+
+{% docs qsr_status %}
+
+The picklist field on Salesforce Opportunity objects that tracks the Quarterly Subscription Reconciliation process status with values "Pending, Processed, Failed".
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGDjj/view)
+
+{% enddocs %}
+
+{% docs startup_type %}
+
+Indicates what type of startup Opportunity (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000001c2/view)
+
+{% enddocs %}
+
+{% docs next_steps %}
+
+Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOtHP/view)
+
+{% enddocs %}
+
+{% docs competitors %}
+
+List of competitors identified for the Opportunity. This field is also used in the command plan for the competitors.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs solutions_to_be_replaced %}
+
+Solutions that will be replaced by implementing GitLab
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHido/view)
+
+{% enddocs %}
+
+{% docs professional_services_value %}
+
+Amount on an Opportunity that is from Professional Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1NfR/view)
+
+{% enddocs %}
+
+{% docs edu_services_value %}
+
+Amount on an Opportunity that is from Educational Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000027qvC/view)
+
+{% enddocs %}
+
+{% docs investment_services_value %}
+
+Amount on an Opportunity that is from Investment Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000002mr0r/view)
+
+{% enddocs %}
+
+{% docs primary_solution_architect %}
+
+The name of the primary Solution Architect (SA) assigned to support the Opportunity. This field is used by the Solution Architect Org to track which SA is responsible for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hC/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_product_category %}
+
+The primary product category associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJBtv/view)
+
+{% enddocs %}
+
+{% docs product_details %}
+
+Detailed information about the products included in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000FApSB/view)
+
+{% enddocs %}
+
+{% docs products_purchased %}
+
+The list of products purchased in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I02Zc/view)
+
+{% enddocs %}
+
+{% docs opportunity_health %}
+
+The Account's health status at the time of the Opportunity, updated throughout the Opportunity until it is closed. This field is entered through Gainsight CTA.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDix/view)
+
+{% enddocs %}
+
+{% docs manager_confidence %}
+
+A percentage field that captures the Sales Manager's confidence level for Top Deals and Top Renewals.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FocEz/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss %}
+
+Primary reason why the Opportunity was lost or unqualified, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N610000063krF/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss_details %}
+
+Detailed explanation of why the Opportunity was lost or unqualified, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000AxCtk/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss_staged %}
+
+Combination of `reason_for_loss` and `reason_for_downgrade`.
+
+{% enddocs %}
+
+{% docs reason_for_loss_calc %}
+
+Grouping of `reason_for_loss` and `reason_for_downgrade` to broader categories.
+
+{% enddocs %}
+
+{% docs downgrade_reason %}
+
+Primary reason why the Opportunity was downgraded, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ibf7s/view)
+
+{% enddocs %}
+
+{% docs churn_contraction_type %}
+
+Classification of the type of churn or contraction.
+
+{% enddocs %}
+
+{% docs churn_contraction_net_arr_bucket %}
+
+Bucket categorization for churn/contraction net ARR amount
+
+{% enddocs %}
+
+{% docs auto_renewal_status %}
+
+Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGIOV/view)
+
+{% enddocs %}
+
+{% docs renewal_risk_category %}
+
+Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbAcT/view)
+
+{% enddocs %}
+
+{% docs renewal_swing_arr %}
+
+The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HNNRH/view)
+
+{% enddocs %}
+
+{% docs renewal_manager %}
+
+Renewals Manager supporting this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbAcO/view)
+
+{% enddocs %}
+
+{% docs renewal_forecast_health %}
+
+Red, Yellow, Green health rating based on the Net ARR field
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOrqw/view)
+
+{% enddocs %}
+
+{% docs is_won %}
+
+Boolean flag indicating if the Opportunity has been won.
+
+{% enddocs %}
+
+{% docs is_closed %}
+
+Boolean flag indicating if the Opportunity has been closed (won or lost).
+
+{% enddocs %}
+
+{% docs is_lost %}
+
+Boolean flag indicating if the Opportunity has been lost.
+
+{% enddocs %}
+
+{% docs is_open %}
+
+Boolean flag indicating if the Opportunity is in any open stage (not closed lost, closed won, unqualified, or duplicate).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_active %}
+
+Boolean flag indicating if the Opportunity is currently active.
+
+{% enddocs %}
+
+{% docs is_stage_1_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 1 ('1-Discovery') or beyond. 
+Returns 1 when the stage_name is one of: '1-Discovery', '2-Developing', '2-Scoping', '3-Technical Evaluation', '4-Proposal', 'Closed Won', '5-Negotiating', '6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_stage_3_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 3 ('3-Technical Evaluation') or beyond.
+Returns 1 when the stage_name is one of: '3-Technical Evaluation', '4-Proposal', 'Closed Won', '5-Negotiating', '6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_stage_4_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 4 ('4-Proposal') or beyond.
+Returns 1 when the stage_name is one of: '4-Proposal', 'Closed Won', '5-Negotiating','6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_closed_won %}
+
+Boolean flag indicating if the Opportunity has been closed as won.
+
+{% enddocs %}
+
+{% docs is_edu_oss %}
+
+Boolean flag indicating if the Opportunity is for an education or open source software deal.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu68/view)
+
+{% enddocs %}
+
+{% docs is_ps_opp %}
+
+Boolean flag indicating if the Opportunity is for professional services.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu63/view)
+
+{% enddocs %}
+
+{% docs is_public_sector_opp %}
+
+Boolean flag indicating if the Opportunity is for the public sector.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPFxP/view)
+
+{% enddocs %}
+
+{% docs is_sao %}
+
+Boolean flag indicating if the Opportunity is a Sales Accepted Opportunity (SAO).
+Returns TRUE when all the following conditions are met:
+1. The Opportunity has a `sales_accepted_date` (not NULL)
+2. The Opportunity is not an education/open source Opportunity (`is_edu_oss_live` = 0)
+3. The stage name of the Opportunity is not marked as duplicate (`stage_name` != '10-Duplicate')
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_new_logo_first_order %}
+
+Boolean flag indicating if the Opportunity is a New Logo First Order.
+Returns TRUE when both of the following conditions are met:
+1. The `new_logo_count` does not equal 0
+2. The account is not a Jihu account
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_renewal %}
+
+Boolean flag indicating if the Opportunity is categorized as a renewal.
+Returns 1 when the `subscription_type` field contains the word 'renewal'.
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_refund %}
+
+Boolean flag indicating if the Opportunity represents a refund to the customer.
+a Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000IOu5u) with the help text "Counts the number of refund opps."
+
+{% enddocs %}
+
+{% docs is_web_portal_purchase %}
+
+Boolean flag indicating if the Opportunity originated from a web portal purchase.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HJmTK/view)
+
+{% enddocs %}
+
+{% docs is_registration_from_portal %}
+
+Boolean flag indicating if the Opportunity registration came from the portal.
+
+{% enddocs %}
+
+{% docs is_credit %}
+
+Boolean flag indicating if the Opportunity is categorized as a credit.
+
+{% enddocs %}
+
+{% docs is_downgrade %}
+
+Boolean flag indicating if the Opportunity is a downgrade.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu5y/view)
+
+{% enddocs %}
+
+{% docs is_contract_reset %}
+
+Boolean flag indicating if the Opportunity is categorized as a contract reset.
+
+{% enddocs %}
+
+{% docs fpa_master_bookings_flag %}
+
+Boolean flag for Sales Finance to identify master bookings.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjeIm/view)
+
+{% enddocs %}
+
+{% docs is_net_arr_pipeline_created %}
+
+Boolean flag created in the warehouse to flag Net ARR Pipeline Created.
+
+{% enddocs %}
+
+{% docs is_net_arr_closed_deal %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is counted as net ARR closed deal.
+
+{% enddocs %}
+
+{% docs is_booked_net_arr %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has booked net ARR. 
+Uses the FPA Master Bookings Flag from Salesforce when available.
+When the FPA flag is not available, returns 1 (TRUE) when both of these conditions are met:
+1. The account is not a Jihu account (is_jihu_account_live != TRUE or NULL)
+2. Either:
+   - The Opportunity is won (is_won = 1), OR
+   - The Opportunity is both a renewal (is_renewal = 1) AND lost (is_lost = 1)
+Returns 0 (FALSE) otherwise.
+
+Reference: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
+
+{% enddocs %}
+
+{% docs is_win_rate_calc %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity should be included in win rate calculations.
+Returns TRUE when ALL of the following conditions are met:
+1. The Opportunity's close date is on or before the current date
+2. The Opportunity is closed (`is_closed` = 'TRUE')
+3. The Opportunity is not education/open source (`is_edu_oss_live` = 0)
+4. The account is not a Jihu account (`is_jihu_account_live` != TRUE or NULL)
+5. The Opportunity was not lost due to being merged (`reason_for_loss` IS NULL or != 'Merged into another opportunity')
+6. The Opportunity's qualified source is not 'Web Direct Generated'
+7. The parent CRM account geo is not 'JIHU'
+8. The Opportunity's stage name is not '10-Duplicate' or '9-Unqualified'
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_risky %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has been flagged as risky.
+Returns TRUE when ANY of the following conditions are met:
+1. The Opportunity has been in its current stage for more than 30 days (`days_in_stage` > 30)
+2. The `incremental_acv` value exceeds $100,000 (`incremental_acv` > 100000)
+3. The Opportunity has been pushed at least once (`pushed_count` > 0)
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs critical_deal_flag %}
+
+Boolean flag indicating if the Opportunity is a critical deal.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVlnB/view)
+
+{% enddocs %}
+
+{% docs valid_deal_count %}
+
+A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000022pen/view)
+
+{% enddocs %}
+
+{% docs is_abm_tier_sao %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is an ABM tier Sales Accepted Opportunity.
+
+{% enddocs %}
+
+{% docs is_abm_tier_closed_won %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is an ABM tier closed won Opportunity.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_deleted %}
+
+Boolean flag indicating if the Opportunity has been deleted in SFDC.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_duplicate %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has been identified as a duplicate.
+
+{% enddocs %}
+
+{% docs is_excluded_from_pipeline_created %}
+
+Boolean flag is_excluded_from_pipeline_created, indicating if the Opportunity is excluded from pipeline creation metrics.
+
+{% enddocs %}
+
+{% docs is_comp_new_logo_override %}
+
+Boolean flag indicating if the Opportunity is eligible for new logo compensation treatment, regardless of standard qualification rules.
+Based on SFDC field `comp_new_logo_override` (https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjbrZ/view)
+
+{% enddocs %}
+
+{% docs is_eligible_open_pipeline %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for open pipeline reporting.
+Returns 1 when ALL of the following conditions are met:
+1. The order type contains 'growth' or 'new'
+2. The Opportunity is not education/open source (`is_edu_oss_live` = 0)
+3. The Opportunity is in stage 1 or beyond (`is_stage_1_plus` = 1)
+4. The forecast category is not 'Omitted'
+5. The opportunity is open (`is_open` = 1)
+6. The account is not a Jihu account (`is_jihu_account_live` != TRUE or NULL)
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_eligible_asp_analysis %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in ASP analysis.
+
+{% enddocs %}
+
+{% docs is_eligible_age_analysis %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in age analysis.
+
+{% enddocs %}
+
+{% docs is_eligible_churn_contraction %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in churn/contraction analysis.
+
+{% enddocs %}
+
+{% docs competitors_other_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Other.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_gitlab_core_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitLab Core.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_none_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is None.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_github_enterprise_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitHub Enterprise.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bitbucket_server_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bitbucket Server.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_unknown_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Unknown.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_github_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitHub.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_gitlab_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitLab.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_jenkins_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Jenkins.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_azure_devops_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Azure DevOps.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_svn_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is SVN.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bitbucket_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bitbucket.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_atlassian_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Atlassian.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_perforce_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Perforce.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_visual_studio_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Visual Studio.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_azure_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Azure.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_amazon_code_commit_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Amazon CodeCommit.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_circleci_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is CircleCI.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bamboo_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bamboo.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_aws_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is AWS.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_role %}
+
+Role of the Opportunity owner
+
+{% enddocs %}
+
+{% docs opportunity_owner_manager %}
+
+Manager of the Opportunity owner.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVo28/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_department %}
+
+This field is used to categorize sales assisted vs. web direct deals and is used in month close and analysis.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJImp/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_title %}
+
+Title of the Opportunity owner.
+
+{% enddocs %}
+
+{% docs sales_qualified_source_name %}
+
+Source that qualified the lead for sales.
+Based on [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HZPjd/view) with mapping/cleaning in the warehouse.
+Please refer to `sales_qualified_source_cleaning` macro
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_sqs_bucket_engagement %}
+
+Engagement bucket classification based on the sales qualified source.
+Please refer to `sqs_bucket_engagement` macro
+
+{% enddocs %}
+
+{% docs sales_qualified_source_name_simplified %}
+
+A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
+
+{% enddocs %}
+
+{% docs order_type_grouped %}
+
+Grouped classification of the `order_type` for reporting purposes.
+
+{% enddocs %}
+
+{% docs dr_partner_engagement_name %}
+
+Based on `dr_partner_engagement` field.
+
+{% enddocs %}
+
+{% docs dr_partner_deal_type %}
+
+Map field from Lead object during conversion. Lead Field Name = [Partners] Deal Registration Type
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zb/view)
+
+{% enddocs %}
+
+{% docs dr_partner_engagement %}
+
+This field Identified the engagement of the partner who registered the deal
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zc/view)
+
+{% enddocs %}
+
+{% docs dr_status %}
+
+Status of the deal registration process.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDze/view)
+
+{% enddocs %}
+
+{% docs dr_primary_registration %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDzk/view)
+
+{% enddocs %}
+
+{% docs dr_deal_id %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDzc/view)
+
+{% enddocs %}
+
+{% docs aggregate_partner %}
+
+The aggregate_partner field is a conditional field that pulls data from either the Resale Partner or the Deal Registration Partner based on the deal path and availability of partner information.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FnsAt/view)
+
+{% enddocs %}
+
+{% docs calculated_partner_track %}
+
+Calculated classification of the partner track for this Opportunity based on `deal_path`, `partner_track`, `partner_account_partner_track`, `fulfillment_partner_partner_track`
+(Created in the warehouse)
+
+{% enddocs %}
+
+{% docs partner_account %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib0zy/view)
+
+{% enddocs %}
+
+{% docs partner_discount %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hM/view)
+
+{% enddocs %}
+
+{% docs partner_discount_calc %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbD6L/view)
+
+{% enddocs %}
+
+{% docs partner_margin_percentage %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2e/view)
+
+{% enddocs %}
+
+{% docs partner_track %}
+
+This is the Partner Track value from DR - Partner Account stamped first time when the Opportunity is created or associated with Partner Account
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbRgE/view)
+
+{% enddocs %}
+
+{% docs platform_partner %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zf/view)
+
+{% enddocs %}
+
+{% docs resale_partner_track %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjeK2/view)
+
+{% enddocs %}
+
+{% docs resale_partner_name %}
+
+Name of the resale partner associated with this Opportunity.
+
+{% enddocs %}
+
+{% docs fulfillment_partner %}
+
+Partner responsible for fulfillment of this Opportunity.
+
+{% enddocs %}
+
+{% docs influence_partner %}
+
+Partner who influenced the deal
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9ze/view)
+
+{% enddocs %}
+
+{% docs distributor %}
+
+Distributor associated with this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib338/view)
+
+{% enddocs %}
+
+{% docs fulfillment_partner_name %}
+
+Name of the fulfillment partner associated with this Opportunity.
+
+{% enddocs %}
+
+{% docs partner_account_name %}
+
+The name of the Opportunity's related partner account, from SFDC.
+
+{% enddocs %}
+
+{% docs partner_gitlab_program %}
+
+Based on `gitlab_partner_program` in SFDC Account Object [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbGWx/view)
+
+{% enddocs %}
+
+{% docs alliance_type_name %}
+
+Name of the alliance type for the Opportunity.
+Please refer to `alliance_partner` macro.
+
+{% enddocs %}
+
+{% docs alliance_type_short_name %}
+
+Short name for the `alliance_type_name`.
+Pleae refer to `alliance_partner_short` macro.
+
+{% enddocs %}
+
+{% docs sdr_or_bdr %}
+
+Sales or Business Development Representative assigned.
+
+{% enddocs %}
+
+{% docs iqm_submitted_by_role %}
+
+This is the Role that submitted this Opp for an IQM.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW1VS/view)
+
+{% enddocs %}
+
+{% docs sdr_pipeline_contribution %}
+
+This field displays the SDRs estimated pipeline value.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib4nl/view)
+
+{% enddocs %}
+
+{% docs channel_type_name %}
+
+Name of the channel type for the Opportunity.
+Based on `channel_type` - please refer to `channel_type` macro
+
+{% enddocs %}
+
+{% docs deal_path_name %}
+
+Name of the deal path for the Opportunity.
+
+{% enddocs %}
+
+{% docs opportunity_deal_size %}
+
+Classification of the deal size based on `net_arr`
+
+{% enddocs %}
+
+{% docs deal_category %}
+
+Categorization of the deal based on `order_type`
+
+{% enddocs %}
+
+{% docs deal_group %}
+
+Group classification for the deal based on `order_type`
+
+{% enddocs %}
+
+{% docs deal_size %}
+
+Size classification based on deal value (`net_arr`).
+
+{% enddocs %}
+
+{% docs calculated_deal_size %}
+
+Granular size classification based on deal value (`net_arr`).
+
+{% enddocs %}
+
+{% docs deal_path_engagement %}
+
+Classification of the engagement path for the deal based on live `deal_path` field.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_stage_name %}
+
+Stage name of the Opportunity in the sales process.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/StageName/view)
+
+{% enddocs %}
+
+{% docs stage_name_3plus %}
+
+Grouping of stage names where all stages with numbers <=2 are in Pipeline and all above are +3 Pipeline.
+
+{% enddocs %}
+
+{% docs stage_name_4plus %}
+
+Grouping of stage names where all stages with numbers <=3 are in Pipeline and all above are +4 Pipeline.
+
+{% enddocs %}
+
+{% docs stage_category %}
+
+Classification of stage - open/won/lost
+
+{% enddocs %}
+
+{% docs days_in_0_pending_acceptance %}
+
+Number of days the opportunity spent in Stage 0 (Pending Acceptance).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEI/view)
+
+{% enddocs %}
+
+{% docs days_in_1_discovery %}
+
+Number of days the opportunity spent in Stage 1 (Discovery).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNES/view)
+
+{% enddocs %}
+
+{% docs days_in_2_scoping %}
+
+Number of days the opportunity spent in Stage 2 (Scoping).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEX/view)
+
+{% enddocs %}
+
+{% docs days_in_3_technical_evaluation %}
+
+Number of days the opportunity spent in Stage 3 (Technical Evaluation).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEc/view)
+
+{% enddocs %}
+
+{% docs days_in_4_proposal %}
+
+Number of days the opportunity spent in Stage 4 (Proposal).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEh/view)
+
+{% enddocs %}
+
+{% docs days_in_5_negotiating %}
+
+Number of days the opportunity spent in Stage 5 (Negotiating).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEm/view)
+
+{% enddocs %}
+
+{% docs days_in_stage %}
+
+Integer field created in the warehouse, calculating the number of days an Opportunity has been in its current stage.
+Computed as the difference in days between the date the Opportunity entered its current stage and the current date, plus 1.
+The calculation is stage-specific and uses the corresponding stage entry date:
+- For '0-Pending Acceptance': uses `stage_0_pending_acceptance_date`
+- For '1-Discovery': uses `stage_1_discovery_date`
+- For '2-Scoping': uses `stage_2_scoping_date`
+- For '3-Technical Evaluation': uses `stage_3_technical_evaluation_date`
+- For '4-Proposal': uses `stage_4_proposal_date`
+- For '5-Negotiating': uses `stage_5_negotiating_date`
+- For '6-Awaiting Signature': uses `stage_6_awaiting_signature_date`
+Returns NULL for opportunities in stages not listed above.
+
+{% enddocs %}
+
+{% docs calculated_age_in_days %}
+
+Age of the Opportunity between opportunity created date and opportunity closed date.
+
+{% enddocs %}
+
+{% docs days_in_sao %}
+
+Number of days the opportunity has been a Sales Accepted Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib8xV/view)
+
+{% enddocs %}
+
+{% docs days_since_last_activity %}
+
+Number of days since the last activity was recorded on this Opportunity.
+Calculated with `last_activity_date` field
+
+{% enddocs %}
+
+{% docs first_order_open_1plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 1+ stage 
+
+{% enddocs %}
+
+{% docs first_order_open_3plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 3+ stage 
+
+{% enddocs %}
+
+{% docs first_order_open_4plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 4+ stage
+
+{% enddocs %}
+
+{% docs first_order_pipeline_generated %}
+
+Total Net ARR value of First Order Pipeline generated 
+
+{% enddocs %}
+
+{% docs first_order_bookings %}
+
+Total Net ARR value of First Order bookings
+
+{% enddocs %}
+
+{% docs first_order_open_1plus_saos %}
+
+Count of open 1+ First Order Sales Accepted Opportunities (FO Open Pipeline in 1+ stage)
+
+{% enddocs %}
+
+{% docs first_order_open_3plus_saos %}
+
+Count of open 3+ First Order Sales Accepted Opportunities (FO Open Pipeline in 3+ stage)
+
+{% enddocs %}
+
+{% docs first_order_open_4plus_saos %}
+
+Count of open 4+ First Order Sales Accepted Opportunities (FO Open Pipeline in 4+ stage)
+
+{% enddocs %}
+
+{% docs first_order_saos_generated %}
+
+Count of First Order Sales Accepted Opportunities generated (FO Pipeline Generation)
+
+{% enddocs %}
+
+{% docs first_order_booked_deals %}
+
+Count of First Order deals that were booked
+
+{% enddocs %}
+
+{% docs parent_crm_account_geo %}
+
+Geo of the parent CRM account. Based on `account_geo` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj9/view) 
+
+{% enddocs %}
+
+{% docs parent_crm_account_geo_pubsec_segment %}
+
+Geo of the parent CRM account, with special formatting for PubSec accounts.
+- For PubSec accounts (where `account_sales_segment = 'pubsec'`), this field combines the geographic region and sales segment in the format: `[account_geo]-PUBSEC`.
+- For non-PubSec accounts, this field contains just the geographic region (`account_geo`).
+Example values: "AMER", "EMEA", "APAC", "AMER-PUBSEC", "EMEA-PUBSEC"
+
+{% enddocs %}
+
+{% docs parent_crm_account_region %}
+
+Region of the parent CRM account. Based on `account_region` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjG/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_area %}
+
+Area of the parent CRM account. Based on `account_area` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj6/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_business_unit %}
+
+Business unit of the parent CRM account. Based on `account_business_unit` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N8X00000HNN4X/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_role_type %}
+
+Role type of the parent CRM account. Based on `account_role_type` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N8X00000HNNJN/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_max_family_employee %}
+
+Account Maximum Family Employee count of the parent CRM account. Based on `account_max_family_employee` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj5/view)
+With the Help text: Represents the highest employee count value within an account hierarchy 
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_country %}
+
+UPA country of the parent CRM account. Based on `account_upa_country` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjB/view)
+With the Help text: Highest level parent account address 2 character country code value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_state %}
+
+UPA state of the parent CRM account. Based on `account_upa_state` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjD/view)
+With the Help text: Highest level parent account address full state/province value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_city %}
+
+UPA city of the parent CRM account. Based on `account_upa_city` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjA/view)
+With the Help text: Highest level parent account address city value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_street %}
+
+UPA street address of the parent CRM account. Based on `account_upa_street` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjE/view)
+With the Help text: Highest level parent account street address value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_postal_code %}
+
+UPA postal code of the parent CRM account. Based on `account_upa_postal_code` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjC/view)
+With the Help text: Highest level parent account address postal code value within an account hierarchy
+
+{% enddocs %}
+
+{% docs account_user_role %}
+
+Role of the primary user associated with the account for this Opportunity.
+Based on `owner_role` from `dim_crm_account`
+
+{% enddocs %}
+
+{% docs crm_account_employee_count %}
+
+Number of employees at the CRM account associated with this Opportunity. Based on `account_employee_count` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj7/view)
+
+{% enddocs %}
+
+{% docs crm_account_zi_technologies %}
+ 
+Based on `zi_technologies` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ib91r/view)
+
+{% enddocs %}
+
+{% docs is_jihu_account %}
+
+Boolean flag indicating if the account is a JiHu account.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbWUq/view)
+
+{% enddocs %}
+
+{% docs admin_manual_source_number_of_employees %}
+
+Based on `admin_manual_source_number_of_employees` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N6100000IOtCK/view)
+With the Help text: This is the source for the number of employees that was used to override the number of employees - that the Admin found to reference
+
+{% enddocs %}
+
+{% docs admin_manual_source_account_address %}
+
+Based on `admin_manual_source_account_address` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000ISD84/view)
+With the Help text: This is the source of the information that the Admin has used to overwrite the information on this account as it pertains to the address of the account in regards to ownership and territory assignment
+
+{% enddocs %}
+
+{% docs parent_crm_account_lam_dev_count %}
+
+LAM dev count of the parent CRM account. Based on `lam_dev_count` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IWQ9v/view)
+
+{% enddocs %}
+
+{% docs is_compensation_target_account %}
+
+This field is used for compensation purposes only to identify pre-approved new logo target accounts. Based on `compensation_target_account` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbWUp/view)
+
+{% enddocs %}
+
+{% docs is_base_prospect_account %}
+
+Boolean field to indicate if the account is a base prospect account in SFDC. Based on `is_base_prospect_account` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL0000078IyD/view)
+
+{% enddocs %}
+
+{% docs base_account_report_segment %}
+
+Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+
+{% enddocs %}
+
+{% docs is_mid_market_plus %}
+
+Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs report_segment %}
+
+User segment reporting key. Based on `crm_user_sales_segment` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_geo %}
+
+User geo reporting key. Based on `crm_user_geo` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_geo_pubsec_segment %}
+
+User geo pubsec segment reporting key. Based on `crm_user_geo_pubsec_segment` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_region %}
+
+User region reporting key. Based on `crm_user_region` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_area %}
+
+User area reporting key. Based on `crm_user_area` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_business_unit %}
+
+User business unit reporting key. Based on `crm_user_business_unit` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_name %}
+
+User role name reporting key. Based on `crm_user_role_name` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_1 %}
+
+Level 1 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_1` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_2 %}
+
+Level 2 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_2` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_3 %}
+
+Level 3 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_3` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_4 %}
+
+Level 4 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_4` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_5 %}
+
+Level 5 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_5` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs pipe_council_grouping %}
+
+The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+
+{% enddocs %}
+
+{% docs cp_why_do_anything_at_all %}
+
+Rationale for taking action in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2b/view)
+
+{% enddocs %}
+
+{% docs cp_why_now %}
+
+Timing justification in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2a/view)
+
+{% enddocs %}
+
+{% docs cp_identify_pain %}
+
+Identified pain points in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2T/view)
+
+{% enddocs %}
+
+{% docs cp_metrics %}
+
+Metrics for success in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2U/view)
+
+{% enddocs %}
+
+{% docs cp_value_driver %}
+
+Value drivers identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Y/view)
+
+{% enddocs %}
+
+{% docs cp_why_gitlab %}
+
+Justification for selecting GitLab in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Z/view)
+
+{% enddocs %}
+
+{% docs cp_champion %}
+
+Champion identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2M/view)
+
+{% enddocs %}
+
+{% docs cp_economic_buyer %}
+
+Economic buyer identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2R/view)
+
+{% enddocs %}
+
+{% docs cp_partner %}
+
+Partner identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbA0o/view)
+
+{% enddocs %}
+
+{% docs cp_decision_process %}
+
+Decision-making process in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Q/view)
+
+{% enddocs %}
+
+{% docs cp_decision_criteria %}
+
+Decision criteria in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2P/view)
+
+{% enddocs %}
+
+{% docs cp_paper_process %}
+
+Paper process in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2V/view)
+
+{% enddocs %}
+
+{% docs cp_use_cases %}
+
+Use cases identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2X/view)
+
+{% enddocs %}
+
+{% docs cp_help %}
+
+Help needed identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2S/view)
+
+{% enddocs %}
+
+{% docs cp_close_plan %}
+
+Plan for closing the deal in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2N/view)
+
+{% enddocs %}
+
+{% docs cp_review_notes %}
+
+Review notes in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbGY3/view)
+
+{% enddocs %}
+
+{% docs cp_risks %}
+
+Risks identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2W/view)
+
+{% enddocs %}
+
+{% docs cp_score %}
+
+Overall score for the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVkqx/view)
+
+{% enddocs %}
+
+{% docs primary_campaign_source_id %}
+
+ID of the primary campaign associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Campaign/view)
+
+{% enddocs %}
+
+{% docs generated_source %}
+
+Source that generated the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HZPjd/view)
+
+{% enddocs %}
+
+{% docs sales_path %}
+
+"Web Direct" or "Sales Assisted" for the Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HK3WV/view)
+
+{% enddocs %}
+
+{% docs subscription_type %}
+
+Type of subscription for the Opportunity (New Business, Renewal, etc.).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Type/view)
+
+{% enddocs %}
+
+{% docs number_of_sa_activity_tasks %}
+
+Count of activities completed by Solutions Architects for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FnsCs/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_close_status %}
+
+Result of the Technical Evaluation on this Opportunity as validated by the Solution Architect.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCuA/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_end_date %}
+
+Technical Evaluation end date as validated by the Solution Architect for this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCu5/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_start_date %}
+
+Technical Evaluation start date as validated by the Solution Architect for this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCu0/view)
+
+{% enddocs %}
+
+{% docs ptc_predicted_arr %}
+
+This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000000GET/view)
+
+{% enddocs %}
+
+{% docs ptc_predicted_renewal_risk_category %}
+
+This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000000GEU/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_date %}
+
+Date when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_month %}
+
+Month when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_quarter_date %}
+
+Fiscal quarter date when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_quarter_name %}
+
+Fiscal quarter name when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_year %}
+
+Fiscal year when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sales_accepted_date %}
+
+The `sales_accepted_date` from SFDC Opportunity Object. 
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HmPaK/view)
+Note that there can be opportunities with sales accepted dates that aren't sales accepted opportunities. This is indicated with the `is_sao` and `is_sdr_sao` boolean flags.
+
+{% enddocs %}
+
+{% docs sales_accepted_month %}
+
+Month of `sales_accepted_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_accepted_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_accepted_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_year %}
+
+Fiscal year of `sales_accepted_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs close_date %}
+
+Date when the opportunity was closed (won or lost).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/CloseDate/view)
+
+{% enddocs %}
+
+{% docs close_month %}
+
+Month of `close_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_date %}
+
+Fiscal quarter of `close_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name %}
+
+Fiscal quarter name of `close_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs close_fiscal_year %}
+
+Fiscal year of `close_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_date %}
+
+The `stage_0_pending_acceptance_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJM/view)
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_month %}
+
+Month of `stage_0_pending_acceptance_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_0_pending_acceptance_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_0_pending_acceptance_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_year %}
+
+Fiscal year of `stage_0_pending_acceptance_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_1_discovery_date %}
+
+The `stage_1_discovery_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJH/view)
+
+{% enddocs %}
+
+{% docs stage_1_discovery_month %}
+
+Month of `stage_1_discovery_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_1_discovery_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_1_discovery_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_year %}
+
+Fiscal year of `stage_1_discovery_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_2_scoping_date %}
+
+The `stage_2_scoping_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJR/view)
+
+{% enddocs %}
+
+{% docs stage_2_scoping_month %}
+
+Month of `stage_2_scoping_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_2_scoping_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_2_scoping_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_year %}
+
+Fiscal year of `stage_2_scoping_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_date %}
+
+The `stage_3_technical_evaluation_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlHCu/view)
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_month %}
+
+Month of `stage_3_technical_evaluation_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_3_technical_evaluation_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_3_technical_evaluation_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_year %}
+
+Fiscal year of `stage_3_technical_evaluation_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_4_proposal_date %}
+
+The `stage_4_proposal_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJW/view)
+
+{% enddocs %}
+
+{% docs stage_4_proposal_month %}
+
+Month of `stage_4_proposal_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_4_proposal_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_4_proposal_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_year %}
+
+Fiscal year of `stage_4_proposal_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_date %}
+
+The `stage_5_negotiating_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJb/view)
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_month %}
+
+Month of `stage_5_negotiating_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_5_negotiating_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_5_negotiating_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_year %}
+
+Fiscal year of `stage_5_negotiating_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_date %}
+
+The `stage_6_awaiting_signature_date_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1XyV/view)
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_month %}
+
+Month of `stage_6_awaiting_signature_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_awaiting_signature_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_awaiting_signature_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_year %}
+
+Fiscal year of `stage_6_awaiting_signature_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_date %}
+
+The `stage_6_closed_won_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJg/view)
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_month %}
+
+Month of `stage_6_closed_won_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_closed_won_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_closed_won_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_year %}
+
+Fiscal year of `stage_6_closed_won_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_date %}
+
+The `stage_6_closed_lost_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJl/view)
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_month %}
+
+Month of `stage_6_closed_lost_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_closed_lost_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_closed_lost_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_year %}
+
+Fiscal year of `stage_6_closed_lost_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_date %}
+
+Start date of the subscription associated with this Opportunity.
+With the Help text: The Start Date from the Zuora quote that is either Primary or was Sent to Zuora.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFx/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_month %}
+
+Month of `subscription_start_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_quarter_date %}
+
+Fiscal quarter of `subscription_start_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_quarter_name %}
+
+Fiscal quarter name of `subscription_start_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_year %}
+
+Fiscal year of `subscription_start_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_date %}
+
+End date of the subscription associated with this Opportunity.
+With the Help text: The End Date from the Zuora quote that is either Primary or was Sent to Zuora.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFt/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_month %}
+
+Month of `subscription_end_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_quarter_date %}
+
+Fiscal quarter of `subscription_end_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_quarter_name %}
+
+Fiscal quarter name of `subscription_end_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_year %}
+
+Fiscal year of `subscription_end_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs subscription_renewal_date %}
+
+Field that captures the Current Term End Date from the active subscription when a renewal Opportunity is created, serving as the definitive deadline by which a customer contract must be renewed.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HNNRM/view)
+
+{% enddocs %}
+
+{% docs sales_qualified_date %}
+
+With the Help text: Populated when an opp is Sales Qualified is marked as TRUE.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000GmSF5/view)
+
+{% enddocs %}
+
+{% docs sales_qualified_month %}
+
+Month of `sales_qualified_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_qualified_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_qualified_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_year %}
+
+Fiscal year of `sales_qualified_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs last_activity_date %}
+
+Date of the last activity recorded on this Opportunity.
+
+{% enddocs %}
+
+{% docs last_activity_month %}
+
+Month of `last_activity_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_quarter_date %}
+
+Fiscal quarter of `last_activity_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_quarter_name %}
+
+Fiscal quarter name of `last_activity_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_year %}
+
+Fiscal year of `last_activity_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sales_last_activity_date %}
+
+Date of the last sales activity recorded on this Opportunity.
+With the Help text: Date Stamped based on Sales Activity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIMQ/view)
+
+{% enddocs %}
+
+{% docs sales_last_activity_month %}
+
+Month of `sales_last_activity_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_last_activity_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_last_activity_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_year %}
+
+Fiscal year of `sales_last_activity_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs technical_evaluation_date %}
+
+The `technical_evaluation_date` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlHCu/view)
+
+{% enddocs %}
+
+{% docs technical_evaluation_month %}
+
+Month of `technical_evaluation_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_quarter_date %}
+
+Fiscal quarter of `technical_evaluation_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_quarter_name %}
+
+Fiscal quarter name of `technical_evaluation_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_year %}
+
+Fiscal year of `technical_evaluation_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs arr_created_date %}
+
+The `arr_created_date` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000ISAEK/view)
+With the Help text: This tracks the date that the ARR was added to an opportunity. Stamped via WFR
+
+{% enddocs %}
+
+{% docs arr_created_month %}
+
+Month of `arr_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_quarter_date %}
+
+Fiscal quarter of `arr_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `arr_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_year %}
+
+Fiscal year of `arr_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs pipeline_created_date %}
+
+Same as `arr_created_date`
+
+{% enddocs %}
+
+{% docs pipeline_created_month %}
+
+Month of `pipeline_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_quarter_date %}
+
+Fiscal quarter of `pipeline_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `pipeline_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_year %}
+
+Fiscal year of `pipeline_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs net_arr_created_date %}
+
+Same as `arr_created_date`
+
+{% enddocs %}
+
+{% docs net_arr_created_month %}
+
+Month of `net_arr_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_quarter_date %}
+
+Fiscal quarter of `net_arr_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `net_arr_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_year %}
+
+Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}

@@ -95,6 +95,7 @@ WITH prep_crm_opportunity AS (
       prep_crm_opportunity.deal_group,
       prep_crm_opportunity.deal_size,
       prep_crm_opportunity.calculated_deal_size,
+      prep_crm_opportunity.deal_size_bucket,
       prep_crm_opportunity.deal_path_engagement,
       prep_crm_opportunity.opportunity_owner,
       prep_crm_opportunity.opportunity_owner_manager,

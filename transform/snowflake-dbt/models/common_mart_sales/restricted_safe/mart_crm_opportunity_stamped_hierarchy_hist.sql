@@ -100,6 +100,7 @@
       dim_crm_opportunity_deal.deal_group,
       dim_crm_opportunity_deal.deal_size,
       dim_crm_opportunity_deal.calculated_deal_size,
+      dim_crm_opportunity_deal.deal_size_bucket,
       dim_crm_opportunity_partner.dr_partner_engagement,
       dim_crm_opportunity_deal.deal_path_engagement,
       dim_crm_opportunity.forecast_category_name,

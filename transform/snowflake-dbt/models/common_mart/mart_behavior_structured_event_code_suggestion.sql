@@ -142,6 +142,7 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.has_code_suggestions_context,
     code_suggestions_context.has_ide_extension_version_context,
     code_suggestions_context.dim_instance_id,
+    code_suggestions_context.unique_instance_id,
     code_suggestions_context.host_name,
     code_suggestions_context.is_streaming,
     code_suggestions_context.gitlab_global_user_id,

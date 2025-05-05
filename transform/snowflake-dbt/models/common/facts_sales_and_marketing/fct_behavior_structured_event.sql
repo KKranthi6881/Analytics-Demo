@@ -157,7 +157,8 @@ structured_event_renamed AS (
       resolution_strategies,
       model_provider,
       total_tokens,
-      feature_enablement_type
+      feature_enablement_type,
+      unique_instance_id
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -199,6 +200,7 @@ structured_events_w_dim AS (
       events_with_plan.dim_behavior_event_sk,
       {{ get_keyed_nulls('events_with_plan.dim_plan_sk') }} AS dim_plan_sk,
       events_with_plan.instance_id                          AS dim_instance_id,
+      events_with_plan.unique_instance_id,
       events_with_plan.host_name,
       events_with_plan.dim_plan_id,
 

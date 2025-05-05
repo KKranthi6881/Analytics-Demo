@@ -899,10 +899,346 @@ models:
         description: '{{ doc("dim_parent_crm_opportunity_id") }}'
       - name: qsr_notes
         description: '{{ doc("qsr_notes") }}'
+      - name: parent_crm_account_geo
+        description: '{{ doc("parent_crm_account_geo") }}'
+      - name: parent_crm_account_geo_pubsec_segment
+        description: '{{ doc("parent_crm_account_geo_pubsec_segment") }}'
+      - name: parent_crm_account_region
+        description: '{{ doc("parent_crm_account_region") }}'
+      - name: parent_crm_account_area
+        description: '{{ doc("parent_crm_account_area") }}'
+      - name: parent_crm_account_business_unit
+        description: '{{ doc("parent_crm_account_business_unit") }}'
+      - name: parent_crm_account_role_type
+        description: '{{ doc("parent_crm_account_role_type") }}'
+      - name: parent_crm_account_max_family_employee
+        description: '{{ doc("parent_crm_account_max_family_employee") }}'
+      - name: parent_crm_account_upa_country
+        description: '{{ doc("parent_crm_account_upa_country") }}'
+      - name: parent_crm_account_upa_state
+        description: '{{ doc("parent_crm_account_upa_state") }}'
+      - name: parent_crm_account_upa_city
+        description: '{{ doc("parent_crm_account_upa_city") }}'
+      - name: parent_crm_account_upa_street
+        description: '{{ doc("parent_crm_account_upa_street") }}'
+      - name: parent_crm_account_upa_postal_code
+        description: '{{ doc("parent_crm_account_upa_postal_code") }}'
+      - name: account_user_role
+        description: '{{ doc("account_user_role") }}'
+      - name: crm_account_employee_count
+        description: '{{ doc("crm_account_employee_count") }}'
+      - name: crm_account_zi_technologies
+        description: '{{ doc("crm_account_zi_technologies") }}'
+      - name: is_jihu_account
+        description: '{{ doc("is_jihu_account") }}'
+      - name: admin_manual_source_number_of_employees
+        description: '{{ doc("admin_manual_source_number_of_employees") }}'
+      - name: admin_manual_source_account_address
+        description: '{{ doc("admin_manual_source_account_address") }}'
+      - name: parent_crm_account_lam_dev_count
+        description: '{{ doc("parent_crm_account_lam_dev_count") }}'
+      - name: is_compensation_target_account
+        description: '{{ doc("is_compensation_target_account") }}'
+      - name: is_base_prospect_account
+        description: '{{ doc("is_base_prospect_account") }}'
+      - name: is_mid_market_plus
+        description: '{{ doc("is_mid_market_plus") }}'
+      - name: pipe_council_grouping
+        description: '{{ doc("pipe_council_grouping") }}'
+      - name: base_account_report_segment
+        description: '{{ doc("base_account_report_segment") }}'
+      - name: report_segment
+        description: '{{ doc("report_segment") }}'
+      - name: report_geo
+        description: '{{ doc("report_geo") }}'
+      - name: report_geo_pubsec_segment
+        description: '{{ doc("report_geo_pubsec_segment") }}'
+      - name: report_region
+        description: '{{ doc("report_region") }}'
+      - name: report_area
+        description: '{{ doc("report_area") }}'
+      - name: report_business_unit
+        description: '{{ doc("report_business_unit") }}'
+      - name: report_role_name
+        description: '{{ doc("report_role_name") }}'
+      - name: report_role_level_1
+        description: '{{ doc("report_role_level_1") }}'
+      - name: report_role_level_2
+        description: '{{ doc("report_role_level_2") }}'
+      - name: report_role_level_3
+        description: '{{ doc("report_role_level_3") }}'
+      - name: report_role_level_4
+        description: '{{ doc("report_role_level_4") }}'
+      - name: report_role_level_5
+        description: '{{ doc("report_role_level_5") }}'
+      - name: cp_why_do_anything_at_all
+        description: '{{ doc("cp_why_do_anything_at_all") }}'
+      - name: cp_why_now
+        description: '{{ doc("cp_why_now") }}'
+      - name: cp_identify_pain
+        description: '{{ doc("cp_identify_pain") }}'
+      - name: cp_metrics
+        description: '{{ doc("cp_metrics") }}'
+      - name: cp_value_driver
+        description: '{{ doc("cp_value_driver") }}'
+      - name: cp_why_gitlab
+        description: '{{ doc("cp_why_gitlab") }}'
+      - name: cp_champion
+        description: '{{ doc("cp_champion") }}'
+      - name: cp_economic_buyer
+        description: '{{ doc("cp_economic_buyer") }}'
+      - name: cp_partner
+        description: '{{ doc("cp_partner") }}'
+      - name: cp_decision_process
+        description: '{{ doc("cp_decision_process") }}'
+      - name: cp_decision_criteria
+        description: '{{ doc("cp_decision_criteria") }}'
+      - name: cp_paper_process
+        description: '{{ doc("cp_paper_process") }}'
+      - name: cp_use_cases
+        description: '{{ doc("cp_use_cases") }}'
+      - name: cp_help
+        description: '{{ doc("cp_help") }}'
+      - name: cp_close_plan
+        description: '{{ doc("cp_close_plan") }}'
+      - name: cp_review_notes
+        description: '{{ doc("cp_review_notes") }}'
+      - name: cp_risks
+        description: '{{ doc("cp_risks") }}'
+      - name: cp_score
+        description: '{{ doc("cp_score") }}'
+      - name: primary_campaign_source_id
+        description: '{{ doc("primary_campaign_source_id") }}'
+      - name: generated_source
+        description: '{{ doc("generated_source") }}'
+      - name: sales_path
+        description: '{{ doc("sales_path") }}'
+      - name: subscription_type
+        description: '{{ doc("subscription_type") }}'
+      - name: number_of_sa_activity_tasks
+        description: '{{ doc("number_of_sa_activity_tasks") }}'
+      - name: sa_tech_evaluation_close_status
+        description: '{{ doc("sa_tech_evaluation_close_status") }}'
+      - name: sa_tech_evaluation_end_date
+        description: '{{ doc("sa_tech_evaluation_end_date") }}'
+      - name: sa_tech_evaluation_start_date
+        description: '{{ doc("sa_tech_evaluation_start_date") }}'
       - name: ptc_predicted_arr
-        description: This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+        description: '{{ doc("ptc_predicted_arr") }}'
       - name: ptc_predicted_renewal_risk_category
-        description: This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+        description: '{{ doc("ptc_predicted_renewal_risk_category") }}'
+      - name: created_date
+        description: '{{ doc("sfdc_opportunity_created_date") }}'
+      - name: created_month
+        description: '{{ doc("sfdc_opportunity_created_month") }}'
+      - name: created_fiscal_quarter_date
+        description: '{{ doc("sfdc_opportunity_created_fiscal_quarter_date") }}'
+      - name: created_fiscal_quarter_name
+        description: '{{ doc("sfdc_opportunity_created_fiscal_quarter_name") }}'
+      - name: created_fiscal_year
+        description: '{{ doc("sfdc_opportunity_created_fiscal_year") }}'
+      - name: sales_accepted_date
+        description: '{{ doc("sales_accepted_date") }}'
+      - name: sales_accepted_month
+        description: '{{ doc("sales_accepted_month") }}'
+      - name: sales_accepted_fiscal_quarter_date
+        description: '{{ doc("sales_accepted_fiscal_quarter_date") }}'
+      - name: sales_accepted_fiscal_quarter_name
+        description: '{{ doc("sales_accepted_fiscal_quarter_name") }}'
+      - name: sales_accepted_fiscal_year
+        description: '{{ doc("sales_accepted_fiscal_year") }}'
+      - name: close_date
+        description: '{{ doc("close_date") }}'
+      - name: close_month
+        description: '{{ doc("close_month") }}'
+      - name: close_fiscal_quarter_date
+        description: '{{ doc("close_fiscal_quarter_date") }}'
+      - name: close_fiscal_quarter_name
+        description: '{{ doc("close_fiscal_quarter_name") }}'
+      - name: close_fiscal_year
+        description: '{{ doc("close_fiscal_year") }}'
+      - name: stage_0_pending_acceptance_date
+        description: '{{ doc("stage_0_pending_acceptance_date") }}'
+      - name: stage_0_pending_acceptance_month
+        description: '{{ doc("stage_0_pending_acceptance_month") }}'
+      - name: stage_0_pending_acceptance_fiscal_quarter_date
+        description: '{{ doc("stage_0_pending_acceptance_fiscal_quarter_date") }}'
+      - name: stage_0_pending_acceptance_fiscal_quarter_name
+        description: '{{ doc("stage_0_pending_acceptance_fiscal_quarter_name") }}'
+      - name: stage_0_pending_acceptance_fiscal_year
+        description: '{{ doc("stage_0_pending_acceptance_fiscal_year") }}'
+      - name: stage_1_discovery_date
+        description: '{{ doc("stage_1_discovery_date") }}'
+      - name: stage_1_discovery_month
+        description: '{{ doc("stage_1_discovery_month") }}'
+      - name: stage_1_discovery_fiscal_quarter_date
+        description: '{{ doc("stage_1_discovery_fiscal_quarter_date") }}'
+      - name: stage_1_discovery_fiscal_quarter_name
+        description: '{{ doc("stage_1_discovery_fiscal_quarter_name") }}'
+      - name: stage_1_discovery_fiscal_year
+        description: '{{ doc("stage_1_discovery_fiscal_year") }}'
+      - name: stage_2_scoping_date
+        description: '{{ doc("stage_2_scoping_date") }}'
+      - name: stage_2_scoping_month
+        description: '{{ doc("stage_2_scoping_month") }}'
+      - name: stage_2_scoping_fiscal_quarter_date
+        description: '{{ doc("stage_2_scoping_fiscal_quarter_date") }}'
+      - name: stage_2_scoping_fiscal_quarter_name
+        description: '{{ doc("stage_2_scoping_fiscal_quarter_name") }}'
+      - name: stage_2_scoping_fiscal_year
+        description: '{{ doc("stage_2_scoping_fiscal_year") }}'
+      - name: stage_3_technical_evaluation_date
+        description: '{{ doc("stage_3_technical_evaluation_date") }}'
+      - name: stage_3_technical_evaluation_month
+        description: '{{ doc("stage_3_technical_evaluation_month") }}'
+      - name: stage_3_technical_evaluation_fiscal_quarter_date
+        description: '{{ doc("stage_3_technical_evaluation_fiscal_quarter_date") }}'
+      - name: stage_3_technical_evaluation_fiscal_quarter_name
+        description: '{{ doc("stage_3_technical_evaluation_fiscal_quarter_name") }}'
+      - name: stage_3_technical_evaluation_fiscal_year
+        description: '{{ doc("stage_3_technical_evaluation_fiscal_year") }}'
+      - name: stage_4_proposal_date
+        description: '{{ doc("stage_4_proposal_date") }}'
+      - name: stage_4_proposal_month
+        description: '{{ doc("stage_4_proposal_month") }}'
+      - name: stage_4_proposal_fiscal_quarter_date
+        description: '{{ doc("stage_4_proposal_fiscal_quarter_date") }}'
+      - name: stage_4_proposal_fiscal_quarter_name
+        description: '{{ doc("stage_4_proposal_fiscal_quarter_name") }}'
+      - name: stage_4_proposal_fiscal_year
+        description: '{{ doc("stage_4_proposal_fiscal_year") }}'
+      - name: stage_5_negotiating_date
+        description: '{{ doc("stage_5_negotiating_date") }}'
+      - name: stage_5_negotiating_month
+        description: '{{ doc("stage_5_negotiating_month") }}'
+      - name: stage_5_negotiating_fiscal_quarter_date
+        description: '{{ doc("stage_5_negotiating_fiscal_quarter_date") }}'
+      - name: stage_5_negotiating_fiscal_quarter_name
+        description: '{{ doc("stage_5_negotiating_fiscal_quarter_name") }}'
+      - name: stage_5_negotiating_fiscal_year
+        description: '{{ doc("stage_5_negotiating_fiscal_year") }}'
+      - name: stage_6_awaiting_signature_date_date
+        description: '{{ doc("stage_6_awaiting_signature_date_date") }}'
+      - name: stage_6_awaiting_signature_date_month
+        description: '{{ doc("stage_6_awaiting_signature_date_month") }}'
+      - name: stage_6_awaiting_signature_date_fiscal_quarter_date
+        description: '{{ doc("stage_6_awaiting_signature_date_fiscal_quarter_date") }}'
+      - name: stage_6_awaiting_signature_date_fiscal_quarter_name
+        description: '{{ doc("stage_6_awaiting_signature_date_fiscal_quarter_name") }}'
+      - name: stage_6_awaiting_signature_date_fiscal_year
+        description: '{{ doc("stage_6_awaiting_signature_date_fiscal_year") }}'
+      - name: stage_6_closed_won_date
+        description: '{{ doc("stage_6_closed_won_date") }}'
+      - name: stage_6_closed_won_month
+        description: '{{ doc("stage_6_closed_won_month") }}'
+      - name: stage_6_closed_won_fiscal_quarter_date
+        description: '{{ doc("stage_6_closed_won_fiscal_quarter_date") }}'
+      - name: stage_6_closed_won_fiscal_quarter_name
+        description: '{{ doc("stage_6_closed_won_fiscal_quarter_name") }}'
+      - name: stage_6_closed_won_fiscal_year
+        description: '{{ doc("stage_6_closed_won_fiscal_year") }}'
+      - name: stage_6_closed_lost_date
+        description: '{{ doc("stage_6_closed_lost_date") }}'
+      - name: stage_6_closed_lost_month
+        description: '{{ doc("stage_6_closed_lost_month") }}'
+      - name: stage_6_closed_lost_fiscal_quarter_date
+        description: '{{ doc("stage_6_closed_lost_fiscal_quarter_date") }}'
+      - name: stage_6_closed_lost_fiscal_quarter_name
+        description: '{{ doc("stage_6_closed_lost_fiscal_quarter_name") }}'
+      - name: stage_6_closed_lost_fiscal_year
+        description: '{{ doc("stage_6_closed_lost_fiscal_year") }}'
+      - name: subscription_start_date
+        description: '{{ doc("sfdc_opportunity_subscription_start_date") }}'
+      - name: subscription_start_month
+        description: '{{ doc("sfdc_opportunity_subscription_start_month") }}'
+      - name: subscription_start_fiscal_quarter_date
+        description: '{{ doc("sfdc_opportunity_subscription_start_fiscal_quarter_date") }}'
+      - name: subscription_start_fiscal_quarter_name
+        description: '{{ doc("sfdc_opportunity_subscription_start_fiscal_quarter_name") }}'
+      - name: subscription_start_fiscal_year
+        description: '{{ doc("sfdc_opportunity_subscription_start_fiscal_year") }}'
+      - name: subscription_end_date
+        description: '{{ doc("sfdc_opportunity_subscription_end_date") }}'
+      - name: subscription_end_month
+        description: '{{ doc("sfdc_opportunity_subscription_end_month") }}'
+      - name: subscription_end_fiscal_quarter_date
+        description: '{{ doc("sfdc_opportunity_subscription_end_fiscal_quarter_date") }}'
+      - name: subscription_end_fiscal_quarter_name
+        description: '{{ doc("sfdc_opportunity_subscription_end_fiscal_quarter_name") }}'
+      - name: subscription_end_fiscal_year
+        description: '{{ doc("sfdc_opportunity_subscription_end_fiscal_year") }}'
+      - name: subscription_renewal_date
+        description: '{{ doc("subscription_renewal_date") }}'
+      - name: sales_qualified_date
+        description: '{{ doc("sales_qualified_date") }}'
+      - name: sales_qualified_month
+        description: '{{ doc("sales_qualified_month") }}'
+      - name: sales_qualified_fiscal_quarter_date
+        description: '{{ doc("sales_qualified_fiscal_quarter_date") }}'
+      - name: sales_qualified_fiscal_quarter_name
+        description: '{{ doc("sales_qualified_fiscal_quarter_name") }}'
+      - name: sales_qualified_fiscal_year
+        description: '{{ doc("sales_qualified_fiscal_year") }}'
+      - name: last_activity_date
+        description: '{{ doc("last_activity_date") }}'
+      - name: last_activity_month
+        description: '{{ doc("last_activity_month") }}'
+      - name: last_activity_fiscal_quarter_date
+        description: '{{ doc("last_activity_fiscal_quarter_date") }}'
+      - name: last_activity_fiscal_quarter_name
+        description: '{{ doc("last_activity_fiscal_quarter_name") }}'
+      - name: last_activity_fiscal_year
+        description: '{{ doc("last_activity_fiscal_year") }}'
+      - name: sales_last_activity_date
+        description: '{{ doc("sales_last_activity_date") }}'
+      - name: sales_last_activity_month
+        description: '{{ doc("sales_last_activity_month") }}'
+      - name: sales_last_activity_fiscal_quarter_date
+        description: '{{ doc("sales_last_activity_fiscal_quarter_date") }}'
+      - name: sales_last_activity_fiscal_quarter_name
+        description: '{{ doc("sales_last_activity_fiscal_quarter_name") }}'
+      - name: sales_last_activity_fiscal_year
+        description: '{{ doc("sales_last_activity_fiscal_year") }}'
+      - name: technical_evaluation_date
+        description: '{{ doc("technical_evaluation_date") }}'
+      - name: technical_evaluation_month
+        description: '{{ doc("technical_evaluation_month") }}'
+      - name: technical_evaluation_fiscal_quarter_date
+        description: '{{ doc("technical_evaluation_fiscal_quarter_date") }}'
+      - name: technical_evaluation_fiscal_quarter_name
+        description: '{{ doc("technical_evaluation_fiscal_quarter_name") }}'
+      - name: technical_evaluation_fiscal_year
+        description: '{{ doc("technical_evaluation_fiscal_year") }}'
+      - name: arr_created_date
+        description: '{{ doc("arr_created_date") }}'
+      - name: arr_created_month
+        description: '{{ doc("arr_created_month") }}'
+      - name: arr_created_fiscal_quarter_date
+        description: '{{ doc("arr_created_fiscal_quarter_date") }}'
+      - name: arr_created_fiscal_quarter_name
+        description: '{{ doc("arr_created_fiscal_quarter_name") }}'
+      - name: arr_created_fiscal_year
+        description: '{{ doc("arr_created_fiscal_year") }}'
+      - name: pipeline_created_date
+        description: '{{ doc("pipeline_created_date") }}'
+      - name: pipeline_created_month
+        description: '{{ doc("pipeline_created_month") }}'
+      - name: pipeline_created_fiscal_quarter_date
+        description: '{{ doc("pipeline_created_fiscal_quarter_date") }}'
+      - name: pipeline_created_fiscal_quarter_name
+        description: '{{ doc("pipeline_created_fiscal_quarter_name") }}'
+      - name: pipeline_created_fiscal_year
+        description: '{{ doc("pipeline_created_fiscal_year") }}'
+      - name: net_arr_created_date
+        description: '{{ doc("net_arr_created_date") }}'
+      - name: net_arr_created_month
+        description: '{{ doc("net_arr_created_month") }}'
+      - name: net_arr_created_fiscal_quarter_date
+        description: '{{ doc("net_arr_created_fiscal_quarter_date") }}'
+      - name: net_arr_created_fiscal_quarter_name
+        description: '{{ doc("net_arr_created_fiscal_quarter_name") }}'
+      - name: net_arr_created_fiscal_year
+        description: '{{ doc("net_arr_created_fiscal_year") }}'
       - name: xdr_net_arr_stage_1
         description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
       - name: xdr_net_arr_stage_3
@@ -925,14 +1261,6 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
-      - name: is_compensation_target_account
-        description: This field is used for compensation purposes only to identify pre-approved new logo target accounts
-      - name: is_base_prospect_account
-        description: Boolean field to indicate if the account is a base prospect account in SFDC.
-      - name: pipe_council_grouping
-        description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
-      - name: base_account_report_segment
-        description: Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
       - name: potential_seat_count
         description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
 

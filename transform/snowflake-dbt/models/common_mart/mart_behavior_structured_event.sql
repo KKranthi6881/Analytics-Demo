@@ -59,6 +59,7 @@ structured_behavior AS (
     user_country,
     user_timezone_name,
     dim_instance_id,
+    unique_instance_id,
     host_name,
     gsc_instance_version,
     delivery_type,
@@ -120,6 +121,7 @@ report AS (
     structured_behavior.user_country,
     structured_behavior.user_timezone_name,
     structured_behavior.dim_instance_id,
+    structured_behavior.unique_instance_id,
     structured_behavior.host_name,
     structured_behavior.gsc_instance_version,
     structured_behavior.gsc_correlation_id,
@@ -179,5 +181,5 @@ report AS (
     created_by="@pempey",
     updated_by="@michellecooper",
     created_date="2023-02-22",
-    updated_date="2025-04-04"
+    updated_date="2025-05-01"
 ) }}

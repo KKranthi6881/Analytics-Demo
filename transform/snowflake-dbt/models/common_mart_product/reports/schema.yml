@@ -1404,6 +1404,8 @@ models:
       description: '{{ doc("browser_name") }}'
     - name: dim_behavior_browser_sk
       description: '{{ doc("dim_behavior_browser_sk") }}'
+    - name: unique_instance_id
+      description: '{{ doc("unique_instance_id") }}'
     - name: created_by
       description: '{{ doc("created_by") }}'
     - name: updated_by
@@ -1546,6 +1548,8 @@ models:
       description: '{{ doc("model_name") }}'
     - name: model_provider
       description: '{{ doc("model_provider") }}'
+    - name: unique_instance_id
+      description: '{{ doc("unique_instance_id") }}'
     - name: created_by
       description: '{{ doc("created_by") }}'
     - name: updated_by

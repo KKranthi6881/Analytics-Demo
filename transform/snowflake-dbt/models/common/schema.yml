@@ -8365,6 +8365,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8662,6 +8664,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8959,6 +8963,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -9084,6 +9090,8 @@ models:
         description: '{{ doc("experiment_context_key") }}'
       - name: experiment_migration_keys
         description: '{{ doc("experiment_migration_keys") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_without_assignment
     description: '{{ doc("fct_behavior_structured_event_without_assignment") }}'
@@ -9357,6 +9365,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_without_assignment_190
     description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
@@ -9628,6 +9638,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
 
   - name: fct_behavior_structured_event_without_assignment_400
@@ -9902,6 +9914,8 @@ models:
         description: ' {{ doc("model_provider") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
@@ -11485,6 +11499,8 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: resolution_strategies
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
+    - name: unique_instance_id
+      description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'

@@ -277,7 +277,7 @@ This flag enables automated refresh of end-of-quarter reporting on the third bus
 
 {% enddocs %}
 
-{% docs days_in_current_fiscal_quarter %}
+{% docs current_days_in_fiscal_quarter_count %}
 
 This gives the number of days in the current fiscal quarter. For example if the current fiscal quarter were FY26-Q2 then this would be 89 for all rows.  
 

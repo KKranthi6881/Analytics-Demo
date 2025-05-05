@@ -6137,9 +6137,9 @@ models:
         - name: crm_opp_owner_role_level_3
           description: Role level 3 of the opportunity owner
         - name: crm_opp_owner_role_level_4
-          description: Role level 4 of the opportunity owner
+          description: This field has been set to NULL due to potential inaccurate content. Stamped values up to level 3 are available.
         - name: crm_opp_owner_role_level_5
-          description: Role level 5 of the opportunity owner
+          description: This field has been set to NULL due to potential inaccurate content. Stamped values up to level 3 are available.
         - name: crm_opp_owner_stamped_name
           description: Stamped name of the opportunity owner
         - name: crm_account_owner_stamped_name

@@ -75,7 +75,7 @@ sm_dedicated_duo_trials AS (
           AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
           AND fct_license_utilization.license_users > 0 
           AND dotcom_duo_trials.product_category = 'GitLab Duo Pro'
-      )  --OR dim_subscription.is_trial_subscription = TRUE
+      ) 
         THEN TRUE
       ELSE FALSE
     END                                                                                 AS is_duo_pro_trial,
@@ -95,7 +95,7 @@ sm_dedicated_duo_trials AS (
           AND fct_license_utilization.report_date BETWEEN dotcom_duo_trials.trial_start_date AND dotcom_duo_trials.trial_end_date
           AND fct_license_utilization.license_users > 0 
           AND dotcom_duo_trials.product_category = 'GitLab Duo Enterprise'
-      ) --OR dim_subscription.is_trial_subscription = TRUE
+      )
         THEN TRUE
       ELSE FALSE
     END                                                                               AS is_duo_enterprise_trial,

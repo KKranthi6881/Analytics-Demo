@@ -7,10 +7,12 @@
 WITH pivoted AS (
 
   SELECT 
-    report_date AS reporting_date,
+    report_date             AS reporting_date,
     dim_installation_id,
     dim_namespace_id,
-    dim_subscription_id_original,
+    namespace_is_internal,
+    is_duo_pro_trial,
+    is_duo_enterprise_trial,
     {{ dbt_utils.pivot(
           'assignable_feature_set_clean', 
           dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),

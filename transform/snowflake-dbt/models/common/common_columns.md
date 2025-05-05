@@ -760,6 +760,8 @@ Type of the charge
 
 {% docs parent_crm_account_upa_country %}
 
+
+
 {% enddocs %}
 
 {% docs crm_account_name %}
@@ -2179,6 +2181,7 @@ The unique identifier of the release of an application.
 {% docs vsa_readout %}
 
 The sentiment from the Value Stream Assessment readout meeting.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElh/view)
 
 {% enddocs %}
 
@@ -2191,24 +2194,28 @@ The stamped Opportunity Net ARR when Value Stream Assessment start date is popul
 {% docs vsa_start_date %}
 
 Date of the Value Stream Assessment kickoff call with the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationship
 
 {% enddocs %}
 
 {% docs vsa_url %}
 
 The URL to the Value Stream Assesment readout presentation.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGEll/view)
 
 {% enddocs %}
 
 {% docs vsa_status %}
 
 The status of the Value Stream Assessment.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElk/view)
 
 {% enddocs %}
 
 {% docs vsa_end_date %}
 
 The date the Value Stream Assessment readout is presented to the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElf/view)
 
 {% enddocs %}
 

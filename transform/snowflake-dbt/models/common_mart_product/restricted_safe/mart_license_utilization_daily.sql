@@ -99,6 +99,15 @@ sm_dedicated_duo_trials AS (
         THEN TRUE
       ELSE FALSE
     END                                                                               AS is_duo_enterprise_trial,
+    CASE 
+      WHEN dim_host_instance_type.instance_type = 'Production' AND 
+         ROW_NUMBER() OVER (
+           PARTITION BY fct_license_utilization.report_date, fct_license_utilization.dim_subscription_id_original 
+           ORDER BY fct_license_utilization.billable_users DESC NULLS LAST
+         ) = 1
+        THEN TRUE
+      ELSE FALSE
+    END                                                                               AS is_max_billable_instance_for_subscription,
     dim_namespace.namespace_is_internal,
     dim_host_instance_type.instance_type,
     dim_host_instance_type.instance_type_ordering_field,
@@ -117,7 +126,7 @@ sm_dedicated_duo_trials AS (
 
 SELECT
   joined.report_date,
-  
+
   joined.dim_installation_id,
   joined.dim_namespace_id,
   joined.dim_subscription_id,
@@ -133,6 +142,7 @@ SELECT
   joined.is_duo_pro_trial,
   joined.is_duo_enterprise_trial,
   joined.namespace_is_internal,
+  joined.is_max_billable_instance_for_subscription,
   joined.instance_type,
   joined.instance_type_ordering_field,
   joined.health_score_ordering_field,

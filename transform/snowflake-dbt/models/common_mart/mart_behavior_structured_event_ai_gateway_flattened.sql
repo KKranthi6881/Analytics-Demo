@@ -198,7 +198,7 @@ add_on_installation_sub_product AS (
   FROM installation_sub_product
    WHERE (
         product_category = 'Add On Services' 
-          OR SPLIT_PART(arr.product_rate_plan_category, ' - ', 2) = 'GitLab Duo with Amazon Q' --specified because this bundled add-on is sold under product_category = 'Base Products' (issue: https://gitlab.com/gitlab-data/analytics/-/issues/23730)
+          OR SPLIT_PART(product_rate_plan_category, ' - ', 2) = 'GitLab Duo with Amazon Q' --specified because this bundled add-on is sold under product_category = 'Base Products' (issue: https://gitlab.com/gitlab-data/analytics/-/issues/23730)
         )
     AND charge_type = 'Recurring'
     AND is_licensed_user = TRUE

@@ -159,7 +159,8 @@ current_date_information AS (
     week_of_fiscal_quarter            AS current_week_of_fiscal_quarter,
     day_of_month                      AS current_day_of_month,
     day_of_fiscal_quarter             AS current_day_of_fiscal_quarter,
-    day_of_fiscal_year                AS current_day_of_fiscal_year
+    day_of_fiscal_year                AS current_day_of_fiscal_year,
+    days_in_fiscal_quarter_count      AS current_days_in_fiscal_quarter_count
 
   FROM calculated
   WHERE CURRENT_DATE = date_actual
@@ -235,6 +236,7 @@ final AS (
     current_date_information.current_fiscal_quarter_name_fy,
     current_date_information.current_first_day_of_month,
     current_date_information.current_first_day_of_fiscal_quarter,
+    current_date_information.current_days_in_fiscal_quarter_count,
     current_date_information.current_day_of_month,
     current_date_information.current_day_of_fiscal_quarter,
     current_date_information.current_day_of_fiscal_year,

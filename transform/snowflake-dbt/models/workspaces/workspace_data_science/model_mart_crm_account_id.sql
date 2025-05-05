@@ -18,8 +18,8 @@ pte_latest_date AS (
 ), icp_successful_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('icp_successful_accounts_scores_score') }}
-
+    FROM {{ ref('icp_successful_accounts_scores_source') }}
+                 
 ), icp_paid_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date

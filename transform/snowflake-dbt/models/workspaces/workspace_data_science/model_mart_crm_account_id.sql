@@ -2,14 +2,6 @@
      materialized = "table"
 ) }}
 
---{{ simple_cte([
---    ('pte_scores', 'pte_scores_source'),
---    ('ptc_scores', 'ptc_scores_source'),
---    ('icp_success', 'icp_successful_accounts_scores_score'),
---    ('icp_paid', 'icp_paid_accounts_scores_source'),
---    ('icp_lead', 'icp_lead_accounts_scores_source')
---  ])
---}}
 
 WITH 
 
@@ -22,6 +14,21 @@ pte_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
     FROM {{ ref('ptc_scores_source') }}
+
+), icp_successful_latest_date AS (
+
+    SELECT MAX(score_date) AS latest_score_date
+    FROM {{ ref('icp_successful_accounts_scores_score') }}
+
+), icp_paid_latest_date AS (
+
+    SELECT MAX(score_date) AS latest_score_date
+    FROM {{ ref('icp_paid_accounts_scores_source') }}
+
+), icp_lead_latest_date AS (
+
+    SELECT MAX(score_date) AS latest_score_date
+    FROM {{ ref('icp_lead_accounts_scores_source') }}
 
 ), pte AS (
 

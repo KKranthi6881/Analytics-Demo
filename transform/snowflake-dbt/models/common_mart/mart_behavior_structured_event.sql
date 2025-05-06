@@ -164,6 +164,7 @@ report AS (
     ON structured_behavior.dim_behavior_event_sk = event.dim_behavior_event_sk
   LEFT JOIN namespace
     ON structured_behavior.dim_namespace_id = namespace.dim_namespace_id
+      AND structured_behavior.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
   LEFT JOIN project
     ON structured_behavior.dim_project_id = project.dim_project_id
   LEFT JOIN operating_system

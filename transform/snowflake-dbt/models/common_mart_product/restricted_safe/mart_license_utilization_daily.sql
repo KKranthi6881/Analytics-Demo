@@ -56,6 +56,13 @@ sm_dedicated_duo_trials AS (
 
 )
 
+, production_instance_tagging AS (
+
+  SELECT *
+  FROM dim_host_instance_type
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(instance_uuid, namespace_id) ORDER BY instance_type_ordering_field ASC, health_score_ordering_field ASC) = 1
+  -- prefer production instances included in the health scoring
+
 , joined AS (
 
   SELECT 
@@ -100,7 +107,7 @@ sm_dedicated_duo_trials AS (
       ELSE FALSE
     END                                                                               AS is_duo_enterprise_trial,
     CASE 
-      WHEN dim_host_instance_type.instance_type = 'Production' AND 
+      WHEN production_instance_tagging.instance_type = 'Production' AND 
          ROW_NUMBER() OVER (
            PARTITION BY fct_license_utilization.report_date, fct_license_utilization.dim_subscription_id_original 
            ORDER BY fct_license_utilization.billable_users DESC NULLS LAST
@@ -109,17 +116,17 @@ sm_dedicated_duo_trials AS (
       ELSE FALSE
     END                                                                               AS is_max_billable_instance_for_subscription,
     dim_namespace.namespace_is_internal,
-    dim_host_instance_type.instance_type,
-    dim_host_instance_type.instance_type_ordering_field,
-    dim_host_instance_type.health_score_ordering_field,
+    production_instance_tagging.instance_type,
+    production_instance_tagging.instance_type_ordering_field,
+    production_instance_tagging.health_score_ordering_field,
     dim_product_tier.product_tier_name
 
   FROM fct_license_utilization
   LEFT JOIN dim_namespace
     ON fct_license_utilization.dim_namespace_id = dim_namespace.dim_namespace_id
-  LEFT JOIN dim_host_instance_type
-    ON fct_license_utilization.dim_installation_id = dim_host_instance_type.dim_installation_id
-      OR fct_license_utilization.dim_namespace_id::VARCHAR = dim_host_instance_type.namespace_id::VARCHAR
+  LEFT JOIN production_instance_tagging
+    ON fct_license_utilization.dim_installation_id = production_instance_tagging.dim_installation_id
+      OR fct_license_utilization.dim_namespace_id::VARCHAR = production_instance_tagging.namespace_id::VARCHAR
   LEFT JOIN dim_product_tier
     ON fct_license_utilization.dim_product_tier_id = dim_product_tier.dim_product_tier_id
 )

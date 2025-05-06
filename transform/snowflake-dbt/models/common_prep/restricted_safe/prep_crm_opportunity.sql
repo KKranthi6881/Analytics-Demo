@@ -297,7 +297,7 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissed,
+    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
       AND base.is_edu_oss_live = 0
@@ -653,11 +653,16 @@ final AS (
 
     -- counts and arr totals by pipeline stage
     CASE
-      WHEN is_decommissed = 1
-        THEN -1
-      WHEN is_credit = 1
-        THEN 0
-      ELSE 1
+      WHEN new_logo_count != 0
+        THEN new_logo_count
+      ELSE
+        CASE
+          WHEN is_decommissioned = 1
+            THEN -1
+          WHEN is_credit = 1
+            THEN 0
+          ELSE 1
+        END
     END                                                                                               AS calculated_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,

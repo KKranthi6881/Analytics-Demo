@@ -445,7 +445,7 @@ final AS (
     prep_crm_opportunity.is_stage_4_plus,
     prep_crm_opportunity.is_lost,
     prep_crm_opportunity.is_renewal,
-    prep_crm_opportunity.is_decommissed,
+    prep_crm_opportunity.is_decommissioned,
     prep_crm_opportunity.is_sao,
     prep_crm_opportunity.is_sdr_sao,
     prep_crm_opportunity.is_net_arr_closed_deal,

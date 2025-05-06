@@ -1,6 +1,6 @@
 {{ config(
     materialized='table',
-    tags=["product"]
+    tags=["mnpi_exception", "product"]
 ) }}
 
 {{ simple_cte([

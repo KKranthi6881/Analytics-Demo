@@ -63,6 +63,8 @@ sm_dedicated_duo_trials AS (
   QUALIFY ROW_NUMBER() OVER (PARTITION BY COALESCE(instance_uuid, namespace_id) ORDER BY instance_type_ordering_field ASC, health_score_ordering_field ASC) = 1
   -- prefer production instances included in the health scoring
 
+)
+
 , joined AS (
 
   SELECT 

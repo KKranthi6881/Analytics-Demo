@@ -84,7 +84,6 @@ WITH source AS (
       turnonautorenew__c                          AS turn_on_auto_renewal,
       contractseatreconciliation__c               AS contract_seat_reconciliation,
       turnonseatreconciliation__c                 AS turn_on_seat_reconciliation,
-      NULLIF(trial_subscription__c, '')::BOOLEAN  AS is_trial_subscription,
 
 
       --metadata

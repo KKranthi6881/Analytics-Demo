@@ -29,7 +29,8 @@ WITH source AS (
       tab_width::VARCHAR                        AS tab_width,
       experience_level::NUMBER                  AS experience_level,
       view_diffs_file_by_file::BOOLEAN          AS view_diffs_file_by_file,
-      early_access_program_participant::BOOLEAN AS early_access_program_participant
+      early_access_program_participant::BOOLEAN AS early_access_program_participant,
+      text_editor_type::NUMBER                  AS text_editor_type
     FROM source
 
 )

@@ -5,7 +5,7 @@ WITH final AS (
       prep_crm_account.dim_crm_account_id,
 
       --surrogate keys
-      prep_crm_account.dim_parent_crm_account_id,
+      prep_crm_account.dim_parent_crm_account_id, 
       prep_crm_account.dim_crm_user_id,
       prep_crm_account.merged_to_account_id,
       prep_crm_account.record_type_id,
@@ -55,6 +55,17 @@ WITH final AS (
       prep_crm_account.crm_account_zoom_info_total_funding,
       prep_crm_account.decision_maker_count_linkedin,
       prep_crm_account.number_of_employees,
+      prep_crm_account.number_of_active_namespaces,
+      prep_crm_account.last_updated_date_usage_data,
+      prep_crm_account.first_ping_date,
+      prep_crm_account.last_ping_date,
+      prep_crm_account.number_of_active_stages_in_company,
+      prep_crm_account.number_of_active_users_in_company,
+      prep_crm_account.number_of_active_namespaces_exceeding_storage,
+      prep_crm_account.git_operation_users,
+      prep_crm_account.account_count,
+      prep_crm_account.count_of_ci_builds_all_time,
+      prep_crm_account.total_billable_users,
 
       --metadata
       prep_crm_account.created_by_id,

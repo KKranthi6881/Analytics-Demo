@@ -79,7 +79,7 @@ renamed AS (
     leadsource AS lead_source,
     lead_source_type__c AS lead_source_type,
     behavior_score__c AS behavior_score,
-    NULL AS outreach_stage,
+    NULL AS outreach_stage, -- field was deprecated in Salesforce
     sequence_step_number__c AS outreach_step_number,
     account_type__c AS account_type,
     contact_assigned_datetime__c::TIMESTAMP AS assigned_datetime,

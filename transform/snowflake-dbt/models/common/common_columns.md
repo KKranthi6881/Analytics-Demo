@@ -2182,6 +2182,7 @@ The sentiment from the Value Stream Assessment readout meeting.
 {% docs vsa_start_date_net_arr %}
 
 The stamped Opportunity Net ARR when Value Stream Assessment start date is populated and is after the opportunity created date. Otherwise, will stamp $0.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGEli/view)
 
 {% enddocs %}
 
@@ -8985,5 +8986,354 @@ Fiscal quarter name of `net_arr_created_date` (e.g., 'FY25-Q4').
 {% docs net_arr_created_fiscal_year %}
 
 Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_amount %}
+
+`amount` field from SFDC Opportunity Object.
+With the Help text: This is the same as Total Contract Value. It takes the value of the entire agreement.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Amount/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_recurring_amount %}
+
+`recurring_amount` field from SFDC Opportunity Object with all Recurring dollars (Gitlab Seats, Storage).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDn/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_arr %}
+
+`arr` field (`Booked ARR`) from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIE2/view)
+
+{% enddocs %}
+
+{% docs true_up_amount %}
+
+`true_up_amount` field from SFDC Opportunity Object with One-time True Up dollars for renewals.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCVy/view)
+
+{% enddocs %}
+
+{% docs proserv_amount %}
+
+`proserv_amount` field from SFDC Opportunity Object with all professional services dollars in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDi/view)
+
+{% enddocs %}
+
+{% docs other_non_recurring_amount %}
+
+`other_non_recurring_amount` field from SFDC Opportunity Object with all other one-time fee products (Additional CI Minutes).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDs/view)
+
+{% enddocs %}
+
+{% docs renewal_amount %}
+
+Deprecated field in SFDC
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000H0Q8L/view)
+
+{% enddocs %}
+
+{% docs total_contract_value %}
+
+The value of the entire agreement. `amount` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Amount/view)
+
+{% enddocs %}
+
+{% docs calculated_discount %}
+
+The calculated discount applied to the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hR/view)
+
+{% enddocs %}
+
+{% docs arr_basis %}
+
+`arr_basis` field from SFDC Opportunity Object for renewals only current subscription ARR.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDx/view)
+
+{% enddocs %}
+
+{% docs created_arr %}
+
+Created ARR associated with the Opportunity. `is_net_arr_pipeline_created` needs to be true for the Opportunity to be eligible.
+
+{% enddocs %}
+
+{% docs raw_net_arr %}
+
+The raw net ARR of the opportunity before adjustments.
+
+{% enddocs %}
+
+{% docs net_arr %}
+
+`net_arr` field from SFDC Opportunity Object with the net change to ARR of the Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib5n8/view)
+
+{% enddocs %}
+
+{% docs net_arr_stage_1 %}
+
+`net_arr_stage_1` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2f/view)
+With the Help text: The Net ARR value of this opportunity as it crosses into Stage 1
+
+{% enddocs %}
+
+{% docs enterprise_agile_planning_net_arr %}
+
+The net ARR related to the Enterprise Agile Planning element of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000001SrVT/view)
+
+{% enddocs %}
+
+{% docs duo_net_arr %}
+
+The net arr related to the GitLab Duo element of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000001SrVS/view)
+
+{% enddocs %}
+
+{% docs open_1plus_net_arr %}
+
+Net ARR for opportunities in Stage 1 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs open_3plus_net_arr %}
+
+Net ARR for opportunities in Stage 3 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs open_4plus_net_arr %}
+
+Net ARR for opportunities in Stage 4 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs booked_net_arr %}
+
+Total booked net ARR associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs positive_open_net_arr %}
+
+Open net ARR that is positive (greater than zero).
+
+{% enddocs %}
+
+{% docs positive_booked_net_arr %}
+
+Booked net ARR that is positive (greater than zero).
+
+{% enddocs %}
+
+{% docs closed_net_arr %}
+
+Total net ARR that has been closed.
+
+{% enddocs %}
+
+{% docs created_and_won_same_quarter_net_arr %}
+
+Net ARR from Opportunities which were created and won in the same fiscal quarter.
+
+{% enddocs %}
+
+{% docs new_logo_count %}
+
+Count of New Logo represented by this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbfIz/view)
+Please note that the definition of this field in Salesforce was changed in March 2025 and new_logo_count is calculated in `prep_crm_opportunity_calcs` to align the definitions in the past (pre-definition change). 
+
+{% enddocs %}
+
+{% docs calculated_deal_count %}
+
+Count of deals that are not credits, subtracting out decommissions.
+
+{% enddocs %}
+
+{% docs open_1plus_deal_count %}
+
+Total pipeline deal count in stage 1 or later.
+
+{% enddocs %}
+
+{% docs open_3plus_deal_count %}
+
+Total pipeline deal count in stage 3 or later.
+
+{% enddocs %}
+
+{% docs open_4plus_deal_count %}
+
+Total pipeline deal count in stage 4 or later.
+
+{% enddocs %}
+
+{% docs booked_deal_count %}
+
+Count of deals that have been booked (with `is_booked_net_arr` filter).
+
+{% enddocs %}
+
+{% docs positive_booked_deal_count %}
+
+Count of booked deals with positive net ARR.
+
+{% enddocs %}
+
+{% docs positive_open_deal_count %}
+
+Count of open deals with positive Net ARR.
+
+{% enddocs %}
+
+{% docs closed_deals %}
+
+Count of deals that have been closed (with `is_closed` filter).
+
+{% enddocs %}
+
+{% docs closed_won_opps %}
+
+The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
+
+{% enddocs %}
+
+{% docs closed_opps %}
+
+The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
+
+{% enddocs %}
+
+{% docs created_deals %}
+
+Count of all created deals.
+
+{% enddocs %}
+
+{% docs churned_contraction_deal_count %}
+
+Count of churn or contraction deals (with `is_eligible_churn_contraction` filter).
+
+{% enddocs %}
+
+{% docs churned_contraction_net_arr %}
+
+Net ARR from churned or contraction Opportunities (with `is_eligible_churn_contraction` filter).
+
+{% enddocs %}
+
+{% docs booked_churned_contraction_deal_count %}
+
+Count of booked churn or contraction deals.
+1. It's either:
+   - A renewal that was lost (`is_renewal` = 1 AND `is_lost` = 1), OR
+   - A won Opportunity (`is_won` = 1)
+2. AND it's eligible to be classified as churn or contraction (`is_eligible_churn_contraction` = 1)
+
+{% enddocs %}
+
+{% docs booked_churned_contraction_net_arr %}
+
+Net ARR from booked churn or contraction Opportunities.
+Same condition as `booked_churned_contraction_deal_count` with `net_arr`  
+
+{% enddocs %}
+
+{% docs iacv %}
+
+`Incremental ACV` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HJpyB/view)
+With the Help text: For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null.
+
+{% enddocs %}
+
+{% docs net_iacv %}
+
+`Net IACV` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu5U/view)
+With the Help text: This will track the Net IACV, which takes all bookings and subtracts from Lost Renewal ACV. Won deals (not downgrades or refunds) will have positive values while downgrades, refunds, and lost renewals will have negative values.
+
+{% enddocs %}
+
+{% docs opportunity_based_iacv_to_net_arr_ratio %}
+
+The ratio of incremental annual contract value to net ARR for Opportunities with following conditions:
+1. The Opportunity is won (`is_won` = 1)
+2. The Opportunity is not a Contract Reset (`opportunity_category_live` != 'Contract Reset')
+3. Both Raw Net ARR and Net Incremental ACV values exist and are non-zero
+The ratio is calculated as: Raw Net ARR / Net Incremental ACV
+
+{% enddocs %}
+
+{% docs segment_order_type_iacv_to_net_arr_ratio %}
+
+The ratio of incremental annual contract value to net ARR assigned to this opportunity based on its segment and order type. This field is a helper used to map old IACV values to new net ARR values, which were updated for all opportunities closed prior to 2021-02-01.
+
+{% enddocs %}
+
+{% docs calculated_from_ratio_net_arr %}
+
+Net ARR assigned to an opportunity based on its stage, segment, and net incremental annual contract value.
+
+{% enddocs %}
+
+{% docs weighted_linear_iacv %}
+
+Weighted linear incremental annual contract value.
+
+{% enddocs %}
+
+{% docs closed_buckets %}
+
+A categorical field that groups opportunities based on the `days_in_sao` status before closing.
+Please refer to the CASE statement for detailed logic.
+
+{% enddocs %}
+
+{% docs count_campaigns %}
+
+Count of campaigns associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs count_crm_attribution_touchpoints %}
+
+Count of CRM attribution touchpoints associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs xdr_net_arr_stage_1 %}
+
+`xdr_net_arr_stage_1` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2g/view)
+With the Help text: Estimate of the Net ARR value of this opportunity based on a per-Geo/Segment/deal type average and median
+
+{% enddocs %}
+
+{% docs xdr_net_arr_stage_3 %}
+
+`stage_3_net_arr__c` (`xdr_net_arr_stage_3`) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2h/view)
+
+{% enddocs %}
+
+{% docs potential_seat_count %}
+
+`how_many_seats_are_they_interested_in__c` (potential_seat_count) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHpRP/view)
+With the Help text: How many seats are they interested in purchasing?
 
 {% enddocs %}

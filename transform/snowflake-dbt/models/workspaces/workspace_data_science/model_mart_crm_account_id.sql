@@ -93,16 +93,16 @@ pte_latest_date AS (
 
 ), all_accounts AS (
 -- Get all distinct account IDs to avoid having dupes in the final table
-    SELECT DISTINCT crm_account_id 
+    SELECT crm_account_id 
     FROM (
         SELECT crm_account_id FROM pte
-        UNION ALL
+        UNION
         SELECT crm_account_id FROM ptc
-        UNION ALL
+        UNION
         SELECT crm_account_id FROM icp_successful
-        UNION ALL
+        UNION
         SELECT crm_account_id FROM icp_paid
-        UNION ALL
+        UNION
         SELECT crm_account_id FROM icp_lead
     )
 )

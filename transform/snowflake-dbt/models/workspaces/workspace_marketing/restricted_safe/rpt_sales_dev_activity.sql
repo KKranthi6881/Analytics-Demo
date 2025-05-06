@@ -550,7 +550,7 @@ final AS (
     opp_to_lead.pipeline_day_of_fiscal_quarter,
     opp_to_lead.pipeline_fiscal_quarters_ago,
     CASE 
-        WHEN (opp_to_lead.pipeline_fiscal_quarters_ago - mql_date_first.fiscal_quarters_ago BETWEEN 0 AND 1)
+        WHEN (opp_to_lead.pipeline_fiscal_quarters_ago - mql_date_first.fiscal_quarters_ago BETWEEN -1 AND 0)
         AND worked_after_mql_flag = TRUE 
         THEN 'Inbound' 
         WHEN opp_to_lead.dim_crm_opportunity_id IS NOT NULL 
@@ -789,7 +789,7 @@ final AS (
     opps_missing_link.sao_fiscal_quarters_ago,
     opps_missing_link.pipeline_day_of_fiscal_quarter,
     opps_missing_link.pipeline_fiscal_quarters_ago,
-    'Outbound'                                                    AS inbound_or_outbound_opportunity,
+    'Outbound'                                                    AS opportunity_source_type,
     opps_missing_link.stage_0_pending_acceptance_date,
     opps_missing_link.stage_0_pending_acceptance_month,
     opps_missing_link.stage_0_pending_acceptance_fiscal_quarter_name,

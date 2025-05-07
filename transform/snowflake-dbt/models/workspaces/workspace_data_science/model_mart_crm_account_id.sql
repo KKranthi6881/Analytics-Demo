@@ -5,9 +5,9 @@
 
 {{ simple_cte([
     ('pte_scores', 'pte_scores_source'),
-    ('ptc_scores', 'ptc_scores_source')
-    ('icp_successful', 'icp_successful_accounts_scores_source')
-    ('icp_paid', 'icp_paid_accounts_scores_source')
+    ('ptc_scores', 'ptc_scores_source'),
+    ('icp_successful', 'icp_successful_accounts_scores_source'),
+    ('icp_paid', 'icp_paid_accounts_scores_source'),
     ('icp_lead', 'icp_lead_accounts_scores_source')
   ])
 }}

@@ -71,7 +71,7 @@ combined_forecast AS (
 
   SELECT * FROM net_arr_forecast
 
-  UNION ALL
+  UNION 
 
   SELECT * FROM logo_forecast
 

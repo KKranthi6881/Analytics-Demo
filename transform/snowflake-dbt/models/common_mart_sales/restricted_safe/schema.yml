@@ -175,7 +175,7 @@ models:
               config:
                 where: "arr_month >= DATEADD('month',-3,CURRENT_DATE())"
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: dim_charge_id
@@ -187,7 +187,7 @@ models:
         - name: primary_key
           data_tests:
             - not_null
-          tags: [ "tdf", "mart", "arr" ]
+          tags: [ "tdf"]
 
   - name: mart_arr_weekly_with_zero_dollar_charges
     description: A version of mart_arr aggregated by arr_week. This allows more frequent updates to the arr and quantity fields for faster analysis.
@@ -547,7 +547,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
         description: '{{ doc("dim_crm_opportunity_id") }}'
       - name: merged_crm_opportunity_id
         description: '{{ doc("merged_crm_opportunity_id") }}'
@@ -1388,7 +1388,7 @@ models:
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
 
-    
+
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
     columns:
@@ -1399,7 +1399,7 @@ models:
             - relationships:
                 to: ref('fct_crm_opportunity_daily_snapshot')
                 field: crm_opportunity_snapshot_id
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_crm_opportunity_id
         data_tests:
             - not_null
@@ -1466,7 +1466,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: order_type
         description: '{{ doc("order_type") }}'
       - name: order_type_current
@@ -1526,7 +1526,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: mart_sales_funnel_target_daily
     description: Model with Sales targets at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
@@ -1535,7 +1535,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: report_target_date
         description: '{{ doc("report_target_date") }}'
       - name: wtd_allocated_target
@@ -1554,7 +1554,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_parent_product_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer || product category level"
@@ -1563,19 +1563,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_tier_name
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_delivery_type
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_subscription_product_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription || product_category level"
@@ -1584,19 +1584,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_category
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: delivery
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_subscription_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription level"
@@ -1605,7 +1605,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_retention_parent_account_product
     description: "Mart table to support retention analysis at the ultimate_parent_account || product level."
@@ -1614,7 +1614,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_retention_crm_account
     description: "Mart table to support drillable retention analysis by the CRM account grain."
@@ -1624,7 +1624,7 @@ models:
       data_tests:
         - not_null
         - unique
-      tags: ["tdf", "mart", "arr", "retention"]
+      tags: ["tdf"]
 
   - name: mart_retention_parent_account
     description: "Mart table to support drillable retention analysis by the Parent CRM account grain"
@@ -1634,7 +1634,7 @@ models:
       data_tests:
         - not_null
         - unique
-      tags: ["tdf", "mart", "arr", "retention"]
+      tags: ["tdf"]
 
 
   - name: mart_arr_with_zero_dollar_charges

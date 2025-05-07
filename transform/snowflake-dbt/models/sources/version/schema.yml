@@ -8,13 +8,11 @@ models:
         - name: id
           tags:
             - tdf
-            - version_db
           data_tests: 
             - not_null
         - name: usage_data_id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null    
 
@@ -24,7 +22,6 @@ models:
         - name: host_id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique
@@ -34,7 +31,6 @@ models:
         - name: raw_usage_data_id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique
@@ -49,7 +45,6 @@ models:
         - name: id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique
@@ -68,7 +63,6 @@ models:
         - name: id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique            
@@ -79,7 +73,6 @@ models:
         - name: id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique
@@ -90,7 +83,6 @@ models:
         - name: id
           tags:
             - tdf
-            - version_db
           data_tests:
             - not_null
             - unique

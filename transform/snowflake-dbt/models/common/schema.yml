@@ -167,15 +167,15 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
       - name: dim_product_detail_id
       - name: product_id
@@ -201,7 +201,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_accounting_type
     description: '{{ doc("dim_accounting_type") }}'
@@ -211,7 +211,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_alliance_type_scd
     description: '{{ doc("dim_alliance_type_scd") }}'
@@ -221,7 +221,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_amendment
     description: Dimension for Zuora Amendments that increment subscription versions.
@@ -231,7 +231,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: dim_billing_account
     description: '{{ doc("dim_billing_account") }}'
@@ -286,7 +286,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr_snapshots"]
+        tags: ["tdf"]
       - name: snapshot_id
         description: Unique Date Id between dbt_valid_from and dbt_valid_to in Snapshots  
       - name: dim_billing_account_id
@@ -465,10 +465,10 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf" ]
       - name: is_active
         description: A boolean column that flags if the user is active in salesforce, which means that the user can login and use salesforce.
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf" ]
       - name: sdr_sales_segment
         description: Sales segment of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
       - name: sdr_region
@@ -482,7 +482,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf"]
 
   - name: dim_crm_user_hierarchy
     description: '{{ doc("dim_crm_user_hierarchy") }}'
@@ -491,7 +491,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
@@ -504,7 +504,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: dim_crm_buyer_touchpoint_id
         description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
       - name: is_dg_influenced
@@ -757,7 +757,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_environment
     description: Table with the source data of the data being exposed in dimensional tables where various sources are combined.
@@ -839,7 +839,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_host
     description: The host_id and host_name of the self-managed instance.
@@ -858,13 +858,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "industry", "common"]
+        tags: ["tdf"]
       - name: industry_name
         description: Industry text
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "industry", "common"]
+        tags: ["tdf"]
 
   - name: dim_installation
     description: '{{ doc("dim_installation") }}'
@@ -877,12 +877,12 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "product", "common"]
+        tags: ["tdf", "product"]
       - name: host_name
         description: Name/URL of the host
         data_tests:
           - not_null
-        tags: ["tdf", "product", "common"]
+        tags: ["tdf", "product"]
       - name: dim_instance_id
         description: '{{ doc("dim_instance_id") }}'
         data_tests:
@@ -906,7 +906,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
@@ -1138,13 +1138,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "opportunity", "common","sales_funnel"]
+        tags: ["tdf"]
       - name: sales_qualified_source_name
         description: Sales qualified source name
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "opportunity", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_deal_path
     description: '{{ doc("dim_deal_path") }}'
@@ -1154,13 +1154,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: deal_path_name
         description: Deal path name text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_marketo_activity
     description: The Marketo Activity dimensional model, containing attributes of the model
@@ -1351,13 +1351,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "order_type", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: order_type_name
         description: '{{ doc("order_type_name") }}'
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "order_type", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_sales_funnel_kpi
     description: '{{ doc("dim_sales_funnel_kpi") }}'
@@ -1454,7 +1454,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_manual_journal_entry_line
     description: '{{ doc("dim_manual_journal_entry_line") }}'
@@ -1464,7 +1464,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_marketing_contact_no_pii
     description: Non sensitive version of the dim_marketing_contact model.
@@ -1477,17 +1477,17 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: dim_product_tier_id
         description: The unique ID of a product tier determined in dim_product_tier.
         data_tests:
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_id
         description: The ID of the product that contains the product rate plan.
         data_tests:
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_name
         description: The name of the product
       - name: is_reporter_license
@@ -1540,10 +1540,10 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
         data_tests:
           - not_null
           - unique
@@ -1551,7 +1551,7 @@ models:
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Name of the [GitLab tier](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) associated with the product.
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
         data_tests:
           - not_null
       - name: product_tier_name_short
@@ -1590,7 +1590,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_hold
     description: '{{ doc("dim_revenue_contract_hold") }}'
@@ -1600,7 +1600,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_line
     description: '{{ doc("dim_revenue_contract_line") }}'
@@ -1610,7 +1610,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_performance_obligation
     description: '{{ doc("dim_revenue_contract_performance_obligation") }}'
@@ -1620,7 +1620,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_schedule
     description: '{{ doc("dim_revenue_contract_performance_obligation") }}'
@@ -1630,7 +1630,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_sales_segment
     description: '{{ doc("dim_sales_segment") }}'
@@ -1640,13 +1640,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: sales_segment_name
         description: Sales Segment text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_sales_territory
     description: '{{ doc("dim_sales_territory") }}'
@@ -1656,13 +1656,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "sales_territory", "common" ]
+        tags: [ "tdf"]
       - name: sales_territory_name
         description: Sales Territory text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "sales_territory", "common" ]
+        tags: [ "tdf"]
 
   - name: dim_subscription
     description: '{{ doc("dim_subscription") }}'
@@ -1672,7 +1672,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -1682,7 +1682,7 @@ models:
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
       - name: amendment_id
       - name: subscription_name_slugify
@@ -1693,7 +1693,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_name
         description: The namespace related to the subscription.
       - name: namespace_id
@@ -1724,7 +1724,7 @@ models:
           - not_null
           - accepted_values:
                   values: ['Sales-Assisted', 'Self-Service']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -1793,7 +1793,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr_snapshots"]
+        tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
 
@@ -1805,7 +1805,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
 
   - name: fct_available_to_renew
     description: '{{ doc("fct_available_to_renew") }}'
@@ -1819,7 +1819,7 @@ models:
         description: Fiscal year when the subscription will be available to renew.
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "atr"]
+        tags: ["tdf"]
       - name: fiscal_quarter_name_fy
         description: Fiscal quarter when the subscription will be available to renew.
       - name: dim_charge_id
@@ -1834,7 +1834,7 @@ models:
         description: Unique identifier of a subscription.
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "atr"]
+        tags: ["tdf"]
       - name: subscription_name
         description: Name applied to the subscription.
       - name: renewal_subscription_name
@@ -1870,7 +1870,7 @@ models:
       - name: primary_key
         data_tests:
           - not_null
-        tags: [ "tdf", "mart", "atr" ]
+        tags: [ "tdf"]
       
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
@@ -1881,7 +1881,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: opps_per_touchpoint
         description: Count of opportunities associated with a touchpoint.
       - name: campaigns_per_opp
@@ -1935,7 +1935,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
         
   - name: fct_crm_person
     description: '{{ doc("fct_crm_person") }}'
@@ -1945,7 +1945,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sfdc_record_id
         description: the record id from Salesforce whether a contactId or a leadId
       - name: bizible_person_id
@@ -1959,7 +1959,7 @@ models:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
               from_condition: GREATEST(IFNULL(lead_created_date, '1999-01-01'), IFNULL(contact_created_date, '1999-01-01')) <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: mql_date_first
         description: The first date a lead or contact was assigned a Marketo Qualified Lead Date.
       - name: mql_date_latest
@@ -2008,25 +2008,25 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: instance_type
         description: Type of instance (Production/Non-Production)
       - name: subscription_seats
@@ -2417,17 +2417,17 @@ models:
         description: Month in which CI Minutes usage data was snapshotted, formatted as `20YY-MM-01`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
         description: ID of the namespace responsible for the CI Minutes usage.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         description: ID of the namespace's ultimate parent namespace.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_type
         description: '{{ doc("namespace_type") }}'
       - name: visibility_level
@@ -2436,12 +2436,12 @@ models:
         description: Monthly CI Minutes limit of the namespace, based on its [product tier](https://about.gitlab.com/pricing/). This value will be 'Not supported minutes' if shared runners are not enabled on the namespace and 'Unlimited minutes' for certain GitLab internal namespaces.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: shared_runners_minutes_used_overall
         description: Total CI Minutes used in the snapshot month.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: status
         description: Status of CI Minutes usage against the tier-based limit by namespaces with `shared_runners_minutes_limit` enabled. Over Quota, Under Quota, or Disabled.
       - name: status_based_plan
@@ -2804,41 +2804,41 @@ models:
         description: Order ID that was associated with the subscription at month close.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: active_user_count
         description: '{{ doc("active_user_count") }}'
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: max_historical_user_count
         description: '{{ doc("max_historical_user_count") }}'
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
         description: Flags if the row contains the most recent Seat Link record received for the subscription.
       - name: is_last_seat_link_report_per_order
@@ -2853,12 +2853,12 @@ models:
         description: Month in which Seat Link usage data is reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
 
   - name: fct_usage_storage
     description: '{{ doc("fct_usage_storage") }}'
@@ -2867,29 +2867,29 @@ models:
         description: Month in which Storage usage data was snapshotted, formatted as `20YY-MM-01`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
         description: ID of the namespace responsible for the Storage usage.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         description: ID of the namespace's ultimate parent namespace.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: largest_repository_size_gib
         description: Size of the namespace's largest project repository, in GiB.
       - name: total_free_storage_limit_gib
         description: Sum of free repository level storage (10 GiB) over all repositories under the top level namespace. Since storage limits are provided in GiB, they are being reported in GiB. For certain GitLab internal namespaces this value is 0, implying **unlimited storage**.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: total_purchased_storage_limit_gib
         description: Total extra storage purhaced across all namespaces under the top level namespace. Extra storage is currently purchased in 10 GiB increments and thus is reported in GiB.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_repositories_above_free_limit
         description: Flags for the presence of repositories with 10 GiB or more of billable storage.
       - name: repositories_above_free_limit_count
@@ -2927,7 +2927,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: marketing_channel_name
 
   - name: dim_namespace_hist
@@ -2959,7 +2959,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_is_internal
       - name: namespace_is_ultimate_parent
         description: '{{ doc("namespace_is_ultimate_parent") }}'
@@ -2974,7 +2974,7 @@ models:
         description: '{{ doc("namespace_type") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_avatar
       - name: created_at
         description: '{{ doc("namespace_created_at") }}'
@@ -3005,17 +3005,17 @@ models:
         description: The **plan_id** associated with the namespace's subscription. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: gitlab_plan_title
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: gitlab_plan_is_paid
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id,
       - name: current_member_count
         description: Do not use this count, it is incorrect. Use [gitlab_dotcom_memberships](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.gitlab_dotcom_memberships) for member counts.
@@ -3084,19 +3084,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_md5
         description: The md5 hash of the license file. Use this field to join to fct_ping_instance.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_sha256
         description: The sha256 hash of the license file. Use this field to join to fct_ping_instance.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         description: The unique identifier of a version of a subscription.
       - name: subscription_name
@@ -4285,24 +4285,24 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: seat_link_report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
       - name: seat_link_report_date_id
@@ -5278,10 +5278,10 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
       - name: rate_plan_charge_description
         description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders. 
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: dim_crm_account
     description: '{{ doc("dim_crm_account") }}'
@@ -5290,7 +5290,7 @@ models:
         description: Account ID from SFDC identifing the customer
         data_tests:
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_parent_crm_account_id
         description: Ultimate parent account 18 character Salesforce ID 
       - name: dim_crm_user_id
@@ -5304,7 +5304,7 @@ models:
         description: Identify whether a crm_account is a reseller.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: crm_account_created_date
         description: The date on which the CRM account was created in SFDC
       - name: is_deleted
@@ -5597,7 +5597,7 @@ models:
           - not_null
       - name: dim_crm_account_id
         description: Account ID from SFDC identifing the customer
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_parent_crm_account_id
         description: Ultimate parent account 18 character Salesforce ID 
       - name: dim_crm_user_id
@@ -5609,7 +5609,7 @@ models:
         description: Employee count band the account belongs to based on the account_max_family_employee. Bands include "> 2K", "> 1.5K", "> 1K".
       - name: is_reseller
         description: Identify whether a crm_account is a reseller.
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: crm_account_created_date
         description: The date on which the CRM account was created in SFDC
       - name: is_deleted
@@ -5845,7 +5845,7 @@ models:
             data_tests:
               - unique
               - not_null
-            tags: ["tdf", "common", "sales_funnel"]
+            tags: ["tdf"]
           - name: dim_crm_account_id
             description: Key for joining on dim_crm_account, which is the primary key for Salesforce Accounts
           - name: opportunity_name
@@ -5855,7 +5855,7 @@ models:
               - relationships:
                   to: ref('dim_crm_user')
                   field: dim_crm_user_id
-            tags: ["tdf", "opportunity", "common", "sales_funnel"]
+            tags: ["tdf"]
           - name: lead_source
           - name: merged_crm_opportunity_id
             description: If the closed lost reason is that the Opp was merged into another opportunity than this field will be the id for that opportunity record.
@@ -6019,7 +6019,7 @@ models:
           data_tests:
             - unique
             - not_null
-          tags: ["tdf", "common", "sales_funnel"]
+          tags: ["tdf"]
         - name: opportunity_name
           description: The name of the opportunity in Salesforce
         - name: forecast_category_name
@@ -6516,7 +6516,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: gs_first_value_date_id
         description: ' {{ doc("gs_first_value_date") }} '
       - name: gs_last_csm_activity_date_id
@@ -6551,7 +6551,7 @@ models:
             data_tests:
               - unique
               - not_null
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_crm_account_id
             description: join key for dim_crm_account from the accountid field in Salesforce
             data_tests:
@@ -6560,35 +6560,35 @@ models:
                   field: dim_crm_account_id
                   from_condition: created_date <= DATEADD('day', -3, CURRENT_DATE)::DATE
                   severity: warn
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_alliance_type_id
             description: join key for dim_alliance_type_scd.
             data_tests:
               - relationships:
                   to: ref('dim_alliance_type_scd')
                   field: dim_alliance_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_alliance_type_current_id
             description: join key for dim_alliance_type_scd. It contains current state id for the alliance type dimension.
             data_tests:
               - relationships:
                   to: ref('dim_alliance_type_scd')
                   field: dim_alliance_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_dr_partner_engagement_id
             description: join key for dim_dr_partner_engagement
             data_tests:
               - relationships:
                   to: ref('dim_dr_partner_engagement')
                   field: dim_dr_partner_engagement_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_channel_type_id
             description: join key for dim_channel_type
             data_tests:
               - relationships:
                   to: ref('dim_channel_type')
                   field: dim_channel_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_crm_person_id
             description: A surrogate key for use when joining to `dim_crm_person`. Created from the contact_id where there is a contact and a lead_id where there isn't.
           - name: dim_crm_current_account_set_hierarchy_sk
@@ -6826,7 +6826,7 @@ models:
           data_tests:
             - unique
             - not_null
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_crm_account_id
           description: join key for dim_crm_account from the accountid field in Salesforce
           data_tests:
@@ -6835,35 +6835,35 @@ models:
                 field: dim_crm_account_id
                 from_condition:  TO_DATE(TO_CHAR(created_date_id), 'YYYYMMDD') <= DATEADD('day', -3, CURRENT_DATE)::DATE
                 severity: warn
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_alliance_type_id
           description: join key for dim_alliance_type_scd.
           data_tests:
             - relationships:
                 to: ref('dim_alliance_type_scd')
                 field: dim_alliance_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_alliance_type_current_id
           description: join key for dim_alliance_type_scd. It contains current state id for the alliance type dimension.
           data_tests:
             - relationships:
                 to: ref('dim_alliance_type_scd')
                 field: dim_alliance_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_dr_partner_engagement_id
           description: join key for dim_dr_partner_engagement
           data_tests:
             - relationships:
                 to: ref('dim_dr_partner_engagement')
                 field: dim_dr_partner_engagement_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_channel_type_id
           description: join key for dim_channel_type
           data_tests:
             - relationships:
                 to: ref('dim_channel_type')
                 field: dim_channel_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: merged_crm_opportunity_id
           description: ID of a merged opportunity, if applicable.
         - name: dim_parent_crm_opportunity_id
@@ -7142,7 +7142,7 @@ models:
 
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+    tags: [ "tdf"]
     versions:
     - v: 1
       defined_in: fct_crm_opportunity_daily_snapshot.sql
@@ -7177,11 +7177,11 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+        tags: [ "tdf"]
 
   - name: fct_crm_opportunity_7th_day_weekly_snapshot_aggregate
     description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot_aggregate") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+    tags: [ "tdf"]
     columns: 
       - name: opportunity_weekly_snapshot_aggregate_pk
         data_tests:
@@ -7190,7 +7190,7 @@ models:
   
   - name: fct_targets_actuals_7th_day_weekly_snapshot
     description: '{{ doc("fct_targets_actuals_7th_day_weekly_snapshot") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+    tags: [ "tdf"]
     columns: 
       - name: targets_actuals_weekly_snapshot_pk
         data_tests:
@@ -7205,7 +7205,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice
     description: '{{ doc("fct_invoice") }}'
@@ -7215,7 +7215,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice_item_adjustment
     description: '{{ doc("fct_invoice_item_adjustment") }}'
@@ -7225,7 +7225,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice_item
     description: '{{ doc("fct_invoice_item") }}'
@@ -7234,23 +7234,23 @@ models:
         description: The unique identifier of a verion of a rate plan charge associated with the invoice item
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: invoice_item_id
         description: unique invoice item id that identifies a line item on the invoice
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: dim_invoice_id
         description: The ID of the invoice that's associated with the invoice item
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: invoice_number
         description: The unique identification number of the invoice
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: dim_crm_account_id_invoice
         description: The ID of the customer account associated with the invoice
       - name: invoice_date
@@ -7284,7 +7284,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_manual_journal_entry_line
     description: '{{ doc("fct_manual_journal_entry_line") }}'
@@ -7294,7 +7294,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_mrr_snapshot_bottom_up
     description: One row represents Monthly Recurring Revenue per one month, subscription_id, product_detail_id, and mrr. Snapshot dates start from 2020-03. This model is built bottom-up using snapshotted source tables.
@@ -7304,7 +7304,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr"]
+        tags: ["tdf"]
 
   - name: fct_mrr_snapshot_model
     description: '{{ doc("fct_mrr_snapshot_model") }}'
@@ -7317,7 +7317,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: dim_charge_id
@@ -7331,14 +7331,14 @@ models:
           - relationships:
               to: ref('dim_billing_account')
               field: dim_billing_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
@@ -7346,7 +7346,7 @@ models:
           - relationships:
               to: ref('dim_subscription')
               field: dim_subscription_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
@@ -7372,7 +7372,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
 
   - name: fct_mrr_with_zero_dollar_charges
     description: One row represents Monthly Recurring Revenue per month, by rate plan charge. Includes charges with $0 MRR such as EDU/OSS charges.
@@ -7382,7 +7382,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: date_actual
@@ -7399,14 +7399,14 @@ models:
           - relationships:
               to: ref('dim_billing_account')
               field: dim_billing_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
@@ -7414,7 +7414,7 @@ models:
           - relationships:
               to: ref('dim_subscription')
               field: dim_subscription_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
@@ -7438,7 +7438,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_refund
     description: '{{ doc("fct_refund") }}'
@@ -7448,7 +7448,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_refund_invoice_payment
     description: '{{ doc("fct_refund_invoice_payment") }}'
@@ -7458,7 +7458,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_quote_item
     description: '{{ doc("fct_quote_item") }}'
@@ -7488,7 +7488,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_revenue_contract_line
     description: '{{ doc("fct_revenue_contract_line") }}'
@@ -7498,7 +7498,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_revenue_contract_schedule
     description: '{{ doc("fct_revenue_contract_schedule") }}'
@@ -7507,7 +7507,7 @@ models:
         description: Unique identifier for a schedule applied to a revenue contract line.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_sales_funnel_actual
     description: '{{ doc("fct_sales_funnel_actual") }}'
@@ -7516,12 +7516,12 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: fct_sales_funnel_target
     description: '{{ doc("fct_sales_funnel_target") }}'
@@ -7529,17 +7529,17 @@ models:
       - name: kpi_name
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sales_funnel_target_id
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: fct_sales_funnel_target_daily
     description: '{{ doc("fct_sales_funnel_target_daily") }}'
@@ -7547,17 +7547,17 @@ models:
       - name: kpi_name
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sales_funnel_target_daily_pk
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: report_target_date
         description: '{{ doc("report_target_date") }}'
       - name: wtd_allocated_target
@@ -7588,7 +7588,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: bdg_metrics_redis_events
     description: '{{ doc("bdg_metrics_redis_events") }}'
@@ -7776,7 +7776,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: full_comments
         meta:
            masking_policy: data_science_sensitive
@@ -7860,7 +7860,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: dim_mapped_opportunity_id
         description: '{{ doc("dim_mapped_opportunity_id") }}'
       - name: task_mapped_to
@@ -10070,12 +10070,12 @@ models:
         description: The unique identifier of the ping. This appears as id in the ping payload.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: The timestamp at which the ping was created_at
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_date_28_days_earlier
         description: The timestamp at which the ping was created_at minus 28 days for the monthly metric time period
       - name: ping_created_date_year
@@ -10089,7 +10089,7 @@ models:
       - name: uuid
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_delivery_type
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type

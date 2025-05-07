@@ -1,4 +1,3 @@
-
 WITH base_all_time AS (
   
   SELECT DISTINCT 

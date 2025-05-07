@@ -23,17 +23,17 @@
 
 prep_namespace_order_trial AS (
 
-  SELECT 
+  SELECT
     trial_type,
-    order_start_date, 
+    order_start_date,
     dim_namespace_id,
     CASE
       WHEN prep_namespace_order_trial.trial_type = 2
         THEN 'Duo Pro Trial'
       WHEN prep_namespace_order_trial.trial_type IN (3, 5, 6)
         THEN 'Duo Enterprise Trial'
-    END                                              AS product_rate_plan_category_general
-  FROM {{ref('prep_namespace_order_trial')}}
+    END AS product_rate_plan_category_general
+  FROM {{ ref('prep_namespace_order_trial') }}
 
 ),
 

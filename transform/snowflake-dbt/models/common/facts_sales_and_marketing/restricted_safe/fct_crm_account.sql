@@ -55,7 +55,7 @@ WITH final AS (
       prep_crm_account.crm_account_zoom_info_total_funding,
       prep_crm_account.decision_maker_count_linkedin,
       prep_crm_account.number_of_employees,
-      prep_crm_account.number_of_active_namespaces,
+      prep_crm_account.core_score, 
       prep_crm_account.usage_data_last_updated_date,
       prep_crm_account.first_ping_date,
       prep_crm_account.last_ping_date,

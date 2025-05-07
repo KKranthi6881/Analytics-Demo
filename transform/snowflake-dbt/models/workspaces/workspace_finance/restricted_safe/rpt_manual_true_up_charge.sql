@@ -1,7 +1,3 @@
-{{ config({
-        "materialized": "table",
-    })
-}}
 
 WITH map_merged_crm_account AS (
 

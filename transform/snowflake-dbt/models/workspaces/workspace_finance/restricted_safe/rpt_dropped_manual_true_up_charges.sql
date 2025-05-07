@@ -1,7 +1,3 @@
-{{ config({
-        "materialized": "table",
-    })
-}}
 
 WITH base_all_time AS (
   

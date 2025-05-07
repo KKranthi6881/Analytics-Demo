@@ -148,8 +148,9 @@ code_suggestions_with_ultimate_parent_namespaces_and_crm_accounts AS (
   FROM flattened_namespaces
   LEFT JOIN prep_namespace
     ON flattened_namespaces.namespace_id = prep_namespace.namespace_id
+      AND flattened_namespaces.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
   LEFT JOIN prep_namespace_w_bdg
-    ON flattened_namespaces.namespace_id = prep_namespace_w_bdg.dim_namespace_id
+    ON prep_namespace.namespace_id = prep_namespace_w_bdg.dim_namespace_id
   LEFT JOIN prep_crm_account
     ON prep_namespace_w_bdg.dim_crm_account_id = prep_crm_account.dim_crm_account_id
 

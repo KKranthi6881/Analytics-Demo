@@ -38,6 +38,7 @@ duo_enabled AS (
     FROM
         unpacked u
         JOIN {{ ref('dim_namespace') }} n ON u.namespace_id = n.dim_namespace_id
+          AND u.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
     WHERE
         u.GSC_IS_GITLAB_TEAM_MEMBER = 'false'
     GROUP BY
@@ -61,6 +62,7 @@ cs AS (
     FROM
         cs_prep
         JOIN {{ ref('dim_namespace') }} n ON n.dim_namespace_id = cs_prep.namespace_id
+          AND cs_prep.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
     GROUP BY
         ALL
 ),
@@ -109,7 +111,7 @@ n.ultimate_parent_namespace_id
 FROM
 {{ ref('fct_trial') }} t
 JOIN
-PROD.common.dim_namespace n ON n.dim_namespace_id = t.dim_namespace_id
+{{ ref('dim_namespace') }} n ON n.dim_namespace_id = t.dim_namespace_id
 WHERE 
 product_rate_plan_id LIKE '%duo%pro%'
 )

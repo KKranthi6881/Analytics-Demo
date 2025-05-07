@@ -13,7 +13,7 @@
 }}
 
 
-pte_latest_date AS (
+, pte_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
     FROM pte_scores

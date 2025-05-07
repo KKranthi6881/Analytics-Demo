@@ -80,6 +80,9 @@ models:
     columns:
     - name: forecast_id
       description: "Unique identifier for each forecast entry"
+      data_tests:
+        - not_null
+        - unique
     - name: user_full_name
       description: "Full name of the user who created the forecast"
     - name: user_email

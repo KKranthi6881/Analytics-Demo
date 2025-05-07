@@ -12,6 +12,7 @@
 ]) }},
 
 net_arr_forecast AS (
+
   SELECT
     net_arr_entries.forecast_id,
     users.user_full_name,
@@ -35,11 +36,12 @@ net_arr_forecast AS (
   -- could add `forecast_id` to QUALIFY, but better to alert if there are dups to fix underlying problem
   QUALIFY ROW_NUMBER() OVER (
       PARTITION BY net_arr_entries.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, net_arr_entries.field_id
-      ORDER BY net_arr_entries.uploaded_at DESC
-      ) = 1
+      ORDER BY net_arr_entries.uploaded_at DESC) = 1
+
 ),
 
 logo_forecast AS (
+
   SELECT
     new_logos.forecast_id,
     users.user_full_name,
@@ -61,14 +63,18 @@ logo_forecast AS (
   INNER JOIN time_frames ON new_logos.time_frame_id = time_frames.time_frame_id
   QUALIFY ROW_NUMBER() OVER (
       PARTITION BY new_logos.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, new_logos.field_id
-      ORDER BY new_logos.uploaded_at DESC
-      ) = 1
+      ORDER BY new_logos.uploaded_at DESC) = 1
+
 ),
 
 combined_forecast AS (
+
   SELECT * FROM net_arr_forecast
+
   UNION ALL
+
   SELECT * FROM logo_forecast
+
 ),
 
 final AS (

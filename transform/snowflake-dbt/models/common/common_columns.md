@@ -9153,7 +9153,7 @@ Net ARR from Opportunities which were created and won in the same fiscal quarter
 
 Count of New Logo represented by this Opportunity.
 [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbfIz/view)
-Please note that the definition of this field in Salesforce was changed in March 2025 and new_logo_count is calculated in `prep_crm_opportunity_calcs` to align the definitions in the past (pre-definition change). 
+Please note that the definition of this field in Salesforce was changed in March 2025. The `new_logo_count` is calculated in `prep_crm_opportunity_calcs` to align the past definitions (pre-change) with the new one.
 
 {% enddocs %}
 
@@ -9207,13 +9207,13 @@ Count of deals that have been closed (with `is_closed` filter).
 
 {% docs closed_won_opps %}
 
-The closed_won_opps field counts opportunities marked as closed and won (is_closed_won = TRUE) and eligible for win rate calculations (is_win_rate_calc = TRUE), otherwise set to 0. It quantifies successful deal closures.
+The `closed_won_opps` field counts opportunities marked as closed and won (`is_closed_won` = TRUE) and eligible for win rate calculations (`is_win_rate_calc` = TRUE), otherwise set to 0. It quantifies successful deal closures.
 
 {% enddocs %}
 
 {% docs closed_opps %}
 
-The closed_opps field tallies all opportunities eligible for win rate calculations (is_win_rate_calc = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
+The `closed_opps` field tallies all opportunities eligible for win rate calculations (`is_win_rate_calc` = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
 
 {% enddocs %}
 

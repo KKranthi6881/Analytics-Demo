@@ -79,7 +79,9 @@ models:
     description: '{{ doc("rpt_sales_clari_net_arr_forecast") }}'
     columns:
     - name: forecast_id
-      description: "Unique identifier for each forecast entry"
+      description: "Descriptive identifier type for each forecast entry. These are non-unique, being one of new_newlogo_tab1, net_arr_ps_summary or net_arr "
+      data_tests:
+        - not_null
     - name: user_full_name
       description: "Full name of the user who created the forecast"
     - name: user_email

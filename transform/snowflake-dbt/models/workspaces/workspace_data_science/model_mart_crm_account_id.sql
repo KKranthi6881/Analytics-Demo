@@ -6,9 +6,9 @@
 {{ simple_cte([
     ('pte_scores', 'pte_scores_source'),
     ('ptc_scores', 'ptc_scores_source'),
-    ('icp_successful', 'icp_successful_accounts_scores_source'),
-    ('icp_paid', 'icp_paid_accounts_scores_source'),
-    ('icp_lead', 'icp_lead_accounts_scores_source')
+    ('icp_successful_source', 'icp_successful_accounts_scores_source'),
+    ('icp_paid_source', 'icp_paid_accounts_scores_source'),
+    ('icp_lead_source', 'icp_lead_accounts_scores_source')
   ])
 }}
 
@@ -26,17 +26,17 @@
 ), icp_successful_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM icp_successful
+    FROM icp_successful_source
                  
 ), icp_paid_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM icp_paid
+    FROM icp_paid_source
 
 ), icp_lead_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM icp_lead
+    FROM icp_lead_source
 
 ), pte AS (
 
@@ -71,7 +71,7 @@
       crm_account_id,
       score_date AS icp_score_date,
       CONCAT(round(cluster_id,0), ' - ', cluster_name) AS icp_name
-    FROM icp_successful
+    FROM icp_successful_source
     WHERE cluster_id != 0
       AND score_date = (SELECT latest_score_date FROM icp_successful_latest_date)
 
@@ -84,7 +84,7 @@
           THEN 'DevSecOps-Minded Enterprises'
           ELSE predicted_cluster_name END AS predicted_cluster_name_simple,
         CONCAT('PREDICTED: ', round(predicted_cluster_id,0), ' - ', predicted_cluster_name_simple) AS icp_name,
-    FROM icp_paid
+    FROM icp_paid_source
     WHERE predicted_cluster_id != 0
       AND successful_customer_cluster_id IS NULL
       AND score_date = (SELECT latest_score_date FROM icp_paid_latest_date)
@@ -95,7 +95,7 @@
         crm_account_id,
         score_date as icp_score_date,
         CONCAT('PREDICTED: ', round(predicted_cluster_id,0), ' - ', predicted_cluster_name) AS icp_name,
-    FROM icp_lead
+    FROM icp_lead_source
     WHERE predicted_cluster_id != 0
       AND score_date = (SELECT latest_score_date FROM icp_lead_latest_date)
 

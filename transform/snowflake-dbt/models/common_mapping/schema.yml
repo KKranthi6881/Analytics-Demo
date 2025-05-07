@@ -287,38 +287,38 @@ models:
     description: '{{ doc("map_product_tier_charge")}}'
     columns:
       - name: product_rate_plan_charge_id
-        description: This is a unique identifier for each product rate plan charge.
+        description: Unique identifier for each product rate plan charge.
         data_type: varchar
         data_tests:
           - not_null
           - unique
       - name: product_rate_plan_id
-        description: This is a unique identifier for each product rate plan.
+        description: Unique identifier for each product rate plan.
         data_type: varchar
       - name: product_rate_plan_charge_name
-        description: This column represents the name of the product rate plan charge.
+        description: The name of the product rate plan charge.
         data_type: varchar
       - name: product_rate_plan_name
-        description: This column represents the name of the product rate plan.
+        description: The name of the product rate plan.
         data_type: varchar
       - name: is_seat
         description: A boolean field indicating whether the product counts as a seat or not.
         data_type: boolean
-      - name: product_tier
-        description: This column represents the tier of the product.
+      - name: charge_tier
+        description: The tier of the product charge.
         data_type: varchar
-      - name: product_delivery_type
-        description: This column represents the type of delivery for the product.
+      - name: charge_delivery_type
+        description: The type of delivery for the product. Can be `Not Applicable`, `Self-Managed` or `SaaS`.
         data_type: varchar
-      - name: product_deployment_type
-        description: This column represents the type of deployment for the product.
+      - name: charge_deployment_type
+        description: The type of deployment for the product.
         data_type: varchar
       - name: category
         description: The category of the product associated with the product rate plan charge. For example, `Base Products` or `Add On Services`.
         data_type: varchar
       - name: effective_start_date
-        description: This column represents the timestamp when the product rate plan becomes effective.
+        description: The timestamp when the product rate plan becomes effective.
         data_type: timestamp_tz
       - name: effective_end_date
-        description: This column represents the end date of the product rate plan.
+        description: The end date of the product rate plan.
         data_type: timestamp_tz

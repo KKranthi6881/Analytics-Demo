@@ -222,7 +222,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2022-03-17",
-    updated_date="2025-04-16"
+    updated_date="2025-05-06"
 ) }}

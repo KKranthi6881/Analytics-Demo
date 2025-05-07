@@ -1,34 +1,42 @@
 {{ config(
-     materialized = "view"
+     materialized = "table"
 ) }}
 
 
-WITH 
+{{ simple_cte([
+    ('pte_scores', 'pte_scores_source'),
+    ('ptc_scores', 'ptc_scores_source')
+    ('icp_successful', 'icp_successful_accounts_scores_source')
+    ('icp_paid', 'icp_paid_accounts_scores_source')
+    ('icp_lead', 'icp_lead_accounts_scores_source')
+  ])
+}}
+
 
 pte_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('pte_scores_source') }}
+    FROM pte_scores
 
 ), ptc_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('ptc_scores_source') }}
+    FROM ptc_scores
 
 ), icp_successful_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('icp_successful_accounts_scores_source') }}
+    FROM icp_successful
                  
 ), icp_paid_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('icp_paid_accounts_scores_source') }}
+    FROM icp_paid
 
 ), icp_lead_latest_date AS (
 
     SELECT MAX(score_date) AS latest_score_date
-    FROM {{ ref('icp_lead_accounts_scores_source') }}
+    FROM icp_lead
 
 ), pte AS (
 
@@ -40,7 +48,7 @@ pte_latest_date AS (
       (score - AVG(score) OVER (PARTITION BY score_date)) / STDDEV(score) OVER (PARTITION BY score_date) AS pte_distance, -- (SCORE / AVERAGE SCORE FOR THAT DATE) / (STDEV FOR THAT DATE)
       insights AS pte_insights,
       uptier_likely AS pte_uptier_likely,
-    FROM {{ ref('pte_scores_source') }}
+    FROM pte_scores
     WHERE score_date = (SELECT latest_score_date FROM pte_latest_date)
 
 ), ptc AS (
@@ -54,7 +62,7 @@ pte_latest_date AS (
       insights AS ptc_insights,
       downtier_likely AS ptc_downtier_likely,
       renewal_date
-    FROM {{ ref('ptc_scores_source') }}
+    FROM ptc_scores
     WHERE score_date = (SELECT latest_score_date FROM ptc_latest_date)
 
 ), icp_successful AS (
@@ -63,7 +71,7 @@ pte_latest_date AS (
       crm_account_id,
       score_date AS icp_score_date,
       CONCAT(round(cluster_id,0), ' - ', cluster_name) AS icp_name
-    FROM {{ ref('icp_successful_accounts_scores_source') }}
+    FROM icp_successful
     WHERE cluster_id != 0
       AND score_date = (SELECT latest_score_date FROM icp_successful_latest_date)
 
@@ -76,7 +84,7 @@ pte_latest_date AS (
           THEN 'DevSecOps-Minded Enterprises'
           ELSE predicted_cluster_name END AS predicted_cluster_name_simple,
         CONCAT('PREDICTED: ', round(predicted_cluster_id,0), ' - ', predicted_cluster_name_simple) AS icp_name,
-    FROM {{ ref('icp_paid_accounts_scores_source') }}
+    FROM icp_paid
     WHERE predicted_cluster_id != 0
       AND successful_customer_cluster_id IS NULL
       AND score_date = (SELECT latest_score_date FROM icp_paid_latest_date)
@@ -87,7 +95,7 @@ pte_latest_date AS (
         crm_account_id,
         score_date as icp_score_date,
         CONCAT('PREDICTED: ', round(predicted_cluster_id,0), ' - ', predicted_cluster_name) AS icp_name,
-    FROM {{ ref('icp_lead_accounts_scores_source') }}
+    FROM icp_lead
     WHERE predicted_cluster_id != 0
       AND score_date = (SELECT latest_score_date FROM icp_lead_latest_date)
 

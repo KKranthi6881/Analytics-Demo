@@ -151,7 +151,7 @@ WITH parse_keystone AS (
     SELECT '/thesource-pf-' UNION ALL
     SELECT '/casestudy-' UNION ALL
     SELECT '/solutionbrief-' UNION ALL
-    SELECT '/video-' UNION ALL
+    SELECT '/video-'
 
 ), offline_content_type as (
     SELECT '_ebook_' as search_string UNION ALL

@@ -169,8 +169,7 @@ final AS (
     )                                                                                                                                                                                  AS rn
   FROM issues
   INNER JOIN dates
-    ON COALESCE(DATE_TRUNC('day', issues.created_at), dates.date_actual) <= dates.date_actual
-      AND COALESCE(DATE_TRUNC('day', issues.closed_at), dates.date_actual) >= dates.min_date_actual
+    ON dates.date_actual BETWEEN DATE_TRUNC('day', issues.created_at) AND COALESCE(DATE_TRUNC('day', issues.closed_at), current_date)
   LEFT JOIN assigend_users
     ON issues.issue_id = assigend_users.issue_id
   LEFT JOIN label_groups AS severity

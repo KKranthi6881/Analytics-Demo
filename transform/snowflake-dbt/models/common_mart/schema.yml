@@ -1501,6 +1501,8 @@ models:
       description: ' {{ doc("model_name") }}'
     - name: model_provider
       description: ' {{ doc("model_provider") }}'
+    - name: unique_instance_id
+      description: ' {{ doc("unique_instance_id") }}'
 
 - name: mart_behavior_structured_event_code_suggestion
   description: '{{ doc("mart_behavior_structured_event_code_suggestion") }}'
@@ -1648,6 +1650,8 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: resolution_strategies
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
+    - name: unique_instance_id
+      description: ' {{ doc("unique_instance_id") }}'
       
 - name: mart_behavior_structured_event_ai_gateway_flattened
   description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 
@@ -1781,6 +1785,8 @@ models:
       description: ' {{ doc("model_name") }}'
     - name: model_provider
       description: ' {{ doc("model_provider") }}'
+    - name: unique_instance_id
+      description: ' {{ doc("unique_instance_id") }}'
     - name: enabled_by_product_entity_id
       description: A 'product entity' is an Ultimate Parent Namespace (GitLab.com) or a GitLab Installation (Self-Managed and Dedicated).
     - name: enabled_by_product_entity_type

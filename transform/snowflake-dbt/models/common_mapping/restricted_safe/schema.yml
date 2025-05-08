@@ -46,8 +46,8 @@ models:
       data_tests:
         - not_null
         - unique
-      tags: ["tdf", "common", "crm_account"]
+      tags: ["tdf"]
     - name: dim_crm_account_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "crm_account"]
+      tags: ["tdf"]

@@ -71,7 +71,6 @@ renamed AS (
     core_check_in_notes__c AS core_check_in_notes,
     industry AS industry,
     largeaccount__c AS is_large_account,
-    NULL AS outreach_stage, -- field was deprecated on Lead object in Salesforce
     sequence_step_number__c AS outreach_step_number,
     interested_in_gitlab_ee__c AS is_interested_gitlab_ee,
     interested_in_hosted_solution__c AS is_interested_in_hosted,

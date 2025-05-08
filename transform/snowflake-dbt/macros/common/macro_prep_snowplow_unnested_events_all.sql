@@ -27,6 +27,14 @@ SELECT
   gsc_pseudonymized_user_id                                                                                         AS gsc_pseudonymized_user_id,
   page_urlhost                                                                                                      AS page_url_host,
   app_id                                                                                                            AS app_id,
+  /* Deployment type:
+
+    - Dedicated: Check app_id suffix first as it's the most specific identifier
+    - SM: Check app_id suffix or Self-Managed delivery type 
+    - GitLab.com: Default for remaining SaaS instances or specific instance ID
+
+    This order helps avoid misclassifying Dedicated instances as GitLab.com
+  */
   CASE  
     WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
     WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'

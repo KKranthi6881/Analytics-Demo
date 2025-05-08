@@ -28,10 +28,9 @@ SELECT
   page_urlhost                                                                                                      AS page_url_host,
   app_id                                                                                                            AS app_id,
   CASE 
+    WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com' 
     WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
-    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed' 
-    WHEN delivery_type = 'SaaS' THEN 'GitLab.com' 
-    ELSE 'GitLab.com'
+    WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
   END                                                                                                               AS deployment_type,
   domain_sessionid                                                                                                  AS session_id,
   lc_targeturl                                                                                                      AS link_click_target_url,

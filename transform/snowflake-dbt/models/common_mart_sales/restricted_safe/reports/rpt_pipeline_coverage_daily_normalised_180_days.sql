@@ -221,7 +221,7 @@ final AS (
     hierarchy.crm_user_role_level_3                                                                        AS report_role_level_3,
     hierarchy.crm_user_geo                                                                                 AS report_geo,
     hierarchy.crm_user_region                                                                              AS report_region,
-    hierarchy.crm_user_segment                                                                             AS report_segment,
+    hierarchy.crm_user_sales_segment                                                                       AS report_segment,
 
     dim_date.day_of_fiscal_quarter                                                                         AS snapshot_day_of_fiscal_quarter,
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,

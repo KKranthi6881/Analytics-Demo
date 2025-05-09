@@ -10,18 +10,13 @@
     ('dim_ping_metric', 'dim_ping_metric'),
     ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
     ('mart_ping_instance_metric_monthly', 'mart_ping_instance_metric_monthly'),
-    ('dim_crm_accounts', 'dim_crm_account')
+    ('dim_crm_accounts', 'dim_crm_account'),
+    ('dim_subscription', 'dim_subscription'),
+
     ])
 }}
 
-WITH dim_subscription AS ( -- For Subscription ID <> Original Subscription ID original
-    SELECT DISTINCT
-        dim_subscription_id,
-        dim_subscription_id_original
-    FROM common.dim_subscription
-), 
-
-saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
+WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
     SELECT
         fct.* EXCLUDE (metric_value, ping_namespace_metric_pk, ping_metric_id, dim_ping_date_id),
         fct.metric_value                                                AS monthly_metric_value,
@@ -36,14 +31,14 @@ saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
         dim_namespace.ultimate_parent_namespace_id                      AS product_entity_id,
         'Ultimate Parent Namespace ID'                                  AS product_entity_type,
         DATE_TRUNC('month', fct.ping_created_at)                        AS ping_created_date_month
-    FROM fct_ping_namespace_metric fct
-    INNER JOIN dim_ping_metric 
+    FROM {{ ref('fct_ping_namespace_metric' )}} fct
+    INNER JOIN {{ ref('dim_ping_metric' )}}dim_ping_metric
         ON fct.metrics_path = dim_ping_metric.metrics_path
         AND dim_ping_metric.time_frame IN ('28d', 'all') -- To stay consistent with Self-Managed, this only looks at 28-day and all-time metrics
-    INNER JOIN dim_namespace -- To pull in Ultimate Namespace ID
+    INNER JOIN {{ ref('dim_namespace' )}} -- To pull in Ultimate Namespace ID
         ON CAST(dim_namespace.dim_namespace_id AS VARCHAR) = CAST(fct.dim_namespace_id AS VARCHAR)
         AND dim_namespace.namespace_is_internal = FALSE
-    WHERE DATEDIFF('month', ping_created_at, CURRENT_DATE) <= 3
+    WHERE DATEDIFF('month', ping_created_at, CURRENT_DATE) <= 14
     -- To pull the latest record per month per metric
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY fct.dim_namespace_id, fct.metrics_path, ping_created_date_month 
@@ -53,7 +48,8 @@ saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
 
 saas_ping_namespace AS ( -- For Ultimate Parent Namespaces with over 1 record per metric, this pulls the MAX value for that month (this occurs for .02% of records)
     SELECT
-        * EXCLUDE dim_namespace_id
+        * EXCLUDE dim_namespace_id,
+        MAX(IFF(is_umau = TRUE, monthly_metric_value,NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month) AS umau_value
     FROM saas_ping_namespace_prep
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY product_entity_id, ping_created_date_month, metrics_path 
@@ -70,9 +66,9 @@ namespace_and_plan AS ( -- Finds the monthly plan name associated with the names
         plan_name_at_event_date,
         dim_crm_account_id,
         plan_was_paid_at_event_date
-    FROM mart_event_namespace_daily
+    FROM {{ ref('mart_event_namespace_daily' )}}
     WHERE namespace_is_internal = FALSE
-        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 3
+        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 4
         AND is_umau = TRUE -- Ensure a minimum-level of activity on the namespace
     -- Finds the latest record per month
     QUALIFY ROW_NUMBER() OVER (
@@ -100,9 +96,9 @@ crm_and_subscriptions AS ( -- Connects namespace, subscription, and CRM data
         parent_crm_account_region,
         parent_crm_account_geo
     FROM namespace_and_plan
-    LEFT JOIN dim_crm_account crm
+    LEFT JOIN {{ ref('dim_crm_account' )}} crm
         ON crm.dim_crm_account_id = namespace_and_plan.dim_crm_account_id
-    LEFT JOIN dim_subscription
+    LEFT JOIN {{ ref('dim_subscription' )}} 
         ON dim_subscription.dim_subscription_id = latest_subscription_id
 ), 
 
@@ -139,7 +135,8 @@ dotcom AS ( -- ties all .com data together
         is_smau,
         is_gmau,
         is_paid_gmau,
-        is_umau
+        is_umau,
+        umau_value
     FROM saas_ping_namespace
     INNER JOIN crm_and_subscriptions 
         ON CAST(crm_and_subscriptions.dim_ultimate_parent_namespace_id AS VARCHAR) = CAST(saas_ping_namespace.product_entity_id AS VARCHAR)
@@ -182,31 +179,39 @@ self_managed AS ( -- ties all self-managed data together
         is_smau,
         is_gmau,
         is_paid_gmau,
-        is_umau
-    FROM mart_ping_instance_metric_monthly ping
-    LEFT JOIN dim_crm_account
+        is_umau,
+        ping.umau_value
+    FROM {{ ref('mart_ping_instance_metric_monthly' )}} ping
+    LEFT JOIN {{ ref('dim_crm_account' )}} 
         ON dim_crm_account.dim_crm_account_id = ping.dim_crm_account_id
-    LEFT JOIN dim_subscription
+    LEFT JOIN {{ ref('dim_subscription' )}} 
         ON dim_subscription.dim_subscription_id = latest_subscription_id
-    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 3
+    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 4
         AND major_minor_version_id >= 1304
         AND is_internal = FALSE
         AND monthly_metric_value > 0
         AND umau_value > 0
         AND is_last_ping_of_month = TRUE
     GROUP BY ALL
-), 
-
-unioned AS (
+), unioned AS (
     SELECT * FROM self_managed
     
     UNION ALL
     
     SELECT * FROM dotcom
-)
+
+), final AS (
 
 SELECT
     -- Primary Key 
-    {{ dbt_utils.surrogate_key(['ping_created_date_month', 'metrics_path', 'product_entity_id']) }}  AS entity_metric_monthly_pk,
+    {{ dbt_utils.generate_surrogate_key(['ping_created_date_month', 'metrics_path', 'product_entity_id']) }}  AS entity_metric_monthly_pk,
     * 
 FROM unioned
+
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@dpeterson1",
+    updated_by="@dpeterson1",
+    created_date="2025-05-09",
+    updated_date="2025-05-09"
+) }}

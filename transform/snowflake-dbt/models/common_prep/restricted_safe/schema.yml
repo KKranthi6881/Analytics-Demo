@@ -2298,5 +2298,24 @@ models:
       - name: lvl_10_team_id
         description: ID of the level 10 team
 
-
-    
+  - name: prep_add_on_assignment_license_billable_user
+    description: '{{ doc("prep_add_on_assignment_license_billable_user") }}'
+    columns:
+      - name: report_date
+        description: '{{ doc("report_date") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: trial_pk
+        description: The primary key for the trial if the add-on is part of a trial
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: assignable_feature_set
+        description: '{{ doc("assignable_feature_set") }}'
+      - name: license_users
+        description: '{{ doc("license_user_count") }}'
+      - name: billable_users
+        description: '{{ doc("billable_user_count") }}'

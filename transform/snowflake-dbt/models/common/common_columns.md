@@ -8987,3 +8987,33 @@ Fiscal quarter name of `net_arr_created_date` (e.g., 'FY25-Q4').
 Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
+
+{% docs assignable_feature_set %}
+
+The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)
+
+{% enddocs %}
+
+{% docs assignable_feature_set_clean %}
+
+Standardized version of the assignable feature set for easier querying
+
+{% enddocs %}
+
+{% docs report_date %}
+
+The date for which the data is reported.
+
+{% enddocs %}
+
+{% docs license_users_source %}
+
+Identifies the source system from which the license users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
+{% docs billable_users_source %}
+
+Identifies the source system from which the billable users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}

@@ -1,7 +1,7 @@
 WITH targets_actuals AS (
 
   SELECT *
-  FROM {{ ref('fct_targets_actuals_7th_day_weekly_snapshot') }}
+  FROM {{ ref('fct_targets_actuals_daily_snapshot') }}
 
 ),
 

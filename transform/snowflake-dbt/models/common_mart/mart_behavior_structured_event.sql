@@ -181,7 +181,7 @@ report AS (
     ON{{ get_date_id('structured_behavior.behavior_at') }} = dates.date_id
   LEFT JOIN installation
     ON structured_behavior.dim_instance_id = installation.dim_instance_id
-      AND structured_behavior.host_name = dim_installation.host_name
+      AND structured_behavior.host_name = installation.host_name
 )
 
 {{ dbt_audit(

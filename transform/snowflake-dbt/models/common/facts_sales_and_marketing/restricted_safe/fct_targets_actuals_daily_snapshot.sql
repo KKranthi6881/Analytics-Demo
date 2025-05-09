@@ -132,7 +132,7 @@ base AS (
     combined_data.fiscal_quarter_name
   FROM combined_data
   INNER JOIN prep_date
-    ON combined_data.fiscal_quarter_name = prep_date.fiscal_quarter_name
+    ON combined_data.fiscal_quarter_name = prep_date.fiscal_quarter_name_fy
 
 ),
 

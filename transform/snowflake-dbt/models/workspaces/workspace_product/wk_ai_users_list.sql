@@ -38,7 +38,7 @@ duo_enabled AS (
   INNER JOIN
     {{ ref('dim_namespace') }} AS n
     ON u.namespace_id = n.dim_namespace_id
-      AND u.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+      AND u.deployment_type = 'GitLab.com'
   WHERE u.gsc_is_gitlab_team_member = 'false'
   GROUP BY
     ALL
@@ -62,7 +62,7 @@ cs AS (
   INNER JOIN
     {{ ref('dim_namespace') }} AS n
     ON cs_prep.namespace_id = n.dim_namespace_id
-      AND cs_prep.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+      AND cs_prep.deployment_type = 'GitLab.com'
   GROUP BY
     ALL
 ),

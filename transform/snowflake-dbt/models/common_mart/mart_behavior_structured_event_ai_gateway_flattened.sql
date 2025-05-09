@@ -479,7 +479,7 @@ joined AS (
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
-      AND flattened_with_installation_id.dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f'
+      AND flattened_with_installation_id.deployment_type = 'GitLab.com'
   LEFT JOIN dim_app_release_major_minor
     ON flattened_with_installation_id.major_minor_version = dim_app_release_major_minor.major_minor_version
   LEFT JOIN namespace_subscription

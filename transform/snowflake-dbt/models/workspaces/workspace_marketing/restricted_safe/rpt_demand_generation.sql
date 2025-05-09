@@ -272,7 +272,7 @@
     mart_crm_touchpoint.campaign_sub_region,
     mart_crm_touchpoint.channel_partner_name,
     mart_crm_touchpoint.crm_person_status,
-    mart_crm_touchpoint.pre_mql_weight AS mql_sum
+    mart_crm_touchpoint.pre_mql_weight AS mql_sum,
     mart_crm_touchpoint.devrel_campaign_description,
     mart_crm_touchpoint.devrel_campaign_influence_type,
     mart_crm_touchpoint.devrel_campaign_type,

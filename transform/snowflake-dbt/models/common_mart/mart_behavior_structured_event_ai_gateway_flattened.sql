@@ -331,6 +331,7 @@ joined AS (
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
     flattened_with_installation_id.app_id,
+    flattened_with_installation_id.deployment_type,
 
     -- standard context attributes
     flattened_with_installation_id.contexts,

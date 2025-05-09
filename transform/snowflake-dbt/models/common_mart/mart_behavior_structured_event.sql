@@ -99,6 +99,7 @@ report AS (
     structured_behavior.behavior_at,
     dates.date_actual AS behavior_date,
     structured_behavior.app_id,
+    installation.dim_installation_id,
     structured_behavior.deployment_type,
     structured_behavior.user_snowplow_domain_id,
     structured_behavior.contexts,

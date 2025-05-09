@@ -457,28 +457,25 @@ crm_user_override AS (
   WHERE sfdc_filtered.has_crm_user_override = TRUE
 ),
 
--- New CTE for Product Team access to all geos, but excluding accounts in PUBSEC segment
+-- New CTE for Product Team access to all geos except PUBSEC
 product_team_access AS (
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
-    geo_list.crm_user_geo AS geo_pubsec_segment, -- Standard geo segment (no PUBSEC suffix)
+    geo_list.crm_user_geo AS geo_pubsec_segment,
     sfdc_filtered.user_email,
     'product_team_access' AS entitlement_basis
   FROM sfdc_filtered
   LEFT JOIN geo_users
     ON sfdc_filtered.dim_crm_user_id = geo_users.dim_crm_user_id
   CROSS JOIN (
-    SELECT DISTINCT crm_user_geo
-    FROM sfdc_filtered
-    WHERE crm_user_geo IS NOT NULL
-      AND has_user_geo = TRUE
-  ) AS geo_list
+    SELECT target_geos
+    FROM target_geos
+    WHERE LOWER(target_geos) != LOWER('PUBSEC')
+  ) AS geo_list(crm_user_geo)
   WHERE sfdc_filtered.is_product_team = TRUE
     AND geo_users.user_email IS NULL
     AND sfdc_filtered.has_crm_user_override = FALSE
-    -- We'll give access to all geos but only non-PUBSEC segments
-    -- The geo_pubsec_segment doesn't have PUBSEC suffix so it excludes PUBSEC accounts
 ),
 
 combined AS (

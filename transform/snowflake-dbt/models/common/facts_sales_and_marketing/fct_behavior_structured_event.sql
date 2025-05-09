@@ -201,6 +201,7 @@ structured_events_w_dim AS (
       events_with_plan.dim_behavior_event_sk,
       {{ get_keyed_nulls('events_with_plan.dim_plan_sk') }} AS dim_plan_sk,
       events_with_plan.instance_id                          AS dim_instance_id,
+      events_with_plan.deployment_type,
       events_with_plan.unique_instance_id,
       events_with_plan.host_name,
       events_with_plan.dim_plan_id,

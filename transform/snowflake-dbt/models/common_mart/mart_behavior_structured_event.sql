@@ -77,7 +77,8 @@ structured_behavior AS (
     model_engine,
     model_name,
     model_provider,
-    feature_enablement_type
+    feature_enablement_type,
+    deployment_type
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE is_staging_event = FALSE
     {% if is_incremental() %}

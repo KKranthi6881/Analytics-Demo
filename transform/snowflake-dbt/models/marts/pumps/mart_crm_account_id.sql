@@ -12,7 +12,7 @@ pte_scores AS (
     pte_insights,
     pte_uptier_likely
   FROM {{ ref('model_mart_crm_account_id') }}
-  WHERE latest_pte_score = TRUE
+  WHERE pte_score_date IS NOT NULL 
 
 ),
 
@@ -24,7 +24,7 @@ ptc_scores AS (
     ptc_insights,
     ptc_downtier_likely
   FROM {{ ref('model_mart_crm_account_id') }}
-  WHERE latest_ptc_score = TRUE
+  WHERE ptc_score_date IS NOT NULL 
 
 )
 

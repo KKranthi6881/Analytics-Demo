@@ -201,20 +201,6 @@ pubsec_user_group AS (
   )
 ),
 
--- New CTE for Product Team users
-product_team_group AS (
-  SELECT 
-    DISTINCT 
-    dim_crm_user.dim_crm_user_id,
-    dim_crm_user.user_email
-  FROM {{ ref('sfdc_group_member_source') }} AS sfdc_group_member_source
-    LEFT JOIN {{ ref('sfdc_group_source') }} AS sfdc_group_source 
-      ON sfdc_group_member_source.group_id = sfdc_group_source.group_id
-    LEFT JOIN {{ ref('dim_crm_user') }} AS dim_crm_user 
-      ON sfdc_group_member_source.user_or_group_id = dim_crm_user.dim_crm_user_id
-  WHERE sfdc_group_member_source.group_id = '00G4M000002aBWUUA2' -- Product Team
-),
-
 sfdc_user_source AS (
   SELECT *
   FROM {{ ref('dim_crm_user') }}
@@ -240,8 +226,7 @@ sfdc_filtered AS (
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
     IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
-    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group,
-    IFF(product_team_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS is_product_team
+    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
@@ -255,8 +240,6 @@ sfdc_filtered AS (
     ON sfdc_user_source.user_role_id = smb_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
-  LEFT JOIN product_team_group
-    ON sfdc_user_source.dim_crm_user_id = product_team_group.dim_crm_user_id
   WHERE sfdc_user_source.is_active = TRUE
 ),
 
@@ -457,27 +440,6 @@ crm_user_override AS (
   WHERE sfdc_filtered.has_crm_user_override = TRUE
 ),
 
--- New CTE for Product Team access to all geos except PUBSEC
-product_team_access AS (
-  SELECT
-    geo_list.crm_user_geo AS crm_geo,
-    sfdc_filtered.crm_user_sales_segment,
-    geo_list.crm_user_geo AS geo_pubsec_segment,
-    sfdc_filtered.user_email,
-    'product_team_access' AS entitlement_basis
-  FROM sfdc_filtered
-  LEFT JOIN geo_users
-    ON sfdc_filtered.dim_crm_user_id = geo_users.dim_crm_user_id
-  CROSS JOIN (
-    SELECT target_geos
-    FROM target_geos
-    WHERE LOWER(target_geos) != LOWER('PUBSEC')
-  ) AS geo_list(crm_user_geo)
-  WHERE sfdc_filtered.is_product_team = TRUE
-    AND geo_users.user_email IS NULL
-    AND sfdc_filtered.has_crm_user_override = FALSE
-),
-
 combined AS (
   SELECT 
     crm_geo,
@@ -567,16 +529,6 @@ combined AS (
     entitlement_basis
   FROM crm_user_override
 
-  UNION ALL
-
-  -- Add Product Team access to all non-PUBSEC geos
-  SELECT DISTINCT
-    product_team_access.crm_geo,
-    product_team_access.crm_user_sales_segment,
-    product_team_access.geo_pubsec_segment,
-    product_team_access.user_email,
-    product_team_access.entitlement_basis
-  FROM product_team_access
 )
 
 SELECT 

@@ -11,6 +11,7 @@
       zuora_product_rate_plan_source.product_rate_plan_id,
       zuora_product_rate_plan_charge_source.product_rate_plan_charge_name,
       zuora_product_rate_plan_source.product_rate_plan_name,
+      zuora_product_rate_plan_source.product_rate_plan_category,
       zuora_product_rate_plan_charge_source.is_seat,
       zuora_product_rate_plan_charge_source.charge_tier,
       zuora_product_rate_plan_charge_source.charge_delivery_type,

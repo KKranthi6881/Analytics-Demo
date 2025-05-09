@@ -205,6 +205,15 @@ final AS (
     prep_crm_account.six_sense_account_intent_score,
     prep_crm_account.six_sense_segments,
 
+    --Product Activity
+    prep_crm_account.activity_level,
+    prep_crm_account.match_confidence,
+    prep_crm_account.gitlab_edition,
+    prep_crm_account.product_usage_summary,
+    prep_crm_account.notable_product_usage_detail,
+    prep_crm_account.host_name,
+    prep_crm_account.ptp_insight,
+
     --Qualified Fields
     prep_crm_account.qualified_days_since_last_activity,
     prep_crm_account.qualified_signals_active_session_time,

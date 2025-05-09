@@ -19,7 +19,7 @@ models:
     description: '{{ doc("gitlab_dotcom_namespace_historical_daily") }}'
     columns:
       - name: snapshot_day_namespace_id
-        tags: ["tdf","gitlab_dotcom"]
+        tags: ["tdf"]
         data_tests:
           - not_null
 
@@ -65,7 +65,7 @@ models:
     columns:
       - name: snapshot_day_namespace_id
         description: Surrogate key combining snapshot day and namespace ID to uniquely identify each daily namespace snapshot.
-        tags: ["tdf","gitlab_dotcom"]
+        tags: ["tdf"]
         data_tests:
           - not_null
           # - unique manually tested during development (2021-11-16) and found to pass.  Times out on XS warehouse.

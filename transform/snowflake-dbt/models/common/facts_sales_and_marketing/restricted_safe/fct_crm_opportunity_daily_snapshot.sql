@@ -547,6 +547,8 @@ final AS (
     prep_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_deals_in_snapshot_quarter,
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.booked_ps_value_in_snapshot_quarter,
+    prep_crm_opportunity.ps_value_created_pipeline_in_snapshot_quarter,
 
     prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
     prep_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,

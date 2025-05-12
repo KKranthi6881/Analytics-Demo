@@ -185,6 +185,10 @@ Flag indicating date that is the first day of last month of fiscal year. E.g TRU
 5th calendar day of a month used for FP&A snapshots
 {% enddocs %}
 
+{% docs date_snapshot_date_fpa_fourth %}
+4th calendar day of a month used for FP&A snapshots
+{% enddocs %}
+
 {% docs date_snapshot_date_billings %}
 45 calendar day after a month begins used for Billings snapshots
 {% enddocs %}

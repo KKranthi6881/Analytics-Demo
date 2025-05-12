@@ -175,7 +175,7 @@ models:
               config:
                 where: "arr_month >= DATEADD('month',-3,CURRENT_DATE())"
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
       - name: dim_charge_id
@@ -187,7 +187,7 @@ models:
         - name: primary_key
           data_tests:
             - not_null
-          tags: [ "tdf", "mart", "arr" ]
+          tags: [ "tdf"]
 
   - name: mart_arr_weekly_with_zero_dollar_charges
     description: A version of mart_arr aggregated by arr_week. This allows more frequent updates to the arr and quantity fields for faster analysis.
@@ -507,7 +507,37 @@ models:
         description: Identifies the account type as US-PubSec (public sector in the US), ROW-PubSec (public sector in the rest of the world), or non-PubSec.
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
-
+      - name: number_of_active_namespaces
+        description: Total count of namespaces associated with the Account in SFDC. 
+      - name: last_updated_date_usage_data
+        description: The date the usage data was last updated. 
+      - name: first_ping_date
+        description: Date of the first telemetry ping received from this GitLab instance, indicating when usage tracking began.
+      - name: last_ping_date
+        description: Date of the most recent telemetry ping received from this GitLab instance. Helps identify active vs inactive instances.
+      - name: gitlab_version
+        description: Total count of active stages. 
+      - name: monthly_active_users
+        description: Total count of active users. 
+      - name: devops_score
+        description: Total count of active namespaces that are exceeding storage.
+      - name: collaboration_score
+      - name: security_score
+      - name: total_activity_score
+      - name: ptp_scores
+      - name: activity_level
+        description: Categorizes instance usage as Minimal, Light, Moderate, Active, or Power Users based on Total Activity Score percentile ranking.
+      - name: match_confidence
+        description: Indicates the reliability of matching this instance to this account (High/Medium/Low).
+      - name: gitlab_edition
+        description: Specifies which free GitLab edition is installed (e.g., Community Edition or Enterprise Edition). Helps identify the feature set available to the customer.
+      - name: product_usage_summary
+      - name: notable_product_usage_detail
+      - name: host_name
+        description: The domain name of the self-managed GitLab instance. This is the URL where the GitLab instance is hosted.
+      - name: ptp_insight
+        description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
+        
   - name: mart_crm_opportunity
     description:  >-
       Model with single pane of glass over the sales and marketing metrics. Depending on your use case, you might use  `mart_crm_opportunity_stamped_hierarchy_hist` or `mart_crm_opportunity.`
@@ -517,7 +547,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
         description: '{{ doc("dim_crm_opportunity_id") }}'
       - name: merged_crm_opportunity_id
         description: '{{ doc("merged_crm_opportunity_id") }}'
@@ -1239,14 +1269,110 @@ models:
         description: '{{ doc("net_arr_created_fiscal_quarter_name") }}'
       - name: net_arr_created_fiscal_year
         description: '{{ doc("net_arr_created_fiscal_year") }}'
-      - name: xdr_net_arr_stage_1
-        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 1 in SFDC.
-      - name: xdr_net_arr_stage_3
-        description: The XDR influenced value of an Opportunity's Net ARR as of Stage 3 in SFDC.
+      - name: amount
+        description: '{{ doc("sfdc_opportunity_amount") }}'
+      - name: recurring_amount
+        description: '{{ doc("sfdc_opportunity_recurring_amount") }}'
+      - name: arr
+        description: '{{ doc("sfdc_opportunity_arr") }}'
+      - name: true_up_amount
+        description: '{{ doc("true_up_amount") }}'
+      - name: proserv_amount
+        description: '{{ doc("proserv_amount") }}'
+      - name: other_non_recurring_amount
+        description: '{{ doc("other_non_recurring_amount") }}'
+      - name: renewal_amount
+        description: '{{ doc("renewal_amount") }}'
+      - name: total_contract_value
+        description: '{{ doc("total_contract_value") }}'
+      - name: calculated_discount
+        description: '{{ doc("calculated_discount") }}'
+      - name: arr_basis
+        description: '{{ doc("arr_basis") }}'
+      - name: created_arr
+        description: '{{ doc("created_arr") }}'
+      - name: raw_net_arr
+        description: '{{ doc("raw_net_arr") }}'
+      - name: net_arr
+        description: '{{ doc("net_arr") }}'
+      - name: net_arr_stage_1
+        description: '{{ doc("net_arr_stage_1") }}'
       - name: enterprise_agile_planning_net_arr
-        description: The net arr related to the Enterprise Agile Planning element of the opportunity.
+        description: '{{ doc("enterprise_agile_planning_net_arr") }}'
       - name: duo_net_arr
-        description: The net arr related to the GitLab Duo element of the opportunity.
+        description: '{{ doc("duo_net_arr") }}'
+      - name: open_1plus_net_arr
+        description: '{{ doc("open_1plus_net_arr") }}'
+      - name: open_3plus_net_arr
+        description: '{{ doc("open_3plus_net_arr") }}'
+      - name: open_4plus_net_arr
+        description: '{{ doc("open_4plus_net_arr") }}'
+      - name: booked_net_arr
+        description: '{{ doc("booked_net_arr") }}'
+      - name: positive_open_net_arr
+        description: '{{ doc("positive_open_net_arr") }}'
+      - name: positive_booked_net_arr
+        description: '{{ doc("positive_booked_net_arr") }}'
+      - name: closed_net_arr
+        description: '{{ doc("closed_net_arr") }}'
+      - name: created_and_won_same_quarter_net_arr
+        description: '{{ doc("created_and_won_same_quarter_net_arr") }}'
+      - name: new_logo_count
+        description: '{{ doc("new_logo_count") }}'
+      - name: calculated_deal_count
+        description: '{{ doc("calculated_deal_count") }}'
+      - name: open_1plus_deal_count
+        description: '{{ doc("open_1plus_deal_count") }}'
+      - name: open_3plus_deal_count
+        description: '{{ doc("open_3plus_deal_count") }}'
+      - name: open_4plus_deal_count
+        description: '{{ doc("open_4plus_deal_count") }}'
+      - name: booked_deal_count
+        description: '{{ doc("booked_deal_count") }}'
+      - name: positive_booked_deal_count
+        description: '{{ doc("positive_booked_deal_count") }}'
+      - name: positive_open_deal_count
+        description: '{{ doc("positive_open_deal_count") }}'
+      - name: closed_deals
+        description: '{{ doc("closed_deals") }}'
+      - name: closed_won_opps
+        description: '{{ doc("closed_won_opps") }}'
+      - name: closed_opps
+        description: '{{ doc("closed_opps") }}'
+      - name: created_deals
+        description: '{{ doc("created_deals") }}'
+      - name: churned_contraction_deal_count
+        description: '{{ doc("churned_contraction_deal_count") }}'
+      - name: churned_contraction_net_arr
+        description: '{{ doc("churned_contraction_net_arr") }}'
+      - name: booked_churned_contraction_deal_count
+        description: '{{ doc("booked_churned_contraction_deal_count") }}'
+      - name: booked_churned_contraction_net_arr
+        description: '{{ doc("booked_churned_contraction_net_arr") }}'
+      - name: iacv
+        description: '{{ doc("iacv") }}'
+      - name: net_iacv
+        description: '{{ doc("net_iacv") }}'
+      - name: opportunity_based_iacv_to_net_arr_ratio
+        description: '{{ doc("opportunity_based_iacv_to_net_arr_ratio") }}'
+      - name: segment_order_type_iacv_to_net_arr_ratio
+        description: '{{ doc("segment_order_type_iacv_to_net_arr_ratio") }}'
+      - name: calculated_from_ratio_net_arr
+        description: '{{ doc("calculated_from_ratio_net_arr") }}'
+      - name: weighted_linear_iacv
+        description: '{{ doc("weighted_linear_iacv") }}'
+      - name: closed_buckets
+        description: '{{ doc("closed_buckets") }}'
+      - name: count_campaigns
+        description: '{{ doc("count_campaigns") }}'
+      - name: count_crm_attribution_touchpoints
+        description: '{{ doc("count_crm_attribution_touchpoints") }}'
+      - name: xdr_net_arr_stage_1
+        description: '{{ doc("xdr_net_arr_stage_1") }}'
+      - name: xdr_net_arr_stage_3
+        description: '{{ doc("xdr_net_arr_stage_3") }}'
+      - name: potential_seat_count
+        description: '{{ doc("potential_seat_count") }}'
       - name: net_arr_stage_1
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
       - name: sales_dev_rep_user_role_level_1
@@ -1261,10 +1387,8 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
-      - name: potential_seat_count
-        description: Numeric field showing how many user seats an account wishes to purchase. Based on a custom field in Salesforce.
 
-    
+
   - name: mart_crm_opportunity_daily_snapshot
     description: Model with single pane of glass sales and marketing metrics, snapshotted daily.
     columns:
@@ -1275,7 +1399,7 @@ models:
             - relationships:
                 to: ref('fct_crm_opportunity_daily_snapshot')
                 field: crm_opportunity_snapshot_id
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_crm_opportunity_id
         data_tests:
             - not_null
@@ -1342,7 +1466,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: order_type
         description: '{{ doc("order_type") }}'
       - name: order_type_current
@@ -1402,7 +1526,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: mart_sales_funnel_target_daily
     description: Model with Sales targets at a daily level and with QTD (Quater To Date), MTD (Month To Date) and YTD (Year To Date) target calculations.
@@ -1411,7 +1535,7 @@ models:
         data_tests:
             - not_null
             - unique
-        tags: ["tdf", "mart", "sales_funnel"]
+        tags: ["tdf"]
       - name: report_target_date
         description: '{{ doc("report_target_date") }}'
       - name: wtd_allocated_target
@@ -1430,7 +1554,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_parent_product_month
     description: "Mart table by month pursuant to the ARR Analysis Framework at the parent customer || product category level"
@@ -1439,19 +1563,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_tier_name
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_delivery_type
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_subscription_product_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription || product_category level"
@@ -1460,19 +1584,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_category
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: delivery
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
       - name: product_ranking
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_delta_arr_subscription_month
     description: "Mart table by month purusant to the ARR Analysis Framework at the subscription level"
@@ -1481,7 +1605,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_retention_parent_account_product
     description: "Mart table to support retention analysis at the ultimate_parent_account || product level."
@@ -1490,7 +1614,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "mart", "arr"]
+        tags: ["tdf"]
 
   - name: mart_retention_crm_account
     description: "Mart table to support drillable retention analysis by the CRM account grain."
@@ -1500,7 +1624,7 @@ models:
       data_tests:
         - not_null
         - unique
-      tags: ["tdf", "mart", "arr", "retention"]
+      tags: ["tdf"]
 
   - name: mart_retention_parent_account
     description: "Mart table to support drillable retention analysis by the Parent CRM account grain"
@@ -1510,7 +1634,7 @@ models:
       data_tests:
         - not_null
         - unique
-      tags: ["tdf", "mart", "arr", "retention"]
+      tags: ["tdf"]
 
 
   - name: mart_arr_with_zero_dollar_charges

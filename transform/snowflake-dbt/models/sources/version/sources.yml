@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: version
-    tags: ["tdf","version_db"]
+    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: version_db
     loaded_at_field: updated_at::TIMESTAMP

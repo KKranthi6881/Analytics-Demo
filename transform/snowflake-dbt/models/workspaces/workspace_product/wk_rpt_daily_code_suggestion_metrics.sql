@@ -4,7 +4,8 @@
 ) }}
 
 WITH code_suggestion_events AS (
-  SELECT 
+  SELECT DISTINCT
+    behavior_structured_event_pk,
     behavior_at,
     behavior_at::DATE AS behavior_date,
     event_action
@@ -17,7 +18,7 @@ events_per_second_all AS (
   SELECT
     behavior_date,
     DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*) AS events_per_second
+    COUNT(*) AS events_per_second  -- Simplified from COUNT(DISTINCT)
   FROM code_suggestion_events
   GROUP BY 1, 2
 ),
@@ -35,7 +36,7 @@ events_per_second_by_action AS (
     behavior_date,
     event_action,
     DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*) AS events_per_second
+    COUNT(*) AS events_per_second  -- Simplified from COUNT(DISTINCT)
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code', 'request_code_suggestions')
   GROUP BY 1, 2, 3
@@ -77,7 +78,7 @@ peak_code_suggestions_events AS (
 daily_events_all AS (
   SELECT
     behavior_date,
-    COUNT(*) AS total_events
+    COUNT(*) AS total_events  -- Simplified from COUNT(DISTINCT)
   FROM code_suggestion_events
   GROUP BY 1
 ),
@@ -86,7 +87,7 @@ daily_events_by_action AS (
   SELECT
     behavior_date,
     event_action,
-    COUNT(*) AS action_events
+    COUNT(*) AS action_events  -- Simplified from COUNT(DISTINCT)
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code', 'request_code_suggestions')
   GROUP BY 1, 2

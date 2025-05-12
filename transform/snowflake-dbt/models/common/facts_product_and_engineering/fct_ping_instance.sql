@@ -7,7 +7,6 @@
 ) }}
 
 {{ simple_cte([
-    ('prep_license', 'prep_license'),
     ('prep_subscription', 'prep_subscription'),
     ('dim_date', 'dim_date'),
     ('map_ip_to_country', 'map_ip_to_country'),

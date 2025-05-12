@@ -201,6 +201,16 @@ pubsec_user_group AS (
   )
 ),
 
+-- Get employee directory data
+employee_directory AS (
+  SELECT 
+    work_email,
+    UPPER(department) AS department
+  FROM prod.legacy.employee_directory_analysis
+  WHERE date_actual <= CURRENT_DATE 
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY work_email ORDER BY date_actual DESC) = 1
+),
+
 sfdc_user_source AS (
   SELECT *
   FROM {{ ref('dim_crm_user') }}
@@ -226,7 +236,16 @@ sfdc_filtered AS (
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
     IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
-    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
+    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group,
+    CASE 
+      WHEN employee_directory.department IS NOT NULL THEN employee_directory.department
+      ELSE NULL
+    END AS department,
+    -- Check if user is in Sales or Marketing division
+    CASE 
+      WHEN employee_directory.department IN ('SALES', 'MARKETING') THEN TRUE
+      ELSE FALSE
+    END AS is_sales_or_marketing
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
@@ -240,6 +259,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.user_role_id = smb_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
+  LEFT JOIN employee_directory
+    ON LOWER(sfdc_user_source.user_email) = LOWER(employee_directory.work_email)
   WHERE sfdc_user_source.is_active = TRUE
 ),
 
@@ -270,6 +291,7 @@ geo_users AS (
 all_accounts AS (
   -- This CTE is for filtering to a list of Salesforce users that have no assigned geo but 
   -- have SAFE access and one of the target Salesforce user roles
+  -- For Sales/Marketing division, apply the SFDC role logic
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -291,10 +313,11 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 
   UNION ALL
   
-  -- Additional AMER-PUBSEC access
+  -- Additional AMER-PUBSEC access for Sales/Marketing
   SELECT
     'AMER' AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -310,11 +333,13 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 ),
 
 non_pubsec AS (
   -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but 
   -- have SAFE access, one of the target Salesforce user roles, but do not have access the PUBSEC geo
+  -- Only apply to Sales/Marketing division
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -337,6 +362,7 @@ non_pubsec AS (
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 ),
 
 channel_sfdc_users AS (
@@ -350,9 +376,9 @@ channel_sfdc_users AS (
   WHERE sfdc_filtered.has_crm_user_override = FALSE
 ),
 
+-- Modified to handle non-Sales/Marketing users differently
 non_sfdc_safe AS (
-  -- This CTE if for filtering to a list of Tableau that have SAFE access 
-  -- but not Salesforce access.
+  -- PART 1: For non-SFDC users with SAFE access, handle normally
   SELECT
     target_geos.target_geos AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -368,7 +394,7 @@ non_sfdc_safe AS (
 
   UNION ALL
   
-  -- AMER access
+  -- AMER access for non-SFDC users
   SELECT
     'AMER' AS crm_geo,
     NULL AS crm_user_sales_segment,
@@ -382,7 +408,7 @@ non_sfdc_safe AS (
 
   UNION ALL
   
-  -- Additional AMER-PUBSEC access
+  -- Additional AMER-PUBSEC access for non-SFDC users
   SELECT
     'AMER' AS crm_geo,
     NULL AS crm_user_sales_segment,
@@ -393,6 +419,27 @@ non_sfdc_safe AS (
   LEFT JOIN sfdc_filtered
     ON sfdc_filtered.user_email = tableau_safe_users.user_email
   WHERE sfdc_filtered.user_email IS NULL
+
+  -- PART 2: NEW - For SFDC users who are non-Sales/Marketing and have SAFE access, grant access to all geos
+  UNION ALL
+
+  -- Give non-Sales/Marketing users with SAFE access to all geos
+  SELECT
+    target_geos.target_geos AS crm_geo,
+    sfdc_filtered.crm_user_sales_segment,
+    IFF(target_geos.target_geos = 'PUBSEC', 
+        'AMER-PUBSEC', -- Special handling for PUBSEC
+        target_geos.target_geos) AS geo_pubsec_segment,
+    sfdc_filtered.user_email,
+    'non_sales_marketing_safe_access' AS entitlement_basis
+  FROM sfdc_filtered
+  INNER JOIN tableau_safe_users
+    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  CROSS JOIN target_geos
+  WHERE sfdc_filtered.is_sales_or_marketing = FALSE
+    AND sfdc_filtered.has_crm_user_override = FALSE
+    -- Exclude SFDC users that already have specific geo assignments (handled by geo_users)
+    AND NOT (sfdc_filtered.has_user_geo = TRUE AND sfdc_filtered.has_global = FALSE)
 ),
 
 pubsec_override AS (

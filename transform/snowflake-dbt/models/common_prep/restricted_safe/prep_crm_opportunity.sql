@@ -297,7 +297,7 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissioned,
+    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
       AND base.is_edu_oss_live = 0

@@ -121,7 +121,8 @@ sm_dedicated_duo_trials AS (
     production_instance_tagging.instance_type,
     production_instance_tagging.instance_type_ordering_field,
     production_instance_tagging.health_score_ordering_field,
-    dim_product_tier.product_tier_name
+    dim_product_tier.product_tier_name,
+    dim_product_tier.product_delivery_type
 
   FROM fct_license_utilization
   LEFT JOIN dim_namespace
@@ -147,6 +148,7 @@ SELECT
   joined.assignable_feature_set_clean,
   joined.product_deployment_type,
   joined.product_tier_name,
+  joined.product_delivery_type,
 
   joined.is_duo_pro_trial,
   joined.is_duo_enterprise_trial,

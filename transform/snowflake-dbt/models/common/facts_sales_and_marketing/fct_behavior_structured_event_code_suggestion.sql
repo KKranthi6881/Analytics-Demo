@@ -38,6 +38,7 @@ code_suggestion_context AS (
     fct_behavior_structured_event.saas_namespace_ids,
     fct_behavior_structured_event.namespace_ids,
     fct_behavior_structured_event.dim_instance_id,
+    fct_behavior_structured_event.unique_instance_id,
     fct_behavior_structured_event.host_name,
     fct_behavior_structured_event.is_streaming,
     fct_behavior_structured_event.gitlab_global_user_id,
@@ -300,5 +301,5 @@ combined AS (
     created_by="@michellecooper",
     updated_by="@lisvinueza",
     created_date="2024-04-09",
-    updated_date="2025-03-19"
+    updated_date="2025-05-01"
 ) }}

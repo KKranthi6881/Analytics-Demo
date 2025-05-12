@@ -948,3 +948,5 @@ models:
 
   - name: demo_labs
     description: A model containing data from demo labs
+  - name: rspec_flaky_tests
+    description: A model containing data for flaky_tests

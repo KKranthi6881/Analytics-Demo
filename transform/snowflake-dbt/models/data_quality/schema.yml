@@ -75,3 +75,22 @@ models:
        description: The release date of the Dashboard or the Scorecard.
      - name: version_number
        description: The version of the scorecard that has been released.
+
+ - name: stale_dev_db_tables
+   description: '{{ doc("stale_dev_db_tables") }}'
+   columns:
+     - name: table_name
+       description: '{{ doc("table_name") }}'
+     - name: table_schema
+       description: The schema to which the stale table belongs.
+     - name: table_catalog
+       description: The catalog (database) name in which the stale table is located.
+     - name: created
+       description: Timestamp indicating when the table was initially created in Snowflake.
+     - name: last_altered
+       description: Timestamp of the most recent alteration to the table. Tables included in this model have not been altered for at least 80 days.
+     - name: database_owner
+       description: The Snowflake username of the developer who owns the database containing the stale table.
+     - name: gitlab_username
+       description: '{{ doc("workday_gitlab_username") }}'
+

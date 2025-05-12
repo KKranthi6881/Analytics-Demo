@@ -1,5 +1,5 @@
 {{ config({
-        "tags": ["arr_snapshots", "mnpi_exception"],
+        "tags": ["mnpi_exception"],
         "schema": "common"
     })
 }}

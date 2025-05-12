@@ -455,25 +455,25 @@ models:
     - name: dim_subscription_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_subscription_id_original
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_billing_account_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_namespace_id
     - name: snapshot_month
       description: First day of the month in which data is being reported.
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: snapshot_date_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: instance_type
       description: Type of instance (Production/Non-Production)
     - name: subscription_seats
@@ -827,25 +827,25 @@ models:
     - name: dim_subscription_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_subscription_id_original
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_billing_account_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: dim_namespace_id
     - name: snapshot_month
       description: First day of the month in which data is being reported.
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: snapshot_date_id
       data_tests:
         - not_null
-      tags: ["tdf", "common", "gainsight"]
+      tags: ["tdf", "gainsight"]
     - name: instance_type
       description: Type of instance (Production/Non-Production)
     - name: subscription_seats
@@ -1404,6 +1404,8 @@ models:
       description: '{{ doc("browser_name") }}'
     - name: dim_behavior_browser_sk
       description: '{{ doc("dim_behavior_browser_sk") }}'
+    - name: unique_instance_id
+      description: '{{ doc("unique_instance_id") }}'
     - name: created_by
       description: '{{ doc("created_by") }}'
     - name: updated_by
@@ -1546,6 +1548,8 @@ models:
       description: '{{ doc("model_name") }}'
     - name: model_provider
       description: '{{ doc("model_provider") }}'
+    - name: unique_instance_id
+      description: '{{ doc("unique_instance_id") }}'
     - name: created_by
       description: '{{ doc("created_by") }}'
     - name: updated_by
@@ -1625,6 +1629,10 @@ models:
     - name: first_paid_subscription_sales_type
       description: Specifies if the first subscription is self-served or sales-assisted
     - name: is_first_paid_plan_purchased_through_subscription_portal
+    - name: first_paid_subscription_order_type
+      description: Indicates the type of first subscription per ultimate parent namespace ID, e.g. First Order, Growth, Churn etc.
+    - name: first_paid_subscription_is_first_order
+      description: Boolean indicating if the order_type of an ultimate parent namespace's first subscription is first order or not
     - name: days_since_namespace_creation_at_activation_event 
       description: Date difference in days between ultimate parent namespace creation and first team activation event. 
     - name: activation_event_array 
@@ -1780,6 +1788,10 @@ models:
       description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
     - name: duo_enterprise_billable_user_count
       description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+    - name: duo_amazon_q_license_user_count
+      description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+    - name: duo_amazon_q_billable_user_count
+      description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
     - name: license_utilization_score
       description: The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
     - name: license_utilization_color
@@ -2347,3 +2359,9 @@ models:
       description: The ratio of billable users to licensed users for Duo Pro across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
     - name: account_level_duo_enterprise_license_utilization
       description: The ratio of billable users to licensed users for Duo Enterprise across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.
+    - name: account_level_duo_amazon_q_license_user_count
+      description: The total number of licensed users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations.
+    - name: account_level_duo_amazon_q_billable_user_count
+      description: The total number of billable users for Duo with Amazon Q across all installations for the account. Note that this is a simple sum and may count the same users multiple times if they exist across different installations. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+    - name: account_level_duo_amazon_q_license_utilization
+      description: The ratio of billable users to licensed users for Duo with Amazon Q across all installations for the account. Since both numerator and denominator may include duplicate users across installations, this metric should be interpreted with caution.

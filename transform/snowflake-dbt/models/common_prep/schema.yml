@@ -8,7 +8,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: prep_amendment
     description: Prep table for Zuora Amendments that increment subscription versions. This prep table will be used in Facts and Dimensions.
@@ -17,7 +17,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: prep_app_release
     description: '{{ doc("prep_app_release") }}'
@@ -55,7 +55,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: prep_environment
     description: Prep table for the source data of the data being exposed in dimensional tables where various sources are combined.
@@ -64,7 +64,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
 
   - name: prep_epic_user_request_collaboration_project
     description: ' {{ doc("prep_epic_user_request_collaboration_project") }} '
@@ -664,11 +664,11 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_is_ultimate_parent
         description: '{{ doc("namespace_is_ultimate_parent") }}'
       - name: namespace_is_internal
@@ -679,7 +679,7 @@ models:
         description: '{{ doc("namespace_type") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_avatar
       - name: namespace_created_at
       - name: namespace_updated_at
@@ -724,7 +724,7 @@ models:
         description: Flags whether the namespace is currently valid. `FALSE` if the namespace has been deleted.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_name_unmasked
         description: '{{ doc("namespace_name_unmasked") }}'
         meta:
@@ -1003,7 +1003,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -1021,7 +1021,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -1134,20 +1134,20 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_historical_short
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_name_short
         description: Pulls the product tier from `product_tier_name` with the delivery type removed
       - name: product_delivery_type
@@ -1165,19 +1165,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_md5
         description: The md5 hash of the license file. Use this field to join to fct_usage_ping_payloads.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_sha256
         description: The license_sha256 is a secure hash created off the license file to be compliant with FIPS. This field can be used to join to the Service ping data.
         data_tests: 
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         description: The unique identifier of a version of a subscription.
       - name: subscription_name
@@ -1211,33 +1211,33 @@ models:
       - name: customers_db_order_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: order_subscription_id
         description: Zuora subscription ID listed on the order in the Customers source database.
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_name
         description: The unique identifier of a subscription.
       - name: active_user_count
@@ -1246,14 +1246,14 @@ models:
         description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: max_historical_user_count
         description: '{{ doc("max_historical_user_count") }}'
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
         description: Flags if the row contains the most recent seat link record received for the subscription.
       - name: is_last_seat_link_report_per_order
@@ -1349,6 +1349,18 @@ models:
         description: '{{ doc("purchased_seats") }}'
       - name: addon_assigned_seats
         description: '{{ doc("assigned_seats") }}'
+      - name: duo_pro_license_users
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_billable_users
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_license_users
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_billable_users
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_license_users
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_billable_users
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
@@ -1364,17 +1376,17 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
       - name: dim_crm_account_id
       - name: reporting_month
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_date
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: usage_activity_by_stage_monthly.manage.events
         description: umau_28_days_user
       - name: usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo
@@ -2317,6 +2329,18 @@ models:
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_ping_instance_date_flags
     description: '{{ doc("prep_ping_instance_date_flags") }}'
@@ -2383,6 +2407,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value
@@ -4053,3 +4081,33 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+
+  - name: prep_epic_issue
+    description: '{{ doc("prep_epic_issue") }}'
+    columns:
+      - name: dim_epic_issue_sk
+        description: Surrogate key generated as an MD5 hash uniquely identifying each epic-issue relationship.
+      - name: epic_issue_id
+        description: Natural key representing the unique identifier of the relationship between an epic and an issue.
+      - name: dim_issue_sk
+        description: '{{ doc("dim_issue_sk") }}'
+      - name: dim_epic_sk
+        description: Foreign key to the epic dimension table, linking to the specific epic in this relationship.
+      - name: issue_id
+        description: '{{ doc("issue_id") }}'
+      - name: epic_id
+        description: '{{ doc("epic_id") }}'
+      - name: epic_issue_relative_position
+        description: Numeric value indicating the relative position or order of this issue within the epic, used for sorting and display purposes.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'

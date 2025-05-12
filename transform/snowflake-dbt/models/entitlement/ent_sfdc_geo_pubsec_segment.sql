@@ -26,30 +26,30 @@ target_user_roles AS (
     VALUES
     ('00E61000000iT3xEAE', TRUE), -- CMO
     ('00E61000000Ll5lEAC', TRUE), -- CRO
-    ('00EPL000001AikC2AS', TRUE), -- Director - SA High Velocity (not in CSV, using placeholder ID)
+    ('00EPL000001AikC2AS', TRUE), -- Director - SA High Velocity
     ('00EPL000001Aiku2AC', TRUE), -- VP_EMEA
     ('00EPL000004fGkr2AE', TRUE), -- VP_AMER
-    ('00EPL000005pqGF2AY', TRUE), -- XDR Operations Sr.Manager_ALL_ALL_ALL (not in CSV, using placeholder ID)
-    ('00EPL000001AikF2AS', TRUE), -- Director CSM (not in CSV, using placeholder ID)
+    ('00EPL000005pqGF2AY', TRUE), -- XDR Operations Sr.Manager_ALL_ALL_ALL
+    ('00EPL000001AikF2AS', TRUE), -- Director CSM
     ('00E4M0000016fT3UAI', TRUE), -- Director of Professional Services
     ('00E61000000QQoBEAW', TRUE), -- Executive
     ('00EPL000001Aik92AC', TRUE), -- Field CTO
     ('00E4M0000016Y8jUAE', TRUE), -- Field Marketing Director
     ('00E8X000001vbIDUAY', TRUE), -- Field Marketing Manager_Global
-    ('00EPL000001AikD2AS', TRUE), -- Global CSE Director (not in CSV, using placeholder ID)
-    ('00EPL000001AikR2AS', TRUE), -- VP Sales Development (not in CSV, using placeholder ID)
-    ('00EPL000001AikS2AS', TRUE), -- VP PARTNERS (not in CSV, using placeholder ID)
+    ('00EPL000001AikD2AS', TRUE), -- Global CSE Director
+    ('00EPL000001AikR2AS', TRUE), -- VP Sales Development
+    ('00EPL000001AikS2AS', TRUE), -- VP PARTNERS
     ('00E8X000001vcEqUAI', TRUE), -- VPSA
     ('00EPL0000006voP2AQ', TRUE), -- RM_ALL
-    ('00EPL000005pqGG2AY', TRUE), -- Director XDR Operations ALL_ ALL_ ALL (not in CSV, using placeholder ID)
-    ('00EPL000005pqGI2AY', TRUE), -- XDR Operations Senior Associate ALL_ ALL_ ALL (not in CSV, using placeholder ID)
+    ('00EPL000005pqGG2AY', TRUE), -- Director XDR Operations ALL_ ALL_ ALL
+    ('00EPL000005pqGI2AY', TRUE), -- XDR Operations Senior Associate ALL_ ALL_ ALL
     ('00E8X000001vcDPUAY', TRUE), -- XDR Operations Sr.Manager
-    ('00EPL000005pqGJ2AY', TRUE), -- Global XDREnablement Manager ALL ALL ALL (not in CSV, using placeholder ID)
+    ('00EPL000005pqGJ2AY', TRUE), -- Global XDREnablement Manager ALL ALL ALL
     ('00E8X000001vcDMUAY', TRUE), -- Global XDREnablement Manager
     ('00EPL000003qvmr2AA', FALSE), -- Global SDR Manager
     ('00E8X000001vcF0UAI', TRUE), -- RSD ENTG
     ('00E8X000001vcSbUAI', FALSE), -- Executive - Global Minus Pubsec
-    ('00EPL000001AikE2AS', FALSE), -- Implementation Engineers - Global (with/without Pubsec) (not in CSV, using placeholder ID)
+    ('00EPL000001AikE2AS', FALSE), -- Implementation Engineers - Global (with/without Pubsec)
     ('00E61000000JVBoEAO', FALSE), -- Marketing Operations Manager
     ('00E4M0000016Y8oUAE', FALSE), -- Marketing Program Manager
     ('00E8X000001vasAUAQ', FALSE), -- ABM Manager
@@ -61,16 +61,16 @@ target_user_roles AS (
     ('00E61000000QhUSEA0', TRUE), -- VP_Sales_Development_ALL_ALL
     ('00E8X000001vcDLUAY', TRUE), -- Director XDR Operations
     ('00E8X000001vcEmUAI', TRUE), -- XDR Operations Manager
-    ('00EPL000005qDWA2A2', TRUE), -- CSEM_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWA2A2', TRUE), -- CSEM_ALL
     ('00EPL000005qDWC2A2', TRUE), -- CSDIR_AMER
-    ('00EPL000005qDWB2A2', TRUE), -- CSAM_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWB2A2', TRUE), -- CSAM_ALL
     ('00E4M000001CloVUAS', TRUE), -- CSDIR_APJ
     ('00EPL000001Aik42AC', TRUE), -- CSDIR_AMER_PUBSEC
-    ('00EPL000005qDWD2A2', TRUE), -- CSDIR_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWD2A2', TRUE), -- CSDIR_ALL
     ('00E4M000000uTtoUAE', TRUE), -- CSVP_ALL
     ('00E8X0000026m7tUAA', TRUE), -- Engagement Manager_All_PubSec_Inclusive
-    ('00EPL000005pqUh2AI', TRUE), -- VP_Professional_Services (not in CSV, using placeholder ID)
-    ('00EPL000005pqUi2AI', TRUE), -- Director_of_Professional_Services (not in CSV, using placeholder ID)
+    ('00EPL000005pqUh2AI', TRUE), -- VP_Professional_Services
+    ('00EPL000005pqUi2AI', TRUE), -- Director_of_Professional_Services
     ('00EPL000005pqUj2AI', TRUE), -- ESM_GSI
     ('00EPL000005pqGc2AI', TRUE), -- CL_PROGRAM_ED
     ('00EPL000005pqGd2AI', TRUE), -- ESM_GLOBAL
@@ -179,7 +179,10 @@ SELECT *
       ('00EPL000005qDW92AM'),
       ('00EPL000005qDWA2A2'),
       ('00EPL000005qDWE2A2'),
-      ('00EPL000005qDWN2A2')
+      ('00EPL000005qDWN2A2'),
+      ('00EPL000007JBzp2AG'), -- BDR_SMB_BASE_AMER
+      ('00EPL000007JC1R2AW'), -- BDR_SMB_BASE_EMEA
+      ('00EPL000007JBtN2AW')  -- Area_BDR_Manager_SMB_BASE_AMER_EMEA
     ) AS geos (crm_user_role_id)
 ),
 
@@ -411,7 +414,7 @@ smb_access AS (
     sfdc_filtered.user_email,
     'smb_user_role' AS entitlement_basis
   FROM sfdc_filtered
-  WHERE  sfdc_filtered.has_smb_user_role = TRUE    
+  WHERE sfdc_filtered.has_smb_user_role = TRUE    
 ),
 
 pubsec_user_group_override AS (
@@ -525,6 +528,7 @@ combined AS (
     crm_user_override.user_email,
     entitlement_basis
   FROM crm_user_override
+
 )
 
 SELECT 

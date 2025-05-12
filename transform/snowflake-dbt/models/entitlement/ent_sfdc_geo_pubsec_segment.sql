@@ -206,7 +206,7 @@ employee_directory AS (
   SELECT 
     work_email,
     UPPER(department) AS department
-  FROM prod.legacy.employee_directory_analysis
+  FROM {{ref('employee_directory_analysis')}}
   WHERE date_actual <= CURRENT_DATE 
   QUALIFY ROW_NUMBER() OVER (PARTITION BY work_email ORDER BY date_actual DESC) = 1
 ),

@@ -138,6 +138,6 @@ It provides a daily snapshot of active subscription product(s) for each installa
 
 {% docs map_product_tier_charge %}
 
-Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
+Table for mapping Zuora Product Rate Plan Charges to Product Tier, Delivery Type, and Ranking. This model contains the same columns as map_product_tier but operates at the more granular charge level instead of the rate plan level. It uses charge-specific delivery and deployment types when available, falling back to product-level attributes when charge-specific data is not defined.
 
 {% enddocs %}

@@ -11,13 +11,13 @@
 , final AS (
 
     SELECT DISTINCT
-      {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'gainsight_instance_info.instance_uuid'])}}      AS dim_installation_id,
-      gainsight_instance_info.instance_uuid                                                                          AS instance_uuid,
-      gainsight_instance_info.instance_hostname                                                                      AS instance_hostname,
-      gainsight_instance_info.namespace_id                                                                           AS namespace_id,
-      gainsight_instance_info.instance_type                                                                          AS instance_type,
-      gainsight_instance_info.included_in_health_measures_str                                                        AS included_in_health_measures_str,
-      {{ get_keyed_nulls('crm_accounts.dim_crm_account_id')  }}                                                      AS dim_crm_account_id,
+      IFF(gainsight_instance_info.instance_uuid IS NOT NULL, {{ dbt_utils.generate_surrogate_key(['prep_host.dim_host_id', 'gainsight_instance_info.instance_uuid'])}}, NULL)  AS dim_installation_id,
+      gainsight_instance_info.instance_uuid                                                                                                                                    AS instance_uuid,
+      gainsight_instance_info.instance_hostname                                                                                                                                AS instance_hostname,
+      gainsight_instance_info.namespace_id                                                                                                                                     AS namespace_id,
+      gainsight_instance_info.instance_type                                                                                                                                    AS instance_type,
+      gainsight_instance_info.included_in_health_measures_str                                                                                                                  AS included_in_health_measures_str,
+      {{ get_keyed_nulls('crm_accounts.dim_crm_account_id')  }}                                                                                                                AS dim_crm_account_id,
       crm_accounts.crm_account_name,
       CASE
         WHEN instance_type = 'Production' THEN 1
@@ -42,5 +42,5 @@
     created_by="@snalamaru",
     updated_by="@michellecooper",
     created_date="2021-04-01",
-    updated_date="2024-04-28"
+    updated_date="2024-05-12"
 ) }}

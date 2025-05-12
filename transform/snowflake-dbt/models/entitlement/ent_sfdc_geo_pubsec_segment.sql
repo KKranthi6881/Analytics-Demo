@@ -257,7 +257,7 @@ sfdc_filtered AS (
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
   LEFT JOIN employee_directory
-    ON LOWER(sfdc_user_source.user_email) = LOWER(employee_directory.work_email)
+    ON sfdc_user_source.user_email = employee_directory.work_email
   WHERE sfdc_user_source.is_active = TRUE
 ),
 

@@ -82,6 +82,7 @@
       add_country_info_to_usage_ping.duo_enterprise_assigned_seats                       AS duo_enterprise_assigned_seats,
       add_country_info_to_usage_ping.duo_amazon_q_purchased_seats                        AS duo_amazon_q_purchased_seats,
       add_country_info_to_usage_ping.duo_amazon_q_assigned_seats                         AS duo_amazon_q_assigned_seats,
+      add_country_info_to_usage_ping.is_duo_core_features_enabled                        AS is_duo_core_features_enabled,
       add_country_info_to_usage_ping.product_tier                                        AS product_tier,
       add_country_info_to_usage_ping.main_edition                                        AS main_edition,
     FROM add_country_info_to_usage_ping
@@ -132,6 +133,7 @@
       prep_usage_ping_cte.duo_enterprise_assigned_seats                                                   AS duo_enterprise_assigned_seats,
       prep_usage_ping_cte.duo_amazon_q_purchased_seats                                                    AS duo_amazon_q_purchased_seats,
       prep_usage_ping_cte.duo_amazon_q_assigned_seats                                                     AS duo_amazon_q_assigned_seats,
+      prep_usage_ping_cte.is_duo_core_features_enabled                                                    AS is_duo_core_features_enabled,
       prep_usage_ping_cte.license_subscription_id                                                         AS dim_subscription_license_id,
       IFF(prep_usage_ping_cte.ping_created_at < prep_usage_ping_cte.license_trial_ends_on, TRUE, FALSE)   AS is_trial,
       prep_usage_ping_cte.product_tier                                                                    AS product_tier,
@@ -179,6 +181,7 @@
       prep_usage_ping_and_license.duo_enterprise_assigned_seats                                              AS duo_enterprise_assigned_seats,
       prep_usage_ping_and_license.duo_amazon_q_purchased_seats                                               AS duo_amazon_q_purchased_seats,
       prep_usage_ping_and_license.duo_amazon_q_assigned_seats                                                AS duo_amazon_q_assigned_seats,
+      prep_usage_ping_and_license.is_duo_core_features_enabled                                               AS is_duo_core_features_enabled,
       prep_usage_ping_and_license.dim_subscription_license_id                                                AS dim_subscription_license_id,
       prep_usage_ping_and_license.is_trial                                                                   AS is_trial,
       prep_usage_ping_and_license.product_tier                                                               AS product_tier,
@@ -197,7 +200,7 @@
 {{ dbt_audit(
     cte_ref="joined_payload",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2022-03-08",
-    updated_date="2025-04-16"
+    updated_date="2025-05-06"
 ) }}

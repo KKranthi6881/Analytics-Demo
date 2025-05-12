@@ -237,10 +237,7 @@ sfdc_filtered AS (
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
     IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
     IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group,
-    CASE 
-      WHEN employee_directory.division IS NOT NULL THEN employee_directory.division
-      ELSE NULL
-    END AS division,
+    employee_directory.division,
     -- Check if user is in Sales or Marketing division
     CASE 
       WHEN employee_directory.division IN ('SALES', 'MARKETING') THEN TRUE

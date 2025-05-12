@@ -170,14 +170,6 @@ This model tracks monthly usage metrics for GitLab's navigation interface, parti
 {% enddocs %}
 
 
-{% docs wk_navigation_page_views_daily %}
-
-This model tracks daily page view metrics that analyze how users navigate through the GitLab application, comparing old and new navigation interfaces. It identifies page views that originate from navigation interactions versus those from other sources (bookmarks, direct URLs, search, etc.). The model calculates the percentage of navigation-driven versus direct page views, helping assess the effectiveness of the navigation system. This incremental model supports detailed analysis of navigation patterns and user flow through the application on a day-by-day basis.
-
-
-{% enddocs %}
-
-
 {% docs wk_navigation_metrics_weekly %}
 
 This model tracks weekly usage metrics for GitLab's navigation interface, particularly focusing on comparing the old and new navigation designs. It analyzes user behavior data to measure adoption and engagement with the navigation systems by counting users, sessions, and pageviews. The model calculates important ratios such as percentage of users on each navigation design and the proportion of navigation interactions to total sessions. This incremental model is used to monitor navigation feature adoption and performance over time, supporting UI design decisions and product improvements.

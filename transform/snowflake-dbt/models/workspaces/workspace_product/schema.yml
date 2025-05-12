@@ -402,23 +402,6 @@ models:
       - name: ratio_nav_views_to_all
         description: The ratio of navigation-related page views to total page views, calculated as nav_pageviews divided by total_pageviews.
 
-  - name: wk_navigation_page_views_daily
-    description: '{{ doc("wk_navigation_page_views_daily") }}'
-    columns:
-      - name: nav_type
-        description: Categorical identifier indicating whether the page view used the old navigation interface ('Old Nav') or new navigation interface ('New Nav').
-      - name: _date
-        description: The calendar date for which the navigation page view metrics are calculated.
-      - name: page_views
-        description: Total count of page views for the specified navigation type and date.
-      - name: nav_source_events
-        description: Count of page views that were accessed via navigation elements (i.e., the user clicked a navigation link to reach the page).
-      - name: page_views_not_sourced_from_nav
-        description: Count of page views that were accessed through means other than navigation elements (e.g., direct URL, bookmark, search).
-      - name: percent_from_nav
-        description: The percentage of page views that originated from navigation interactions, calculated as (nav_source_events / page_views) * 100.
-      - name: percent_not_from_nav
-        description: The percentage of page views that did not originate from navigation interactions, calculated as (page_views_not_sourced_from_nav / page_views) * 100.
 
   - name: wk_navigation_metrics_weekly
     description: '{{ doc("wk_navigation_metrics_weekly") }}'

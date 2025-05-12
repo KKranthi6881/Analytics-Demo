@@ -1007,12 +1007,7 @@ final AS (
       THEN professional_services_value
       ELSE NULL 
     END                                                                                                  AS booked_ps_value_in_snapshot_quarter,
-    CASE 
-      WHEN base.snapshot_fiscal_quarter_date = created_fiscal_quarter_date
-          AND stage_1_discovery_date IS NOT NULL 
-      THEN professional_services_value
-      ELSE NULL 
-    END                                                                                                  AS ps_value_created_pipeline_in_snapshot_quarter,
+
 
     -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
     -- FO open 1+ pipeline count

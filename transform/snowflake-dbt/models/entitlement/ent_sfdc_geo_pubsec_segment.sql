@@ -293,11 +293,11 @@ all_accounts AS (
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
     geo_list.crm_user_geo AS geo_pubsec_segment,
-    sfdc_filtered.user_email,
+    tableau_safe_users.user_email,
     'tableau_safe_and_sfdc_role' AS entitlement_basis
-  FROM sfdc_filtered
-  INNER JOIN tableau_safe_users
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  FROM tableau_safe_users
+  INNER JOIN sfdc_filtered
+    ON LOWER(tableau_safe_users.user_email) = LOWER(sfdc_filtered.user_email)
   LEFT JOIN geo_users
     ON sfdc_filtered.dim_crm_user_id = geo_users.dim_crm_user_id
   CROSS JOIN (
@@ -319,11 +319,11 @@ all_accounts AS (
     'AMER' AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
     'AMER-PUBSEC' AS geo_pubsec_segment,
-    sfdc_filtered.user_email,
+    tableau_safe_users.user_email,
     'tableau_safe_and_sfdc_role' AS entitlement_basis
-  FROM sfdc_filtered
-  INNER JOIN tableau_safe_users
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  FROM tableau_safe_users
+  INNER JOIN sfdc_filtered
+    ON LOWER(tableau_safe_users.user_email) = LOWER(sfdc_filtered.user_email)
   LEFT JOIN geo_users
     ON sfdc_filtered.dim_crm_user_id = geo_users.dim_crm_user_id
   WHERE geo_users.user_email IS NULL
@@ -341,11 +341,11 @@ non_pubsec AS (
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
     geo_list.crm_user_geo AS geo_pubsec_segment,
-    sfdc_filtered.user_email,
+    tableau_safe_users.user_email,
     'tableau_safe_and_sfdc_role_less_pubsec' AS entitlement_basis
-  FROM sfdc_filtered
-  INNER JOIN tableau_safe_users
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  FROM tableau_safe_users
+  INNER JOIN sfdc_filtered
+    ON LOWER(tableau_safe_users.user_email) = LOWER(sfdc_filtered.user_email)
   LEFT JOIN geo_users
     ON sfdc_filtered.dim_crm_user_id = geo_users.dim_crm_user_id
   CROSS JOIN (
@@ -384,7 +384,7 @@ non_sfdc_safe AS (
     'tableau_safe' AS entitlement_basis
   FROM tableau_safe_users
   LEFT JOIN sfdc_filtered
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+    ON LOWER(sfdc_filtered.user_email) = LOWER(tableau_safe_users.user_email)
   CROSS JOIN target_geos
   WHERE sfdc_filtered.user_email IS NULL
     AND target_geos.target_geos <> 'AMER'  -- Exclude AMER as it's handled separately
@@ -400,7 +400,7 @@ non_sfdc_safe AS (
     'tableau_safe' AS entitlement_basis
   FROM tableau_safe_users
   LEFT JOIN sfdc_filtered
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+    ON LOWER(sfdc_filtered.user_email) = LOWER(tableau_safe_users.user_email)
   WHERE sfdc_filtered.user_email IS NULL
 
   UNION ALL
@@ -414,7 +414,7 @@ non_sfdc_safe AS (
     'tableau_safe' AS entitlement_basis
   FROM tableau_safe_users
   LEFT JOIN sfdc_filtered
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+    ON LOWER(sfdc_filtered.user_email) = LOWER(tableau_safe_users.user_email)
   WHERE sfdc_filtered.user_email IS NULL
 
   -- PART 2: NEW - For SFDC users who are non-Sales/Marketing and have SAFE access, grant access to all geos
@@ -427,11 +427,11 @@ non_sfdc_safe AS (
     IFF(target_geos.target_geos = 'PUBSEC', 
         'AMER-PUBSEC', -- Special handling for PUBSEC
         target_geos.target_geos) AS geo_pubsec_segment,
-    sfdc_filtered.user_email,
+    tableau_safe_users.user_email,
     'non_sales_marketing_safe_access' AS entitlement_basis
-  FROM sfdc_filtered
-  INNER JOIN tableau_safe_users
-    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  FROM tableau_safe_users
+  INNER JOIN sfdc_filtered
+    ON LOWER(tableau_safe_users.user_email) = LOWER(sfdc_filtered.user_email)
   CROSS JOIN target_geos
   WHERE sfdc_filtered.is_sales_or_marketing = FALSE
     AND sfdc_filtered.has_crm_user_override = FALSE

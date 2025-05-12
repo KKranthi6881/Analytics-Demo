@@ -1,8 +1,7 @@
-{{
-  config(
-    materialized = 'table'
-  )
-}}
+{{ config(
+    materialized="table",
+    tags=["product", "mnpi_exception"]
+) }}
 
 WITH code_suggestion_events AS (
   SELECT 

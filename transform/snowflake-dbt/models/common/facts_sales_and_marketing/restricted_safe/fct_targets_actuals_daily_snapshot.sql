@@ -56,8 +56,9 @@ daily_actuals AS (
     SUM(booked_net_arr_in_snapshot_quarter)                                                              AS booked_net_arr_in_snapshot_quarter,
     SUM(open_1plus_net_arr_in_snapshot_quarter)                                                          AS open_1plus_net_arr_in_snapshot_quarter,
     SUM(open_3plus_net_arr_in_snapshot_quarter)                                                          AS open_3plus_net_arr_in_snapshot_quarter,
-    SUM(open_4plus_net_arr_in_snapshot_quarter)                                                          AS open_4plus_net_arr_in_snapshot_quarter
-    -- ps value actual placeholder
+    SUM(open_4plus_net_arr_in_snapshot_quarter)                                                          AS open_4plus_net_arr_in_snapshot_quarter,
+    SUM(created_arr_in_snapshot_quarter)                                                                 AS created_arr_in_snapshot_quarter
+    -- ps value actual placeholder (booked & created)
   FROM actuals
   {{ dbt_utils.group_by(n=7) }}
 ),
@@ -160,6 +161,7 @@ final AS (
     SUM(daily_actuals.open_1plus_net_arr_in_snapshot_quarter)                                            AS open_1plus_net_arr,
     SUM(daily_actuals.open_3plus_net_arr_in_snapshot_quarter)                                            AS open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)                                            AS open_4plus_net_arr,
+    SUM(daily_actuals.created_arr_in_snapshot_quarter)                                                   AS created_arr,
     SUM(quarterly_actuals.total_booked_net_arr)                                                          AS total_booked_net_arr
   FROM base
   LEFT JOIN total_targets

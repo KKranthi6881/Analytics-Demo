@@ -3,19 +3,6 @@
     tags=["product","mnpi_exception"]
 ) }}
 
-{{ simple_cte([
-    ('dim_namespace', 'dim_namespace'),
-    ('dim_crm_account', 'dim_crm_account'),
-    ('fct_ping_namespace_metric', 'fct_ping_namespace_metric'),
-    ('dim_ping_metric', 'dim_ping_metric'),
-    ('mart_event_namespace_daily', 'mart_event_namespace_daily'),
-    ('mart_ping_instance_metric_monthly', 'mart_ping_instance_metric_monthly'),
-    ('dim_crm_accounts', 'dim_crm_account'),
-    ('dim_subscription', 'dim_subscription'),
-
-    ])
-}}
-
 WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
     SELECT
         fct.* EXCLUDE (metric_value, ping_namespace_metric_pk, ping_metric_id, dim_ping_date_id),
@@ -32,7 +19,7 @@ WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
         'Ultimate Parent Namespace ID'                                  AS product_entity_type,
         DATE_TRUNC('month', fct.ping_created_at)                        AS ping_created_date_month
     FROM {{ ref('fct_ping_namespace_metric' )}} fct
-    INNER JOIN {{ ref('dim_ping_metric' )}}dim_ping_metric
+    INNER JOIN {{ ref('dim_ping_metric' )}} dim_ping_metric
         ON fct.metrics_path = dim_ping_metric.metrics_path
         AND dim_ping_metric.time_frame IN ('28d', 'all') -- To stay consistent with Self-Managed, this only looks at 28-day and all-time metrics
     INNER JOIN {{ ref('dim_namespace' )}} -- To pull in Ultimate Namespace ID

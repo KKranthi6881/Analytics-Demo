@@ -89,9 +89,17 @@ SELECT
     ELSE department
   END AS modified_department,
   CASE
-    WHEN department IN ('Commercial Sales', 'Enterprise Sales')
-      THEN 'Y'
-      ELSE 'N'
+  WHEN modified_department IN ('Commercial Sales', 'Enterprise Sales', 'PubSec - FED', 'PubSec - SLED') 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Commercial' 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Enterprise'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Direct Sales -%'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Global Digital -%'
+    THEN 'Y'
+  ELSE 'N'
   END AS is_quota_carrying,
   is_active,
   current_timestamp AS last_updated

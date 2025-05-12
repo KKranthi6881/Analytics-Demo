@@ -135,6 +135,8 @@ joined AS (
     fct_ping_instance.duo_pro_assigned_seats                                                                AS duo_pro_assigned_seats,
     fct_ping_instance.duo_enterprise_purchased_seats                                                        AS duo_enterprise_purchased_seats,
     fct_ping_instance.duo_enterprise_assigned_seats                                                         AS duo_enterprise_assigned_seats,
+    fct_ping_instance.duo_amazon_q_purchased_seats                                                          AS duo_amazon_q_purchased_seats,
+    fct_ping_instance.duo_amazon_q_assigned_seats                                                           AS duo_amazon_q_assigned_seats,
     COALESCE(sha256.license_id, md5.license_id)                                                             AS license_id,
     COALESCE(sha256.license_company_name, md5.license_company_name)                                         AS license_company_name,
     COALESCE(sha256.latest_subscription_id, md5.latest_subscription_id)                                     AS latest_subscription_id,
@@ -267,6 +269,8 @@ sorted AS (
     duo_pro_assigned_seats,
     duo_enterprise_purchased_seats,
     duo_enterprise_assigned_seats,
+    duo_amazon_q_purchased_seats,
+    duo_amazon_q_assigned_seats,
 
     --installation metadata
     instance_user_count,
@@ -307,7 +311,7 @@ sorted AS (
 {{ dbt_audit(
     cte_ref="sorted",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-11",
-    updated_date="2024-10-29"
+    updated_date="2025-04-16"
 ) }}

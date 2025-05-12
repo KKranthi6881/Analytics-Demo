@@ -5,7 +5,7 @@ WITH final AS (
       prep_crm_account.dim_crm_account_id,
 
       --surrogate keys
-      prep_crm_account.dim_parent_crm_account_id,
+      prep_crm_account.dim_parent_crm_account_id, 
       prep_crm_account.dim_crm_user_id,
       prep_crm_account.merged_to_account_id,
       prep_crm_account.record_type_id,
@@ -55,6 +55,17 @@ WITH final AS (
       prep_crm_account.crm_account_zoom_info_total_funding,
       prep_crm_account.decision_maker_count_linkedin,
       prep_crm_account.number_of_employees,
+      prep_crm_account.core_score, 
+      prep_crm_account.usage_data_last_updated_date,
+      prep_crm_account.first_ping_date,
+      prep_crm_account.last_ping_date,
+      prep_crm_account.gitlab_version,
+      prep_crm_account.monthly_active_users,
+      prep_crm_account.devops_score,
+      prep_crm_account.collaboration_score,
+      prep_crm_account.security_score,
+      prep_crm_account.total_activity_score,
+      prep_crm_account.ptp_scores,
 
       --metadata
       prep_crm_account.created_by_id,

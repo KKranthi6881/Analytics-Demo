@@ -210,25 +210,26 @@ final as (
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
     -- base segments are only built on smb or null report segments, and in FY26
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
-    AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
-    THEN dim_crm_user_hierarchy.crm_user_sales_segment
+        AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
+        THEN dim_crm_user_hierarchy.crm_user_sales_segment
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
-          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
+        OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
-        AND dim_crm_account.parent_crm_account_max_family_employee >= 4000 
+        AND dim_crm_account.parent_crm_account_max_family_employee > 4000 
+        AND (dim_crm_account.it_spend <= 250000 OR dim_crm_account.it_spend IS NULL)
         AND close_fiscal_year >= 2026
         THEN 'BASE - LARGE'
       WHEN (dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB'
-          OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
+        OR dim_crm_user_hierarchy.crm_user_sales_segment IS NULL)
         AND dim_crm_account.is_base_prospect_account = TRUE
-        AND (dim_crm_account.parent_crm_account_max_family_employee < 4000 
-            OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
+        AND (dim_crm_account.parent_crm_account_max_family_employee <= 4000 
+          OR dim_crm_account.parent_crm_account_max_family_employee IS NULL)
         AND close_fiscal_year >= 2026
         THEN 'BASE - MID-MARKET'
          -- if the base prospect box is not true (F/Null), then FY26 opps need to go into SMB - minus base
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
         AND (dim_crm_account.is_base_prospect_account = FALSE
-            OR dim_crm_account.is_base_prospect_account IS NULL)
+          OR dim_crm_account.is_base_prospect_account IS NULL)
         AND close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
 
@@ -350,6 +351,7 @@ final as (
     dim_crm_opportunity_deal.deal_group,
     dim_crm_opportunity_deal.deal_size,
     dim_crm_opportunity_deal.calculated_deal_size,
+    dim_crm_opportunity_deal.deal_size_bucket,
     dim_crm_opportunity_deal.deal_path_engagement,
   
     -- VSA fields
@@ -548,7 +550,21 @@ final as (
     fct_crm_opportunity.won_arr_basis_for_clari,
     fct_crm_opportunity.arr_basis_for_clari,
     fct_crm_opportunity.override_arr_basis_clari,
-    fct_crm_opportunity.potential_seat_count
+    fct_crm_opportunity.potential_seat_count,
+    fct_crm_opportunity.first_order_open_1plus_pipeline,
+    fct_crm_opportunity.first_order_open_3plus_pipeline,
+    fct_crm_opportunity.first_order_open_4plus_pipeline,
+    fct_crm_opportunity.first_order_pipeline_generated,
+    fct_crm_opportunity.first_order_bookings,
+    fct_crm_opportunity.first_order_closed_net_arr,
+    fct_crm_opportunity.first_order_open_1plus_saos,
+    fct_crm_opportunity.first_order_open_3plus_saos,
+    fct_crm_opportunity.first_order_open_4plus_saos,
+    fct_crm_opportunity.first_order_saos_generated,
+    fct_crm_opportunity.first_order_booked_deals,
+    fct_crm_opportunity.first_order_closed_deals,
+    fct_crm_opportunity.first_order_closed_opps,
+    fct_crm_opportunity.first_order_closed_won_opps,
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

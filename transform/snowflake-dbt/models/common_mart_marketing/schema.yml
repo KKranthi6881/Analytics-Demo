@@ -235,7 +235,7 @@ models:
           data_tests:
               - not_null
               - unique
-          tags: ["tdf", "mart", "sales_funnel"]
+          tags: ["tdf"]
         - name: sdr_sales_segment
           description: Sales segment of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
         - name: sdr_region
@@ -362,6 +362,8 @@ models:
           description: The contact's relationship of the UserGem's past account.
         - name: usergem_past_company
           description: The name of the UserGem's past account.
+        - name: is_no_longer_at_company
+          description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
 
     - name: mart_marketing_contact_no_pii
       description: Non sensitive version of the mart_marketing_contact model.

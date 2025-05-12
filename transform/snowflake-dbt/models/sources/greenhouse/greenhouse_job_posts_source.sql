@@ -16,7 +16,6 @@ WITH source as (
    			live::boolean				      AS is_job_live,
    			job_board_name::varchar		AS job_board_name,
    			language::varchar			    AS job_post_language,
-   			location::varchar			    AS job_post_location,
    			created_at::timestamp 		AS job_post_created_at,
    			updated_at::timestamp 		AS job_post_updated_at
 

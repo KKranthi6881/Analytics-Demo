@@ -570,6 +570,12 @@ Derived fact table from `fct_sales_funnel_target` that transforms the monthly ta
 
 {% enddocs %}
 
+{% docs fct_sales_funnel_target_pivoted %}
+
+This model constructs a multi-dimensional sales target fact table by processing data through two parallel transformation streams. The first stream enriches monthly targets from fct_sales_funnel_target with daily date attributes, enabling the calculation of cumulative "to date" metrics using window functions partitioned by target category and time period. The second stream maintains monthly targets that are properly aggregated to quarterly and yearly levels without overcounting. The final CTE joins these streams, producing a unified view of all KPIs (Deals, New Logos, SAOs, Net ARR, etc.) across daily, monthly, quarterly, and yearly granularities, plus their progressive accumulations at each date (i.e. if the target number were hit on a given day, this indicates how much that would contribute to the monthly, quarterly and yearly targets).
+
+{% enddocs %}
+
 
 {% docs fct_usage_ci_minutes %}
 

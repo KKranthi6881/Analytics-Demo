@@ -43,6 +43,7 @@ sources:
       - name: interviews
       - name: job_custom_fields
       - name: job_posts
+      - name: job_post_locations
       - name: job_snapshots
       - name: jobs
       - name: jobs_attributes

@@ -60,6 +60,7 @@ WITH prep_user AS (
     account_age_cohort,
     days_from_account_creation_to_last_activity,
     user_state,
+    text_editor_type,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
     highest_paid_subscription_plan_id,
@@ -85,7 +86,7 @@ WITH prep_user AS (
 {{ dbt_audit(
     cte_ref="prep_user",
     created_by="@mpeychet_",
-    updated_by="@michellecooper",
+    updated_by="@cbraza",
     created_date="2021-06-28",
-    updated_date="2024-07-31"
+    updated_date="2025-05-05"
 ) }}

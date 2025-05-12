@@ -101,6 +101,12 @@ models:
     - name: account_id 
       data_tests:
         - not_null
+- name: sheetload_fy_mgp_targets_source
+  description: Current FY Marketing Generated Pipeline Targets. 
+  columns: 
+    - name: role_level_1 
+      data_tests:
+        - not_null
 - name: sheetload_gcp_active_cud_source
   description: table of committed use discounts (CUD) in GCP
 - name: sheetload_gitlab_contributing_organizations_source
@@ -678,3 +684,14 @@ models:
     - name: company_domain
     - name: cleaned_company_domain
     - name: dim_crm_account_id
+- name: sheetload_crowdin_translation_contributions_source
+  description: The spreadsheet captures a range of translator activities from Crowdin, such as the number of translations submitted, votes cast, and approvals received. This data is intended to support the integration of Crowdin translators into GitLab’s broader community contributor ecosystem. By aligning their efforts with existing contribution tracking and reward mechanisms, we aim to recognize their valuable input, enhance cross-platform engagement, and encourage sustained participation across both translation and development communities. https://gitlab.com/gitlab-com/localization/localization-team/-/issues/242
+- name: static_targets_web_direct_fy26
+  description: A static file with New Logo Web Direct Targets for FY26 - for use in the First Orders Dashboard.
+  columns:
+    - name: time_period
+    - name: fiscal_quarter_start_date
+    - name: geo
+    - name: sales_qualified_source_name
+    - name: segment
+    - name: target

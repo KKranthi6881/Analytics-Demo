@@ -45,7 +45,7 @@ sheets:
     tabs:
       - icp_non_successful_customer_predictions
       - icp_non_successful_customer_lookalike
-      - icp_leads     
+      - icp_leads
   - name: low_touch_targets_fy23
     owner: '@mfleisher'
     tabs:
@@ -70,10 +70,6 @@ sheets:
     owner: '@joshua'
     tabs:
       - registry_transfer_namespaces
-  - name: static_targets_web_direct_fy26
-    owner: '@nmcavinue'
-    tabs:
-      - static_targets_web_direct_fy26
   - name: test_sheet
     owner: '@taylormurphy'
     tabs:

@@ -21,13 +21,16 @@ WITH prep_crm_opportunity AS (
 distinct_values AS (
 
     SELECT DISTINCT
-        deal_path,
-        opportunity_deal_size,
-        deal_category,
-        deal_group,
-        deal_size,
-        calculated_deal_size,
-        deal_path_engagement
+
+      deal_path,
+      opportunity_deal_size,
+      deal_category,
+      deal_group,
+      deal_size,
+      calculated_deal_size,
+      deal_size_bucket,
+      deal_path_engagement
+
     FROM prep_crm_opportunity
 
 ),

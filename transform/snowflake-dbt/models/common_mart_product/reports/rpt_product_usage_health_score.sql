@@ -55,13 +55,18 @@ joined AS (
     paid_user_metrics.duo_enterprise_license_user_count,
     paid_user_metrics.duo_enterprise_billable_user_count,
     paid_user_metrics.duo_enterprise_billable_user_count / paid_user_metrics.duo_enterprise_license_user_count                                                                                                                          AS duo_enterprise_license_utilization,
+    paid_user_metrics.duo_amazon_q_license_user_count,
+    paid_user_metrics.duo_amazon_q_billable_user_count,
+    paid_user_metrics.duo_amazon_q_billable_user_count / paid_user_metrics.duo_amazon_q_license_user_count                                                                                                                              AS duo_amazon_q_license_utilization,
     CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL
-        AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL THEN NULL
-      ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count)
+        AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL 
+        AND paid_user_metrics.duo_amazon_q_billable_user_count IS NULL THEN NULL
+      ELSE ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_billable_user_count)
     END                                                                                                                                                                                                                                 AS duo_total_billable_user_count,
     CASE WHEN paid_user_metrics.duo_pro_license_user_count IS NULL
-        AND paid_user_metrics.duo_enterprise_license_user_count IS NULL THEN NULL
-      ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count)
+        AND paid_user_metrics.duo_enterprise_license_user_count IS NULL
+        AND paid_user_metrics.duo_amazon_q_license_user_count IS NULL THEN NULL
+      ELSE ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_license_user_count)
     END                                                                                                                                                                                                                                 AS duo_total_license_user_count,
     DIV0(duo_total_billable_user_count, duo_total_license_user_count)                                                                                                                                                                   AS duo_total_license_utilization,
     (CASE WHEN account_age_months < 3 THEN NULL

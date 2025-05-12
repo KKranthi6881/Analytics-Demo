@@ -49,11 +49,11 @@
         country,
         postal_code,
         city,
-        COALESCE(is_contact_inactive,is_lead_inactive) AS is_marketo_person_inactive,
         created_at::DATE AS created_date
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
       AND created_at IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), iterable_person AS (
 
@@ -67,8 +67,9 @@
         iterable_user_email AS email
     FROM iterable_user_history_source
     WHERE iterable_user_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY iterable_user_email ORDER BY iterable_user_updated_at DESC) = 1
 
-), crm_person AS (
+), crm_person_prep AS (
 
     SELECT
         'SFDC' AS source_system,
@@ -76,7 +77,7 @@
         contact_email AS email,
         account_id AS dim_crm_account_id,
         CASE 
-          WHEN zoominfo_company_id IS NOT NULL
+          WHEN zoominfo_contact_id IS NOT NULL
             THEN TRUE
             ELSE FALSE
         END AS is_zoominfo_enriched,
@@ -96,7 +97,17 @@
         mailing_address AS street,
         mobile_phone AS phone,
         contact_title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        zoominfo_contact_id,
+        zoominfo_contact_city,
+        zoominfo_contact_country,
+        zoominfo_contact_state,
+        zoominfo_mobile_phone_number,
+        zoominfo_phone_number,
+        NULL AS cognism_city,
+        NULL AS cognism_country,
+        NULL AS cognism_state,
+        last_modified_date
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -129,11 +140,27 @@
         street,
         zoominfo_phone_number AS phone,
         title AS job_title,
-        has_opted_out_email AS is_opted_out
+        has_opted_out_email AS is_opted_out,
+        NULL AS zoominfo_contact_id,
+        zoominfo_contact_city,
+        zoominfo_contact_country,
+        zoominfo_contact_state,
+        zoominfo_mobile_phone_number,
+        zoominfo_phone_number,
+        cognism_city,
+        cognism_country,
+        cognism_state,
+        last_modified_date
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
         AND lead_email IS NOT NULL 
+
+), crm_person AS (
+
+    SELECT *
+    FROM crm_person_prep
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY last_modified_date DESC) = 1
 
 ), commonroom_person AS (
 
@@ -147,6 +174,7 @@
         organization_name AS account_name
     FROM commonroom_community_members_source
     WHERE primary_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY primary_email ORDER BY last_activity_date DESC) = 1
 
 ), gitlab_dotcom_person AS (
 
@@ -167,7 +195,7 @@
     WHERE email IS NOT NULL
     AND email != ''
     AND state = 'active'
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY gitlab_dotcom_users_source.email ORDER BY gitlab_dotcom_users_source.updated_at DESC)=1
 
 ), zuora_person AS (
 
@@ -187,6 +215,7 @@
         postal_code
     FROM zuora_contact_source
     WHERE work_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY work_email ORDER BY updated_date DESC) = 1
 
 ), customer_dot_person AS (
 
@@ -205,6 +234,7 @@
         customer_email AS email
     FROM customers_db_customers_source
     WHERE customer_email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY customer_email ORDER BY customer_updated_at DESC) = 1
 
 ), zendesk_person AS (
 
@@ -213,10 +243,12 @@
         email,
         created_at::DATE AS created_date,
         user_id AS zendesk_person_id,
+        organization_id AS zendesk_company_id,
         name,
         phone
     FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), qualtrics_person AS (
 
@@ -230,6 +262,7 @@
         is_unsubscribed
     FROM qualtrics_mailing_contacts
     WHERE contact_email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY contact_email ORDER BY mailing_list_membership_observed_at DESC) = 1
 
 ), gainsight_person AS (
 
@@ -247,6 +280,7 @@
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
     WHERE email_log_v2.email_id IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email_log_v2.email_id ORDER BY company_person.modified_date DESC) = 1
 
 ), level_up_person AS (
 
@@ -263,6 +297,7 @@
         username AS email
     FROM level_up_users_source
     WHERE username IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY username ORDER BY last_active_at DESC) = 1
 
 ), rally_person AS (
 
@@ -449,16 +484,6 @@
             ELSE full_name_prep
         END AS full_name,
         CASE 
-          WHEN crm_person.dim_crm_account_id IS NOT NULL
-            THEN crm_person.dim_crm_account_id
-          WHEN marketo_person.dim_crm_account_id IS NOT NULL
-            THEN marketo_person.dim_crm_account_id
-          WHEN customer_dot_person.dim_crm_account_id IS NOT NULL
-            THEN customer_dot_person.dim_crm_account_id
-          WHEN gainsight_person.dim_crm_account_id IS NOT NULL
-            THEN gainsight_person.dim_crm_account_id
-        END AS dim_crm_account_id,
-        CASE 
           WHEN crm_person.created_date IS NOT NULL
             THEN crm_person.created_date
           WHEN marketo_person.created_date IS NOT NULL
@@ -571,29 +596,33 @@
             THEN rally_person.is_opted_out
         END AS is_opted_out,
         gitlab_dotcom_person.is_opted_in AS is_gldc_opted_in,
-        crm_person.sfdc_record_id,
         IFF(crm_person.email IS NOT NULL, TRUE, FALSE) AS is_in_sfdc,
-        crm_person.is_zoominfo_enriched,
-        crm_person.is_cognism_enriched,
-        marketo_person.dim_marketo_person_id,
+        crm_person.is_zoominfo_enriched AS is_zoominfo_enriched_sfdc,
+        crm_person.is_cognism_enriched AS is_cognism_enriched_sfdc,
+        crm_person.zoominfo_contact_id AS zoominfo_contact_id_sfdc,
+        crm_person.zoominfo_contact_city AS zoominfo_contact_city_sfdc,
+        crm_person.zoominfo_contact_country AS zoominfo_contact_country_sfdc,
+        crm_person.zoominfo_contact_state AS zoominfo_contact_state_sfdc,
+        crm_person.zoominfo_mobile_phone_number AS zoominfo_mobile_phone_number_sfdc,
+        crm_person.zoominfo_phone_number AS zoominfo_phone_number_sfdc,
+        crm_person.cognism_city AS cognism_city_sfdc,
+        crm_person.cognism_country AS cognism_country_sfdc,
+        crm_person.cognism_state AS cognism_state_sfdc,
         IFF(marketo_person.email IS NOT NULL, TRUE, FALSE) AS is_in_marketo,
-        marketo_person.is_marketo_person_inactive,
         iterable_person.iterable_user_fivetran_id,
         IFF(iterable_person.email IS NOT NULL, TRUE, FALSE) AS is_in_iterable,
-        commonroom_person.commonroom_id,
         IFF(commonroom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_commonroom,
         gitlab_dotcom_person.dim_user_id,
         IFF(gitlab_dotcom_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gitlabdotcom,
-        zuora_person.zuora_contact_id,
+        zuora_person.zuora_account_id,
         IFF(zuora_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zuora,
         customer_dot_person.customer_dot_person_id,
         IFF(customer_dot_person.email IS NOT NULL, TRUE, FALSE) AS is_in_customerdot,
         zendesk_person.zendesk_person_id,
+        zendesk_person.zendesk_company_id,
         IFF(zendesk_person.email IS NOT NULL, TRUE, FALSE) AS is_in_zendesk,
         qualtrics_person.qualtrics_person_id,
         IFF(qualtrics_person.email IS NOT NULL, TRUE, FALSE) AS is_in_qualtrics,
-        gainsight_person.gainsight_person_id,
-        gainsight_person.gainsight_company_id,
         IFF(gainsight_person.email IS NOT NULL, TRUE, FALSE) AS is_in_gainsight,
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,

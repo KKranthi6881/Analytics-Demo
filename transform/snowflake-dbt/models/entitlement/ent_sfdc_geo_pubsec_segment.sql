@@ -205,7 +205,7 @@ pubsec_user_group AS (
 employee_directory AS (
   SELECT 
     work_email,
-    UPPER(department) AS department
+    UPPER(division) AS division
   FROM {{ref('employee_directory_analysis')}}
   WHERE date_actual <= CURRENT_DATE 
   QUALIFY ROW_NUMBER() OVER (PARTITION BY work_email ORDER BY date_actual DESC) = 1
@@ -238,12 +238,12 @@ sfdc_filtered AS (
     IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
     IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group,
     CASE 
-      WHEN employee_directory.department IS NOT NULL THEN employee_directory.department
+      WHEN employee_directory.division IS NOT NULL THEN employee_directory.division
       ELSE NULL
-    END AS department,
+    END AS division,
     -- Check if user is in Sales or Marketing division
     CASE 
-      WHEN employee_directory.department IN ('SALES', 'MARKETING') THEN TRUE
+      WHEN employee_directory.division IN ('SALES', 'MARKETING') THEN TRUE
       ELSE FALSE
     END AS is_sales_or_marketing
   FROM sfdc_user_source

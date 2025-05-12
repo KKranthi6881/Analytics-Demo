@@ -222,3 +222,13 @@ selectors:
     description: This selector designed for use with the `make build-changes` command and will select the intersection of the passed list of models.
     definition:
       intersection: [{"union": "{{ var('DOWNSTREAM_LIST','[]').split(',') }}"},{"union": "{{ var('UPSTREAM_LIST','[]').split(',') }}"}]
+
+  - name: snowplow_monthly_models
+    description: Selection of models that are downstream from gitlab_snowplow.events and use monthly partition schema
+    definition:
+      intersection:
+        - method: source
+          value: gitlab_snowplow.events
+          children: true
+        - method: path
+          value: models/common_prep/month_partition/snowplow

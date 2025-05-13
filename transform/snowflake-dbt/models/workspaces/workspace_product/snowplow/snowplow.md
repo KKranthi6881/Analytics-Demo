@@ -1,16 +1,24 @@
 {% docs wk_rpt_daily_code_suggestion_metrics %}
 
-This table tracks daily metrics for code suggestion events from the GitLab AI Gateway.
-It focuses specifically on AI Gateway requests (rather than IDE events) by filtering for
+This table tracks daily metrics for both code suggestion events and all behavior events.
+For code suggestions, it focuses specifically on AI Gateway requests by filtering for
 feature_category = 'code_suggestions' and app_id = 'gitlab_ai_gateway' from the 
-mart_behavior_structured_event_ai_gateway_flattened table.
+mart_behavior_structured_event_ai_gateway_flattened table. The table also includes
+metrics for all events from the mart_behavior_structured_event table.
 
-IMPORTANT NOTE: Prior to 2024-11-12, the 'request_code_suggestions' action was used for all code suggestion events.
-After 2024-11-12, the team split code_suggestions into smaller unit primitives: 'request_complete_code'
-and 'request_generate_code'. This change was implemented in MR: 
-https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/1557
+IMPORTANT DATA TIMELINE NOTES:
+1. All behavior event data exists since 2024-03-15
+2. Code suggestion data exists only since 2024-08-03
+3. The code suggestion event data underwent a significant change on 2024-11-12. Prior to this date,
+  a single 'request_code_suggestions' action was used. After this date, the team split this
+  into two smaller unit primitives: 'request_complete_code' and 'request_generate_code'.
+  This change was implemented in MR: 
+  https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/1557
 
-This historical change should be considered when analyzing trends over time, as the event
-actions are not directly comparable before and after the transition date.
+The metrics are segmented in these ways:
+1. All behavior events (total_all_events, peak_all_events_per_second)
+2. All code suggestion events (total_code_suggestion_events, peak_code_suggestion_events_per_second)
+3. Generate code events (request_generate_code_events, peak_generate_code_events_per_second)
+4. Complete code events (request_complete_code_events, peak_complete_code_events_per_second)RetryClaude can make mistakes. Please double-check responses.
 
 {% enddocs %}

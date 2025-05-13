@@ -146,20 +146,20 @@ models:
       - name: behavior_date
         data_tests:
           - not_null
-        description: Date when the code suggestion events occurred
-      - name: total_events
-        description: Total count of all code suggestion events for the day
-      - name: peak_events_per_second
+        description: Date when the events occurred
+      - name: total_all_events
+        description: Total count of all behavior events from the mart_behavior_structured_event table for the day
+      - name: peak_all_events_per_second
+        description: Maximum number of all behavior events that occurred within a single second for the day
+      - name: total_code_suggestion_events
+        description: Total count of all code suggestion events for the day from the GitLab AI Gateway (feature_category = 'code_suggestions')
+      - name: peak_code_suggestion_events_per_second
         description: Maximum number of code suggestion events that occurred within a single second for the day
       - name: request_generate_code_events
-        description: Count of request_generate_code events for the day
+        description: Count of request_generate_code events from the GitLab AI Gateway for the day (only populated after 2024-11-12)
       - name: request_complete_code_events
-        description: Count of request_complete_code events for the day
-      - name: request_code_suggestions_events
-        description: Count of request_code_suggestions events for the day
+        description: Count of request_complete_code events from the GitLab AI Gateway for the day (only populated after 2024-11-12)
       - name: peak_generate_code_events_per_second
-        description: Maximum number of request_generate_code events that occurred within a single second for the day
+        description: Maximum number of request_generate_code events that occurred within a single second for the day (only populated after 2024-11-12)
       - name: peak_complete_code_events_per_second
-        description: Maximum number of request_complete_code events that occurred within a single second for the day
-      - name: peak_code_suggestions_events_per_second
-        description: Maximum number of request_code_suggestions events that occurred within a single second for the day
+        description: Maximum number of request_complete_code events that occurred within a single second for the day (only populated after 2024-11-12)

@@ -211,6 +211,10 @@ models:
         +materialized: table
         +schema: airflow
 
+      atlan:
+        +materialized: table
+        +schema: atlan
+
       aws_billing:
         +materialized: table
         +schema: aws_billing

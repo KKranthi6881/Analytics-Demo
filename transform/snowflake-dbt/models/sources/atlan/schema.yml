@@ -1,0 +1,27 @@
+version: 2
+
+models:
+    - name: gitlab_active_users_source
+      description: "This table captures daily user activity across different accounts. Each row represents a unique users engagement on a specific date, including identifying details and the volume of events performed. This table is primarily used for analyzing user activity trends, engagement levels, and account-level usage patterns."
+      columns:
+        - name: active_date
+          description: "The date when the user was active. Represents the activity date in the system."
+          data_tests:
+            - not_null
+        - name: account_name
+          description: "The name of the account (e.g.,organization or company) associated with the user."
+          data_tests:
+            - not_null
+        - name: email
+          description: "The user's email address. Used as a unique identifier for user communication and login."
+          data_tests:
+            - not_null
+        - name: username
+          description: "The user's application-specific username."
+          data_tests:
+            - not_null
+        - name: event_count
+          description: "The number of tracked events (e.g., clicks, logins, actions) performed by the user on the active date."
+          data_tests:
+            - not_null
+        

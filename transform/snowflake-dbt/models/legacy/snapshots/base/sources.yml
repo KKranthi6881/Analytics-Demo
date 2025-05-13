@@ -80,11 +80,12 @@ sources:
       - name: workday_hcm_job_profiles_snapshots
       - name: workday_employee_mapping_snapshots
         description: Snapshot table tracking changes to employee mappings over time
+        tests:              
+          - dbt_utils.expression_is_true:
+              expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
+              config:
+                severity: error
         columns:
           - name: greenhouse_candidate_id
             tests:
               - not_null
-              - dbt_utils.expression_is_true:
-                  expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
-                  config:
-                    severity: error

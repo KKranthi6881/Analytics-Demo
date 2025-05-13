@@ -60,7 +60,9 @@
     FROM facebook_ads_basic_all_levels_actions_source
     WHERE action_type = 'landing_page_view'
 
-select
+)
+
+SELECT
     /* Account Info */
     basic_all_levels.account_id,
     

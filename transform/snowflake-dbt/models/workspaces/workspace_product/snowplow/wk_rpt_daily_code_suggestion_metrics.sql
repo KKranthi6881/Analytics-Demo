@@ -10,7 +10,7 @@ WITH code_suggestion_events AS (
     behavior_at::DATE AS behavior_date,
     event_action
   FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
-  WHERE feature_category = 'code_suggestions' 
+  WHERE feature_category = 'code_suggestions'
     AND app_id = 'gitlab_ai_gateway'
 ),
 
@@ -18,7 +18,7 @@ events_per_second_all AS (
   SELECT
     behavior_date,
     DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*) AS events_per_second  
+    COUNT(*)                          AS events_per_second
   FROM code_suggestion_events
   GROUP BY 1, 2
 ),
@@ -36,7 +36,7 @@ events_per_second_by_action AS (
     behavior_date,
     event_action,
     DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*) AS events_per_second  
+    COUNT(*)                          AS events_per_second
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code', 'request_code_suggestions')
   GROUP BY 1, 2, 3
@@ -78,7 +78,7 @@ peak_code_suggestions_events AS (
 daily_events_all AS (
   SELECT
     behavior_date,
-    COUNT(*) AS total_events  
+    COUNT(*) AS total_events
   FROM code_suggestion_events
   GROUP BY 1
 ),
@@ -87,7 +87,7 @@ daily_events_by_action AS (
   SELECT
     behavior_date,
     event_action,
-    COUNT(*) AS action_events  
+    COUNT(*) AS action_events
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code', 'request_code_suggestions')
   GROUP BY 1, 2
@@ -121,11 +121,11 @@ SELECT
   daily_events_all.behavior_date,
   daily_events_all.total_events,
   daily_peak_events_all.peak_events_per_second,
-  COALESCE(request_generate_code_metrics.request_generate_code_events, 0) AS request_generate_code_events,
-  COALESCE(request_complete_code_metrics.request_complete_code_events, 0) AS request_complete_code_events,
-  COALESCE(request_code_suggestions_metrics.request_code_suggestions_events, 0) AS request_code_suggestions_events,
-  COALESCE(peak_generate_code_events.peak_generate_code_events_per_second, 0) AS peak_generate_code_events_per_second,
-  COALESCE(peak_complete_code_events.peak_complete_code_events_per_second, 0) AS peak_complete_code_events_per_second,
+  COALESCE(request_generate_code_metrics.request_generate_code_events, 0)           AS request_generate_code_events,
+  COALESCE(request_complete_code_metrics.request_complete_code_events, 0)           AS request_complete_code_events,
+  COALESCE(request_code_suggestions_metrics.request_code_suggestions_events, 0)     AS request_code_suggestions_events,
+  COALESCE(peak_generate_code_events.peak_generate_code_events_per_second, 0)       AS peak_generate_code_events_per_second,
+  COALESCE(peak_complete_code_events.peak_complete_code_events_per_second, 0)       AS peak_complete_code_events_per_second,
   COALESCE(peak_code_suggestions_events.peak_code_suggestions_events_per_second, 0) AS peak_code_suggestions_events_per_second
 FROM daily_events_all
 LEFT JOIN daily_peak_events_all

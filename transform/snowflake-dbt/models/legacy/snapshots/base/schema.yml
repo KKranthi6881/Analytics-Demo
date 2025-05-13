@@ -426,3 +426,9 @@ models:
       - name: valid_to
         description: ' {{ doc("dbt_valid_to") }} '
 
+  - name: gitlab_dotcom_namespace_settings_snapshots_base
+    description: Source model for Gitlab.com namespace settings snapshot
+    columns:
+      - name: namespace_id
+        data_tests:
+          - not_null

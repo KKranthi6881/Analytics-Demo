@@ -19,7 +19,7 @@
     ('prep_sales_segment', 'prep_sales_segment')
 ]) }},
 
-opportunities AS (
+prep_crm_opportunity AS (
 
     SELECT 
       *,
@@ -29,12 +29,12 @@ opportunities AS (
       {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }}             AS dim_crm_opportunity_deal_sk,
       {{ dbt_utils.generate_surrogate_key(get_opportunity_source_and_path_fields()) }}  AS dim_crm_opportunity_source_and_path_sk,
       {{ dbt_utils.generate_surrogate_key(get_opportunity_partner_fields()) }}          AS dim_crm_opportunity_partner_sk  
-    FROM {{ref('prep_crm_opportunity')}} AS opportunities 
+    FROM {{ref('prep_crm_opportunity')}}  
     WHERE is_live = 0 -- not live data because we rely on snapshots. Live data is in fct_crm_opportunity
     
     {% if is_incremental() %}
 
-    AND opportunities.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
+    AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
     {% endif %}
 
@@ -44,37 +44,37 @@ final AS (
 
   SELECT 
     -- Primary Key 
-    opportunities.crm_opportunity_snapshot_id,
+    prep_crm_opportunity.crm_opportunity_snapshot_id,
 
     -- Snapshot main fields
-    opportunities.snapshot_id,
-    opportunities.snapshot_date,
-    opportunities.snapshot_month,
-    opportunities.snapshot_fiscal_year,
-    opportunities.snapshot_fiscal_quarter_name,
-    opportunities.snapshot_fiscal_quarter_date,
-    opportunities.snapshot_day_of_fiscal_quarter_normalised,
-    opportunities.snapshot_day_of_fiscal_year_normalised,
-    opportunities.snapshot_last_day_of_fiscal_quarter,
+    prep_crm_opportunity.snapshot_id,
+    prep_crm_opportunity.snapshot_date,
+    prep_crm_opportunity.snapshot_month,
+    prep_crm_opportunity.snapshot_fiscal_year,
+    prep_crm_opportunity.snapshot_fiscal_quarter_name,
+    prep_crm_opportunity.snapshot_fiscal_quarter_date,
+    prep_crm_opportunity.snapshot_day_of_fiscal_quarter_normalised,
+    prep_crm_opportunity.snapshot_day_of_fiscal_year_normalised,
+    prep_crm_opportunity.snapshot_last_day_of_fiscal_quarter,
 
     -- Foreign Keys
-    opportunities.dim_crm_opportunity_id,    
-    opportunities.merged_opportunity_id                                          AS merged_crm_opportunity_id,
-    opportunities.dim_parent_crm_opportunity_id,
-    opportunities.duplicate_opportunity_id,
-    opportunities.dim_crm_account_id,
-    opportunities.dim_parent_crm_account_id,
-    opportunities.dim_crm_user_id,
-    opportunities.dim_crm_person_id,
-    opportunities.sfdc_contact_id,
-    opportunities.crm_sales_dev_rep_id,
-    opportunities.crm_business_dev_rep_id,
-    opportunities.record_type_id,
-    opportunities.ssp_id,
-    opportunities.ga_client_id,
-    opportunities.dim_crm_current_account_set_hierarchy_sk,
-    opportunities.contract_reset_opportunity_id,
-    opportunities.invoice_number,                                                                                                                                                                                                                                       
+    prep_crm_opportunity.dim_crm_opportunity_id,    
+    prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
+    prep_crm_opportunity.dim_parent_crm_opportunity_id,
+    prep_crm_opportunity.duplicate_opportunity_id,
+    prep_crm_opportunity.dim_crm_account_id,
+    prep_crm_opportunity.dim_parent_crm_account_id,
+    prep_crm_opportunity.dim_crm_user_id,
+    prep_crm_opportunity.dim_crm_person_id,
+    prep_crm_opportunity.sfdc_contact_id,
+    prep_crm_opportunity.crm_sales_dev_rep_id,
+    prep_crm_opportunity.crm_business_dev_rep_id,
+    prep_crm_opportunity.record_type_id,
+    prep_crm_opportunity.ssp_id,
+    prep_crm_opportunity.ga_client_id,
+    prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    prep_crm_opportunity.contract_reset_opportunity_id,
+    prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
     {{ get_keyed_nulls('prep_sales_qualified_source.dim_sales_qualified_source_id') }}   AS dim_sales_qualified_source_id,
     {{ get_keyed_nulls('prep_order_type.dim_order_type_id') }}                           AS dim_order_type_id,
     {{ get_keyed_nulls('prep_order_type_current.dim_order_type_id') }}                   AS dim_order_type_current_id,
@@ -121,12 +121,12 @@ final AS (
     {{ get_keyed_nulls('account_owner.dim_crm_user_role_level_3_id') }}                 AS dim_crm_account_user_role_level_3_id,
     {{ get_keyed_nulls('account_owner.dim_crm_user_role_level_4_id') }}                 AS dim_crm_account_user_role_level_4_id,
     {{ get_keyed_nulls('account_owner.dim_crm_user_role_level_5_id') }}                 AS dim_crm_account_user_role_level_5_id,
-    opportunities.dim_sales_qualified_source_id_simplified,
-    opportunities.dim_crm_opportunity_flags_sk,
-    opportunities.dim_crm_command_plan_sk,
-    opportunities.dim_crm_opportunity_deal_sk,
-    opportunities.dim_crm_opportunity_source_and_path_sk,
-    opportunities.dim_crm_opportunity_partner_sk,
+    prep_crm_opportunity.dim_sales_qualified_source_id_simplified,
+    prep_crm_opportunity.dim_crm_opportunity_flags_sk,
+    prep_crm_opportunity.dim_crm_command_plan_sk,
+    prep_crm_opportunity.dim_crm_opportunity_deal_sk,
+    prep_crm_opportunity.dim_crm_opportunity_source_and_path_sk,
+    prep_crm_opportunity.dim_crm_opportunity_partner_sk,
     
     IFF(close_fiscal_year < dim_date.current_fiscal_year,
         dim_crm_account_user_sales_segment_id, dim_crm_opp_owner_sales_segment_stamped_id)     AS dim_crm_current_account_set_sales_segment_id,
@@ -152,202 +152,202 @@ final AS (
         dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)               AS dim_crm_current_account_set_role_level_5_id,
 
     -- Key Process Dates
-    opportunities.created_date_id,
-    opportunities.created_date,
-    opportunities.sales_accepted_date_id,
-    opportunities.sales_accepted_date,
-    opportunities.sales_qualified_date_id,
-    opportunities.close_date_id,
-    opportunities.close_date,
-    opportunities.arr_created_date_id,
-    opportunities.arr_created_date,
-    opportunities.last_activity_date_id,
-    opportunities.sales_last_activity_date_id,
-    opportunities.subscription_start_date_id,
-    opportunities.subscription_end_date_id,
+    prep_crm_opportunity.created_date_id,
+    prep_crm_opportunity.created_date,
+    prep_crm_opportunity.sales_accepted_date_id,
+    prep_crm_opportunity.sales_accepted_date,
+    prep_crm_opportunity.sales_qualified_date_id,
+    prep_crm_opportunity.close_date_id,
+    prep_crm_opportunity.close_date,
+    prep_crm_opportunity.arr_created_date_id,
+    prep_crm_opportunity.arr_created_date,
+    prep_crm_opportunity.last_activity_date_id,
+    prep_crm_opportunity.sales_last_activity_date_id,
+    prep_crm_opportunity.subscription_start_date_id,
+    prep_crm_opportunity.subscription_end_date_id,
     {{ get_date_id('subscription_renewal_date') }}                                     AS subscription_renewal_date_id,
     {{ get_date_id('quote_start_date') }}                                              AS quote_start_date_id,
 
     -- Stage info 
-    opportunities.stage_name,
-    opportunities.stage_name_3plus,
-    opportunities.stage_name_4plus,
-    opportunities.stage_category,
+    prep_crm_opportunity.stage_name,
+    prep_crm_opportunity.stage_name_3plus,
+    prep_crm_opportunity.stage_name_4plus,
+    prep_crm_opportunity.stage_category,
 
     -- Stage Progression Dates
-    opportunities.stage_0_pending_acceptance_date_id,
-    opportunities.stage_1_discovery_date_id,
-    opportunities.stage_2_scoping_date_id,
-    opportunities.stage_3_technical_evaluation_date_id,
-    opportunities.stage_4_proposal_date_id,
-    opportunities.stage_5_negotiating_date_id,
-    opportunities.stage_6_awaiting_signature_date_id,
-    opportunities.stage_6_closed_won_date_id,
-    opportunities.stage_6_closed_lost_date_id,
+    prep_crm_opportunity.stage_0_pending_acceptance_date_id,
+    prep_crm_opportunity.stage_1_discovery_date_id,
+    prep_crm_opportunity.stage_2_scoping_date_id,
+    prep_crm_opportunity.stage_3_technical_evaluation_date_id,
+    prep_crm_opportunity.stage_4_proposal_date_id,
+    prep_crm_opportunity.stage_5_negotiating_date_id,
+    prep_crm_opportunity.stage_6_awaiting_signature_date_id,
+    prep_crm_opportunity.stage_6_closed_won_date_id,
+    prep_crm_opportunity.stage_6_closed_lost_date_id,
 
     -- Stage Duration Metrics
-    opportunities.days_in_0_pending_acceptance,
-    opportunities.days_in_1_discovery,
-    opportunities.days_in_2_scoping,
-    opportunities.days_in_3_technical_evaluation,
-    opportunities.days_in_4_proposal,
-    opportunities.days_in_5_negotiating,
-    opportunities.days_in_stage,
-    opportunities.cycle_time_in_days,
-    opportunities.calculated_age_in_days,
-    opportunities.days_in_sao,
-    opportunities.days_since_last_activity,
+    prep_crm_opportunity.days_in_0_pending_acceptance,
+    prep_crm_opportunity.days_in_1_discovery,
+    prep_crm_opportunity.days_in_2_scoping,
+    prep_crm_opportunity.days_in_3_technical_evaluation,
+    prep_crm_opportunity.days_in_4_proposal,
+    prep_crm_opportunity.days_in_5_negotiating,
+    prep_crm_opportunity.days_in_stage,
+    prep_crm_opportunity.cycle_time_in_days,
+    prep_crm_opportunity.calculated_age_in_days,
+    prep_crm_opportunity.days_in_sao,
+    prep_crm_opportunity.days_since_last_activity,
 
     -- Technical Evaluation
-    opportunities.sa_tech_evaluation_close_status,
-    opportunities.sa_tech_evaluation_end_date,
-    opportunities.sa_tech_evaluation_start_date,
-    opportunities.technical_evaluation_date_id,
+    prep_crm_opportunity.sa_tech_evaluation_close_status,
+    prep_crm_opportunity.sa_tech_evaluation_end_date,
+    prep_crm_opportunity.sa_tech_evaluation_start_date,
+    prep_crm_opportunity.technical_evaluation_date_id,
 
     -- PTC related fields
-    opportunities.ptc_predicted_arr,
-    opportunities.ptc_predicted_renewal_risk_category,
+    prep_crm_opportunity.ptc_predicted_arr,
+    prep_crm_opportunity.ptc_predicted_renewal_risk_category,
 
     -- Financial Amounts
-    opportunities.amount,
-    opportunities.recurring_amount,
-    opportunities.true_up_amount,
-    opportunities.proserv_amount,
-    opportunities.other_non_recurring_amount,
-    opportunities.renewal_amount,
-    opportunities.total_contract_value,
-    opportunities.professional_services_value,
-    opportunities.calculated_discount,
+    prep_crm_opportunity.amount,
+    prep_crm_opportunity.recurring_amount,
+    prep_crm_opportunity.true_up_amount,
+    prep_crm_opportunity.proserv_amount,
+    prep_crm_opportunity.other_non_recurring_amount,
+    prep_crm_opportunity.renewal_amount,
+    prep_crm_opportunity.total_contract_value,
+    prep_crm_opportunity.professional_services_value,
+    prep_crm_opportunity.calculated_discount,
 
     -- ARR Metrics
-    opportunities.arr,
-    opportunities.arr_basis,
-    opportunities.created_arr,
-    opportunities.raw_net_arr,
-    opportunities.net_arr,
-    opportunities.net_arr_stage_1,
-    opportunities.enterprise_agile_planning_net_arr,
-    opportunities.duo_net_arr,
-    opportunities.vsa_start_date_net_arr,
-    opportunities.open_1plus_net_arr,
-    opportunities.open_3plus_net_arr,
-    opportunities.open_4plus_net_arr,
-    opportunities.booked_net_arr,
-    opportunities.positive_open_net_arr,
-    opportunities.positive_booked_net_arr,
-    opportunities.closed_net_arr,
-    opportunities.created_and_won_same_quarter_net_arr,
+    prep_crm_opportunity.arr,
+    prep_crm_opportunity.arr_basis,
+    prep_crm_opportunity.created_arr,
+    prep_crm_opportunity.raw_net_arr,
+    prep_crm_opportunity.net_arr,
+    prep_crm_opportunity.net_arr_stage_1,
+    prep_crm_opportunity.enterprise_agile_planning_net_arr,
+    prep_crm_opportunity.duo_net_arr,
+    prep_crm_opportunity.vsa_start_date_net_arr,
+    prep_crm_opportunity.open_1plus_net_arr,
+    prep_crm_opportunity.open_3plus_net_arr,
+    prep_crm_opportunity.open_4plus_net_arr,
+    prep_crm_opportunity.booked_net_arr,
+    prep_crm_opportunity.positive_open_net_arr,
+    prep_crm_opportunity.positive_booked_net_arr,
+    prep_crm_opportunity.closed_net_arr,
+    prep_crm_opportunity.created_and_won_same_quarter_net_arr,
 
-    opportunities.landing_quarter_relative_to_arr_created_date,
-    opportunities.landing_quarter_relative_to_snapshot_date,
-    opportunities.snapshot_to_close_diff,
-    opportunities.arr_created_to_close_diff,
+    prep_crm_opportunity.landing_quarter_relative_to_arr_created_date,
+    prep_crm_opportunity.landing_quarter_relative_to_snapshot_date,
+    prep_crm_opportunity.snapshot_to_close_diff,
+    prep_crm_opportunity.arr_created_to_close_diff,
     CASE 
-      WHEN opportunities.arr_created_date >= dim_date.current_first_day_of_fiscal_quarter
-        THEN opportunities.close_fiscal_quarter_name_live
-      ELSE opportunities.close_fiscal_quarter_name
+      WHEN prep_crm_opportunity.arr_created_date >= dim_date.current_first_day_of_fiscal_quarter
+        THEN prep_crm_opportunity.close_fiscal_quarter_name_live
+      ELSE prep_crm_opportunity.close_fiscal_quarter_name
     END AS close_fiscal_quarter_name_for_pipegen_grouping,
 
-    opportunities.created_arr_in_snapshot_quarter,
-    opportunities.closed_won_opps_in_snapshot_quarter,
-    opportunities.closed_opps_in_snapshot_quarter,
-    opportunities.booked_net_arr_in_snapshot_quarter,
-    opportunities.created_deals_in_snapshot_quarter,
-    opportunities.cycle_time_in_days_in_snapshot_quarter,
-    opportunities.booked_deal_count_in_snapshot_quarter,
-    opportunities.open_1plus_net_arr_in_snapshot_quarter,
-    opportunities.open_3plus_net_arr_in_snapshot_quarter,
-    opportunities.open_4plus_net_arr_in_snapshot_quarter,
-    opportunities.open_1plus_deal_count_in_snapshot_quarter,
-    opportunities.open_3plus_deal_count_in_snapshot_quarter,
-    opportunities.open_4plus_deal_count_in_snapshot_quarter,
-    opportunities.positive_booked_deal_count_in_snapshot_quarter,
-    opportunities.positive_booked_net_arr_in_snapshot_quarter,
-    opportunities.positive_open_deal_count_in_snapshot_quarter,
-    opportunities.positive_open_net_arr_in_snapshot_quarter,
-    opportunities.closed_deals_in_snapshot_quarter,
-    opportunities.closed_net_arr_in_snapshot_quarter,
-    opportunities.created_in_snapshot_quarter_net_arr,
-    opportunities.created_in_snapshot_quarter_deal_count,
+    prep_crm_opportunity.created_arr_in_snapshot_quarter,
+    prep_crm_opportunity.closed_won_opps_in_snapshot_quarter,
+    prep_crm_opportunity.closed_opps_in_snapshot_quarter,
+    prep_crm_opportunity.booked_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.created_deals_in_snapshot_quarter,
+    prep_crm_opportunity.cycle_time_in_days_in_snapshot_quarter,
+    prep_crm_opportunity.booked_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.open_1plus_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.open_3plus_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.open_4plus_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.open_1plus_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.open_3plus_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.open_4plus_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.positive_booked_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.positive_booked_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.positive_open_deal_count_in_snapshot_quarter,
+    prep_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.closed_deals_in_snapshot_quarter,
+    prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.created_in_snapshot_quarter_net_arr,
+    prep_crm_opportunity.created_in_snapshot_quarter_deal_count,
 
     -- Deal & Logo Counts
-    opportunities.new_logo_count,
-    opportunities.calculated_deal_count,
-    opportunities.open_1plus_deal_count,
-    opportunities.open_3plus_deal_count,
-    opportunities.open_4plus_deal_count,
-    opportunities.booked_deal_count,
-    opportunities.positive_booked_deal_count,
-    opportunities.positive_open_deal_count,
-    opportunities.closed_deals,
-    opportunities.closed_won_opps,
-    opportunities.closed_opps,
-    opportunities.created_deals,
+    prep_crm_opportunity.new_logo_count,
+    prep_crm_opportunity.calculated_deal_count,
+    prep_crm_opportunity.open_1plus_deal_count,
+    prep_crm_opportunity.open_3plus_deal_count,
+    prep_crm_opportunity.open_4plus_deal_count,
+    prep_crm_opportunity.booked_deal_count,
+    prep_crm_opportunity.positive_booked_deal_count,
+    prep_crm_opportunity.positive_open_deal_count,
+    prep_crm_opportunity.closed_deals,
+    prep_crm_opportunity.closed_won_opps,
+    prep_crm_opportunity.closed_opps,
+    prep_crm_opportunity.created_deals,
 
     -- Churn AND Contraction Metrics
-    opportunities.churned_contraction_deal_count,
-    opportunities.churned_contraction_net_arr,
-    opportunities.booked_churned_contraction_deal_count,
-    opportunities.booked_churned_contraction_net_arr,
-    opportunities.forecasted_churn_for_clari,
+    prep_crm_opportunity.churned_contraction_deal_count,
+    prep_crm_opportunity.churned_contraction_net_arr,
+    prep_crm_opportunity.booked_churned_contraction_deal_count,
+    prep_crm_opportunity.booked_churned_contraction_net_arr,
+    prep_crm_opportunity.forecasted_churn_for_clari,
 
     -- Incremental AND Ratio Metrics
-    opportunities.incremental_acv                                                                    AS iacv,
-    opportunities.net_incremental_acv                                                                AS net_iacv,
-    opportunities.opportunity_based_iacv_to_net_arr_ratio,
-    opportunities.segment_order_type_iacv_to_net_arr_ratio,
-    opportunities.calculated_from_ratio_net_arr,
-    opportunities.weighted_linear_iacv,
-    opportunities.closed_buckets,
-    opportunities.count_campaigns,
-    opportunities.count_crm_attribution_touchpoints,
+    prep_crm_opportunity.incremental_acv                                                                    AS iacv,
+    prep_crm_opportunity.net_incremental_acv                                                                AS net_iacv,
+    prep_crm_opportunity.opportunity_based_iacv_to_net_arr_ratio,
+    prep_crm_opportunity.segment_order_type_iacv_to_net_arr_ratio,
+    prep_crm_opportunity.calculated_from_ratio_net_arr,
+    prep_crm_opportunity.weighted_linear_iacv,
+    prep_crm_opportunity.closed_buckets,
+    prep_crm_opportunity.count_campaigns,
+    prep_crm_opportunity.count_crm_attribution_touchpoints,
 
   -- SA Specific Metrics
-    opportunities.number_of_sa_activity_tasks,
+    prep_crm_opportunity.number_of_sa_activity_tasks,
 
     -- XDR Specific Metrics
-    opportunities.xdr_net_arr_stage_1,
-    opportunities.xdr_net_arr_stage_3,
+    prep_crm_opportunity.xdr_net_arr_stage_1,
+    prep_crm_opportunity.xdr_net_arr_stage_3,
 
     -- Clari Specific Fields
-    opportunities.won_arr_basis_for_clari,
-    opportunities.arr_basis_for_clari,
-    opportunities.override_arr_basis_clari,  
+    prep_crm_opportunity.won_arr_basis_for_clari,
+    prep_crm_opportunity.arr_basis_for_clari,
+    prep_crm_opportunity.override_arr_basis_clari,  
 
     -- Other
-    opportunities.potential_seat_count
+    prep_crm_opportunity.potential_seat_count
 
-  FROM opportunities
+  FROM prep_crm_opportunity
   LEFT JOIN prep_sales_qualified_source
-    ON opportunities.sales_qualified_source = prep_sales_qualified_source.sales_qualified_source_name
+    ON prep_crm_opportunity.sales_qualified_source = prep_sales_qualified_source.sales_qualified_source_name
   LEFT JOIN prep_order_type 
-    ON opportunities.order_type = prep_order_type.order_type_name
+    ON prep_crm_opportunity.order_type = prep_order_type.order_type_name
   LEFT JOIN prep_order_type AS prep_order_type_current
-    ON opportunities.order_type_current = prep_order_type_current.order_type_name
+    ON prep_crm_opportunity.order_type_current = prep_order_type_current.order_type_name
   LEFT JOIN prep_dr_partner_engagement
-    ON opportunities.dr_partner_engagement = prep_dr_partner_engagement.dr_partner_engagement_name
+    ON prep_crm_opportunity.dr_partner_engagement = prep_dr_partner_engagement.dr_partner_engagement_name
   LEFT JOIN prep_alliance_type
-    ON opportunities.alliance_type = prep_alliance_type.alliance_type_name
+    ON prep_crm_opportunity.alliance_type = prep_alliance_type.alliance_type_name
   LEFT JOIN prep_alliance_type AS prep_alliance_type_current
-    ON opportunities.alliance_type_current = prep_alliance_type_current.alliance_type_name
+    ON prep_crm_opportunity.alliance_type_current = prep_alliance_type_current.alliance_type_name
   LEFT JOIN prep_channel_type
-    ON opportunities.channel_type = prep_channel_type.channel_type_name
+    ON prep_crm_opportunity.channel_type = prep_channel_type.channel_type_name
   LEFT JOIN dim_date
-    ON dim_date.date_id = opportunities.close_date_id
+    ON dim_date.date_id = prep_crm_opportunity.close_date_id
   LEFT JOIN prep_crm_user_hierarchy
-    ON opportunities.dim_crm_opp_owner_stamped_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
+    ON prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
   LEFT JOIN prep_crm_account
-    ON opportunities.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+    ON prep_crm_opportunity.dim_crm_account_id = prep_crm_account.dim_crm_account_id
   LEFT JOIN prep_crm_user AS opp_owner
-    ON opportunities.dim_crm_user_id = opp_owner.dim_crm_user_id
+    ON prep_crm_opportunity.dim_crm_user_id = opp_owner.dim_crm_user_id
   LEFT JOIN prep_crm_user AS account_owner
     ON prep_crm_account.dim_crm_user_id = account_owner.dim_crm_user_id
   LEFT JOIN map_crm_account
-    ON opportunities.dim_crm_account_id = map_crm_account.dim_crm_account_id
+    ON prep_crm_opportunity.dim_crm_account_id = map_crm_account.dim_crm_account_id
   LEFT JOIN prep_deal_path
-    ON opportunities.deal_path = prep_deal_path.deal_path_name
+    ON prep_crm_opportunity.deal_path = prep_deal_path.deal_path_name
   LEFT JOIN prep_sales_segment
-    ON opportunities.sales_segment = prep_sales_segment.sales_segment_name
+    ON prep_crm_opportunity.sales_segment = prep_sales_segment.sales_segment_name
 
 )
 

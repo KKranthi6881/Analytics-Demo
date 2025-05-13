@@ -206,9 +206,9 @@ employee_directory AS (
   SELECT 
     work_email,
     UPPER(division) AS division
-  FROM {{ref('employee_directory_analysis')}}
-  WHERE date_actual <= CURRENT_DATE 
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY work_email ORDER BY date_actual DESC) = 1
+  FROM {{ref('mart_team_member_directory')}}
+  WHERE is_current_team_member=TRUE
+  AND is_current=TRUE 
 ),
 
 sfdc_user_source AS (

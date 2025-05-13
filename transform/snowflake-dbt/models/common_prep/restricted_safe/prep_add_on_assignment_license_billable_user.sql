@@ -47,6 +47,8 @@ dotcom_add_on_purchases AS (
         THEN 'Duo Pro'
       WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 1000035
         THEN 'Duo Enterprise'
+      WHEN gitlab_dotcom_subscription_add_on_purchases_snapshots_base.subscription_add_on_id = 2000068
+        THEN 'Duo Core'
     END                                                               AS assignable_feature_set,
     'GitLab.com'                                                      AS product_deployment_type
   FROM gitlab_dotcom_subscription_add_on_purchases_snapshots_base

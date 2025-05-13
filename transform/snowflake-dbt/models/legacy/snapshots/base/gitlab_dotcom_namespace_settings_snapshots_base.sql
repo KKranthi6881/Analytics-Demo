@@ -28,7 +28,7 @@ WITH source AS (
       experiment_features_enabled::BOOLEAN                AS experiment_features_enabled,
       code_suggestions::BOOLEAN                           AS code_suggestions,
       seat_control::NUMBER                                AS seat_control,
-      duo_nano_features_enabled::BOOLEAN                  AS duo_nano_features_enabled,
+      duo_nano_features_enabled::BOOLEAN                  AS duo_core_features_enabled,
       dbt_valid_from::TIMESTAMP                           AS valid_from,
       dbt_valid_to::TIMESTAMP                             AS valid_to
     FROM source

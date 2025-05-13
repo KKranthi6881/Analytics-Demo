@@ -1,5 +1,5 @@
 {{ config(materialized='table') }}
-{% set min_date = "'2023-02-01'" %} -- earliest date required for reporting in this table
+{% set min_date = "'2023-02-01'" %}  -- earliest date required for reporting in this table
 
 {{ simple_cte([
     ('mart_crm_person', 'mart_crm_person'),

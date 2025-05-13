@@ -10,8 +10,8 @@ dim_date_actual AS (
 
   -- This CTE controls which months will be added from `mart_arr_current` to this table. It includes logic to:
   -- 1. Use 8th calendar day before 2024-03-01
-  -- 2. Use 5th calendar day from 2024-03-01 through 2025-05-31
-  -- 3. Use 4th calendar day from 2025-06-01 onwards
+  -- 2. Use 5th calendar day from 2024-03-01 through 2025-04-30
+  -- 3. Use 4th calendar day from 2025-05-01 onwards
   -- If the last date in the snapshot table is below the snapshot day threshold, we have to add two dates:
   -- the max month of the snapshot and the month before it
   -- Example: if last date snapshot = 2023-08-04, then we need to add 2023-07-01 (as we are not yet on 2023-08-05) and also 2023-08-01 (current_month) to the table
@@ -19,7 +19,7 @@ dim_date_actual AS (
     first_day_of_month,
     CASE 
       WHEN first_day_of_month < '2024-03-01' THEN snapshot_date_fpa
-      WHEN first_day_of_month < '2025-06-01' THEN snapshot_date_fpa_fifth
+      WHEN first_day_of_month < '2025-05-01' THEN snapshot_date_fpa_fifth
       ELSE snapshot_date_fpa_fourth
     END                                                      AS snapshot_date_fpa,
     date_actual,
@@ -37,13 +37,13 @@ dim_date_actual AS (
 snapshot_dates AS (
   -- Use the following calendar days to snapshot ARR, Licensed Users, and Customer Count Metrics:
   -- 1. 8th calendar day before 2024-03-01
-  -- 2. 5th calendar day from 2024-03-01 through 2025-05-31
-  -- 3. 4th calendar day from 2025-06-01 onwards
+  -- 2. 5th calendar day from 2024-03-01 through 2025-04-30
+  -- 3. 4th calendar day from 2025-05-01 onwards
   SELECT DISTINCT
     first_day_of_month,
     CASE 
       WHEN first_day_of_month < '2024-03-01' THEN snapshot_date_fpa
-      WHEN first_day_of_month < '2025-06-01' THEN snapshot_date_fpa_fifth
+      WHEN first_day_of_month < '2025-05-01' THEN snapshot_date_fpa_fifth
       ELSE snapshot_date_fpa_fourth
     END AS snapshot_date_fpa
   FROM dim_date

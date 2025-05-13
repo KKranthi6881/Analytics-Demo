@@ -140,3 +140,26 @@ models:
         description: ' {{ doc("model_name") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+  - name: wk_rpt_daily_code_suggestion_metrics
+    description:  ' {{ doc("wk_rpt_daily_code_suggestion_metrics") }}'
+    columns:
+      - name: behavior_date
+        data_tests:
+          - not_null
+        description: Date when the code suggestion events occurred
+      - name: total_events
+        description: Total count of all code suggestion events for the day
+      - name: peak_events_per_second
+        description: Maximum number of code suggestion events that occurred within a single second for the day
+      - name: request_generate_code_events
+        description: Count of request_generate_code events for the day
+      - name: request_complete_code_events
+        description: Count of request_complete_code events for the day
+      - name: request_code_suggestions_events
+        description: Count of request_code_suggestions events for the day
+      - name: peak_generate_code_events_per_second
+        description: Maximum number of request_generate_code events that occurred within a single second for the day
+      - name: peak_complete_code_events_per_second
+        description: Maximum number of request_complete_code events that occurred within a single second for the day
+      - name: peak_code_suggestions_events_per_second
+        description: Maximum number of request_code_suggestions events that occurred within a single second for the day

@@ -33,9 +33,8 @@ total_targets AS (
     SUM(targets.net_arr_daily_allocated_target)                                                          AS net_arr_total_quarter_target,
     SUM(targets.net_arr_pipeline_created_daily_allocated_target)                                         AS pipeline_created_total_quarter_target,
     SUM(targets.ps_value_daily_allocated_target)                                                         AS ps_value_total_quarter_target,
-    SUM(targets.ps_value_pipeline_created_daily_allocated_target)                                        AS ps_value_pipeline_created_total_quarter_target,
-    SUM(targets.net_arr_pipeline_created_daily_allocated_target) 
-      + SUM(targets.ps_value_pipeline_created_daily_allocated_target)                                    AS combined_pipeline_created_total_quarter_target
+    SUM(new_logos_daily_allocated_target)                                                                AS new_logos_total_quarter_target,
+    SUM(saos_daily_allocated_target)                                                                     AS saos_total_quarter_target
   FROM targets
   LEFT JOIN prep_date
     ON targets.target_date_id = prep_date.date_id
@@ -58,7 +57,8 @@ daily_actuals AS (
     SUM(open_3plus_net_arr_in_snapshot_quarter)                                                          AS open_3plus_net_arr_in_snapshot_quarter,
     SUM(open_4plus_net_arr_in_snapshot_quarter)                                                          AS open_4plus_net_arr_in_snapshot_quarter,
     SUM(created_arr_in_snapshot_quarter)                                                                 AS created_arr_in_snapshot_quarter
-    -- ps value actual placeholder (booked & created)
+    SUM(first_order_booked_deals_in_snapshot_quarter)                                                    AS first_order_booked_deals_in_snapshot_quarter,
+    SUM(booked_ps_value_in_snapshot_quarter)                                                             AS booked_ps_value_in_snapshot_quarter
   FROM actuals
   {{ dbt_utils.group_by(n=7) }}
 ),
@@ -151,9 +151,9 @@ final AS (
     base.dim_sales_qualified_source_id,
     SUM(total_targets.pipeline_created_total_quarter_target)                                             AS pipeline_created_total_quarter_target,
     SUM(total_targets.net_arr_total_quarter_target)                                                      AS net_arr_total_quarter_target,
-    SUM(total_targets.ps_value_total_quarter_target)                                                     AS ps_value_total_quarter_target, 
-    SUM(total_targets.ps_value_pipeline_created_total_quarter_target)                                    AS ps_value_pipeline_created_total_quarter_target,
-    SUM(total_targets.combined_pipeline_created_total_quarter_target)                                    AS combined_pipeline_created_total_quarter_target,
+    SUM(total_targets.ps_value_total_quarter_target)                                                     AS ps_value_total_quarter_target,
+    SUM(total_targets.new_logos_total_quarter_target)                                                    AS new_logos_total_quarter_target,
+    SUM(total_targets.saos_total_quarter_target)                                                         AS saos_total_quarter_target, 
     CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
         THEN SUM(quarterly_actuals.total_booked_net_arr)
       ELSE SUM(daily_actuals.booked_net_arr_in_snapshot_quarter)
@@ -162,6 +162,8 @@ final AS (
     SUM(daily_actuals.open_3plus_net_arr_in_snapshot_quarter)                                            AS open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)                                            AS open_4plus_net_arr,
     SUM(daily_actuals.created_arr_in_snapshot_quarter)                                                   AS created_arr,
+    SUM(daily_actuals.first_order_booked_deals_in_snapshot_quarter)                                      AS first_order_booked_deals,
+    SUM(daily_actuals.booked_ps_value_in_snapshot_quarter)                                               AS booked_ps_value,
     SUM(quarterly_actuals.total_booked_net_arr)                                                          AS total_booked_net_arr
   FROM base
   LEFT JOIN total_targets

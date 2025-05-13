@@ -13,6 +13,7 @@
     ('mart_team_member_directory','mart_team_member_directory'),
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
+    ('dim_location_country', 'dim_location_country'),
     ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
     ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
   ]) 
@@ -450,6 +451,8 @@ final AS (
     mart_crm_person.is_defaulted_trial,
     mart_crm_person.lead_source,
     mart_crm_person.status                                                                                 AS lead_status,
+    IFNULL(mart_crm_person.company_address_country,mart_crm_person.person_first_country) AS country_base,
+    IFNULL(dim_location_country.country_name,country_base) AS country_name,
     mart_crm_person.bizible_mql_form_url,
     mart_crm_person.bizible_mql_ad_campaign_name,
     mart_crm_person.bizible_mql_marketing_channel,
@@ -665,7 +668,8 @@ final AS (
   LEFT JOIN dim_sales_dev_user_hierarchy AS opportunity_snapshot_hierarchy
     ON opp_to_lead.sdr_bdr_user_id = opportunity_snapshot_hierarchy.dim_crm_user_id
       AND opp_to_lead.stage_1_discovery_date = opportunity_snapshot_hierarchy.snapshot_date
-
+  LEFT JOIN dim_location_country
+    ON IFNULL(mart_crm_person.company_address_country,mart_crm_person.person_first_country) = dim_location_country.iso_2_country_code 
   LEFT JOIN dim_sales_dev_user_hierarchy AS activity_snapshot_hierarchy
     ON activity_final.dim_crm_user_id = activity_snapshot_hierarchy.dim_crm_user_id
       AND activity_final.activity_date = activity_snapshot_hierarchy.snapshot_date
@@ -697,6 +701,8 @@ final AS (
     NULL                                                           AS is_defaulted_trial,
     NULL                                                           AS lead_source,
     NULL                                                           AS lead_status,
+    NULL                                                           AS country_base,
+    NULL                                                           AS country_name,
     NULL                                                           AS bizible_mql_form_url,
     NULL                                                           AS bizible_mql_ad_campaign_name,
     NULL                                                           AS bizible_mql_marketing_channel,

@@ -1,53 +1,7 @@
 version: 2
 
 models:
-  - name: wk_sales_clari_net_arr_forecast
-    description: Forecast table combining the different API sub-payloads together
-    columns:
-      - name: forecast_id
-        data_tests:
-          - not_null
-      - name: user_full_name
-        data_tests:
-          - not_null
-      - name: user_email
-        data_tests:
-          - not_null
-      - name: crm_user_id
-        data_tests:
-          - not_null
-      - name: sales_team_role
-        data_tests:
-          - not_null
-      - name: parent_role
-      - name: fiscal_quarter
-        data_tests:
-          - not_null
-      - name: field_name
-        data_tests:
-          - not_null
-      - name: week_number
-        data_tests:
-          - not_null
-      - name: week_start_date
-        data_tests:
-          - not_null
-      - name: week_end_date
-        data_tests:
-          - not_null
-      - name: field_type
-        data_tests:
-          - not_null
-      - name: forecast_value
-      - name: is_updated
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - forecast_id
-            - fiscal_quarter
-            - week_start_date
-            - crm_user_id
-            - field_name
+
   - name: wk_rpt_crm_opportunity_reduced
     description: a table with reduced column list from mart_crm_opportunity that is used for testing entitlement tables for Tableau
     columns:

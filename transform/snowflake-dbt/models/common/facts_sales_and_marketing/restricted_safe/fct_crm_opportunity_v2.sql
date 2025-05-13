@@ -98,8 +98,8 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_role_level_5_id') }}            AS dim_crm_account_user_role_level_5_id,
     /*
     For historical attribution and reporting consistency, use the sales hierarchy from:
-    - Account owner's hierarchy for closed prep_crm_opportunity from previous fiscal years
-    - Opportunity owner's stamped hierarchy for prep_crm_opportunity from current fiscal year
+    - Account owner's hierarchy for closed opportunities from previous fiscal years
+    - Opportunity owner's stamped hierarchy for opportunities from current fiscal year
     
     This ensures proper attribution as sales territories and account ownership may change over time.
     */

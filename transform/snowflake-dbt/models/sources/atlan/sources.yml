@@ -2,9 +2,9 @@ version: 2
 
 sources:
   - name: atlan
-    database: '{{ env_var("GITLAB_ATLAN_USAGE_DATA") }}'
-    schema: customer_usage
-    loader: airflow
+    database: GITLAB_ATLAN_USAGE_DATA
+    schema: CUSTOMER_USAGE
+    # loader: airflow
     # loaded_at_field: _sdc_batched_at
 
     quoting:

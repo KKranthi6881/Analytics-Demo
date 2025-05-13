@@ -7,7 +7,7 @@ mart_behavior_structured_event_ai_gateway_flattened table. The table also includ
 metrics for all events from the mart_behavior_structured_event table.
 
 IMPORTANT DATA TIMELINE NOTES:
-1. All behavior event data exists since 2024-03-15
+1. All behavior event data exists since 2021-03-15
 2. Code suggestion data exists only since 2024-08-03
 3. The code suggestion event data underwent a significant change on 2024-11-12. Prior to this date,
   a single 'request_code_suggestions' action was used. After this date, the team split this

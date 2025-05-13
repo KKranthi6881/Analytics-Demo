@@ -101,6 +101,7 @@ final AS (
     SUM(positive_open_net_arr_in_snapshot_quarter)                     AS positive_open_net_arr_in_snapshot_quarter,
     SUM(closed_deals_in_snapshot_quarter)                              AS closed_deals_in_snapshot_quarter,
     SUM(closed_net_arr_in_snapshot_quarter)                            AS closed_net_arr_in_snapshot_quarter,
+    SUM(booked_ps_value_in_snapshot_quarter)                           AS booked_ps_value_in_snapshot_quarter, 
 
     SUM(first_order_open_1plus_saos_in_snapshot_quarter)               AS first_order_open_1plus_saos_in_snapshot_quarter,
     SUM(first_order_open_3plus_saos_in_snapshot_quarter)               AS first_order_open_3plus_saos_in_snapshot_quarter,

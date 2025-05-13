@@ -205,6 +205,7 @@
       we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats.
       */
       IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)      AS duo_amazon_q_assigned_seats,
+      raw_usage_data_payload:settings.duo_core_features_enabled::BOOLEAN               AS is_duo_core_features_enabled,
       IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
       CASE
         WHEN combined_ping.hostname ILIKE 'staging.%'
@@ -221,7 +222,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2022-03-17",
-    updated_date="2025-04-16"
+    updated_date="2025-05-06"
 ) }}

@@ -76,6 +76,7 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS reporting_date,
     dim_installation_id,
+    is_duo_core_features_enabled,
     duo_pro_purchased_seats                  AS duo_pro_license_users_service_ping,
     duo_pro_assigned_seats                   AS duo_pro_billable_users_service_ping,
     duo_enterprise_purchased_seats           AS duo_enterprise_license_users_service_ping,
@@ -84,14 +85,15 @@ service_ping_base AS (
     duo_amazon_q_assigned_seats              AS duo_amazon_q_billable_users_service_ping
   FROM fct_ping_instance
   WHERE dim_installation_id IS NOT NULL
-    AND (
-      duo_pro_purchased_seats IS NOT NULL
-      OR duo_pro_assigned_seats IS NOT NULL
-      OR duo_enterprise_purchased_seats IS NOT NULL
-      OR duo_enterprise_assigned_seats IS NOT NULL
-      OR duo_amazon_q_purchased_seats IS NOT NULL
-      OR duo_amazon_q_assigned_seats IS NOT NULL
-    )
+    AND COALESCE(
+      duo_pro_purchased_seats,
+      duo_pro_assigned_seats,
+      duo_enterprise_purchased_seats,
+      duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats,
+      is_duo_core_features_enabled
+    ) IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       ping_created_at::DATE,

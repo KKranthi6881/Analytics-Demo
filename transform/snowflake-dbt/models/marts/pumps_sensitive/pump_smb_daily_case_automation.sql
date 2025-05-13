@@ -634,7 +634,14 @@ case_output AS (
   FROM distinct_cases
   LEFT JOIN prep_crm_case
     ON distinct_cases.account_id = prep_crm_case.dim_crm_account_id
-      AND distinct_cases.case_subject = prep_crm_case.subject
+      AND (
+        distinct_cases.case_subject = prep_crm_case.subject
+      OR (
+        -- The distinct_cases subject equals the prep_crm_case subject without the advocate tag
+        lower(distinct_cases.case_subjec) = 
+          TRIM(REGEXP_REPLACE(LOWER(prep_crm_case.subject), '\\s*#advocate(s)?\\s*$', ''))
+        )
+        )
   WHERE prep_crm_case.dim_crm_account_id IS NULL
     AND distinct_cases.case_subject NOT LIKE '%2023%'
     AND distinct_cases.case_subject NOT LIKE '%2024%'

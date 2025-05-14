@@ -467,16 +467,16 @@ joined AS (
        END                                                                                                                                   AS duo_trial_clean,
     CASE
       WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
-      WHEN duo_subscriptions_clean_new IS NOT NULL AND duo_trial_clean_new IS NOT NULL THEN duo_subscriptions_clean_new || ', ' || duo_trial_clean_new
-      WHEN duo_subscriptions_clean_new IS NOT NULL THEN duo_subscriptions_clean_new
-      WHEN duo_trial_clean_new IS NOT NULL THEN duo_trial_clean_new
+      WHEN duo_subscriptions_clean IS NOT NULL AND duo_trial_clean IS NOT NULL THEN duo_subscriptions_clean || ', ' || duo_trial_clean
+      WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
+      WHEN duo_trial_clean IS NOT NULL THEN duo_trial_clean
       WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'  --Discuss how to handle this
       ELSE 'None'
     END                                                                                                                                     AS enabled_by_duo_add_on_detail,
     CASE
       WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
-      WHEN duo_subscriptions_clean_new IS NOT NULL THEN 'Duo Subscription'
-      WHEN duo_trial_clean_new IS NOT NULL THEN 'Duo Trial'
+      WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
+      WHEN duo_trial_clean IS NOT NULL THEN 'Duo Trial'
       WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'  --Discuss how to handle this
       ELSE 'None'
     END                                                                                                                                      AS enabled_by_duo_add_on, 
@@ -490,8 +490,8 @@ joined AS (
       WHEN feature_enablement_type = 'duo_pro' THEN 'Duo Pro'
       WHEN feature_enablement_type = 'duo_enterprise' THEN 'Duo Enterprise'
       WHEN feature_enablement_type = 'duo_with_amazon_q' THEN 'Duo with Amazon Q'
-      WHEN duo_subscriptions_clean_new IS NOT NULL THEN REPLACE(duo_subscriptions_clean_new, ' Subscription', '')
-      WHEN duo_trial_clean_new IS NOT NULL THEN REPLACE(duo_trial_clean_new, ' Trial', '')
+      WHEN duo_subscriptions_clean IS NOT NULL THEN REPLACE(duo_subscriptions_clean, ' Subscription', '')
+      WHEN duo_trial_clean IS NOT NULL THEN REPLACE(duo_trial_clean, ' Trial', '')
       ELSE 'None'
     END                                                                                                                                     AS enabled_by_duo_category --enablement does not indicate the presence of a subscription or trial by default
   FROM flattened_with_installation_id

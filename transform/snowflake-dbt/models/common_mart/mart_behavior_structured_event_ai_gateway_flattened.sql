@@ -23,17 +23,17 @@
 
 prep_namespace_order_trial AS (
 
-  SELECT 
+  SELECT
     trial_type,
-    order_start_date, 
+    order_start_date,
     dim_namespace_id,
     CASE
       WHEN prep_namespace_order_trial.trial_type = 2
         THEN 'Duo Pro Trial'
       WHEN prep_namespace_order_trial.trial_type IN (3, 5, 6)
         THEN 'Duo Enterprise Trial'
-    END                                              AS product_rate_plan_category_general
-  FROM {{ref('prep_namespace_order_trial')}}
+    END AS product_rate_plan_category_general
+  FROM {{ ref('prep_namespace_order_trial') }}
 
 ),
 
@@ -331,6 +331,7 @@ joined AS (
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
     flattened_with_installation_id.app_id,
+    flattened_with_installation_id.deployment_type,
 
     -- standard context attributes
     flattened_with_installation_id.contexts,
@@ -479,13 +480,14 @@ joined AS (
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
+      AND flattened_with_installation_id.deployment_type = 'GitLab.com'
   LEFT JOIN dim_app_release_major_minor
     ON flattened_with_installation_id.major_minor_version = dim_app_release_major_minor.major_minor_version
   LEFT JOIN namespace_subscription
-    ON flattened_with_installation_id.enabled_by_namespace_id = namespace_subscription.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = namespace_subscription.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = namespace_subscription.date_actual
   LEFT JOIN add_on_namespace_sub_product
-    ON flattened_with_installation_id.enabled_by_namespace_id = add_on_namespace_sub_product.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = add_on_namespace_sub_product.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = add_on_namespace_sub_product.date_actual
   LEFT JOIN installation_subscription
     ON flattened_with_installation_id.dim_installation_id = installation_subscription.dim_installation_id
@@ -494,14 +496,14 @@ joined AS (
     ON flattened_with_installation_id.dim_installation_id = add_on_installation_sub_product.dim_installation_id
       AND flattened_with_installation_id.behavior_date = add_on_installation_sub_product.date_actual
   LEFT JOIN dotcom_duo_trials
-    ON flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = dotcom_duo_trials.dim_namespace_id
       AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.earliest_trial_start_date
       AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
       AND flattened_with_installation_id.behavior_date = add_on_sm_trial.date_actual
   LEFT JOIN paid_duo_namespace
-    ON flattened_with_installation_id.enabled_by_namespace_id = paid_duo_namespace.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = paid_duo_namespace.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = paid_duo_namespace.date_actual
   LEFT JOIN paid_duo_installation
     ON flattened_with_installation_id.dim_installation_id = paid_duo_installation.dim_installation_id

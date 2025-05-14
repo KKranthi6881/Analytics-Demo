@@ -22,6 +22,7 @@ WITH redis_clicks AS (
   FROM {{ ref('fct_behavior_structured_event') }}
   WHERE has_gitlab_service_ping_context = TRUE
   AND is_staging_event = FALSE
+  AND deployment_type = 'GitLab.com'
   AND behavior_at >= '2022-11-01' -- no events added to SP context before Nov 2022
 
   {% if is_incremental() %}

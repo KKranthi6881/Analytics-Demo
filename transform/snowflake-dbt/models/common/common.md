@@ -122,7 +122,7 @@ Model for all dimensional opportunity columns from salesforce opportunity object
 
 
 {% docs dim_crm_opportunity_deal %}
-Contains information on sales opportunities related to deal size and category.
+Contains information on sales opportunities related to deal size and category, creating a dimension table with unique combinations of CRM opportunity deal fields.
 
 {% enddocs %}
 
@@ -139,13 +139,11 @@ This table serves as a reference for opportunity attributes to provide additiona
 
 {% docs dim_crm_opportunity_partner %}
 
-Contains information about partners that assisted in either bringing in or closing an opportunity.
-
+Contains information about partners that assisted in either bringing in or closing an opportunity, creating a dimension table with unique combinations of CRM opportunity partner fields.
 {% enddocs %}
 
 {% docs dim_crm_opportunity_source_and_path %}
-Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source.
-
+Contains columns for opportunities indicating where the opportunity came from in terms of campaign and source, creating a dimension table with unique combinations of CRM opportunity source and path fields.
 {% enddocs %}
 
 {% docs dim_crm_person %}
@@ -1818,74 +1816,6 @@ This model only includes structured events implemented for experiments. Experime
 
 {% enddocs %}
 
-{% docs fct_behavior_structured_event_without_assignment %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
-{% docs fct_behavior_structured_event_without_assignment_190 %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events** for the **last 190 days**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model only includes structured events for the last 190 days
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
-{% docs fct_behavior_structured_event_without_assignment_400 %}
-
-**Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events **excluding assignment events** for the **last 400 days**. Assignment events are events that signifies a user was enrolled into an Experiment.
-
-**Data Grain:** behavior_structured_event_pk
-
-This ID is generated using event_id from [prep_snowplow_unnested_events_all](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.prep_snowplow_unnested_events_all).
-
-**Filters Applied to Model:**
-
-- This model only includes structured events for the last 400 days
-- This model excludes assignment events (`event_action = 'assignment'`)
-
-**Tips for use:**
-
-- Join this model to `dim_behavior_event` using `dim_behavior_event_sk` in order to filter the fact on event_action, event_category, etc.
-- Join this model to `dim_behavior_website_page` using `dim_behavior_website_page_sk` in order to pull in information about the page URL
-- Join this model to `dim_behavior_website_page` using `dim_behavior_referrer_page_sk` in order to pull in information about the referring URL
-- Join this model to `dim_behavior_operating_system` using `dim_behavior_operating_system_sk` in order to pull in information about the user OS
-- Join this model to `dim_behavior_browser` using `dim_behavior_browser_sk` in  order to pull in information about the user browser
-
-{% enddocs %}
-
 {% docs fct_behavior_structured_event_redis_hll_counters %}
 
 **Description:** Derived fact table containing quantitative data for both staging and non-staging snowplow structured events related to redis hll metrics.
@@ -1922,9 +1852,9 @@ The model ties out 100% to mart_arr with the below 3 exceptions:
 
 1. The model removes subscriptions with data quality problems in the subscription_name_slugify field that is used for the subscription lineage. These were 5 subscriptions at the time of model creation and they do not have a material impact on the model insights.
 
-1. The model removes Storage product charges. The model is intended to focus on the paid plan tiers only.
+2. The model removes Storage product charges. The model is intended to focus on the paid plan tiers only.
 
-1. At the time of model creation, there were 23 subscriptions that were part of lineages where subscriptions in the lineage roll up to different Salesforce ultimate parent accounts. All of the ARR for these subscriptions is in the model; however, the model rolls up the ARR for these subscriptions to the ultimate parent account of the oldest subscription in the lineage. This results in these 23 parent accounts not tieing out 100% to mart_arr.
+3. At the time of model creation, there were 23 subscriptions that were part of lineages where subscriptions in the lineage roll up to different Salesforce ultimate parent accounts. All of the ARR for these subscriptions is in the model; however, the model rolls up the ARR for these subscriptions to the ultimate parent account of the oldest subscription in the lineage. This results in these 23 parent accounts not tieing out 100% to mart_arr.
 
 Model Caveat:
 

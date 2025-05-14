@@ -61,9 +61,7 @@ code_suggestions_context AS (
     AND app_id IN (
       'gitlab_ai_gateway', 
       'gitlab_ide_extension',
-      'gitlab_ai_gateway_sm', 
       'gitlab_ide_extension_sm',
-      'gitlab_ai_gateway_dedicated', 
       'gitlab_ide_extension_dedicated'
     ) --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')

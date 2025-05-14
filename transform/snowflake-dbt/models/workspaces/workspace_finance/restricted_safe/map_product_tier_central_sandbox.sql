@@ -205,10 +205,10 @@ WITH zuora_central_sandbox_product AS (
           THEN product_tier_legacy
         WHEN product_tier_active LIKE ANY (
                                             '%Legacy%',
-                                            NULL,
                                             '',
                                             '%None%'
-                                          ) 
+                                          )
+            OR product_tier_active IS NULL
           THEN product_tier_legacy
         WHEN effective_end_date < CURRENT_TIMESTAMP 
           THEN product_tier_legacy
@@ -226,9 +226,9 @@ WITH zuora_central_sandbox_product AS (
         THEN product_delivery_type_legacy
         WHEN product_tier_active LIKE ANY (
                                             '%Legacy%',
-                                            NULL,
                                             ''
-                                          ) 
+                                          )
+            OR product_tier_active IS NULL
           THEN product_delivery_type_legacy
         WHEN product_tier_historical LIKE '%Not Applicable%' AND  product_delivery_type_active LIKE '%None%' 
           THEN product_delivery_type_legacy
@@ -248,9 +248,9 @@ WITH zuora_central_sandbox_product AS (
         THEN product_deployment_type_legacy
         WHEN product_tier_active LIKE ANY (
                                             '%Legacy%',
-                                            NULL,
                                             ''
-                                          ) 
+                                          )
+            OR product_tier_active IS NULL
           THEN product_deployment_type_legacy
         WHEN product_tier_historical LIKE '%Not Applicable%' AND  product_deployment_type_active LIKE '%None%' 
           THEN product_deployment_type_legacy
@@ -270,7 +270,7 @@ WITH zuora_central_sandbox_product AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@snalamaru",
+    updated_by="@chrissharp",
     created_date="2022-03-31",
-    updated_date="2024-04-10"
+    updated_date="2025-05-12"
 ) }}

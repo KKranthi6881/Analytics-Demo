@@ -55,8 +55,9 @@ namespace_and_plan AS ( -- Finds the monthly plan name associated with the names
         plan_was_paid_at_event_date
     FROM {{ ref('mart_event_namespace_daily' )}}
     WHERE namespace_is_internal = FALSE
-        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 4
+        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 14
         AND is_umau = TRUE -- Ensure a minimum-level of activity on the namespace
+        AND namespace_is_internal = FALSE
     -- Finds the latest record per month
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY event_calendar_month, dim_ultimate_parent_namespace_id 
@@ -173,8 +174,7 @@ self_managed AS ( -- ties all self-managed data together
         ON dim_crm_account.dim_crm_account_id = ping.dim_crm_account_id
     LEFT JOIN {{ ref('dim_subscription' )}} 
         ON dim_subscription.dim_subscription_id = latest_subscription_id
-    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 4
-        AND major_minor_version_id >= 1304
+    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 14
         AND is_internal = FALSE
         AND monthly_metric_value > 0
         AND umau_value > 0
@@ -201,6 +201,6 @@ FROM unioned
     cte_ref="final",
     created_by="@dpeterson1",
     updated_by="@dpeterson1",
-    created_date="2025-05-09",
-    updated_date="2025-05-09"
+    created_date="2025-05-14",
+    updated_date="2025-05-14"
 ) }}

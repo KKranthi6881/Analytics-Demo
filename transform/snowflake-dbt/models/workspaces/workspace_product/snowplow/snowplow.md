@@ -19,6 +19,8 @@ The metrics are segmented in these ways:
 1. All behavior events (total_all_events, peak_all_events_per_second)
 2. All code suggestion events (total_code_suggestion_events, peak_code_suggestion_events_per_second)
 3. Generate code events (request_generate_code_events, peak_generate_code_events_per_second)
-4. Complete code events (request_complete_code_events, peak_complete_code_events_per_second)RetryClaude can make mistakes. Please double-check responses.
+4. Complete code events (request_complete_code_events, peak_complete_code_events_per_second)
+
+Note that after 2024-11-12, 'request_complete_code_events' + 'request_generate_code_events' should be equal to 'total_code_suggestion_events', as these two event types replaced the original 'request_code_suggestions' action
 
 {% enddocs %}

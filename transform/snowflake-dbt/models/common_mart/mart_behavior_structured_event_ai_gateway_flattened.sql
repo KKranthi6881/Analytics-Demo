@@ -456,30 +456,44 @@ joined AS (
       ELSE ARRAY_TO_STRING(enabled_by_product_tier_names_at_event_time, ', ')
     END                                                                                                                                      AS enabled_by_product_tier,
     CASE
-      WHEN feature_enablement_type = 'duo_pro' THEN 'Duo Pro Subscription'
-      WHEN feature_enablement_type = 'duo_enterprise' THEN 'Duo Enterprise Subscription'
-      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
-      WHEN feature_enablement_type = 'duo_with_amazon_q' THEN 'Duo with Amazon Q Subscription'
-      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
       WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
+      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
       WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Subscription'
       END                                                                                                                                    AS duo_subscriptions_clean,
     CASE
-      WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
-      ELSE 'None'
-    END                                                                                                                                      AS enabled_by_duo_add_on_detail,
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Trial'
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Trial'
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Trial'
+       END                                                                                                                                   AS duo_trial_clean,
     CASE
-      WHEN duo_subscriptions_clean LIKE '%Subscription%' THEN 'Duo Subscription'
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
-      WHEN duo_subscriptions_clean = 'Duo Core' THEN 'Duo Core'
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
+      WHEN duo_subscriptions_clean_new IS NOT NULL AND duo_trial_clean_new IS NOT NULL THEN duo_subscriptions_clean_new || ', ' || duo_trial_clean_new
+      WHEN duo_subscriptions_clean_new IS NOT NULL THEN duo_subscriptions_clean_new
+      WHEN duo_trial_clean_new IS NOT NULL THEN duo_trial_clean_new
+      WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'  --Discuss how to handle this
       ELSE 'None'
-    END                                                                                                                                      AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
+    END                                                                                                                                     AS enabled_by_duo_add_on_detail,
+    CASE
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
+      WHEN duo_subscriptions_clean_new IS NOT NULL THEN 'Duo Subscription'
+      WHEN duo_trial_clean_new IS NOT NULL THEN 'Duo Trial'
+      WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'  --Discuss how to handle this
+      ELSE 'None'
+    END                                                                                                                                      AS enabled_by_duo_add_on, 
     -- returning usage prep calculations below
     -- Using standard methodology to identify internal usage
-    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on NOT IN ('Duo Subscription', 'Duo Trial') THEN TRUE -- enabled_by_duo_add_on NOT IN ('Duo Subscription', 'Duo Trial') is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
-      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on IN ('Duo Subscription', 'Duo Trial') THEN FALSE END
-      AS is_internal_usage_any
+    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND duo_subscriptions_clean IS NULL THEN TRUE -- excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription
+      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR duo_subscriptions_clean IS NOT NULL THEN FALSE END 
+      AS is_internal_usage_any,
+    CASE
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
+      WHEN feature_enablement_type = 'duo_pro' THEN 'Duo Pro'
+      WHEN feature_enablement_type = 'duo_enterprise' THEN 'Duo Enterprise'
+      WHEN feature_enablement_type = 'duo_with_amazon_q' THEN 'Duo with Amazon Q'
+      WHEN duo_subscriptions_clean_new IS NOT NULL THEN REPLACE(duo_subscriptions_clean_new, ' Subscription', '')
+      WHEN duo_trial_clean_new IS NOT NULL THEN REPLACE(duo_trial_clean_new, ' Trial', '')
+      ELSE 'None'
+    END                                                                                                                                     AS enabled_by_duo_category --enablement does not indicate the presence of a subscription or trial by default
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id

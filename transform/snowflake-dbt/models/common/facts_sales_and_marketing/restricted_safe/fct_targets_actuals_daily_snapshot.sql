@@ -56,7 +56,7 @@ daily_actuals AS (
     SUM(open_1plus_net_arr_in_snapshot_quarter)                                                          AS open_1plus_net_arr_in_snapshot_quarter,
     SUM(open_3plus_net_arr_in_snapshot_quarter)                                                          AS open_3plus_net_arr_in_snapshot_quarter,
     SUM(open_4plus_net_arr_in_snapshot_quarter)                                                          AS open_4plus_net_arr_in_snapshot_quarter,
-    SUM(created_arr_in_snapshot_quarter)                                                                 AS created_arr_in_snapshot_quarter
+    SUM(created_arr_in_snapshot_quarter)                                                                 AS created_arr_in_snapshot_quarter,
     SUM(first_order_booked_deals_in_snapshot_quarter)                                                    AS first_order_booked_deals_in_snapshot_quarter,
     SUM(booked_ps_value_in_snapshot_quarter)                                                             AS booked_ps_value_in_snapshot_quarter
   FROM actuals

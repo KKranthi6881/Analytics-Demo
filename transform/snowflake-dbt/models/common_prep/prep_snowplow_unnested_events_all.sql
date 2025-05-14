@@ -5,7 +5,7 @@
   })
 }}
 
--- depends_on: {{ ref('snowplow_unnested_events') }}
+-- depends_on: {{ ref('snowplow_unnested_events') }} 
 
 WITH unioned_view AS (
 

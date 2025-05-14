@@ -293,7 +293,7 @@ models:
           - not_null
           - unique
       - name: product_rate_plan_id
-        description: Unique identifier for each product rate plan.
+        description: Unique identifier for each product rate plan. It is not unique in this model as one product_rate_plan_id could be associated with several product_rate_plan_charge_id.
         data_type: varchar
       - name: product_rate_plan_charge_name
         description: The name of the product rate plan charge.

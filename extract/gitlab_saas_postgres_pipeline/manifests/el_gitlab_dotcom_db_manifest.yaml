@@ -3270,6 +3270,8 @@ tables:
       , use_new_navigation
       , early_access_program_participant
       , text_editor_type
+      , merge_request_dashboard_list_type
+      , keyboard_shortcuts_enabled
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

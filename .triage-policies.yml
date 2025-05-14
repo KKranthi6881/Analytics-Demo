@@ -137,8 +137,7 @@ resource_rules:
             - At least one `workflow::` label  
           labels:
             - clean-up::close
-          actions:
-            status: close
+          status: close
 
 
       - name: Remove warnings from properly labeled issues

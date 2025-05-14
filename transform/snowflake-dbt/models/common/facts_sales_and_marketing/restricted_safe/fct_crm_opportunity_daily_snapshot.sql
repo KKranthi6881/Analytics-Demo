@@ -445,7 +445,7 @@ final AS (
     prep_crm_opportunity.is_stage_4_plus,
     prep_crm_opportunity.is_lost,
     prep_crm_opportunity.is_renewal,
-    prep_crm_opportunity.is_decommissed,
+    prep_crm_opportunity.is_decommissioned,
     prep_crm_opportunity.is_sao,
     prep_crm_opportunity.is_sdr_sao,
     prep_crm_opportunity.is_net_arr_closed_deal,
@@ -547,6 +547,7 @@ final AS (
     prep_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_deals_in_snapshot_quarter,
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.booked_ps_value_in_snapshot_quarter,
 
     prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
     prep_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,

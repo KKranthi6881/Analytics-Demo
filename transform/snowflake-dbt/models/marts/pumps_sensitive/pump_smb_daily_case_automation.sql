@@ -638,7 +638,7 @@ case_output AS (
         distinct_cases.case_subject = prep_crm_case.subject
       OR (
         -- The distinct_cases subject equals the prep_crm_case subject without the advocate tag
-        lower(distinct_cases.case_subjec) = 
+        lower(distinct_cases.case_subject) = 
           TRIM(REGEXP_REPLACE(LOWER(prep_crm_case.subject), '\\s*#advocate(s)?\\s*$', ''))
         )
         )

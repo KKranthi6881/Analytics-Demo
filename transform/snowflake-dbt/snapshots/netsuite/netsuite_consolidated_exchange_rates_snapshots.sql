@@ -12,6 +12,7 @@
                         'current_rate',
                         'date_deleted',
                         'from_subsidiary_id',
+                        '_fivetran_deleted',
                         'historical_budget_rate',
                         'historical_rate',
                         'to_subsidiary_id',

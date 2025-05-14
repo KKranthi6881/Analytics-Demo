@@ -470,14 +470,12 @@ joined AS (
       WHEN duo_subscriptions_clean IS NOT NULL AND duo_trial_clean IS NOT NULL THEN duo_subscriptions_clean || ', ' || duo_trial_clean
       WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
       WHEN duo_trial_clean IS NOT NULL THEN duo_trial_clean
-      WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'
       ELSE 'None'
     END                                                                                                                                     AS enabled_by_duo_add_on_detail,
     CASE
       WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
       WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
       WHEN duo_trial_clean IS NOT NULL THEN 'Duo Trial'
-      WHEN feature_enablement_type IN ('duo_pro', 'duo_enterprise') THEN 'Other'
       ELSE 'None'
     END                                                                                                                                      AS enabled_by_duo_add_on, 
     -- returning usage prep calculations below

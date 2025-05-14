@@ -1,5 +1,6 @@
 {{ config(
-    materialized="table",
+    materialized="incremental",
+    unique_key="behavior_date",
     tags=["product", "mnpi_exception"]
 ) }}
 
@@ -12,6 +13,9 @@ WITH code_suggestion_events AS (
   FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
   WHERE feature_category = 'code_suggestions'
     AND app_id = 'gitlab_ai_gateway'
+    {% if is_incremental() %}
+    AND behavior_at::DATE > (SELECT MAX(behavior_date) FROM {{ this }})
+    {% endif %}
 ),
 
 all_events_pre_aggregated AS (
@@ -20,6 +24,9 @@ all_events_pre_aggregated AS (
     DATE_TRUNC('second', behavior_at) AS event_second,
     COUNT(*) AS events_count
   FROM {{ ref('mart_behavior_structured_event') }}
+  {% if is_incremental() %}
+  WHERE behavior_at::DATE > (SELECT MAX(behavior_date) FROM {{ this }})
+  {% endif %}
   GROUP BY 1, 2
 ),
 

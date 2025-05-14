@@ -505,6 +505,12 @@ models:
       data_tests:
       - not_null
       - unique
+- name: sheetload_instance_classification_university_oss
+  description: Meta data to mark if an instance is likely a university or open source project
+  columns:
+    - name: domain
+      data_tests:
+      - not_null
 - name: sheetload_sales_funnel_targets_matrix_source
   description: Sales funnel target matrix source data
   columns:

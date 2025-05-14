@@ -137,6 +137,10 @@ sheets:
     owner: '@pempey'
     tabs:
       - hiring_manager_survey_responses
+  - name: instance_classification_university_oss
+    owner: '@lmai'
+    tabs:
+      - classification
   - name: job_roles_prior_to_2020_02
     owner: '@pluthra'
     tabs:

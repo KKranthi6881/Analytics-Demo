@@ -145,7 +145,6 @@ SELECT
   joined.dim_product_tier_id,
 
   joined.assignable_feature_set,
-  joined.assignable_feature_set_clean,
   joined.product_deployment_type,
   joined.product_tier_name,
   joined.product_delivery_type,

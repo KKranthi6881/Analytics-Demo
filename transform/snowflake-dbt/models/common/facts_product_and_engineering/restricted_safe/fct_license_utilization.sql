@@ -424,7 +424,6 @@ SELECT
   prep_subscription.dim_subscription_id_original,
   prep_subscription.dim_crm_account_id,
   joined.assignable_feature_set                                                         AS assignable_feature_set,
-  UPPER(REPLACE(assignable_feature_set,' ', '_'))                                       AS assignable_feature_set_clean,
   joined.dim_product_tier_id,
   joined.product_deployment_type,
   joined.license_users_source,

@@ -14,16 +14,16 @@ WITH pivoted AS (
     is_duo_pro_trial,
     is_duo_enterprise_trial,
     {{ dbt_utils.pivot(
-          'assignable_feature_set_clean', 
-          dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
+          "UPPER(REPLACE(assignable_feature_set,' ', '_'))", 
+          dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
           agg='sum',
           then_value='license_users',
           else_value="NULL",
           suffix='_LICENSE_USERS'
       ) }},
     {{ dbt_utils.pivot(
-          'assignable_feature_set_clean', 
-          dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column='assignable_feature_set_clean', where="assignable_feature_set IS NOT NULL"),
+          "UPPER(REPLACE(assignable_feature_set,' ', '_'))", 
+          dbt_utils.get_column_values(ref('mart_license_utilization_daily'),column="UPPER(REPLACE(assignable_feature_set,' ', '_'))", where="assignable_feature_set IS NOT NULL"),
           agg='sum',
           then_value='billable_users',
           else_value="NULL",
@@ -35,7 +35,7 @@ WITH pivoted AS (
 )
 SELECT *
 FROM pivoted
-WHERE duo_pro_license_users != 0
-  OR duo_enterprise_license_users != 0
-  OR duo_with_amazon_q_license_users != 0
-  OR enterprise_agile_planning_license_users !=0
+WHERE duo_pro_license_users IS NOT NULL
+  OR duo_enterprise_license_users IS NOT NULL
+  OR duo_with_amazon_q_license_users IS NOT NULL
+  OR enterprise_agile_planning_license_users IS NOT NULL

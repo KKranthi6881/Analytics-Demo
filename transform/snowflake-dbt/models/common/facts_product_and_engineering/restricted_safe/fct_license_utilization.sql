@@ -9,13 +9,14 @@
     ('prep_add_on_assignment_license_billable_user', 'prep_add_on_assignment_license_billable_user'),
     ('gitlab_dotcom_gitlab_subscriptions', 'gitlab_dotcom_gitlab_subscriptions'),
     ('map_namespace_subscription_product', 'map_namespace_subscription_product'),
-    ('prep_date', 'prep_date')
+    ('prep_date', 'prep_date'),
+    ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base')
 
 ])}},
 
-zuora_base AS (
+prep_charge_mrr_daily_base AS (
 
--- Only licence users are avaiable from zuora
+-- Only license users are avaiable from zuora
 
   SELECT
     prep_charge_mrr_daily.date_actual::DATE                                                                                                            AS report_date,
@@ -41,6 +42,26 @@ zuora_base AS (
 
 ), 
 
+zuora_base AS (
+
+  SELECT *
+  FROM prep_charge_mrr_daily_base
+  UNION ALL
+  SELECT
+    report_date,
+    dim_subscription_id,
+    dim_subscription_id_original,
+    dim_namespace_id,
+    dim_installation_id,
+    product_deployment_type,
+    dim_product_tier_id,
+    'Duo Core'                    AS assignable_feature_set,
+    license_users
+  FROM prep_charge_mrr_daily_base
+  WHERE prep_charge_mrr_daily_base.assignable_feature_set = 'GitLab'
+
+), 
+
 seat_link AS (
 
     SELECT
@@ -60,7 +81,6 @@ seat_link AS (
       customers_db_license_seat_links_source.updated_at,
       customers_db_license_seat_links_source.active_user_count,
       customers_db_license_seat_links_source.license_user_count,
-      customers_db_license_seat_links_source.max_historical_user_count,
       customers_db_license_seat_links_source.add_on_metrics_user_count
     FROM customers_db_license_seat_links_source
     INNER JOIN prep_order
@@ -75,7 +95,7 @@ seat_link AS (
 
 ), 
 
-add_on_records AS (
+add_on_records_seat_link AS (
 
   SELECT
     seat_link.dim_installation_id,
@@ -101,44 +121,67 @@ add_on_records AS (
       ELSE TRIM(unnest.value['add_on_type'], '"')
     END                                                                 AS assignable_feature_set,
     unnest.value['assigned_seats']                                      AS active_user_count,
-    unnest.value['purchased_seats']                                     AS license_user_count,
-    NULL                                                                AS max_historical_user_count
+    unnest.value['purchased_seats']                                     AS license_user_count
   FROM seat_link
   LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(seat_link.add_on_metrics_user_count), OUTER => FALSE) AS unnest
 
 ), 
 
-base_tier_records AS (
+base_tier_records_seat_link AS (
 
   SELECT
-    dim_installation_id,
-    dim_subscription_id,
-    dim_subscription_id_original,
-    subscription_name,
-    host_name,
-    dim_host_id,
-    dim_instance_id,
-    dim_product_tier_id,
-    product_delivery_type,
-    product_deployment_type,
-    report_date,
-    created_at,
-    updated_at,
+    seat_link.dim_installation_id,
+    seat_link.dim_subscription_id,
+    seat_link.dim_subscription_id_original,
+    seat_link.subscription_name,
+    seat_link.host_name,
+    seat_link.dim_host_id,
+    seat_link.dim_instance_id,
+    seat_link.dim_product_tier_id,
+    seat_link.product_delivery_type,
+    seat_link.product_deployment_type,
+    seat_link.report_date,
+    seat_link.created_at,
+    seat_link.updated_at,
     'GitLab'                AS assignable_feature_set,
-    active_user_count,
-    license_user_count,
-    max_historical_user_count
+    seat_link.active_user_count,
+    seat_link.license_user_count
   FROM seat_link
+
+), duo_core_records_seat_link AS (
+
+  SELECT
+    seat_link.dim_installation_id,
+    seat_link.dim_subscription_id,
+    seat_link.dim_subscription_id_original,
+    seat_link.subscription_name,
+    seat_link.host_name,
+    seat_link.dim_host_id,
+    seat_link.dim_instance_id,
+    seat_link.dim_product_tier_id,
+    seat_link.product_delivery_type,
+    seat_link.product_deployment_type,
+    seat_link.report_date,
+    seat_link.created_at,
+    seat_link.updated_at,
+    'Duo Core'                AS assignable_feature_set,
+    seat_link.active_user_count - unnest.value['assigned_seats'] AS active_user_count,
+    seat_link.license_user_count
+  FROM seat_link
+  LEFT JOIN LATERAL FLATTEN(INPUT => PARSE_JSON(seat_link.add_on_metrics_user_count), OUTER => FALSE) AS unnest
 
 ), 
 
 unioned_seat_link AS (
 
   SELECT *
-  FROM base_tier_records
+  FROM base_tier_records_seat_link
   UNION ALL
   SELECT *
-  FROM add_on_records
+  FROM add_on_records_seat_link
+  UNION ALL
+  SELECT *
+  FROM duo_core_records_seat_link
 
 ), 
 
@@ -156,7 +199,6 @@ seat_link_base AS (
     active_user_count         AS billable_users
   FROM unioned_seat_link
   QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, assignable_feature_set ORDER BY updated_at DESC, active_user_count DESC) = 1
-
 
 ),
 
@@ -254,6 +296,25 @@ service_ping_base AS (
       OR license_user_count IS NOT NULL
     )
 
+  SELECT
+    ping_created_at::DATE                    AS report_date,
+    dim_subscription_id,
+    dim_subscription_id_original,
+    dim_installation_id,
+    dim_product_tier_id,
+    product_deployment_type,
+    'Duo Core'                               AS assignable_feature_set,
+    license_user_count                       AS license_users,
+    license_billable_users - ZEROIFNULL(duo_pro_license_seats) - ZEROIFNULL(duo_enterprise_assigned_seats) - ZEROIFNULL(duo_amazon_q_assigned_seats)  AS billable_users,
+    is_duo_core_features_enabled
+  FROM most_recent_installation_ping
+  WHERE dim_installation_id IS NOT NULL
+    AND (
+      license_billable_users IS NOT NULL
+      OR license_user_count IS NOT NULL
+    )
+    AND is_duo_core_features_enabled = TRUE
+
 ),
 
 map_subscription_namespace_product_gitlab AS (
@@ -296,9 +357,33 @@ saas_subscriptions AS (
 
 ),
 
+namespaces_with_duo_core_enabled AS (
+
+  SELECT DISTINCT
+    prep_date.date_day  AS report_date,
+    dim_namespace_id,
+    is_duo_core_features_enabled
+  FROM gitlab_dotcom_namespace_settings_snapshots_base
+  INNER JOIN prep_date
+    ON prep_date.date_day >= valid_from
+    AND (prep_date.date_day < valid_to OR valid_to IS NULL)
+  WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
+
+), installations_with_duo_core_enabled AS (
+
+  SELECT DISTINCT
+    ping_created_at::DATE  AS report_date,
+    dim_installation_id,
+    is_duo_core_features_enabled
+  FROM most_recent_installation_ping
+  WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
+
+),
+
 joined AS (
 
   SELECT DISTINCT
+
     COALESCE(
       zuora_base.report_date,
       prep_add_on_assignment_license_billable_user.report_date,
@@ -332,6 +417,12 @@ joined AS (
       service_ping_base.dim_product_tier_id,
       saas_subscriptions.dim_product_tier_id
     )::VARCHAR                                                                 AS dim_product_tier_id,
+
+    COALESCE(
+      installations_with_duo_core_enabled.is_duo_core_features_enabled,
+      namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
+      FALSE  -- Default to FALSE when not found in either source
+    )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
 
     -- License Users
     COALESCE(
@@ -413,6 +504,12 @@ joined AS (
     ON zuora_base.report_date = saas_subscriptions.report_date
       AND zuora_base.dim_namespace_id = saas_subscriptions.dim_namespace_id
       AND zuora_base.dim_subscription_id = saas_subscriptions.dim_subscription_id
+  LEFT JOIN namespaces_with_duo_core_enabled
+    ON zuora_base.reporting_date = namespaces_with_duo_core_enabled.report_date 
+      AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
+  LEFT JOIN installations_with_duo_core_enabled
+    ON zuora_base.reporting_date = installations_with_duo_core_enabled.report_date 
+      AND zuora_base.dim_installationid = installations_with_duo_core_enabled.dim_installation_id
 
 )
 

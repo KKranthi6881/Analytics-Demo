@@ -13,7 +13,7 @@ WITH source AS (
     SELECT
       created_at::TIMESTAMP                               AS created_at,
       updated_at::TIMESTAMP                               AS updated_at,
-      namespace_id::NUMBER                                AS namespace_id,
+      namespace_id::NUMBER                                AS dim_namespace_id,
       prevent_forking_outside_group::BOOLEAN              AS prevent_forking_outside_group,
       allow_mfa_for_subgroups::BOOLEAN                    AS allow_mfa_for_subgroups,
       default_branch_name::VARCHAR                        AS default_branch_name,

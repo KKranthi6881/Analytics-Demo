@@ -18,6 +18,7 @@
     ('company_person','company_person'),
     ('rally_marketing_list','rally_marketing_list'),
     ('level_up_users_source','level_up_users_source'),
+    ('mailgun_events','mailgun_events'),
     ('prep_crm_account','prep_crm_account')
 ]) }}
 
@@ -53,6 +54,7 @@
     FROM marketo_lead_source
     WHERE email IS NOT NULL 
       AND created_at IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), iterable_person AS (
 
@@ -66,8 +68,9 @@
         iterable_user_email AS email
     FROM iterable_user_history_source
     WHERE iterable_user_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY iterable_user_email ORDER BY iterable_user_updated_at DESC) = 1
 
-), crm_person AS (
+), crm_person_prep AS (
 
     SELECT
         'SFDC' AS source_system,
@@ -104,7 +107,8 @@
         zoominfo_phone_number,
         NULL AS cognism_city,
         NULL AS cognism_country,
-        NULL AS cognism_state
+        NULL AS cognism_state,
+        last_modified_date
     FROM sfdc_contact_source
     WHERE is_deleted = FALSE
       AND contact_email IS NOT NULL 
@@ -146,11 +150,18 @@
         zoominfo_phone_number,
         cognism_city,
         cognism_country,
-        cognism_state
+        cognism_state,
+        last_modified_date
     FROM sfdc_lead_source
     WHERE is_deleted = FALSE
         AND is_converted = FALSE
         AND lead_email IS NOT NULL 
+
+), crm_person AS (
+
+    SELECT *
+    FROM crm_person_prep
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY last_modified_date DESC) = 1
 
 ), commonroom_person AS (
 
@@ -164,6 +175,7 @@
         organization_name AS account_name
     FROM commonroom_community_members_source
     WHERE primary_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY primary_email ORDER BY last_activity_date DESC) = 1
 
 ), gitlab_dotcom_person AS (
 
@@ -184,7 +196,7 @@
     WHERE email IS NOT NULL
     AND email != ''
     AND state = 'active'
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY email ORDER BY created_date DESC)=1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY gitlab_dotcom_users_source.email ORDER BY gitlab_dotcom_users_source.updated_at DESC)=1
 
 ), zuora_person AS (
 
@@ -204,6 +216,7 @@
         postal_code
     FROM zuora_contact_source
     WHERE work_email IS NOT NULL 
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY work_email ORDER BY updated_date DESC) = 1
 
 ), customer_dot_person AS (
 
@@ -222,6 +235,7 @@
         customer_email AS email
     FROM customers_db_customers_source
     WHERE customer_email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY customer_email ORDER BY customer_updated_at DESC) = 1
 
 ), zendesk_person AS (
 
@@ -235,6 +249,7 @@
         phone
     FROM zendesk_users_masked_source
     WHERE email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email ORDER BY updated_at DESC) = 1
 
 ), qualtrics_person AS (
 
@@ -248,6 +263,7 @@
         is_unsubscribed
     FROM qualtrics_mailing_contacts
     WHERE contact_email IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY contact_email ORDER BY mailing_list_membership_observed_at DESC) = 1
 
 ), gainsight_person AS (
 
@@ -265,6 +281,7 @@
     LEFT JOIN company_person
       ON email_log_v2.gs_company_person_id=company_person.person_id
     WHERE email_log_v2.email_id IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY email_log_v2.email_id ORDER BY company_person.modified_date DESC) = 1
 
 ), level_up_person AS (
 
@@ -281,6 +298,7 @@
         username AS email
     FROM level_up_users_source
     WHERE username IS NOT NULL
+    QUALIFY ROW_NUMBER () OVER (PARTITION BY username ORDER BY last_active_at DESC) = 1
 
 ), rally_person AS (
 
@@ -291,7 +309,20 @@
       is_opted_out
     FROM rally_marketing_list 
     
-), email_unioned_base AS (
+),
+
+mailgun_person AS (
+    SELECT
+        'Mailgun' AS source_system,
+        CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END       AS email
+    FROM mailgun_events
+),
+
+ email_unioned_base AS (
 
     SELECT DISTINCT
         email,
@@ -386,6 +417,13 @@
       source_system,
       12 AS source_rank
     FROM rally_person
+
+    UNION ALL
+    SELECT DISTINCT
+        email,
+        source_system,
+        13 AS source_rank
+    FROM mailgun_person
 
 ), email_unioned AS (
 

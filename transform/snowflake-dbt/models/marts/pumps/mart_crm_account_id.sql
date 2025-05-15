@@ -1,6 +1,31 @@
 WITH all_accounts AS (
+
   SELECT DISTINCT crm_account_id
-  FROM {{ ref('model_mart_crm_account_id') }}
+  FROM {{ ref('pte_scores_source') }}
+
+  UNION
+
+  SELECT DISTINCT crm_account_id
+  FROM {{ ref('ptc_scores_source') }}
+
+  UNION
+
+  SELECT DISTINCT crm_account_id
+  FROM {{ ref('icp_successful_accounts_scores_source') }}
+  WHERE cluster_id != 0
+        
+  UNION
+        
+  SELECT DISTINCT crm_account_id,
+  FROM {{ ref('icp_paid_accounts_scores_source') }}
+  WHERE predicted_cluster_id != 0
+    AND successful_customer_cluster_id IS NULL
+
+  UNION
+
+  SELECT DISTINCT crm_account_id,
+  FROM {{ ref('icp_lead_accounts_scores_source') }}
+  WHERE predicted_cluster_id != 0
 
 ),
 
@@ -12,7 +37,7 @@ pte_scores AS (
     pte_insights,
     pte_uptier_likely
   FROM {{ ref('model_mart_crm_account_id') }}
-  WHERE latest_pte_score = TRUE
+  WHERE pte_score_date IS NOT NULL 
 
 ),
 
@@ -24,7 +49,18 @@ ptc_scores AS (
     ptc_insights,
     ptc_downtier_likely
   FROM {{ ref('model_mart_crm_account_id') }}
-  WHERE latest_ptc_score = TRUE
+  WHERE ptc_score_date IS NOT NULL 
+
+),
+
+icp_scores AS (
+  SELECT
+    crm_account_id,
+    icp_name,
+    icp_meets_success_criteria_flag,
+    icp_score_date
+  FROM {{ ref('model_mart_crm_account_id') }}
+  WHERE icp_score_date IS NOT NULL  
 
 )
 
@@ -38,6 +74,11 @@ SELECT
   ptc_insights AS ptc_insights__c,
   pte_score * 100 AS pte_percent__c,
   ptc_score * 100 AS ptc_percent__c,
+  /*
+  icp_name AS icp_profile_name__c,
+  icp_meets_success_criteria_flag AS icp_meets_success_criteria_flag__c,
+  icp_score_date AS icp_last_updated__c
+  */
   SYSDATE() as updated_at
 FROM all_accounts
 LEFT JOIN pte_scores

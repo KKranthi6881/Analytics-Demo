@@ -253,6 +253,26 @@ WITH map_merged_crm_account AS (
       sfdc_account.qualified_signals_session_count,
       sfdc_account.qualified_visitors_count,
 
+      --Product Activity
+      sfdc_account.core_score,
+      sfdc_account.usage_data_last_updated_date,
+      sfdc_account.first_ping_date,
+      sfdc_account.last_ping_date,
+      sfdc_account.gitlab_version,
+      sfdc_account.monthly_active_users,
+      sfdc_account.devops_score,
+      sfdc_account.collaboration_score,
+      sfdc_account.security_score,
+      sfdc_account.total_activity_score,
+      sfdc_account.activity_level,
+      sfdc_account.match_confidence,
+      sfdc_account.gitlab_edition,
+      sfdc_account.product_usage_summary,
+      sfdc_account.notable_product_usage_detail,
+      sfdc_account.ptp_scores,
+      sfdc_account.host_name,
+      sfdc_account.ptp_insight,
+
       --descriptive attributes
       sfdc_account.account_name                                           AS crm_account_name,
       sfdc_account.account_sales_segment                                  AS parent_crm_account_sales_segment,

@@ -1,4 +1,4 @@
-<!-- CPA Pod Iteration Planning: 202x-xx-xx - 202x-xx-xx -->
+<!-- R&D Analytics Engineering Iteration Planning: 202x-xx-xx - 202x-xx-xx -->
 
 The purpose of this issue is to help us be prepared for the next iteration. It is meant to be lightweight and helpful, not laborious or wasteful. The intent is for each AE to spend less than 5 minutes to complete their part of the issue.
 
@@ -33,34 +33,34 @@ How many points do you expect to complete next iteration? Use the above section 
 
 ```glql
 display: table
-fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x and state = opened
+query: project = "gitlab-data/analytics" and label = "AE Sub Team::R&D" and label = "Team::Analytics Engineering" and iteration = x and state = opened
 ```
 
 ### DEs
 ```glql
 display: table
-fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x and state = opened
+query: project = "gitlab-data/analytics" and label = "AE Sub Team::R&D" and label = "Team::Data Platform" and iteration = x and state = opened
 ```
 
 # Closed Issues
 
 ```glql
 display: table
-fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Analytics Engineering" and iteration = x and state = closed
+query: project = "gitlab-data/analytics" and label = "AE Sub Team::R&D" and label = "Team::Analytics Engineering" and iteration = x and state = closed
 ```
 
 ### DEs
 ```glql
 display: table
-fields: state, title, assignees, weight, labels("Priority::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
+fields: state, title, assignees, weight, labels("Work Category::*"), labels("workflow::*"), labels("Champion::*"), updatedAt
 limit: 20
-query: project = "gitlab-data/analytics" and label = "Pod::CPA" and label = "Team::Data Platform" and iteration = x and state = closed
+query: project = "gitlab-data/analytics" and label = "AE Sub Team::R&D" and label = "Team::Data Platform" and iteration = x and state = closed
 ```
 
 # Personal development
@@ -77,4 +77,4 @@ Do you have any personal development time planned in the next iteration? Remembe
 
 Please leave any questions, comments, or concerns in the comments.
 
-/label ~"Pod::CPA" ~"Iteration Planning"
+/label ~"AE Sub Team::R&D" ~"Iteration Planning"

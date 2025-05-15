@@ -597,6 +597,7 @@ WITH biz_person AS (
         ELSE
             INITCAP(two_letter_person_first_country)
       END AS person_first_country,
+      IFNULL(prep_location_country.country_name, company_address_country, person_first_country) AS country_name,
       prep_date.fiscal_year  AS created_date_fiscal_year,
       CONCAT(
         UPPER(crm_person_final.account_demographics_sales_segment),

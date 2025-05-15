@@ -256,6 +256,7 @@
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
       dim_crm_person.is_exclude_from_reporting,
+      dim_crm_person.country_name,
 
     -- Worked By
       dim_crm_person.mql_worked_by_user_id,

@@ -296,6 +296,8 @@ service_ping_base AS (
       OR license_user_count IS NOT NULL
     )
 
+  UNION ALL
+
   SELECT
     ping_created_at::DATE                    AS report_date,
     dim_subscription_id,
@@ -509,7 +511,7 @@ joined AS (
       AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
   LEFT JOIN installations_with_duo_core_enabled
     ON zuora_base.reporting_date = installations_with_duo_core_enabled.report_date 
-      AND zuora_base.dim_installationid = installations_with_duo_core_enabled.dim_installation_id
+      AND zuora_base.dim_installation_id = installations_with_duo_core_enabled.dim_installation_id
 
 )
 

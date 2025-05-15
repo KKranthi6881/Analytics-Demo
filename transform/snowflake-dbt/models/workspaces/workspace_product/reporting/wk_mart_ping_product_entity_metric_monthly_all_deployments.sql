@@ -57,7 +57,6 @@ namespace_and_plan AS ( -- Finds the monthly plan name associated with the names
     WHERE namespace_is_internal = FALSE
         AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 14
         AND is_umau = TRUE -- Ensure a minimum-level of activity on the namespace
-        AND namespace_is_internal = FALSE
     -- Finds the latest record per month
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY event_calendar_month, dim_ultimate_parent_namespace_id 
@@ -180,6 +179,7 @@ self_managed AS ( -- ties all self-managed data together
         AND umau_value > 0
         AND is_last_ping_of_month = TRUE
     GROUP BY ALL
+    
 ), unioned AS (
     SELECT * FROM self_managed
     

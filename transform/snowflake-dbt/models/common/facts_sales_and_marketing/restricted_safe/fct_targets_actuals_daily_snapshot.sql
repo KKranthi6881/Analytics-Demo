@@ -58,6 +58,7 @@ daily_actuals AS (
     SUM(open_4plus_net_arr_in_snapshot_quarter)                                                          AS open_4plus_net_arr_in_snapshot_quarter,
     SUM(created_arr_in_snapshot_quarter)                                                                 AS created_arr_in_snapshot_quarter,
     SUM(first_order_booked_deals_in_snapshot_quarter)                                                    AS first_order_booked_deals_in_snapshot_quarter,
+    SUM(first_order_saos_generated_in_snapshot_quarter)                                                  AS first_order_saos_generated_in_snapshot_quarter, 
     SUM(booked_ps_value_in_snapshot_quarter)                                                             AS booked_ps_value_in_snapshot_quarter
   FROM actuals
   {{ dbt_utils.group_by(n=7) }}
@@ -163,6 +164,7 @@ final AS (
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)                                            AS open_4plus_net_arr,
     SUM(daily_actuals.created_arr_in_snapshot_quarter)                                                   AS created_arr,
     SUM(daily_actuals.first_order_booked_deals_in_snapshot_quarter)                                      AS first_order_booked_deals,
+    SUM(daily_actuals.first_order_saos_generated_in_snapshot_quarter)                                    AS first_order_saos_generated, 
     SUM(daily_actuals.booked_ps_value_in_snapshot_quarter)                                               AS booked_ps_value,
     SUM(quarterly_actuals.total_booked_net_arr)                                                          AS total_booked_net_arr
   FROM base

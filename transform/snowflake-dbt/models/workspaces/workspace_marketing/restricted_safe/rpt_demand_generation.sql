@@ -10,7 +10,8 @@
     ('fct_campaign', 'fct_campaign'),
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
-    ('dim_date', 'dim_date')
+    ('dim_date', 'dim_date'),
+    ('dim_crm_user', 'dim_crm_user')
 ]) }}
 
 , snapshot_dates AS (
@@ -247,7 +248,6 @@
     mart_crm_touchpoint.sfdc_record_id,
     dim_campaign.series_campaign_id,
     fct_campaign.dim_parent_campaign_id,
-    fct_campaign.campaign_owner_id,
     mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
@@ -272,6 +272,8 @@
     mart_crm_touchpoint.budgeted_cost,
     mart_crm_touchpoint.campaign_region,
     mart_crm_touchpoint.campaign_sub_region,
+    mart_crm_touchpoint.campaign_rep_name AS campaign_owner,
+    campaign_owner_manager.user_name      AS campaign_owner_manager,
     mart_crm_touchpoint.channel_partner_name,
     mart_crm_touchpoint.crm_person_status,
     mart_crm_touchpoint.pre_mql_weight AS mql_sum,
@@ -319,6 +321,10 @@
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  LEFT JOIN dim_crm_user campaign_owner
+    ON fct_campaign.campaign_owner_id = campaign_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_user campaign_owner_manager
+    ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE  
     mart_crm_touchpoint.bizible_touchpoint_date >= {{ min_date }} OR 
     mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
@@ -336,7 +342,6 @@
     mart_crm_attribution_touchpoint_filtered.sfdc_record_id,
     dim_campaign.series_campaign_id,
     fct_campaign.dim_parent_campaign_id,
-    fct_campaign.campaign_owner_id,
     mart_crm_attribution_touchpoint_filtered.dim_crm_opportunity_id,
     fct_campaign.start_date AS campaign_start_date,
     parent_campaign.campaign_name,
@@ -361,6 +366,8 @@
     mart_crm_attribution_touchpoint_filtered.budgeted_cost,
     mart_crm_attribution_touchpoint_filtered.campaign_region,
     mart_crm_attribution_touchpoint_filtered.campaign_sub_region,
+    mart_crm_attribution_touchpoint_filtered.campaign_rep_name AS campaign_owner,
+    campaign_owner_manager.user_name                           AS campaign_owner_manager,
     mart_crm_attribution_touchpoint_filtered.channel_partner_name,
     mart_crm_attribution_touchpoint_filtered.crm_person_status,
     NULL AS mql_sum,
@@ -408,6 +415,10 @@
     ON dim_campaign.dim_campaign_id = fct_campaign.dim_campaign_id
   LEFT JOIN dim_campaign AS parent_campaign
     ON fct_campaign.dim_parent_campaign_id = parent_campaign.dim_campaign_id
+  LEFT JOIN dim_crm_user campaign_owner
+    ON fct_campaign.campaign_owner_id = campaign_owner.dim_crm_user_id
+  LEFT JOIN dim_crm_user campaign_owner_manager
+    ON campaign_owner.manager_id = campaign_owner_manager.dim_crm_user_id
   WHERE mart_crm_touchpoint.dim_crm_touchpoint_id IS NULL 
     AND mart_crm_attribution_touchpoint_filtered.pipeline_created_date >= {{ min_date }}
 )
@@ -474,6 +485,8 @@
     touchpoint_base.budgeted_cost,
     touchpoint_base.campaign_region,
     touchpoint_base.campaign_sub_region,
+    touchpoint_base.campaign_owner,
+    touchpoint_base.campaign_owner_manager,
     touchpoint_base.channel_partner_name,
     touchpoint_base.crm_person_status,
     touchpoint_base.mql_sum,
@@ -591,6 +604,8 @@
     person_touchpoint_combined.budgeted_cost,
     person_touchpoint_combined.campaign_region,
     person_touchpoint_combined.campaign_sub_region,
+    person_touchpoint_combined.campaign_owner,
+    person_touchpoint_combined.campaign_owner_manager,
     person_touchpoint_combined.channel_partner_name,
     person_touchpoint_combined.crm_person_status,
     person_touchpoint_combined.mql_sum,

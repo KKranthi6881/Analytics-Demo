@@ -436,7 +436,9 @@
     mart_crm_person.is_mql,
     mart_crm_person.is_inquiry,
     mart_crm_person.mql_date_first_pt,
+    mql_fiscal_quarter.fiscal_quarter_name_fy     AS mql_fiscal_quarter_name,
     mart_crm_person.inquiry_date_pt,
+    inquiry_fiscal_quarter.fiscal_quarter_name_fy AS inquiry_fiscal_quarter_name,
     mart_crm_person.email_domain_type,
     mart_crm_person.is_valuable_signup,
     mart_crm_person.lead_score_classification,
@@ -525,6 +527,10 @@
     touchpoint_base.time_decay_model_weight,
     touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
+  LEFT JOIN dim_date mql_fiscal_quarter
+    ON mart_crm_person.mql_date_first_pt = mql_fiscal_quarter.date_day
+  LEFT JOIN dim_date inquiry_fiscal_quarter
+    ON mart_crm_person.inquiry_date_pt = inquiry_fiscal_quarter.date_day
   FULL JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND

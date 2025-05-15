@@ -283,6 +283,7 @@ geo_users AS (
   WHERE has_user_geo = TRUE
     AND has_crm_user_override = FALSE
     AND has_global = FALSE
+    AND is_sales_or_marketing = TRUE
 ),
 
 all_accounts AS (

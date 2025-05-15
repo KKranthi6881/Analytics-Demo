@@ -35,8 +35,8 @@ WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
 
 saas_ping_namespace AS ( -- For Ultimate Parent Namespaces with over 1 record per metric, this pulls the MAX value for that month (this occurs for .02% of records)
     SELECT
-        * EXCLUDE dim_namespace_id,
-        MAX(IFF(is_umau = TRUE, monthly_metric_value,NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month) AS umau_value
+        * EXCLUDE (dim_namespace_id),
+        MAX(IFF(is_umau = TRUE, monthly_metric_value, NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month) AS umau_value
     FROM saas_ping_namespace_prep
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY product_entity_id, ping_created_date_month, metrics_path 

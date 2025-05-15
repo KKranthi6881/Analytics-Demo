@@ -84,7 +84,7 @@ prep_crm_opportunity AS (
     {{ get_keyed_nulls('sales_rep.dim_crm_user_geo_id') }}                             AS dim_crm_user_geo_id,
     {{ get_keyed_nulls('sales_rep.dim_crm_user_region_id') }}                          AS dim_crm_user_region_id,
     {{ get_keyed_nulls('sales_rep.dim_crm_user_area_id') }}                            AS dim_crm_user_area_id,
-    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_hierarchy_sk') }}               AS prep_crm_user_hierarchy_account_user_sk,
+    {{ get_keyed_nulls('sales_rep_account.dim_crm_user_hierarchy_sk') }}               AS dim_crm_user_hierarchy_account_user_sk,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_business_unit_id') }}           AS dim_crm_account_user_business_unit_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_sales_segment_id') }}           AS dim_crm_account_user_sales_segment_id,
     {{ get_keyed_nulls('sales_rep_account.dim_crm_user_geo_id') }}                     AS dim_crm_account_user_geo_id,

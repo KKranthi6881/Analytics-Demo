@@ -1806,6 +1806,6 @@ models:
     - name: duo_trial_clean
       description: Displaying only Duo trials from enabled_by_add_on_trial_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
     - name: enabled_by_duo_category
-      name: Broad categories that enabled the feature, regardless of subscription or trial 'Duo Core'
+      description: Broad categories that enabled the feature, regardless of subscription or trial 'Duo Core'
     
 

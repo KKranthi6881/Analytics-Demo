@@ -130,11 +130,14 @@ base AS (
     prep_date.date_id,
     prep_date.date_actual,
     prep_date.last_day_of_fiscal_quarter,
+    prep_date.first_day_of_fiscal_year,
+    prep_date.current_first_day_of_fiscal_year,
     combined_data.fiscal_quarter_date,
     combined_data.fiscal_quarter_name
   FROM combined_data
   INNER JOIN prep_date
     ON combined_data.fiscal_quarter_name = prep_date.fiscal_quarter_name_fy
+  WHERE prep_date.first_day_of_fiscal_year >=  DATEADD('year', -3, prep_date.current_first_day_of_fiscal_year)
 
 ),
 

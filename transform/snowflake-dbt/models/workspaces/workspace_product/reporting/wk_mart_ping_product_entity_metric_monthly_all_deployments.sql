@@ -181,6 +181,7 @@ self_managed AS ( -- ties all self-managed data together
     GROUP BY ALL
     
 ), unioned AS (
+    
     SELECT * FROM self_managed
     
     UNION ALL

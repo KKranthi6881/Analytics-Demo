@@ -214,6 +214,9 @@ models:
       atlan:
         +materialized: table
         +schema: atlan
+        sensitive:
+          +schema: sensitive
+          secure: true
 
       aws_billing:
         +materialized: table

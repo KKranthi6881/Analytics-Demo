@@ -31,3 +31,7 @@ models:
         description: Maximum number of request_generate_code events that occurred within a single second for the day (only populated after 2024-11-12)
       - name: peak_complete_code_events_per_second
         description: Maximum number of request_complete_code events that occurred within a single second for the day (only populated after 2024-11-12)
+      - name: total_active_code_suggestion_accounts
+        description: Total count of unique SFDC accounts that generated code suggestion events
+      - name: total_active_code_suggestion_users
+        description: Total count of unique users that generated code suggestion events

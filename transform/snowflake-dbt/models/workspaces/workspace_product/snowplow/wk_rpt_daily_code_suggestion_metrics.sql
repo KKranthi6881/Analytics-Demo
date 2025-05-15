@@ -8,7 +8,9 @@ WITH code_suggestion_events AS (
     behavior_structured_event_pk,
     behavior_at,
     behavior_at::DATE AS behavior_date,
-    event_action
+    event_action, 
+    enabled_by_dim_crm_account_id_at_event_time,
+    gitlab_global_user_id
   FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
   WHERE feature_category = 'code_suggestions'
     AND app_id = 'gitlab_ai_gateway'
@@ -95,7 +97,9 @@ peak_complete_code_events AS (
 daily_code_suggestion_events AS (
   SELECT
     behavior_date,
-    COUNT(*) AS total_code_suggestion_events
+    COUNT(*) AS total_code_suggestion_events, 
+    COUNT(DISTINCT enabled_by_dim_crm_account_id_at_event_time) AS total_active_accounts,
+    COUNT(DISTINCT gitlab_global_user_id) AS total_active_users 
   FROM code_suggestion_events
   GROUP BY 1
 ),
@@ -132,6 +136,8 @@ SELECT
   COALESCE(daily_peak_events_all_events.peak_all_events_per_second, 0)        AS peak_all_events_per_second,
   COALESCE(daily_code_suggestion_events.total_code_suggestion_events, 0)      AS total_code_suggestion_events,
   COALESCE(daily_peak_events_code_suggestions.peak_events_per_second, 0)      AS peak_code_suggestion_events_per_second,
+  COALESCE(daily_code_suggestion_events.total_active_accounts, 0)             AS total_active_code_suggestion_accounts,
+  COALESCE(daily_code_suggestion_events.total_active_users, 0)                AS total_active_code_suggestion_users,
   COALESCE(request_generate_code_metrics.request_generate_code_events, 0)     AS request_generate_code_events,
   COALESCE(peak_generate_code_events.peak_generate_code_events_per_second, 0) AS peak_generate_code_events_per_second,
   COALESCE(request_complete_code_metrics.request_complete_code_events, 0)     AS request_complete_code_events,

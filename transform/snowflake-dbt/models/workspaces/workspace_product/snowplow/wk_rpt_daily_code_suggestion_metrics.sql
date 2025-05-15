@@ -4,7 +4,7 @@
 ) }}
 
 WITH code_suggestion_events AS (
-  SELECT DISTINCT
+  SELECT 
     behavior_structured_event_pk,
     behavior_at,
     behavior_at::DATE AS behavior_date,
@@ -44,8 +44,8 @@ daily_peak_events_all_events AS (
 events_per_second_code_suggestions AS (
   SELECT
     behavior_date,
-    DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*)                          AS events_per_second
+    DATE_TRUNC('second', behavior_at)             AS event_second,
+    COUNT(DISTINCT behavior_structured_event_pk)  AS events_per_second
   FROM code_suggestion_events
   GROUP BY 1, 2
 ),
@@ -62,8 +62,8 @@ events_per_second_by_action AS (
   SELECT
     behavior_date,
     event_action,
-    DATE_TRUNC('second', behavior_at) AS event_second,
-    COUNT(*)                          AS events_per_second
+    DATE_TRUNC('second', behavior_at)               AS event_second,
+    COUNT(DISTINCT behavior_structured_event_pk)    AS events_per_second
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code')
   GROUP BY 1, 2, 3
@@ -97,9 +97,9 @@ peak_complete_code_events AS (
 daily_code_suggestion_events AS (
   SELECT
     behavior_date,
-    COUNT(*) AS total_code_suggestion_events, 
+    COUNT(DISTINCT behavior_structured_event_pk)                AS total_code_suggestion_events, 
     COUNT(DISTINCT enabled_by_dim_crm_account_id_at_event_time) AS total_active_accounts,
-    COUNT(DISTINCT gitlab_global_user_id) AS total_active_users 
+    COUNT(DISTINCT gitlab_global_user_id)                       AS total_active_users 
   FROM code_suggestion_events
   GROUP BY 1
 ),
@@ -108,7 +108,7 @@ daily_events_by_action AS (
   SELECT
     behavior_date,
     event_action,
-    COUNT(*) AS action_events
+    COUNT(DISTINCT behavior_structured_event_pk) AS action_events
   FROM code_suggestion_events
   WHERE event_action IN ('request_generate_code', 'request_complete_code')
   GROUP BY 1, 2

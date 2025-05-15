@@ -1753,7 +1753,7 @@ models:
               field: targets_actuals_daily_snapshot_pk
 
   - name: mart_crm_opportunity_7th_day_weekly_snapshot
-    description: mart model derived from `fct_targets_actuals_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
+    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models

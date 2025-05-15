@@ -1796,11 +1796,16 @@ models:
     - name: enabled_by_product_tier
       description:  The list of product tiers associated with the namespace that enabled this event. Transformed to a string format from enabled_by_product_tier_names_at_event_time for easier consumption in Tableau.
     - name: duo_subscription_clean
-      description: Displaying only Duo products from enabled_by_add_on_product_at_event_time.
+      description: Displaying only Duo products from enabled_by_add_on_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
     - name: enabled_by_duo_add_on_detail
-      description: Detailed combination of Duo Subscription and Duo Trial products present at time of event.
+      description: Duo Subscription and Duo Trial product present at time of event.
     - name: enabled_by_duo_add_on
-      description: Simplified categorization of Duo entitlements as 'Duo Subscription' 'Duo Trial' and 'None'
+      description: Simplified categorization of Duo entitlements as 'Duo Core', 'Duo Subscription' 'Duo Trial' and 'None'
     - name: is_internal_usage_any
       description: True if user is a member of the GitLab.com group or if the enabling product entity is identified as internal based on a manually maintained list of namespaces and installations.  
+    - name: duo_trial_clean
+      description: Displaying only Duo trials from enabled_by_add_on_trial_product_at_event_time, preferring Duo Enterprise subscriptions over Duo Pro when both are present.
+    - name: enabled_by_duo_category
+      description: Broad categories that enabled the feature, regardless of subscription or trial 'Duo Core'
+    
 

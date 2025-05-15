@@ -4,7 +4,7 @@ sources:
   - name: atlan
     database: GITLAB_ATLAN_USAGE_DATA
     schema: CUSTOMER_USAGE
-    # loader: airflow
+    loader: atlan_snowflake_share
     # loaded_at_field: _sdc_batched_at
 
     quoting:

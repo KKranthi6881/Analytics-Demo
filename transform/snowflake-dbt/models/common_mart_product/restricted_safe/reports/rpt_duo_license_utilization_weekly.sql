@@ -203,6 +203,7 @@ final AS (
         ON combined_duo_info.product_entity_id = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_entity_id
         AND combined_duo_info.product_deployment = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_deployment_type
         AND combined_duo_info.reporting_week = DATE_TRUNC(WEEK, mart_behavior_structured_event_ai_gateway_flattened.behavior_date)::DATE
+        AND mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
     GROUP BY ALL
 
 )

@@ -222,8 +222,10 @@ final AS (
     hierarchy.crm_user_geo                                                                                 AS report_geo,
     hierarchy.crm_user_region                                                                              AS report_region,
     hierarchy.crm_user_sales_segment                                                                       AS report_segment,
+    hierarchy.crm_user_geo_pubsec_segment                                                                  AS report_geo_pubsec_segment,
 
     dim_date.day_of_fiscal_quarter                                                                         AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_quarter_normalised                                                              AS snapshot_day_of_fiscal_quarter_normalised,
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
     today_date.current_day_of_fiscal_quarter_normalised,                                           

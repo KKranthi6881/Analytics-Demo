@@ -26,7 +26,7 @@ dim_date_actual AS (
     (SELECT MAX(snapshot_date) FROM mart_arr_snapshot_model) AS max_snapshot_date
   FROM dim_date
   WHERE CASE
-      WHEN DAY(max_snapshot_date) <= 4
+      WHEN DAY(max_snapshot_date) <= 3
         THEN date_actual = max_snapshot_date
           OR date_actual = DATEADD('month', -1, max_snapshot_date)
       ELSE date_actual = max_snapshot_date

@@ -104,7 +104,7 @@ WITH product_details AS (
   FROM flattened
   WHERE add_on_type IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (PARTITION BY report_date, dim_installation_id, add_on_type ORDER BY updated_at DESC, addon_assigned_seats DESC) = 1
-
+  
 )
 
 {{ dbt_audit(

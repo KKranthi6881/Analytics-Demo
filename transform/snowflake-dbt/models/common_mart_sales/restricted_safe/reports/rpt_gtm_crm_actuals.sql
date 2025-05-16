@@ -65,7 +65,7 @@ closed_actuals AS (
         CASE WHEN fct_crm_opportunity.new_logo_count <> 0
           AND dim_crm_opportunity_flags.is_open = 1
         THEN net_arr
-    END                                                              AS open_new_logos_net_arr
+    END                                                              AS open_new_logos_net_arr,
     CASE
       WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.booked_net_arr

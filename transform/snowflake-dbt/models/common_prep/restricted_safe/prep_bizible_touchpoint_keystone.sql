@@ -138,7 +138,7 @@ WITH parse_keystone AS (
     SELECT '/thesource-pf_' UNION ALL
     SELECT '/casestudy_' UNION ALL
     SELECT '/solutionbrief_' UNION ALL
-    SELECT '/video' UNION ALL
+    SELECT '/video_' UNION ALL
 
     SELECT '/ebook-' UNION ALL
     SELECT '/report-' UNION ALL 

@@ -2744,7 +2744,7 @@ tables:
       , label_id
       , user_id
       , created_at
-      , cached_markdown_version
+      , NULL AS cached_markdown_version
       , reference
       , NULL AS reference_html
       FROM resource_label_events

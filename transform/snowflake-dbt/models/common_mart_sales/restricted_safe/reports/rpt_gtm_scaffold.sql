@@ -72,7 +72,6 @@ base AS (
     dim_date.first_day_of_year,
     dim_date.week_of_fiscal_quarter, 
     dim_date.current_first_day_of_fiscal_quarter
-day_of_fiscal_year
   FROM scaffold
   INNER JOIN dim_crm_user_hierarchy
     ON scaffold.dim_crm_current_account_set_hierarchy_sk = dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk

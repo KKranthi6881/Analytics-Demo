@@ -117,6 +117,7 @@ main_actuals AS (
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,
     mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.is_new_logo_first_order,
     dim_date.fiscal_quarter_name_fy,
     dim_date.fiscal_year
   FROM unioned_actuals

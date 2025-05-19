@@ -12,6 +12,7 @@ WITH source AS (
 renamed AS (
 
   SELECT 
+    DATE_TRUNC('day', source.uploaded_at)::DATE             AS snapshot_date,
     f1.value['name']::VARCHAR                               AS unit_primitive_name,
     f1.value['description']::VARCHAR                        AS unit_primitive_description,
     f1.value['feature_category']::VARCHAR                   AS feature_category,
@@ -29,10 +30,15 @@ renamed AS (
     f1.value['min_gitlab_version_for_free_access']::FLOAT   AS min_gitlab_version_for_free_access
   FROM source,
   LATERAL FLATTEN(input => unit_primitives) AS f1
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY unit_primitive_name ORDER BY source.uploaded_at DESC) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY unit_primitive_name, snapshot_date ORDER BY source.uploaded_at DESC) = 1
 
 )
 
 SELECT
-  renamed.*
+  renamed.*,
+  {{ dbt_utils.generate_surrogate_key(
+      [
+          'unit_primitive_name'
+      ]
+     ) }} AS cloud_connector_configuration_snapshot_id
 FROM renamed

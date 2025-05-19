@@ -26,13 +26,16 @@ created_actuals AS (
         AND fct_crm_opportunity.arr_created_date IS NOT NULL
         THEN fct_crm_opportunity.net_arr
     END                                                                     AS net_arr_pipeline_created,
-    CASE WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+    CASE 
+      WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.net_arr
     END                                                                     AS sao_net_arr,
-    CASE WHEN dim_crm_opportunity_flags.is_sao = TRUE
+    CASE 
+      WHEN dim_crm_opportunity_flags.is_sao = TRUE
         THEN 1
     END                                                                     AS sao_opportunity_id_count,
-    CASE WHEN fct_crm_opportunity.new_logo_count <> 0
+    CASE 
+      WHEN fct_crm_opportunity.new_logo_count != 0
         THEN new_logo_count
     END                                                                     AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
@@ -58,12 +61,14 @@ closed_actuals AS (
     NULL                                                              AS sao_net_arr,
     NULL                                                              AS sao_opportunity_id_count,
     NULL                                                              AS pipegen_new_logos,
-    CASE WHEN fct_crm_opportunity.new_logo_count <> 0
-          AND dim_crm_opportunity_flags.is_eligible_open_pipeline = 1
+    CASE 
+      WHEN fct_crm_opportunity.new_logo_count != 0
+        AND dim_crm_opportunity_flags.is_eligible_open_pipeline = TRUE
         THEN new_logo_count
     END                                                              AS open_new_logos, -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE
-        CASE WHEN fct_crm_opportunity.new_logo_count <> 0
-          AND dim_crm_opportunity_flags.is_eligible_open_pipeline = 1
+    CASE 
+      WHEN fct_crm_opportunity.new_logo_count != 0
+        AND dim_crm_opportunity_flags.is_eligible_open_pipeline = TRUE
         THEN net_arr
     END                                                              AS open_new_logos_net_arr,
     CASE

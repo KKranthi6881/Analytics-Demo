@@ -219,8 +219,13 @@ final AS (
     hierarchy.crm_user_role_level_1                                                                        AS report_role_level_1,
     hierarchy.crm_user_role_level_2                                                                        AS report_role_level_2,
     hierarchy.crm_user_role_level_3                                                                        AS report_role_level_3,
+    hierarchy.crm_user_geo                                                                                 AS report_geo,
+    hierarchy.crm_user_region                                                                              AS report_region,
+    hierarchy.crm_user_sales_segment                                                                       AS report_segment,
+    hierarchy.crm_user_geo_pubsec_segment                                                                  AS report_geo_pubsec_segment,
 
     dim_date.day_of_fiscal_quarter                                                                         AS snapshot_day_of_fiscal_quarter,
+    dim_date.day_of_fiscal_quarter_normalised                                                              AS snapshot_day_of_fiscal_quarter_normalised,
     close_date.first_day_of_fiscal_quarter                                                                 AS first_day_of_close_fiscal_quarter,
     today_date.current_first_day_of_fiscal_quarter,
     today_date.current_day_of_fiscal_quarter_normalised,                                           
@@ -293,7 +298,7 @@ final AS (
     ON today_date.date_actual = CURRENT_DATE()  
   LEFT JOIN hierarchy
     ON base.dim_crm_current_account_set_hierarchy_sk = hierarchy.dim_crm_user_hierarchy_sk  
-  {{ dbt_utils.group_by(n=18) }}
+  {{ dbt_utils.group_by(n=23) }}
 
 )
 

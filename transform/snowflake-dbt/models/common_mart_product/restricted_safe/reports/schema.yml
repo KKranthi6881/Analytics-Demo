@@ -828,6 +828,11 @@ models:
         description: Latest major_minor_version_id reported for SM or Dedicated installation within a month. Gitlab.com deployments are always up to date and managed by the internal GitLab team.
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting month.
+      - name: duo_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          Excludes Duo Core users to focus only on paid add-on license utilization.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           The maximum number of Duo seats assigned to users for a given product entity in the reporting month.
@@ -898,6 +903,11 @@ models:
         description: Latest major_minor_version_id reported for SM or Dedicated installation within a week. Gitlab.com deployments are always up to date and managed by the internal GitLab team.
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting week.
+      - name: duo_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          Excludes Duo Core users to focus only on paid add-on license utilization.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           The maximum number of Duo seats assigned to users for a given product entity in the reporting week.

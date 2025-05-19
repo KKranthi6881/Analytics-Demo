@@ -172,6 +172,10 @@ models:
             description: '{{ doc("date_snapshot_date_fpa") }}'
             data_tests:
               - not_null
+          - name: snapshot_date_fpa_fourth
+            description: '{{ doc("date_snapshot_date_fpa_fourth") }}'
+            data_tests:
+              - not_null
           - name: snapshot_date_fpa_fifth
             description: '{{ doc("date_snapshot_date_fpa_fifth") }}'
             data_tests:

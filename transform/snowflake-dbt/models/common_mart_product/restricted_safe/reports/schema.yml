@@ -794,6 +794,8 @@ models:
         description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
 
   - name: rpt_duo_license_utilization_monthly
     description: This model provides reporting on monthly Duo seat utilization. Metric nuances described in column descriptions.

@@ -531,7 +531,7 @@
     ON mart_crm_person.mql_date_first_pt = mql_fiscal_quarter.date_day
   LEFT JOIN dim_date inquiry_fiscal_quarter
     ON mart_crm_person.inquiry_date_pt = inquiry_fiscal_quarter.date_day
-  FULL JOIN touchpoint_base
+  FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND
     -- Filter to reduce data source size to be accurate from FY24+ 

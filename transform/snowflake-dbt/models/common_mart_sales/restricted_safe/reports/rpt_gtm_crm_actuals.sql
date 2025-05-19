@@ -59,11 +59,11 @@ closed_actuals AS (
     NULL                                                              AS sao_opportunity_id_count,
     NULL                                                              AS pipegen_new_logos,
     CASE WHEN fct_crm_opportunity.new_logo_count <> 0
-          AND dim_crm_opportunity_flags.is_open = 1
+          AND dim_crm_opportunity_flags.is_eligible_open_pipeline = 1
         THEN new_logo_count
     END                                                              AS open_new_logos, -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE
         CASE WHEN fct_crm_opportunity.new_logo_count <> 0
-          AND dim_crm_opportunity_flags.is_open = 1
+          AND dim_crm_opportunity_flags.is_eligible_open_pipeline = 1
         THEN net_arr
     END                                                              AS open_new_logos_net_arr,
     CASE

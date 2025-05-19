@@ -77,17 +77,19 @@ closed_actuals AS (
     END                                                               AS net_arr_closed,
     CASE
       WHEN dim_crm_opportunity_flags.is_new_logo_first_order = TRUE
+        AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.new_logo_count
     END                                                               AS new_logo_count_closed,
     CASE
       WHEN fct_crm_opportunity.new_logo_count >= 0
+        AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN 1
       WHEN fct_crm_opportunity.new_logo_count = -1 THEN -1
+        AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
     END                                                               AS deal_ids_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
-  WHERE dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
 ),
 
 --union

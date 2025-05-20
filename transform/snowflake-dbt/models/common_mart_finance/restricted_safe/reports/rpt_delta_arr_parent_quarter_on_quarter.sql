@@ -88,7 +88,7 @@ py_arr_with_cy_parent AS (
                                                             THEN DATEADD('month', 3, snapshot_date_fpa_fifth)
                                                             ELSE DATEADD('month', 3, snapshot_date_fpa_fourth) 
                                                             END
-  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01
+  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01 and 5th and 4th day snapshot from 2025-05-01 
   {{ dbt_utils.group_by(n=4) }}
 ),
 

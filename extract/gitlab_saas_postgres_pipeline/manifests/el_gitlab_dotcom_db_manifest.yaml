@@ -34,7 +34,7 @@ tables:
       , NULL AS options
       , allow_failure
       , NULL AS stage
-      , trigger_request_id
+      , NULL AS trigger_request_id -- #23896
       , stage_idx
       , tag
       , NULL AS ref

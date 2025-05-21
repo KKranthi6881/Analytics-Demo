@@ -67,6 +67,9 @@ WITH prep_crm_opportunity AS (
     renewal_manager, 
     renewal_forecast_health,
 
+    -- Forecast Information
+    is_net_most_likely_opportunity,
+
     -- Reporting segments
     sales_segment,
     parent_crm_account_geo,

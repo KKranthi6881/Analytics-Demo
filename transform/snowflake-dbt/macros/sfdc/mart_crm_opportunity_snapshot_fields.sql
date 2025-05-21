@@ -171,6 +171,7 @@ final AS (
     fct_crm_opportunity.is_swing_deal,
     fct_crm_opportunity.is_excluded_from_pipeline_created,
     fct_crm_opportunity.critical_deal_flag,
+    fct_crm_opportunity.is_net_most_likely_opportunity,
 
 
     -- account fields

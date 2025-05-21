@@ -39,6 +39,13 @@ WITH source AS (
       bizible2__referrer_page__c              AS bizible_referrer_page,
       bizible2__referrer_page_raw__c          AS bizible_referrer_page_raw,
       bizible2__sf_campaign__c                AS bizible_salesforce_campaign,
+      NULL                                    AS utm_budget,
+      NULL                                    AS utm_offersubtype,
+      NULL                                    AS utm_offertype,
+      NULL                                    AS utm_targetregion,
+      NULL                                    AS utm_targetsubregion,
+      NULL                                    AS utm_targetterritory,
+      NULL                                    AS utm_usecase,
       CASE
         WHEN SPLIT_PART(SPLIT_PART(bizible_form_url_raw,'utm_content=',2),'&',1)IS null
           THEN SPLIT_PART(SPLIT_PART(bizible_landing_page_raw,'utm_content=',2),'&',1)

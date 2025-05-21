@@ -199,14 +199,6 @@ calculations AS (
     IFF(updated_source_with_net_arr_logic.comp_new_logo_override = 'Yes', 1, 0)                                     AS is_comp_new_logo_override,
     IFF(acv >= 0, 1, 0)                                                                                             AS is_closed_deals,
     CASE
-      WHEN updated_source_with_net_arr_logic.stage_name = 'Closed Won'
-        AND updated_source_with_net_arr_logic.net_arr_updated  < 0 THEN TRUE
-      ELSE FALSE                                                                                                    
-    END                                                                                                             AS is_downgrade,
-    CASE
-      WHEN is_downgrade THEN updated_source_with_net_arr_logic.net_arr_updated
-    END                                                                                                             AS downgrade_iacv,
-    CASE
       WHEN updated_source_with_net_arr_logic.days_in_sao < 0 THEN '1. Closed in < 0 days'
       WHEN updated_source_with_net_arr_logic.days_in_sao BETWEEN 0 AND 30 THEN '2. Closed in 0-30 days'
       WHEN updated_source_with_net_arr_logic.days_in_sao BETWEEN 31 AND 60 THEN '3. Closed in 31-60 days'

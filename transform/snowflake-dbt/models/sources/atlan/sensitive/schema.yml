@@ -1,7 +1,7 @@
 version: 2
 
 models:
-    - name: gitlab_active_users_source
+    - name: gitlab_active_users_source_pii
       description: "This table captures daily user activity across different accounts. Each row represents a unique users engagement on a specific date, including identifying details and the volume of events performed. This table is primarily used for analyzing user activity trends, engagement levels, and account-level usage patterns."
       columns:
         - name: active_date
@@ -25,7 +25,7 @@ models:
           data_tests:
             - not_null
         
-    - name: gitlab_feature_usage_source
+    - name: gitlab_feature_usage_source_pii
       description: "This table logs granular-level interactions of users with various features within the platform. Each row represents a specific user action or event associated with a feature at a precise timestamp. It provides insight into how users engage with different product capabilities (e.g., Discovery, Glossary), what types of assets they interact with, and how frequently. This data is useful for product usage analytics, feature adoption tracking, and user behavior segmentation."
       columns:
         - name: usage_timestamp
@@ -71,7 +71,7 @@ models:
           data_tests:
             - not_null
           
-    - name: gitlab_user_details_source
+    - name: gitlab_user_details_source_pii
       description: "This table captures essential information about each user within the platform, including signup metadata, organizational attributes, assigned roles, and technical environment details. This table is foundational for understanding user segmentation, persona-based access, and platform usage preferences."
       columns:
         - name: user_email

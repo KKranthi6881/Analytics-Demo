@@ -1373,6 +1373,8 @@ models:
         description: '{{ doc("xdr_net_arr_stage_3") }}'
       - name: potential_seat_count
         description: '{{ doc("potential_seat_count") }}'
+      - name: is_net_most_likely_opportunity
+        description: '{{ doc("is_net_most_likely_opportunity") }}'
       - name: net_arr_stage_1
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
       - name: sales_dev_rep_user_role_level_1

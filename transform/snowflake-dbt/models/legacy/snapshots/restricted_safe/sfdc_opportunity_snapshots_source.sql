@@ -147,6 +147,7 @@ renamed AS (
     deal_path__c::VARCHAR                                     AS deal_path,
     how_many_seats_are_they_interested_in__c::FLOAT           AS potential_seat_count,
     opportunity_to_decommission__c::VARCHAR                   AS opportunity_id_to_decommission,
+    net_50_50__c::BOOLEAN                                     AS is_net_most_likely_opportunity,
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,

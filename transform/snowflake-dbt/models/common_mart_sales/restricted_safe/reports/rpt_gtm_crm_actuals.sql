@@ -85,8 +85,9 @@ closed_actuals AS (
       WHEN fct_crm_opportunity.new_logo_count >= 0
         AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN 1
-      WHEN fct_crm_opportunity.new_logo_count = -1 THEN -1
+      WHEN fct_crm_opportunity.new_logo_count = -1 
         AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
+        THEN -1
     END                                                               AS deal_ids_count, -- to be deprecated
     fct_crm_opportunity.booked_deal_count
   FROM fct_crm_opportunity

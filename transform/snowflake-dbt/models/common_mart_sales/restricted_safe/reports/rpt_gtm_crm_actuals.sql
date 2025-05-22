@@ -40,7 +40,8 @@ created_actuals AS (
     END                                                                     AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
     NULL                                                                    AS first_order_open_1plus_pipeline,
-    NULL                                                                    AS net_arr_closed,
+    NULL                                                                    AS net_arr_closed, --to be deprecated
+    NULL                                                                    AS booked_net_arr,
     NULL                                                                    AS new_logo_count_closed,
     NULL                                                                    AS deal_ids_count
   FROM fct_crm_opportunity
@@ -70,7 +71,8 @@ closed_actuals AS (
     CASE
       WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.booked_net_arr
-    END                                                               AS net_arr_closed,
+    END                                                               AS net_arr_closed, --to be deprecated
+    fct_crm_opportunity.booked_net_arr,
     CASE
       WHEN dim_crm_opportunity_flags.is_new_logo_first_order = TRUE
         AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
@@ -109,7 +111,8 @@ main_actuals AS (
     unioned_actuals.dim_crm_current_account_set_hierarchy_sk,
     unioned_actuals.actual_date,
     unioned_actuals.net_arr_pipeline_created,
-    unioned_actuals.net_arr_closed,
+    unioned_actuals.net_arr_closed, --to be deprecated
+    unioned_actuals.booked_net_arr,
     unioned_actuals.new_logo_count_closed,
     unioned_actuals.deal_ids_count,
     unioned_actuals.sao_net_arr,

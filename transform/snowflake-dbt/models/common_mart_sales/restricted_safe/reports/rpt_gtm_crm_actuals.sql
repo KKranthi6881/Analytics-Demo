@@ -126,7 +126,7 @@ main_actuals AS (
     unioned_actuals.sao_opportunity_id_count AS sao_count,
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
-    unioned_actuals.first_order_open_1plus_pipeline
+    unioned_actuals.first_order_open_1plus_pipeline,
     dim_date.date_id                         AS actual_date_id,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,

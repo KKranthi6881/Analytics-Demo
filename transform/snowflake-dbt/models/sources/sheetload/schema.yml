@@ -183,6 +183,25 @@ models:
       description: This is the id that ties the issue to gitlab_dotcom data.
     - name: kpi_name_pi_yaml
       description: KPI name as it appears in performance_indicators_yaml file.
+- name: sheetload_lead_country_to_territory_mapping
+  description: Maps lead country to territory
+  columns: 
+  - name: country_iso_code
+    data_tests:
+    - not_null
+  - name: min_employees
+  - name: max_employees
+  - name: geo
+  - name: region
+  - name: area 
+- name: sheetload_lead_to_country_code_mapping
+  description: Maps lead country name to ISO code
+  columns: 
+  - name: country_name_variant
+    data_tests:
+    - not_null
+  - name: standard_country_name
+  - name: country_iso_code
 - name: sheetload_linkedin_recruiter_source
   description: This is the source of linkedin recruiter inmail data for each month by sourcer .
   columns:

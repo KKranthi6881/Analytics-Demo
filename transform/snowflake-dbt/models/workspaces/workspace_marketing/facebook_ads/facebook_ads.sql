@@ -47,9 +47,10 @@
     SELECT 
       ad_id,
       ad_date,
-      value
+      SUM(value) AS pixel_value
     FROM facebook_ads_basic_all_levels_actions_source
     WHERE action_type = 'offsite_conversion.fb_pixel_custom'
+    GROUP BY 1,2
 
 ), fb_landing_page_source as (
 
@@ -88,8 +89,7 @@ SELECT
     basic_all_levels.impressions,
     basic_all_levels.inline_link_clicks,
     basic_all_levels.spend,
-    fb_pixel_source.value         AS fb_pixel_value,
-    fb_pixel_source.ad_date       AS fb_pixel_date,
+    fb_pixel_source.pixel_value   AS fb_pixel_value,
     fb_landing_page_source.value  AS fb_landing_page_value,
     fb_landing_page_source.ad_date
                                   AS fb_landing_page_date
@@ -100,5 +100,6 @@ LEFT JOIN current_creatives
   ON current_ads.creative_id = current_creatives.creative_id
 LEFT JOIN fb_pixel_source
   ON basic_all_levels.ad_id = fb_pixel_source.ad_id
+    AND basic_all_levels.ad_date = fb_pixel_source.ad_date
 LEFT JOIN fb_landing_page_source
   ON basic_all_levels.ad_id = fb_landing_page_source.ad_id

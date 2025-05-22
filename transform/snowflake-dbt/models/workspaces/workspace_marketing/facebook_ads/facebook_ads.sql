@@ -63,7 +63,7 @@
 
 )
 
-SELECT
+SELECT DISTINCT
     /* Account Info */
     basic_all_levels.account_id,
     

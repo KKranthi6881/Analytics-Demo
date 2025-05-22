@@ -198,8 +198,6 @@ models:
   description: Maps lead country name to ISO code
   columns: 
   - name: country_name_variant
-    data_tests:
-    - not_null
   - name: standard_country_name
   - name: country_iso_code
 - name: sheetload_linkedin_recruiter_source

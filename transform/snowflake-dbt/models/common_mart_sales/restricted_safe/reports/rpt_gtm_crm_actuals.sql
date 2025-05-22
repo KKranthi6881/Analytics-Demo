@@ -43,7 +43,8 @@ created_actuals AS (
     NULL                                                                    AS net_arr_closed, --to be deprecated
     NULL                                                                    AS booked_net_arr,
     NULL                                                                    AS new_logo_count_closed,
-    NULL                                                                    AS deal_ids_count
+    NULL                                                                    AS deal_ids_count, --to be deprecated
+    NULL                                                                    AS booked_deal_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
@@ -84,7 +85,8 @@ closed_actuals AS (
         THEN 1
       WHEN fct_crm_opportunity.new_logo_count = -1 THEN -1
         AND dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
-    END                                                               AS deal_ids_count
+    END                                                               AS deal_ids_count, -- to be deprecated
+    fct_crm_opportunity.booked_deal_count
   FROM fct_crm_opportunity
   LEFT JOIN dim_crm_opportunity_flags
     ON fct_crm_opportunity.dim_crm_opportunity_flags_sk = dim_crm_opportunity_flags.dim_crm_opportunity_flags_sk
@@ -114,7 +116,8 @@ main_actuals AS (
     unioned_actuals.net_arr_closed, --to be deprecated
     unioned_actuals.booked_net_arr,
     unioned_actuals.new_logo_count_closed,
-    unioned_actuals.deal_ids_count,
+    unioned_actuals.deal_ids_count, -- to be deprecated
+    unioned_actuals.booked_deal_count,
     unioned_actuals.sao_net_arr,
     unioned_actuals.sao_opportunity_id_count AS sao_count,
     unioned_actuals.pipegen_new_logos,

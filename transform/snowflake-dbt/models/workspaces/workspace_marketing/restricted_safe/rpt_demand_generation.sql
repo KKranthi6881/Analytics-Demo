@@ -672,7 +672,7 @@
     -- MQL date
     person_touchpoint_combined.mql_fiscal_quarter_name,
     person_touchpoint_combined.mql_day_of_fiscal_quarter_normalised,
-    person_touchpoint_combined.mql_day_of_fiscal_year_normalised
+    person_touchpoint_combined.mql_day_of_fiscal_year_normalised,
 
     -- Touchpoint Date
     touchpoint_date.fiscal_quarter_name_fy,

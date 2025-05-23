@@ -1,4 +1,6 @@
 from typing import Optional, Tuple, List
+
+from jmespath import python_ver
 from snowflake.snowpark.functions import (
     udf,
     col,
@@ -65,6 +67,7 @@ def calculate_node_summary(df: DataFrame, mode_histogram_udf) -> DataFrame:
 def model(dbt, session):
     """Main model function for dbt execution."""
     # Set up schema
+    dbt.config(python_version="3.9")
     session.sql(f'USE SCHEMA "{dbt.this.database}".{dbt.this.schema}').collect()
 
     occurrence_limit = dbt.config.get("occurrence_limit")

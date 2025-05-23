@@ -1,6 +1,5 @@
 from typing import Optional, Tuple, List
 
-from jmespath import python_ver
 from snowflake.snowpark.functions import (
     udf,
     col,

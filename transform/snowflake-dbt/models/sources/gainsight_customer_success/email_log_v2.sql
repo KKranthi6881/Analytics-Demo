@@ -46,7 +46,7 @@ renamed AS (
     is_spam::VARCHAR                            AS is_spam,
     executed_date::TIMESTAMP                    AS executed_date,
     parent_recipient_gs_id::VARCHAR             AS parent_recipient_gs_id,
-    record_external_id::NUMBER                  AS record_external_id,
+    record_external_id::VARCHAR                 AS record_external_id,
     source_id::VARCHAR                          AS source_id,
     email_template_id::VARCHAR                  AS email_template_id,
     sent_by::VARCHAR                            AS sent_by,

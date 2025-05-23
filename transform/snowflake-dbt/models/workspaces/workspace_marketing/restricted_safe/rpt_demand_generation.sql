@@ -458,6 +458,20 @@
     mart_crm_person.sdr_sales_segment,
     mart_crm_person.sdr_region,
     mart_crm_person.person_score,
+
+    -- INQ Date
+    inq_date.fiscal_quarter_name_fy           AS inq_fiscal_quarter_name,
+    inq_date.day_of_fiscal_quarter_normalised AS inq_day_of_fiscal_quarter_normalised,
+    inq_date.day_of_fiscal_year_normalised    AS inq_day_of_fiscal_year_normalised,
+    -- MQL Dates
+    mql_date.fiscal_quarter_name_fy           AS mql_fiscal_quarter_name,
+    mql_date.day_of_fiscal_quarter_normalised AS mql_day_of_fiscal_quarter_normalised,
+    mql_date.day_of_fiscal_year_normalised    AS mql_day_of_fiscal_year_normalised,
+    -- Touchpoints Dates
+    touchpoint_date.fiscal_quarter_name_fy           AS touchpoint_fiscal_quarter_name,
+    touchpoint_date.day_of_fiscal_quarter_normalised AS touchpoint_day_of_fiscal_quarter_normalised,
+    touchpoint_date.day_of_fiscal_year_normalised    AS touchpoint_day_of_fiscal_year_normalised,
+
     touchpoint_base.dim_campaign_id,
     touchpoint_base.dim_crm_touchpoint_id,
     touchpoint_base.dim_crm_attribution_touchpoint_id,
@@ -527,10 +541,12 @@
     touchpoint_base.time_decay_model_weight,
     touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
-  LEFT JOIN dim_date mql_fiscal_quarter
-    ON mart_crm_person.mql_date_first_pt = mql_fiscal_quarter.date_day
-  LEFT JOIN dim_date inquiry_fiscal_quarter
-    ON mart_crm_person.inquiry_date_pt = inquiry_fiscal_quarter.date_day
+  LEFT JOIN dim_date mql_date
+    ON mart_crm_person.mql_date_first_pt = mql_date.date_day
+  LEFT JOIN dim_date inq_date
+    ON mart_crm_person.inquiry_date_pt = inq_date.date_day
+  LEFT JOIN dim_date touchpoint_date
+    ON mart_crm_person.inquiry_date_pt = touchpoint_date.date_day
   FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND
@@ -648,6 +664,20 @@
     person_touchpoint_combined.is_mgp_opportunity,
     person_touchpoint_combined.time_decay_model_weight,
     person_touchpoint_combined.touchpoint_sales_stage,
+
+    -- INQ date
+    person_touchpoint_combined.inq_fiscal_quarter_name,
+    person_touchpoint_combined.inq_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.inq_day_of_fiscal_year_normalised,
+    -- MQL date
+    person_touchpoint_combined.mql_fiscal_quarter_name,
+    person_touchpoint_combined.mql_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.mql_day_of_fiscal_year_normalised
+
+    -- Touchpoint Date
+    touchpoint_date.fiscal_quarter_name_fy,
+    touchpoint_date.day_of_fiscal_quarter_normalised,
+    touchpoint_date.day_of_fiscal_year_normalised,
   
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,

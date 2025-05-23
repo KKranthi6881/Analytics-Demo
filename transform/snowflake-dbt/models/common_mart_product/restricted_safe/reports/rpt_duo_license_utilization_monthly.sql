@@ -15,6 +15,26 @@
 
     ])
 }},
+
+-- Identify subscriptions with Duo Core enabled
+duo_core_enabled_subscriptions AS (
+
+    SELECT
+      snapshot_month,
+      dim_subscription_id_original,
+      delivery_type,
+      dim_namespace_id,
+      dim_installation_id,
+      MAX(is_duo_core_features_enabled)::BOOLEAN AS is_duo_core_features_enabled,
+      MAX(duo_core_license_user_count) AS duo_core_license_user_count,
+      MAX(duo_core_billable_user_count) AS duo_core_billable_user_count
+    FROM rpt_product_usage_health_score
+    WHERE is_duo_core_features_enabled = TRUE
+      AND snapshot_month >= '2025-04-01'
+    GROUP BY ALL
+
+),
+
 monthly_duo_seats AS (
 
     SELECT
@@ -26,7 +46,12 @@ monthly_duo_seats AS (
         mart_arr_all.dim_crm_account_id,
         mart_arr_all.dim_parent_crm_account_id,
         mart_arr_all.product_deployment_type                           AS product_deployment,
-        SPLIT_PART(mart_arr_all.product_rate_plan_category, ' - ', 2)  AS add_on_name,
+        CASE
+            WHEN LOWER(mart_arr_all.product_rate_plan_charge_name) LIKE '%duo%' 
+                THEN SPLIT_PART(mart_arr_all.product_rate_plan_category, ' - ', 2)
+            WHEN duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE 
+                THEN 'GitLab Duo Core'
+        END AS add_on_name,
         SUM(mart_arr_all.quantity)                                     AS d_seats,
         SUM(mart_arr_all.arr)                                          AS duo_arr,
         IFF(SUM(mart_arr_all.arr) > 0, TRUE, FALSE)                    AS is_duo_subscription_paid,
@@ -42,12 +67,26 @@ monthly_duo_seats AS (
         dim_crm_account.parent_crm_account_geo,
         dim_crm_account.parent_crm_account_sales_segment,
         dim_crm_account.parent_crm_account_industry,
-        dim_crm_account.technical_account_manager
+        dim_crm_account.technical_account_manager,
+        duo_core_enabled_subscriptions.is_duo_core_features_enabled,
+        duo_core_enabled_subscriptions.duo_core_license_user_count,
+        duo_core_enabled_subscriptions.duo_core_billable_user_count
     FROM mart_arr_all
     LEFT JOIN dim_crm_account
         ON mart_arr_all.dim_crm_account_id = dim_crm_account.dim_crm_account_id
+    LEFT JOIN duo_core_enabled_subscriptions
+        ON mart_arr_all.dim_subscription_id_original = duo_core_enabled_subscriptions.dim_subscription_id_original
+        AND mart_arr_all.arr_month = duo_core_enabled_subscriptions.snapshot_month
+        AND mart_arr_all.product_delivery_type = duo_core_enabled_subscriptions.delivery_type
     WHERE mart_arr_all.arr_month BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
-        AND LOWER(mart_arr_all.product_rate_plan_charge_name) LIKE '%duo%'
+        AND (
+          LOWER(mart_arr_all.product_rate_plan_charge_name) LIKE '%duo%'  -- Paid Duo add-ons
+      OR (
+          duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE  -- Only include if Duo Core is enabled
+          AND mart_arr_all.is_licensed_user_base_product = TRUE 
+          AND (LOWER(mart_arr_all.product_tier_name) LIKE '%premium%' OR LOWER(mart_arr_all.product_tier_name) LIKE '%ultimate%')
+      )
+    )
     GROUP BY ALL
 
 ),
@@ -170,9 +209,18 @@ final AS (
         combined_duo_info.clean_paired_tier                                                                      AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
         combined_duo_info.is_duo_subscription_paid,
+        combined_duo_info.is_duo_core_features_enabled,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
-        ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                             AS paid_duo_seats,
-        ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                            AS count_seats_assigned,
+        CASE
+            WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))
+            ELSE ZEROIFNULL(MAX(combined_duo_info.duo_seats))
+        END AS paid_duo_seats,
+        CASE
+            WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))
+            ELSE ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))
+        END AS count_seats_assigned,
         ZEROIFNULL(COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id))    AS duo_active_users,
         ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                                 AS pct_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,

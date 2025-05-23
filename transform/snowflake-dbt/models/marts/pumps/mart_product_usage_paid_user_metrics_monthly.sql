@@ -179,6 +179,7 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.is_duo_core_features_enabled                       AS is_duo_core_features_enabled,
       addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
       addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3
@@ -432,6 +433,7 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.is_duo_core_features_enabled                       AS is_duo_core_features_enabled,
       addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
       addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3

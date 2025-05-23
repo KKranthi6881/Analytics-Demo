@@ -58,6 +58,18 @@ joined AS (
     paid_user_metrics.duo_amazon_q_license_user_count,
     paid_user_metrics.duo_amazon_q_billable_user_count,
     paid_user_metrics.duo_amazon_q_billable_user_count / paid_user_metrics.duo_amazon_q_license_user_count                                                                                                                              AS duo_amazon_q_license_utilization,
+    paid_user_metrics.is_duo_core_features_enabled                                                                                                                                                                                      AS is_duo_core_features_enabled,
+    -- Duo Core License Users: Base Tier license users - Addon license users (where Duo Core toggled on)
+    CASE WHEN paid_user_metrics.is_duo_core_features_enabled = TRUE
+      THEN paid_user_metrics.license_user_count - (ZEROIFNULL(paid_user_metrics.duo_pro_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_license_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_license_user_count))
+      ELSE NULL
+    END                                                                                                                                                                                                                                 AS duo_core_license_user_count,
+    -- Duo Core Billable Users: Base Tier billable users - Addon billable users (where Duo Core toggled on)
+    CASE WHEN paid_user_metrics.is_duo_core_features_enabled = TRUE
+      THEN paid_user_metrics.billable_user_count - (ZEROIFNULL(paid_user_metrics.duo_pro_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_enterprise_billable_user_count) + ZEROIFNULL(paid_user_metrics.duo_amazon_q_billable_user_count))
+      ELSE NULL
+    END                                                                                                                                                                                                                                 AS duo_core_billable_user_count,
+    duo_core_billable_user_count / NULLIFZERO(duo_core_license_user_count)                                                                                                                                                              AS duo_core_license_utilization,
     CASE WHEN paid_user_metrics.duo_pro_billable_user_count IS NULL
         AND paid_user_metrics.duo_enterprise_billable_user_count IS NULL 
         AND paid_user_metrics.duo_amazon_q_billable_user_count IS NULL THEN NULL

@@ -57,9 +57,10 @@
     SELECT 
       ad_id,
       ad_date,
-      value
+      SUM(value) AS landing_page_value
     FROM facebook_ads_basic_all_levels_actions_source
     WHERE action_type = 'landing_page_view'
+    GROUP BY 1,2
 
 )
 
@@ -90,9 +91,7 @@ SELECT DISTINCT
     basic_all_levels.inline_link_clicks,
     basic_all_levels.spend,
     fb_pixel_source.pixel_value   AS fb_pixel_value,
-    fb_landing_page_source.value  AS fb_landing_page_value,
-    fb_landing_page_source.ad_date
-                                  AS fb_landing_page_date
+    fb_landing_page_source.landing_page_value  AS fb_landing_page_value
 FROM basic_all_levels
 LEFT JOIN current_ads 
   ON basic_all_levels.ad_id = current_ads.ad_id
@@ -103,3 +102,4 @@ LEFT JOIN fb_pixel_source
     AND basic_all_levels.ad_date = fb_pixel_source.ad_date
 LEFT JOIN fb_landing_page_source
   ON basic_all_levels.ad_id = fb_landing_page_source.ad_id
+    AND basic_all_levels.ad_date = fb_landing_page_source.ad_date

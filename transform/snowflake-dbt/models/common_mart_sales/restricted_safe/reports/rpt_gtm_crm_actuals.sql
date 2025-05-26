@@ -124,11 +124,11 @@ main_actuals AS (
     IFF(
       dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
       unioned_actuals.first_order_open_1plus_pipeline, NULL
-    ) AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
+    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
     IFF(
       dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
       unioned_actuals.first_order_open_1plus_pipeline, NULL
-    ) AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
+    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
     dim_date.date_id                         AS actual_date_id,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,

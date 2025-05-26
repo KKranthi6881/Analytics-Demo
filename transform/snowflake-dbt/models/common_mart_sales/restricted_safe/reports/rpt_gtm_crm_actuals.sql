@@ -33,7 +33,7 @@ created_actuals AS (
     IFF(dim_crm_opportunity_flags.is_sao = TRUE, 1, NULL)                   AS sao_opportunity_id_count,
     IFF(fct_crm_opportunity.new_logo_count != 0, new_logo_count, NULL)      AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
-    NULL                                                                    AS first_order_open_1plus_pipeline,
+    NULL                                                                    AS first_order_open_1plus_saos,
     NULL                                                                    AS net_arr_closed, --to be deprecated
     NULL                                                                    AS booked_net_arr,
     NULL                                                                    AS new_logo_count_closed, -- to be deprecated
@@ -63,7 +63,7 @@ closed_actuals AS (
         AND dim_crm_opportunity_flags.is_eligible_open_pipeline = TRUE
         THEN new_logo_count
     END                                                              AS open_new_logos, -- we categorize open deals by when they are projected to close, so open logos belongs in this CTE/ to be deprecated
-    fct_crm_opportunity.first_order_open_1plus_pipeline,
+    fct_crm_opportunity.first_order_open_1plus_saos,
     CASE
       WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
         THEN fct_crm_opportunity.booked_net_arr
@@ -120,15 +120,15 @@ main_actuals AS (
     unioned_actuals.sao_opportunity_id_count AS sao_count,
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
-    unioned_actuals.first_order_open_1plus_pipeline,
+    unioned_actuals.first_order_open_1plus_saos,
     IFF(
       dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
-      unioned_actuals.first_order_open_1plus_pipeline, NULL
-    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
+      unioned_actuals.first_order_open_1plus_saos, NULL
+    )                                        AS first_order_open_1plus_saos_closing_current_fiscal_quarter,
     IFF(
       dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
-      unioned_actuals.first_order_open_1plus_pipeline, NULL
-    )                                        AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
+      unioned_actuals.first_order_open_1plus_saos, NULL
+    )                                        AS first_order_open_1plus_saos_closing_current_fiscal_year,
     dim_date.date_id                         AS actual_date_id,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,

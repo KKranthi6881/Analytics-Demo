@@ -9376,10 +9376,3 @@ Checkbox (boolean) field that is checked by ASM when an Opportunity is part of t
 
 {% enddocs %}
 
-{% docs is_net_most_likely_opportunity %}
-
-`Net_50_50__c` (Net Most Likely) from SFDC Opportunity Object.
-[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWSQK/view)
-Checkbox (boolean) field that is checked by ASM when an Opportunity is part of the forecast for the Opportunity's closing quarter.
-
-{% enddocs %}

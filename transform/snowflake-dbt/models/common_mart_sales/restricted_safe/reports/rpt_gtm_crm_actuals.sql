@@ -26,18 +26,10 @@ created_actuals AS (
         AND fct_crm_opportunity.arr_created_date IS NOT NULL
         THEN fct_crm_opportunity.net_arr
     END                                                                     AS net_arr_pipeline_created,
-    CASE 
-      WHEN dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE
-        THEN fct_crm_opportunity.net_arr
-    END                                                                     AS sao_net_arr,
-    CASE 
-      WHEN dim_crm_opportunity_flags.is_sao = TRUE
-        THEN 1
-    END                                                                     AS sao_opportunity_id_count,
-    CASE 
-      WHEN fct_crm_opportunity.new_logo_count != 0
-        THEN new_logo_count
-    END                                                                     AS pipegen_new_logos,
+    IFF(dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE, fct_crm_opportunity.net_arr, NULL)    
+                                                                            AS sao_net_arr,
+    IFF(dim_crm_opportunity_flags.is_sao = TRUE, 1, NULL)                   AS sao_opportunity_id_count,
+    IFF(fct_crm_opportunity.new_logo_count != 0, new_logo_count, NULL)      AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
     NULL                                                                    AS first_order_open_1plus_pipeline,
     NULL                                                                    AS net_arr_closed, --to be deprecated

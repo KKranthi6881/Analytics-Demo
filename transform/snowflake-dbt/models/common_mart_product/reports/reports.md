@@ -484,7 +484,7 @@ This is an alias of `event_label` from the Snowplow data
 
 **Filters Applied to Model:**
 
-- Include events from the app_id `gitlab_ide_extension`
+- Include events from the app_id `gitlab_ide_extension`, `gitlab_ide_extension_sm`, and `gitlab_ide_extension_dedicated`
 - Exclude events without an `event_label` (aka `suggestion_id`)
 - Exclude suggestions that do not have a `suggestion_requested` event
 - Exclude suggestions that have more than one event for a given `event_action`

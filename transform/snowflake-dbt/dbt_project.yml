@@ -211,6 +211,13 @@ models:
         +materialized: table
         +schema: airflow
 
+      atlan:
+        +materialized: table
+        +schema: atlan
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       aws_billing:
         +materialized: table
         +schema: aws_billing

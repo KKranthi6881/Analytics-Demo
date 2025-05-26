@@ -7188,11 +7188,11 @@ models:
           - not_null
           - unique
   
-  - name: fct_targets_actuals_7th_day_weekly_snapshot
-    description: '{{ doc("fct_targets_actuals_7th_day_weekly_snapshot") }}'
+  - name: fct_targets_actuals_daily_snapshot 
+    description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'
     tags: [ "tdf"]
     columns: 
-      - name: targets_actuals_weekly_snapshot_pk
+      - name: targets_actuals_daily_snapshot_pk
         data_tests:
           - not_null
           - unique

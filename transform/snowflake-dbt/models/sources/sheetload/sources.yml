@@ -38,6 +38,7 @@ sources:
       - name: cert_sales_funnel_dashboard_developer
       - name: clari_ai_projection
       - name: clari_export_forecast_net_iacv
+      - name: instance_classification_university_oss
       - name: communication_certificate
       - name: compensation_certificate
       - name: crowdin_translation_contributions

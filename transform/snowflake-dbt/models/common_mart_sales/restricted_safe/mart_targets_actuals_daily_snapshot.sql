@@ -1,37 +1,10 @@
-WITH targets_actuals AS (
-
-  SELECT *
-  FROM {{ ref('fct_targets_actuals_7th_day_weekly_snapshot') }}
-
-),
-
-dim_date AS (
-
-  SELECT *
-  FROM {{ ref('dim_date') }}
-
-),
-
-dim_crm_user_hierarchy AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_user_hierarchy') }}
-
-),
-
-sales_qualified_source AS (
-
-  SELECT *
-  FROM {{ ref('dim_sales_qualified_source') }}
-
-),
-
-order_type AS (
-
-  SELECT *
-  FROM {{ ref('dim_order_type') }}
-
-),
+{{ simple_cte([
+    ('targets_actuals', 'fct_targets_actuals_daily_snapshot'),
+    ('dim_date', 'dim_date'),
+    ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy'),
+    ('sales_qualified_source', 'dim_sales_qualified_source'),
+    ('order_type', 'dim_order_type')
+]) }},
 
 final AS (
 

@@ -34,7 +34,7 @@ tables:
       , NULL AS options
       , allow_failure
       , NULL AS stage
-      , trigger_request_id
+      , NULL AS trigger_request_id -- #23896
       , stage_idx
       , tag
       , NULL AS ref
@@ -2744,7 +2744,7 @@ tables:
       , label_id
       , user_id
       , created_at
-      , cached_markdown_version
+      , NULL AS cached_markdown_version
       , reference
       , NULL AS reference_html
       FROM resource_label_events
@@ -3270,6 +3270,8 @@ tables:
       , use_new_navigation
       , early_access_program_participant
       , text_editor_type
+      , merge_request_dashboard_list_type
+      , keyboard_shortcuts_enabled
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

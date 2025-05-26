@@ -17,7 +17,7 @@ models:
       - name: bizible_campaign_grouping_id
         data_tests:
           - not_null
-          
+
   - name: map_gitlab_dotcom_xmau_metrics
     description: '{{ doc("map_gitlab_dotcom_xmau_metrics") }}'
     columns:
@@ -85,7 +85,6 @@ models:
         tags: ["tdf", "gainsight"]
       - name: product_category
         description: Categorizes Zuora products as either Add On Services or Base Products.
-
 
   - name: map_namespace_internal
     description: '{{ doc("map_namespace_internal") }}'
@@ -199,12 +198,12 @@ models:
     description: '{{ doc("map_project_internal") }}'
     columns:
       - name: project_id
-        description: '{{ doc("dim_project_id") }}' 
+        description: '{{ doc("dim_project_id") }}'
         data_tests:
           - not_null
           - unique
       - name: ultimate_parent_namespace_id
-        description: '{{ doc("dim_ultimate_parent_namespace_id") }}' 
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
       - name: parent_namespace_id
         description: The namespace id that the project is directly related to.
       - name: project_namespace_id
@@ -214,10 +213,10 @@ models:
     description: '{{ doc("map_epic_internal") }}'
     columns:
       - name: ultimate_parent_namespace_id
-        description: '{{ doc("dim_ultimate_parent_namespace_id") }}' 
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
       - name: namespace_id
         description: The namespace id that the epic is directly related to.
-        data_tests: 
+        data_tests:
           - not_null
       - name: epic_id
         description: The namespace_id that represents the epic
@@ -229,7 +228,7 @@ models:
         data_tests:
           - unique
       - name: snowflake_user_name
-        description: '{{ doc("snowflake_user_name") }}' 
+        description: '{{ doc("snowflake_user_name") }}'
 
   - name: map_namespace_subscription_product
     description: '{{ doc("map_namespace_subscription_product") }}'
@@ -283,4 +282,43 @@ models:
       - name: is_current_date
         description: '{{ doc("is_current_date") }}'
       - name: is_positive_mrr
-        description: ' {{ doc("is_positive_mrr") }}'
+        description: '{{ doc("is_positive_mrr") }}'
+  - name: map_product_tier_charge
+    description: '{{ doc("map_product_tier_charge")}}'
+    columns:
+      - name: product_rate_plan_charge_id
+        description: Unique identifier for each product rate plan charge.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: product_rate_plan_id
+        description: Unique identifier for each product rate plan. It is not unique in this model as one product_rate_plan_id could be associated with several product_rate_plan_charge_id.
+        data_type: varchar
+      - name: product_rate_plan_charge_name
+        description: The name of the product rate plan charge.
+        data_type: varchar
+      - name: product_rate_plan_name
+        description: The name of the product rate plan.
+        data_type: varchar
+      - name: is_seat
+        description: A boolean field indicating whether the product counts as a seat or not.
+        data_type: boolean
+      - name: charge_tier
+        description: The tier of the product charge.
+        data_type: varchar
+      - name: charge_delivery_type
+        description: The type of delivery for the product. Can be `Not Applicable`, `Self-Managed` or `SaaS`.
+        data_type: varchar
+      - name: charge_deployment_type
+        description: The type of deployment for the product.
+        data_type: varchar
+      - name: category
+        description: The category of the product associated with the product rate plan charge. For example, `Base Products` or `Add On Services`.
+        data_type: varchar
+      - name: effective_start_date
+        description: The timestamp when the product rate plan becomes effective.
+        data_type: timestamp_tz
+      - name: effective_end_date
+        description: The end date of the product rate plan.
+        data_type: timestamp_tz

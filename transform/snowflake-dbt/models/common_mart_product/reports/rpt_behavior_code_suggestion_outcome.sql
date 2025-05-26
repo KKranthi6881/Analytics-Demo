@@ -15,7 +15,11 @@ WITH gitlab_ide_extension_events AS (
     {{ dbt_utils.star(from=ref('mart_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM {{ ref('mart_behavior_structured_event_code_suggestion') }}
-  WHERE app_id = 'gitlab_ide_extension' --events that can be used to calculate suggestion outcome
+  WHERE app_id IN (
+    'gitlab_ide_extension',
+    'gitlab_ide_extension_sm',
+    'gitlab_ide_extension_dedicated'
+  ) --events that can be used to calculate suggestion outcome
     AND event_label IS NOT NULL --required field in order to stitch the events together
     {% if is_incremental() %}
 

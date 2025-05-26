@@ -794,6 +794,8 @@ models:
         description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
       - name: namespace_is_internal
         description: '{{ doc("namespace_is_internal") }}'
+      - name: is_duo_core_features_enabled
+        description: Boolean flag indicating whether GitLab Duo Core features are enabled for the namespace. This is determined from either service ping data or namespace settings.
 
   - name: rpt_duo_license_utilization_monthly
     description: This model provides reporting on monthly Duo seat utilization. Metric nuances described in column descriptions.
@@ -828,6 +830,11 @@ models:
         description: Latest major_minor_version_id reported for SM or Dedicated installation within a month. Gitlab.com deployments are always up to date and managed by the internal GitLab team.
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting month.
+      - name: duo_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          Excludes Duo Core users to focus only on paid add-on license utilization.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           The maximum number of Duo seats assigned to users for a given product entity in the reporting month.
@@ -898,6 +905,11 @@ models:
         description: Latest major_minor_version_id reported for SM or Dedicated installation within a week. Gitlab.com deployments are always up to date and managed by the internal GitLab team.
       - name: paid_duo_seats
         description: quantity associated with Duo subscription from mart_arr within a given reporting week.
+      - name: duo_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          Excludes Duo Core users to focus only on paid add-on license utilization.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           The maximum number of Duo seats assigned to users for a given product entity in the reporting week.

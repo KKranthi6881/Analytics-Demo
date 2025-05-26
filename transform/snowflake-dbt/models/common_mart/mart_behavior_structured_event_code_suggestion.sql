@@ -58,7 +58,12 @@ code_suggestions_context AS (
   FROM fct_behavior_structured_event_code_suggestion
   WHERE behavior_at >= '2023-08-25'
     AND has_code_suggestions_context = TRUE
-    AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
+    AND app_id IN (
+      'gitlab_ai_gateway', 
+      'gitlab_ide_extension',
+      'gitlab_ide_extension_sm',
+      'gitlab_ide_extension_dedicated'
+    ) --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
     {% if is_incremental() %}
       AND (

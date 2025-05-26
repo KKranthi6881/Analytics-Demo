@@ -26,8 +26,10 @@ created_actuals AS (
         AND fct_crm_opportunity.arr_created_date IS NOT NULL
         THEN fct_crm_opportunity.net_arr
     END                                                                     AS net_arr_pipeline_created,
-    IFF(dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE, fct_crm_opportunity.net_arr, NULL)    
-                                                                            AS sao_net_arr,
+    IFF(
+      dim_crm_opportunity_flags.fpa_master_bookings_flag = TRUE,
+      fct_crm_opportunity.net_arr, NULL
+    )                                                                       AS sao_net_arr,
     IFF(dim_crm_opportunity_flags.is_sao = TRUE, 1, NULL)                   AS sao_opportunity_id_count,
     IFF(fct_crm_opportunity.new_logo_count != 0, new_logo_count, NULL)      AS pipegen_new_logos,
     NULL                                                                    AS open_new_logos,
@@ -119,6 +121,14 @@ main_actuals AS (
     unioned_actuals.pipegen_new_logos,
     unioned_actuals.open_new_logos,
     unioned_actuals.first_order_open_1plus_pipeline,
+    IFF(
+      dim_date.first_day_of_fiscal_quarter = dim_date.current_first_day_of_fiscal_quarter, 
+      unioned_actuals.first_order_open_1plus_pipeline, NULL
+    ) AS first_order_open_1plus_pipeline_closing_current_fiscal_quarter,
+    IFF(
+      dim_date.first_day_of_fiscal_year = dim_date.current_first_day_of_fiscal_year,
+      unioned_actuals.first_order_open_1plus_pipeline, NULL
+    ) AS first_order_open_1plus_pipeline_closing_current_fiscal_year,
     dim_date.date_id                         AS actual_date_id,
     mart_crm_opportunity.product_category,
     mart_crm_opportunity.deal_size,

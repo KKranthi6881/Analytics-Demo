@@ -5,7 +5,7 @@
 ]) }}
 
 
-split_by_pl_pct AS (
+, split_by_pl_pct AS (
 
   SELECT
     pl_combined.date_day,

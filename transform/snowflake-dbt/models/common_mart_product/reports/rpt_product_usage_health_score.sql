@@ -43,7 +43,7 @@ joined AS (
     COALESCE(paid_user_metrics.hostname, paid_user_metrics.dim_namespace_id)                                                                                                                                                            AS hostname_or_namespace_id,
     paid_user_metrics.ping_created_at,
     paid_user_metrics.cleaned_version,
-    paid_user_metrics.major_minor_version_num
+    paid_user_metrics.major_minor_version_num,
 
     -- license utilization metrics --
     paid_user_metrics.license_utilization,
@@ -148,7 +148,7 @@ joined AS (
     paid_user_metrics.ci_builds_28_days_event_post_16_9,
     paid_user_metrics.ci_builds_28_days_event,
     IFF(paid_user_metrics.deployment_type = 'GitLab.com', paid_user_metrics.ci_builds_28_days_event_post_16_9, IFF(major_minor_version_num > 1609, paid_user_metrics.ci_builds_28_days_event_post_16_9, paid_user_metrics.ci_builds_28_days_event)) AS ci_builds_metric_for_scoring,
-    DIV0(ci_builds_metric_for_scoring, paid_user_metrics.billable_user_count)                                                                                                                                    						AS ci_builds_per_billable_user,
+    DIV0(ci_builds_metric_for_scoring, paid_user_metrics.billable_user_count)                                                                                                                                    						            AS ci_builds_per_billable_user,
     CASE WHEN ci_builds_per_billable_user IS NULL THEN NULL
       WHEN ci_builds_per_billable_user <= 2 THEN 25
       WHEN ci_builds_per_billable_user > 2 AND ci_builds_per_billable_user <= 40 THEN 63

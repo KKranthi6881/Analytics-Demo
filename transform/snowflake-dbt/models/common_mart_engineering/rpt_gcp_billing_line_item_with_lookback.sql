@@ -274,7 +274,7 @@ join_hierarchy_component AS (
   FROM join_finance_component
   LEFT JOIN gcp_billing_hierarchy
     ON COALESCE(join_finance_component.full_path, '') LIKE COALESCE(gcp_billing_hierarchy.full_path, '')
-      AND COALESCE(join_finance_componentfrom_mapping, '') = COALESCE(gcp_billing_hierarchy.from_mapping, '')
+      AND COALESCE(join_finance_component.from_mapping, '') = COALESCE(gcp_billing_hierarchy.from_mapping, '')
       AND (COALESCE(join_finance_component.infra_label, '') = COALESCE(gcp_billing_hierarchy.infra_label, '') OR gcp_billing_hierarchy.infra_label IS NULL)
       AND (COALESCE(join_finance_component.gcp_project_id, '') = COALESCE(gcp_billing_hierarchy.gcp_project_id, '') OR gcp_billing_hierarchy.gcp_project_id IS NULL)
 

@@ -104,6 +104,8 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'cbbkv8gayz' THEN NULL
             WHEN REGEXP_INSTR(os_timezone, 'oastify.com') != 0 THEN NULL
             WHEN os_timezone = 'SystemV/MST7' THEN NULL
+            WHEN os_timezone = 'UTC' THEN 'UTC'
+            WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
           '%2F', '/'

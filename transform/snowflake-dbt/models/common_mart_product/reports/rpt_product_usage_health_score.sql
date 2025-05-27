@@ -43,6 +43,7 @@ joined AS (
     COALESCE(paid_user_metrics.hostname, paid_user_metrics.dim_namespace_id)                                                                                                                                                            AS hostname_or_namespace_id,
     paid_user_metrics.ping_created_at,
     paid_user_metrics.cleaned_version,
+    paid_user_metrics.major_minor_version_num
 
     -- license utilization metrics --
     paid_user_metrics.license_utilization,
@@ -110,9 +111,9 @@ joined AS (
     CASE WHEN instance_identifier IS NULL THEN NULL ELSE paid_user_metrics.action_monthly_active_users_project_repo_28_days_user END                                                                                                    AS action_monthly_active_users_project_repo_28_days_user_clean,
     DIV0(action_monthly_active_users_project_repo_28_days_user_clean, paid_user_metrics.billable_user_count)                                                                                                                            AS git_operation_utilization,
     CASE WHEN git_operation_utilization IS NULL THEN NULL
-      WHEN git_operation_utilization < .25 THEN 25
-      WHEN git_operation_utilization >= .25 AND git_operation_utilization < .50 THEN 63
-      WHEN git_operation_utilization >= .50 THEN 88
+      WHEN git_operation_utilization <= .10 THEN 25
+      WHEN git_operation_utilization > .10 AND git_operation_utilization <= .33 THEN 63
+      WHEN git_operation_utilization > .33 THEN 88
     END                                                                                                                                                                                                                                 AS scm_score,
     CASE WHEN scm_score IS NULL THEN NULL
       WHEN scm_score = 25 THEN 'Red'
@@ -127,7 +128,6 @@ joined AS (
     paid_user_metrics.ci_builds_all_time_user,
     paid_user_metrics.ci_builds_all_time_event,
     paid_user_metrics.ci_runners_all_time_event,
-    paid_user_metrics.ci_builds_28_days_event,
     CASE WHEN ci_pipeline_utilization > 0.333 THEN 88
       WHEN ci_pipeline_utilization > 0.1 AND ci_pipeline_utilization <= 0.333 THEN 63
       WHEN ci_pipeline_utilization <= 0.1 THEN 25
@@ -137,28 +137,34 @@ joined AS (
       WHEN ci_pipeline_utilization_score = 63 THEN 'Yellow'
       WHEN ci_pipeline_utilization_score = 88 THEN 'Green'
     END                                                                                                                                                                                                                                 AS ci_pipeline_utilization_color,
-    ci_pipeline_utilization_score                                                                                                                                                                                                       AS ci_score,
-    CASE WHEN ci_score IS NULL THEN NULL
-      WHEN ci_score = 25 THEN 'Red'
-      WHEN ci_score = 63 THEN 'Yellow'
-      WHEN ci_score = 88 THEN 'Green'
-    END                                                                                                                                                                                                                                 AS ci_color,
+    ci_pipeline_utilization_score                                                                                                                                                                                                       AS old_ci_score,
+    CASE WHEN old_ci_score IS NULL THEN NULL
+      WHEN old_ci_score = 25 THEN 'Red'
+      WHEN old_ci_score = 63 THEN 'Yellow'
+      WHEN old_ci_score = 88 THEN 'Green'
+    END                                                                                                                                                                                                                                 AS old_ci_color,
 
     -- ci lighthouse metrics --
     paid_user_metrics.ci_builds_28_days_event_post_16_9,
-    DIV0(paid_user_metrics.ci_builds_28_days_event_post_16_9, paid_user_metrics.billable_user_count)                                                                                                                                    AS ci_builds_per_billable_user,
+    paid_user_metrics.ci_builds_28_days_event,
+    IFF(paid_user_metrics.deployment_type = 'GitLab.com', paid_user_metrics.ci_builds_28_days_event_post_16_9, IFF(major_minor_version_num > 1609, paid_user_metrics.ci_builds_28_days_event_post_16_9, paid_user_metrics.ci_builds_28_days_event)) AS ci_builds_metric_for_scoring,
+    DIV0(ci_builds_metric_for_scoring, paid_user_metrics.billable_user_count)                                                                                                                                    						AS ci_builds_per_billable_user,
     CASE WHEN ci_builds_per_billable_user IS NULL THEN NULL
-      WHEN ci_builds_per_billable_user > 30 THEN 88
-      WHEN ci_builds_per_billable_user > 1 AND ci_builds_per_billable_user <= 30 THEN 63
-      WHEN ci_builds_per_billable_user <= 1 THEN 25
+      WHEN ci_builds_per_billable_user <= 2 THEN 25
+      WHEN ci_builds_per_billable_user > 2 AND ci_builds_per_billable_user <= 40 THEN 63
+      WHEN ci_builds_per_billable_user > 40 THEN 88
     END                                                                                                                                                                                                                                 AS ci_builds_per_billable_user_score,
     CASE WHEN ci_builds_per_billable_user_score IS NULL THEN NULL
       WHEN ci_builds_per_billable_user_score = 25 THEN 'Red'
       WHEN ci_builds_per_billable_user_score = 63 THEN 'Yellow'
       WHEN ci_builds_per_billable_user_score = 88 THEN 'Green'
     END                                                                                                                                                                                                                                 AS ci_builds_per_billable_user_color,
-    ci_builds_per_billable_user_score                                                                                                                                                                                                   AS ci_lighthouse_score,
-    ci_builds_per_billable_user_color                                                                                                                                                                                                   AS ci_lighthouse_color,
+    ci_builds_per_billable_user_score                                                                                                                                                                                                   AS ci_score,
+    CASE WHEN ci_score IS NULL THEN NULL
+         WHEN ci_score = 25 THEN 'Red'
+         WHEN ci_score = 63 THEN 'Yellow'
+         WHEN ci_score = 88 THEN 'Green' 
+    END 																																																								AS ci_color,
 
     -- cd metrics --
     paid_user_metrics.deployments_28_days_user,
@@ -361,26 +367,16 @@ final AS (
     *,
     COALESCE (ROW_NUMBER() OVER (PARTITION BY snapshot_month, dim_subscription_id_original, delivery_type, instance_type, is_oss_program ORDER BY billable_user_count DESC NULLS LAST, ping_created_at DESC NULLS LAST) = 1
     AND instance_type = 'Production' AND is_oss_program = FALSE, FALSE) AS is_primary_instance_subscription,
-    LAG(ci_pipeline_utilization_color) OVER (
+    LAG(ci_color) OVER (
       PARTITION BY hostname_or_namespace_id
       ORDER BY
         snapshot_month
     )                                                                   AS ci_color_previous_month,
-    LAG(ci_pipeline_utilization_color, 3) OVER (
+    LAG(ci_color, 3) OVER (
       PARTITION BY hostname_or_namespace_id
       ORDER BY
         snapshot_month
     )                                                                   AS ci_color_previous_3_month,
-    LAG(ci_lighthouse_color) OVER (
-      PARTITION BY hostname_or_namespace_id
-      ORDER BY
-        snapshot_month
-    )                                                                   AS ci_lighthouse_color_previous_month,
-    LAG(ci_lighthouse_color, 3) OVER (
-      PARTITION BY hostname_or_namespace_id
-      ORDER BY
-        snapshot_month
-    )                                                                   AS ci_lighthouse_color_previous_3_month,
     LAG(ci_pipeline_utilization) OVER (
       PARTITION BY hostname_or_namespace_id
       ORDER BY

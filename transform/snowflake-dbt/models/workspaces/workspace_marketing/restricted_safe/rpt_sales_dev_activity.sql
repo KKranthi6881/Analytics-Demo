@@ -294,7 +294,7 @@ sales_dev_opps AS (
   LEFT JOIN mart_crm_account
     ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
   WHERE (sdr_bdr_user_id IS NOT NULL or sales_qualified_source_name = 'SDR Generated')
-    AND (stage_1_discovery_date >= '2023-02-01' OR pipeline_created_date >= '2023-02-01')
+    AND (mart_crm_opportunity.stage_1_discovery_date >= '2023-02-01' OR mart_crm_opportunity.pipeline_created_date >= '2023-02-01')
 
 
 ),

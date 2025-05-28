@@ -160,7 +160,7 @@ sales_dev_opps AS (
     close_date.fiscal_quarters_ago                                                                                                       AS close_fiscal_quarters_ago,
     close_date.current_date_actual - 1                                                                                                   AS current_date_actual,
     close_date.current_day_of_fiscal_quarter_normalised - 1                                                                              AS current_day_of_fiscal_quarter,
-    close_date.current_day_of_fiscal_year_normalised - 1                                                                                 AS current_day_of_fiscal_year,
+    close_date.current_day_of_fiscal_year - 1                                                                                            AS current_day_of_fiscal_year,
     mart_crm_opportunity.order_type,
     CASE 
       WHEN mart_crm_opportunity.order_type = '2. New - Connected' 

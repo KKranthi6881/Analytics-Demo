@@ -100,6 +100,7 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'EuropeALondon' THEN 'Europe/London'
             WHEN os_timezone = 'SystemV/CST6' THEN NULL
             WHEN os_timezone = 'America/New_York01ix691pvh' THEN NULL
+            WHEN os_timezone = 'America/Coyhaique' THEN NULL
             WHEN os_timezone = '9072hrct3fqlaw0xcgxjbdbltczan6sukm8evij7' THEN NULL
             WHEN os_timezone = 'cbbkv8gayz' THEN NULL
             WHEN REGEXP_INSTR(os_timezone, 'oastify.com') != 0 THEN NULL

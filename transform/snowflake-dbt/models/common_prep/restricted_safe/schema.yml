@@ -2099,7 +2099,7 @@ models:
         description: Timestamp when the Zendesk user was last updated
         tests:
           - not_null
- - name: prep_add_on_assignment_license_billable_user
+  - name: prep_add_on_assignment_license_billable_user
     description: '{{ doc("prep_add_on_assignment_license_billable_user") }}'
     columns:
       - name: report_date

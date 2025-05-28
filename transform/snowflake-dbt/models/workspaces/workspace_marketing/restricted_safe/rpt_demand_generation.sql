@@ -673,9 +673,10 @@
     person_touchpoint_combined.mql_day_of_fiscal_year_normalised,
 
     -- Touchpoint Date
-    touchpoint_date.fiscal_quarter_name_fy,
-    touchpoint_date.day_of_fiscal_quarter_normalised,
-    touchpoint_date.day_of_fiscal_year_normalised,
+    -- Touchpoints Dates
+    person_touchpoint_combined.touchpoint_fiscal_quarter_name,
+    person_touchpoint_combined.touchpoint_day_of_fiscal_quarter_normalised,
+    person_touchpoint_combined.touchpoint_day_of_fiscal_year_normalised,
   
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,

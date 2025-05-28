@@ -269,7 +269,7 @@ resource_rules:
           comment: |
             This issue has been automatically closed because it has been inactive for over 1 year.
             
-            If this issue is still relevant, please feel free to reopen it with an update on its current status and priority.
+            If this issue is still relevant, please feel free to reopen it with an update on its current status.
             
             If this issue should remain open despite inactivity, you can reopen it and add the `stale::exempt` label to prevent future automatic closures.
           labels:
@@ -277,3 +277,19 @@ resource_rules:
           remove_labels:
             - stale::warning
           status: close
+
+      # Handle reopened stale issues
+      - name: Handle reopened stale issues
+        conditions:
+          state: opened
+          labels:
+            - stale::closed
+          forbidden_labels:
+            - stale::exempt
+        actions:
+          remove_labels:
+            - stale::closed
+          comment: |
+            This issue has been reopened after being automatically closed due to inactivity. Please provide an update on its current status.
+            
+            If this issue should remain open despite potential future inactivity, you can add the `stale::exempt` label to prevent future automatic closures.

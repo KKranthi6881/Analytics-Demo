@@ -222,3 +222,56 @@ resource_rules:
             - At least one `workflow::` label  
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
+            
+      # 1-Year Inactivity Warning
+      - name: Flag issues inactive for over 1 year
+        conditions:
+          state: opened
+          date:
+            attribute: updated_at
+            condition: older_than
+            interval_type: days
+            interval: 365
+          forbidden_labels:
+            - Documentation
+            - Discussion
+            - stale::exempt
+            - stale::warning
+        actions:
+          comment: |
+            This issue has been inactive for over 1 year with no updates.
+            
+            If this issue is still relevant, please add a comment or update within the next 7 days.
+            Otherwise, it will be automatically closed due to inactivity.
+            
+            If this issue should remain open despite inactivity, please add the `stale::exempt` label.
+          labels:
+            - stale::warning
+
+      # Auto-Close Issues With Warning After 7 Days
+      - name: Auto-close stale issues after 7 days of warning
+        conditions:
+          state: opened
+          labels:
+            - stale::warning
+          forbidden_labels:
+            - Documentation
+            - Discussion
+            - stale::exempt
+          date:
+            attribute: updated_at
+            condition: older_than
+            interval_type: days
+            interval: 7
+        actions:
+          comment: |
+            This issue has been automatically closed because it has been inactive for over 1 year.
+            
+            If this issue is still relevant, please feel free to reopen it with an update on its current status and priority.
+            
+            If this issue should remain open despite inactivity, you can reopen it and add the `stale::exempt` label to prevent future automatic closures.
+          labels:
+            - stale::closed
+          remove_labels:
+            - stale::warning
+          status: close

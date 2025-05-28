@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: clickhouse_billing_usage_cost
+    description: '{{ doc("clickhouse_billing_usage_cost") }}'
+    columns:
+      - name: environment_name
+        description: '{{ doc("clickhouse_environment_name") }}'
+        data_tests:
+          - not_null

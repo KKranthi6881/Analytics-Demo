@@ -236,6 +236,9 @@ models:
         +materialized: table
         +schema: clari
 
+      clickhouse_billing:
+        +schema: clickhouse_billing
+
       commonroom:
         +schema: commonroom
         +tags: ["commonroom"]

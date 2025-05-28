@@ -544,7 +544,7 @@
   LEFT JOIN dim_date inq_date
     ON mart_crm_person.inquiry_date_pt = inq_date.date_day
   LEFT JOIN dim_date touchpoint_date
-    ON mart_crm_person.inquiry_date_pt = touchpoint_date.date_day
+    ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
   FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND

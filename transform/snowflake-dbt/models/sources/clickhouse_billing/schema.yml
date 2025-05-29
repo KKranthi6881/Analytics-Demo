@@ -1,7 +1,7 @@
 version: 2
 
 models:
-  - name: usage_cost
+  - name: clickhouse_billing_usage_cost
     description: '{{ doc("clickhouse_billing_usage_cost") }}'
     columns:
       - name: environment_name

@@ -34,6 +34,8 @@ models:
           - not_null
       - name: organization_tier
         description: '{{ doc("clickhouse_billing_organization_tier") }}'
+        tests:
+          - not_null
       - name: total_chc
         description: '{{ doc("clickhouse_billing_total_chc") }}'
       - name: discount

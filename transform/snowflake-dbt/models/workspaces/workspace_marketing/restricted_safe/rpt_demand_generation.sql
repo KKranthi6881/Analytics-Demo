@@ -543,14 +543,14 @@
     ON mart_crm_person.mql_date_first_pt = mql_date.date_day
   LEFT JOIN dim_date inq_date
     ON mart_crm_person.inquiry_date_pt = inq_date.date_day
-  LEFT JOIN dim_date touchpoint_date
-    ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
   FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND
     -- Filter to reduce data source size to be accurate from FY24+ 
     (mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
     mart_crm_person.mql_date_first_pt >= {{ min_date }} )
+  LEFT JOIN dim_date touchpoint_date
+    ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
 )
 
 , final AS (

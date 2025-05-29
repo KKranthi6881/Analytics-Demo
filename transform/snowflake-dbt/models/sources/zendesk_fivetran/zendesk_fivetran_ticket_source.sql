@@ -22,6 +22,7 @@ renamed AS (
         external_id                                         AS external_id,
         problem_id                                          AS problem_id,
         ticket_form_id                                      AS ticket_form_id,
+        custom_salesforce_case                              AS salesforce_case_id,
 
         --fields
         url                                                 AS ticket_url,
@@ -92,6 +93,10 @@ renamed AS (
         custom_sales_contact_name                           AS sales_contact_name,
         custom_subscription_email                           AS subscription_email,
         custom_ces_score                                    AS ces_score,
+        custom_waiting_on_issue_or_merge_request            AS gitlab_issue_or_merge_request,
+        custom_git_lab_issues                               AS gitlab_issue,
+        custom_git_lab_com_project_path                     AS gitlab_project_path,
+        custom_namespace                                    AS gitlab_namespace,
 
         --dates
         created_at,

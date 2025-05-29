@@ -13,6 +13,7 @@ renamed AS (
         id                                                  AS organization_id,
         group_id                                            AS group_id,
         external_id                                         AS external_id,
+        custom_salesforce_id                                AS salesforce_account_id,
 
         --fields
         url                                                 AS organization_url,
@@ -57,7 +58,6 @@ renamed AS (
         custom_assigned_se                                  AS assigned_se_id,
         custom_region                                       AS region,
         custom_subscription_self_managed_starter            AS has_self_managed_starter,
-        custom_salesforce_id                                AS salesforce_id,
         custom_subscription_community_edu                   AS has_community_edu,
         custom_subscription_us_government_12_x_5            AS has_us_government_12x5,
         custom_sfdc_short_id                                AS sfdc_short_id,

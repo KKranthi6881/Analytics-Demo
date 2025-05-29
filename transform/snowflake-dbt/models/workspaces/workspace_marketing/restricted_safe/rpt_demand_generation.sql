@@ -457,7 +457,7 @@
     mart_crm_person.sdr_region,
     mart_crm_person.person_score,
 
-    -- INQ Date
+    -- Inquiry Date
     inq_date.fiscal_quarter_name_fy           AS inq_fiscal_quarter_name,
     inq_date.day_of_fiscal_quarter_normalised AS inq_day_of_fiscal_quarter_normalised,
     inq_date.day_of_fiscal_year_normalised    AS inq_day_of_fiscal_year_normalised,

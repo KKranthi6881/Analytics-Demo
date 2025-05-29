@@ -5,8 +5,6 @@ models:
     description: '{{ doc("zendesk_fivetran_agent_condition_source") }}'
   - name: zendesk_fivetran_agent_condition_required_status_source
     description: '{{ doc("zendesk_fivetran_agent_condition_required_status_source") }}'
-  - name: zendesk_fivetran_alert_recipient_source
-    description: '{{ doc("zendesk_fivetran_alert_recipient_source") }}'
   - name: zendesk_fivetran_end_user_condition_source
     description: '{{ doc("zendesk_fivetran_end_user_condition_source") }}'
   - name: zendesk_fivetran_group_source
@@ -19,10 +17,7 @@ models:
       
   - name: zendesk_fivetran_group_member_source
     description: '{{ doc("zendesk_fivetran_group_member_source") }}'
-  - name: zendesk_fivetran_macro_source
-    description: '{{ doc("zendesk_fivetran_macro_source") }}'
-  - name: zendesk_fivetran_macro_action_source
-    description: '{{ doc("zendesk_fivetran_macro_action_source") }}'
+
   - name: zendesk_fivetran_organization_source
     description: '{{ doc("zendesk_fivetran_organization_source") }}'
     columns:
@@ -47,38 +42,16 @@ models:
       - not_null
       - unique
 
-  - name: zendesk_fivetran_ticket_alert_source
-    description: '{{ doc("zendesk_fivetran_ticket_alert_source") }}'
-  - name: zendesk_fivetran_ticket_collaborator_source
-    description: '{{ doc("zendesk_fivetran_ticket_collaborator_source") }}'
-  - name: zendesk_fivetran_ticket_comment_source
-    description: '{{ doc("zendesk_fivetran_ticket_comment_source") }}'
-    columns:
-    - name: ticket_comment_id
-      data_tests:
-      - not_null
-      - unique
-
-  - name: zendesk_fivetran_ticket_comment_attachment_source
-    description: '{{ doc("zendesk_fivetran_ticket_comment_attachment_source") }}'
   - name: zendesk_fivetran_ticket_custom_field_source
     description: '{{ doc("zendesk_fivetran_ticket_custom_field_source") }}'
   - name: zendesk_fivetran_ticket_custom_status_source
     description: '{{ doc("zendesk_fivetran_ticket_custom_status_source") }}'
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'
-  - name: zendesk_fivetran_ticket_field_option_source
-    description: '{{ doc("zendesk_fivetran_ticket_field_option_source") }}'
-  - name: zendesk_fivetran_ticket_follower_source
-    description: '{{ doc("zendesk_fivetran_ticket_follower_source") }}'
   - name: zendesk_fivetran_ticket_form_field_source
     description: '{{ doc("zendesk_fivetran_ticket_form_field_source") }}'
   - name: zendesk_fivetran_ticket_form_history_source
     description: '{{ doc("zendesk_fivetran_ticket_form_history_source") }}'
-  - name: zendesk_fivetran_ticket_form_restricted_brand_source
-    description: '{{ doc("zendesk_fivetran_ticket_form_restricted_brand_source") }}'
-  - name: zendesk_fivetran_ticket_macro_reference_source
-    description: '{{ doc("zendesk_fivetran_ticket_macro_reference_source") }}'
   - name: zendesk_fivetran_ticket_schedule_source
     description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'
   - name: zendesk_fivetran_ticket_sla_policy_source

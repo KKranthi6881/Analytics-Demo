@@ -444,6 +444,7 @@
     mart_crm_person.partner_prospect_status,
     mart_crm_person.person_first_country,
     mart_crm_person.is_first_order_initial_mql,
+    mart_crm_person.is_first_order_person,
     mart_crm_person.prospect_share_status,
     mart_crm_person.marketo_lead_id,
     mart_crm_person.email_domain,
@@ -590,6 +591,13 @@
     person_touchpoint_combined.partner_prospect_status,
     person_touchpoint_combined.person_first_country,
     person_touchpoint_combined.is_first_order_initial_mql,
+    person_touchpoint_combined.is_first_order_person,
+    CASE 
+      WHEN opportunity_base.order_type = '1. New - First Order' 
+        THEN 'First Order'
+      WHEN person_touchpoint_combined.is_first_order_person = TRUE AND opportunity_base.order_type IS NULL
+        THEN 'First Order'
+    ELSE 'Growth' END AS order_type_combined,
     person_touchpoint_combined.marketo_lead_id,
     person_touchpoint_combined.email_domain,
     person_touchpoint_combined.email_hash,

@@ -12,15 +12,15 @@ WITH product_tier_mapping AS (
      UNION ALL 
 
 ----Logic for handling Not Applicable Tier IDs
-    SELECT DISTINCT 
+    SELECT 
       product_tier_historical,
-      'Not Applicable'                                AS product_tier,
-      LISTAGG(DISTINCT product_delivery_type,', ')    AS product_delivery_type_na,
-      LISTAGG(DISTINCT product_deployment_type,', ')  AS product_deployment_type_na,
+      'Not Applicable'                                  AS product_tier,
+      LISTAGG(DISTINCT product_delivery_type,', ')      AS product_delivery_type_na,
+      LISTAGG(DISTINCT product_deployment_type,', ')    AS product_deployment_type_na,
       product_ranking        
     FROM {{ ref('map_product_tier_central_sandbox') }}
      WHERE product_tier_historical LIKE '%Not Applicable%'
-    GROUP BY product_tier_historical, product_tier, product_ranking
+    GROUP BY ALL
     
 
 ), mapping AS (

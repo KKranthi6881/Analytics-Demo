@@ -8399,6 +8399,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8698,6 +8700,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8997,6 +9001,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'

@@ -235,7 +235,8 @@ SELECT
   total_tokens                                                                                                      AS total_tokens,
   model_provider                                                                                                    AS model_provider,
   feature_enablement_type                                                                                           AS feature_enablement_type,
-  unique_instance_id                                                                                                AS unique_instance_id
+  unique_instance_id                                                                                                AS unique_instance_id,
+  ultimate_parent_namespace_id                                                                                      AS dim_ultimate_parent_namespace_id
 FROM unioned_view
 
 {% endmacro %}

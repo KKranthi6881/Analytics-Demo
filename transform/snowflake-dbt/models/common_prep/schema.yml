@@ -2746,6 +2746,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -4081,6 +4083,8 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: prep_epic_issue
     description: '{{ doc("prep_epic_issue") }}'

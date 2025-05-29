@@ -292,4 +292,25 @@ resource_rules:
           comment: |
             This issue has been reopened after being automatically closed due to inactivity. Please provide an update on its current status.
             
-            If this issue should remain open despite potential future inactivity, you can add the `stale::exempt` label to prevent future automatic closures.
+            If this issue should remain open despite potential future inactivity, you can add the `stale::exempt` label to prevent future automatic closures
+      - name: Check for human updates 
+        conditions:
+          state: opened
+          labels:
+            - stale::warning
+          ruby: |
+            bot_user_id = 2704952
+            
+            # Get all comments on the issue
+            notes = client.issue_notes(project_id, resource[:iid])
+            
+            # Find human notes in the last 7 days
+            recent_human_notes = notes.select { |note| 
+              note.author.id != bot_user_id && Time.parse(note.created_at) > 7.days.ago 
+            }
+            
+            # Return true if there are any recent human notes
+            recent_human_notes.any?
+        actions:
+          labels:
+            - human-activity-detected

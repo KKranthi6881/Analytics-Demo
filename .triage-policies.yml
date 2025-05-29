@@ -293,24 +293,46 @@ resource_rules:
             This issue has been reopened after being automatically closed due to inactivity. Please provide an update on its current status.
             
             If this issue should remain open despite potential future inactivity, you can add the `stale::exempt` label to prevent future automatic closures
-      - name: Check for human updates 
+
+      - name: Log information about stale issues
         conditions:
           state: opened
           labels:
             - stale::warning
           ruby: |
-            bot_user_id = 2704952
+            # Output all available fields from the resource hash
+            puts "Issue ##{resource[:iid]}: #{resource[:title]}"
+            puts "-----------------------------------"
+            puts "Basic info:"
+            puts "  ID: #{resource[:id]}"
+            puts "  IID: #{resource[:iid]}"
+            puts "  Project ID: #{resource[:project_id]}"
+            puts "  Created at: #{resource[:created_at]}"
+            puts "  Updated at: #{resource[:updated_at]}"
+            puts "  Closed at: #{resource[:closed_at]}"
+            puts "  State: #{resource[:state]}"
             
-            # Get all comments on the issue
-            notes = client.issue_notes(project_id, resource[:iid])
+            puts "\nPeople:"
+            puts "  Author: #{resource[:author]['username']} (ID: #{resource[:author]['id']})"
+            if resource[:assignee]
+              puts "  Assignee: #{resource[:assignee]['username']} (ID: #{resource[:assignee]['id']})"
+            end
+            if resource[:assignees] && !resource[:assignees].empty?
+              puts "  Assignees: #{resource[:assignees].map { |a| a['username'] }.join(', ')}"
+            end
+            if resource[:closed_by]
+              puts "  Closed by: #{resource[:closed_by]['username']} (ID: #{resource[:closed_by]['id']})"
+            end
             
-            # Find human notes in the last 7 days
-            recent_human_notes = notes.select { |note| 
-              note.author.id != bot_user_id && Time.parse(note.created_at) > 7.days.ago 
-            }
-            
-            # Return true if there are any recent human notes
-            recent_human_notes.any?
+            puts "\nMetadata:"
+            puts "  Labels: #{resource[:labels].join(', ')}"
+            puts "  Milestone: #{resource[:milestone] ? resource[:milestone]['title'] : 'None'}"
+            puts "  User notes count: #{resource[:user_notes_count]}"
+            puts "  Merge requests count: #{resource[:merge_requests_count]}"
+            puts "  Upvotes: #{resource[:upvotes]}"
+            puts "  Downvotes: #{resource[:downvotes]}"
+            puts "  Due date: #{resource[:due_date]}"
+            puts "  Confidential: #{resource[:confidential]}"
+            puts "  Weight: #{resource[:weight]}"
         actions:
-          labels:
-            - human-activity-detected
+          # No actions

@@ -1075,6 +1075,8 @@ models:
         description: '{{ doc("subscription_created_datetime_adjusted") }}'
       - name: next_subscription_created_datetime
         description: '{{ doc("next_subscription_created_datetime") }}'
+      - name: is_trial_subscription
+        description: '{{ doc("is_trial_subscription") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'

@@ -121,7 +121,8 @@ joined AS (
         CURRENT_DATE(),
         zuora_subscription.subscription_end_date
         ) 
-      )                                                                                                                                                                                         AS next_subscription_created_datetime
+      )                                                                                                                                                                                         AS next_subscription_created_datetime,
+    zuora_subscription.is_trial_subscription
   FROM zuora_subscription
   INNER JOIN zuora_account_source
     ON zuora_subscription.account_id = zuora_account_source.account_id
@@ -149,7 +150,7 @@ joined AS (
 {{ dbt_audit(
     cte_ref="joined",
     created_by="@ischweickartDD",
-    updated_by="@apiaseczna",
+    updated_by="@michellecooper",
     created_date="2021-01-07",
-    updated_date="2025-04-04"
+    updated_date="2025-05-29"
 ) }}

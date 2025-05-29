@@ -9376,3 +9376,9 @@ Checkbox (boolean) field that is checked by ASM when an Opportunity is part of t
 
 {% enddocs %}
 
+{% docs is_trial_subscription %}
+
+Boolean field indicating if a subscription is a trial.
+
+{% enddocs %}
+

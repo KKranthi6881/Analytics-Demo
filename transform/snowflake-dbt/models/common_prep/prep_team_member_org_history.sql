@@ -114,7 +114,7 @@ final AS (
     hire_rank,
     date_actual                                                                                          AS valid_from,
     LAG(date_actual-1,1,last_date) OVER(PARTITION BY employee_id, hire_rank ORDER BY date_actual DESC)   AS valid_to,
-    org_unique_key,
+    org_unique_key                                                                                       AS org_combination_id,
     CASE
       WHEN date_actual < '2022-06-16'
         THEN COALESCE(bhr_wd_map.dept_workday_id,

@@ -286,6 +286,60 @@ The link to the Data Team Incident issue is <link>
 </details>
 </details>
 
+<details><summary>Data Platform Triager tasks</summary>
+The focus area for the Data Platform Triager are the Data Platform issues and infrastructure.
+
+* [ ] Investigate and respond to each **active** failure and alert in **#data-pipelines** and **#data-prom-alerts** by:
+    * [ ] Updating the [Monte Carlo](https://getmontecarlo.com/monitors) status via Slack according to the defined action
+    * [ ] [Creating an issue](https://gitlab.com/gitlab-data/analytics/issues/new?issuable_template=Triage%3A%20Errors%20DE) for each failure or relevant alert.
+    * [ ] [Opening an incident issue](https://gitlab.com/gitlab-data/analytics/-/issues/new?issuable_template=%5BReport%5D%20Incident%20Template&issue%5Bissue_type%5D=incident) when the failure requires [immediate action](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#incidents) in order to avoid or remedy a data outage.
+        * [ ] Notify Data Customers of any [data refresh SLO](https://handbook.gitlab.com/handbook/enterprise-data/platform/#extract-and-load) breach by posting a message to the `#data` Slack channel using the appropriate Data Notification Template.
+
+* [ ] Check for any unresolved [alerts](https://getmontecarlo.com/alerts?statuses=no_status&is_normalized=false) (incidents with `No Status`) in Monte Carlo. **All such incidents should be given the appropriate status and have an open issue on the **[**Data Platform - Triage Errors board**](https://gitlab.com/groups/gitlab-data/-/boards/1917859) end of day.
+
+* [ ] Process new issues as follows:
+    * [ ] Review all new issues with no assignee and the workflow label `triage` from [this issue list](https://gitlab.com/groups/gitlab-data/-/issues/?sort=updated_desc&state=opened&assignee_id=None&label_name%5B%5D=Team%3A%3AData%20Platform&label_name%5B%5D=workflow%3A%3A1%20-%20triage&first_page_size=100)
+    * [ ] Assign all issues to yourself as the triager
+    * [ ] For each issue:
+        * [ ] Triage, validate, and refine the issue - following the defined [workflow criteria](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#workflow-summary)
+        * [ ] If you cannot prepare it adequately:
+            * [ ] Assign to a team member with domain expertise, OR
+            * [ ] Assign to Director Data Platform if appropriate expertise is unknown
+        * [ ] If an issue is **1-2** [issue points](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/#issue-pointing), fully implement the solution (move through all workflow stages up to `workflow::6 - review`)
+        * [ ] If an issue is **3 or more** issue points, label as `workflow::4 - ready to develop`:
+            * [ ] If not urgent: Unassign yourself and place the issue in the backlog
+            * [ ] If urgent: Align with a team member on assignment or assign to Director Data Platform
+
+* [ ] Work on open issues on the [Data Platform - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859):
+    * [ ] If an open incident or issue is already assigned, ensure progress is being made
+    * [ ] If there is no work to be performed on incidents or issues on the board, work on your regular work assignments
+
+* [ ] At the end of your working day post EOD message to slack along with a link to this issue in **#data-pipelines** so that it is clear demarcation that all the alerts until this point have either open issues in [Data Platform - Triage Errors board](https://gitlab.com/groups/gitlab-data/-/boards/1917859) or issues have been resolved.
+
+### New Issue Triaging Workflow
+
+```mermaid
+flowchart TD
+    A[New Issue] --> B[Assign issue to themself]
+    B --> C[workflow::1 - triage]
+    C --> D[workflow::2 - validation]
+    D --> E[workflow::3 - refinement]
+    F[Assign to other Team Member or Data Platform Team Lead ]
+    C -->|If unable to perform| F
+    D -->|If unable to perform| F
+    E -->|If unable to perform| F
+    E -->G{Can complete}
+    G -->|No and urgent| F
+    G -->|No not urgent| H[workflow::4 - ready to develop]
+    G -->|Yes| J[workflow::5 - development]
+    J -->K[workflow::6 - review]
+    U[Unassign]
+    F-->U
+    H-->U
+    K-->U
+```
+</details>
+
 ## Sensitive Data Nullified Columns
 
 Several columns were nullified or removed entirely from Snowflake, due to work being done to remove all red / sensitive data from Snowflake.

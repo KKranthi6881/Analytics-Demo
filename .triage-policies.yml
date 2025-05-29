@@ -334,5 +334,9 @@ resource_rules:
             puts "  Due date: #{resource[:due_date]}"
             puts "  Confidential: #{resource[:confidential]}"
             puts "  Weight: #{resource[:weight]}"
+            
+            # Return true to log all stale issues
+            true
         actions:
-          # No actions
+          comment: |
+            Logging

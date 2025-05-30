@@ -87,3 +87,9 @@ This macro manages the source creation of the models mart_arr_with_zero_dollar_c
 This macro manages all the fields that are to be included in the mrr marts (monthly and weekly). This ensures that any columns that are in mart_arr_with_zero_dollar_charges should be kept up to date in mart_arr_weekly_with_zero_dollar_charges as well.
 The fct_table parameter is required to determine the name of the fact table it should pull the fields from.
 {% enddocs %}
+
+{% docs integrated_campaign_type %}
+This maps up the UTM values from campaign type from urls and to our SFDC Campaign Types.
+Online touchpoints are often linked to SFDC Campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Type from the URL.
+{% enddocs %}

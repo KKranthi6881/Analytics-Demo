@@ -9345,3 +9345,21 @@ With the Help text: How many seats are they interested in purchasing?
 Checkbox (boolean) field that is checked by ASM when an Opportunity is part of the forecast for the Opportunity's closing quarter.
 
 {% enddocs %}
+
+{% docs duo_core_eligible_users %}
+
+The number of users eligible to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_allocated_users %}
+
+The number of users allocated to Duo Core based on usage patterns. Calculated as Base Billable Users minus Add-on Billable Users. This represents users who are actively using GitLab features and are not counted as billable users for any paid Duo add-on.
+
+{% enddocs %}
+
+{% docs duo_core_allocation_rate %}
+
+The ratio of Duo Core Allocated Users to Duo Core Eligible Users. This metric shows what percentage of eligible users are actively using GitLab features with Duo Core capabilities. Unlike traditional license utilization, this metric uses a different calculation methodology specific to Duo Core's implementation.
+
+{% enddocs %}

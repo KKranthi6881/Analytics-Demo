@@ -26,8 +26,8 @@ duo_core_enabled_subscriptions AS (
       dim_namespace_id,
       dim_installation_id,
       MAX(is_duo_core_features_enabled)::BOOLEAN AS is_duo_core_features_enabled,
-      MAX(duo_core_license_user_count) AS duo_core_license_user_count,
-      MAX(duo_core_billable_user_count) AS duo_core_billable_user_count
+      MAX(duo_core_eligible_users) AS duo_core_eligible_users,
+      MAX(duo_core_allocated_users) AS duo_core_allocated_users
     FROM rpt_product_usage_health_score
     WHERE is_duo_core_features_enabled = TRUE
       AND snapshot_month >= '2025-04-01'
@@ -216,12 +216,12 @@ final AS (
         MAX(combined_duo_info.major_minor_version_id)                                                         AS major_minor_version_id,
         CASE
             WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
-                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_eligible_users))
             ELSE ZEROIFNULL(MAX(combined_duo_info.duo_seats))
         END AS paid_duo_seats,
         CASE
             WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
-                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_allocated_users))
             ELSE ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))
         END AS count_seats_assigned,
         ZEROIFNULL(COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id)) AS duo_active_users,

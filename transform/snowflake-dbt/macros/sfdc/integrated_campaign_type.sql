@@ -1,7 +1,7 @@
 {%- macro integrated_gtm(type, utm_campaign_type) -%}
     CASE 
-      WHEN {{utm_campaign_type}} IS NULL 
-       THEN type
+      WHEN {{utm_campaign_type}} IS NULL AND {{type}} IS NOT NULL
+       THEN {{type}}
       WHEN lower({{utm_campaign_type}}) in ('webcast', 'workshop', 'trial', 'conference', 'partners', 'prospecting', 'nurture')
        THEN INITCAP({{utm_campaign_type}})
       WHEN lower({{utm_campaign_type}}) = 'gated-content'

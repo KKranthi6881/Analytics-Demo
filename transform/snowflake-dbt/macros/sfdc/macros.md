@@ -93,3 +93,9 @@ This maps up the UTM values from campaign type from urls and to our SFDC Campaig
 Online touchpoints are often linked to SFDC Campaigns with a type, but that type isn't already correct.
 This mapping perferms the Campaign Type from the URL.
 {% enddocs %}
+
+{% docs integrated_campaign_region %}
+This maps up the UTM values from campaign region from urls and to our SFDC campaign region.
+Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Region from the URL.
+{% enddocs %}

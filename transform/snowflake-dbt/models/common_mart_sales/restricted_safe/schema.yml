@@ -1373,6 +1373,8 @@ models:
         description: '{{ doc("xdr_net_arr_stage_3") }}'
       - name: potential_seat_count
         description: '{{ doc("potential_seat_count") }}'
+      - name: is_net_most_likely_opportunity
+        description: '{{ doc("is_net_most_likely_opportunity") }}'
       - name: net_arr_stage_1
         description: The total Net Arr of the SFDC opportunity, as they move to/past Stage 1.
       - name: sales_dev_rep_user_role_level_1
@@ -1742,18 +1744,18 @@ models:
         description: Landed ARR is calculated by looking at the first 'ARR _Month' at the ultimate parent level, and delineating the landed ARR value from that first month's documented ARR. The EDU/OSS orders are excluded from these orders using the dim_product_detail.is_oss_or_edu_rate_plan flag.
 
 
-  - name: mart_targets_actuals_7th_day_weekly_snapshot
+  - name: mart_targets_actuals_daily_snapshot
     columns: 
-      - name: targets_actuals_weekly_snapshot_pk
+      - name: targets_actuals_daily_snapshot_pk
         data_tests:
           - not_null
           - unique
           - relationships:
-              to: ref('fct_targets_actuals_7th_day_weekly_snapshot')
-              field: targets_actuals_weekly_snapshot_pk
+              to: ref('fct_targets_actuals_daily_snapshot')
+              field: targets_actuals_daily_snapshot_pk
 
   - name: mart_crm_opportunity_7th_day_weekly_snapshot
-    description: mart model derived from `fct_targets_actuals_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
+    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
     columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models

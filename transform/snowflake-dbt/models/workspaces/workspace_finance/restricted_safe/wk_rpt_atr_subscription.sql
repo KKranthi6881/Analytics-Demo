@@ -58,14 +58,14 @@ ramp_deals AS (
     
 ), snapshot_dates AS (
 
-    SELECT DISTINCT
-        first_day_of_month,
-        CASE 
-            WHEN first_day_of_month < '2024-03-01'
-                THEN snapshot_date_fpa
-            ELSE snapshot_date_fpa_fifth
-        END AS snapshot_date_fpa
-    FROM dim_date
+  SELECT DISTINCT
+    first_day_of_month,
+    CASE 
+      WHEN first_day_of_month < '2024-03-01' THEN snapshot_date_fpa         -- 8th day until March 2024
+      WHEN first_day_of_month < '2025-05-01' THEN snapshot_date_fpa_fifth   -- 5th day from March to April 2025
+      ELSE snapshot_date_fpa_fourth                                         -- 4th day from May 2025 onwards
+    END AS snapshot_date_fpa
+  FROM dim_date
     
 ), fct_available_to_renew_snapshot AS (
 

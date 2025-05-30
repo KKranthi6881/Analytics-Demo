@@ -2050,11 +2050,9 @@ This table aggregates key sales metrics and attributes from the actuals table to
 
 {% enddocs %}
 
-{% docs fct_targets_actuals_7th_day_weekly_snapshot %}
+{% docs fct_targets_actuals_daily_snapshot %}
 
-Derived fact table from `fct_crm_opportunity_daily_snapshot` and `fct_sales_funnel_target_daily`. This fct table simplifies tracking sales performance by showing targets and actuals combined, every seven days within a quarter.
-
-It combines daily targets, daily actuals along with the total quarterly targets and actuals. This model includes both the numerator and denominator for calculating coverage throughout a quarter
+Derived fact table from `fct_crm_opportunity_daily_snapshot` and `fct_sales_funnel_target_pivoted`. This fct table simplifies tracking sales performance by showing targets and actuals combined.
 
 {% enddocs %}
 

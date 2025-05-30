@@ -2167,6 +2167,8 @@ models:
       description: ' {{ doc("code_suggestions_region") }}'
     - name: resolution_strategies
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
 - name: rpt_user_based_metric_counts_namespace_monthly
   description: '{{ doc("rpt_user_based_metric_counts_namespace_monthly") }}'
@@ -2282,6 +2284,8 @@ models:
       description: '{{ doc("code_suggestions_context") }}'
     - name: region
       description: ' {{ doc("code_suggestions_region") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
 - name: rpt_product_usage_health_score_account_roll_up
   description: '{{ doc("rpt_product_usage_health_score_account_roll_up") }}'

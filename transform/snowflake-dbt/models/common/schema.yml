@@ -10715,6 +10715,8 @@ models:
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
     - name: unique_instance_id
       description: ' {{ doc("unique_instance_id") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'

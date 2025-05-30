@@ -69,8 +69,8 @@ monthly_duo_seats AS (
         dim_crm_account.parent_crm_account_industry,
         dim_crm_account.technical_account_manager,
         duo_core_enabled_subscriptions.is_duo_core_features_enabled,
-        duo_core_enabled_subscriptions.duo_core_license_user_count,
-        duo_core_enabled_subscriptions.duo_core_billable_user_count
+        duo_core_enabled_subscriptions.duo_core_eligible_users,
+        duo_core_enabled_subscriptions.duo_core_allocated_users
     FROM mart_arr_all
     LEFT JOIN dim_crm_account
         ON mart_arr_all.dim_crm_account_id = dim_crm_account.dim_crm_account_id

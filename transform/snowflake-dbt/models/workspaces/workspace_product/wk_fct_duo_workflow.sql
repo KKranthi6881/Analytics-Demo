@@ -173,7 +173,7 @@ workflow_actions AS ( -- Grouping metrics for workflows
       WITHIN GROUP (ORDER BY m.event_action) AS event_action_array,      
     MAX(m.namespace_is_internal) AS namespace_is_internal,
     MAX(m.gsc_is_gitlab_team_member) AS gsc_is_gitlab_team_member,
-    CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE -- excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription
+    CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE 
       WHEN MAX(m.namespace_is_internal) = FALSE OR MAX(m.gsc_is_gitlab_team_member) = FALSE THEN FALSE END 
       AS is_internal_usage_any
   FROM duo_workflow_events AS m

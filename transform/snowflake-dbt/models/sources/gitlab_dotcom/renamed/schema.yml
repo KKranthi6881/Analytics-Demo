@@ -554,6 +554,28 @@ models:
           - not_null
       - name: project_id
 
+  - name: gitlab_dotcom_compromised_password_detections_source
+    description: Base model for Gitlab.com compromised_password_detections
+    columns:
+      - name: compromised_password_detection_id
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: created_at
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: updated_at
+        tags: ["tdf"]
+        data_tests:
+          - not_null
+      - name: resolved_at
+
   - name: gitlab_dotcom_deployment_merge_requests_source
     description: Base model for GitLab.com deployments_merge_requests.
     columns:

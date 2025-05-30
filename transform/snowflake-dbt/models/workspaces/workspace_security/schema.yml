@@ -17,3 +17,11 @@ models:
     description: "User group data from ServiceNow production environment"
   - name: wk_servicenow_prd_task
     description: "Task data from ServiceNow production environment"
+  - name: wk_gitlab_dotcom_incident_management_issuable_escalation_statuses
+    description: "Incident Management Issuable Escalation Statuses data from GitLab.com"
+  - name: wk_gitlab_dotcom_incident_management_timeline_event_tag_links
+    description: "Incident Management Timeline Event Tag Links data from GitLab.com"
+  - name: wk_gitlab_dotcom_incident_management_timeline_event_tags
+    description: "Incident Management Timeline Event Tags data from GitLab.com"
+  - name: wk_gitlab_dotcom_incident_management_timeline_events
+    description: "Incident Management Timeline Events data from GitLab.com"

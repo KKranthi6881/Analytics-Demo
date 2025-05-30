@@ -100,10 +100,14 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'EuropeALondon' THEN 'Europe/London'
             WHEN os_timezone = 'SystemV/CST6' THEN NULL
             WHEN os_timezone = 'America/New_York01ix691pvh' THEN NULL
+            WHEN os_timezone = 'America/Coyhaique' THEN NULL
             WHEN os_timezone = '9072hrct3fqlaw0xcgxjbdbltczan6sukm8evij7' THEN NULL
             WHEN os_timezone = 'cbbkv8gayz' THEN NULL
             WHEN REGEXP_INSTR(os_timezone, 'oastify.com') != 0 THEN NULL
             WHEN os_timezone = 'SystemV/MST7' THEN NULL
+            WHEN os_timezone = 'UTC' THEN 'UTC'
+            WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
+            WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
           END,
           '%2F', '/'

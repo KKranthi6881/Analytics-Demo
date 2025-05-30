@@ -35,7 +35,7 @@ duo_workflow_events AS (
     event_property,
     event_value AS workflow_id,
     -- User/namespace metadata
-    gsc_is_gitlab_team_member,  -- currently null for all events as of 2025-04-07
+    gsc_is_gitlab_team_member,  
     namespace_is_internal,
     -- Derived fields for workflow analysis
     IFF(event_action = 'request_duo_workflow', event_category, NULL) 
@@ -171,7 +171,11 @@ workflow_actions AS ( -- Grouping metrics for workflows
     -- All event actions for status determination
     LISTAGG(DISTINCT m.event_action, ', ') 
       WITHIN GROUP (ORDER BY m.event_action) AS event_action_array,      
-    MAX(m.namespace_is_internal) AS namespace_is_internal
+    MAX(m.namespace_is_internal) AS namespace_is_internal,
+    MAX(m.gsc_is_gitlab_team_member) AS gsc_is_gitlab_team_member,
+    CASE WHEN MAX(m.namespace_is_internal) = TRUE OR MAX(m.gsc_is_gitlab_team_member) = TRUE THEN TRUE -- excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription
+      WHEN MAX(m.namespace_is_internal) = FALSE OR MAX(m.gsc_is_gitlab_team_member) = FALSE THEN FALSE END 
+      AS is_internal_usage_any
   FROM duo_workflow_events AS m
   INNER JOIN first_actions AS f 
     ON m.workflow_id = f.workflow_id
@@ -232,8 +236,7 @@ final AS (
     END AS workflow_status,
     -- High-level finished status
     CASE 
-      WHEN w.event_action_array LIKE '%request_duo_workflow_success%' 
-        AND w.workflow_cancelled_by_user = TRUE 
+      WHEN workflow_status = 'Stopped'
         THEN 'Unfinished'
       WHEN workflow_status = 'Incomplete' 
         THEN 'Unfinished'

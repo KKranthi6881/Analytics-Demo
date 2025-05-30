@@ -1,4 +1,4 @@
-{%- macro integrated_gtm(type, utm_campaign_type) -%}
+{%- macro integrated_campaign_type(type, utm_campaign_type) -%}
     CASE 
       WHEN {{utm_campaign_type}} IS NULL AND {{type}} IS NOT NULL
        THEN {{type}}
@@ -16,6 +16,6 @@
        THEN 'Executive Roundtables'
       WHEN lower({{utm_campaign_type}}) = 'partner-mdf'
        THEN 'Partner - MDF'
-      ELSE NULL
+      ELSE 'No Campaign Type Set'
     END AS integrated_campaign_type
 {%- endmacro -%}

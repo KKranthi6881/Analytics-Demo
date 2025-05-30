@@ -89,13 +89,13 @@ The fct_table parameter is required to determine the name of the fact table it s
 {% enddocs %}
 
 {% docs integrated_campaign_type %}
-This maps up the UTM values from campaign type from urls and to our SFDC Campaign Types.
+This maps the UTM values from campaign type from urls and to our SFDC Campaign Types.
 Online touchpoints are often linked to SFDC Campaigns with a type, but that type isn't already correct.
 This mapping perferms the Campaign Type from the URL.
 {% enddocs %}
 
 {% docs integrated_campaign_region %}
-This maps up the UTM values from campaign region from urls and to our SFDC campaign region.
+This maps the UTM values from campaign region from urls and to our SFDC campaign region.
 Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
 This mapping perferms the Campaign Region from the URL.
 {% enddocs %}

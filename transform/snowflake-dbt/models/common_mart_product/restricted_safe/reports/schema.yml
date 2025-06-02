@@ -835,6 +835,11 @@ models:
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
           Excludes Duo Core users to focus only on paid add-on license utilization.
           Uses ZEROIFNULL to handle periods with no active users.
+      - name: duo_core_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          This metric specifically counts users whose activities were enabled by Duo Core.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           The maximum number of Duo seats assigned to users for a given product entity in the reporting month.
@@ -849,6 +854,8 @@ models:
         description: Because chat and code suggestions capture different user identifiers, an overall unique count cannot be calculated. This calculation takes the max count of users using code suggestions or chat as opposed to the total unique count of users. In the future a total unique count should be possible once a standard Cloud Connector event tracking methodology is available.
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
+      - name: pct_duo_core_usage_seat_utilization
+        description: max_duo_core_active_users / duo_core_eligible_users
       - name: pct_assignment_seat_utilization
         description: number_of_seats_assigned / paid_duo_seats
       - name: standard_pct_usage_seat_utilization
@@ -912,6 +919,11 @@ models:
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
           Excludes Duo Core users to focus only on paid add-on license utilization.
           Uses ZEROIFNULL to handle periods with no active users.
+      - name: duo_core_active_users
+        description: >
+          Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
+          This metric specifically counts users whose activities were enabled by Duo Core.
+          Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
         description: >
           For paid Duo add-ons: The maximum number of Duo seats assigned to users for a given product entity in the reporting week.
@@ -928,6 +940,8 @@ models:
         description: Because chat and code suggestions capture different user identifiers, an overall unique count cannot be calculated. This calculation takes the max count of users using code suggestions or chat as opposed to the total unique count of users. In the future a total unique count should be possible once a standard Cloud Connector event tracking methodology is available.
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
+      - name: pct_duo_core_usage_seat_utilization
+        description: duo_core_active_users / max_duo_core_eligible_users
       - name: pct_assignment_seat_utilization
         description: number_of_seats_assigned / paid_duo_seats
       - name: standard_pct_usage_seat_utilization

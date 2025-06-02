@@ -93,6 +93,7 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'Asia/Shangh' THEN 'Asia/Shanghai'
             WHEN os_timezone = 'America/Buenos_Airesnos_Aires' THEN 'America/Buenos_Aires'
             WHEN os_timezone = 'Asia/SaigonMinh' THEN 'Asia/Ho_Chi_Minh'
+            WHEN os_timezone = 'Asia/Singaporen27lirczxx' THEN 'Asia/Singapore'
             WHEN os_timezone = 'Etc/Unknown' THEN NULL
             WHEN os_timezone = 'America/A' THEN NULL
             WHEN os_timezone = 'SystemV/EST5' THEN NULL
@@ -100,6 +101,7 @@ page_view_aggrigation AS (
             WHEN os_timezone = 'EuropeALondon' THEN 'Europe/London'
             WHEN os_timezone = 'SystemV/CST6' THEN NULL
             WHEN os_timezone = 'America/New_York01ix691pvh' THEN NULL
+            WHEN os_timezone = 'America/Coyhaique' THEN NULL
             WHEN os_timezone = '9072hrct3fqlaw0xcgxjbdbltczan6sukm8evij7' THEN NULL
             WHEN os_timezone = 'cbbkv8gayz' THEN NULL
             WHEN REGEXP_INSTR(os_timezone, 'oastify.com') != 0 THEN NULL

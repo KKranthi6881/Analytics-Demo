@@ -41,14 +41,15 @@ WITH base AS (
       is_licensed_user                 AS is_licensed_user,
       is_licensed_user_base_product    AS is_licensed_user_base_product,
       is_licensed_user_add_on          AS is_licensed_user_add_on,
-      is_arpu                          AS is_arpu
+      is_arpu                          AS is_arpu,
+      assignable_feature_set           AS assignable_feature_set
     FROM base
 )
 
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@mdrussell",
+    updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2024-12-03"
+    updated_date="2025-03-28"
 ) }}

@@ -8399,6 +8399,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8698,6 +8700,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8997,6 +9001,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -10709,6 +10715,8 @@ models:
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
     - name: unique_instance_id
       description: ' {{ doc("unique_instance_id") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'
@@ -11104,3 +11112,37 @@ models:
         description: Identifier for the person from the source system.
       - name: email_subject_line
         description: The subject line or name of the email.
+
+  - name: fct_license_utilization
+    description: '{{ doc("fct_license_utilization") }}'
+    columns:
+      - name: report_date
+        description: '{{ doc("report_date") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: assignable_feature_set
+        description: '{{ doc("assignable_feature_set") }}'
+      - name: assignable_feature_set_clean
+        description: '{{ doc("assignable_feature_set_clean") }}'
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: license_users_source
+        description: '{{ doc("license_users_source") }}'
+      - name: billable_users_source
+        description: '{{ doc("billable_users_source") }}'
+      - name: license_users
+        description: '{{ doc("license_user_count") }}'
+      - name: billable_users
+        description: '{{ doc("billable_user_count") }}'
+      - name: utilization_rate
+        description: '{{ doc("license_utilization") }}'

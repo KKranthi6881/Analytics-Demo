@@ -149,6 +149,11 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - kpi_status
+  - name: lead_to_country_code_mapping
+    owner: '@dmicovic'
+    tabs:
+      - lead_to_country_code_mapping
+      - lead_country_to_territory_mapping
   - name: linkedin_recruiter
     owner: '@pluthra'
     tabs:

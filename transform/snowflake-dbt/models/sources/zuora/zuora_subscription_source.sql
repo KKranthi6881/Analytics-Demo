@@ -85,6 +85,8 @@ WITH source AS (
       contractseatreconciliation__c               AS contract_seat_reconciliation,
       turnonseatreconciliation__c                 AS turn_on_seat_reconciliation,
 
+      trial_subscription__c                       AS is_trial_subscription,
+
 
       --metadata
       updatedbyid                                 AS updated_by_id,

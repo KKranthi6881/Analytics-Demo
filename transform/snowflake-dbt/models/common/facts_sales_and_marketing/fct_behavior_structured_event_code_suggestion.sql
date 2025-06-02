@@ -72,7 +72,8 @@ code_suggestion_context AS (
     fct_behavior_structured_event.has_code_suggestions_context,
     fct_behavior_structured_event.has_ide_extension_version_context,
     fct_behavior_structured_event.app_id,
-    fct_behavior_structured_event.deployment_type
+    fct_behavior_structured_event.deployment_type,
+    fct_behavior_structured_event.feature_enablement_type
   FROM fct_behavior_structured_event
   WHERE fct_behavior_structured_event.behavior_at >= '2023-08-01' -- no events added to context before Aug 2023
     AND fct_behavior_structured_event.has_code_suggestions_context = TRUE
@@ -302,7 +303,7 @@ combined AS (
 {{ dbt_audit(
     cte_ref="combined",
     created_by="@michellecooper",
-    updated_by="@lisvinueza",
+    updated_by="@michellecooper",
     created_date="2024-04-09",
-    updated_date="2025-05-01"
+    updated_date="2025-05-30"
 ) }}

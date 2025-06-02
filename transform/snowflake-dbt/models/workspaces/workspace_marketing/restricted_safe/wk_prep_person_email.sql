@@ -648,6 +648,7 @@ mailgun_person AS (
         level_up_person.levelup_person_id,
         IFF(level_up_person.email IS NOT NULL, TRUE, FALSE) AS is_in_levelup,
         IFF(rally_person.email IS NOT NULL, TRUE, FALSE) AS is_in_rally,
+        IFF(mailgun_person.email IS NOT NULL, TRUE, FALSE) AS is_in_mailgun,
         email_unioned.source_system_array
     FROM email_unioned
     LEFT JOIN marketo_person
@@ -674,6 +675,8 @@ mailgun_person AS (
         ON email_unioned.email=level_up_person.email
     LEFT JOIN rally_person
         ON email_unioned.email=rally_person.email
+    LEFT JOIN mailgun_person
+        ON email_unioned.email=mailgun_person.email
     LEFT JOIN prep_crm_account
         ON crm_person.dim_crm_account_id=prep_crm_account.dim_crm_account_id
 

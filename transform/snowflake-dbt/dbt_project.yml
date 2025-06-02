@@ -236,6 +236,9 @@ models:
         +materialized: table
         +schema: clari
 
+      clickhouse_billing:
+        +schema: clickhouse_billing
+
       commonroom:
         +schema: commonroom
         +tags: ["commonroom"]
@@ -491,6 +494,9 @@ models:
       zendesk:
         +schema: zendesk
 
+      zendesk_fivetran:
+        +schema: zendesk_fivetran
+
       zengrc:
         +schema: zengrc
         +materialized: view
@@ -559,6 +565,11 @@ models:
           +tags: ["safe"]
           secure: true
       facts_sales_and_marketing:
+        restricted_safe:
+          +schema: restricted_safe_common
+          +tags: ["safe"]
+          secure: true
+      facts_product_and_engineering:
         restricted_safe:
           +schema: restricted_safe_common
           +tags: ["safe"]

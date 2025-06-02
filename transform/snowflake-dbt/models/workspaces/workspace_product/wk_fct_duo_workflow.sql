@@ -203,11 +203,13 @@ final AS (
       DATEDIFF(SECOND, w.first_timestamp, w.last_timestamp) / 60.0, 
       2
     ) AS workflow_duration_minutes,
-    -- Namespace information
+    -- Namespace/user information
     w.ultimate_parent_namespace_id,  -- From first request
     w.ultimate_parent_namespace_ids, -- All namespaces where events occurred
     w.namespace_is_internal,
     w.count_namespaces,
+    w.gsc_is_gitlab_team_member,
+    w.is_internal_usage_any,
     -- Account information
     a.dim_crm_account_id,
     a.dim_parent_crm_account_id,

@@ -2055,7 +2055,39 @@ models:
 
   - name: prep_contact_email_activity
     description: A consolidated view of all email-related activities (sends, opens, clicks, bounces, unsubscribes) across multiple platforms (Marketo, Gainsight, Zuora, Zendesk, Levelup) in Snowflake. 
-                Grain is at the individual email activity level, where each record represents a unique email event (identified by email_id, email_activity_type and activity timestamp).
+                Grain is at the individual email activity level, where each record represents a unique email event (identified by 'source_system', 'email_activity_type', 'activity_date', 'contact_email_address','email_activity_id').
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - source_system
+            - email_activity_type
+            - activity_date
+            - contact_email_address
+            - email_activity_id
+    columns:
+      - name: email_activity_pk
+        description: Surrogate key generated from source_system, email_activity_type, activity_date, contact_email_address, and email_activity_id
+        tests:
+          - not_null
+          - unique
+      - name: source_system
+        description: The system that originated the email activity (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun)
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Marketo', 'Gainsight', 'Zuora', 'Zendesk', 'Levelup', 'Mailgun']
+      - name: email_activity_type
+        description: The type of email activity (Send, Open, Click, Bounce, Soft Bounce, Unsubscribe, Delivered, Failed)
+      - name: activity_date
+        description: The date when the email activity occurred
+      - name: email_activity_id
+        description: Unique identifier for the email activity from the source system.
+      - name: person_id
+        description: Identifier for the person from the source system.
+      - name: email_subject_line
+        description: The subject line or name of the email.
+         
+
   - name: prep_zendesk_users_masked_source  
     description: This model combines Zendesk user data with organization information to provide a comprehensive view of Zendesk users and their associated organizations.    
     columns:

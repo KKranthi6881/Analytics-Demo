@@ -17,10 +17,15 @@
         ('zendesk_tickets_source', 'zendesk_tickets_source'),
         ('zendesk_users_source', 'zendesk_users_source'),
         ('mart_marketo_person_source', 'mart_marketo_person'),
-        ('marketo_lead_source', 'marketo_lead_source')
+        ('marketo_lead_source', 'marketo_lead_source'),
+        ('mailgun_events', 'mailgun_events')
     ])
 }}
 
+/*
+MODEL PURPOSE: Unified email activity tracking across all GitLab email systems
+GRAIN: One row per unique combination of (contact_email_address, activity_date, email_activity_type, source_system, email_activity_id)
+DATA SOURCES: Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun */ 
 , marketo_activity_send_email_source AS (
 
   SELECT
@@ -238,11 +243,53 @@ levelup_emails AS (
   SELECT DISTINCT *
   FROM levelup_unsubscribe
 ),
--- ), iterable_emails AS (
 
---     SELECT
+mailgun_unsubscribe AS (
 
---     FROM 
+    SELECT
+    'Mailgun'            AS source_system,
+    'Unsubscribe'        AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+    END                 AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM mailgun_events
+  WHERE event = 'unsubscribed'
+
+),
+mailgun_delivered AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Delivered'          AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM mailgun_events
+  WHERE event = 'delivered'
+
+),
+mailgun_failed AS (
+
+    SELECT
+    'Mailgun'            AS source_system,
+    'Failed'             AS email_activity_type,
+    CASE
+        WHEN message_headers_to LIKE '%emailtosalesforc%' THEN recipient
+        WHEN recipient LIKE '%emailtosalesforc%' THEN message_headers_to
+        ELSE recipient
+        END             AS mailgun_email_address,
+    timestamp_updated::DATE AS activity_date
+  FROM mailgun_events
+  WHERE event = 'failed'
+
+),
+
 zuora_emails AS (
 
   SELECT
@@ -255,6 +302,9 @@ zuora_emails AS (
   FROM zuora_invoice_source
   LEFT JOIN zuora_contact_source
     ON zuora_invoice_source.account_id = zuora_contact_source.account_id
+  WHERE zuora_contact_source.work_email IS NOT NULL 
+  -- Only latest contact record per email to avoid duplicates from contact updates
+  QUALIFY ROW_NUMBER () OVER (PARTITION BY zuora_contact_source.work_email ORDER BY zuora_contact_source.updated_date DESC) = 1
 
 ),
 
@@ -275,24 +325,6 @@ zendesk_emails AS (
   LEFT JOIN zendesk_users_source AS requester
     ON zendesk_tickets_source.requester_id = requester.user_id
 ),
--- qualtrics_emails AS (
-
---     SELECT
---         qualtrics_distribution.distribution_id,
---         qualtrics_distribution.mailing_sent_at,
-
---     FROM PREP.QUALTRICS.QUALTRICS_DISTRIBUTION
---     LEFT JOIN 
---         ON qualtrics_distribution.mailing_list_id=
-
--- data is aggregated by send, not granular by person/email that engaged
-
--- ), rally_emails AS (
-
---     SELECT
-
---     FROM 
---insufficient privileges
 
 mart_marketo_person AS (
   SELECT DISTINCT
@@ -303,7 +335,7 @@ mart_marketo_person AS (
     ON mart_marketo_person_source.email_hash = marketo_lead_source.email_hash
 ),
 
---marketo union all
+-- union all of marketo email activities
 marketo_emails_base AS (
   SELECT
     source_system,
@@ -315,7 +347,9 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_send_email_source
+
   UNION ALL
+
   SELECT
     source_system,
     email_activity_type,
@@ -326,7 +360,9 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_open_email_source
+
   UNION ALL
+
   SELECT
     source_system,
     email_activity_type,
@@ -337,7 +373,9 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_click_email_source
+
   UNION ALL
+
   SELECT
     source_system,
     email_activity_type,
@@ -348,7 +386,9 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_email_bounced_source
+
   UNION ALL
+
   SELECT
     source_system,
     email_activity_type,
@@ -359,7 +399,9 @@ marketo_emails_base AS (
     email_name,
     marketo_email_id
   FROM marketo_activity_email_bounced_soft_source
+
   UNION ALL
+
   SELECT
     source_system,
     email_activity_type,
@@ -399,7 +441,22 @@ gainsight_emails AS (
   SELECT * FROM gainsight_unsubscribes
 
 ),
--- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, and zendesk_emails are up until here 
+mailgun_emails AS
+(
+    SELECT DISTINCT 
+    * FROM mailgun_unsubscribe
+
+    UNION ALL
+
+    SELECT DISTINCT 
+    * FROM mailgun_delivered
+
+    UNION ALL
+
+    SELECT DISTINCT
+    * FROM mailgun_failed
+),
+-- All our CTEs up to marketo_emails, gainsight_emails, zuora_emails, zendesk_emails, levelup_emails and mailgun_emails are up until here 
 
 combined_emails AS (
   -- Handling Marketo separately since it's the largest
@@ -423,36 +480,38 @@ combined_emails AS (
         email_activity_type,
         activity_date
       FROM gainsight_emails
+
       UNION ALL
+
       SELECT
         source_system,
         email_activity_type,
         activity_date
       FROM zuora_emails
+
       UNION ALL
+
       SELECT
         source_system,
         email_activity_type,
         activity_date
       FROM zendesk_emails
+
       UNION ALL
+
       SELECT
         source_system,
         email_activity_type,
         activity_date
       FROM levelup_emails
-    -- UNION ALL
-    -- SELECT
-    --     source_system,
-    --     email_activity_type,
-    --     activity_date
-    -- FROM qualtrics_emails
-    -- UNION ALL
-    -- SELECT
-    --     source_system,
-    --     email_activity_type,
-    --     activity_date
-    -- FROM rally_emails
+
+      UNION ALL
+
+      SELECT
+        source_system,
+        email_activity_type,
+        activity_date
+      FROM mailgun_emails
     )
   )
 
@@ -466,11 +525,12 @@ final AS (
     combined_emails.source_system,
     combined_emails.email_activity_type,
     combined_emails.activity_date,
-    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address) AS contact_email_address,
--- marketo_emails.email_activity_id 
--- gainsight_emails.email_activity_id,
--- zuora_emails.email_activity_id,
--- zendesk_emails.email_activity_id,
+    -- EMAIL CONSOLIDATION LOGIC: Prioritized COALESCE based on data quality assessment
+    -- Marketo: Highest quality, most complete
+    -- Gainsight: Second priority, good coverage  
+    -- Zuora: Business-critical but limited scope
+    -- Levelup/Zendesk/Mailgun: Supplementary sources
+    COALESCE(marketo_emails.marketo_email_address, gainsight_emails.gainsight_email_address, zuora_emails.zuora_work_email_address, levelup_emails.levelup_email_address, zendesk_emails.zendesk_email_address,mailgun_emails.mailgun_email_address) AS contact_email_address,
     CASE 
           WHEN marketo_emails.email_activity_id  IS NOT NULL
             THEN marketo_emails.email_activity_id::VARCHAR
@@ -481,10 +541,6 @@ final AS (
           WHEN zendesk_emails.email_activity_id IS NOT NULL
             THEN zendesk_emails.email_activity_id::VARCHAR
         END AS email_activity_id, --sequence decided based on completeness % for each source
---    marketo_emails.dim_marketo_person_id,
---    gainsight_emails.gainsight_person_id,
---    zuora_emails.zuora_person_id,
---    zendesk_emails.zendesk_person_id,
       CASE 
           WHEN marketo_emails.dim_marketo_person_id  IS NOT NULL
             THEN marketo_emails.dim_marketo_person_id::VARCHAR
@@ -495,9 +551,6 @@ final AS (
           WHEN zendesk_emails.zendesk_person_id IS NOT NULL
             THEN zendesk_emails.zendesk_person_id::VARCHAR
         END AS person_id,
---    marketo_emails.email_name  
---    gainsight_emails.batch_name
---    zendesk_emails.email_subject_line
         CASE 
           WHEN   marketo_emails.email_name  IS NOT NULL
             THEN   marketo_emails.email_name
@@ -506,6 +559,7 @@ final AS (
           WHEN zendesk_emails.email_subject_line  IS NOT NULL
             THEN zendesk_emails.email_subject_line 
         END AS email_subject_line
+--***** The below fields have been removed for the time being to limit the number of fields****
 -- marketo_emails.campaign_id
 -- marketo_emails.marketo_email_id,
 -- gainsight_emails.template_id,
@@ -532,8 +586,24 @@ final AS (
     ON combined_emails.source_system = levelup_emails.source_system
       AND combined_emails.email_activity_type = levelup_emails.email_activity_type
       AND combined_emails.activity_date = levelup_emails.activity_date
+  LEFT JOIN mailgun_emails
+    ON combined_emails.source_system = mailgun_emails.source_system
+      AND combined_emails.email_activity_type = mailgun_emails.email_activity_type
+      AND combined_emails.activity_date = mailgun_emails.activity_date
 )
 
-SELECT *
+SELECT 
+-- Primary key
+{{ dbt_utils.generate_surrogate_key([
+    'source_system', 
+    'email_activity_type', 
+    'activity_date', 
+    'contact_email_address',
+    'email_activity_id'
+]) }} AS email_activity_pk,
+
+-- Foreign key
+{{ get_keyed_nulls(dbt_utils.generate_surrogate_key(['person_id'])) }} AS dim_person_sk,
+final.*
 FROM final
 WHERE NOT contact_email_address IS NULL

@@ -221,8 +221,14 @@ final AS (
                 THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_allocated_users))
             ELSE ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))
         END AS count_seats_assigned,
-        ZEROIFNULL(COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id))    AS duo_active_users,
+        ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
+                              THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
+                              ELSE NULL END))                                                                    AS duo_active_users,
+        ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on = 'Duo Core'
+                              THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
+                              ELSE NULL END))                                                                    AS duo_core_active_users,
         ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                                 AS pct_usage_seat_utilization,
+        ZEROIFNULL(duo_core_active_users / NULLIF(duo_core_eligible_users, 0))                                   AS pct_duo_core_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,
         ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                             AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                             AS standard_pct_assignment_seat_utilization,
@@ -247,7 +253,6 @@ final AS (
         ON combined_duo_info.product_entity_id = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_entity_id
         AND combined_duo_info.product_deployment = mart_behavior_structured_event_ai_gateway_flattened.enabled_by_product_deployment_type
         AND combined_duo_info.reporting_month = DATE_TRUNC(MONTH, mart_behavior_structured_event_ai_gateway_flattened.behavior_date)::DATE
-        AND mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
     GROUP BY ALL
 
 )

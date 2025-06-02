@@ -349,13 +349,13 @@ opportunity_campaign_snapshot_prep AS (
     account_summary.open_pipeline_live,
     opportunity_snapshot_base.opp_net_arr,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date > account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opp_net_arr 
     END
     AS sourced_pipeline_post_event,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date > account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opportunity_snapshot_base.dim_crm_opportunity_id 
     END

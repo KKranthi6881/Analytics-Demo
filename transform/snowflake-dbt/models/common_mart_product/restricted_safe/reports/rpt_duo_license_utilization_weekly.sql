@@ -231,7 +231,7 @@ final AS (
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
                               ELSE NULL END))                                                                 AS duo_core_active_users,
         ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                              AS pct_usage_seat_utilization,
-        ZEROIFNULL(duo_core_active_users / NULLIF(duo_core_eligible_users, 0))                                AS pct_duo_core_usage_seat_utilization,
+        ZEROIFNULL(duo_core_active_users / NULLIF(MAX(combined_duo_info.duo_core_eligible_users), 0))         AS pct_duo_core_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                    AS standard_pct_usage_seat_utilization,
         ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                          AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                          AS standard_pct_assignment_seat_utilization,

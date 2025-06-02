@@ -8989,6 +8989,36 @@ Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
 
 {% enddocs %}
 
+{% docs assignable_feature_set %}
+
+The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)
+
+{% enddocs %}
+
+{% docs assignable_feature_set_clean %}
+
+Standardized version of the assignable feature set for easier querying
+
+{% enddocs %}
+
+{% docs report_date %}
+
+The date for which the data is reported.
+
+{% enddocs %}
+
+{% docs license_users_source %}
+
+Identifies the source system from which the license users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
+{% docs billable_users_source %}
+
+Identifies the source system from which the billable users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
 {% docs sfdc_opportunity_amount %}
 
 `amount` field from SFDC Opportunity Object.
@@ -9337,3 +9367,18 @@ With the Help text: Estimate of the Net ARR value of this opportunity based on a
 With the Help text: How many seats are they interested in purchasing?
 
 {% enddocs %}
+
+{% docs is_net_most_likely_opportunity %}
+
+`Net_50_50__c` (Net Most Likely) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWSQK/view)
+Checkbox (boolean) field that is checked by ASM when an Opportunity is part of the forecast for the Opportunity's closing quarter.
+
+{% enddocs %}
+
+{% docs is_trial_subscription %}
+
+Boolean field indicating if a subscription is a trial.
+
+{% enddocs %}
+

@@ -948,3 +948,36 @@ models:
       - name: license_type
         description: License type derived from turn_on_cloud_licensing field, indicating whether system uses offline cloud licensing ('Offline'), legacy file-based licensing ('No'), or standard cloud licensing ('Yes', '').
 
+  - name: rpt_license_utilization_daily
+    description: '{{ doc("rpt_license_utilization_daily") }}'
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - reporting_date
+            - dim_namespace_id
+            - dim_installation_id
+    columns:
+      - name: reporting_date
+        description: Date of reported license/billable user count associated with Duo Pro and Duo Enterprise and EAP.
+      - name: dim_installation_id
+        description: Unique identifier for Self-Managed/Dedicated installations.
+      - name: dim_namespace_id
+        description: Unique identifier for GitLab.com namespaces.
+      - name: duo_pro_license_users_coalesced
+        description: '{{ doc("duo_pro_license_users_coalesced") }}'
+      - name: duo_pro_billable_users
+        description: '{{ doc("duo_pro_billable_users_coalesced") }}'
+      - name: duo_enterprise_license_users
+        description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
+      - name: duo_enterprise_billable_users
+        description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_users
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_users
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
+      - name: is_duo_pro_trial
+        description: Boolean flag indicating whether the Duo Pro product is in a trial period for the given installation/namespace and date.
+      - name: is_duo_enterprise_trial
+        description: Boolean flag indicating whether the Duo Enterprise product is in a trial period for the given installation/namespace and date.    
+      - name: namespace_is_internal
+        description: '{{ doc("namespace_is_internal") }}'

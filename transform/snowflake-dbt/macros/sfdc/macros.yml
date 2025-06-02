@@ -25,6 +25,8 @@ macros:
     description: '{{ doc("sales_qualified_source_grouped")}}'
   - name: sqs_bucket_engagement
     description: '{{ doc("sqs_bucket_engagement")}}'
+  - name: integrated_gtm
+    description: Categorizes gtm data for campaigns into the integrated_gtm categories.
   - name: integrated_budget_holder
     description: '{{ doc("integrated_budget_holder")}}'
   - name: date_spine_7th_day

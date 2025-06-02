@@ -15,7 +15,7 @@
     ('fct_ping_namespace_metric','fct_ping_namespace_metric'),
     ('dim_date','dim_date'),
     ('bdg_namespace_subscription','bdg_namespace_order_subscription_monthly'),
-    ('instance_types', 'dim_host_instance_type'),
+    ('instance_types_ordering', 'dim_host_instance_type'),
     ('map_subscription_namespace_month', 'map_latest_subscription_namespace_monthly')
 ]) }}
 
@@ -23,26 +23,7 @@
     SELECT metrics_path
     FROM {{ ref('dim_ping_metric') }}
     WHERE is_health_score_metric = TRUE
-)
 
-, instance_types_ordering AS (
-    SELECT
-      *,
-      CASE
-        WHEN instance_type = 'Production' THEN 1
-        WHEN instance_type = 'Non-Production' THEN 2
-        WHEN instance_type = 'Unknown' THEN 3
-        ELSE 4
-      END AS instance_type_ordering_field,
-      /*
-        Adding an ordering field to account for namespace that are associated with multiple production installations
-      */
-      CASE
-        WHEN included_in_health_measures_str = 'Included in Health Score' THEN 1
-        WHEN included_in_health_measures_str = 'Opt-Out' THEN 2
-        WHEN included_in_health_measures_str = NULL THEN 3
-      END AS health_score_ordering_field
-    FROM instance_types
 )
 
 , namespace_subscription_monthly_distinct AS (
@@ -128,7 +109,7 @@
 {{ dbt_audit(
     cte_ref="pivoted",
     created_by="@mdrusell",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-10-12",
-    updated_date="2024-08-01"
+    updated_date="2025-05-29"
 ) }}

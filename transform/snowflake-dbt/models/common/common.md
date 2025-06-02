@@ -2104,3 +2104,11 @@ Dimension table representing each Partner Category. Partner Category is derived 
 GCP billing line items with credits
 
 {% enddocs %}
+
+{% docs fct_license_utilization %}
+
+This fact model consolidates license and billable user data from multiple sources including Zuora, 
+Seat Link, Service Ping, GitLab.com add-on assignments, and GitLab.com subscriptions. It provides 
+a unified view of license utilization across all GitLab deployment types and product features.
+
+{% enddocs %}

@@ -300,6 +300,7 @@ final AS (
     prep_crm_opportunity.renewal_swing_arr,
     prep_crm_opportunity.renewal_manager,
     prep_crm_opportunity.renewal_forecast_health,
+    prep_crm_opportunity.is_net_most_likely_opportunity,
     prep_crm_opportunity.sales_segment,
     prep_crm_opportunity.parent_segment,
     prep_crm_opportunity.days_in_0_pending_acceptance,

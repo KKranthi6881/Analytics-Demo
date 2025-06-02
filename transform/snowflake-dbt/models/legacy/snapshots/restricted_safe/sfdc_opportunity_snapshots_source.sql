@@ -61,7 +61,7 @@ renamed AS (
     incremental_acv__c::FLOAT                                 AS incremental_acv,
     invoice_number__c::VARCHAR                                AS invoice_number,
     is_refund_opportunity__c::FLOAT                           AS is_refund,
-    is_downgrade_opportunity__c::FLOAT                        AS is_downgrade,
+    NULL::FLOAT                                               AS is_downgrade,
     swing_deal__c::BOOLEAN                                    AS is_swing_deal,
     is_edu_oss_opportunity__c::FLOAT                          AS is_edu_oss,
     is_ps_opportunity__c::FLOAT                               AS is_ps_opp,
@@ -75,7 +75,7 @@ renamed AS (
     reason_for_lost__c::VARCHAR                               AS reason_for_loss,
     reason_for_lost_details__c::VARCHAR                       AS reason_for_loss_details,
     refund_iacv__c::FLOAT                                     AS refund_iacv,
-    downgrade_iacv__c::FLOAT                                  AS downgrade_iacv,
+    NULL::FLOAT                                               AS downgrade_iacv,
     renewal_acv__c::FLOAT                                     AS renewal_acv,
     renewal_amount__c::FLOAT                                  AS renewal_amount,
     sdr_pipeline_contribution__c::FLOAT                       AS sdr_pipeline_contribution,
@@ -147,6 +147,7 @@ renamed AS (
     deal_path__c::VARCHAR                                     AS deal_path,
     how_many_seats_are_they_interested_in__c::FLOAT           AS potential_seat_count,
     opportunity_to_decommission__c::VARCHAR                   AS opportunity_id_to_decommission,
+    net_50_50__c::BOOLEAN                                     AS is_net_most_likely_opportunity,
 
     -- dates in stage fields
     days_in_0_pending_acceptance__c::FLOAT                    AS days_in_0_pending_acceptance,
@@ -229,7 +230,7 @@ renamed AS (
     vsa_end_date__c::TIMESTAMP_NTZ                            AS vsa_end_date,
 
     -- original issue: https://gitlab.com/gitlab-com/sales-team/field-operations/customer-success-operations/-/issues/2464
-    downgrade_details__c::VARCHAR                             AS downgrade_details,
+    NULL::VARCHAR                                             AS downgrade_details,
     won_arr_basis_for_clari__c::FLOAT                         AS won_arr_basis_for_clari,
     arr_basis_for_clari__c::FLOAT                             AS arr_basis_for_clari,
     forecasted_churn_for_clari__c::FLOAT                      AS forecasted_churn_for_clari,

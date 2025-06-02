@@ -40,6 +40,7 @@ WITH base AS (
          VALUE:metrics:"publicDataTransferCHC"::FLOAT           AS public_data_transfer_chc,
          VALUE:metrics:"computeCHC"::FLOAT                      AS compute_chc,
          grand_total_chc::FLOAT                                 AS grand_total_chc,
+         'USD'::VARCHAR                                         AS currency
          uploaded_at::TIMESTAMP                                 AS uploaded_at
   FROM flattened
 

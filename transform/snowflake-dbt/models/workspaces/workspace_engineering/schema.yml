@@ -623,6 +623,8 @@ models:
         description: '{{ doc("wk_clickhouse_billing_compute_chc") }}'
       - name: grand_total_chc
         description: '{{ doc("wk_clickhouse_billing_grand_total_chc") }}'
+      - name: currency
+        description: '{{ doc("wk_clickhouse_billing_currency") }}'
       - name: uploaded_at
         description: '{{ doc("wk_clickhouse_billing_uploaded_at") }}'
   - name: wk_omamori_entity_data

@@ -118,6 +118,12 @@ Grand total ClickHouse Credits for the entire result set.
 
 {% enddocs %}
 
+{% docs clickhouse_billing_currency %}
+
+Currency for the calculation (`USD` in this case).
+
+{% enddocs %}
+
 {% docs clickhouse_billing_uploaded_at %}
 
 Timestamp when the billing data was uploaded to the system.

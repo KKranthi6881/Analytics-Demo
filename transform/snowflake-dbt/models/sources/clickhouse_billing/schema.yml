@@ -54,6 +54,8 @@ models:
         description: '{{ doc("clickhouse_billing_compute_chc") }}'
       - name: grand_total_chc
         description: '{{ doc("clickhouse_billing_grand_total_chc") }}'
+      - name: currency
+        description: '{{ doc("clickhouse_billing_currency") }}'
       - name: uploaded_at
         description: '{{ doc("clickhouse_billing_uploaded_at") }}'
         tests:

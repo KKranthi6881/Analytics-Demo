@@ -19,4 +19,5 @@ SELECT
   deprecation_message,
   min_gitlab_version,
   min_gitlab_version_for_free_access
-FROM {{ ref('cloud_connector_configuration_source') }}
+FROM {{ ref('prep_ai_gateway_unit_primitives') }}
+WHERE is_currently_valid = TRUE

@@ -50,6 +50,7 @@ base AS (
     dim_crm_user_hierarchy.crm_user_role_level_4,
     dim_crm_user_hierarchy.crm_user_role_level_5,
     dim_crm_user_hierarchy.crm_user_role_name,
+    dim_crm_user_hierarchy.crm_user_geo_pubsec_segment,
     dim_order_type.order_type_grouped,
     dim_order_type.order_type_name,
     dim_sales_qualified_source.sales_qualified_source_name,

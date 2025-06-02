@@ -27,6 +27,7 @@ sources:
       - name: gitlab_dotcom_members_snapshots
       - name: gitlab_dotcom_namespaces_snapshots
       - name: gitlab_dotcom_namespace_statistics_snapshots
+      - name: gitlab_dotcom_namespace_settings_snapshots
       - name: gitlab_dotcom_namespace_root_storage_statistics_snapshots
       - name: gitlab_dotcom_projects_snapshots
       - name: gitlab_dotcom_project_statistics_snapshots
@@ -79,11 +80,12 @@ sources:
       - name: workday_hcm_job_profiles_snapshots
       - name: workday_employee_mapping_snapshots
         description: Snapshot table tracking changes to employee mappings over time
+        tests:              
+          - dbt_utils.expression_is_true:
+              expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
+              config:
+                severity: error
         columns:
           - name: greenhouse_candidate_id
             tests:
               - not_null
-              - dbt_utils.expression_is_true:
-                  expression: "NOT REGEXP_LIKE(greenhouse_candidate_id, '^[A-Za-z]')"
-                  config:
-                    severity: error

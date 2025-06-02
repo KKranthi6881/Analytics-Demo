@@ -135,3 +135,9 @@ This model maps installations to their most recent paid Self-Managed or Dedicate
 It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
+
+{% docs map_product_tier_charge %}
+
+Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
+
+{% enddocs %}

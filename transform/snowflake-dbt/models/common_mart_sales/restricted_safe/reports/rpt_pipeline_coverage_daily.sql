@@ -76,7 +76,8 @@ quarterly_actuals AS (
     live_actuals.order_type,
     live_actuals.order_type_grouped,
     live_actuals.dim_crm_current_account_set_hierarchy_sk,
-    SUM(live_actuals.booked_net_arr) AS total_booked_net_arr
+    SUM(live_actuals.booked_net_arr) AS total_booked_net_arr,
+    SUM(live_actuals.created_arr)    AS total_created_arr 
   FROM live_actuals
   {{ dbt_utils.group_by(n=7) }}
 
@@ -248,7 +249,8 @@ final AS (
     SUM(daily_actuals.open_1plus_net_arr_in_snapshot_quarter)               AS coverage_open_1plus_net_arr,
     SUM(daily_actuals.open_3plus_net_arr_in_snapshot_quarter)               AS coverage_open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)               AS coverage_open_4plus_net_arr,
-    SUM(quarterly_actuals.total_booked_net_arr)                             AS total_booked_net_arr
+    SUM(quarterly_actuals.total_booked_net_arr)                             AS total_booked_net_arr,
+    SUM(quarterly_actuals.total_created_arr)                                AS total_created_arr
   FROM base
   LEFT JOIN total_targets
     ON base.snapshot_fiscal_quarter_name = total_targets.fiscal_quarter_name_fy

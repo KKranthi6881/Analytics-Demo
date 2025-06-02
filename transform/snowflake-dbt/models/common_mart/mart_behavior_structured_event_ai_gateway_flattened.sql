@@ -23,17 +23,17 @@
 
 prep_namespace_order_trial AS (
 
-  SELECT 
+  SELECT
     trial_type,
-    order_start_date, 
+    order_start_date,
     dim_namespace_id,
     CASE
       WHEN prep_namespace_order_trial.trial_type = 2
         THEN 'Duo Pro Trial'
       WHEN prep_namespace_order_trial.trial_type IN (3, 5, 6)
         THEN 'Duo Enterprise Trial'
-    END                                              AS product_rate_plan_category_general
-  FROM {{ref('prep_namespace_order_trial')}}
+    END AS product_rate_plan_category_general
+  FROM {{ ref('prep_namespace_order_trial') }}
 
 ),
 
@@ -331,6 +331,7 @@ joined AS (
     flattened_with_installation_id.enabled_by_product_deployment_type,
     flattened_with_installation_id.gitlab_global_user_id,
     flattened_with_installation_id.app_id,
+    flattened_with_installation_id.deployment_type,
 
     -- standard context attributes
     flattened_with_installation_id.contexts,
@@ -456,36 +457,53 @@ joined AS (
       ELSE ARRAY_TO_STRING(enabled_by_product_tier_names_at_event_time, ', ')
     END                                                                                                                                      AS enabled_by_product_tier,
     CASE
-      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
       WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Subscription'
+      WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Subscription'
       WHEN enabled_by_add_on_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Subscription'
-    END                                                                                                                                      AS duo_subscriptions_clean, -- to be used in enabled_by_duo_add_on
+      END                                                                                                                                    AS duo_subscriptions_clean,
     CASE
-      WHEN duo_subscriptions_clean IS NOT NULL AND enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN duo_subscriptions_clean || ', ' || enabled_by_add_on_trial_product_at_event_time
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo Enterprise%' THEN 'Duo Enterprise Trial'
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo Pro%' THEN 'Duo Pro Trial'
+       WHEN enabled_by_add_on_trial_product_at_event_time LIKE '%Duo with Amazon Q%' THEN 'Duo with Amazon Q Trial'
+       END                                                                                                                                   AS duo_trial_clean,
+    CASE
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
+      WHEN duo_subscriptions_clean IS NOT NULL AND duo_trial_clean IS NOT NULL THEN duo_subscriptions_clean || ', ' || duo_trial_clean
       WHEN duo_subscriptions_clean IS NOT NULL THEN duo_subscriptions_clean
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN enabled_by_add_on_trial_product_at_event_time
+      WHEN duo_trial_clean IS NOT NULL THEN duo_trial_clean
       ELSE 'None'
-    END                                                                                                                                      AS enabled_by_duo_add_on_detail,
+    END                                                                                                                                     AS enabled_by_duo_add_on_detail,
     CASE
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
       WHEN duo_subscriptions_clean IS NOT NULL THEN 'Duo Subscription'
-      WHEN enabled_by_add_on_trial_product_at_event_time IS NOT NULL THEN 'Duo Trial'
+      WHEN duo_trial_clean IS NOT NULL THEN 'Duo Trial'
       ELSE 'None'
-    END                                                                                                                                      AS enabled_by_duo_add_on, -- simplified into sub, trial, and none categories
+    END                                                                                                                                      AS enabled_by_duo_add_on, 
     -- returning usage prep calculations below
     -- Using standard methodology to identify internal usage
-    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND enabled_by_duo_add_on = 'None' THEN TRUE -- enabled_by_duo_add_on = 'None'  is excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription or trial. This is to prevent identifying customer usage as internal.
-      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR enabled_by_duo_add_on != 'None' THEN FALSE END
-      AS is_internal_usage_any
+    CASE WHEN (enabled_by_internal_product_entity = TRUE OR gsc_is_gitlab_team_member = TRUE) AND duo_subscriptions_clean IS NULL THEN TRUE -- excluding rare edgecases where 'internal' usage is enabled by a customer with a subscription
+      WHEN enabled_by_internal_product_entity = FALSE OR gsc_is_gitlab_team_member = FALSE OR duo_subscriptions_clean IS NOT NULL THEN FALSE END 
+      AS is_internal_usage_any,
+    CASE
+      WHEN feature_enablement_type = 'duo_core' THEN 'Duo Core' 
+      WHEN feature_enablement_type = 'duo_pro' THEN 'Duo Pro'
+      WHEN feature_enablement_type = 'duo_enterprise' THEN 'Duo Enterprise'
+      WHEN feature_enablement_type = 'duo_with_amazon_q' THEN 'Duo with Amazon Q'
+      WHEN duo_subscriptions_clean IS NOT NULL THEN REPLACE(duo_subscriptions_clean, ' Subscription', '')
+      WHEN duo_trial_clean IS NOT NULL THEN REPLACE(duo_trial_clean, ' Trial', '')
+      ELSE 'None'
+    END                                                                                                                                     AS enabled_by_duo_category --enablement does not indicate the presence of a subscription or trial by default
   FROM flattened_with_installation_id
   LEFT JOIN dim_namespace
     ON flattened_with_installation_id.enabled_by_namespace_id = dim_namespace.dim_namespace_id
+      AND flattened_with_installation_id.deployment_type = 'GitLab.com'
   LEFT JOIN dim_app_release_major_minor
     ON flattened_with_installation_id.major_minor_version = dim_app_release_major_minor.major_minor_version
   LEFT JOIN namespace_subscription
-    ON flattened_with_installation_id.enabled_by_namespace_id = namespace_subscription.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = namespace_subscription.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = namespace_subscription.date_actual
   LEFT JOIN add_on_namespace_sub_product
-    ON flattened_with_installation_id.enabled_by_namespace_id = add_on_namespace_sub_product.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = add_on_namespace_sub_product.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = add_on_namespace_sub_product.date_actual
   LEFT JOIN installation_subscription
     ON flattened_with_installation_id.dim_installation_id = installation_subscription.dim_installation_id
@@ -494,14 +512,14 @@ joined AS (
     ON flattened_with_installation_id.dim_installation_id = add_on_installation_sub_product.dim_installation_id
       AND flattened_with_installation_id.behavior_date = add_on_installation_sub_product.date_actual
   LEFT JOIN dotcom_duo_trials
-    ON flattened_with_installation_id.enabled_by_namespace_id = dotcom_duo_trials.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = dotcom_duo_trials.dim_namespace_id
       AND flattened_with_installation_id.behavior_at >= dotcom_duo_trials.earliest_trial_start_date
       AND flattened_with_installation_id.behavior_at <= dotcom_duo_trials.latest_trial_end_date
   LEFT JOIN add_on_sm_trial
     ON flattened_with_installation_id.dim_installation_id = add_on_sm_trial.dim_installation_id
       AND flattened_with_installation_id.behavior_date = add_on_sm_trial.date_actual
   LEFT JOIN paid_duo_namespace
-    ON flattened_with_installation_id.enabled_by_namespace_id = paid_duo_namespace.dim_namespace_id
+    ON dim_namespace.dim_namespace_id = paid_duo_namespace.dim_namespace_id
       AND flattened_with_installation_id.behavior_date = paid_duo_namespace.date_actual
   LEFT JOIN paid_duo_installation
     ON flattened_with_installation_id.dim_installation_id = paid_duo_installation.dim_installation_id

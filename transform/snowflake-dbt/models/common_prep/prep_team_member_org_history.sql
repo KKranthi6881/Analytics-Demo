@@ -8,6 +8,16 @@
     ('cost_centers_historical', 'blended_cost_centers_source')
 ]) }},
 
+department_mapping AS ( -- Department name mapping for BambooHR to Workday transition
+
+  SELECT 'Meltano' AS old_department_name, 'Meltano Department' AS new_department_name
+  UNION ALL
+  SELECT 'Recruiting', 'Talent Acquisition'  
+  UNION ALL
+  SELECT 'People Ops', 'People Operations'
+  
+),
+
 staffing_history AS ( -- Workday department changes
 
   SELECT 
@@ -46,16 +56,7 @@ org_stage AS ( -- blend Workday and BambooHR data
     COALESCE(staffing_history.entity_current, bhr_job_info.entity)                                                   AS blended_entity,
     staffing_history.employee_type_current                                                                           AS employee_type,
     COALESCE(cost_centers_historical.department, bhr_job_info.department)                                            AS blended_department,
-    -- department lookup: maps old BambooHR department names to current Workday department IDs
-    CASE
-      WHEN bhr_job_info.department = 'Meltano' 
-        THEN 'Meltano Department'
-      WHEN bhr_job_info.department = 'Recruiting' 
-        THEN 'Talent Acquisition'
-      WHEN bhr_job_info.department =  'People Ops' 
-        THEN 'People Operations'
-    ELSE blended_department
-    END                                                                                                              AS lkup_department,
+    COALESCE(department_mapping.new_department_name, blended_department)                                             AS lkup_department,
     COALESCE(cost_centers_historical.division, bhr_job_info.division)                                                AS blended_division,
     COALESCE(cost_centers_historical.cost_center, bhr_job_role.cost_center, cost_center_prior_to_bamboo.cost_center) AS blended_cost_center,
     {{ dbt_utils.generate_surrogate_key([
@@ -95,6 +96,8 @@ org_stage AS ( -- blend Workday and BambooHR data
       AND bhr_job_info.division = cost_center_prior_to_bamboo.division
       AND dates.date_actual BETWEEN cost_center_prior_to_bamboo.effective_start_date
       AND COALESCE(cost_center_prior_to_bamboo.effective_end_date, '2020-05-07')
+  LEFT JOIN department_mapping -- apply department name mapping to current Workday department to get IDs
+    ON bhr_job_info.department = department_mapping.old_department_name        
   QUALIFY pr_org_unique_key != org_unique_key -- only show rows that changed from prior day or hire date
     OR employment_dates.hire_date = dates.date_actual 
     

@@ -1,23 +1,7 @@
 version: 2
 
 models:
-  - name: zendesk_fivetran_agent_condition_source
-    description: '{{ doc("zendesk_fivetran_agent_condition_source") }}'
-  - name: zendesk_fivetran_agent_condition_required_status_source
-    description: '{{ doc("zendesk_fivetran_agent_condition_required_status_source") }}'
-  - name: zendesk_fivetran_end_user_condition_source
-    description: '{{ doc("zendesk_fivetran_end_user_condition_source") }}'
-  - name: zendesk_fivetran_group_source
-    description: '{{ doc("zendesk_fivetran_group_source") }}'
-    columns:
-    - name: group_id
-      data_tests:
-      - not_null
-      - unique
       
-  - name: zendesk_fivetran_group_member_source
-    description: '{{ doc("zendesk_fivetran_group_member_source") }}'
-
   - name: zendesk_fivetran_organization_source
     description: '{{ doc("zendesk_fivetran_organization_source") }}'
     columns:
@@ -26,10 +10,6 @@ models:
       - not_null
       - unique
 
-  - name: zendesk_fivetran_organization_tag_source
-    description: '{{ doc("zendesk_fivetran_organization_tag_source") }}'
-  - name: zendesk_fivetran_satisfaction_rating_source
-    description: '{{ doc("zendesk_fivetran_satisfaction_rating_source") }}'
   - name: zendesk_fivetran_sla_policy_history_source
     description: '{{ doc("zendesk_fivetran_sla_policy_history_source") }}'
   - name: zendesk_fivetran_sla_policy_metric_history_source
@@ -42,18 +22,10 @@ models:
       - not_null
       - unique
 
-  - name: zendesk_fivetran_ticket_custom_field_source
-    description: '{{ doc("zendesk_fivetran_ticket_custom_field_source") }}'
-  - name: zendesk_fivetran_ticket_custom_status_source
-    description: '{{ doc("zendesk_fivetran_ticket_custom_status_source") }}'
   - name: zendesk_fivetran_ticket_field_history_source
     description: '{{ doc("zendesk_fivetran_ticket_field_history_source") }}'
-  - name: zendesk_fivetran_ticket_form_field_source
-    description: '{{ doc("zendesk_fivetran_ticket_form_field_source") }}'
   - name: zendesk_fivetran_ticket_form_history_source
     description: '{{ doc("zendesk_fivetran_ticket_form_history_source") }}'
-  - name: zendesk_fivetran_ticket_schedule_source
-    description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'
   - name: zendesk_fivetran_ticket_sla_policy_source
     description: '{{ doc("zendesk_fivetran_ticket_sla_policy_source") }}'
   - name: zendesk_fivetran_ticket_tag_source
@@ -65,12 +37,3 @@ models:
       data_tests:
       - not_null
       - unique
-
-  - name: zendesk_fivetran_user_segment_source
-    description: '{{ doc("zendesk_fivetran_user_segment_source") }}'
-  - name: zendesk_fivetran_user_segment_group_source
-    description: '{{ doc("zendesk_fivetran_user_segment_group_source") }}'
-  - name: zendesk_fivetran_user_segment_tag_source
-    description: '{{ doc("zendesk_fivetran_user_segment_tag_source") }}'
-  - name: zendesk_fivetran_user_tag_source
-    description: '{{ doc("zendesk_fivetran_user_tag_source") }}'

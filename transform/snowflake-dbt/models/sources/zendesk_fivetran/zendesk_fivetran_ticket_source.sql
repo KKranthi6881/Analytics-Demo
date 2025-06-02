@@ -38,27 +38,6 @@ renamed AS (
         merged_ticket_ids                                   AS merged_ticket_ids,
         followup_ids                                        AS followup_ids,
 
-        --via fields
-        via_channel                                         AS via_channel,
-        via_source_from_id                                  AS via_source_from_id,
-        via_source_from_title                               AS via_source_from_title,
-        via_source_from_address                             AS via_source_from_address,
-        via_source_from_name                                AS via_source_from_name,
-        via_source_from_subject                             AS via_source_from_subject,
-        via_source_from_channel                             AS via_source_from_channel,
-        via_source_from_username                            AS via_source_from_username,
-        via_source_from_twitter_id                          AS via_source_from_twitter_id,
-        via_source_from_facebook_id                         AS via_source_from_facebook_id,
-        via_source_from_profile_url                         AS via_source_from_profile_url,
-        via_source_to_name                                  AS via_source_to_name,
-        via_source_to_address                               AS via_source_to_address,
-        via_source_to_profile_url                           AS via_source_to_profile_url,
-        via_source_to_username                              AS via_source_to_username,
-        via_source_to_twitter_id                            AS via_source_to_twitter_id,
-        via_source_to_facebook_id                           AS via_source_to_facebook_id,
-        via_source_rel                                      AS via_source_rel,
-        via_followup_source_id                              AS via_followup_source_id,
-
         --system fields
         system_location                                     AS system_location,
         system_client                                       AS system_client,

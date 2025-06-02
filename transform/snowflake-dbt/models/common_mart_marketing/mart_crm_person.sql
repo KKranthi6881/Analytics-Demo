@@ -9,6 +9,7 @@
     ('fct_crm_person','fct_crm_person'),
     ('dim_date','dim_date'),
     ('dim_crm_user', 'dim_crm_user'),
+    ('dim_location_country', 'dim_location_country'), 
     ('dim_crm_user_hierarchy', 'dim_crm_user_hierarchy')
 ]) }}
 
@@ -256,7 +257,7 @@
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
       dim_crm_person.is_exclude_from_reporting,
-      dim_crm_person.country_name,
+      dim_location_country.country_name,
 
     -- Worked By
       dim_crm_person.mql_worked_by_user_id,
@@ -401,13 +402,10 @@
       ON fct_crm_person.dim_crm_user_id = dim_crm_user.dim_crm_user_id
     LEFT JOIN dim_crm_user_hierarchy
       ON dim_crm_user_hierarchy.dim_crm_user_hierarchy_sk = fct_crm_person.dim_account_demographics_hierarchy_sk
+    LEFT JOIN dim_location_country
+      ON dim_crm_person.dim_location_country_id=dim_location_country.dim_location_country_id
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@iweeks",
-    updated_by="@rkohnke",
-    created_date="2020-12-07",
-    updated_date="2024-12-02",
-  ) }}  
+SELECT *
+FROM final

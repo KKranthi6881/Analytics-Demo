@@ -597,7 +597,7 @@ WITH biz_person AS (
         ELSE
             INITCAP(two_letter_person_first_country)
       END AS person_first_country,
-      COALESCE(prep_location_country.country_name, company_address_country, person_first_country) AS country_name,
+      prep_location_country.dim_location_country_id,
       prep_date.fiscal_year  AS created_date_fiscal_year,
       CONCAT(
         UPPER(crm_person_final.account_demographics_sales_segment),
@@ -646,10 +646,5 @@ WITH biz_person AS (
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@mcooperDD",
-    updated_by="@rkohnke",
-    created_date="2020-12-08",
-    updated_date="2025-03-03"
-) }}
+SELECT *
+FROM final

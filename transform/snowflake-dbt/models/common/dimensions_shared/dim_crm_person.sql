@@ -47,7 +47,7 @@ WITH final AS (
       net_new_source_categories,
       number_of_employees,
       company_address_country,
-      country_name,
+      dim_location_country_id,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -187,10 +187,5 @@ WITH final AS (
     FROM {{ ref('prep_crm_person') }}
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@jjstark",
-    updated_by="@rkohnke",
-    created_date="2020-09-10",
-    updated_date="2025-03-03"
-) }}
+SELECT *
+FROM final

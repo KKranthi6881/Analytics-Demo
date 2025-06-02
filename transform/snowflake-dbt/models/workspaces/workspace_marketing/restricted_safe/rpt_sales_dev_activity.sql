@@ -13,7 +13,6 @@
     ('mart_team_member_directory','mart_team_member_directory'),
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
-    ('dim_location_country', 'dim_location_country'),
     ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
     ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
   ]) 

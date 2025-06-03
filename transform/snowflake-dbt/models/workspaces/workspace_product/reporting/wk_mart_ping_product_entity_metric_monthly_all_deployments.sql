@@ -25,7 +25,7 @@ WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
     INNER JOIN {{ ref('dim_namespace' )}} -- To pull in Ultimate Namespace ID
         ON CAST(dim_namespace.dim_namespace_id AS VARCHAR) = CAST(fct.dim_namespace_id AS VARCHAR)
         AND dim_namespace.namespace_is_internal = FALSE
-    WHERE DATEDIFF('month', ping_created_at, CURRENT_DATE) <= 14
+    WHERE DATEDIFF('month', ping_created_at, CURRENT_DATE) <= 25
     -- To pull the latest record per month per metric
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY fct.dim_namespace_id, fct.metrics_path, ping_created_date_month 
@@ -71,7 +71,7 @@ namespace_and_plan AS ( -- Finds the monthly plan name associated with the names
         plan_was_paid_at_event_date
     FROM {{ ref('mart_event_namespace_daily' )}}
     WHERE namespace_is_internal = FALSE
-        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 14
+        AND DATEDIFF('month', event_calendar_month, CURRENT_DATE) <= 25
         AND is_umau = TRUE -- Ensure a minimum-level of activity on the namespace
     -- Finds the latest record per month
     QUALIFY ROW_NUMBER() OVER (
@@ -189,7 +189,7 @@ self_managed AS ( -- ties all self-managed data together
         ON dim_crm_account.dim_crm_account_id = ping.dim_crm_account_id
     LEFT JOIN {{ ref('dim_subscription' )}} 
         ON dim_subscription.dim_subscription_id = latest_subscription_id
-    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 14
+    WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 25
         AND is_internal = FALSE
         AND monthly_metric_value > 0
         AND umau_value > 0
@@ -219,5 +219,5 @@ FROM unioned
     created_by="@dpeterson1",
     updated_by="@dpeterson1",
     created_date="2025-05-14",
-    updated_date="2025-05-14"
+    updated_date="2025-06-03"
 ) }}

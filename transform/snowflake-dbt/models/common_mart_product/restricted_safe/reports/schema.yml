@@ -846,10 +846,10 @@ models:
           This value is derived from the `rpt_product_usage_health_score` model, using the installation
           with the highest base tier billable user count for each subscription at the end of the month.
           This approach aligns with GitLab's licensing policy for calculating billable users across multiple instances.
-      - name: duo_core_eligible_users
-        description: '{{ doc("duo_core_eligible_users") }}'
-      - name: duo_core_allocated_users
-        description: '{{ doc("duo_core_allocated_users") }}'
+      - name: duo_core_license_user_count
+        description: '{{ doc("duo_core_license_user_count") }}'
+      - name: duo_core_billable_user_count
+        description: '{{ doc("duo_core_billable_user_count") }}'
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -859,11 +859,11 @@ models:
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
       - name: pct_duo_core_usage_seat_utilization
-        description: max_duo_core_active_users / duo_core_eligible_users
+        description: max_duo_core_active_users / duo_core_license_user_count
       - name: pct_assignment_seat_utilization
         description: number_of_seats_assigned / paid_duo_seats
-      - name: pct_duo_core_seat_allocation
-        description: '{{ doc("duo_core_allocation_rate") }}'
+      - name: pct_duo_core_assignment_seat_utilization
+        description: '{{ doc("duo_core_utilization_rate") }}'
       - name: standard_pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats Result cannot exceed 100%.
       - name: standard_pct_assignment_seat_utilization
@@ -938,10 +938,10 @@ models:
           for each subscription. This approach approximates GitLab's licensing policy for calculating billable users across
           multiple instances, with plans to refine to true weekly data in the future.
           For Duo Core: Number of Duo Core Allocated Users, calculated as Base Billable Users minus Add-on Billable Users.
-      - name: duo_core_eligible_users
-        description: '{{ doc("duo_core_eligible_users") }}'
-      - name: duo_core_allocated_users
-        description: '{{ doc("duo_core_allocated_users") }}'
+      - name: duo_core_license_user_count
+        description: '{{ doc("duo_core_license_user_count") }}'
+      - name: duo_core_billable_user_count
+        description: '{{ doc("duo_core_billable_user_count") }}'
       - name: chat_active_users
         description: Calculation utilizes request_duo_chat_response in mart_behavior_structured_event, a snowplow data source for Gitlab.com chat utilization and redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly a service ping data source for SM and Dedicated chat utilization. redis_hll_counters.count_distinct_user_id_from_request_duo_chat_response_monthly was implemented in GitLab version 16.11. To only include SM & Dedicated accounts eligible to report on this metric, filter to major_minor_version_id >= 1611. Array of namespaces that enabled event to occur are used to map the namespace to a subscription for GitLab.com deployments.
       - name: code_suggestions_active_users
@@ -951,11 +951,11 @@ models:
       - name: pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats
       - name: pct_duo_core_usage_seat_utilization
-        description: duo_core_active_users / max_duo_core_eligible_users
+        description: duo_core_active_users / max_duo_core_license_user_count
       - name: pct_assignment_seat_utilization
         description: number_of_seats_assigned / paid_duo_seats
-      - name: pct_duo_core_seat_allocation
-        description: '{{ doc("duo_core_allocation_rate") }}'
+      - name: pct_duo_core_assignment_seat_utilization
+        description: '{{ doc("duo_core_utilization_rate") }}'
       - name: standard_pct_usage_seat_utilization
         description: max_duo_active_users / paid_duo_seats Result cannot exceed 100%.
       - name: standard_pct_assignment_seat_utilization

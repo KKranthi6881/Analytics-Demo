@@ -26,8 +26,8 @@ duo_core_enabled_subscriptions AS (
       dim_namespace_id,
       dim_installation_id,
       is_duo_core_features_enabled::BOOLEAN AS is_duo_core_features_enabled,
-      duo_core_eligible_users,
-      duo_core_allocated_users
+      duo_core_license_user_count,
+      duo_core_billable_user_count
     FROM rpt_product_usage_health_score
     WHERE is_duo_core_features_enabled = TRUE
       AND snapshot_month >= '2025-04-01'
@@ -79,8 +79,8 @@ weekly_duo_seats AS (
         dim_crm_account.parent_crm_account_industry,
         dim_crm_account.technical_account_manager,
         duo_core_enabled_subscriptions.is_duo_core_features_enabled,
-        duo_core_enabled_subscriptions.duo_core_eligible_users,
-        duo_core_enabled_subscriptions.duo_core_allocated_users
+        duo_core_enabled_subscriptions.duo_core_license_user_count,
+        duo_core_enabled_subscriptions.duo_core_billable_user_count
     FROM mart_arr_all_weekly
     LEFT JOIN dim_crm_account
         ON mart_arr_all_weekly.dim_crm_account_id = dim_crm_account.dim_crm_account_id
@@ -224,8 +224,8 @@ final AS (
         MAX(combined_duo_info.major_minor_version_id)                                                         AS major_minor_version_id,
         ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                          AS paid_duo_seats,
         ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                         AS count_seats_assigned,
-        ZEROIFNULL(MAX(combined_duo_info.duo_core_eligible_users))                                            AS duo_core_eligible_users,
-        ZEROIFNULL(MAX(combined_duo_info.duo_core_allocated_users))                                           AS duo_core_allocated_users,
+        ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))                                        AS duo_core_license_user_count,
+        ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))                                       AS duo_core_billable_user_count,
         ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
                               ELSE NULL END))                                                                 AS duo_active_users,
@@ -233,10 +233,10 @@ final AS (
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
                               ELSE NULL END))                                                                 AS duo_core_active_users,
         ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                              AS pct_usage_seat_utilization,
-        ZEROIFNULL(duo_core_active_users / NULLIF(MAX(combined_duo_info.duo_core_eligible_users), 0))         AS pct_duo_core_usage_seat_utilization,
+        ZEROIFNULL(duo_core_active_users / NULLIF(MAX(combined_duo_info.duo_core_license_user_count), 0))     AS pct_duo_core_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                    AS standard_pct_usage_seat_utilization,
         ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                          AS pct_assignment_seat_utilization,
-        ZEROIFNULL(duo_core_allocated_users / NULLIF(duo_core_eligible_users, 0))                             AS pct_duo_core_seat_allocation,
+        ZEROIFNULL(duo_core_billable_user_count / NULLIF(duo_core_license_user_count, 0))                     AS pct_duo_core_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                          AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                            AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,

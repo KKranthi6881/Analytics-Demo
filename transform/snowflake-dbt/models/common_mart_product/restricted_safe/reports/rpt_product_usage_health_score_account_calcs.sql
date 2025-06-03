@@ -107,11 +107,12 @@ subscription_level_calculations AS (
     SPLIT_PART(production_usage_data.cleaned_version, '.', 1)                                                                                                                                                                   AS major_version,
     SPLIT_PART(production_usage_data.cleaned_version, '.', 2)                                                                                                                                                                   AS minor_version,
     SPLIT_PART(production_usage_data.cleaned_version, '.', 3)                                                                                                                                                                   AS double_minor_version,
+    production_usage_data.major_minor_version_num,
     (production_usage_data.license_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                 AS subscription_license_utilization_dollars,
     (production_usage_data.user_engagement) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                     AS subscription_user_engagement_dollars,
     (production_usage_data.git_operation_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                           AS subscription_scm_utilization_dollars,
     (production_usage_data.ci_pipeline_utilization) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                             AS subscription_ci_utilization_dollars,
-    (production_usage_data.ci_builds_per_billable_user_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                   AS subscription_ci_builds_per_billable_user_dollars,
+    (production_usage_data.ci_builds_per_billable_user) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)																							AS subscription_ci_builds_per_billable_user_dollars,
     (production_usage_data.cd_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)                                                                                                            AS subscription_cd_utilization_dollars,
     IFF(monthly_subscription_base_products_arr.product_tier_name_string_agg ILIKE '%Ultimate%', ((production_usage_data.security_score) * (monthly_subscription_base_products_arr.total_subscription_base_products_arr)), NULL) AS subscription_security_utilization_dollars,
     production_usage_data.duo_pro_license_user_count,
@@ -193,21 +194,21 @@ account_rollup_calculations AS (
       WHEN account_weighted_user_engagement >= 0.50 AND account_weighted_user_engagement < 0.80 THEN 'Yellow'
       WHEN account_weighted_user_engagement < 0.50 THEN 'Red'
     END                                                                                                                                                              AS account_level_user_engagement_color,
-    CASE WHEN account_weighted_scm_utilization >= 0.50 THEN 'Green'
-      WHEN account_weighted_scm_utilization >= 0.25 AND account_weighted_scm_utilization < 0.50 THEN 'Yellow'
-      WHEN account_weighted_scm_utilization < 0.25 THEN 'Red'
+    CASE WHEN account_weighted_scm_utilization > 0.33 THEN 'Green'
+      WHEN account_weighted_scm_utilization > 0.10 AND account_weighted_scm_utilization <= 0.33 THEN 'Yellow'
+      WHEN account_weighted_scm_utilization <= 0.10 THEN 'Red'
       ELSE 'No Data'
     END                                                                                                                                                              AS account_level_scm_color,
     CASE WHEN account_weighted_ci_utilization > 0.333 THEN 'Green'
       WHEN account_weighted_ci_utilization > 0.10 AND account_weighted_ci_utilization <= 0.333 THEN 'Yellow'
       WHEN account_weighted_ci_utilization <= 0.10 THEN 'Red'
       ELSE 'No Data'
-    END                                                                                                                                                              AS account_level_ci_color,
-    CASE WHEN account_weighted_ci_builds_per_billable_user > 75 THEN 'Green'
-      WHEN account_weighted_ci_builds_per_billable_user > 50 AND account_weighted_ci_builds_per_billable_user <= 75 THEN 'Yellow'
-      WHEN account_weighted_ci_builds_per_billable_user <= 50 THEN 'Red'
+    END                                                                                                                                                              AS old_account_level_ci_color,
+    CASE WHEN account_weighted_ci_builds_per_billable_user > 40 THEN 'Green'
+      WHEN account_weighted_ci_builds_per_billable_user > 2 AND account_weighted_ci_builds_per_billable_user <= 40 THEN 'Yellow'
+      WHEN account_weighted_ci_builds_per_billable_user <= 2 THEN 'Red'
       ELSE 'No Data'
-    END                                                                                                                                                              AS account_level_ci_lighthouse_color,
+    END                                                                                                                                                              AS account_level_ci_color,
     CASE WHEN account_weighted_cd_utilization > 75 THEN 'Green'
       WHEN account_weighted_cd_utilization > 50 AND account_weighted_cd_utilization <= 75 THEN 'Yellow'
       WHEN account_weighted_cd_utilization <= 50 THEN 'Red'
@@ -258,7 +259,6 @@ final AS (
     account_rollup_calculations.account_level_user_engagement_color,
     account_rollup_calculations.account_level_scm_color,
     account_rollup_calculations.account_level_ci_color,
-    account_rollup_calculations.account_level_ci_lighthouse_color,
     account_rollup_calculations.account_level_cd_color,
     account_rollup_calculations.account_level_security_color,
     account_rollup_calculations.max_ping_created_at,
@@ -282,8 +282,6 @@ SELECT
   *,
   LAG(account_level_ci_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)               AS account_level_ci_color_previous_month,
   LAG(account_level_ci_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)            AS account_level_ci_color_previous_3_month,
-  LAG(account_level_ci_lighthouse_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)    AS account_level_ci_lighthouse_color_previous_month,
-  LAG(account_level_ci_lighthouse_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month) AS account_level_ci_lighthouse_color_previous_3_month,
   LAG(account_level_scm_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)              AS account_level_scm_color_previous_month,
   LAG(account_level_scm_color, 3) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)           AS account_level_scm_color_previous_3_month,
   LAG(account_level_cd_color) OVER (PARTITION BY hostname_or_namespace_id ORDER BY snapshot_month)               AS account_level_cd_color_previous_month,

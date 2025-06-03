@@ -1652,6 +1652,8 @@ models:
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
     - name: unique_instance_id
       description: ' {{ doc("unique_instance_id") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
       
 - name: mart_behavior_structured_event_ai_gateway_flattened
   description: Snowplow events coming from the AI Gateway, flattened to the feature enabled by namespace grain (1 row per namespace that allowed the event to occur). 

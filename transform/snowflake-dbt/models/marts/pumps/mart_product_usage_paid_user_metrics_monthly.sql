@@ -134,6 +134,7 @@
       monthly_sm_metrics.instance_type,
       monthly_sm_metrics.included_in_health_measures_str,
       monthly_sm_metrics.cleaned_version,
+      monthly_sm_metrics.major_minor_version_num,
       location_country.country_name,
       location_country.iso_2_country_code,
       location_country.iso_3_country_code,
@@ -402,6 +403,7 @@
       monthly_saas_metrics.instance_type                                            AS instance_type,
       monthly_saas_metrics.included_in_health_measures_str                          AS included_in_health_measures_str,
       NULL                                                                          AS cleaned_version,
+      NULL                                                                          AS major_minor_version_num,
       NULL                                                                          AS country_name,
       NULL                                                                          AS iso_2_country_code,
       NULL                                                                          AS iso_3_country_code,
@@ -683,7 +685,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@michellecooper",
+    updated_by="@bbutterfield",
     created_date="2021-06-11",
-    updated_date="2025-04-16"
+    updated_date="2025-05-27"
 ) }}

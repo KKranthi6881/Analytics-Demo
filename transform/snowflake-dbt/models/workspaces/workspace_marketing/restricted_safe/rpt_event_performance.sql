@@ -195,7 +195,6 @@ account_summary AS (
 snapshot_dates AS (
   SELECT 
     dim_campaign_id,
-    true_event_date,
     DATEADD(DAY, -2, current_date) AS date_day,
     'Current Date'  AS event_snapshot_type
   FROM 
@@ -203,7 +202,6 @@ snapshot_dates AS (
   UNION
   SELECT 
     dim_campaign_id,
-    true_event_date,
     true_event_date AS date_day,
     'Event Date'    AS event_snapshot_type
   FROM 
@@ -211,7 +209,6 @@ snapshot_dates AS (
   UNION
   SELECT 
     dim_campaign_id,
-    true_event_date,
     DATEADD(DAY, 14, true_event_date) AS date_day,
     '14 Days Post Event'              AS event_snapshot_type
   FROM 
@@ -219,7 +216,6 @@ snapshot_dates AS (
   UNION
   SELECT 
     dim_campaign_id,
-    true_event_date,
     DATEADD(DAY, 30, true_event_date) AS date_day,
     '30 Days Post Event'              AS event_snapshot_type
   FROM 
@@ -227,7 +223,6 @@ snapshot_dates AS (
   UNION
   SELECT 
     dim_campaign_id,
-    true_event_date,
     DATEADD(DAY, 90, true_event_date) AS date_day,
     '90 Days Post Event'              AS event_snapshot_type
   FROM 
@@ -475,12 +470,15 @@ unified_attribution_touchpoint_base AS (
     mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
     mart_crm_attribution_touchpoint.bizible_touchpoint_date,
     0 AS mip_weight,  -- We get MIP from snapshots, not here
-    mart_crm_attribution_touchpoint.gitlab_model_weight AS mgp_weight,
+    CASE 
+      WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
+      THEN mart_crm_attribution_touchpoint.gitlab_model_weight 
+      ELSE 0
+      END AS mgp_weight,
     'MGP' AS attribution_type
   FROM mart_crm_attribution_touchpoint
   INNER JOIN snapshot_dates 
     ON mart_crm_attribution_touchpoint.dim_campaign_id = snapshot_dates.dim_campaign_id
-    AND mart_crm_attribution_touchpoint.pipeline_created_date BETWEEN snapshot_dates.true_event_date AND snapshot_dates.date_day
   WHERE 
     mart_crm_attribution_touchpoint.is_mgp_opportunity = TRUE
 ),

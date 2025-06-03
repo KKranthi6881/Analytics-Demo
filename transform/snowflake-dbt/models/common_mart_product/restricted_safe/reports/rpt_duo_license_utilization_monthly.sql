@@ -25,13 +25,21 @@ duo_core_enabled_subscriptions AS (
       delivery_type,
       dim_namespace_id,
       dim_installation_id,
-      MAX(is_duo_core_features_enabled)::BOOLEAN AS is_duo_core_features_enabled,
-      MAX(duo_core_eligible_users) AS duo_core_eligible_users,
-      MAX(duo_core_allocated_users) AS duo_core_allocated_users
+      is_duo_core_features_enabled::BOOLEAN AS is_duo_core_features_enabled,
+      duo_core_eligible_users,
+      duo_core_allocated_users
     FROM rpt_product_usage_health_score
     WHERE is_duo_core_features_enabled = TRUE
       AND snapshot_month >= '2025-04-01'
-    GROUP BY ALL
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY
+            snapshot_month, 
+            dim_subscription_id_original, 
+            delivery_type 
+        ORDER BY
+            billable_user_count DESC NULLS LAST, 
+            ping_created_at DESC NULLS LAST
+        ) = 1
 
 ),
 

@@ -6,7 +6,7 @@
 WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
     SELECT
         fct.* EXCLUDE (metric_value, ping_namespace_metric_pk, ping_metric_id, dim_ping_date_id),
-        fct.metric_value                                                AS monthly_metric_value,
+        fct.metric_value,
         dim_ping_metric.time_frame,
         dim_ping_metric.group_name,
         dim_ping_metric.stage_name,
@@ -35,7 +35,7 @@ WITH saas_ping_namespace_prep AS ( -- Ping metrics for .com deployments
 
 saas_ping_namespace_metric_values AS ( -- For Ultimate Parent Namespaces with over 1 record per metric, this pulls the MAX value for that month (this occurs for .02% of records)
     SELECT
-        * EXCLUDE (dim_namespace_id),
+        *,
         LAG(metric_value,1) OVER (PARTITION BY dim_namespace_id, metrics_path ORDER BY ping_created_date_month ASC)         AS previous_month_metric_value,
         IFF(IFNULL(metric_value,0) < IFNULL(previous_month_metric_value,0), 0, metric_value - previous_month_metric_value)  AS monthly_change_in_metric_value,
         MAX(IFF(is_umau = TRUE, metric_value, NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month) AS umau_value
@@ -48,16 +48,16 @@ saas_ping_namespace_metric_values AS ( -- For Ultimate Parent Namespaces with ov
 
 saas_ping_namespace AS (
 
-SELECT 
-    *,
-    LAG(metric_value,1) OVER (PARTITION BY product_entity_id, metrics_path ORDER BY ping_created_date_month ASC)         AS previous_month_metric_value,
-    IFF(metric_value < previous_month_metric_value, 0, metric_value - previous_month_metric_value)                       AS monthly_change_in_metric_value,
-    CASE time_frame
-        WHEN '28d' THEN metric_value
-        WHEN 'all' THEN monthly_change_in_metric_value
-        ELSE NULL
-    END                                                                                                                  AS monthly_metric_value
-FROM saas_ping_namespace_metric_values
+    SELECT 
+        * EXCLUDE (dim_namespace_id),
+        LAG(metric_value,1) OVER (PARTITION BY product_entity_id, metrics_path ORDER BY ping_created_date_month ASC)         AS previous_month_metric_value,
+        IFF(metric_value < previous_month_metric_value, 0, metric_value - previous_month_metric_value)                       AS monthly_change_in_metric_value,
+        CASE time_frame
+            WHEN '28d' THEN metric_value
+            WHEN 'all' THEN monthly_change_in_metric_value
+            ELSE NULL
+        END                                                                                                                  AS monthly_metric_value
+    FROM saas_ping_namespace_metric_values
 ),
 
 namespace_and_plan AS ( -- Finds the monthly plan name associated with the namespace. namespace_daily is used since namespace_monthly does not include the latest month's CRM account ID

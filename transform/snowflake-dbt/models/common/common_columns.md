@@ -9382,12 +9382,6 @@ Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
 
-{% docs is_trial_subscription %}
-
-Boolean field indicating if a subscription is a trial.
-
-{% enddocs %}
-
 {% docs duo_core_eligible_users %}
 
 The number of users eligible to use Duo Core features. Calculated as Base License Users minus Add-on Billable Users. This represents users who have a Premium/Ultimate license and are not actively using a paid Duo add-on.

@@ -571,6 +571,7 @@ final as (
     fct_crm_opportunity.first_order_closed_deals,
     fct_crm_opportunity.first_order_closed_opps,
     fct_crm_opportunity.first_order_closed_won_opps,
+    fct_crm_opportunity.booked_ps_value
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

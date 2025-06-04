@@ -88,7 +88,7 @@ quarterly_actuals AS (
     live_actuals.dim_order_type_id,
     SUM(live_actuals.booked_net_arr)              AS total_booked_net_arr,
     SUM(live_actuals.created_arr)                 AS total_created_arr,
-    SUM(live_actuals.professional_services_value) AS total_ps_value,
+    SUM(live_actuals.booked_ps_value)             AS total_booked_ps_value,
     SUM(live_actuals.first_order_booked_deals)    AS total_first_order_booked_deals,
     SUM(live_actuals.first_order_saos_generated)  AS total_first_order_saos_generated 
   FROM live_actuals
@@ -199,7 +199,7 @@ final AS (
       ELSE SUM(daily_actuals.first_order_saos_generated_in_snapshot_quarter)
     END                                                                                                  AS first_order_saos_generated,
     CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
-        THEN SUM(quarterly_actuals.total_ps_value)
+        THEN SUM(quarterly_actuals.total_booked_ps_value)
       ELSE SUM(daily_actuals.booked_ps_value_in_snapshot_quarter)
     END                                                                                                  AS booked_ps_value,
     SUM(quarterly_actuals.total_booked_net_arr)                                                          AS total_booked_net_arr

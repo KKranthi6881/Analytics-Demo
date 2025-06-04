@@ -219,6 +219,7 @@ prep_crm_opportunity AS (
     prep_crm_opportunity.first_order_pipeline_generated,
     prep_crm_opportunity.first_order_bookings,
     prep_crm_opportunity.first_order_closed_net_arr,
+    prep_crm_opportunity.booked_ps_value,
 
     -- Deal & Logo Counts
     prep_crm_opportunity.new_logo_count,

@@ -219,7 +219,7 @@ final AS (
       AND base.dim_sales_qualified_source_id = quarterly_actuals.dim_sales_qualified_source_id
       AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals.dim_crm_current_account_set_hierarchy_sk
       AND base.dim_order_type_id = quarterly_actuals.dim_order_type_id
-  {{ dbt_utils.group_by(n=9) }}
+  {{ dbt_utils.group_by(n=10) }}
 
 )
 

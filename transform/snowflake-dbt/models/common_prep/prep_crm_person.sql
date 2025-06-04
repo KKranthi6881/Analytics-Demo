@@ -590,7 +590,7 @@ WITH biz_person AS (
 
     SELECT
       crm_person_final.*,
-      IFNULL(company_address_company, country) AS person_country_prep,
+      IFNULL(company_address_country, country) AS person_country_prep,
       COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees) AS number_of_employees_final,
       LOWER(COALESCE(
                      account_demographics_upa_country,

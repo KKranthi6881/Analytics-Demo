@@ -11,6 +11,14 @@ fct_crm_opportunity AS (
 
 ),
 
+max_snapshot_date AS (
+
+  SELECT MAX(snapshot_date) AS max_snapshot_date_actuals
+  FROM actuals
+  WHERE snapshot_date >= DATEADD('day', -3, CURRENT_DATE())
+
+),
+
 live_actuals AS (
 
   /* 
@@ -143,10 +151,12 @@ base AS (
     prep_date.first_day_of_fiscal_year,
     prep_date.current_first_day_of_fiscal_year,
     combined_data.fiscal_quarter_date,
-    combined_data.fiscal_quarter_name
+    combined_data.fiscal_quarter_name,
+    max_snapshot_date.max_snapshot_date_actuals
   FROM combined_data
   INNER JOIN prep_date
     ON combined_data.fiscal_quarter_name = prep_date.fiscal_quarter_name_fy
+  CROSS JOIN max_snapshot_date
   WHERE prep_date.first_day_of_fiscal_year >=  DATEADD('year', -3, prep_date.current_first_day_of_fiscal_year)
 
 ),
@@ -163,6 +173,7 @@ final AS (
     base.dim_crm_current_account_set_hierarchy_sk,
     base.dim_order_type_id,
     base.dim_sales_qualified_source_id,
+    base.max_snapshot_date_actuals,
     SUM(total_targets.pipeline_created_total_quarter_target)                                             AS pipeline_created_total_quarter_target,
     SUM(total_targets.net_arr_total_quarter_target)                                                      AS net_arr_total_quarter_target,
     SUM(total_targets.ps_value_total_quarter_target)                                                     AS ps_value_total_quarter_target,

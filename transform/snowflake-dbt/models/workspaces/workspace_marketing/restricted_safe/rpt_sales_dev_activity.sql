@@ -210,8 +210,8 @@ sales_dev_opps AS (
         mart_crm_opportunity.is_booked_net_arr = TRUE AND 
         mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated' AND 
         mart_crm_opportunity.opportunity_category != 'Credit'
-      THEN TRUE 
-      ELSE FALSE 
+      THEN mart_crm_opportunity.new_logo_count 
+      ELSE 0
     END AS is_sdr_first_order_booked_deal,  
     CASE
       WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL

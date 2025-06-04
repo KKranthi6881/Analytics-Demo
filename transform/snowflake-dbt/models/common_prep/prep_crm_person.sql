@@ -603,7 +603,7 @@ WITH biz_person AS (
           THEN sheetload_lead_to_country_code_mapping.country_iso_code
           ELSE two_letter_person_first_country_prep
       END AS two_letter_person_first_country,
-      COALESCE(prep_crm_account.crm_account_billing_country_code, sheetload_lead_to_country_code_mapping.country_iso_code) AS person_account_iso_code,
+      COALESCE(sheetload_lead_to_country_code_mapping.country_iso_code, person_country_prep) AS person_prep_iso_code,
       CASE
         WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
         THEN sheetload_lead_country_to_territory_mapping.geo
@@ -674,7 +674,7 @@ WITH biz_person AS (
     LEFT JOIN prep_bizible_touchpoint_information
       ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
     LEFT JOIN sheetload_lead_to_country_code_mapping
-      ON (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.standard_country_name)
+      ON (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_name_variant)
         AND LEN(country_prep) > 2)
         OR (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_iso_code)
           AND LEN(country_prep) = 2)
@@ -683,7 +683,7 @@ WITH biz_person AS (
     LEFT JOIN prep_crm_account
       ON crm_person_final.dim_crm_account_id = prep_crm_account.dim_crm_account_id
     LEFT JOIN sheetload_lead_country_to_territory_mapping
-      ON person_account_iso_code = sheetload_lead_country_to_territory_mapping.country_iso_code
+      ON person_prep_iso_code = sheetload_lead_country_to_territory_mapping.country_iso_code
     WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 
 )

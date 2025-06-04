@@ -70,11 +70,6 @@ Standardizes the cleaning for task/event cleaning to strip out PII from the task
 {% enddocs %}
 
 
-{% docs mart_crm_opportunity_snapshot_fields %}
-This macro manages all the fields that need to be included in the opportunity snapshot marts (daily snapshot and 7th day weekly snapshot). This ensures parity between the two models at all times.
-fct_table parameter is required to determine the name of the fact table it should pull the fields from.
-{% enddocs %}
-
 {% docs bizible_touchpoint_offer_type %}
 This macro groups various attributes of Bizible Touchpoints into specific offer type groupings. 
 {% enddocs %}

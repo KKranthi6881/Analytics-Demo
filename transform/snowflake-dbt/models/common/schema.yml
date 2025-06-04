@@ -7168,25 +7168,6 @@ models:
           - not_null
           - unique
     latest_version: 1
-
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'
-    columns:
-      - name: crm_opportunity_snapshot_id
-        description: Unique identifier of a crm opportunity in the daily snapshot models
-        data_tests:
-          - not_null
-          - unique
-        tags: [ "tdf"]
-
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot_aggregate
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot_aggregate") }}'
-    tags: [ "tdf"]
-    columns: 
-      - name: opportunity_weekly_snapshot_aggregate_pk
-        data_tests:
-          - not_null
-          - unique
   
   - name: fct_targets_actuals_daily_snapshot 
     description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'
@@ -8399,6 +8380,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8698,6 +8681,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8997,6 +8982,8 @@ models:
         description: ' {{ doc("feature_enablement_type") }}'
       - name: unique_instance_id
         description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -10709,6 +10696,8 @@ models:
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
     - name: unique_instance_id
       description: ' {{ doc("unique_instance_id") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'

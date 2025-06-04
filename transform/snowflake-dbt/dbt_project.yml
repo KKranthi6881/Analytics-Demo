@@ -236,6 +236,9 @@ models:
         +materialized: table
         +schema: clari
 
+      clickhouse_billing:
+        +schema: clickhouse_billing
+
       commonroom:
         +schema: commonroom
         +tags: ["commonroom"]
@@ -490,6 +493,9 @@ models:
 
       zendesk:
         +schema: zendesk
+
+      zendesk_fivetran:
+        +schema: zendesk_fivetran
 
       zengrc:
         +schema: zengrc

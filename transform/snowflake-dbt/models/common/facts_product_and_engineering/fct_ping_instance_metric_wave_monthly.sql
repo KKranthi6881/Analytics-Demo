@@ -63,6 +63,7 @@
       ping_instance_wave_sm.license_sha256,
       ping_instance_wave_sm.license_md5,
       ping_instance_wave_sm.cleaned_version,
+      ping_instance_wave_sm.major_minor_version_num,
       ping_instance_wave_sm.dim_location_country_id,
       ping_instance_wave_sm.installation_creation_date,
       ping_instance_wave_sm.ping_delivery_type,

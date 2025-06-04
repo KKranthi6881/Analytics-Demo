@@ -52,7 +52,6 @@
     rpt_product_usage_health_score_account_calcs.account_level_user_engagement_color,
     rpt_product_usage_health_score_account_calcs.account_level_scm_color,
     rpt_product_usage_health_score_account_calcs.account_level_ci_color,
-	  rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color,
     rpt_product_usage_health_score_account_calcs.account_level_cd_color,
     rpt_product_usage_health_score_account_calcs.account_level_security_color,
     CASE
@@ -87,14 +86,6 @@
       WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_color = 'Red'
         THEN 25
     END                                                                                                     AS gs_ci_color_value,
-	CASE
-	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Green'
-		THEN 88
-	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Yellow'
-		THEN 63
-	  WHEN rpt_product_usage_health_score_account_calcs.account_level_ci_lighthouse_color = 'Red'
-	 	THEN 25
-	END																										AS gs_ci_lighthouse_color_value,
     CASE
       WHEN rpt_product_usage_health_score_account_calcs.account_level_cd_color = 'Green'
         THEN 88

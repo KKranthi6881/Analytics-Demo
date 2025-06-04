@@ -677,10 +677,10 @@ WITH biz_person AS (
     LEFT JOIN prep_bizible_touchpoint_information
       ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
     LEFT JOIN sheetload_lead_to_country_code_mapping
-      ON (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_name_variant)
-        AND LEN(country_prep) > 2)
-        OR (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_iso_code)
-          AND LEN(country_prep) = 2)
+      ON (LOWER(person_country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_name_variant)
+        AND LEN(person_country_prep) > 2)
+        OR (LOWER(person_country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_iso_code)
+          AND LEN(person_country_prep) = 2)
     LEFT JOIN prep_location_country
       ON LOWER(sheetload_lead_to_country_code_mapping.country_iso_code) = LOWER(prep_location_country.iso_2_country_code)
     LEFT JOIN sfdc_account_source

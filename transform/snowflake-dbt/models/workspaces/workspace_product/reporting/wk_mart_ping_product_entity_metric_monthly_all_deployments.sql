@@ -131,6 +131,7 @@ dotcom AS ( -- ties all .com data together
         -- Metric information
         metrics_path,
         monthly_metric_value,
+        metric_value,
         time_frame,
         group_name,
         stage_name,
@@ -175,6 +176,7 @@ self_managed AS ( -- ties all self-managed data together
         -- Metric information
         metrics_path,
         monthly_metric_value,
+        metric_value,
         time_frame,
         group_name,
         stage_name,

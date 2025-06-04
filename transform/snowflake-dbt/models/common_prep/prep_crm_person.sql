@@ -45,7 +45,10 @@ WITH biz_person AS (
     SELECT
       account_id AS dim_crm_account_id,
       six_sense_segments,
-      number_of_employees
+      number_of_employees,
+      parent_crm_account_geo,
+      parent_crm_account_area,
+      parent_crm_account_region
     FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (

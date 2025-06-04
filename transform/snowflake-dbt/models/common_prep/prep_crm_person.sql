@@ -599,9 +599,9 @@ WITH biz_person AS (
                     )
        ) AS two_letter_person_first_country_prep,
       CASE
-        WHEN LEN(two_letter_person_first_country_prep) > 2
+        WHEN LEN(person_country_prep) > 2
           THEN sheetload_lead_to_country_code_mapping.country_iso_code
-          ELSE two_letter_person_first_country_prep
+          ELSE person_country_prep
       END AS two_letter_person_first_country,
       COALESCE(sheetload_lead_to_country_code_mapping.country_iso_code, person_country_prep) AS person_prep_iso_code,
       CASE

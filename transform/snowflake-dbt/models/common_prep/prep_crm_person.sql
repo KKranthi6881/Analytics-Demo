@@ -42,12 +42,14 @@ WITH biz_person AS (
 
 ), sfdc_account_source AS (
 
-    {{ sfdc_account_fields('live') }}
-
-    {{ dbt_audit(
-    cte_ref="final"
-) }}
-
+    SELECT
+      account_id AS dim_crm_account_id,
+      six_sense_segments,
+      number_of_employees,
+      account_geo AS parent_crm_account_geo,
+      account_area AS parent_crm_account_area,
+      account_region AS parent_crm_account_region
+    FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (
 

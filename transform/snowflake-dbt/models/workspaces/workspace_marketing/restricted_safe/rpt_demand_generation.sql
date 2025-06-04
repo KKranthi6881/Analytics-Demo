@@ -762,7 +762,7 @@
   LEFT JOIN mart_crm_account
     ON IFNULL(opportunity_base.dim_crm_account_id, person_touchpoint_combined.dim_crm_account_id) = mart_crm_account.dim_crm_account_id
   LEFT JOIN rpt_sales_dev_activity_worked
-    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity.person_dim_crm_person_id
+    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity.dim_crm_person_id
 )
 
 SELECT *

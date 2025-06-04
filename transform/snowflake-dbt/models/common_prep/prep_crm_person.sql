@@ -20,6 +20,11 @@ WITH biz_person AS (
     SELECT *
     FROM {{ref('prep_bizible_touchpoint_information')}}
 
+), sheetload_lead_to_country_code_mapping AS (
+
+    SELECT *
+    FROM {{ref('sheetload_lead_to_country_code_mapping_source')}}
+
 ), prep_date AS (
 
     SELECT *
@@ -584,7 +589,12 @@ WITH biz_person AS (
                      zoominfo_company_country,
                      country
                     )
-       ) AS two_letter_person_first_country,
+       ) AS two_letter_person_first_country_prep,
+      CASE
+        WHEN LEN(two_letter_person_first_country_prep) > 2
+          THEN sheetload_lead_to_country_code_mapping.country_iso_code
+          ELSE two_letter_person_first_country_prep
+      END AS two_letter_person_first_country,
       CASE
         -- remove a few case where value is only numbers
         WHEN (TRY_TO_NUMBER(two_letter_person_first_country)) IS NOT NULL THEN
@@ -593,7 +603,7 @@ WITH biz_person AS (
             INITCAP(prep_location_country.country_name)
         WHEN LEN(two_letter_person_first_country) = 2 THEN
             -- This condition would be for a country code that isn't on the model
-            UPPER(two_letter_person_first_country)
+            sheetload_lead_to_country_code_mapping.standard_country_name
         ELSE
             INITCAP(two_letter_person_first_country)
       END AS person_first_country,
@@ -635,13 +645,16 @@ WITH biz_person AS (
       prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
     FROM crm_person_final
     LEFT JOIN prep_date
-      ON prep_date.date_actual = crm_person_final.created_date::DATE
+      ON crm_person_final.created_date::DATE = prep_date.date_actual
     LEFT JOIN prep_bizible_touchpoint_information
-      ON crm_person_final.sfdc_record_id=prep_bizible_touchpoint_information.sfdc_record_id
+      ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
     LEFT JOIN prep_location_country
-      ON two_letter_person_first_country = LOWER(prep_location_country.iso_2_country_code)
+      ON crm_person_final.two_letter_person_first_country = LOWER(prep_location_country.iso_2_country_code)
       -- Only join when the value is 2 letters
-      AND LEN(two_letter_person_first_country) = 2
+      AND LEN(crm_person_final.two_letter_person_first_country) = 2
+    LEFT JOIN sheetload_lead_to_country_code_mapping
+      ON LOWER(crm_person_final.two_letter_person_first_country) = LOWER(sheetload_lead_to_country_code_mapping.standard_country_name)
+        AND LEN(crm_person_final.two_letter_person_first_country) > 2
     WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 
 )

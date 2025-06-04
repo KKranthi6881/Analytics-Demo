@@ -11,7 +11,8 @@
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
     ('dim_date', 'dim_date'),
-    ('dim_crm_user', 'dim_crm_user')
+    ('dim_crm_user', 'dim_crm_user'),
+    ('rpt_sales_dev_activity', 'rpt_sales_dev_activity')
 ]) }}
 
 , snapshot_dates AS (
@@ -39,7 +40,23 @@
   FROM dim_date
   WHERE day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised - 1
     AND date_day BETWEEN '2023-01-31' AND LEAST(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
-) 
+)
+
+, rpt_sales_dev_activity_worked AS (
+  -- This isn't ideal, but our worked logic is on this report right now.
+  -- This CTE gets the worked state of people who have been worked to join to the final CTE below.
+  SELECT
+    dim_crm_person_id,
+    worked_mql_person_id,
+    worked_inquiry_person_id,
+    last_worked_by_date
+  FROM
+    rpt_sales_dev_activity
+  WHERE
+    worked_mql_person_id IS NOT NULL or
+    worked_inquiry_person_id IS NOT NULL
+  GROUP BY ALL
+)
 
 , mart_crm_opportunity_daily_snapshot_filtered AS (
   SELECT 
@@ -678,6 +695,11 @@
     person_touchpoint_combined.touchpoint_fiscal_quarter_name,
     person_touchpoint_combined.touchpoint_day_of_fiscal_quarter_normalised,
     person_touchpoint_combined.touchpoint_day_of_fiscal_year_normalised,
+
+    -- Worked Date and State
+    rpt_sales_dev_activity_worked.worked_mql_person_id,
+    rpt_sales_dev_activity_worked.worked_inquiry_person_id,
+    rpt_sales_dev_activity_worked.last_worked_by_date,
   
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
     opportunity_base.dim_crm_opportunity_id,
@@ -739,6 +761,8 @@
     ON person_touchpoint_combined.dim_crm_opportunity_id = opportunity_base.dim_crm_opportunity_id
   LEFT JOIN mart_crm_account
     ON IFNULL(opportunity_base.dim_crm_account_id, person_touchpoint_combined.dim_crm_account_id) = mart_crm_account.dim_crm_account_id
+  LEFT JOIN rpt_sales_dev_activity_worked
+    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity.person_dim_crm_person_id
 )
 
 SELECT *

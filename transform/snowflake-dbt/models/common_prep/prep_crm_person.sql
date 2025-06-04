@@ -25,6 +25,11 @@ WITH biz_person AS (
     SELECT *
     FROM {{ref('sheetload_lead_to_country_code_mapping_source')}}
 
+), sheetload_lead_country_to_territory_mapping AS (
+
+    SELECT *
+    FROM {{ref('sheetload_lead_country_to_territory_mapping_source')}}
+
 ), prep_date AS (
 
     SELECT *
@@ -35,12 +40,13 @@ WITH biz_person AS (
     SELECT *
     FROM {{ ref('prep_location_country') }}
 
-), sfdc_account_source AS (
+), prep_crm_account AS (
 
     SELECT
-      account_id,
-      six_sense_segments
-    FROM {{ref('sfdc_account_source')}}
+      dim_crm_account_id,
+      six_sense_segments,
+      number_of_employees
+    FROM {{ref('prep_crm_account')}}
 
 ), crm_tasks AS (
 
@@ -301,7 +307,7 @@ WITH biz_person AS (
       six_sense_contact_grade                        AS six_sense_person_grade,
       six_sense_contact_profile                      AS six_sense_person_profile,
       six_sense_contact_update_date                  AS six_sense_person_update_date,
-      sfdc_account_source.six_sense_segments, 
+      prep_crm_account.six_sense_segments, 
       mql_worked_by_user_id,
       mql_worked_by_user_manager_id,
       last_worked_by_date,
@@ -359,8 +365,8 @@ WITH biz_person AS (
       ON sfdc_contacts.contact_id = marketo_persons.sfdc_contact_id and sfdc_type = 'Contact'
     LEFT JOIN crm_activity
       ON sfdc_contacts.contact_id=crm_activity.sfdc_record_id
-    LEFT JOIN sfdc_account_source
-      ON sfdc_contacts.account_id=sfdc_account_source.account_id
+    LEFT JOIN prep_crm_account
+      ON sfdc_contacts.account_id=prep_crm_account.dim_crm_account_id
 
     UNION
 
@@ -584,6 +590,8 @@ WITH biz_person AS (
 
     SELECT
       crm_person_final.*,
+      IFNULL(company_address_company, country) AS person_country_prep,
+      COALESCE(prep_crm_account.number_of_employees, crm_person_final.number_of_employees) AS number_of_employees_final,
       LOWER(COALESCE(
                      account_demographics_upa_country,
                      zoominfo_company_country,
@@ -595,6 +603,23 @@ WITH biz_person AS (
           THEN sheetload_lead_to_country_code_mapping.country_iso_code
           ELSE two_letter_person_first_country_prep
       END AS two_letter_person_first_country,
+      COALESCE(prep_crm_account.crm_account_billing_country_code, sheetload_lead_to_country_code_mapping.country_iso_code) AS person_account_iso_code,
+      CASE
+        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
+        THEN sheetload_lead_country_to_territory_mapping.geo
+      END AS matched_geo,
+      CASE
+        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
+        THEN sheetload_lead_country_to_territory_mapping.region
+      END AS matched_region,
+      CASE
+        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
+        THEN sheetload_lead_country_to_territory_mapping.area
+      END AS matched_area,
+      prep_location_country.country_name AS report_country,
+      IFNULL(prep_crm_account.parent_crm_account_geo, matched_geo) AS report_geo,
+      IFNULL(prep_crm_account.parent_crm_account_region, matched_region) AS report_region,
+      IFNULL(prep_crm_account.parent_crm_account_area, matched_area) AS report_area,
       CASE
         -- remove a few case where value is only numbers
         WHEN (TRY_TO_NUMBER(two_letter_person_first_country)) IS NOT NULL THEN
@@ -648,13 +673,17 @@ WITH biz_person AS (
       ON crm_person_final.created_date::DATE = prep_date.date_actual
     LEFT JOIN prep_bizible_touchpoint_information
       ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
-    LEFT JOIN prep_location_country
-      ON crm_person_final.two_letter_person_first_country = LOWER(prep_location_country.iso_2_country_code)
-      -- Only join when the value is 2 letters
-      AND LEN(crm_person_final.two_letter_person_first_country) = 2
     LEFT JOIN sheetload_lead_to_country_code_mapping
-      ON LOWER(crm_person_final.two_letter_person_first_country) = LOWER(sheetload_lead_to_country_code_mapping.standard_country_name)
-        AND LEN(crm_person_final.two_letter_person_first_country) > 2
+      ON (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.standard_country_name)
+        AND LEN(country_prep) > 2)
+        OR (LOWER(country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_iso_code)
+          AND LEN(country_prep) = 2)
+    LEFT JOIN prep_location_country
+      ON LOWER(sheetload_lead_to_country_code_mapping.country_iso_code) = LOWER(prep_location_country.iso_2_country_code)
+    LEFT JOIN prep_crm_account
+      ON crm_person_final.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+    LEFT JOIN sheetload_lead_country_to_territory_mapping
+      ON person_account_iso_code = sheetload_lead_country_to_territory_mapping.country_iso_code
     WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 
 )

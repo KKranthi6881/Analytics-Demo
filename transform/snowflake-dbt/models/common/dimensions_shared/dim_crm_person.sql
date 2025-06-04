@@ -125,6 +125,10 @@ WITH final AS (
       assignment_date,
       assignment_type,
       is_exclude_from_reporting,
+      report_country,
+      report_geo,
+      report_region,
+      report_area,
 
     --6 Sense Fields
       has_account_six_sense_6_qa,

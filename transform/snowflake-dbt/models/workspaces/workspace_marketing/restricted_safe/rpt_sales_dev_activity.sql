@@ -72,6 +72,10 @@ opportunity_snapshot_base AS (
     mart_crm_opportunity_daily_snapshot.stage_1_discovery_date,
     mart_crm_opportunity_daily_snapshot.new_logo_count,
     mart_crm_opportunity_daily_snapshot.net_arr,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_date,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_month,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_year,
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
@@ -102,6 +106,8 @@ opportunity_snapshot_base_qtd AS (
     mart_crm_opportunity_daily_snapshot.net_arr,
     mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name,
     mart_crm_opportunity_daily_snapshot.pipeline_created_date,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_month,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_year
     dim_date.date_day                         AS pipeline_created_date_day,
     dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
     dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
@@ -141,10 +147,10 @@ sales_dev_opps AS (
     mart_crm_opportunity.stage_3_technical_evaluation_date,
     mart_crm_opportunity.stage_3_technical_evaluation_month,
     mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
-    mart_crm_opportunity.pipeline_created_date,
-    mart_crm_opportunity.pipeline_created_month,
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name,
-    mart_crm_opportunity.pipeline_created_fiscal_year,
+    IFNULL(opportunity_snapshot_base.pipeline_created_date, mart_crm_opportunity.pipeline_created_date)                                  AS pipeline_created_date
+    IFNULL(opportunity_snapshot_base.pipeline_created_month, mart_crm_opportunity.pipeline_created_month)                                AS pipeline_created_month,
+    IFNULL(opportunity_snapshot_base.pipeline_created_fiscal_quarter_name, mart_crm_opportunity.pipeline_created_fiscal_quarter_name)    AS pipeline_created_fiscal_quarter_name,
+    IFNULL(opportunity_snapshot_base.pipeline_created_fiscal_year, mart_crm_opportunity.pipeline_created_fiscal_year)                    AS pipeline_created_fiscal_year,
     mart_crm_opportunity.days_in_1_discovery,
     mart_crm_opportunity.days_in_sao,
     mart_crm_opportunity.days_since_last_activity,
@@ -318,7 +324,7 @@ sales_dev_opps AS (
   LEFT JOIN dim_date stage_1_date 
     ON mart_crm_opportunity.stage_1_discovery_date = stage_1_date.date_day
   LEFT JOIN dim_date pipeline_date 
-    ON mart_crm_opportunity.pipeline_created_date = pipeline_date.date_day
+    ON IFNULL(opportunity_snapshot_base.pipeline_created_date, mart_crm_opportunity.pipeline_created_date) = pipeline_date.date_day
   LEFT JOIN dim_date close_date 
     ON mart_crm_opportunity.close_date = close_date.date_day
   LEFT JOIN mart_crm_account

@@ -46,15 +46,12 @@
   -- This isn't ideal, but our worked logic is on this report right now.
   -- This CTE gets the worked state of people who have been worked to join to the final CTE below.
   SELECT
-    dim_crm_person_id,
     worked_mql_person_id,
-    worked_inquiry_person_id,
-    last_worked_by_date
+    max(last_worked_by_date) as last_worked_by_date
   FROM
     rpt_sales_dev_activity
   WHERE
     worked_mql_person_id IS NOT NULL or
-    worked_inquiry_person_id IS NOT NULL
   GROUP BY ALL
 )
 
@@ -698,7 +695,6 @@
 
     -- Worked Date and State
     rpt_sales_dev_activity_worked.worked_mql_person_id,
-    rpt_sales_dev_activity_worked.worked_inquiry_person_id,
     rpt_sales_dev_activity_worked.last_worked_by_date,
   
     -- Opportunity fields (use opp table directly instead of going through touchpoint)
@@ -762,7 +758,7 @@
   LEFT JOIN mart_crm_account
     ON IFNULL(opportunity_base.dim_crm_account_id, person_touchpoint_combined.dim_crm_account_id) = mart_crm_account.dim_crm_account_id
   LEFT JOIN rpt_sales_dev_activity_worked
-    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity.dim_crm_person_id
+    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity_worked.worked_mql_person_id
 )
 
 SELECT *

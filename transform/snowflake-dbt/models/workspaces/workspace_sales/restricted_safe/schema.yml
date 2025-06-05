@@ -219,7 +219,7 @@ models:
   - name: rpt_forecast_bookings_bucketing
     description: >
       This model is utilized as the base for the weekly sales forecast model. It categorizes different types of booked pipeline and can be used to build reporting on past quarter bookings.
-  - name: rpt_premium_ultimate_journey_current_state
+  - name: wk_rpt_premium_ultimate_journey_current_state
     description: Current state model showing each account's journey stage in the Premium-Ultimate progression, based on milestone achievements rather than current usage metrics.
     columns:
       - name: dim_crm_account_id
@@ -257,7 +257,7 @@ models:
         description: Number of Solution Architect activities for this account
       - name: completed_demo_count
         description: Number of completed demos for this account
-  - name: rpt_premium_ultimate_journey_transitions
+  - name: wk_rpt_premium_ultimate_journey_transitions
     description: Historical model tracking account transitions between journey stages over time, showing entry and exit dates and duration in each stage.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -296,7 +296,7 @@ models:
         description: Type of activity that triggered entry into this stage (e.g., Subscription Start, Product Usage Milestone, License Expansion)
       - name: trigger_detail
         description: Specific details about what triggered the stage entry (e.g., 'Started Ultimate trial before purchase', 'Achieved Green security health score')
-  - name: rpt_premium_ultimate_journey_all_events
+  - name: wk_rpt_premium_ultimate_journey_all_events
     description: Comprehensive event log capturing all activities across the Premium-Ultimate customer journey timeline, including subscriptions, product usage, sales activities, and marketing touchpoints.
     data_tests:
       - dbt_utils.unique_combination_of_columns:

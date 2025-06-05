@@ -62,6 +62,12 @@ WITH prep_user AS (
     user_state,
     text_editor_type,
     color_mode,
+    group_view,
+    project_view, 
+    dashboard, 
+    layout,
+    theme,
+    color_scheme,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
     highest_paid_subscription_plan_id,

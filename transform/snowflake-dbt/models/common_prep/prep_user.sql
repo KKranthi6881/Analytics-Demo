@@ -156,7 +156,11 @@ renamed AS (
     source.public_email,
     user_details.initial_email_opt_in_value,
     source.created_by_id, 
-    source.group_view,
+    source.group_view AS group_view_id,
+    CASE
+      WHEN source.group_view = 1 THEN 'Details'
+      WHEN source.group_view = 2 THEN 'Security Dashboard'
+    END AS group_view,
     source.dashboard AS dashboard_id,
     CASE
       WHEN source.dashboard = 0 THEN 'Projects'

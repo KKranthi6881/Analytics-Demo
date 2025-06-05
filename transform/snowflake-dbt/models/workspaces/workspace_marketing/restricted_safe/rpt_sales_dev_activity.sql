@@ -278,7 +278,7 @@ sales_dev_opps AS (
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS bdr_first_order_sao_id,
     CASE 
-      WHEN is_sdr_first_order_booked_deal = TRUE
+      WHEN is_sdr_first_order_booked_deal != 0
       THEN mart_crm_opportunity.dim_crm_opportunity_id
     END AS first_order_booked_opportunity_id,
     CASE 
@@ -309,7 +309,7 @@ sales_dev_opps AS (
     ELSE 0 
     END AS pipeline_net_arr_qtd,
     CASE 
-      WHEN is_sdr_first_order_booked_deal = TRUE
+      WHEN is_sdr_first_order_booked_deal != 0
       THEN mart_crm_opportunity.net_arr
     END AS first_order_booked_net_arr,
     mart_crm_opportunity.net_arr,

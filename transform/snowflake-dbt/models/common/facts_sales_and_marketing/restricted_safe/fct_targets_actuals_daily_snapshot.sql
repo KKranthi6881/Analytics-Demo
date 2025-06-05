@@ -9,7 +9,7 @@ actuals AS (
   SELECT *
   FROM {{ ref('fct_crm_opportunity_daily_snapshot', v=2) }}
 
-),
+)
 
 live_actuals AS (
 

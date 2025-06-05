@@ -176,6 +176,7 @@ renamed AS (
       WHEN source.dashboard = 10 THEN 'Your Activity'
       WHEN source.dashboard = 11 THEN 'Member Projects'
     END                                                                                         AS dashboard,
+    source.layout                                                                               AS layout_id,
     CASE
       WHEN source.layout = 0 THEN 'Fixed'
       WHEN source.layout = 1 THEN 'Fluid'

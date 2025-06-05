@@ -589,7 +589,7 @@ WITH biz_person AS (
       ON sfdc_leads.lead_id=crm_tasks.sfdc_record_id
     WHERE is_converted = 'FALSE'
 
-), final_prep AS (
+), report_field_base AS (
 
     SELECT DISTINCT
       crm_person_final.dim_crm_person_id,
@@ -600,12 +600,7 @@ WITH biz_person AS (
                      zoominfo_company_country,
                      country
                     )
-       ) AS two_letter_person_first_country_prep,
-      CASE
-        WHEN LEN(person_country_prep) > 2
-          THEN sheetload_lead_to_country_code_mapping.country_iso_code
-          ELSE person_country_prep
-      END AS two_letter_person_first_country,
+       ) AS two_letter_person_first_country,
       COALESCE(sheetload_lead_to_country_code_mapping.country_iso_code, person_country_prep) AS person_prep_iso_code,
       CASE
         WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
@@ -619,6 +614,7 @@ WITH biz_person AS (
         WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
         THEN sheetload_lead_country_to_territory_mapping.area
       END AS matched_area,
+      prep_location_country.dim_location_country_id,
       prep_location_country.country_name AS report_country,
       IFNULL(sfdc_account_source.parent_crm_account_geo, matched_geo) AS report_geo,
       IFNULL(sfdc_account_source.parent_crm_account_region, matched_region) AS report_region,
@@ -631,7 +627,7 @@ WITH biz_person AS (
             INITCAP(prep_location_country.country_name)
         WHEN LEN(two_letter_person_first_country) = 2 THEN
             -- This condition would be for a country code that isn't on the model
-            sheetload_lead_to_country_code_mapping.standard_country_name
+            UPPER(two_letter_person_first_country)
         ELSE
             INITCAP(two_letter_person_first_country)
       END AS person_first_country
@@ -653,12 +649,12 @@ WITH biz_person AS (
 
   SELECT
     crm_person_final.*,
-    final_prep.report_area,
-    final_prep.report_geo,
-    final_prep.report_country,
-    final_prep.report_region,
-    final_prep.dim_location_country_id,
-    final_prep.person_first_country,
+    report_field_base.report_area,
+    report_field_base.report_geo,
+    report_field_base.report_country,
+    report_field_base.report_region,
+    report_field_base.dim_location_country_id,
+    report_field_base.person_first_country,
     prep_date.fiscal_year  AS created_date_fiscal_year,
     CONCAT(
       UPPER(crm_person_final.account_demographics_sales_segment),
@@ -695,8 +691,8 @@ WITH biz_person AS (
     prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel,
     prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
   FROM crm_person_final
-  LEFT JOIN final_prep
-    ON crm_person_final.dim_crm_person_id=final_prep.dim_crm_person_id
+  LEFT JOIN report_field_base
+    ON crm_person_final.dim_crm_person_id=report_field_base.dim_crm_person_id
   LEFT JOIN prep_bizible_touchpoint_information
       ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
   LEFT JOIN prep_date

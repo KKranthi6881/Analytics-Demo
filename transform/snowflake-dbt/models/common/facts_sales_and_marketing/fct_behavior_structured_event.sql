@@ -41,6 +41,7 @@ structured_event_renamed AS (
       clean_url_path,
       page_url_fragment,
       app_id,
+      deployment_type,
       dim_behavior_browser_sk,
       dim_behavior_operating_system_sk,
       dim_behavior_website_page_sk,
@@ -156,7 +157,10 @@ structured_event_renamed AS (
       region,
       resolution_strategies,
       model_provider,
-      total_tokens
+      total_tokens,
+      feature_enablement_type,
+      unique_instance_id,
+      dim_ultimate_parent_namespace_id
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -198,8 +202,11 @@ structured_events_w_dim AS (
       events_with_plan.dim_behavior_event_sk,
       {{ get_keyed_nulls('events_with_plan.dim_plan_sk') }} AS dim_plan_sk,
       events_with_plan.instance_id                          AS dim_instance_id,
+      events_with_plan.deployment_type,
+      events_with_plan.unique_instance_id,
       events_with_plan.host_name,
       events_with_plan.dim_plan_id,
+      events_with_plan.dim_ultimate_parent_namespace_id,
 
       -- Time Attributes
       events_with_plan.dvce_created_tstamp,
@@ -246,6 +253,7 @@ structured_events_w_dim AS (
       events_with_plan.model_provider,
       events_with_plan.model_engine,
       events_with_plan.model_name,
+      events_with_plan.feature_enablement_type,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,
@@ -355,5 +363,5 @@ structured_events_w_dim AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2022-09-01",
-    updated_date="2025-01-15"
+    updated_date="2025-05-29"
 ) }}

@@ -584,6 +584,49 @@ models:
         data_tests:
           - not_null
           - unique
+  - name: wk_clickhouse_billing_usage_cost
+    description: '{{ doc("wk_clickhouse_billing_usage_cost") }}'
+    columns:
+      - name: environment_name
+        description: '{{ doc("wk_clickhouse_billing_environment_name") }}'
+      - name: cost_date
+        description: '{{ doc("wk_clickhouse_billing_cost_date") }}'
+      - name: data_warehouse_id
+        description: '{{ doc("wk_clickhouse_billing_data_warehouse_id") }}'
+      - name: index
+        description: '{{ doc("wk_clickhouse_billing_index") }}'
+      - name: service_id
+        description: '{{ doc("wk_clickhouse_billing_service_id") }}'
+      - name: entity_type
+        description: '{{ doc("wk_clickhouse_billing_entity_type") }}'
+      - name: entity_id
+        description: '{{ doc("wk_clickhouse_billing_entity_id") }}'
+      - name: entity_name
+        description: '{{ doc("wk_clickhouse_billing_entity_name") }}'
+      - name: organization_tier
+        description: '{{ doc("wk_clickhouse_billing_organization_tier") }}'
+      - name: total_chc
+        description: '{{ doc("wk_clickhouse_billing_total_chc") }}'
+      - name: discount
+        description: '{{ doc("wk_clickhouse_billing_discount") }}'
+      - name: inter_region_tier1_chc
+        description: '{{ doc("wk_clickhouse_billing_inter_region_tier1_chc") }}'
+      - name: inter_region_tier2_chc
+        description: '{{ doc("wk_clickhouse_billing_inter_region_tier2_chc") }}'
+      - name: inter_region_tier3_chc
+        description: '{{ doc("wk_clickhouse_billing_inter_region_tier3_chc") }}'
+      - name: inter_region_tier4_chc
+        description: '{{ doc("wk_clickhouse_billing_inter_region_tier4_chc") }}'
+      - name: public_data_transfer_chc
+        description: '{{ doc("wk_clickhouse_billing_public_data_transfer_chc") }}'
+      - name: compute_chc
+        description: '{{ doc("wk_clickhouse_billing_compute_chc") }}'
+      - name: grand_total_chc
+        description: '{{ doc("wk_clickhouse_billing_grand_total_chc") }}'
+      - name: currency
+        description: '{{ doc("wk_clickhouse_billing_currency") }}'
+      - name: uploaded_at
+        description: '{{ doc("wk_clickhouse_billing_uploaded_at") }}'
   - name: wk_omamori_entity_data
     description: entity_data from the GitLab Omamori application
     columns:
@@ -948,3 +991,5 @@ models:
 
   - name: demo_labs
     description: A model containing data from demo labs
+  - name: rspec_flaky_tests
+    description: A model containing data for flaky_tests

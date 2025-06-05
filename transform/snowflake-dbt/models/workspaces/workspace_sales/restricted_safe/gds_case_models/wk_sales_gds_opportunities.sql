@@ -284,7 +284,7 @@ upgrades AS (
 
 promo_data_actual_price AS (
   SELECT
-    mart_charge.*,
+    mart_charge.* EXCLUDE(dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
     MAX(mart_charge.quantity) OVER (PARTITION BY mart_charge.dim_subscription_id) AS actual_quantity,
@@ -390,7 +390,7 @@ eoa_accounts_fy24 AS (
 
 past_eoa_uplift_opportunities AS (
   SELECT
-    mart_charge.*,
+    mart_charge.*  EXCLUDE (dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     dim_subscription.dim_crm_opportunity_id_current_open_renewal,
     mart_charge.previous_mrr / NULLIFZERO(mart_charge.previous_quantity) AS previous_price,
@@ -431,7 +431,7 @@ past_eoa_uplift_opportunity_data AS (--Gets all opportunities associated with Eo
 free_limit_promo_fo_prep as
 (
     SELECT
-      mart_charge.*,
+      mart_charge.*  EXCLUDE (dim_crm_opportunity_id),
       dim_subscription.dim_crm_opportunity_id,
       MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
       MAX(mart_charge.quantity) OVER (PARTITION BY mart_charge.dim_subscription_id) AS actual_quantity,
@@ -468,7 +468,7 @@ discounted_accounts AS (
 
 open_eoa_renewals AS (
   SELECT
-    mart_charge.*,
+    mart_charge.* EXCLUDE (dim_crm_opportunity_id),
     dim_subscription.dim_crm_opportunity_id,
     close_date,
     MAX(mart_charge.arr) OVER (PARTITION BY mart_charge.dim_subscription_id)      AS actual_arr,
@@ -559,7 +559,7 @@ renewal_self_service_data AS (--Uses the Order Action to determine if a Closed W
 
 price_increase_promo_renewal_open AS (
   SELECT
-    charge.*,
+    charge.* EXCLUDE (dim_crm_opportunity_id),
     charge.arr / NULLIFZERO(charge.quantity)     AS actual_price,
     prod.annual_billing_list_price AS list_price,
     dim_subscription.dim_crm_opportunity_id_current_open_renewal
@@ -699,5 +699,5 @@ full_base_data AS (
     created_by="@mfleisher",
     updated_by="@mfleisher",
     created_date="2024-07-15",
-    updated_date="2024-07-15"
+    updated_date="2025-04-09"
 ) }}

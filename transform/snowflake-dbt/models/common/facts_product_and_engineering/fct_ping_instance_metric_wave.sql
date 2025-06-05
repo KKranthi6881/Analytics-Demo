@@ -63,6 +63,7 @@
     dim_ping_instance.ping_delivery_type                                                       AS ping_delivery_type,
     dim_ping_instance.ping_deployment_type                                                     AS ping_deployment_type,
     dim_ping_instance.cleaned_version                                                          AS cleaned_version,
+    dim_ping_instance.major_minor_version_num                                                  AS major_minor_version_num,
     dim_ping_instance.is_dedicated_metric                                                      AS is_dedicated_metric,
     dim_ping_instance.is_dedicated_hostname                                                    AS is_dedicated_hostname
 
@@ -103,6 +104,7 @@
       instance_user_count,
       hostname,
       cleaned_version,
+      major_minor_version_num,
       is_dedicated_metric,
       is_dedicated_hostname,
       is_license_mapped_to_subscription,
@@ -111,14 +113,14 @@
       {{ ping_instance_wave_metrics() }}
 
     FROM final
-    {{ dbt_utils.group_by(n=30)}}
+    {{ dbt_utils.group_by(n=31)}}
 
 )
 
 {{ dbt_audit(
     cte_ref="pivoted",
     created_by="@snalamaru",
-    updated_by="@mdrussell",
+    updated_by="@bbutterfield",
     created_date="2022-07-06",
-    updated_date="2024-09-04"
+    updated_date="2025-05-27"
 ) }}

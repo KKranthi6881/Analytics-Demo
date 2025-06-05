@@ -25,7 +25,13 @@ We want to limit this to the Active/Cancelled version of the subscription since 
 
   SELECT
     prep_charge_mrr_daily.* EXCLUDE (subscription_status),
-    prep_subscription.subscription_status
+    prep_subscription.subscription_status,
+    SUM(mrr) OVER (
+      PARTITION BY 
+        prep_charge_mrr_daily.date_actual, 
+        prep_charge_mrr_daily.dim_product_detail_id, 
+        prep_charge_mrr_daily.dim_subscription_id_original
+        )                                                       AS subscription_mrr
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_subscription
     ON prep_charge_mrr_daily.dim_subscription_id = prep_subscription.dim_subscription_id
@@ -196,7 +202,8 @@ between the subscription_created_datetime (adjusted for the first version of a s
         ELSE subscriptions_ping.subscription_version
       END,
       subscriptions_charge.subscription_version
-    ) AS subscription_version
+    ) AS subscription_version,
+    COALESCE (prep_charge_mrr_daily_latest.subscription_mrr > 0, FALSE)                                           AS is_positive_mrr
   FROM prep_charge_mrr_daily_latest
   LEFT JOIN prep_product_detail
     ON prep_charge_mrr_daily_latest.dim_product_detail_id = prep_product_detail.dim_product_detail_id

@@ -8,12 +8,7 @@ WITH dim_billing_account AS (
   SELECT *
   FROM {{ ref('dim_crm_account') }}
 
-), dim_crm_opportunity AS (
-
-  SELECT *
-  FROM {{ ref('dim_crm_opportunity') }}
-
-), dim_date AS (
+),dim_date AS (
 
   SELECT *
   FROM {{ ref('dim_date') }}
@@ -27,6 +22,11 @@ WITH dim_billing_account AS (
 
   SELECT *
   FROM {{ ref('dim_quote') }}
+
+), fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
 
 ), fct_charge AS (
 
@@ -64,15 +64,15 @@ WITH dim_billing_account AS (
 ), opportunity AS (
 
     SELECT DISTINCT
-      dim_crm_opportunity.dim_crm_opportunity_id,
+      fct_crm_opportunity.dim_crm_opportunity_id,
       fct_quote_item.dim_subscription_id
     FROM fct_quote_item
-    INNER JOIN dim_crm_opportunity
-      ON fct_quote_item.dim_crm_opportunity_id = dim_crm_opportunity.dim_crm_opportunity_id
+    INNER JOIN fct_crm_opportunity
+      ON fct_quote_item.dim_crm_opportunity_id = fct_crm_opportunity.dim_crm_opportunity_id
     INNER JOIN dim_quote
       ON fct_quote_item.dim_quote_id = dim_quote.dim_quote_id
-    WHERE stage_name IN ('Closed Won', '8-Closed Lost')
-      AND is_primary_quote = TRUE
+    WHERE fct_crm_opportunity.stage_name IN ('Closed Won', '8-Closed Lost')
+      AND dim_quote.is_primary_quote = TRUE
 
 ), renewal_subscriptions AS (
 

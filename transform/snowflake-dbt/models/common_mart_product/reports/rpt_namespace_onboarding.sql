@@ -142,7 +142,8 @@ charges AS ( --First paid subscription for ultimate namespace
     IFF(
       charges.subscription_created_by_id IN ('2c92a0fd55822b4d015593ac264767f2', '2c92a0107bde3653017bf00cd8a86d5a'),
       TRUE, FALSE
-    )                                                                         AS first_paid_plan_purchased_through_subscription_portal -- logic to be moved to fact_charge model
+    )                                                                         AS first_paid_plan_purchased_through_subscription_portal, -- logic to be moved to fact_charge model
+    IFF(charges.order_type = '1. First Order', '1. New - First Order', charges.order_type) AS first_paid_subscription_order_type
   FROM namespaces
   INNER JOIN mart_charge AS charges
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
@@ -150,7 +151,7 @@ charges AS ( --First paid subscription for ultimate namespace
     AND charges.product_deployment_type = 'GitLab.com' --limit to GitLab.com only
     AND charges.dim_namespace_id IS NOT NULL
     AND charges.mrr > 0
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date, charges.order_type) = 1
 
 ),
 
@@ -390,20 +391,21 @@ user_registration AS (
 ai_gw AS (
 
   SELECT *
-  FROM {{ ref('wk_mart_behavior_structured_event_ai_gateway_flattened') }}
+  FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
   WHERE behavior_at::DATE >= '2024-08-03' --date of AI GW data becomes SSOT
 
 ),
 
 feature_adoption AS (
 
-  SELECT 
+  SELECT
     namespaces.ultimate_parent_namespace_id,
     namespaces.namespace_created_date,
     ai_gw.feature_category,
     MIN(behavior_at::DATE) AS first_feature_adoption_date
   FROM namespaces
-  JOIN ai_gw ON ai_gw.enabled_by_ultimate_parent_namespace_id = namespaces.ultimate_parent_namespace_id
+  INNER JOIN ai_gw 
+    ON namespaces.ultimate_parent_namespace_id = ai_gw.enabled_by_ultimate_parent_namespace_id
   GROUP BY ALL
 
 ),
@@ -420,7 +422,7 @@ feature_adoption_grouping AS (
         first_feature_adoption_date,
         'days_since_namespace_creation_at_feature_adoption_date',
         DATEDIFF('DAY', namespace_created_date, first_feature_adoption_date)
-        )
+      )
     ) WITHIN GROUP (
       ORDER BY
         feature_category
@@ -480,6 +482,8 @@ base AS (
     charges.first_paid_subscription_sales_type,
     COALESCE(charges.first_paid_plan_purchased_through_subscription_portal, FALSE)
       AS is_first_paid_plan_purchased_through_subscription_portal,
+    charges.first_paid_subscription_order_type,
+    IFF(charges.first_paid_subscription_order_type = '1. New - First Order', TRUE, FALSE) AS first_paid_subscription_is_first_order,
     DATEDIFF(DAYS, namespaces.namespace_created_date, team_activation.team_activation_date)
       AS days_since_namespace_creation_at_activation_event, -- all possible team activation events
     team_activation.activation_event_array, -- all possible team activation events within 14 days
@@ -559,5 +563,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2025-03-20"
+    updated_date="2025-04-17"
 ) }}

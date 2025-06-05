@@ -61,6 +61,8 @@ models:
 - name: sheetload_event_dictionary_simplified
 - name: sheetload_fmm_kpi_targets
   description: Table of kpi targets for Field Marketing (FMM)
+- name: sheetload_fy_mgp_targets
+  description: Current FY Marketing Generated Pipeline Targets. 
 - name: sheetload_gcp_active_cud
 - name: sheetload_gitlab_contributing_organizations
 - name: sheetload_gitlab_slack_stats
@@ -70,6 +72,8 @@ models:
 - name: sheetload_job_roles_prior_to_2020_02
 - name: sheetload_kpi_status
 - name: sheetload_linkedin_recruiter
+- name: sheetload_lead_country_to_territory_mapping
+- name: sheetload_lead_to_country_code_mapping
 - name: sheetload_location_factor_targets
 - name: sheetload_manual_arr_true_up_allocation
 - name: sheetload_manual_public_company_metrics
@@ -175,3 +179,6 @@ models:
 
 - name: sheetload_multiple_delivery_types_per_month_charge_ids
   description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+
+- name: sheetload_static_targets_web_direct_fy26
+  description: A static file for FY26 Web Direct New Logo Targets. Only needed for FY26.

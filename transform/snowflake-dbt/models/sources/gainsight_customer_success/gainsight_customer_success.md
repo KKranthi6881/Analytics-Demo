@@ -121,3 +121,7 @@ For example: stores information about CTAs Triggering from Programs.
 This object is used in Analytics on Programs. 
 For example: to retrieve analytics on Program Participant Activities through Report Builder.
 {% enddocs %}
+
+{%docs csat_survey_flattened%}
+This object is used to gain insights and build dashboards on CSAT survey responses from cutomers.
+{% enddocs %}

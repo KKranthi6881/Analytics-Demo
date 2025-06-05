@@ -47,7 +47,6 @@ WITH prep_crm_opportunity AS (
     intended_product_tier,
 
     -- Risk, loss and downgrades
-    probability,
     opportunity_health,
     risk_type,
     risk_reasons,
@@ -67,6 +66,9 @@ WITH prep_crm_opportunity AS (
     renewal_swing_arr,
     renewal_manager, 
     renewal_forecast_health,
+
+    -- Forecast Information
+    is_net_most_likely_opportunity,
 
     -- Reporting segments
     sales_segment,
@@ -97,7 +99,6 @@ WITH prep_crm_opportunity AS (
     crm_opp_owner_role_level_3,
     crm_opp_owner_role_level_4,
     crm_opp_owner_role_level_5,
- 
 
     -- Opportunity Owner Stamped fields at date of Sales Accepted Opportunity
     crm_opp_owner_stamped_name,

@@ -79,6 +79,20 @@ tables:
       , seat_utilization_reminder_sent_at
       , billing_account_id
       FROM cloud_activations
+  coupons:
+    advanced_metadata: true
+    database_type: customers
+    export_db: EXPORT_DB
+    export_schema: 'customers'
+    export_table: 'coupons'
+    export_table_primary_key: id
+    import_db: CUSTOMERS_DB
+    import_query: |-
+      SELECT id
+      , batch_id
+      , status
+      , billing_account_id
+      FROM coupons
   customers:
     advanced_metadata: true
     database_type: customers

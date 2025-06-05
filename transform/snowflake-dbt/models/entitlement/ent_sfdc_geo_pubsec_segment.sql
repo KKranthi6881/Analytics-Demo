@@ -26,30 +26,30 @@ target_user_roles AS (
     VALUES
     ('00E61000000iT3xEAE', TRUE), -- CMO
     ('00E61000000Ll5lEAC', TRUE), -- CRO
-    ('00EPL000001AikC2AS', TRUE), -- Director - SA High Velocity (not in CSV, using placeholder ID)
+    ('00EPL000001AikC2AS', TRUE), -- Director - SA High Velocity
     ('00EPL000001Aiku2AC', TRUE), -- VP_EMEA
     ('00EPL000004fGkr2AE', TRUE), -- VP_AMER
-    ('00EPL000005pqGF2AY', TRUE), -- XDR Operations Sr.Manager_ALL_ALL_ALL (not in CSV, using placeholder ID)
-    ('00EPL000001AikF2AS', TRUE), -- Director CSM (not in CSV, using placeholder ID)
+    ('00EPL000005pqGF2AY', TRUE), -- XDR Operations Sr.Manager_ALL_ALL_ALL
+    ('00EPL000001AikF2AS', TRUE), -- Director CSM
     ('00E4M0000016fT3UAI', TRUE), -- Director of Professional Services
     ('00E61000000QQoBEAW', TRUE), -- Executive
     ('00EPL000001Aik92AC', TRUE), -- Field CTO
     ('00E4M0000016Y8jUAE', TRUE), -- Field Marketing Director
     ('00E8X000001vbIDUAY', TRUE), -- Field Marketing Manager_Global
-    ('00EPL000001AikD2AS', TRUE), -- Global CSE Director (not in CSV, using placeholder ID)
-    ('00EPL000001AikR2AS', TRUE), -- VP Sales Development (not in CSV, using placeholder ID)
-    ('00EPL000001AikS2AS', TRUE), -- VP PARTNERS (not in CSV, using placeholder ID)
+    ('00EPL000001AikD2AS', TRUE), -- Global CSE Director
+    ('00EPL000001AikR2AS', TRUE), -- VP Sales Development
+    ('00EPL000001AikS2AS', TRUE), -- VP PARTNERS
     ('00E8X000001vcEqUAI', TRUE), -- VPSA
     ('00EPL0000006voP2AQ', TRUE), -- RM_ALL
-    ('00EPL000005pqGG2AY', TRUE), -- Director XDR Operations ALL_ ALL_ ALL (not in CSV, using placeholder ID)
-    ('00EPL000005pqGI2AY', TRUE), -- XDR Operations Senior Associate ALL_ ALL_ ALL (not in CSV, using placeholder ID)
+    ('00EPL000005pqGG2AY', TRUE), -- Director XDR Operations ALL_ ALL_ ALL
+    ('00EPL000005pqGI2AY', TRUE), -- XDR Operations Senior Associate ALL_ ALL_ ALL
     ('00E8X000001vcDPUAY', TRUE), -- XDR Operations Sr.Manager
-    ('00EPL000005pqGJ2AY', TRUE), -- Global XDREnablement Manager ALL ALL ALL (not in CSV, using placeholder ID)
+    ('00EPL000005pqGJ2AY', TRUE), -- Global XDREnablement Manager ALL ALL ALL
     ('00E8X000001vcDMUAY', TRUE), -- Global XDREnablement Manager
     ('00EPL000003qvmr2AA', FALSE), -- Global SDR Manager
     ('00E8X000001vcF0UAI', TRUE), -- RSD ENTG
     ('00E8X000001vcSbUAI', FALSE), -- Executive - Global Minus Pubsec
-    ('00EPL000001AikE2AS', FALSE), -- Implementation Engineers - Global (with/without Pubsec) (not in CSV, using placeholder ID)
+    ('00EPL000001AikE2AS', FALSE), -- Implementation Engineers - Global (with/without Pubsec)
     ('00E61000000JVBoEAO', FALSE), -- Marketing Operations Manager
     ('00E4M0000016Y8oUAE', FALSE), -- Marketing Program Manager
     ('00E8X000001vasAUAQ', FALSE), -- ABM Manager
@@ -61,16 +61,16 @@ target_user_roles AS (
     ('00E61000000QhUSEA0', TRUE), -- VP_Sales_Development_ALL_ALL
     ('00E8X000001vcDLUAY', TRUE), -- Director XDR Operations
     ('00E8X000001vcEmUAI', TRUE), -- XDR Operations Manager
-    ('00EPL000005qDWA2A2', TRUE), -- CSEM_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWA2A2', TRUE), -- CSEM_ALL
     ('00EPL000005qDWC2A2', TRUE), -- CSDIR_AMER
-    ('00EPL000005qDWB2A2', TRUE), -- CSAM_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWB2A2', TRUE), -- CSAM_ALL
     ('00E4M000001CloVUAS', TRUE), -- CSDIR_APJ
     ('00EPL000001Aik42AC', TRUE), -- CSDIR_AMER_PUBSEC
-    ('00EPL000005qDWD2A2', TRUE), -- CSDIR_ALL (not in CSV, using placeholder ID)
+    ('00EPL000005qDWD2A2', TRUE), -- CSDIR_ALL
     ('00E4M000000uTtoUAE', TRUE), -- CSVP_ALL
     ('00E8X0000026m7tUAA', TRUE), -- Engagement Manager_All_PubSec_Inclusive
-    ('00EPL000005pqUh2AI', TRUE), -- VP_Professional_Services (not in CSV, using placeholder ID)
-    ('00EPL000005pqUi2AI', TRUE), -- Director_of_Professional_Services (not in CSV, using placeholder ID)
+    ('00EPL000005pqUh2AI', TRUE), -- VP_Professional_Services
+    ('00EPL000005pqUi2AI', TRUE), -- Director_of_Professional_Services
     ('00EPL000005pqUj2AI', TRUE), -- ESM_GSI
     ('00EPL000005pqGc2AI', TRUE), -- CL_PROGRAM_ED
     ('00EPL000005pqGd2AI', TRUE), -- ESM_GLOBAL
@@ -179,7 +179,10 @@ SELECT *
       ('00EPL000005qDW92AM'),
       ('00EPL000005qDWA2A2'),
       ('00EPL000005qDWE2A2'),
-      ('00EPL000005qDWN2A2')
+      ('00EPL000005qDWN2A2'),
+      ('00EPL000007JBzp2AG'), -- BDR_SMB_BASE_AMER
+      ('00EPL000007JC1R2AW'), -- BDR_SMB_BASE_EMEA
+      ('00EPL000007JBtN2AW')  -- Area_BDR_Manager_SMB_BASE_AMER_EMEA
     ) AS geos (crm_user_role_id)
 ),
 
@@ -196,6 +199,16 @@ pubsec_user_group AS (
     '00G4M000002KxljUAC', -- SAFE 2.0 - Pub Sec Hierarchy Exceptions 
     '00G8X000006HAyVUAW' -- SAFE 2.0 - PUBSEC
   )
+),
+
+-- Get employee directory data
+employee_directory AS (
+  SELECT 
+    work_email,
+    UPPER(division) AS division
+  FROM {{ref('mart_team_member_directory')}}
+  WHERE is_current_team_member=TRUE
+  AND is_current=TRUE 
 ),
 
 sfdc_user_source AS (
@@ -223,7 +236,13 @@ sfdc_filtered AS (
     IFF(override_crm_users.crm_user_id IS NOT NULL, TRUE, FALSE) AS has_crm_user_override,
     IFF(override_pubsec_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_role_override,
     IFF(smb_user_roles.crm_user_role_id IS NOT NULL, TRUE, FALSE) AS has_smb_user_role,
-    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group
+    IFF(pubsec_user_group.dim_crm_user_id IS NOT NULL, TRUE, FALSE) AS has_pubsec_user_group,
+    employee_directory.division,
+    -- Check if user is in Sales or Marketing division
+    CASE 
+      WHEN employee_directory.division IN ('SALES', 'MARKETING') THEN TRUE
+      ELSE FALSE
+    END AS is_sales_or_marketing
   FROM sfdc_user_source
   LEFT JOIN target_geos
     ON LOWER(sfdc_user_source.crm_user_geo) = LOWER(target_geos.target_geos)
@@ -237,6 +256,8 @@ sfdc_filtered AS (
     ON sfdc_user_source.user_role_id = smb_user_roles.crm_user_role_id
   LEFT JOIN pubsec_user_group
     ON sfdc_user_source.dim_crm_user_id = pubsec_user_group.dim_crm_user_id
+  LEFT JOIN employee_directory
+    ON sfdc_user_source.user_email = employee_directory.work_email
   WHERE sfdc_user_source.is_active = TRUE
 ),
 
@@ -262,11 +283,13 @@ geo_users AS (
   WHERE has_user_geo = TRUE
     AND has_crm_user_override = FALSE
     AND has_global = FALSE
+    AND is_sales_or_marketing = TRUE
 ),
 
 all_accounts AS (
   -- This CTE is for filtering to a list of Salesforce users that have no assigned geo but 
   -- have SAFE access and one of the target Salesforce user roles
+  -- For Sales/Marketing division, apply the SFDC role logic
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -288,10 +311,11 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 
   UNION ALL
   
-  -- Additional AMER-PUBSEC access
+  -- Additional AMER-PUBSEC access for Sales/Marketing
   SELECT
     'AMER' AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -307,11 +331,13 @@ all_accounts AS (
     AND sfdc_filtered.has_global = TRUE
     AND sfdc_filtered.has_pubsec = TRUE
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 ),
 
 non_pubsec AS (
   -- This CTE if for filtering to a list of Salesforce users that have no assigned geo but 
   -- have SAFE access, one of the target Salesforce user roles, but do not have access the PUBSEC geo
+  -- Only apply to Sales/Marketing division
   SELECT
     geo_list.crm_user_geo AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -334,6 +360,7 @@ non_pubsec AS (
     AND sfdc_filtered.has_global = TRUE
     AND LOWER(geo_list.crm_user_geo) != LOWER('PUBSEC')
     AND sfdc_filtered.has_crm_user_override = FALSE
+    AND sfdc_filtered.is_sales_or_marketing = TRUE  -- Only apply to Sales/Marketing
 ),
 
 channel_sfdc_users AS (
@@ -347,9 +374,9 @@ channel_sfdc_users AS (
   WHERE sfdc_filtered.has_crm_user_override = FALSE
 ),
 
+-- Modified to handle non-Sales/Marketing users differently
 non_sfdc_safe AS (
-  -- This CTE if for filtering to a list of Tableau that have SAFE access 
-  -- but not Salesforce access.
+  -- PART 1: For non-SFDC users with SAFE access, handle normally
   SELECT
     target_geos.target_geos AS crm_geo,
     sfdc_filtered.crm_user_sales_segment,
@@ -365,7 +392,7 @@ non_sfdc_safe AS (
 
   UNION ALL
   
-  -- AMER access
+  -- AMER access for non-SFDC users
   SELECT
     'AMER' AS crm_geo,
     NULL AS crm_user_sales_segment,
@@ -379,7 +406,7 @@ non_sfdc_safe AS (
 
   UNION ALL
   
-  -- Additional AMER-PUBSEC access
+  -- Additional AMER-PUBSEC access for non-SFDC users
   SELECT
     'AMER' AS crm_geo,
     NULL AS crm_user_sales_segment,
@@ -390,6 +417,27 @@ non_sfdc_safe AS (
   LEFT JOIN sfdc_filtered
     ON sfdc_filtered.user_email = tableau_safe_users.user_email
   WHERE sfdc_filtered.user_email IS NULL
+
+  -- PART 2: NEW - For SFDC users who are non-Sales/Marketing and have SAFE access, grant access to all geos
+  UNION ALL
+
+  -- Give non-Sales/Marketing users with SAFE access to all geos
+  SELECT
+    target_geos.target_geos AS crm_geo,
+    sfdc_filtered.crm_user_sales_segment,
+    IFF(target_geos.target_geos = 'PUBSEC', 
+        'AMER-PUBSEC', -- Special handling for PUBSEC
+        target_geos.target_geos) AS geo_pubsec_segment,
+    tableau_safe_users.user_email,
+    'non_sales_marketing_safe_access' AS entitlement_basis
+  FROM tableau_safe_users
+  INNER JOIN sfdc_filtered
+    ON sfdc_filtered.user_email = tableau_safe_users.user_email
+  CROSS JOIN target_geos
+  WHERE sfdc_filtered.is_sales_or_marketing = FALSE
+    AND sfdc_filtered.has_crm_user_override = FALSE
+    -- Exclude SFDC users that already have specific geo assignments (handled by geo_users)
+    AND NOT (sfdc_filtered.has_user_geo = TRUE AND sfdc_filtered.has_global = FALSE)
 ),
 
 pubsec_override AS (
@@ -411,7 +459,7 @@ smb_access AS (
     sfdc_filtered.user_email,
     'smb_user_role' AS entitlement_basis
   FROM sfdc_filtered
-  WHERE  sfdc_filtered.has_smb_user_role = TRUE    
+  WHERE sfdc_filtered.has_smb_user_role = TRUE    
 ),
 
 pubsec_user_group_override AS (
@@ -525,6 +573,7 @@ combined AS (
     crm_user_override.user_email,
     entitlement_basis
   FROM crm_user_override
+
 )
 
 SELECT 

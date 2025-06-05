@@ -70,11 +70,6 @@ Standardizes the cleaning for task/event cleaning to strip out PII from the task
 {% enddocs %}
 
 
-{% docs mart_crm_opportunity_snapshot_fields %}
-This macro manages all the fields that need to be included in the opportunity snapshot marts (daily snapshot and 7th day weekly snapshot). This ensures parity between the two models at all times.
-fct_table parameter is required to determine the name of the fact table it should pull the fields from.
-{% enddocs %}
-
 {% docs bizible_touchpoint_offer_type %}
 This macro groups various attributes of Bizible Touchpoints into specific offer type groupings. 
 {% enddocs %}
@@ -86,4 +81,16 @@ This macro manages the source creation of the models mart_arr_with_zero_dollar_c
 {% docs mart_arr_with_zero_dollar_charges_fields %}
 This macro manages all the fields that are to be included in the mrr marts (monthly and weekly). This ensures that any columns that are in mart_arr_with_zero_dollar_charges should be kept up to date in mart_arr_weekly_with_zero_dollar_charges as well.
 The fct_table parameter is required to determine the name of the fact table it should pull the fields from.
+{% enddocs %}
+
+{% docs integrated_campaign_type %}
+This maps the UTM values from campaign type from urls and to our SFDC Campaign Types.
+Online touchpoints are often linked to SFDC Campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Type from the URL.
+{% enddocs %}
+
+{% docs integrated_campaign_region %}
+This maps the UTM values from campaign region from urls and to our SFDC campaign region.
+Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Region from the URL.
 {% enddocs %}

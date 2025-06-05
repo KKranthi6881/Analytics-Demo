@@ -9,6 +9,12 @@ Union tables of the [Mailgun](https://www.mailgun.com/) events types:
 1. events_unsubscribe
 1. events_complained
 
+Additionally, the messages with the below subjects have been excluded from the RAW dataset:
+
+* `Managing users in your subscription`
+* `Additional charges for your GitLab subscription`
+* `Your GitLab subscription has been reconciled`
+
 {% enddocs %}
 
 

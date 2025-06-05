@@ -1,6 +1,6 @@
 {{ config(
     materialized='incremental',
-    tags=["product"]
+    tags=["product", "mnpi_exception"]
 ) }}
 
 WITH alls AS (

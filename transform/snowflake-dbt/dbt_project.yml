@@ -142,9 +142,12 @@ models:
     +schema: "snowplow_{{ var('year', (run_started_at - modules.datetime.timedelta(1)).strftime('%Y')) }}_{{ var('month', (run_started_at - modules.datetime.timedelta(1)).strftime('%m')) }}"
     +tags: ["product"]
     +incremental_strategy: "delete+insert"
+    +enabled: false
     page_views:
       default:
         snowplow_web_events:
+          +enabled: false
+        snowplow_page_views:
           +enabled: false
   # disabling the snowplow sessions columns because they do not work with the snowplow::pass_through_columns added for page_views (page_url AS page_url_original)
   # more details in https://gitlab.com/gitlab-data/analytics/-/issues/21573
@@ -208,6 +211,13 @@ models:
         +materialized: table
         +schema: airflow
 
+      atlan:
+        +materialized: table
+        +schema: atlan
+        sensitive:
+          +schema: sensitive
+          secure: true
+
       aws_billing:
         +materialized: table
         +schema: aws_billing
@@ -225,6 +235,9 @@ models:
       clari:
         +materialized: table
         +schema: clari
+
+      clickhouse_billing:
+        +schema: clickhouse_billing
 
       commonroom:
         +schema: commonroom
@@ -293,6 +306,9 @@ models:
       facebook_ads:
         +schema: facebook_ads
 
+      flaky_tests:
+        +schema: flaky_tests
+
       gainsight:
         +materialized: table
         +schema: gainsight
@@ -300,6 +316,9 @@ models:
       gainsight_customer_success:
         +schema: gainsight_customer_success
         +tags: ["gainsight"]
+
+      gitlab_bigquery:
+        +schema: gitlab_bigquery
 
       gcp_billing:
         +materialized: table
@@ -475,6 +494,9 @@ models:
       zendesk:
         +schema: zendesk
 
+      zendesk_fivetran:
+        +schema: zendesk_fivetran
+
       zengrc:
         +schema: zengrc
         +materialized: view
@@ -543,6 +565,11 @@ models:
           +tags: ["safe"]
           secure: true
       facts_sales_and_marketing:
+        restricted_safe:
+          +schema: restricted_safe_common
+          +tags: ["safe"]
+          secure: true
+      facts_product_and_engineering:
         restricted_safe:
           +schema: restricted_safe_common
           +tags: ["safe"]
@@ -692,9 +719,6 @@ models:
           +tags: ["safe"]
           secure: true
 
-      snowflake:
-        +materialized: view
-
       snowplow:
         +tags: ["product"]
         month_partition:
@@ -791,6 +815,7 @@ models:
         restricted:
           +materialized: view
           +schema: restricted_workspace_people
+          +tags: ["restricted_people"]
 
     # ------------------
     # Marts

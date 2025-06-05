@@ -185,6 +185,10 @@ Flag indicating date that is the first day of last month of fiscal year. E.g TRU
 5th calendar day of a month used for FP&A snapshots
 {% enddocs %}
 
+{% docs date_snapshot_date_fpa_fourth %}
+4th calendar day of a month used for FP&A snapshots
+{% enddocs %}
+
 {% docs date_snapshot_date_billings %}
 45 calendar day after a month begins used for Billings snapshots
 {% enddocs %}
@@ -276,3 +280,12 @@ Boolean flag indicating if the date is the third business day of its fiscal quar
 This flag enables automated refresh of end-of-quarter reporting on the third business day of the month, ensuring reports are updated as soon as the month-end close process is complete.
 
 {% enddocs %}
+
+{% docs current_days_in_fiscal_quarter_count %}
+
+This gives the number of days in the current fiscal quarter. For example if the current fiscal quarter were FY26-Q2 then this would be 92 for all rows.  
+
+{% enddocs %}
+
+
+

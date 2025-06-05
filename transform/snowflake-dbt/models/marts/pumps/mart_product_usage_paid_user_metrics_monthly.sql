@@ -134,6 +134,7 @@
       monthly_sm_metrics.instance_type,
       monthly_sm_metrics.included_in_health_measures_str,
       monthly_sm_metrics.cleaned_version,
+      monthly_sm_metrics.major_minor_version_num,
       location_country.country_name,
       location_country.iso_2_country_code,
       location_country.iso_3_country_code,
@@ -179,6 +180,8 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
+      addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3
       monthly_sm_metrics.umau_28_days_user,
       monthly_sm_metrics.action_monthly_active_users_project_repo_28_days_user,
@@ -399,6 +402,7 @@
       monthly_saas_metrics.instance_type                                            AS instance_type,
       monthly_saas_metrics.included_in_health_measures_str                          AS included_in_health_measures_str,
       NULL                                                                          AS cleaned_version,
+      NULL                                                                          AS major_minor_version_num,
       NULL                                                                          AS country_name,
       NULL                                                                          AS iso_2_country_code,
       NULL                                                                          AS iso_3_country_code,
@@ -430,6 +434,8 @@
           addon_license_billable_users.duo_enterprise_license_users_coalesced, NULL) AS duo_enterprise_license_user_count,
       IFF(addon_license_billable_users.is_duo_enterprise_trial = FALSE, 
           addon_license_billable_users.duo_enterprise_billable_users_coalesced, NULL) AS duo_enterprise_billable_user_count,
+      addon_license_billable_users.duo_amazon_q_license_users_coalesced               AS duo_amazon_q_license_user_count,
+      addon_license_billable_users.duo_amazon_q_billable_users_coalesced              AS duo_amazon_q_billable_user_count,
       -- Wave 2 & 3
       monthly_saas_metrics.umau_28_days_user,
       COALESCE(monthly_saas_metrics.action_monthly_active_users_project_repo_28_days_user, action_active_users_project_repo_users.distinct_users, 0)            AS action_monthly_active_users_project_repo_28_days_user,
@@ -677,7 +683,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@ischweickartDD",
-    updated_by="@utkarsh060",
+    updated_by="@bbutterfield",
     created_date="2021-06-11",
-    updated_date="2025-01-21"
+    updated_date="2025-05-27"
 ) }}

@@ -114,7 +114,7 @@ joined AS (
   LEFT JOIN namespaces
     ON trials.gitlab_namespace_id = namespaces.namespace_id
   LEFT JOIN users
-    ON customers.customer_provider_user_id = users.user_id
+    ON customers.customer_provider_user_id::VARCHAR = users.user_id::VARCHAR
   LEFT JOIN converted_trials
     ON trials.order_id = converted_trials.order_id
 

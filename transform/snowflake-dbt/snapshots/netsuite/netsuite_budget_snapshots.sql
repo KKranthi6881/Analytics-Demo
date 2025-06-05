@@ -14,6 +14,7 @@
                         'customer_id',
                         'date_deleted',
                         'department_id',
+                        '_fivetran_deleted',
                         'item_id',
                         'location_id',
                         'subsidiary_id',

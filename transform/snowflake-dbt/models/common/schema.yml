@@ -167,15 +167,15 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
       - name: dim_product_detail_id
       - name: product_id
@@ -201,7 +201,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_accounting_type
     description: '{{ doc("dim_accounting_type") }}'
@@ -211,7 +211,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_alliance_type_scd
     description: '{{ doc("dim_alliance_type_scd") }}'
@@ -221,7 +221,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_amendment
     description: Dimension for Zuora Amendments that increment subscription versions.
@@ -231,7 +231,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: dim_billing_account
     description: '{{ doc("dim_billing_account") }}'
@@ -286,7 +286,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr_snapshots"]
+        tags: ["tdf"]
       - name: snapshot_id
         description: Unique Date Id between dbt_valid_from and dbt_valid_to in Snapshots  
       - name: dim_billing_account_id
@@ -446,8 +446,8 @@ models:
         description: The bizible touchpoint marketing channel, of the most recent touchpoint. 
       - name: bizible_most_recent_marketing_channel_path
         description: The bizible touchpoint marketing channel path, of the most recent touchpoint.
-      - name: inactive_contact
-        description: A SFDC Contact field that shows whether or not a given contact is still with the company/account they are related to. 
+      - name: is_no_longer_at_company
+        description: A SFDC person field that shows whether or not a given record is still with the company/account they are related to. 
       - name: usergem_past_account_id
         description: The ID of the UserGem's Past account.
       - name: usergem_past_account_type
@@ -465,10 +465,10 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf" ]
       - name: is_active
         description: A boolean column that flags if the user is active in salesforce, which means that the user can login and use salesforce.
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf" ]
       - name: sdr_sales_segment
         description: Sales segment of the SDR maintained in a [sheetload](https://docs.google.com/spreadsheets/d/17Uhk8yan3C93eKDSznXOEUCYTX9cTbLwWD2klRVykHI/edit#gid=0)
       - name: sdr_region
@@ -482,7 +482,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common" ]
+        tags: [ "tdf"]
 
   - name: dim_crm_user_hierarchy
     description: '{{ doc("dim_crm_user_hierarchy") }}'
@@ -491,7 +491,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: pipe_council_grouping
         description: The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
   
@@ -504,7 +504,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: dim_crm_buyer_touchpoint_id
         description: The dim_crm_touchpoint_id of the related buyer TP from SFDC. 
       - name: is_dg_influenced
@@ -757,7 +757,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_environment
     description: Table with the source data of the data being exposed in dimensional tables where various sources are combined.
@@ -839,7 +839,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_host
     description: The host_id and host_name of the self-managed instance.
@@ -858,13 +858,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "industry", "common"]
+        tags: ["tdf"]
       - name: industry_name
         description: Industry text
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "industry", "common"]
+        tags: ["tdf"]
 
   - name: dim_installation
     description: '{{ doc("dim_installation") }}'
@@ -877,12 +877,12 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "product", "common"]
+        tags: ["tdf", "product"]
       - name: host_name
         description: Name/URL of the host
         data_tests:
           - not_null
-        tags: ["tdf", "product", "common"]
+        tags: ["tdf", "product"]
       - name: dim_instance_id
         description: '{{ doc("dim_instance_id") }}'
         data_tests:
@@ -906,7 +906,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: dim_iterable_campaign
     description: Dimensional information on the Iterable Campaign object
@@ -1138,13 +1138,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "opportunity", "common","sales_funnel"]
+        tags: ["tdf"]
       - name: sales_qualified_source_name
         description: Sales qualified source name
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "opportunity", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: dim_deal_path
     description: '{{ doc("dim_deal_path") }}'
@@ -1154,13 +1154,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: deal_path_name
         description: Deal path name text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "purchase_channel", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_marketo_activity
     description: The Marketo Activity dimensional model, containing attributes of the model
@@ -1351,13 +1351,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "order_type", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: order_type_name
         description: '{{ doc("order_type_name") }}'
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "order_type", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_sales_funnel_kpi
     description: '{{ doc("dim_sales_funnel_kpi") }}'
@@ -1454,7 +1454,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_manual_journal_entry_line
     description: '{{ doc("dim_manual_journal_entry_line") }}'
@@ -1464,7 +1464,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_marketing_contact_no_pii
     description: Non sensitive version of the dim_marketing_contact model.
@@ -1477,17 +1477,17 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: dim_product_tier_id
         description: The unique ID of a product tier determined in dim_product_tier.
         data_tests:
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_id
         description: The ID of the product that contains the product rate plan.
         data_tests:
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_name
         description: The name of the product
       - name: is_reporter_license
@@ -1540,10 +1540,10 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
         data_tests:
           - not_null
           - unique
@@ -1551,7 +1551,7 @@ models:
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Name of the [GitLab tier](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) associated with the product.
-        tags: [ "tdf", "common", "gainsight"]
+        tags: [ "tdf", "gainsight"]
         data_tests:
           - not_null
       - name: product_tier_name_short
@@ -1590,7 +1590,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_hold
     description: '{{ doc("dim_revenue_contract_hold") }}'
@@ -1600,7 +1600,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_line
     description: '{{ doc("dim_revenue_contract_line") }}'
@@ -1610,7 +1610,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_performance_obligation
     description: '{{ doc("dim_revenue_contract_performance_obligation") }}'
@@ -1620,7 +1620,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_revenue_contract_schedule
     description: '{{ doc("dim_revenue_contract_performance_obligation") }}'
@@ -1630,7 +1630,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: dim_sales_segment
     description: '{{ doc("dim_sales_segment") }}'
@@ -1640,13 +1640,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "common", "sales_funnel" ]
+        tags: [ "tdf"]
       - name: sales_segment_name
         description: Sales Segment text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "common", "sales_funnel" ]
+        tags: [ "tdf"]
 
   - name: dim_sales_territory
     description: '{{ doc("dim_sales_territory") }}'
@@ -1656,13 +1656,13 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "sales_territory", "common" ]
+        tags: [ "tdf"]
       - name: sales_territory_name
         description: Sales Territory text
         data_tests:
           - not_null
           - unique
-        tags: [ "tdf", "sales_territory", "common" ]
+        tags: [ "tdf"]
 
   - name: dim_subscription
     description: '{{ doc("dim_subscription") }}'
@@ -1672,7 +1672,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -1682,7 +1682,7 @@ models:
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
       - name: amendment_id
       - name: subscription_name_slugify
@@ -1693,7 +1693,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_name
         description: The namespace related to the subscription.
       - name: namespace_id
@@ -1724,7 +1724,7 @@ models:
           - not_null
           - accepted_values:
                   values: ['Sales-Assisted', 'Self-Service']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: lineage
         description: "All the subscriptions subsquent to the primary subscription, separated by commas."
       - name: cohort_month
@@ -1793,7 +1793,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr_snapshots"]
+        tags: ["tdf"]
       - name: was_purchased_through_reseller
         description: Boolean field that indicates whether the subscription was purchased through a reseller. If TRUE, the `invoice_owner_account` will contain the name of the reseller.
 
@@ -1805,7 +1805,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
 
   - name: fct_available_to_renew
     description: '{{ doc("fct_available_to_renew") }}'
@@ -1819,7 +1819,7 @@ models:
         description: Fiscal year when the subscription will be available to renew.
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "atr"]
+        tags: ["tdf"]
       - name: fiscal_quarter_name_fy
         description: Fiscal quarter when the subscription will be available to renew.
       - name: dim_charge_id
@@ -1834,7 +1834,7 @@ models:
         description: Unique identifier of a subscription.
         data_tests:
           - not_null
-        tags: ["tdf", "mart", "atr"]
+        tags: ["tdf"]
       - name: subscription_name
         description: Name applied to the subscription.
       - name: renewal_subscription_name
@@ -1870,7 +1870,7 @@ models:
       - name: primary_key
         data_tests:
           - not_null
-        tags: [ "tdf", "mart", "atr" ]
+        tags: [ "tdf"]
       
   - name: fct_crm_attribution_touchpoint
     description: '{{ doc("fct_crm_attribution_touchpoint") }}'
@@ -1881,7 +1881,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: opps_per_touchpoint
         description: Count of opportunities associated with a touchpoint.
       - name: campaigns_per_opp
@@ -1935,7 +1935,7 @@ models:
           - unique:
               config:
                 where: bizible_created_date <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
         
   - name: fct_crm_person
     description: '{{ doc("fct_crm_person") }}'
@@ -1945,7 +1945,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sfdc_record_id
         description: the record id from Salesforce whether a contactId or a leadId
       - name: bizible_person_id
@@ -1959,7 +1959,7 @@ models:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
               from_condition: GREATEST(IFNULL(lead_created_date, '1999-01-01'), IFNULL(contact_created_date, '1999-01-01')) <= DATEADD('day', -2, CURRENT_DATE)::DATE
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: mql_date_first
         description: The first date a lead or contact was assigned a Marketo Qualified Lead Date.
       - name: mql_date_latest
@@ -2008,25 +2008,25 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: instance_type
         description: Type of instance (Production/Non-Production)
       - name: subscription_seats
@@ -2417,17 +2417,17 @@ models:
         description: Month in which CI Minutes usage data was snapshotted, formatted as `20YY-MM-01`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
         description: ID of the namespace responsible for the CI Minutes usage.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         description: ID of the namespace's ultimate parent namespace.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_type
         description: '{{ doc("namespace_type") }}'
       - name: visibility_level
@@ -2436,12 +2436,12 @@ models:
         description: Monthly CI Minutes limit of the namespace, based on its [product tier](https://about.gitlab.com/pricing/). This value will be 'Not supported minutes' if shared runners are not enabled on the namespace and 'Unlimited minutes' for certain GitLab internal namespaces.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: shared_runners_minutes_used_overall
         description: Total CI Minutes used in the snapshot month.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: status
         description: Status of CI Minutes usage against the tier-based limit by namespaces with `shared_runners_minutes_limit` enabled. Over Quota, Under Quota, or Disabled.
       - name: status_based_plan
@@ -2804,41 +2804,41 @@ models:
         description: Order ID that was associated with the subscription at month close.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: active_user_count
         description: '{{ doc("active_user_count") }}'
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: max_historical_user_count
         description: '{{ doc("max_historical_user_count") }}'
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
         description: Flags if the row contains the most recent Seat Link record received for the subscription.
       - name: is_last_seat_link_report_per_order
@@ -2853,12 +2853,12 @@ models:
         description: Month in which Seat Link usage data is reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
 
   - name: fct_usage_storage
     description: '{{ doc("fct_usage_storage") }}'
@@ -2867,29 +2867,29 @@ models:
         description: Month in which Storage usage data was snapshotted, formatted as `20YY-MM-01`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_namespace_id
         description: ID of the namespace responsible for the Storage usage.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         description: ID of the namespace's ultimate parent namespace.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: largest_repository_size_gib
         description: Size of the namespace's largest project repository, in GiB.
       - name: total_free_storage_limit_gib
         description: Sum of free repository level storage (10 GiB) over all repositories under the top level namespace. Since storage limits are provided in GiB, they are being reported in GiB. For certain GitLab internal namespaces this value is 0, implying **unlimited storage**.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: total_purchased_storage_limit_gib
         description: Total extra storage purhaced across all namespaces under the top level namespace. Extra storage is currently purchased in 10 GiB increments and thus is reported in GiB.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_repositories_above_free_limit
         description: Flags for the presence of repositories with 10 GiB or more of billable storage.
       - name: repositories_above_free_limit_count
@@ -2927,7 +2927,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: marketing_channel_name
 
   - name: dim_namespace_hist
@@ -2959,7 +2959,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_is_internal
       - name: namespace_is_ultimate_parent
         description: '{{ doc("namespace_is_ultimate_parent") }}'
@@ -2974,7 +2974,7 @@ models:
         description: '{{ doc("namespace_type") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_avatar
       - name: created_at
         description: '{{ doc("namespace_created_at") }}'
@@ -3005,17 +3005,17 @@ models:
         description: The **plan_id** associated with the namespace's subscription. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: gitlab_plan_title
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: gitlab_plan_is_paid
         description: Whether or not the namespace associated with the project is subscribed to a paid plan. This can be inheritted from the namespaces's ultimate parent.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id,
       - name: current_member_count
         description: Do not use this count, it is incorrect. Use [gitlab_dotcom_memberships](https://dbt.gitlabdata.com/#!/model/model.gitlab_snowflake.gitlab_dotcom_memberships) for member counts.
@@ -3084,19 +3084,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_md5
         description: The md5 hash of the license file. Use this field to join to fct_ping_instance.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_sha256
         description: The sha256 hash of the license file. Use this field to join to fct_ping_instance.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         description: The unique identifier of a version of a subscription.
       - name: subscription_name
@@ -3175,6 +3175,8 @@ models:
       - name: dim_ci_stage_id
       - name: scheduling_type
         description: '{{ doc("scheduling_type") }}'
+      - name: executor_type
+        description: '{{ doc("executor_type") }}'
 
   - name: dim_issue
     description: '{{ doc("dim_issue") }}'
@@ -3323,6 +3325,8 @@ models:
         description: The number of days between user creation and the most recent activity
       - name: user_state
         description: Status state of the user account, such as active or blocked.
+      - name: text_editor_type
+        description: User's selected text editor type from the `user_preferences` table.
       - name: highest_paid_subscription_plan_id
         description: Identifier for the highest paid subscription plan associated with the user.
       - name: is_admin
@@ -3480,16 +3484,58 @@ models:
     description: '{{ doc("dim_note") }}'
     columns:
       - name: dim_note_id
-        description: The unique identifier for each of the events.
+        description: '{{ doc("dim_note_id") }}'
         data_tests:
           - not_null
           - unique
+      - name: author_id
+        description: '{{ doc("author_id") }}'
       - name: dim_project_id
+        description: '{{ doc("dim_project_id") }}'
+      - name: ultimate_parent_namespace_id
+        description: '{{ doc("dim_ultimate_parent_namespace_id") }}'
+      - name: noteable_id
+        description: '{{ doc("noteable_id") }}'
+      - name: created_date_id
+        description: '{{ doc("created_date_id") }}'
       - name: dim_plan_id
+        description: '{{ doc("dim_plan_id") }}'
         data_tests:
           - not_null
+      - name: noteable_type
+        description: '{{ doc("noteable_type") }}'
+      - name: created_at
+        description: '{{ doc("created_at") }}'
+      - name: updated_at
+        description: '{{ doc("updated_at") }}'
+      - name: attachment
+        description: '{{ doc("attachment") }}'
+      - name: line_code
+        description: '{{ doc("line_code") }}'
+      - name: commit_id
+        description: '{{ doc("commit_id") }}'
       - name: is_system
         description: boolean flag allowing us to identify if a note is automatically created by the system or if it is a user's action
+      - name: is_system_note
+        description: '{{ doc("is_system_note") }}'
+      - name: note_updated_by_id
+        description: '{{ doc("note_updated_by_id") }}'
+      - name: position_number
+        description: '{{ doc("position_number") }}'
+      - name: original_position
+        description: '{{ doc("original_position") }}'
+      - name: resolved_at
+        description: '{{ doc("resolved_at") }}'
+      - name: resolved_by_id
+        description: '{{ doc("resolved_by_id") }}'
+      - name: discussion_id
+        description: '{{ doc("discussion_id") }}'
+      - name: cached_markdown_version
+        description: '{{ doc("cached_markdown_version") }}'
+      - name: resolved_by_push
+        description: '{{ doc("resolved_by_push") }}'
+      - name: action_type
+        description: '{{ doc("action_type") }}'
       - name: is_deleted
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
@@ -3912,6 +3958,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_license_mapped_to_subscription
@@ -3994,6 +4044,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_rolling_13_months
     description: ' {{ doc("fct_ping_instance_metric_rolling_13_months") }} '
@@ -4058,6 +4112,10 @@ models:
         description: '{{ doc("model_created_date") }}'
       - name: model_updated_date
         description: '{{ doc("model_updated_date") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: fct_ping_instance_metric_wave
     description: ' {{ doc("fct_ping_instance_metric") }} '
@@ -4227,24 +4285,24 @@ models:
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_month
         description: First day of the month in which data is being reported.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: seat_link_report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
       - name: seat_link_report_date_id
@@ -4784,6 +4842,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: dim_subscription_license_id
         description: '{{ doc("dim_subscription_license_id") }}'
       - name: is_trial
@@ -5216,10 +5278,10 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
       - name: rate_plan_charge_description
         description: Description for a rate plan charge in Zuora. This can be used to identify orders that received transition pricing in FY24. Note, the description field will not show a transition pricing tag for sales-assisted orders. 
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: dim_crm_account
     description: '{{ doc("dim_crm_account") }}'
@@ -5228,7 +5290,7 @@ models:
         description: Account ID from SFDC identifing the customer
         data_tests:
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_parent_crm_account_id
         description: Ultimate parent account 18 character Salesforce ID 
       - name: dim_crm_user_id
@@ -5242,7 +5304,7 @@ models:
         description: Identify whether a crm_account is a reseller.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: crm_account_created_date
         description: The date on which the CRM account was created in SFDC
       - name: is_deleted
@@ -5406,6 +5468,18 @@ models:
       - name: zoom_info_company_revenue
       - name: zoom_info_company_state_province
       - name: zoominfo_account_phone
+      - name: activity_level
+        description: Categorizes instance usage as Minimal, Light, Moderate, Active, or Power Users based on Total Activity Score percentile ranking.
+      - name: match_confidence
+        description: Indicates the reliability of matching this instance to this account (High/Medium/Low).
+      - name: gitlab_edition
+        description: Specifies which free GitLab edition is installed (e.g., Community Edition or Enterprise Edition). Helps identify the feature set available to the customer.
+      - name: product_usage_summary
+      - name: notable_product_usage_detail
+      - name: host_name
+        description: The domain name of the self-managed GitLab instance. This is the URL where the GitLab instance is hosted.
+      - name: ptp_insight
+        description: Detailed explanation of the ML model's scoring factors, highlighting key usage patterns and behaviors that suggest likelihood to convert to paid tier. Helps understand the PTP score rationale
       - name: is_focus_partner
         description: A partner account on the focus partner list
       - name: crm_account_arr_cohort_month
@@ -5511,7 +5585,7 @@ models:
       - name: is_base_prospect_account
         description: Boolean field to indicate if the account is a base prospect account in SFDC.
       - name: it_spend
-        description: The size of the IT budget for the account
+        description: The size of the IT budget for the account. This is populated by a 3rd party data enrichment service (HG Insights). The specific numbers repeat sometimes if we have numerous duplicate accounts in Salesforce, and they sometimes repeat on multiple accounts within a hierarchy.
 
   - name: dim_crm_account_daily_snapshot
     description: '{{ doc("dim_crm_account_daily_snapshot") }}'
@@ -5523,7 +5597,7 @@ models:
           - not_null
       - name: dim_crm_account_id
         description: Account ID from SFDC identifing the customer
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_parent_crm_account_id
         description: Ultimate parent account 18 character Salesforce ID 
       - name: dim_crm_user_id
@@ -5535,7 +5609,7 @@ models:
         description: Employee count band the account belongs to based on the account_max_family_employee. Bands include "> 2K", "> 1.5K", "> 1K".
       - name: is_reseller
         description: Identify whether a crm_account is a reseller.
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: crm_account_created_date
         description: The date on which the CRM account was created in SFDC
       - name: is_deleted
@@ -5771,7 +5845,7 @@ models:
             data_tests:
               - unique
               - not_null
-            tags: ["tdf", "common", "sales_funnel"]
+            tags: ["tdf"]
           - name: dim_crm_account_id
             description: Key for joining on dim_crm_account, which is the primary key for Salesforce Accounts
           - name: opportunity_name
@@ -5781,7 +5855,7 @@ models:
               - relationships:
                   to: ref('dim_crm_user')
                   field: dim_crm_user_id
-            tags: ["tdf", "opportunity", "common", "sales_funnel"]
+            tags: ["tdf"]
           - name: lead_source
           - name: merged_crm_opportunity_id
             description: If the closed lost reason is that the Opp was merged into another opportunity than this field will be the id for that opportunity record.
@@ -5914,7 +5988,7 @@ models:
           - name: next_steps
             description: Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
           - name: auto_renewal_status
-            descripton: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+            description: Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
           - name: qsr_notes
             description: '{{ doc("qsr_notes") }}'
           - name: qsr_status  
@@ -5945,7 +6019,7 @@ models:
           data_tests:
             - unique
             - not_null
-          tags: ["tdf", "common", "sales_funnel"]
+          tags: ["tdf"]
         - name: opportunity_name
           description: The name of the opportunity in Salesforce
         - name: forecast_category_name
@@ -5998,8 +6072,6 @@ models:
           description: List of products purchased in the opportunity
         - name: intended_product_tier
           description: '{{ doc("intended_product_tier") }}'
-        - name: probability
-          description: The probability of closing the opportunity successfully
         - name: opportunity_health
           description: Health assessment of the opportunity
         - name: risk_type
@@ -6444,11 +6516,29 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: gs_first_value_date_id
         description: ' {{ doc("gs_first_value_date") }} '
       - name: gs_last_csm_activity_date_id
         description: ' {{ doc("gs_last_csm_activity_date") }} '
+      - name: number_of_active_namespaces
+        description: Total count of namespaces associated with the Account in SFDC. 
+      - name: last_updated_date_usage_data
+        description: The date the usage data was last updated. 
+      - name: first_ping_date
+        description: Date of the first telemetry ping received from this GitLab instance, indicating when usage tracking began.
+      - name: last_ping_date
+        description: Date of the most recent telemetry ping received from this GitLab instance. Helps identify active vs inactive instances.
+      - name: gitlab_version
+        description: Total count of active stages. 
+      - name: monthly_active_users
+        description: Total count of active users. 
+      - name: devops_score
+        description: Total count of active namespaces that are exceeding storage.
+      - name: collaboration_score
+      - name: security_score
+      - name: total_activity_score
+      - name: ptp_scores
 
   - name: fct_crm_opportunity
     description: '{{ doc("fct_crm_opportunity") }}'
@@ -6461,7 +6551,7 @@ models:
             data_tests:
               - unique
               - not_null
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_crm_account_id
             description: join key for dim_crm_account from the accountid field in Salesforce
             data_tests:
@@ -6470,35 +6560,35 @@ models:
                   field: dim_crm_account_id
                   from_condition: created_date <= DATEADD('day', -3, CURRENT_DATE)::DATE
                   severity: warn
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_alliance_type_id
             description: join key for dim_alliance_type_scd.
             data_tests:
               - relationships:
                   to: ref('dim_alliance_type_scd')
                   field: dim_alliance_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_alliance_type_current_id
             description: join key for dim_alliance_type_scd. It contains current state id for the alliance type dimension.
             data_tests:
               - relationships:
                   to: ref('dim_alliance_type_scd')
                   field: dim_alliance_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_dr_partner_engagement_id
             description: join key for dim_dr_partner_engagement
             data_tests:
               - relationships:
                   to: ref('dim_dr_partner_engagement')
                   field: dim_dr_partner_engagement_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_channel_type_id
             description: join key for dim_channel_type
             data_tests:
               - relationships:
                   to: ref('dim_channel_type')
                   field: dim_channel_type_id
-            tags: [ "tdf", "common", "sales_funnel" ]
+            tags: [ "tdf"]
           - name: dim_crm_person_id
             description: A surrogate key for use when joining to `dim_crm_person`. Created from the contact_id where there is a contact and a lead_id where there isn't.
           - name: dim_crm_current_account_set_hierarchy_sk
@@ -6736,7 +6826,7 @@ models:
           data_tests:
             - unique
             - not_null
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_crm_account_id
           description: join key for dim_crm_account from the accountid field in Salesforce
           data_tests:
@@ -6745,35 +6835,35 @@ models:
                 field: dim_crm_account_id
                 from_condition:  TO_DATE(TO_CHAR(created_date_id), 'YYYYMMDD') <= DATEADD('day', -3, CURRENT_DATE)::DATE
                 severity: warn
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_alliance_type_id
           description: join key for dim_alliance_type_scd.
           data_tests:
             - relationships:
                 to: ref('dim_alliance_type_scd')
                 field: dim_alliance_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_alliance_type_current_id
           description: join key for dim_alliance_type_scd. It contains current state id for the alliance type dimension.
           data_tests:
             - relationships:
                 to: ref('dim_alliance_type_scd')
                 field: dim_alliance_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_dr_partner_engagement_id
           description: join key for dim_dr_partner_engagement
           data_tests:
             - relationships:
                 to: ref('dim_dr_partner_engagement')
                 field: dim_dr_partner_engagement_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: dim_channel_type_id
           description: join key for dim_channel_type
           data_tests:
             - relationships:
                 to: ref('dim_channel_type')
                 field: dim_channel_type_id
-          tags: [ "tdf", "common", "sales_funnel" ]
+          tags: [ "tdf"]
         - name: merged_crm_opportunity_id
           description: ID of a merged opportunity, if applicable.
         - name: dim_parent_crm_opportunity_id
@@ -7008,7 +7098,9 @@ models:
           description: Total churned or contraction net ARR.
         - name: forecasted_churn_for_clari
           description: '{{ doc("forecasted_churn_for_clari") }}'
-        
+        - name: probability
+          description: The probability of closing the opportunity successfully
+          
         # Incremental and Ratio Metrics
         - name: iacv
           description: A Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000HJpyB) with the help text "For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null."
@@ -7047,48 +7139,41 @@ models:
         - name: override_arr_basis_clari
           description: '{{ doc("override_arr_basis_clari") }}'
     latest_version: 1
+
   - name: fct_crm_opportunity_daily_snapshot
     description: '{{ doc("fct_crm_opportunity_daily_snapshot") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
-    columns:
+    tags: [ "tdf"]
+    versions:
+    - v: 1
+      defined_in: fct_crm_opportunity_daily_snapshot.sql
+      columns:
+        - name: crm_opportunity_snapshot_id
+          description: Unique identifier of a crm opportunity in the daily snapshot models
+          data_tests:
+            - not_null
+            - unique
+        - name: professional_services_value
+          description: Amount on an opportunity that is from Professional Services only
+        - name: edu_services_value
+          description: Amount on an opportunity that is from Educational Services only
+        - name: investment_services_value
+          description: Amount on an opportunity that is from Investment Services only
+        - name: aggregate_partner
+          description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+    - v: 2
+      columns:
       - name: crm_opportunity_snapshot_id
         description: Unique identifier of a crm opportunity in the daily snapshot models
         data_tests:
           - not_null
           - unique
-      - name: professional_services_value
-        description: Amount on an opportunity that is from Professional Services only
-      - name: edu_services_value
-        description: Amount on an opportunity that is from Educational Services only
-      - name: investment_services_value
-        description: Amount on an opportunity that is from Investment Services only
-      - name: aggregate_partner
-        description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
-      
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'
-    columns:
-      - name: crm_opportunity_snapshot_id
-        description: Unique identifier of a crm opportunity in the daily snapshot models
-        data_tests:
-          - not_null
-          - unique
-        tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
-
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot_aggregate
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot_aggregate") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
-    columns: 
-      - name: opportunity_weekly_snapshot_aggregate_pk
-        data_tests:
-          - not_null
-          - unique
+    latest_version: 1
   
-  - name: fct_targets_actuals_7th_day_weekly_snapshot
-    description: '{{ doc("fct_targets_actuals_7th_day_weekly_snapshot") }}'
-    tags: [ "tdf", "common", "sales_funnel", "opportunity_snapshots"]
+  - name: fct_targets_actuals_daily_snapshot 
+    description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'
+    tags: [ "tdf"]
     columns: 
-      - name: targets_actuals_weekly_snapshot_pk
+      - name: targets_actuals_daily_snapshot_pk
         data_tests:
           - not_null
           - unique
@@ -7101,7 +7186,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice
     description: '{{ doc("fct_invoice") }}'
@@ -7111,7 +7196,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice_item_adjustment
     description: '{{ doc("fct_invoice_item_adjustment") }}'
@@ -7121,7 +7206,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_invoice_item
     description: '{{ doc("fct_invoice_item") }}'
@@ -7130,23 +7215,23 @@ models:
         description: The unique identifier of a verion of a rate plan charge associated with the invoice item
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: invoice_item_id
         description: unique invoice item id that identifies a line item on the invoice
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: dim_invoice_id
         description: The ID of the invoice that's associated with the invoice item
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: invoice_number
         description: The unique identification number of the invoice
         data_tests:
           - not_null
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
       - name: dim_crm_account_id_invoice
         description: The ID of the customer account associated with the invoice
       - name: invoice_date
@@ -7180,7 +7265,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_manual_journal_entry_line
     description: '{{ doc("fct_manual_journal_entry_line") }}'
@@ -7190,7 +7275,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_mrr_snapshot_bottom_up
     description: One row represents Monthly Recurring Revenue per one month, subscription_id, product_detail_id, and mrr. Snapshot dates start from 2020-03. This model is built bottom-up using snapshotted source tables.
@@ -7200,7 +7285,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "arr"]
+        tags: ["tdf"]
 
   - name: fct_mrr_snapshot_model
     description: '{{ doc("fct_mrr_snapshot_model") }}'
@@ -7213,7 +7298,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: dim_charge_id
@@ -7227,14 +7312,14 @@ models:
           - relationships:
               to: ref('dim_billing_account')
               field: dim_billing_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
@@ -7242,7 +7327,7 @@ models:
           - relationships:
               to: ref('dim_subscription')
               field: dim_subscription_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
@@ -7268,7 +7353,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
 
   - name: fct_mrr_with_zero_dollar_charges
     description: One row represents Monthly Recurring Revenue per month, by rate plan charge. Includes charges with $0 MRR such as EDU/OSS charges.
@@ -7278,7 +7363,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_date_id
         description: The identifier of date month in dim_date
       - name: date_actual
@@ -7295,14 +7380,14 @@ models:
           - relationships:
               to: ref('dim_billing_account')
               field: dim_billing_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_crm_account_id
         description: join key for dim_crm_account
         data_tests:
           - relationships:
               to: ref('dim_crm_account')
               field: dim_crm_account_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_subscription_id
         description: The identifier of subscription in dim_subscription table
         data_tests:
@@ -7310,7 +7395,7 @@ models:
           - relationships:
               to: ref('dim_subscription')
               field: dim_subscription_id
-        tags: ["tdf", "common", "mrr"]
+        tags: ["tdf"]
       - name: dim_product_detail_id
         description: The identifier of product details in dim_product_detail
         data_tests:
@@ -7334,7 +7419,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_refund
     description: '{{ doc("fct_refund") }}'
@@ -7344,7 +7429,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_refund_invoice_payment
     description: '{{ doc("fct_refund_invoice_payment") }}'
@@ -7354,7 +7439,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "invoice"]
+        tags: ["tdf"]
 
   - name: fct_quote_item
     description: '{{ doc("fct_quote_item") }}'
@@ -7384,7 +7469,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_revenue_contract_line
     description: '{{ doc("fct_revenue_contract_line") }}'
@@ -7394,7 +7479,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_revenue_contract_schedule
     description: '{{ doc("fct_revenue_contract_schedule") }}'
@@ -7403,7 +7488,7 @@ models:
         description: Unique identifier for a schedule applied to a revenue contract line.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: fct_sales_funnel_actual
     description: '{{ doc("fct_sales_funnel_actual") }}'
@@ -7412,12 +7497,12 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: fct_sales_funnel_target
     description: '{{ doc("fct_sales_funnel_target") }}'
@@ -7425,17 +7510,17 @@ models:
       - name: kpi_name
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sales_funnel_target_id
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: fct_sales_funnel_target_daily
     description: '{{ doc("fct_sales_funnel_target_daily") }}'
@@ -7443,17 +7528,17 @@ models:
       - name: kpi_name
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: sales_funnel_target_daily_pk
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: dim_sales_funnel_kpi_sk
         description: '{{ doc("dim_sales_funnel_kpi_sk") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
       - name: report_target_date
         description: '{{ doc("report_target_date") }}'
       - name: wtd_allocated_target
@@ -7466,8 +7551,12 @@ models:
         description: '{{ doc("ytd_allocated_target") }}'
 
   - name: fct_sales_funnel_target_pivoted
-    description: A table that pivots out monthly and quarterly targets for each of our Sales targets.
+    description: '{{ doc("fct_sales_funnel_target_pivoted") }}'
     columns:
+      - name: target_date_category_sk
+        data_tests:
+          - unique
+          - not_null
       - name: target_month_date
         data_tests:
           - not_null
@@ -7480,7 +7569,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common", "zuora_revenue"]
+        tags: ["tdf", "zuora_revenue"]
 
   - name: bdg_metrics_redis_events
     description: '{{ doc("bdg_metrics_redis_events") }}'
@@ -7668,7 +7757,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: full_comments
         meta:
            masking_policy: data_science_sensitive
@@ -7752,7 +7841,7 @@ models:
         data_tests:
           - unique
           - not_null
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
       - name: dim_mapped_opportunity_id
         description: '{{ doc("dim_mapped_opportunity_id") }}'
       - name: task_mapped_to
@@ -8287,6 +8376,12 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_30
     description: '{{ doc("fct_behavior_structured_event_30") }}'
@@ -8582,6 +8677,12 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_90
     description: '{{ doc("fct_behavior_structured_event_90") }}'
@@ -8877,6 +8978,12 @@ models:
         description: ' {{ doc("total_tokens") }}'
       - name: model_provider
         description: ' {{ doc("model_provider") }}'
+      - name: feature_enablement_type
+        description: ' {{ doc("feature_enablement_type") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
 
   - name: fct_behavior_structured_event_experiment
     description:  '{{ doc("fct_behavior_structured_event_experiment") }}'
@@ -8989,6 +9096,7 @@ models:
               config:
                 severity: error
                 error_if: ">5784"
+                warn_if: ">5784"
       - name: experiment_variant
         description: '{{ doc("experiment_variant") }}'
         data_tests:
@@ -9001,818 +9109,8 @@ models:
         description: '{{ doc("experiment_context_key") }}'
       - name: experiment_migration_keys
         description: '{{ doc("experiment_migration_keys") }}'
-
-  - name: fct_behavior_structured_event_without_assignment
-    description: '{{ doc("fct_behavior_structured_event_without_assignment") }}'
-    columns: 
-      - name: behavior_structured_event_pk
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
-        description: '{{ doc("behavior_structured_event_pk") }}'
-      - name: dim_behavior_browser_sk
-        description: '{{ doc("dim_behavior_browser_sk") }}'
-      - name: dim_behavior_website_page_sk
-        description: '{{ doc("dim_behavior_website_page_sk") }}'
-      - name: dim_behavior_referrer_page_sk
-        description: '{{ doc("dim_behavior_referrer_page_sk") }}'
-      - name: dim_behavior_operating_system_sk
-        description: '{{ doc("dim_behavior_operating_system_sk") }}'
-      - name: dim_user_location_sk
-        description: '{{ doc("dim_user_location_sk") }}'
-      - name: dim_namespace_id
-        description: '{{ doc("dim_namespace_id_behavior_model") }}'
-      - name: dim_project_id
-        description: '{{ doc("dim_project_id_behavior_model") }}'
-      - name: dim_behavior_event_sk
-        description: '{{ doc("dim_behavior_event_sk") }}'
-      - name: dvce_created_tstamp
-        description: '{{ doc("dvce_created_tstamp") }}'
-      - name: behavior_at
-        description: '{{ doc("behavior_at") }}'
-      - name: tracker_version
-        description: '{{ doc("tracker_version") }}'
-      - name: session_index
-        description: '{{ doc("session_index") }}'
-      - name: app_id
-        description: '{{ doc("app_id") }}'
-      - name: session_id
-        description: '{{ doc("session_id") }}'
-      - name: user_snowplow_domain_id
-        description: '{{ doc("user_snowplow_domain_id") }}'
-      - name: contexts
-        description: '{{ doc("contexts") }}'
-      - name: page_url_host_path
-        description: '{{ doc("page_url_host_path") }}'
-      - name: page_url_path
-        description: '{{ doc("page_url_path") }}'
-      - name: page_url_scheme
-        description: '{{ doc("page_url_scheme") }}'
-      - name: page_url_host
-        description: '{{ doc("page_url_host") }}'
-      - name: page_url_fragment
-        description: '{{ doc("page_url_fragment") }}'
-      - name: event_label
-        description: '{{ doc("event_label") }}'
-      - name: clean_event_label
-        description: '{{ doc("clean_event_label") }}'
-      - name: event_value
-        description: '{{ doc("event_value") }}'
-      - name: is_staging_event
-        description: '{{ doc("is_staging_event") }}'
-      - name: gsc_pseudonymized_user_id
-        description: '{{ doc("gsc_pseudonymized_user_id") }}'
-      - name: gsc_google_analytics_client_id
-        description: '{{ doc("gsc_google_analytics_client_id") }}'
-      - name: gsc_extra
-        description: '{{ doc("gsc_extra") }}'
-      - name: gsc_plan
-        description: '{{ doc("gsc_plan") }}'
-      - name: gsc_source
-        description: '{{ doc("gsc_source") }}'
-      - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}'
-      - name: gsc_is_gitlab_team_member
-        description: '{{ doc("gsc_is_gitlab_team_member") }}'
-      - name: gsc_feature_enabled_by_namespace_ids
-        description: ' {{ doc("gsc_feature_enabled_by_namespace_ids") }} '
-      - name: created_by
-        description: '{{ doc("created_by") }}'
-      - name: updated_by
-        description: '{{ doc("updated_by") }}'
-      - name: model_created_date
-        description: '{{ doc("model_created_date") }}'
-      - name: model_updated_date
-        description: '{{ doc("model_updated_date") }}'
-      - name: user_city
-        description: '{{ doc("user_city") }}'
-      - name: user_country
-        description: '{{ doc("user_country") }}'
-      - name: user_region
-        description: '{{ doc("user_region") }}'
-      - name: user_region_name
-        description: '{{ doc("user_region_name") }}'
-      - name: user_timezone_name
-        description: '{{ doc("user_timezone_name") }}'
-      - name: gitlab_standard_context
-        description: ' {{ doc("gitlab_standard_context") }} '
-      - name: gitlab_standard_context_schema
-        description: ' {{ doc("gitlab_standard_context_schema") }} '
-      - name: has_gitlab_standard_context
-        description: ' {{ doc("has_gitlab_standard_context") }} '
-      - name: is_gitlab_team_member
-        description: ' {{ doc("gsc_is_gitlab_team_member") }} '
-      - name: web_page_context
-        description: ' {{ doc("web_page_context") }} '
-      - name: web_page_context_schema
-        description: ' {{ doc("web_page_context_schema") }} '
-      - name: has_web_page_context
-        description: ' {{ doc("has_web_page_context") }} '
-      - name: web_page_id
-        description: ' {{ doc("web_page_id") }} '
-      - name: gitlab_experiment_context
-        description: ' {{ doc("gitlab_experiment_context") }} '
-      - name: gitlab_experiment_context_schema
-        description: ' {{ doc("gitlab_experiment_context_schema") }} '
-      - name: has_gitlab_experiment_context
-        description: ' {{ doc("has_gitlab_experiment_context") }} '
-      - name: experiment_name
-        description: ' {{ doc("experiment_name") }} '
-      - name: experiment_context_key
-        description: ' {{ doc("experiment_context_key") }} '
-      - name: experiment_variant
-        description: ' {{ doc("experiment_variant") }} '
-      - name: experiment_migration_keys
-        description: ' {{ doc("experiment_migration_keys") }} '
-      - name: code_suggestions_context
-        description: ' {{ doc("code_suggestions_context") }} '
-      - name: code_suggestions_context_schema
-        description: ' {{ doc("code_suggestions_context_schema") }} '
-      - name: has_code_suggestions_context
-        description: ' {{ doc("has_code_suggestions_context") }} '
-      - name: model_engine
-        description: ' {{ doc("model_engine") }} '
-      - name: model_name
-        description: ' {{ doc("model_name") }} '
-      - name: prefix_length
-        description: ' {{ doc("code_suggestions_prefix_length") }} '
-      - name: suffix_length
-        description: ' {{ doc("code_suggestions_suffix_length") }} '
-      - name: language
-        description: ' {{ doc("code_suggestions_language") }} '
-      - name: user_agent
-        description: ' {{ doc("code_suggestions_user_agent") }} '
-      - name: delivery_type
-        description: '{{ doc("product_delivery_type") }}'
-        accepted_values:
-          values: ['Self-Managed', 'SaaS']
-      - name: api_status_code
-        description: ' {{ doc("code_suggestions_api_status_code") }} '
-      - name: duo_namespace_ids
-        description: ' {{ doc("code_suggestions_duo_namespace_ids") }}'
-      - name: saas_namespace_ids
-        description: ' {{ doc("code_suggestions_saas_namespace_ids") }}'
-      - name: namespace_ids
-        description: ' {{ doc("code_suggestions_namespace_ids") }} '
-      - name: dim_instance_id
-        description: ' {{ doc("dim_instance_id") }} '
-      - name: host_name
-        description: ' {{ doc("host_name") }} '
-      - name: is_streaming
-        description: ' {{ doc("code_suggestions_is_streaming") }} '
-      - name: gitlab_global_user_id
-        description: ' {{ doc("gitlab_global_user_id") }} '
-      - name: ide_extension_version_context
-        description: ' {{ doc("ide_extension_version_context") }} '
-      - name: ide_extension_version_context_schema
-        description: ' {{ doc("ide_extension_version_context_schema") }} '
-      - name: has_ide_extension_version_context
-        description: ' {{ doc("has_ide_extension_version_context") }} '
-      - name: extension_name
-        description: ' {{ doc("extension_name") }} '
-      - name: extension_version
-        description: ' {{ doc("extension_version") }} '
-      - name: ide_name
-        description: ' {{ doc("ide_name") }} '
-      - name: ide_vendor
-        description: ' {{ doc("ide_vendor") }} '
-      - name: ide_version
-        description: ' {{ doc("ide_version") }} '
-      - name: language_server_version
-        description: ' {{ doc("language_server_version") }} '
-      - name: gitlab_service_ping_context
-        description: ' {{ doc("gitlab_service_ping_context") }} '
-      - name: gitlab_service_ping_context_schema
-        description: ' {{ doc("gitlab_service_ping_context_schema") }} '
-      - name: has_gitlab_service_ping_context
-        description: ' {{ doc("has_gitlab_service_ping_context") }} '
-      - name: redis_event_name
-        description: ' {{ doc("redis_event_name") }} '
-      - name: key_path
-        description: ' {{ doc("service_ping_key_path") }} '
-      - name: data_source
-        description: ' {{ doc("service_ping_data_source") }} '
-      - name: performance_timing_context
-        description: ' {{ doc("performance_timing_context") }} '
-      - name: performance_timing_context_schema
-        description: ' {{ doc("performance_timing_context_schema") }} '
-      - name: has_performance_timing_context
-        description: ' {{ doc("has_performance_timing_context") }} '
-      - name: connect_end
-        description: ' {{ doc("connect_end") }} '
-      - name: connect_start
-        description: ' {{ doc("connect_start") }} '
-      - name: dom_complete
-        description: ' {{ doc("dom_complete") }} '
-      - name: dom_content_loaded_event_end
-        description: ' {{ doc("dom_content_loaded_event_end") }} '
-      - name: dom_content_loaded_event_start
-        description: ' {{ doc("dom_content_loaded_event_start") }} '
-      - name: dom_interactive
-        description: ' {{ doc("dom_interactive") }} '
-      - name: dom_loading
-        description: ' {{ doc("dom_loading") }} '
-      - name: domain_lookup_end
-        description: ' {{ doc("domain_lookup_end") }} '
-      - name: domain_lookup_start
-        description: ' {{ doc("domain_lookup_start") }} '
-      - name: fetch_start
-        description: ' {{ doc("fetch_start") }} '
-      - name: load_event_end
-        description: ' {{ doc("load_event_end") }} '
-      - name: load_event_start
-        description: ' {{ doc("load_event_start") }} '
-      - name: navigation_start
-        description: ' {{ doc("navigation_start") }} '
-      - name: redirect_end
-        description: ' {{ doc("redirect_end") }} '
-      - name: redirect_start
-        description: ' {{ doc("redirect_start") }} '
-      - name: request_start
-        description: ' {{ doc("request_start") }} '
-      - name: response_end
-        description: ' {{ doc("response_end") }} '
-      - name: response_start
-        description: ' {{ doc("response_start") }} '
-      - name: secure_connection_start
-        description: ' {{ doc("secure_connection_start") }} '
-      - name: unload_event_end
-        description: ' {{ doc("unload_event_end") }} '
-      - name: unload_event_start
-        description: ' {{ doc("unload_event_start") }} '
-      - name: gsc_instance_version
-        description: ' {{ doc("gsc_instance_version") }} '
-      - name: gsc_correlation_id
-        description: ' { doc("gsc_correlation_id") } '
-      - name: total_context_size_bytes
-        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
-      - name: content_above_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
-      - name: content_below_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
-      - name: context_items
-        description: ' {{ doc("code_suggestions_context_items") }}'
-      - name: context_items_count
-        description: ' {{ doc("code_suggestions_context_items_count") }}'
-      - name: input_tokens
-        description: ' {{ doc("input_tokens") }}'
-      - name: output_tokens
-        description: ' {{ doc("output_tokens") }}'
-      - name: context_tokens_sent
-        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
-      - name: context_tokens_used
-        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
-      - name: region
-        description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategies
-        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
-      - name: total_tokens
-        description: ' {{ doc("total_tokens") }}'
-      - name: model_provider
-        description: ' {{ doc("model_provider") }}'
-
-  - name: fct_behavior_structured_event_without_assignment_190
-    description: '{{ doc("fct_behavior_structured_event_without_assignment_190") }}'
-    columns: 
-      - name: behavior_structured_event_pk
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
-        description: '{{ doc("behavior_structured_event_pk") }}'
-      - name: dim_behavior_browser_sk
-        description: '{{ doc("dim_behavior_browser_sk") }}'
-      - name: dim_behavior_website_page_sk
-        description: '{{ doc("dim_behavior_website_page_sk") }}'
-      - name: dim_behavior_referrer_page_sk
-        description: '{{ doc("dim_behavior_referrer_page_sk") }}'
-      - name: dim_behavior_operating_system_sk
-        description: '{{ doc("dim_behavior_operating_system_sk") }}'
-      - name: dim_user_location_sk
-        description: '{{ doc("dim_user_location_sk") }}'
-      - name: dim_namespace_id
-        description: '{{ doc("dim_namespace_id_behavior_model") }}'
-      - name: dim_project_id
-        description: '{{ doc("dim_project_id_behavior_model") }}'
-      - name: dim_behavior_event_sk
-        description: '{{ doc("dim_behavior_event_sk") }}'
-      - name: dvce_created_tstamp
-        description: '{{ doc("dvce_created_tstamp") }}'
-      - name: behavior_at
-        description: '{{ doc("behavior_at") }}'
-      - name: tracker_version
-        description: '{{ doc("tracker_version") }}'
-      - name: session_index
-        description: '{{ doc("session_index") }}'
-      - name: app_id
-        description: '{{ doc("app_id") }}'
-      - name: session_id
-        description: '{{ doc("session_id") }}'
-      - name: user_snowplow_domain_id
-        description: '{{ doc("user_snowplow_domain_id") }}'
-      - name: contexts
-        description: '{{ doc("contexts") }}'
-      - name: page_url_host_path
-        description: '{{ doc("page_url_host_path") }}'
-      - name: page_url_path
-        description: '{{ doc("page_url_path") }}'
-      - name: page_url_scheme
-        description: '{{ doc("page_url_scheme") }}'
-      - name: page_url_host
-        description: '{{ doc("page_url_host") }}'
-      - name: page_url_fragment
-        description: '{{ doc("page_url_fragment") }}'
-      - name: event_label
-        description: '{{ doc("event_label") }}'
-      - name: clean_event_label
-        description: '{{ doc("clean_event_label") }}'
-      - name: event_value
-        description: '{{ doc("event_value") }}'
-      - name: is_staging_event
-        description: '{{ doc("is_staging_event") }}'
-      - name: gsc_pseudonymized_user_id
-        description: '{{ doc("gsc_pseudonymized_user_id") }}'
-      - name: gsc_google_analytics_client_id
-        description: '{{ doc("gsc_google_analytics_client_id") }}'
-      - name: gsc_extra
-        description: '{{ doc("gsc_extra") }}'
-      - name: gsc_plan
-        description: '{{ doc("gsc_plan") }}'
-      - name: gsc_source
-        description: '{{ doc("gsc_source") }}'
-      - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}'
-      - name: gsc_is_gitlab_team_member
-        description: '{{ doc("gsc_is_gitlab_team_member") }}'
-      - name: gsc_feature_enabled_by_namespace_ids
-        description: ' {{ doc("gsc_feature_enabled_by_namespace_ids") }} '
-      - name: created_by
-        description: '{{ doc("created_by") }}'
-      - name: updated_by
-        description: '{{ doc("updated_by") }}'
-      - name: model_created_date
-        description: '{{ doc("model_created_date") }}'
-      - name: model_updated_date
-        description: '{{ doc("model_updated_date") }}'
-      - name: user_city
-        description: '{{ doc("user_city") }}'
-      - name: user_country
-        description: '{{ doc("user_country") }}'
-      - name: user_region
-        description: '{{ doc("user_region") }}'
-      - name: user_region_name
-        description: '{{ doc("user_region_name") }}'
-      - name: user_timezone_name
-        description: '{{ doc("user_timezone_name") }}'
-      - name: gitlab_standard_context
-        description: ' {{ doc("gitlab_standard_context") }} '
-      - name: gitlab_standard_context_schema
-        description: ' {{ doc("gitlab_standard_context_schema") }} '
-      - name: has_gitlab_standard_context
-        description: ' {{ doc("has_gitlab_standard_context") }} '
-      - name: is_gitlab_team_member
-        description: ' {{ doc("gsc_is_gitlab_team_member") }} '
-      - name: web_page_context
-        description: ' {{ doc("web_page_context") }} '
-      - name: web_page_context_schema
-        description: ' {{ doc("web_page_context_schema") }} '
-      - name: has_web_page_context
-        description: ' {{ doc("has_web_page_context") }} '
-      - name: web_page_id
-        description: ' {{ doc("web_page_id") }} '
-      - name: gitlab_experiment_context
-        description: ' {{ doc("gitlab_experiment_context") }} '
-      - name: gitlab_experiment_context_schema
-        description: ' {{ doc("gitlab_experiment_context_schema") }} '
-      - name: has_gitlab_experiment_context
-        description: ' {{ doc("has_gitlab_experiment_context") }} '
-      - name: experiment_name
-        description: ' {{ doc("experiment_name") }} '
-      - name: experiment_context_key
-        description: ' {{ doc("experiment_context_key") }} '
-      - name: experiment_variant
-        description: ' {{ doc("experiment_variant") }} '
-      - name: experiment_migration_keys
-        description: ' {{ doc("experiment_migration_keys") }} '
-      - name: code_suggestions_context
-        description: ' {{ doc("code_suggestions_context") }} '
-      - name: code_suggestions_context_schema
-        description: ' {{ doc("code_suggestions_context_schema") }} '
-      - name: has_code_suggestions_context
-        description: ' {{ doc("has_code_suggestions_context") }} '
-      - name: model_engine
-        description: ' {{ doc("model_engine") }} '
-      - name: model_name
-        description: ' {{ doc("model_name") }} '
-      - name: prefix_length
-        description: ' {{ doc("code_suggestions_prefix_length") }} '
-      - name: suffix_length
-        description: ' {{ doc("code_suggestions_suffix_length") }} '
-      - name: language
-        description: ' {{ doc("code_suggestions_language") }} '
-      - name: user_agent
-        description: ' {{ doc("code_suggestions_user_agent") }} '
-      - name: delivery_type
-        description: '{{ doc("product_delivery_type") }}'
-        accepted_values:
-          values: ['Self-Managed', 'SaaS']
-      - name: api_status_code
-        description: ' {{ doc("code_suggestions_api_status_code") }} '
-      - name: duo_namespace_ids
-        description: ' {{ doc("code_suggestions_duo_namespace_ids") }}'
-      - name: saas_namespace_ids
-        description: ' {{ doc("code_suggestions_saas_namespace_ids") }}'
-      - name: namespace_ids
-        description: ' {{ doc("code_suggestions_namespace_ids") }} '
-      - name: dim_instance_id
-        description: ' {{ doc("dim_instance_id") }} '
-      - name: host_name
-        description: ' {{ doc("host_name") }} '
-      - name: is_streaming
-        description: ' {{ doc("code_suggestions_is_streaming") }} '
-      - name: gitlab_global_user_id
-        description: ' {{ doc("gitlab_global_user_id") }} '
-      - name: ide_extension_version_context
-        description: ' {{ doc("ide_extension_version_context") }} '
-      - name: ide_extension_version_context_schema
-        description: ' {{ doc("ide_extension_version_context_schema") }} '
-      - name: has_ide_extension_version_context
-        description: ' {{ doc("has_ide_extension_version_context") }} '
-      - name: extension_name
-        description: ' {{ doc("extension_name") }} '
-      - name: extension_version
-        description: ' {{ doc("extension_version") }} '
-      - name: ide_name
-        description: ' {{ doc("ide_name") }} '
-      - name: ide_vendor
-        description: ' {{ doc("ide_vendor") }} '
-      - name: ide_version
-        description: ' {{ doc("ide_version") }} '
-      - name: language_server_version
-        description: ' {{ doc("language_server_version") }} '
-      - name: gitlab_service_ping_context
-        description: ' {{ doc("gitlab_service_ping_context") }} '
-      - name: gitlab_service_ping_context_schema
-        description: ' {{ doc("gitlab_service_ping_context_schema") }} '
-      - name: has_gitlab_service_ping_context
-        description: ' {{ doc("has_gitlab_service_ping_context") }} '
-      - name: redis_event_name
-        description: ' {{ doc("redis_event_name") }} '
-      - name: key_path
-        description: ' {{ doc("service_ping_key_path") }} '
-      - name: data_source
-        description: ' {{ doc("service_ping_data_source") }} '
-      - name: performance_timing_context
-        description: ' {{ doc("performance_timing_context") }} '
-      - name: performance_timing_context_schema
-        description: ' {{ doc("performance_timing_context_schema") }} '
-      - name: has_performance_timing_context
-        description: ' {{ doc("has_performance_timing_context") }} '
-      - name: connect_end
-        description: ' {{ doc("connect_end") }} '
-      - name: connect_start
-        description: ' {{ doc("connect_start") }} '
-      - name: dom_complete
-        description: ' {{ doc("dom_complete") }} '
-      - name: dom_content_loaded_event_end
-        description: ' {{ doc("dom_content_loaded_event_end") }} '
-      - name: dom_content_loaded_event_start
-        description: ' {{ doc("dom_content_loaded_event_start") }} '
-      - name: dom_interactive
-        description: ' {{ doc("dom_interactive") }} '
-      - name: dom_loading
-        description: ' {{ doc("dom_loading") }} '
-      - name: domain_lookup_end
-        description: ' {{ doc("domain_lookup_end") }} '
-      - name: domain_lookup_start
-        description: ' {{ doc("domain_lookup_start") }} '
-      - name: fetch_start
-        description: ' {{ doc("fetch_start") }} '
-      - name: load_event_end
-        description: ' {{ doc("load_event_end") }} '
-      - name: load_event_start
-        description: ' {{ doc("load_event_start") }} '
-      - name: navigation_start
-        description: ' {{ doc("navigation_start") }} '
-      - name: redirect_end
-        description: ' {{ doc("redirect_end") }} '
-      - name: redirect_start
-        description: ' {{ doc("redirect_start") }} '
-      - name: request_start
-        description: ' {{ doc("request_start") }} '
-      - name: response_end
-        description: ' {{ doc("response_end") }} '
-      - name: response_start
-        description: ' {{ doc("response_start") }} '
-      - name: secure_connection_start
-        description: ' {{ doc("secure_connection_start") }} '
-      - name: unload_event_end
-        description: ' {{ doc("unload_event_end") }} '
-      - name: unload_event_start
-        description: ' {{ doc("unload_event_start") }} '
-      - name: gsc_instance_version
-        description: ' {{ doc("gsc_instance_version") }} '
-      - name: gsc_correlation_id
-        description: ' { doc("gsc_correlation_id") } '
-      - name: total_context_size_bytes
-        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
-      - name: content_above_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
-      - name: content_below_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
-      - name: context_items
-        description: ' {{ doc("code_suggestions_context_items") }}'
-      - name: context_items_count
-        description: ' {{ doc("code_suggestions_context_items_count") }}'
-      - name: input_tokens
-        description: ' {{ doc("input_tokens") }}'
-      - name: output_tokens
-        description: ' {{ doc("output_tokens") }}'
-      - name: context_tokens_sent
-        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
-      - name: context_tokens_used
-        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
-      - name: resolution_strategies
-        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
-      - name: total_tokens
-        description: ' {{ doc("total_tokens") }}'
-      - name: model_provider
-        description: ' {{ doc("model_provider") }}'
-
-
-  - name: fct_behavior_structured_event_without_assignment_400
-    description: '{{ doc("fct_behavior_structured_event_without_assignment_400") }}'
-    columns: 
-      - name: behavior_structured_event_pk
-        data_tests:
-          - not_null
-          - unique:
-              config:
-                where: "behavior_at >= DATEADD('day',-3,CURRENT_DATE())"
-        description: '{{ doc("behavior_structured_event_pk") }}'
-      - name: dim_behavior_browser_sk
-        description: '{{ doc("dim_behavior_browser_sk") }}'
-      - name: dim_behavior_website_page_sk
-        description: '{{ doc("dim_behavior_website_page_sk") }}'
-      - name: dim_behavior_referrer_page_sk
-        description: '{{ doc("dim_behavior_referrer_page_sk") }}'
-      - name: dim_behavior_operating_system_sk
-        description: '{{ doc("dim_behavior_operating_system_sk") }}'
-      - name: dim_user_location_sk
-        description: '{{ doc("dim_user_location_sk") }}'
-      - name: dim_namespace_id
-        description: '{{ doc("dim_namespace_id_behavior_model") }}'
-      - name: dim_project_id
-        description: '{{ doc("dim_project_id_behavior_model") }}'
-      - name: dim_behavior_event_sk
-        description: '{{ doc("dim_behavior_event_sk") }}'
-      - name: dvce_created_tstamp
-        description: '{{ doc("dvce_created_tstamp") }}'
-      - name: behavior_at
-        description: '{{ doc("behavior_at") }}'
-      - name: tracker_version
-        description: '{{ doc("tracker_version") }}'
-      - name: session_index
-        description: '{{ doc("session_index") }}'
-      - name: app_id
-        description: '{{ doc("app_id") }}'
-      - name: session_id
-        description: '{{ doc("session_id") }}'
-      - name: user_snowplow_domain_id
-        description: '{{ doc("user_snowplow_domain_id") }}'
-      - name: contexts
-        description: '{{ doc("contexts") }}'
-      - name: page_url_host_path
-        description: '{{ doc("page_url_host_path") }}'
-      - name: page_url_path
-        description: '{{ doc("page_url_path") }}'
-      - name: page_url_scheme
-        description: '{{ doc("page_url_scheme") }}'
-      - name: page_url_host
-        description: '{{ doc("page_url_host") }}'
-      - name: page_url_fragment
-        description: '{{ doc("page_url_fragment") }}'
-      - name: event_label
-        description: '{{ doc("event_label") }}'
-      - name: clean_event_label
-        description: '{{ doc("clean_event_label") }}'
-      - name: event_value
-        description: '{{ doc("event_value") }}'
-      - name: is_staging_event
-        description: '{{ doc("is_staging_event") }}'
-      - name: gsc_pseudonymized_user_id
-        description: '{{ doc("gsc_pseudonymized_user_id") }}'
-      - name: gsc_google_analytics_client_id
-        description: '{{ doc("gsc_google_analytics_client_id") }}'
-      - name: gsc_extra
-        description: '{{ doc("gsc_extra") }}'
-      - name: gsc_plan
-        description: '{{ doc("gsc_plan") }}'
-      - name: gsc_source
-        description: '{{ doc("gsc_source") }}'
-      - name: gsc_environment
-        description: '{{ doc("environment_behavior_model") }}'
-      - name: gsc_is_gitlab_team_member
-        description: '{{ doc("gsc_is_gitlab_team_member") }}'
-      - name: gsc_feature_enabled_by_namespace_ids
-        description: ' {{ doc("gsc_feature_enabled_by_namespace_ids") }} '
-      - name: created_by
-        description: '{{ doc("created_by") }}'
-      - name: updated_by
-        description: '{{ doc("updated_by") }}'
-      - name: model_created_date
-        description: '{{ doc("model_created_date") }}'
-      - name: model_updated_date
-        description: '{{ doc("model_updated_date") }}'
-      - name: user_city
-        description: '{{ doc("user_city") }}'
-      - name: user_country
-        description: '{{ doc("user_country") }}'
-      - name: user_region
-        description: '{{ doc("user_region") }}'
-      - name: user_region_name
-        description: '{{ doc("user_region_name") }}'
-      - name: user_timezone_name
-        description: '{{ doc("user_timezone_name") }}'
-      - name: gitlab_standard_context
-        description: ' {{ doc("gitlab_standard_context") }} '
-      - name: gitlab_standard_context_schema
-        description: ' {{ doc("gitlab_standard_context_schema") }} '
-      - name: has_gitlab_standard_context
-        description: ' {{ doc("has_gitlab_standard_context") }} '
-      - name: is_gitlab_team_member
-        description: ' {{ doc("gsc_is_gitlab_team_member") }} '
-      - name: web_page_context
-        description: ' {{ doc("web_page_context") }} '
-      - name: web_page_context_schema
-        description: ' {{ doc("web_page_context_schema") }} '
-      - name: has_web_page_context
-        description: ' {{ doc("has_web_page_context") }} '
-      - name: web_page_id
-        description: ' {{ doc("web_page_id") }} '
-      - name: gitlab_experiment_context
-        description: ' {{ doc("gitlab_experiment_context") }} '
-      - name: gitlab_experiment_context_schema
-        description: ' {{ doc("gitlab_experiment_context_schema") }} '
-      - name: has_gitlab_experiment_context
-        description: ' {{ doc("has_gitlab_experiment_context") }} '
-      - name: experiment_name
-        description: ' {{ doc("experiment_name") }} '
-      - name: experiment_context_key
-        description: ' {{ doc("experiment_context_key") }} '
-      - name: experiment_variant
-        description: ' {{ doc("experiment_variant") }} '
-      - name: experiment_migration_keys
-        description: ' {{ doc("experiment_migration_keys") }} '
-      - name: code_suggestions_context
-        description: ' {{ doc("code_suggestions_context") }} '
-      - name: code_suggestions_context_schema
-        description: ' {{ doc("code_suggestions_context_schema") }} '
-      - name: has_code_suggestions_context
-        description: ' {{ doc("has_code_suggestions_context") }} '
-      - name: model_engine
-        description: ' {{ doc("model_engine") }} '
-      - name: model_name
-        description: ' {{ doc("model_name") }} '
-      - name: prefix_length
-        description: ' {{ doc("code_suggestions_prefix_length") }} '
-      - name: suffix_length
-        description: ' {{ doc("code_suggestions_suffix_length") }} '
-      - name: language
-        description: ' {{ doc("code_suggestions_language") }} '
-      - name: user_agent
-        description: ' {{ doc("code_suggestions_user_agent") }} '
-      - name: delivery_type
-        description: '{{ doc("product_delivery_type") }}'
-        accepted_values:
-          values: ['Self-Managed', 'SaaS']
-      - name: api_status_code
-        description: ' {{ doc("code_suggestions_api_status_code") }} '
-      - name: duo_namespace_ids
-        description: ' {{ doc("code_suggestions_duo_namespace_ids") }}'
-      - name: saas_namespace_ids
-        description: ' {{ doc("code_suggestions_saas_namespace_ids") }}'
-      - name: namespace_ids
-        description: ' {{ doc("code_suggestions_namespace_ids") }} '
-      - name: dim_instance_id
-        description: ' {{ doc("dim_instance_id") }} '
-      - name: host_name
-        description: ' {{ doc("host_name") }} '
-      - name: is_streaming
-        description: ' {{ doc("code_suggestions_is_streaming") }} '
-      - name: gitlab_global_user_id
-        description: ' {{ doc("gitlab_global_user_id") }} '
-      - name: ide_extension_version_context
-        description: ' {{ doc("ide_extension_version_context") }} '
-      - name: ide_extension_version_context_schema
-        description: ' {{ doc("ide_extension_version_context_schema") }} '
-      - name: has_ide_extension_version_context
-        description: ' {{ doc("has_ide_extension_version_context") }} '
-      - name: extension_name
-        description: ' {{ doc("extension_name") }} '
-      - name: extension_version
-        description: ' {{ doc("extension_version") }} '
-      - name: ide_name
-        description: ' {{ doc("ide_name") }} '
-      - name: ide_vendor
-        description: ' {{ doc("ide_vendor") }} '
-      - name: ide_version
-        description: ' {{ doc("ide_version") }} '
-      - name: language_server_version
-        description: ' {{ doc("language_server_version") }} '
-      - name: gitlab_service_ping_context
-        description: ' {{ doc("gitlab_service_ping_context") }} '
-      - name: gitlab_service_ping_context_schema
-        description: ' {{ doc("gitlab_service_ping_context_schema") }} '
-      - name: has_gitlab_service_ping_context
-        description: ' {{ doc("has_gitlab_service_ping_context") }} '
-      - name: redis_event_name
-        description: ' {{ doc("redis_event_name") }} '
-      - name: key_path
-        description: ' {{ doc("service_ping_key_path") }} '
-      - name: data_source
-        description: ' {{ doc("service_ping_data_source") }} '
-      - name: performance_timing_context
-        description: ' {{ doc("performance_timing_context") }} '
-      - name: performance_timing_context_schema
-        description: ' {{ doc("performance_timing_context_schema") }} '
-      - name: has_performance_timing_context
-        description: ' {{ doc("has_performance_timing_context") }} '
-      - name: connect_end
-        description: ' {{ doc("connect_end") }} '
-      - name: connect_start
-        description: ' {{ doc("connect_start") }} '
-      - name: dom_complete
-        description: ' {{ doc("dom_complete") }} '
-      - name: dom_content_loaded_event_end
-        description: ' {{ doc("dom_content_loaded_event_end") }} '
-      - name: dom_content_loaded_event_start
-        description: ' {{ doc("dom_content_loaded_event_start") }} '
-      - name: dom_interactive
-        description: ' {{ doc("dom_interactive") }} '
-      - name: dom_loading
-        description: ' {{ doc("dom_loading") }} '
-      - name: domain_lookup_end
-        description: ' {{ doc("domain_lookup_end") }} '
-      - name: domain_lookup_start
-        description: ' {{ doc("domain_lookup_start") }} '
-      - name: fetch_start
-        description: ' {{ doc("fetch_start") }} '
-      - name: load_event_end
-        description: ' {{ doc("load_event_end") }} '
-      - name: load_event_start
-        description: ' {{ doc("load_event_start") }} '
-      - name: navigation_start
-        description: ' {{ doc("navigation_start") }} '
-      - name: redirect_end
-        description: ' {{ doc("redirect_end") }} '
-      - name: redirect_start
-        description: ' {{ doc("redirect_start") }} '
-      - name: request_start
-        description: ' {{ doc("request_start") }} '
-      - name: response_end
-        description: ' {{ doc("response_end") }} '
-      - name: response_start
-        description: ' {{ doc("response_start") }} '
-      - name: secure_connection_start
-        description: ' {{ doc("secure_connection_start") }} '
-      - name: unload_event_end
-        description: ' {{ doc("unload_event_end") }} '
-      - name: unload_event_start
-        description: ' {{ doc("unload_event_start") }} '
-      - name: gsc_instance_version
-        description: ' {{ doc("gsc_instance_version") }} '
-      - name: gsc_correlation_id
-        description: ' { doc("gsc_correlation_id") } '
-      - name: total_context_size_bytes
-        description: ' {{ doc("code_suggestions_total_context_size_bytes") }}'
-      - name: content_above_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_above_cursor_size_bytes") }}'
-      - name: content_below_cursor_size_bytes
-        description: ' {{ doc("code_suggestions_content_below_cursor_size_bytes") }}'
-      - name: context_items
-        description: ' {{ doc("code_suggestions_context_items") }}'
-      - name: context_items_count
-        description: ' {{ doc("code_suggestions_context_items_count") }}'
-      - name: input_tokens
-        description: ' {{ doc("input_tokens") }}'
-      - name: output_tokens
-        description: ' {{ doc("output_tokens") }}'
-      - name: context_tokens_sent
-        description: ' {{ doc("code_suggestions_context_tokens_sent") }}'
-      - name: context_tokens_used
-        description: ' {{ doc("code_suggestions_context_tokens_used") }}'
-      - name: region
-        description: ' {{ doc("code_suggestions_region") }}'
-      - name: resolution_strategies
-        description: ' {{ doc("code_suggestions_resolution_strategies") }}'
-      - name: total_tokens
-        description: ' {{ doc("total_tokens") }}'
-      - name: model_provider
-        description: ' {{ doc("model_provider") }}'
+      - name: unique_instance_id
+        description: ' {{ doc("unique_instance_id") }}'
 
   - name: fct_behavior_structured_event_redis_hll_counters
     description: '{{ doc("fct_behavior_structured_event_redis_hll_counters") }}'
@@ -9935,12 +9233,12 @@ models:
         description: The unique identifier of the ping. This appears as id in the ping payload.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: The timestamp at which the ping was created_at
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_date_28_days_earlier
         description: The timestamp at which the ping was created_at minus 28 days for the monthly metric time period
       - name: ping_created_date_year
@@ -9954,7 +9252,7 @@ models:
       - name: uuid
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_delivery_type
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
@@ -11396,6 +10694,10 @@ models:
       description: ' {{ doc("code_suggestions_debounce_interval") }}'
     - name: resolution_strategies
       description: ' {{ doc("code_suggestions_resolution_strategies") }}'
+    - name: unique_instance_id
+      description: ' {{ doc("unique_instance_id") }}'
+    - name: feature_enablement_type
+      description: ' {{ doc("feature_enablement_type") }}'
 
   - name: fct_behavior_structured_event_ide_extension_version
     description: '{{ doc("fct_behavior_structured_event_ide_extension_version") }}'
@@ -11714,6 +11016,8 @@ models:
         description: '{{ doc("gcp_sku_id") }}'
       - name: gcp_sku_description
         description: '{{ doc("gcp_sku_description") }}'
+      - name: plan_name
+        description: '{{ doc("plan_name_modified") }}'
       - name: invoice_month
         description: Month the GCP line item was invoiced
       - name: usage_start_time
@@ -11766,3 +11070,37 @@ models:
         description: Time the GCP line items were exported
       - name: uploaded_at
         description: Time the GCP line items were uploaded to Snowflake
+
+  - name: fct_license_utilization
+    description: '{{ doc("fct_license_utilization") }}'
+    columns:
+      - name: report_date
+        description: '{{ doc("report_date") }}'
+      - name: dim_installation_id
+        description: '{{ doc("dim_installation_id") }}'
+      - name: dim_namespace_id
+        description: '{{ doc("dim_namespace_id") }}'
+      - name: dim_subscription_id
+        description: '{{ doc("dim_subscription_id") }}'
+      - name: dim_subscription_id_original
+        description: '{{ doc("dim_subscription_id_original") }}'
+      - name: dim_crm_account_id
+        description: '{{ doc("dim_crm_account_id") }}'
+      - name: assignable_feature_set
+        description: '{{ doc("assignable_feature_set") }}'
+      - name: assignable_feature_set_clean
+        description: '{{ doc("assignable_feature_set_clean") }}'
+      - name: dim_product_tier_id
+        description: '{{ doc("dim_product_tier_id") }}'
+      - name: product_deployment_type
+        description: '{{ doc("product_deployment_type") }}'
+      - name: license_users_source
+        description: '{{ doc("license_users_source") }}'
+      - name: billable_users_source
+        description: '{{ doc("billable_users_source") }}'
+      - name: license_users
+        description: '{{ doc("license_user_count") }}'
+      - name: billable_users
+        description: '{{ doc("billable_user_count") }}'
+      - name: utilization_rate
+        description: '{{ doc("license_utilization") }}'

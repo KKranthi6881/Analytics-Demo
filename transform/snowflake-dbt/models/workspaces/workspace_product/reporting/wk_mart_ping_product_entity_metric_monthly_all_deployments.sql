@@ -38,7 +38,7 @@ saas_ping_namespace_metric_values AS ( -- For Ultimate Parent Namespaces with ov
         *,
         LAG(metric_value,1) OVER (PARTITION BY dim_namespace_id, metrics_path ORDER BY ping_created_date_month ASC)         AS previous_month_metric_value,
         IFF(IFNULL(metric_value,0) < IFNULL(previous_month_metric_value,0), 0, metric_value - previous_month_metric_value)  AS monthly_change_in_metric_value,
-        MAX(IFF(is_umau = TRUE, metric_value, NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month) AS umau_value
+        MAX(IFF(is_umau = TRUE, metric_value, NULL)) OVER (PARTITION BY product_entity_id, ping_created_date_month)         AS umau_value
     FROM saas_ping_namespace_prep
     QUALIFY ROW_NUMBER() OVER (
         PARTITION BY product_entity_id, ping_created_date_month, metrics_path 
@@ -50,8 +50,6 @@ saas_ping_namespace AS (
 
     SELECT 
         * EXCLUDE (dim_namespace_id),
-        LAG(metric_value,1) OVER (PARTITION BY product_entity_id, metrics_path ORDER BY ping_created_date_month ASC)         AS previous_month_metric_value,
-        IFF(metric_value < previous_month_metric_value, 0, metric_value - previous_month_metric_value)                       AS monthly_change_in_metric_value,
         CASE time_frame
             WHEN '28d' THEN metric_value
             WHEN 'all' THEN monthly_change_in_metric_value

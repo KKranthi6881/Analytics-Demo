@@ -193,7 +193,7 @@ self_managed AS ( -- ties all self-managed data together
         ON dim_subscription.dim_subscription_id = latest_subscription_id
     WHERE DATEDIFF('month', ping_created_date_month, CURRENT_DATE) <= 25
         AND is_internal = FALSE
-        AND monthly_metric_value > 0
+        AND metric_value > 0
         AND umau_value > 0
         AND is_last_ping_of_month = TRUE
     GROUP BY ALL
@@ -221,5 +221,5 @@ FROM unioned
     created_by="@dpeterson1",
     updated_by="@dpeterson1",
     created_date="2025-05-14",
-    updated_date="2025-06-03"
+    updated_date="2025-06-04"
 ) }}

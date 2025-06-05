@@ -12,7 +12,8 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
+    ('base_opportunity_hierarchy_sk_override_fy26', 'base_opportunity_hierarchy_sk_override_fy26')
 ]) }},
 
 sfdc_opportunity AS (
@@ -1275,8 +1276,24 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
+
+),
+
+-- This CTE is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk
+-- to use stamped values instead of live ones.
+fy26_base_hierarchy_override AS (
+
+  SELECT
+    final.* EXCLUDE (dim_crm_current_account_set_hierarchy_sk),
+    COALESCE(
+      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
+      final.dim_crm_current_account_set_hierarchy_sk
+    ) AS dim_crm_current_account_set_hierarchy_sk
+  FROM final
+  LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
+    ON final.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
 )
 
 SELECT *
-FROM final
+FROM fy26_base_hierarchy_override
 WHERE NOT is_deleted

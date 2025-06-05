@@ -147,7 +147,7 @@ sales_dev_opps AS (
     mart_crm_opportunity.stage_3_technical_evaluation_date,
     mart_crm_opportunity.stage_3_technical_evaluation_month,
     mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
-    IFNULL(opportunity_snapshot_base.pipeline_created_date, mart_crm_opportunity.pipeline_created_date)                                  AS pipeline_created_date
+    IFNULL(opportunity_snapshot_base.pipeline_created_date, mart_crm_opportunity.pipeline_created_date)                                  AS pipeline_created_date,
     IFNULL(opportunity_snapshot_base.pipeline_created_month, mart_crm_opportunity.pipeline_created_month)                                AS pipeline_created_month,
     IFNULL(opportunity_snapshot_base.pipeline_created_fiscal_quarter_name, mart_crm_opportunity.pipeline_created_fiscal_quarter_name)    AS pipeline_created_fiscal_quarter_name,
     IFNULL(opportunity_snapshot_base.pipeline_created_fiscal_year, mart_crm_opportunity.pipeline_created_fiscal_year)                    AS pipeline_created_fiscal_year,

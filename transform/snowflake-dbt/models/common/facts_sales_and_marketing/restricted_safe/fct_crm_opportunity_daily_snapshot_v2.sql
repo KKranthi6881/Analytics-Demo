@@ -37,6 +37,7 @@ prep_crm_opportunity AS (
     AND prep_crm_opportunity.snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})
 
     {% endif %}
+    LIMIT 100
 
 ),
 
@@ -61,7 +62,6 @@ final AS (
     prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
     prep_crm_opportunity.merged_opportunity_id,
-    prep_crm_opportunity.merged_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     prep_crm_opportunity.duplicate_opportunity_id,
     prep_crm_opportunity.dim_crm_account_id,
@@ -75,7 +75,6 @@ final AS (
     prep_crm_opportunity.ssp_id,
     prep_crm_opportunity.ga_client_id,
     prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
-    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
     prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
     prep_crm_opportunity.contract_reset_opportunity_id,
     prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
@@ -383,7 +382,6 @@ final AS (
 
     -- Other
     prep_crm_opportunity.potential_seat_count,
-    prep_crm_opportunity.booked_ps_value,
     prep_crm_opportunity.edu_services_value,
     prep_crm_opportunity.investment_services_value,
     prep_crm_opportunity.probability

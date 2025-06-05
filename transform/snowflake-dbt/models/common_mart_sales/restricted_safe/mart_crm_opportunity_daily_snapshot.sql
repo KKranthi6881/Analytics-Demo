@@ -18,6 +18,17 @@
     ('dim_alliance_type', 'dim_alliance_type_scd'),
     ('dim_channel_type','dim_channel_type'),
     ('dim_dr_partner_engagement','dim_dr_partner_engagement')
+    ('dim_crm_user_hierarchy','dim_crm_user_hierarchy'),
+    ('dim_crm_opportunity_flags', 'dim_crm_opportunity_flags'),
+    ('dim_crm_opportunity_deal', 'dim_crm_opportunity_deal'),
+    ('dim_crm_opportunity_partner', 'dim_crm_opportunity_partner'),
+    ('dim_crm_opportunity_source_and_path', 'dim_crm_opportunity_source_and_path'),
+    ('dim_crm_command_plan', 'dim_crm_command_plan'),
+    ('dim_sales_qualified_source', 'dim_sales_qualified_source'),
+    ('dim_order_type','dim_order_type'),
+    ('dim_alliance_type', 'dim_alliance_type_scd'),
+    ('dim_channel_type','dim_channel_type'),
+    ('dim_dr_partner_engagement','dim_dr_partner_engagement')
 ]) }},
 
 fct_crm_opportunity as (

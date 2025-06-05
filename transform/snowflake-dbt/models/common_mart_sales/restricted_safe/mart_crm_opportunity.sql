@@ -237,7 +237,9 @@ final as (
         AND close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
 
-    CASE 
+    CASE
+      WHEN dim_crm_user_hierarchy.crm_user_region = 'BASE'
+        THEN TRUE
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN TRUE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 

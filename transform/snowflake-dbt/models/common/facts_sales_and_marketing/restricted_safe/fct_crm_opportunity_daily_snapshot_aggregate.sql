@@ -6,7 +6,7 @@
 WITH actuals AS (
 
   SELECT * 
-  FROM {{ ref('fct_crm_opportunity_daily_snapshot') }}
+  FROM {{ ref('fct_crm_opportunity_daily_snapshot', v=2) }}
   
   {% if is_incremental() %}
     WHERE snapshot_date > (SELECT MAX(snapshot_date) FROM {{this}})

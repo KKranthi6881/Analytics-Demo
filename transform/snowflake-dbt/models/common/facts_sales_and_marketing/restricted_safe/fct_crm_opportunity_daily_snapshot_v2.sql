@@ -154,15 +154,21 @@ final AS (
         dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)               AS dim_crm_current_account_set_role_level_5_id,
 
     --live fields
+    prep_crm_opportunity.sales_qualified_source,
     prep_crm_opportunity.sales_qualified_source_live,
+    prep_crm_opportunity.sales_qualified_source_grouped,
     prep_crm_opportunity.sales_qualified_source_grouped_live,
     prep_crm_opportunity.is_edu_oss_live,
     prep_crm_opportunity.opportunity_category_live,
     prep_crm_opportunity.is_jihu_account_live,
+    prep_crm_opportunity.deal_path,
     prep_crm_opportunity.deal_path_live,
     prep_crm_opportunity.parent_crm_account_geo_live,
+    prep_crm_opportunity.order_type,
     prep_crm_opportunity.order_type_live,
+    prep_crm_opportunity.order_type_grouped,
     prep_crm_opportunity.order_type_grouped_live,
+    prep_crm_opportunity.subscription_type,
     prep_crm_opportunity.close_fiscal_quarter_name_live,
 
     -- Key Process Dates
@@ -188,6 +194,10 @@ final AS (
     prep_crm_opportunity.stage_name_4plus,
     prep_crm_opportunity.stage_category,
 
+    prep_crm_opportunity.is_stage_1_plus,
+    prep_crm_opportunity.is_stage_3_plus,
+    prep_crm_opportunity.is_stage_4_plus,
+
     -- Stage Progression Dates
     prep_crm_opportunity.stage_0_pending_acceptance_date_id,
     prep_crm_opportunity.stage_1_discovery_date_id,
@@ -198,6 +208,11 @@ final AS (
     prep_crm_opportunity.stage_6_awaiting_signature_date_id,
     prep_crm_opportunity.stage_6_closed_won_date_id,
     prep_crm_opportunity.stage_6_closed_lost_date_id,
+
+    prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.created_fiscal_quarter_date,
+    prep_crm_opportunity.arr_created_fiscal_quarter_date,
+
 
     -- Stage Duration Metrics
     prep_crm_opportunity.days_in_0_pending_acceptance,

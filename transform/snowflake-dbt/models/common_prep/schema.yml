@@ -1775,6 +1775,8 @@ models:
           - not_null
       - name: first_commit_at
         description: '{{ doc("first_commit_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'

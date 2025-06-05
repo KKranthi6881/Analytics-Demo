@@ -3461,6 +3461,8 @@ models:
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
         description: '{{ doc("is_deleted_updated_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: dim_epic
     description: '{{ doc("dim_epic") }}'

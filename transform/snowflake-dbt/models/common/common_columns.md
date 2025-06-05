@@ -9382,3 +9382,8 @@ Boolean field indicating if a subscription is a trial.
 
 {% enddocs %}
 
+{% docs target_branch %}
+
+Branch someone requests to merge changes into.
+
+{% enddocs %}

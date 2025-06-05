@@ -589,10 +589,10 @@ WITH biz_person AS (
       ON sfdc_leads.lead_id=crm_tasks.sfdc_record_id
     WHERE is_converted = 'FALSE'
 
-), final AS (
+), final_prep AS (
 
-    SELECT
-      crm_person_final.*,
+    SELECT DISTINCT
+      crm_person_final.dim_crm_person_id,
       IFNULL(company_address_country, country) AS person_country_prep,
       COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees) AS number_of_employees_final,
       LOWER(COALESCE(
@@ -634,48 +634,8 @@ WITH biz_person AS (
             sheetload_lead_to_country_code_mapping.standard_country_name
         ELSE
             INITCAP(two_letter_person_first_country)
-      END AS person_first_country,
-      prep_location_country.dim_location_country_id,
-      prep_date.fiscal_year  AS created_date_fiscal_year,
-      CONCAT(
-        UPPER(crm_person_final.account_demographics_sales_segment),
-        '-',
-        UPPER(crm_person_final.account_demographics_geo),
-        '-',
-        UPPER(crm_person_final.account_demographics_region),
-        '-',
-        UPPER(crm_person_final.account_demographics_area),
-        '-',
-        prep_date.fiscal_year
-      ) AS dim_account_demographics_hierarchy_sk,
-      CASE
-        WHEN LOWER(email_domain) = 'gitlab.com'
-          THEN TRUE
-        WHEN LOWER(account_demographics_geo) = 'jihu'
-          THEN TRUE
-        ELSE FALSE
-      END AS is_exclude_from_reporting,
-
-    --MQL and Most Recent Touchpoint info
-      prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
-      prep_bizible_touchpoint_information.bizible_mql_touchpoint_date,
-      prep_bizible_touchpoint_information.bizible_mql_form_url,
-      prep_bizible_touchpoint_information.bizible_mql_sfdc_campaign_id,
-      prep_bizible_touchpoint_information.bizible_mql_ad_campaign_name,
-      prep_bizible_touchpoint_information.bizible_mql_marketing_channel,
-      prep_bizible_touchpoint_information.bizible_mql_marketing_channel_path,
-      prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_id,
-      prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_date,
-      prep_bizible_touchpoint_information.bizible_most_recent_form_url,
-      prep_bizible_touchpoint_information.bizible_most_recent_sfdc_campaign_id,
-      prep_bizible_touchpoint_information.bizible_most_recent_ad_campaign_name,
-      prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel,
-      prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
+      END AS person_first_country
     FROM crm_person_final
-    LEFT JOIN prep_date
-      ON crm_person_final.created_date::DATE = prep_date.date_actual
-    LEFT JOIN prep_bizible_touchpoint_information
-      ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
     LEFT JOIN sheetload_lead_to_country_code_mapping
       ON (LOWER(person_country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_name_variant)
         AND LEN(person_country_prep) > 2)
@@ -687,7 +647,61 @@ WITH biz_person AS (
       ON crm_person_final.dim_crm_account_id = sfdc_account_source.dim_crm_account_id
     LEFT JOIN sheetload_lead_country_to_territory_mapping
       ON person_prep_iso_code = sheetload_lead_country_to_territory_mapping.country_iso_code
-    WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
+    WHERE matched_geo IS NOT NULL
+    
+), final AS (
+
+  SELECT
+    crm_person_final.*,
+    final_prep.report_area,
+    final_prep.report_geo,
+    final_prep.report_country,
+    final_prep.report_region,
+    final_prep.dim_location_country_id,
+    final_prep.person_first_country,
+    prep_date.fiscal_year  AS created_date_fiscal_year,
+    CONCAT(
+      UPPER(crm_person_final.account_demographics_sales_segment),
+      '-',
+      UPPER(crm_person_final.account_demographics_geo),
+      '-',
+      UPPER(crm_person_final.account_demographics_region),
+      '-',
+      UPPER(crm_person_final.account_demographics_area),
+      '-',
+      prep_date.fiscal_year
+    ) AS dim_account_demographics_hierarchy_sk,
+    CASE
+      WHEN LOWER(email_domain) = 'gitlab.com'
+        THEN TRUE
+      WHEN LOWER(account_demographics_geo) = 'jihu'
+        THEN TRUE
+      ELSE FALSE
+    END AS is_exclude_from_reporting,
+
+    --MQL and Most Recent Touchpoint info
+    prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
+    prep_bizible_touchpoint_information.bizible_mql_touchpoint_date,
+    prep_bizible_touchpoint_information.bizible_mql_form_url,
+    prep_bizible_touchpoint_information.bizible_mql_sfdc_campaign_id,
+    prep_bizible_touchpoint_information.bizible_mql_ad_campaign_name,
+    prep_bizible_touchpoint_information.bizible_mql_marketing_channel,
+    prep_bizible_touchpoint_information.bizible_mql_marketing_channel_path,
+    prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_id,
+    prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_date,
+    prep_bizible_touchpoint_information.bizible_most_recent_form_url,
+    prep_bizible_touchpoint_information.bizible_most_recent_sfdc_campaign_id,
+    prep_bizible_touchpoint_information.bizible_most_recent_ad_campaign_name,
+    prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel,
+    prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
+  FROM crm_person_final
+  LEFT JOIN final_prep
+    ON crm_person_final.dim_crm_person_id=final_prep.dim_crm_person_id
+  LEFT JOIN prep_bizible_touchpoint_information
+      ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
+  LEFT JOIN prep_date
+      ON crm_person_final.created_date::DATE = prep_date.date_actual
+  WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 
 )
 

@@ -20,13 +20,14 @@
         ('marketo_lead_source', 'marketo_lead_source'),
         ('mailgun_events', 'mailgun_events')
     ])
-}}
+}},
 
 /*
 MODEL PURPOSE: Unified email activity tracking across all GitLab email systems
 GRAIN: One row per unique combination of (contact_email_address, activity_date, email_activity_type, source_system, email_activity_id)
 DATA SOURCES: Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun */ 
-, marketo_activity_send_email_source AS (
+
+marketo_emails_base AS (
 
   SELECT
     'Marketo'                      AS source_system,
@@ -335,6 +336,7 @@ mart_marketo_person AS (
     ON mart_marketo_person_source.email_hash = marketo_lead_source.email_hash
 ),
 
+/*
 -- union all of marketo email activities
 marketo_emails_base AS (
   SELECT
@@ -413,7 +415,7 @@ marketo_emails_base AS (
     marketo_email_id
   FROM marketo_activity_unsubscribe_email_source
 
-),
+), */
 
 marketo_emails AS (
 

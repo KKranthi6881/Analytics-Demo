@@ -11081,6 +11081,10 @@ models:
         tests:
           - not_null
           - unique
+      - name: contact_email_address
+        description: The email address of the contact
+        meta:
+           masking_policy: sensitive_pii_data_viewer
       - name: source_system
         description: The system that originated the email activity (Marketo, Gainsight, Zuora, Zendesk, Levelup, Mailgun)
       - name: email_activity_type

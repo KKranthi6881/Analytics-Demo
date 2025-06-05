@@ -1,4 +1,3 @@
--- based on the prep_contact_email_activity create this fact model
 WITH final AS (
     SELECT
         email_activity_pk,
@@ -15,4 +14,3 @@ WITH final AS (
 
 SELECT *
 FROM final
-

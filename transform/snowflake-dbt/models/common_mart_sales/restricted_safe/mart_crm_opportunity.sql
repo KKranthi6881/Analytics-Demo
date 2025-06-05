@@ -111,7 +111,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
-    dim_crm_opportunity.is_net_most_likely_opportunity,
+    dim_crm_opportunity_flags.is_net_most_likely_opportunity,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,

@@ -747,7 +747,7 @@
   LEFT JOIN premium_ramped_first_achieved ON account_journey.dim_crm_account_id = premium_ramped_first_achieved.dim_crm_account_id
   LEFT JOIN expansion_dates ON account_journey.dim_crm_account_id = expansion_dates.dim_crm_account_id
   LEFT JOIN current_tier_metrics ON account_journey.dim_crm_account_id = current_tier_metrics.dim_crm_account_id
-  {{ dbt_utils.group_by(n=1) }}
+  GROUP BY ALL
 )
 
 SELECT * FROM final

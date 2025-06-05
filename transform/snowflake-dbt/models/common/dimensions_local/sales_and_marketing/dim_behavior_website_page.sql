@@ -22,7 +22,6 @@
       clean_url_path,
       page_url_host,
       page_url_scheme,
-      referrer_medium,
       MIN(behavior_at)                                                              AS min_event_timestamp,
       MAX(behavior_at)                                                              AS max_event_timestamp
     FROM events
@@ -46,7 +45,6 @@
       {{ clean_url('referrer_url_path') }}                                          AS clean_url_path,
       referrer_url_host                                                             AS page_url_host,
       referrer_url_scheme                                                           AS page_url_scheme,
-      referrer_medium,
       MIN(behavior_at)                                                              AS min_event_timestamp,
       MAX(behavior_at)                                                              AS max_event_timestamp
     FROM events
@@ -89,7 +87,6 @@
       SPLIT_PART(clean_url_path, '/' ,1)                                        AS page_group,
       SPLIT_PART(clean_url_path, '/' ,2)                                        AS page_type,
       SPLIT_PART(clean_url_path, '/' ,3)                                        AS page_sub_type,
-      referrer_medium,
       REGEXP_SUBSTR(page_url_path, 'namespace(\\d+)', 1, 1, 'e', 1)             AS url_namespace_id,
       REGEXP_SUBSTR(page_url_path, 'project(\\d+)', 1, 1, 'e', 1)               AS url_project_id,
       CASE
@@ -264,5 +261,5 @@
     created_by="@chrissharp",
     updated_by="@michellecooper",
     created_date="2022-07-22",
-    updated_date="2024-08-27"
+    updated_date="2025-06-05"
 ) }}

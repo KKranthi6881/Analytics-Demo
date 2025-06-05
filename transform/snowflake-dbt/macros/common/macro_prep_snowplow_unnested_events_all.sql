@@ -100,7 +100,6 @@ SELECT
   dvce_type                                                                                                         AS device_type,
   -- Fix incorrectly identified mobile devices found in https://gitlab.com/gitlab-data/analytics/-/issues/22227
   IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                        AS is_device_mobile,
-  refr_medium                                                                                                       AS referrer_medium,
   refr_urlhost                                                                                                      AS referrer_url_host,
   refr_urlpath                                                                                                      AS referrer_url_path,
   refr_urlscheme                                                                                                    AS referrer_url_scheme,

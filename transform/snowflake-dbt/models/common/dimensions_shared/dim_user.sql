@@ -61,6 +61,7 @@ WITH prep_user AS (
     days_from_account_creation_to_last_activity,
     user_state,
     text_editor_type,
+    color_mode,
 
     -- Highest paid data background - https://gitlab.com/gitlab-data/analytics/-/merge_requests/9987#note_1929662333
     highest_paid_subscription_plan_id,

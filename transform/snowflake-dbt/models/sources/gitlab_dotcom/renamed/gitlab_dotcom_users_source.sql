@@ -74,10 +74,10 @@ renamed AS (
     username::VARCHAR                                                                  AS user_name,
     first_name::VARCHAR                                                                AS first_name,
     last_name::VARCHAR                                                                 AS last_name,
+    color_mode_id::VARCHAR                                                             AS color_mode_id,
     name::VARCHAR                                                                      AS users_name,
     user_type::NUMBER                                                                  AS user_type_id,
     {{ user_type_mapping('user_type') }}                                               AS user_type
-
   FROM source
 
 ),

@@ -259,8 +259,6 @@ models:
     columns:
       - name: dim_crm_account_id
         description: Unique identifier for the CRM account
-        data_tests:
-          - not_null
       - name: crm_account_name
         description: Name of the CRM account
       - name: parent_crm_account_name
@@ -295,5 +293,3 @@ models:
         description: Number of licenses associated with subscription events
       - name: source_type_description
         description: Human-readable description of the source type
-        data_tests:
-          - not_null

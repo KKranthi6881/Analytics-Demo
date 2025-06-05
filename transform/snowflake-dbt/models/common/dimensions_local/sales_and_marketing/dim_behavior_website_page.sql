@@ -31,7 +31,7 @@
       AND behavior_at > (SELECT max(max_event_timestamp) FROM {{ this }})
 
     {% endif %}
-    {{ dbt_utils.group_by(n=10) }}
+    {{ dbt_utils.group_by(n=9) }}
 
 ), referrer_url AS (
 
@@ -55,7 +55,7 @@
       AND behavior_at > (SELECT MAX(max_event_timestamp) FROM {{ this }})
 
     {% endif %}
-    {{ dbt_utils.group_by(n=10) }}
+    {{ dbt_utils.group_by(n=9) }}
 
 ), page AS (
 
@@ -252,7 +252,7 @@
       MIN(min_event_timestamp)                                                  AS min_event_timestamp,
       MAX(max_event_timestamp)                                                  AS max_event_timestamp
     FROM page
-    {{ dbt_utils.group_by(n=17) }}
+    {{ dbt_utils.group_by(n=16) }}
 
 )
 

@@ -20,16 +20,6 @@ WITH biz_person AS (
     SELECT *
     FROM {{ref('prep_bizible_touchpoint_information')}}
 
-), sheetload_lead_to_country_code_mapping AS (
-
-    SELECT *
-    FROM {{ref('sheetload_lead_to_country_code_mapping_source')}}
-
-), sheetload_lead_country_to_territory_mapping AS (
-
-    SELECT *
-    FROM {{ref('sheetload_lead_country_to_territory_mapping_source')}}
-
 ), prep_date AS (
 
     SELECT *
@@ -44,12 +34,7 @@ WITH biz_person AS (
 
     SELECT
       account_id,
-      six_sense_segments,
-      number_of_employees,
-      account_geo,
-      account_region,
-      account_area,
-      account_territory
+      six_sense_segments
     FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (
@@ -188,7 +173,7 @@ WITH biz_person AS (
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
-      sfdc_contacts.number_of_employees,
+      number_of_employees,
       NULL AS company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
@@ -590,28 +575,6 @@ WITH biz_person AS (
       ON sfdc_leads.lead_id=crm_tasks.sfdc_record_id
     WHERE is_converted = 'FALSE'
 
-), report_field_base AS (
-    SELECT DISTINCT -- necessary to avoid duplication
-      dim_crm_person_id,
-      COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees, 1) AS number_of_employees_final,
-      IFNULL(company_address_country, country) AS person_country_prep,
-      IFNULL(prep_location_country.country_name, person_country_prep) AS report_country_prep, 
-      sheetload_lead_to_country_code_mapping.standard_country_name AS report_country, 
-      sheetload_lead_to_country_code_mapping.country_iso_code AS report_country_iso_2_country_code,
-      IFNULL(sfdc_account_source.account_geo, sheetload_lead_country_to_territory_mapping.geo) AS report_geo,
-      IFNULL(sfdc_account_source.account_region, sheetload_lead_country_to_territory_mapping.region) AS report_region,
-      IFNULL(sfdc_account_source.account_area, sheetload_lead_country_to_territory_mapping.area) AS report_area
-    FROM crm_person_final
-    LEFT JOIN sfdc_account_source
-      ON crm_person_final.dim_crm_account_id = sfdc_account_source.account_id
-    LEFT JOIN prep_location_country 
-      ON UPPER(person_country_prep) = prep_location_country.iso_2_country_code
-    LEFT JOIN sheetload_lead_to_country_code_mapping 
-      ON UPPER(report_country_prep) = sheetload_lead_to_country_code_mapping.country_name_variant 
-    LEFT JOIN prep.sheetload.sheetload_lead_country_to_territory_mapping_source 
-      ON report_country_iso_2_country_code = sheetload_lead_country_to_territory_mapping.country_iso_code
-      AND number_of_employees_final BETWEEN IFNULL(sheetload_lead_country_to_territory_mapping.min_employees,0) AND sheetload_lead_country_to_territory_mapping.max_employees
-
 ), final AS (
 
     SELECT
@@ -634,11 +597,6 @@ WITH biz_person AS (
         ELSE
             INITCAP(two_letter_person_first_country)
       END AS person_first_country,
-      report_field_base.report_country,
-      report_field_base.report_country_iso_2_country_code,
-      report_field_base.report_geo,
-      report_field_base.report_region,
-      report_field_base.report_area,
       prep_date.fiscal_year  AS created_date_fiscal_year,
       CONCAT(
         UPPER(crm_person_final.account_demographics_sales_segment),
@@ -654,7 +612,7 @@ WITH biz_person AS (
       CASE
         WHEN LOWER(email_domain) = 'gitlab.com'
           THEN TRUE
-        WHEN LOWER(report_geo) = 'jihu'
+        WHEN LOWER(account_demographics_geo) = 'jihu'
           THEN TRUE
         ELSE FALSE
       END AS is_exclude_from_reporting,
@@ -689,7 +647,7 @@ WITH biz_person AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@mcooperDD",
-    updated_by="@dmicovic",
+    updated_by="@rkohnke",
     created_date="2020-12-08",
-    updated_date="2025-06-06"
+    updated_date="2025-03-03"
 ) }}

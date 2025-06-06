@@ -124,10 +124,6 @@ WITH final AS (
       assignment_date,
       assignment_type,
       is_exclude_from_reporting,
-      report_country,
-      report_geo,
-      report_region,
-      report_area,
 
     --6 Sense Fields
       has_account_six_sense_6_qa,
@@ -190,5 +186,10 @@ WITH final AS (
     FROM {{ ref('prep_crm_person') }}
 )
 
-SELECT *
-FROM final
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@jjstark",
+    updated_by="@rkohnke",
+    created_date="2020-09-10",
+    updated_date="2025-03-03"
+) }}

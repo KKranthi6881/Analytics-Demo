@@ -181,10 +181,6 @@
       dim_crm_person.sequence_step_type,
       dim_crm_person.state,
       dim_crm_person.country,
-      dim_crm_person.report_country,
-      dim_crm_person.report_geo,
-      dim_crm_person.report_region,
-      dim_crm_person.report_area,
       fct_crm_person.name_of_active_sequence,
       fct_crm_person.sequence_task_due_date,
       fct_crm_person.sequence_status,
@@ -260,6 +256,7 @@
       END                                                        AS is_lead_source_trial,
       dim_crm_person.person_first_country,
       dim_crm_person.is_exclude_from_reporting,
+
     -- Worked By
       dim_crm_person.mql_worked_by_user_id,
       dim_crm_person.mql_worked_by_user_manager_id,
@@ -406,5 +403,10 @@
 
 )
 
-SELECT *
-FROM final
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@iweeks",
+    updated_by="@rkohnke",
+    created_date="2020-12-07",
+    updated_date="2024-12-02",
+  ) }}  

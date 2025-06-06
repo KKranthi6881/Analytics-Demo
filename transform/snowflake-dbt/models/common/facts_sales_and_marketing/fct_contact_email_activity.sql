@@ -1,3 +1,10 @@
+{{
+  config(
+    schema='common',
+    tags=["mnpi_exception"]
+  )
+}}
+
 WITH final AS (
     SELECT
         email_activity_pk,

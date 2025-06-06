@@ -60,9 +60,12 @@ monthly_duo_seats AS (
             WHEN duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE 
                 THEN 'GitLab Duo Core'
         END AS add_on_name,
-        SUM(mart_arr_all.quantity)                                     AS d_seats,
+        SUM(CASE WHEN add_on_name != 'GitLab Duo Core'
+              THEN mart_arr_all.quantity
+              ELSE 0 END)                                              AS d_seats,   
         SUM(mart_arr_all.arr)                                          AS duo_arr,
-        IFF(SUM(mart_arr_all.arr) > 0, TRUE, FALSE)                    AS is_duo_subscription_paid,
+        IFF((SUM(mart_arr_all.arr) > 0) 
+            AND (add_on_name != 'GitLab Duo Core'), TRUE, FALSE)       AS is_duo_subscription_paid,
         mart_arr_all.turn_on_cloud_licensing,
         CASE 
             WHEN mart_arr_all.turn_on_cloud_licensing = 'Offline' THEN 'Offline Cloud License'

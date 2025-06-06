@@ -846,12 +846,17 @@ final AS (
             close_fiscal_year_live
           )
     END                                                                                               AS dim_crm_opp_owner_stamped_hierarchy_sk,
-    UPPER(
-      CASE 
-          WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
-          THEN base.dim_crm_user_hierarchy_account_user_sk_live 
-          ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
-      END
+    -- The following calculation involving COALESCE() is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs 
+    -- until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk to use stamped values instead of live ones.
+    COALESCE(
+      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
+      UPPER(
+        CASE 
+            WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
+            THEN base.dim_crm_user_hierarchy_account_user_sk_live 
+            ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
+        END
+      )                                                                                                 
     )                                                                                                 AS dim_crm_current_account_set_hierarchy_sk,
     DATEDIFF(MONTH, arr_created_fiscal_quarter_date, close_fiscal_quarter_date)                       AS arr_created_to_close_diff,
     CASE
@@ -1276,24 +1281,11 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
-
-),
-
--- This CTE is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk
--- to use stamped values instead of live ones.
-fy26_base_hierarchy_override AS (
-
-  SELECT
-    final.* EXCLUDE (dim_crm_current_account_set_hierarchy_sk),
-    COALESCE(
-      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
-      final.dim_crm_current_account_set_hierarchy_sk
-    ) AS dim_crm_current_account_set_hierarchy_sk
-  FROM final
   LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
-    ON final.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
+    ON base.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
+
 )
 
 SELECT *
-FROM fy26_base_hierarchy_override
+FROM final
 WHERE NOT is_deleted

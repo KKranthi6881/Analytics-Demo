@@ -12,7 +12,8 @@ WITH source AS (
     SELECT
       kpi_name::VARCHAR                                                         AS kpi_name,
       month::VARCHAR                                                            AS month,
-      {{ sales_qualified_source_cleaning('opportunity_source') }}::VARCHAR      AS opportunity_source,
+      {{ sales_qualified_source_cleaning_for_target('opportunity_source') }}::VARCHAR      
+                                                                                AS opportunity_source,
       order_type::VARCHAR                                                       AS order_type,
       area::VARCHAR                                                             AS area,
       REPLACE(allocated_target, ',', '')::FLOAT                                 AS allocated_target,

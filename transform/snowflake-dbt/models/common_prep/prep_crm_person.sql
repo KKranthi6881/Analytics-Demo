@@ -595,7 +595,7 @@ WITH biz_person AS (
       dim_crm_person_id,
       COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees, 1) AS number_of_employees_final,
       IFNULL(company_address_country, country) AS person_country_prep,
-      IFNULL(dim_location_country.country_name, person_country_prep) AS report_country_prep, 
+      IFNULL(prep_location_country.country_name, person_country_prep) AS report_country_prep, 
       sheetload_lead_to_country_code_mapping.standard_country_name AS report_country, 
       sheetload_lead_to_country_code_mapping.country_iso_code AS report_country_iso_2_country_code,
       IFNULL(sfdc_account_source.account_geo, sheetload_lead_country_to_territory_mapping.geo) AS report_geo,
@@ -604,8 +604,8 @@ WITH biz_person AS (
     FROM crm_person_final
     LEFT JOIN sfdc_account_source
       ON crm_person_final.dim_crm_account_id = sfdc_account_source.account_id
-    LEFT JOIN dim_location_country 
-      ON UPPER(person_country_prep) = dim_location_country.iso_2_country_code
+    LEFT JOIN prep_location_country 
+      ON UPPER(person_country_prep) = prep_location_country.iso_2_country_code
     LEFT JOIN sheetload_lead_to_country_code_mapping 
       ON UPPER(report_country_prep) = sheetload_lead_to_country_code_mapping.country_name_variant 
     LEFT JOIN prep.sheetload.sheetload_lead_country_to_territory_mapping_source 

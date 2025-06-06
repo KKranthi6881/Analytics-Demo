@@ -40,15 +40,15 @@ WITH biz_person AS (
     SELECT *
     FROM {{ ref('prep_location_country') }}
 
+), prep_crm_account AS (
+    SELECT *
+    FROM {{ ref('prep_crm_account') }}
+
 ), sfdc_account_source AS (
 
     SELECT
-      account_id AS dim_crm_account_id,
-      six_sense_segments,
-      number_of_employees,
-      account_geo AS parent_crm_account_geo,
-      account_area AS parent_crm_account_area,
-      account_region AS parent_crm_account_region
+      account_id,
+      six_sense_segments
     FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (
@@ -187,7 +187,7 @@ WITH biz_person AS (
       was_converted_lead.was_converted_lead         AS was_converted_lead,
       source_buckets,
       net_new_source_categories,
-      sfdc_contacts.number_of_employees,
+      number_of_employees,
       NULL AS company_address_country,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
@@ -369,7 +369,7 @@ WITH biz_person AS (
     LEFT JOIN crm_activity
       ON sfdc_contacts.contact_id=crm_activity.sfdc_record_id
     LEFT JOIN sfdc_account_source
-      ON sfdc_contacts.account_id=sfdc_account_source.dim_crm_account_id
+      ON sfdc_contacts.account_id=sfdc_account_source.account_id
 
     UNION
 
@@ -590,35 +590,37 @@ WITH biz_person AS (
     WHERE is_converted = 'FALSE'
 
 ), report_field_base AS (
-
-    SELECT DISTINCT
-      crm_person_final.dim_crm_person_id,
+    SELECT DISTINCT -- necessary to avoid duplication
+      dim_crm_person_id,
+      COALESCE(prep_crm_account.number_of_employees, prep_crm_person.number_of_employees, 1) AS number_of_employees_final,
       IFNULL(company_address_country, country) AS person_country_prep,
-      COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees) AS number_of_employees_final,
+      IFNULL(dim_location_country.country_name, person_country_prep) AS report_country_prep, 
+      sheetload_lead_to_country_code_mapping.standard_country_name AS report_country, 
+      sheetload_lead_to_country_code_mapping.country_iso_code AS report_country_iso_2_country_code,
+      sheetload_lead_country_to_territory_mapping.geo AS report_geo,
+      sheetload_lead_country_to_territory_mapping.region AS report_region,
+      sheetload_lead_country_to_territory_mapping.area AS report_area
+    FROM prep_crm_person
+    LEFT JOIN prep_crm_account
+      ON prep_crm_person.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+    LEFT JOIN dim_location_country 
+      ON UPPER(person_country_prep) = dim_location_country.iso_2_country_code
+    LEFT JOIN sheetload_lead_to_country_code_mapping 
+      ON UPPER(report_country_prep) = sheetload_lead_to_country_code_mapping.country_name_variant 
+    LEFT JOIN prep.sheetload.sheetload_lead_country_to_territory_mapping_source 
+      ON report_country_iso_2_country_code = sheetload_lead_country_to_territory_mapping.country_iso_code
+      AND number_of_employees_final BETWEEN IFNULL(sheetload_lead_country_to_territory_mapping.min_employees,0) AND sheetload_lead_country_to_territory_mapping.max_employees
+
+), final AS (
+
+    SELECT
+      crm_person_final.*,
       LOWER(COALESCE(
                      account_demographics_upa_country,
                      zoominfo_company_country,
                      country
                     )
        ) AS two_letter_person_first_country,
-      COALESCE(sheetload_lead_to_country_code_mapping.country_iso_code, person_country_prep) AS person_prep_iso_code,
-      CASE
-        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
-        THEN sheetload_lead_country_to_territory_mapping.geo
-      END AS matched_geo,
-      CASE
-        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
-        THEN sheetload_lead_country_to_territory_mapping.region
-      END AS matched_region,
-      CASE
-        WHEN IFNULL(crm_person_final.number_of_employees,0) BETWEEN sheetload_lead_country_to_territory_mapping.min_employees AND sheetload_lead_country_to_territory_mapping.max_employees
-        THEN sheetload_lead_country_to_territory_mapping.area
-      END AS matched_area,
-      prep_location_country.dim_location_country_id,
-      prep_location_country.country_name AS report_country,
-      IFNULL(sfdc_account_source.parent_crm_account_geo, matched_geo) AS report_geo,
-      IFNULL(sfdc_account_source.parent_crm_account_region, matched_region) AS report_region,
-      IFNULL(sfdc_account_source.parent_crm_account_area, matched_area) AS report_area,
       CASE
         -- remove a few case where value is only numbers
         WHEN (TRY_TO_NUMBER(two_letter_person_first_country)) IS NOT NULL THEN
@@ -630,76 +632,63 @@ WITH biz_person AS (
             UPPER(two_letter_person_first_country)
         ELSE
             INITCAP(two_letter_person_first_country)
-      END AS person_first_country
-    FROM crm_person_final
-    LEFT JOIN sheetload_lead_to_country_code_mapping
-      ON (LOWER(person_country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_name_variant)
-        AND LEN(person_country_prep) > 2)
-        OR (LOWER(person_country_prep) = LOWER(sheetload_lead_to_country_code_mapping.country_iso_code)
-          AND LEN(person_country_prep) = 2)
-    LEFT JOIN prep_location_country
-      ON LOWER(sheetload_lead_to_country_code_mapping.country_iso_code) = LOWER(prep_location_country.iso_2_country_code)
-    LEFT JOIN sfdc_account_source
-      ON crm_person_final.dim_crm_account_id = sfdc_account_source.dim_crm_account_id
-    LEFT JOIN sheetload_lead_country_to_territory_mapping
-      ON person_prep_iso_code = sheetload_lead_country_to_territory_mapping.country_iso_code
-    WHERE matched_geo IS NOT NULL
-    
-), final AS (
-
-  SELECT
-    crm_person_final.*,
-    report_field_base.report_area,
-    report_field_base.report_geo,
-    report_field_base.report_country,
-    report_field_base.report_region,
-    report_field_base.dim_location_country_id,
-    report_field_base.person_first_country,
-    prep_date.fiscal_year  AS created_date_fiscal_year,
-    CONCAT(
-      UPPER(crm_person_final.account_demographics_sales_segment),
-      '-',
-      UPPER(crm_person_final.account_demographics_geo),
-      '-',
-      UPPER(crm_person_final.account_demographics_region),
-      '-',
-      UPPER(crm_person_final.account_demographics_area),
-      '-',
-      prep_date.fiscal_year
-    ) AS dim_account_demographics_hierarchy_sk,
-    CASE
-      WHEN LOWER(email_domain) = 'gitlab.com'
-        THEN TRUE
-      WHEN LOWER(account_demographics_geo) = 'jihu'
-        THEN TRUE
-      ELSE FALSE
-    END AS is_exclude_from_reporting,
+      END AS person_first_country,
+      report_field_base.report_country,
+      report_field_base.report_country_iso_2_country_code,
+      report_field_base.report_geo,
+      report_field_base.report_region,
+      report_field_base.report_area,
+      prep_date.fiscal_year  AS created_date_fiscal_year,
+      CONCAT(
+        UPPER(crm_person_final.account_demographics_sales_segment),
+        '-',
+        UPPER(crm_person_final.account_demographics_geo),
+        '-',
+        UPPER(crm_person_final.account_demographics_region),
+        '-',
+        UPPER(crm_person_final.account_demographics_area),
+        '-',
+        prep_date.fiscal_year
+      ) AS dim_account_demographics_hierarchy_sk,
+      CASE
+        WHEN LOWER(email_domain) = 'gitlab.com'
+          THEN TRUE
+        WHEN LOWER(report_geo) = 'jihu'
+          THEN TRUE
+        ELSE FALSE
+      END AS is_exclude_from_reporting,
 
     --MQL and Most Recent Touchpoint info
-    prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
-    prep_bizible_touchpoint_information.bizible_mql_touchpoint_date,
-    prep_bizible_touchpoint_information.bizible_mql_form_url,
-    prep_bizible_touchpoint_information.bizible_mql_sfdc_campaign_id,
-    prep_bizible_touchpoint_information.bizible_mql_ad_campaign_name,
-    prep_bizible_touchpoint_information.bizible_mql_marketing_channel,
-    prep_bizible_touchpoint_information.bizible_mql_marketing_channel_path,
-    prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_id,
-    prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_date,
-    prep_bizible_touchpoint_information.bizible_most_recent_form_url,
-    prep_bizible_touchpoint_information.bizible_most_recent_sfdc_campaign_id,
-    prep_bizible_touchpoint_information.bizible_most_recent_ad_campaign_name,
-    prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel,
-    prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
-  FROM crm_person_final
-  LEFT JOIN report_field_base
-    ON crm_person_final.dim_crm_person_id=report_field_base.dim_crm_person_id
-  LEFT JOIN prep_bizible_touchpoint_information
-      ON crm_person_final.sfdc_record_id = prep_bizible_touchpoint_information.sfdc_record_id
-  LEFT JOIN prep_date
-      ON crm_person_final.created_date::DATE = prep_date.date_actual
-  WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
-
+      prep_bizible_touchpoint_information.bizible_mql_touchpoint_id,
+      prep_bizible_touchpoint_information.bizible_mql_touchpoint_date,
+      prep_bizible_touchpoint_information.bizible_mql_form_url,
+      prep_bizible_touchpoint_information.bizible_mql_sfdc_campaign_id,
+      prep_bizible_touchpoint_information.bizible_mql_ad_campaign_name,
+      prep_bizible_touchpoint_information.bizible_mql_marketing_channel,
+      prep_bizible_touchpoint_information.bizible_mql_marketing_channel_path,
+      prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_id,
+      prep_bizible_touchpoint_information.bizible_most_recent_touchpoint_date,
+      prep_bizible_touchpoint_information.bizible_most_recent_form_url,
+      prep_bizible_touchpoint_information.bizible_most_recent_sfdc_campaign_id,
+      prep_bizible_touchpoint_information.bizible_most_recent_ad_campaign_name,
+      prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel,
+      prep_bizible_touchpoint_information.bizible_most_recent_marketing_channel_path
+    FROM crm_person_final
+    LEFT JOIN prep_date
+      ON prep_date.date_actual = crm_person_final.created_date::DATE
+    LEFT JOIN prep_bizible_touchpoint_information
+      ON crm_person_final.sfdc_record_id=prep_bizible_touchpoint_information.sfdc_record_id
+    LEFT JOIN prep_location_country
+      ON two_letter_person_first_country = LOWER(prep_location_country.iso_2_country_code)
+      -- Only join when the value is 2 letters
+      AND LEN(two_letter_person_first_country) = 2
+    WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
 )
 
-SELECT *
-FROM final
+{{ dbt_audit(
+    cte_ref="final",
+    created_by="@mcooperDD",
+    updated_by="@dmicovic",
+    created_date="2020-12-08",
+    updated_date="2025-06-06"
+) }}

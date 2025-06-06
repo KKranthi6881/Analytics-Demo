@@ -717,6 +717,7 @@ final AS (
   LEFT JOIN dim_sales_dev_user_hierarchy AS opportunity_snapshot_hierarchy
     ON opp_to_lead.sdr_bdr_user_id = opportunity_snapshot_hierarchy.dim_crm_user_id
       AND opp_to_lead.stage_1_discovery_date = opportunity_snapshot_hierarchy.snapshot_date
+
   LEFT JOIN dim_sales_dev_user_hierarchy AS activity_snapshot_hierarchy
     ON activity_final.dim_crm_user_id = activity_snapshot_hierarchy.dim_crm_user_id
       AND activity_final.activity_date = activity_snapshot_hierarchy.snapshot_date

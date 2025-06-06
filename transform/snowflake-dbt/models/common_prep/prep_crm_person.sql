@@ -642,6 +642,7 @@ WITH biz_person AS (
       -- Only join when the value is 2 letters
       AND LEN(two_letter_person_first_country) = 2
     WHERE crm_person_final.sfdc_record_id != '00Q4M00000kDDKuUAO' --DQ issue: https://gitlab.com/gitlab-data/analytics/-/issues/11559
+
 )
 
 {{ dbt_audit(

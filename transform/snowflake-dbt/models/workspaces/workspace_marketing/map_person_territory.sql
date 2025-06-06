@@ -1,3 +1,5 @@
+{{ config(materialized='table') }}
+
 {{ simple_cte([
     ('sheetload_lead_to_country_code_mapping','sheetload_lead_to_country_code_mapping_source'),
     ('sheetload_lead_country_to_territory_mapping','sheetload_lead_country_to_territory_mapping_source'),

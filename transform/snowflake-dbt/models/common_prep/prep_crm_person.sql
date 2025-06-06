@@ -40,15 +40,16 @@ WITH biz_person AS (
     SELECT *
     FROM {{ ref('prep_location_country') }}
 
-), prep_crm_account AS (
-    SELECT *
-    FROM {{ ref('prep_crm_account') }}
-
 ), sfdc_account_source AS (
 
     SELECT
       account_id,
-      six_sense_segments
+      six_sense_segments,
+      number_of_employees,
+      account_geo,
+      account_region,
+      account_area,
+      account_territory
     FROM {{ref('sfdc_account_source')}}
 
 ), crm_tasks AS (
@@ -592,17 +593,17 @@ WITH biz_person AS (
 ), report_field_base AS (
     SELECT DISTINCT -- necessary to avoid duplication
       dim_crm_person_id,
-      COALESCE(prep_crm_account.number_of_employees, crm_person_final.number_of_employees, 1) AS number_of_employees_final,
+      COALESCE(sfdc_account_source.number_of_employees, crm_person_final.number_of_employees, 1) AS number_of_employees_final,
       IFNULL(company_address_country, country) AS person_country_prep,
       IFNULL(dim_location_country.country_name, person_country_prep) AS report_country_prep, 
       sheetload_lead_to_country_code_mapping.standard_country_name AS report_country, 
       sheetload_lead_to_country_code_mapping.country_iso_code AS report_country_iso_2_country_code,
-      sheetload_lead_country_to_territory_mapping.geo AS report_geo,
-      sheetload_lead_country_to_territory_mapping.region AS report_region,
-      sheetload_lead_country_to_territory_mapping.area AS report_area
+      IFNULL(sfdc_account_source.account_geo, sheetload_lead_country_to_territory_mapping.geo) AS report_geo,
+      IFNULL(sfdc_account_source.account_region, sheetload_lead_country_to_territory_mapping.region) AS report_region,
+      IFNULL(sfdc_account_source.account_area, sheetload_lead_country_to_territory_mapping.area) AS report_area
     FROM crm_person_final
-    LEFT JOIN prep_crm_account
-      ON crm_person_final.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+    LEFT JOIN sfdc_account_source
+      ON crm_person_final.dim_crm_account_id = sfdc_account_source.account_id
     LEFT JOIN dim_location_country 
       ON UPPER(person_country_prep) = dim_location_country.iso_2_country_code
     LEFT JOIN sheetload_lead_to_country_code_mapping 

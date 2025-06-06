@@ -209,8 +209,8 @@ renamed AS (
       WHEN source.theme_id = 8 THEN 'Light Green'
       WHEN source.theme_id = 9 THEN 'Red'
       WHEN source.theme_id = 10 THEN 'Light Red'
+      WHEN source.theme_id = 11 THEN 'Dark Mode'
     END                                                                                         AS theme,
-
 
     --flags
     source.is_admin,

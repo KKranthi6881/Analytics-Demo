@@ -31,17 +31,20 @@
     )                                                                                                  AS report_country_prep,
     sheetload_lead_to_country_code_mapping.standard_country_name                                       AS report_country,
     sheetload_lead_to_country_code_mapping.country_iso_code                                            AS report_country_iso_2_country_code,
-    IFNULL(
+    COALESCE(
       dim_crm_account.parent_crm_account_geo, 
-      sheetload_lead_country_to_territory_mapping.geo
+      sheetload_lead_country_to_territory_mapping.geo,
+      'UNKNOWN'
     )                                                                                                  AS report_geo,
-    IFNULL(
+    COALESCE(
       dim_crm_account.parent_crm_account_region, 
-      sheetload_lead_country_to_territory_mapping.region
+      sheetload_lead_country_to_territory_mapping.region,
+      'UNKNOWN'
     )                                                                                                  AS report_region,
-    IFNULL(
+    COALESCE(
       dim_crm_account.parent_crm_account_area, 
-      sheetload_lead_country_to_territory_mapping.area
+      sheetload_lead_country_to_territory_mapping.area,
+      'UNKNOWN'
     )                                                                                                  AS report_area
   FROM dim_crm_person
   LEFT JOIN fct_crm_account

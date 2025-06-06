@@ -592,7 +592,7 @@ WITH biz_person AS (
 ), report_field_base AS (
     SELECT DISTINCT -- necessary to avoid duplication
       dim_crm_person_id,
-      COALESCE(prep_crm_account.number_of_employees, prep_crm_person.number_of_employees, 1) AS number_of_employees_final,
+      COALESCE(prep_crm_account.number_of_employees, crm_person_final.number_of_employees, 1) AS number_of_employees_final,
       IFNULL(company_address_country, country) AS person_country_prep,
       IFNULL(dim_location_country.country_name, person_country_prep) AS report_country_prep, 
       sheetload_lead_to_country_code_mapping.standard_country_name AS report_country, 
@@ -600,9 +600,9 @@ WITH biz_person AS (
       sheetload_lead_country_to_territory_mapping.geo AS report_geo,
       sheetload_lead_country_to_territory_mapping.region AS report_region,
       sheetload_lead_country_to_territory_mapping.area AS report_area
-    FROM prep_crm_person
+    FROM crm_person_final
     LEFT JOIN prep_crm_account
-      ON prep_crm_person.dim_crm_account_id = prep_crm_account.dim_crm_account_id
+      ON crm_person_final.dim_crm_account_id = prep_crm_account.dim_crm_account_id
     LEFT JOIN dim_location_country 
       ON UPPER(person_country_prep) = dim_location_country.iso_2_country_code
     LEFT JOIN sheetload_lead_to_country_code_mapping 

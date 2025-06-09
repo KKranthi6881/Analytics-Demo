@@ -2,6 +2,7 @@
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
+    full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
   ) }}

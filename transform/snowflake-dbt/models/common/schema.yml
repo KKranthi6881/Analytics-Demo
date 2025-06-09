@@ -10087,19 +10087,21 @@ models:
         data_tests:
           - not_null
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave)
+        meta:
+          masking_policy: analyst_people_sensitive
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
           masking_policy: analyst_people_sensitive
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: status_effective_date
@@ -10152,7 +10154,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10199,7 +10203,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -10207,19 +10213,21 @@ models:
       - name: is_position_active
         description: Whether the team member's job position is active.
       - name: employment_status
-        description: Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        description: Masked. Employment Status (active, terminated). Other statuses will be added in the future (ie. Long term leave) 
+        meta:
+          masking_policy: analyst_people_sensitive        
         data_tests:
           - not_null
       - name: termination_reason
-        description: Categorical variable that indicates the reason why a team member has been terminated
+        description: Masked. The reason why a team member has been terminated
         meta:
-          masking_policy: analyst_people_sensitive
+          masking_policy: analyst_people_sensitive      
       - name: termination_type
-        description: Categorical variable that indicates whether the termination was voluntary or involuntary.
+        description: Masked. Category that indicates whether the termination was voluntary or involuntary.
         meta:
           masking_policy: analyst_people_sensitive
       - name: exit_impact
-        description: Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
+        description: Masked. Whether the team member's departure has a significant negative impact on the company, its customers, its projects or the team.
         meta:
           masking_policy: analyst_people_sensitive
       - name: is_current
@@ -10895,7 +10903,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single

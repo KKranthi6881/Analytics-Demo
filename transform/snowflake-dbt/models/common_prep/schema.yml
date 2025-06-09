@@ -2984,7 +2984,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -3546,7 +3548,7 @@ models:
       - name: recorded_hours
         description: How many hours were recorded as OOO for this event.
       - name: absence_status
-        description: The team member's absence status.
+        description: Masked. The team member's absence status.
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_day_length
@@ -3556,7 +3558,6 @@ models:
       - name: pto_type_name
         meta:
           masking_policy: analyst_people_sensitive
-
 
   - name: prep_crm_case_history
     description: '{{ doc("prep_crm_case_history") }}'
@@ -3676,7 +3677,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single

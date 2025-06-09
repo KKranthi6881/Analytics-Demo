@@ -89,6 +89,7 @@ class SQLGenerate:
             res = "COUNT(DISTINCT gsc_pseudonymized_user_id)"
 
         if metric == "internal_events":
+
             event_details = {} if event is None else event[0]
 
             if event_details.get("name") and not event_details.get("unique"):
@@ -207,6 +208,7 @@ class InternalEventsNamespaceMetrics:
         return res
 
     def get_metric_names_to_keep(self) -> list:
+
         metric_names = self.util.load_from_yml_file(
             self.util.INTERNAL_EVENTS_METRICS_TO_KEEP_FILE
         )

@@ -3351,6 +3351,20 @@ models:
         description: Boolean indicating if the option to hide project limits is enabled.
       - name: include_private_contributions
         description: Boolean indicating if the user includes private project contributions in their public stats.
+      - name: color_mode
+        description: User's preferred color mode setting
+      - name: group_view
+        description: User's preferred view when visiting groups 
+      - name: project_view
+        description: User's preferred initial view when visiting projects
+      - name: dashboard
+        description: User's preferred dashboard layout
+      - name: layout
+        description: User's preferred page layout setting 
+      - name: theme
+        description: User's preferred navigation theme 
+      - name: color_scheme
+        description: User's preferred syntax highlighting theme 
 
 
   - name: dim_ci_runner

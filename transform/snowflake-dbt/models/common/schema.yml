@@ -3351,6 +3351,20 @@ models:
         description: Boolean indicating if the option to hide project limits is enabled.
       - name: include_private_contributions
         description: Boolean indicating if the user includes private project contributions in their public stats.
+      - name: color_mode
+        description: User's preferred color mode setting
+      - name: group_view
+        description: User's preferred view when visiting groups 
+      - name: project_view
+        description: User's preferred initial view when visiting projects
+      - name: dashboard
+        description: User's preferred dashboard layout
+      - name: layout
+        description: User's preferred page layout setting 
+      - name: theme
+        description: User's preferred navigation theme 
+      - name: color_scheme
+        description: User's preferred syntax highlighting theme 
 
 
   - name: dim_ci_runner
@@ -7168,25 +7182,6 @@ models:
           - not_null
           - unique
     latest_version: 1
-
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot") }}'
-    columns:
-      - name: crm_opportunity_snapshot_id
-        description: Unique identifier of a crm opportunity in the daily snapshot models
-        data_tests:
-          - not_null
-          - unique
-        tags: [ "tdf"]
-
-  - name: fct_crm_opportunity_7th_day_weekly_snapshot_aggregate
-    description: '{{ doc("fct_crm_opportunity_7th_day_weekly_snapshot_aggregate") }}'
-    tags: [ "tdf"]
-    columns: 
-      - name: opportunity_weekly_snapshot_aggregate_pk
-        data_tests:
-          - not_null
-          - unique
   
   - name: fct_targets_actuals_daily_snapshot 
     description: '{{ doc("fct_targets_actuals_daily_snapshot") }}'

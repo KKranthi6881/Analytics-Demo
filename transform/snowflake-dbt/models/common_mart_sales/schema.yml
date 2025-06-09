@@ -206,16 +206,6 @@ models:
           - not_null
           - unique
 
-  - name: rpt_targets_actuals_multi_grain
-    description: >
-      This report table consolidates data:
-      - At the opportunity level for the current quarter  
-      - Aggregate data on a weekly basis for previous quarters 
-      - Targets 
-      It serves as a singular source for creating pipeline visualizations in Tableau, 
-      offering a comprehensive view across different timeframes. This report is a multi
-      grain table, since the data is at 3 different levels of granularity.
-
   - name: rpt_final_bookings
     description: >
       The Pipeline data model (mart_crm_opportunity_7th_day_weekly_snapshot) is designed to 

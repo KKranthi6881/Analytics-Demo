@@ -33,7 +33,6 @@ def get_zip_agreements(table_name: str, vendors_list: list) -> list:
 def get_zip_vendor_id_from_requests(
     start_epoch: int, end_epoch: int, table_name: str
 ) -> list:
-
     """
     Get vendor information from the Zip API using request IDs.
     """

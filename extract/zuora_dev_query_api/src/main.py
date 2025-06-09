@@ -43,7 +43,11 @@ def fetch_data_query_upload(
     """
     job_id = zq.request_data_query_data(query_string)
     df = zq.get_data_query_file(job_id)
-    schema = ("ZUORA_QUERY_API_SANDBOX") if env["instance"] == "10000796" else ("ZUORA_QUERY_API_SANDBOX_10000719")
+    schema = (
+        ("ZUORA_QUERY_API_SANDBOX")
+        if env["instance"] == "10000796"
+        else ("ZUORA_QUERY_API_SANDBOX_10000719")
+    )
     dataframe_uploader(
         df,
         zq.snowflake_engine,

@@ -111,7 +111,6 @@ def upload_payload_to_snowflake(
 
 
 def get_response(params, page, table_name) -> Any:
-
     """
     Get response from the Zip API.
     """

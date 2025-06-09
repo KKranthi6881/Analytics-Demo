@@ -178,7 +178,6 @@ def extract_mailgun_events(
                     break
             info(f"....DOMAIN: {domain}, ITEMS: {len(items)}")
             if items:
-
                 first_timestamp = items[0].get("timestamp")
                 str_stamp = datetime.datetime.fromtimestamp(first_timestamp).strftime(
                     "%d-%m-%Y %H:%M:%S.%f"
@@ -305,7 +304,6 @@ def load_event_logs(event: str, full_refresh: bool = False):
 
 
 if __name__ == "__main__":
-
     basicConfig(stream=sys.stdout, level=20)
     info("Start.")
     Fire({"load_event_logs": load_event_logs})

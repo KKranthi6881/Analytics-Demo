@@ -391,7 +391,6 @@ class DataClassification:
         res = []
 
         for row in mnpi_data:
-
             include = self.get_mnpi_scope(scope_type="include", row=row)
             exclude = self.get_mnpi_scope(scope_type="exclude", row=row)
 

@@ -14,7 +14,8 @@
     ('bdg_crm_opportunity_contact_role','bdg_crm_opportunity_contact_role'),
     ('dim_date', 'dim_date'),
     ('dim_sales_dev_user_hierarchy', 'dim_sales_dev_user_hierarchy'),
-    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score')
+    ('wk_marketo_activity_change_score', 'wk_marketo_activity_change_score'),
+    ('map_person_territory', 'map_person_territory')
   ]) 
 }},
 
@@ -515,6 +516,9 @@ final AS (
     mart_crm_person.account_demographics_sales_segment                                                     AS person_sales_segment,
     mart_crm_person.account_demographics_sales_segment_grouped                                             AS person_sales_segment_grouped,
     mart_crm_person.account_demographics_geo                                                               AS person_first_geo,
+    map_person_territory.report_geo                                                                        AS report_person_geo, 
+    map_person_territory.report_region                                                                     AS report_person_region,
+    map_person_territory.report_area                                                                       AS report_person_area,
     mart_crm_person.is_mql,
     mart_crm_person.is_first_order_person,
     mart_crm_person.person_first_country,
@@ -736,6 +740,8 @@ final AS (
     activity_snapshot_hierarchy.sales_dev_rep_user_role_level_3                                            AS activity_sales_dev_rep_user_role_level_3
 
   FROM mart_crm_person
+  LEFT JOIN map_person_territory
+    ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN dim_date AS dim_mql_date
     ON mart_crm_person.mql_date_latest_pt = dim_mql_date.date_day
   LEFT JOIN dim_date AS mql_date_first
@@ -778,6 +784,9 @@ final AS (
     NULL                                                           AS person_sales_segment,
     NULL                                                           AS person_sales_segment_grouped,
     NULL                                                           AS person_first_geo,
+    NULL                                                           AS report_person_geo,
+    NULL                                                           AS report_person_region,
+    NULL                                                           AS report_person_area,
     NULL                                                           AS is_mql,
     NULL                                                           AS is_first_order_person,
     NULL                                                           AS person_first_country,

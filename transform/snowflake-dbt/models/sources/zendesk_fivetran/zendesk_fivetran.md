@@ -37,3 +37,15 @@ This table contains information about ticket tags in Zendesk.
 {% docs zendesk_fivetran_user_source %}
 This table contains information about users in Zendesk.
 {% enddocs %}
+
+{% docs zendesk_fivetran_schedule_source %}
+Table containing schedule information
+{% enddocs %}
+
+{% docs zendesk_fivetran_schedule_holiday_source %}
+Table containing holiday information for schedules
+{% enddocs %}
+
+{% docs zendesk_fivetran_ticket_schedule_source %}
+Table containing the relationship between tickets and schedules
+{% enddocs %}

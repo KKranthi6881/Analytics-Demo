@@ -7,28 +7,6 @@ models:
   - name: rpt_available_to_renew_45th_calendar_day
     description: Snapshot of the daily available to renew model taken on the 45th calendar day after month-end close.
 
-  - name: rpt_available_to_renew_top_monthly_changes
-    description: Report showing the subscriptions which moved into and out of available to renew status by month. Filtered to the top 10 subscriptions by ARR.
-    columns:
-      - name: snapshot_month
-        description: The month of the snapshot date being compared.
-      - name: parent_crm_account_name
-        description: '{{ doc("parent_crm_account_name") }}'
-      - name: subscription_name
-        description: Name applied to the subscription.
-      - name: total_arr
-        description: Annual recurring revenue associated with the subscription.
-      - name: atr_change_flag
-        description: ' {{ doc("atr_change_flag") }} '
-      - name: renewal_month
-      - name: fiscal_quarter_name_fy
-      - name: dim_subscription_id
-      - name: dim_crm_opportunity_id
-      - name: product_tier_name
-      - name: subscription_start_month
-      - name: subscription_end_month
-      - name: multi_year_booking_subscription_end_month
-
   - name: rpt_retention_future_parent_account
     description: Report table to support Net Dollar Retention analysis at the ultimate_parent_account level using the following year's parent account. This model is built on top of rpt_delta_arr_parent_month_8th_calendar_day. We have added report_retention_fiscal_quarter_name_fy and report_retention_fiscal_year as columns that allow seamless data filtering in Tableau. Teport_retention_fiscal_quarter_name_fy will populate a value in every row where retention_month is the third month of the quarter - except in the current quarter, where it will populate the current month. Report_retention_fiscal_year similarly will populate only for the last month of the year, except in the current year where it will populate a value only for rows where the retention_month is the current month. The non-report fields will only populate values for the third month of the quarter / last month of the year, which does not account for the live data that is accessible in the current month of the year.
     columns:

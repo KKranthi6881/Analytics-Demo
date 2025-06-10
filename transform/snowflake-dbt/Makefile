@@ -13,10 +13,10 @@ DBT_MODELS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep -v 'macr
 DBT_MACROS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep 'macros/.*\.sql' | xargs -n1 basename | sed -E "s/(.sql)//g" | paste -sd " " - )
 DBT_MACRO_DEPENDENT_MODELS:=$(shell for macro in $(DBT_MACROS_CHANGED); do grep -r "$$macro" --include="*.sql" --include="*.py" models/ | sed -E 's/.*models\/.*\/([^\/]+)\.(sql|py).*/\1/'; done | sort -u)
 
-DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDENT_MODELS)" | tr ' ' '\n' | sort -u)
+DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDENT_MODELS)" | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs)
 
-DBT_MODELS_DOWNSTREAM:=$(shell echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -)
-DBT_MODELS_UPSTREAM:=$(shell echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | sed 's/^/+/' | paste -sd "," -)
+DBT_MODELS_DOWNSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -; else echo ""; fi)
+DBT_MODELS_UPSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | sed 's/^/+/' | paste -sd "," -; else echo ""; fi)
 
 DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_MODELS_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_MODELS_UPSTREAM)\""; fi)
 DBT_MODELS_COMBINED:=$(shell if [ ! -z "$(DBT_MODELS_DOWNSTREAM)" ]; then echo "$(DBT_MODELS_DOWNSTREAM)"; else echo ""; fi)

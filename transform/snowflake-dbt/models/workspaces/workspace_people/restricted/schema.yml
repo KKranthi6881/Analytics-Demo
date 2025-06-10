@@ -327,4 +327,15 @@ models:
       - name: question
       - name: rating_description
       - name: rating_value
+  - name: rpt_current_hierarchy_filter
+    columns:
+      - name: team_id
+      - name: level
+      - name: level_team_id
+      - name: level_team_code
+      - name: level_team_manager_name
+      - name: level_team_manager_employee_id
+      - name: level_team_name
+      - name: level_is_team_active
+      
       

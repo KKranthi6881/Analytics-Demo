@@ -18,9 +18,10 @@ DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDE
 DBT_MODELS_DOWNSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -; else echo ""; fi)
 DBT_MODELS_UPSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | sed 's/^/+/' | paste -sd "," -; else echo ""; fi)
 
+DBT_MODELS_OPERATORS = $(addprefix $(UPSTREAM),$(addsuffix $(DOWNSTREAM),$(DBT_ALL_AFFECTED_MODELS)))
+
 DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_MODELS_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_MODELS_UPSTREAM)\""; fi)
-DBT_MODELS_COMBINED:=$(shell if [ ! -z "$(DBT_MODELS_DOWNSTREAM)" ]; then echo "$(DBT_MODELS_DOWNSTREAM)"; else echo ""; fi)
-DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_MODELS_COMBINED)"; else echo "--selector contiguous_list"; fi)
+DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_MODELS_OPERATORS)"; else echo "--selector contiguous_list"; fi)
 DBT_DEV_FAIL_FAST= $$(if [ -z "$(FAIL_FAST)" ]; then echo "--fail-fast"; fi)
 DBT_DEV_EXCLUDE= $$(if [ ! -z "$(EXCLUDE)" ]; then echo "--exclude $(EXCLUDE)"; fi)
 DBT_DEV_FULL_REFRESH=$$(if [ ! -z "$(FULL_REFRESH)" ]; then echo "--full-refresh"; fi)
@@ -46,7 +47,7 @@ DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SE
 DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
 DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
-DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_MODELS_COMBINED) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
+DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_MODELS_OPERATORS) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
 
 SQLFLUFF_COMMAND= sqlfluff $(SQLFLUFF_DEV_COMMAND) $(SQLFLUFF_DEV_MODELS) $(SQLFLUFF_DEV_CONFIG)
 
@@ -58,7 +59,7 @@ debug:
 	@echo "DBT_ALL_AFFECTED_MODELS: $(DBT_ALL_AFFECTED_MODELS)"
 	@echo "DBT_MODELS_DOWNSTREAM: $(DBT_MODELS_DOWNSTREAM)"
 	@echo "DBT_MODELS_UPSTREAM: $(DBT_MODELS_UPSTREAM)"
-	@echo "DBT_MODELS_COMBINED: $(DBT_MODELS_COMBINED)"
+	@echo "DBT_MODELS_OPERATORS: $(DBT_MODELS_OPERATORS)"
 	@echo "DBT_DEV_SELECTION: $(DBT_DEV_SELECTION)"
 	@echo "DBT_CONTIG_VARS: $(DBT_CONTIG_VARS)"
 

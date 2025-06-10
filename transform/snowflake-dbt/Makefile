@@ -1,4 +1,3 @@
-
 # General Variables
 DBT_REFERENCE= "curl http://dbt.gitlabdata.com/manifest.json -o reference_state/manifest.json"
 GIT_BRANCH_BASE = $$(git merge-base --fork-point origin/master)
@@ -8,27 +7,20 @@ CI_CHANGES:=$(shell git diff --name-only $$CI_MERGE_REQUEST_DIFF_BASE_SHA)
 
 ## Command Variables
 GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else echo "$(DEV_LOCAL_CHANGES)"; fi)
-DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_DEV_CHANGES_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_DEV_CHANGES_UPSTREAM)\""; fi)
-DBT_DEV_CHANGES=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep '\.sql\|\.csv\|models/.*\.py' | xargs -n1 basename | sed -E "s/(.sql|.csv|.py)//g" )
-DBT_DEV_CHANGES_OPERATORS = $(addprefix $(UPSTREAM),$(addsuffix $(DOWNSTREAM),$(DBT_DEV_CHANGES)))
-DBT_DEV_CHANGES_DOWNSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
-| xargs -n1 \
-| grep '\.sql\|\.csv\|models/.*\.py' \
-| xargs -n1 basename \
-| sed -E "s/(.sql|.csv|.py)/+/g" \
-| tr '\n' ',' \
-| sed "s/\(.*\),/\1/g")
-DBT_DEV_CHANGES_UPSTREAM=$(shell echo $(GIT_CHANGES_ROOT) \
-| xargs -n1 \
-| grep '\.sql\|\.csv\|models/.*\.py' \
-| xargs -n1 basename \
-| sed "s/^/+/g" \
-| sed -E "s/(.sql|.csv|.py)//g" \
-| tr '\n' ',' \
-| sed "s/\(.*\),/\1/g")
 
+# Changed files by type
+DBT_MODELS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep -v 'macros/' | grep '\.sql\|\.csv\|models/.*\.py' | xargs -n1 basename | sed -E "s/(.sql|.csv|.py)//g" )
+DBT_MACROS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep 'macros/.*\.sql' | xargs -n1 basename | sed -E "s/(.sql)//g" | paste -sd " " - )
+DBT_MACRO_DEPENDENT_MODELS:=$(shell for macro in $(DBT_MACROS_CHANGED); do grep -r "$$macro" --include="*.sql" --include="*.py" models/ | sed -E 's/.*models\/.*\/([^\/]+)\.(sql|py).*/\1/'; done | sort -u)
 
-DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_DEV_CHANGES_OPERATORS)"; else echo "--selector contiguous_list"; fi)
+DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDENT_MODELS)" | tr ' ' '\n' | sort -u)
+
+DBT_MODELS_DOWNSTREAM:=$(shell echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -)
+DBT_MODELS_UPSTREAM:=$(shell echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | sed 's/^/+/' | paste -sd "," -)
+
+DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_MODELS_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_MODELS_UPSTREAM)\""; fi)
+DBT_MODELS_COMBINED:=$(shell if [ ! -z "$(DBT_MODELS_DOWNSTREAM)" ]; then echo "$(DBT_MODELS_DOWNSTREAM)"; else echo ""; fi)
+DBT_DEV_SELECTION=$$(if [ ! -z "$(SELECTION)" ] ; then echo "--select $(SELECTION)"; elif [ ! -z "$(CONTIGUOUS)" ] ; then echo "--select $(DBT_MODELS_COMBINED)"; else echo "--selector contiguous_list"; fi)
 DBT_DEV_FAIL_FAST= $$(if [ -z "$(FAIL_FAST)" ]; then echo "--fail-fast"; fi)
 DBT_DEV_EXCLUDE= $$(if [ ! -z "$(EXCLUDE)" ]; then echo "--exclude $(EXCLUDE)"; fi)
 DBT_DEV_FULL_REFRESH=$$(if [ ! -z "$(FULL_REFRESH)" ]; then echo "--full-refresh"; fi)
@@ -54,11 +46,21 @@ DBT_DEV_BUILD_CHANGES_CLONE_COMMAND= dbt $(DBT_DEV_FAIL_FAST) clone $(DBT_DEV_SE
 DBT_DEV_BUILD_CHANGES_BUILD_COMMAND= dbt $(DBT_DEV_FAIL_FAST) build $(DBT_DEV_SELECTION) $(DBT_DEV_EXCLUDE) $(DBT_DEV_TARGET) $(DBT_DEV_FULL_REFRESH) --defer $(DBT_DEV_STATE)  $(DBT_DEV_VARS)
 
 DBT_DEV_SAFE_CHECK_COMMAND= dbt --quiet list --selector unsafe_models --resource-type model $(DBT_DEV_TARGET) --output json > safe_models.json 
-DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_DEV_CHANGES_OPERATORS) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
-
+DBT_UPSTREAM_CHECK_COMMAND = dbt --quiet list --select $(DBT_MODELS_COMBINED) $(DBT_DEV_TARGET) --resource-type=model --output json > upstream_models.json 
 
 SQLFLUFF_COMMAND= sqlfluff $(SQLFLUFF_DEV_COMMAND) $(SQLFLUFF_DEV_MODELS) $(SQLFLUFF_DEV_CONFIG)
 
+debug:
+	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
+	@echo "DBT_MODELS_CHANGED: $(DBT_MODELS_CHANGED)"
+	@echo "DBT_MACROS_CHANGED: $(DBT_MACROS_CHANGED)"
+	@echo "DBT_MACRO_DEPENDENT_MODELS: $(DBT_MACRO_DEPENDENT_MODELS)"
+	@echo "DBT_ALL_AFFECTED_MODELS: $(DBT_ALL_AFFECTED_MODELS)"
+	@echo "DBT_MODELS_DOWNSTREAM: $(DBT_MODELS_DOWNSTREAM)"
+	@echo "DBT_MODELS_UPSTREAM: $(DBT_MODELS_UPSTREAM)"
+	@echo "DBT_MODELS_COMBINED: $(DBT_MODELS_COMBINED)"
+	@echo "DBT_DEV_SELECTION: $(DBT_DEV_SELECTION)"
+	@echo "DBT_CONTIG_VARS: $(DBT_CONTIG_VARS)"
 
 help:
 	@echo "\n \
@@ -133,5 +135,3 @@ run-grants:
 	@echo granting to roles: $(GRANT_TO_ROLES)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prep --role $(role) --file upstream_models.json;)
 	@$(foreach role,$(GRANT_TO_ROLES), python3 ../../orchestration/manage_snowflake.py grant_clones --database prod --role $(role) --file upstream_models.json;)
-
-	

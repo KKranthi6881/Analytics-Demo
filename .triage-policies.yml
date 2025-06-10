@@ -153,7 +153,8 @@ resource_rules:
             
             # Check if any of the warning labels are present
             has_warning_label = issue_labels.include?('clean-up::warning') || 
-                                issue_labels.include?('clean-up::14day_warning')
+                                issue_labels.include?('clean-up::14day_warning') || 
+                                issue_labels.include?('clean-up::close')
             
             # Dynamically find all scoped labels
             team_labels = issue_labels.select { |label| label.start_with?('team::') }
@@ -176,6 +177,7 @@ resource_rules:
           remove_labels:
             - clean-up::warning
             - clean-up::14day_warning
+            - clean-up::close
             - Needs Triage
 
       - name: Reapply warning to reopened issues
@@ -222,3 +224,99 @@ resource_rules:
             - At least one `workflow::` label  
 
             If you are unsure which labels to add, you can apply the `clean-up::review` label to request a manual review by the triage team. This issue will be closed automatically in 30 days unless the labels are added.
+            
+      # 1-Year Inactivity Warning
+      - name: Flag issues inactive for over 1 year
+        conditions:
+          state: opened
+          date:
+            attribute: updated_at
+            condition: older_than
+            interval_type: days
+            interval: 365
+          forbidden_labels:
+            - Documentation
+            - Discussion
+            - stale::exempt
+            - stale::warning
+            - stale::7day_warning
+            - stale::closed
+        actions:
+          comment: |
+            This issue has been inactive for over 1 year with no updates.
+            
+            **Required action:** If this issue is still relevant, please:
+            1. Add a comment with a current status update
+            2. Remove the `stale::warning` label manually
+            
+            If no action is taken within 7 days, a final reminder will be posted.
+            
+            If this issue should remain open long-term despite inactivity, please add the `stale::exempt` label instead.
+          labels:
+            - stale::warning
+
+      - name: Add 7-day reminder to stale issues
+        conditions:
+          state: opened
+          labels:
+            - stale::warning
+          forbidden_labels:
+            - stale::exempt
+            - stale::7day_warning
+            - stale::closed
+          date:
+            attribute: updated_at
+            condition: older_than
+            interval_type: days
+            interval: 7
+        actions:
+          comment: |
+            It has been 7 days since we requested a status update on this issue.
+            
+            **Final reminder:** This issue will be closed in 7 days unless:
+            1. You add a comment with a current status update
+            2. You remove the `stale::7day_warning` label manually
+            
+            If this issue should remain open despite inactivity, please add the `stale::exempt` label.
+          labels:
+            - stale::7day_warning
+          remove_labels:
+            - stale::warning
+        
+      - name: Close stale issues after 14 days of inactivity
+        conditions:
+          state: opened
+          labels:
+            - stale::7day_warning
+          forbidden_labels:
+            - stale::exempt
+            - stale::closed
+          date:
+            attribute: updated_at
+            condition: older_than
+            interval_type: days
+            interval: 7
+        actions:
+          comment: |
+            This issue has been automatically closed because it has been inactive for over 1 year,
+            and no action was taken after multiple notifications.
+            
+            If this issue is still relevant, please feel free to reopen it with an update on its current status.
+            
+            If this issue should remain open despite inactivity, you can reopen it and add the `stale::exempt` label to prevent future automatic closures.
+          labels:
+            - stale::closed
+          remove_labels:
+            - stale::7day_warning
+          status: close
+
+      - name: Clean up reopened stale issues
+        conditions:
+          state: opened
+          labels:
+            - stale::closed
+          forbidden_labels:
+            - stale::exempt
+        actions:
+          remove_labels:
+            - stale::closed

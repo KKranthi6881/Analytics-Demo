@@ -60,6 +60,7 @@ final AS (
     -- Foreign Keys
     prep_crm_opportunity.dim_crm_opportunity_id,    
     prep_crm_opportunity.merged_opportunity_id                                          AS merged_crm_opportunity_id,
+    prep_crm_opportunity.merged_opportunity_id,
     prep_crm_opportunity.dim_parent_crm_opportunity_id,
     prep_crm_opportunity.duplicate_opportunity_id,
     prep_crm_opportunity.dim_crm_account_id,
@@ -73,6 +74,7 @@ final AS (
     prep_crm_opportunity.ssp_id,
     prep_crm_opportunity.ga_client_id,
     prep_crm_opportunity.dim_crm_current_account_set_hierarchy_sk,
+    prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk,
     prep_crm_opportunity.contract_reset_opportunity_id,
     prep_crm_opportunity.invoice_number,                                                                                                                                                                                                                                       
     {{ get_keyed_nulls('prep_sales_qualified_source.dim_sales_qualified_source_id') }}   AS dim_sales_qualified_source_id,
@@ -151,6 +153,24 @@ final AS (
     IFF(close_fiscal_year < dim_date.current_fiscal_year,
         dim_crm_account_user_role_level_5_id, dim_crm_opp_owner_role_level_5_id)               AS dim_crm_current_account_set_role_level_5_id,
 
+    --live fields
+    prep_crm_opportunity.sales_qualified_source,
+    prep_crm_opportunity.sales_qualified_source_live,
+    prep_crm_opportunity.sales_qualified_source_grouped,
+    prep_crm_opportunity.sales_qualified_source_grouped_live,
+    prep_crm_opportunity.is_edu_oss_live,
+    prep_crm_opportunity.opportunity_category_live,
+    prep_crm_opportunity.is_jihu_account_live,
+    prep_crm_opportunity.deal_path,
+    prep_crm_opportunity.deal_path_live,
+    prep_crm_opportunity.parent_crm_account_geo_live,
+    prep_crm_opportunity.order_type,
+    prep_crm_opportunity.order_type_live,
+    prep_crm_opportunity.order_type_grouped,
+    prep_crm_opportunity.order_type_grouped_live,
+    prep_crm_opportunity.subscription_type,
+    prep_crm_opportunity.close_fiscal_quarter_name_live,
+
     -- Key Process Dates
     prep_crm_opportunity.created_date_id,
     prep_crm_opportunity.created_date,
@@ -174,6 +194,10 @@ final AS (
     prep_crm_opportunity.stage_name_4plus,
     prep_crm_opportunity.stage_category,
 
+    prep_crm_opportunity.is_stage_1_plus,
+    prep_crm_opportunity.is_stage_3_plus,
+    prep_crm_opportunity.is_stage_4_plus,
+
     -- Stage Progression Dates
     prep_crm_opportunity.stage_0_pending_acceptance_date_id,
     prep_crm_opportunity.stage_1_discovery_date_id,
@@ -184,6 +208,11 @@ final AS (
     prep_crm_opportunity.stage_6_awaiting_signature_date_id,
     prep_crm_opportunity.stage_6_closed_won_date_id,
     prep_crm_opportunity.stage_6_closed_lost_date_id,
+
+    prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.created_fiscal_quarter_date,
+    prep_crm_opportunity.arr_created_fiscal_quarter_date,
+
 
     -- Stage Duration Metrics
     prep_crm_opportunity.days_in_0_pending_acceptance,
@@ -269,6 +298,39 @@ final AS (
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.created_in_snapshot_quarter_net_arr,
     prep_crm_opportunity.created_in_snapshot_quarter_deal_count,
+    prep_crm_opportunity.booked_ps_value_in_snapshot_quarter,
+
+    -- First order
+    prep_crm_opportunity.first_order_open_1plus_saos,
+    prep_crm_opportunity.first_order_open_3plus_saos,
+    prep_crm_opportunity.first_order_open_4plus_saos,
+    prep_crm_opportunity.first_order_saos_generated,
+    prep_crm_opportunity.first_order_booked_deals,
+    prep_crm_opportunity.first_order_open_1plus_pipeline,
+    prep_crm_opportunity.first_order_open_3plus_pipeline,
+    prep_crm_opportunity.first_order_open_4plus_pipeline,
+    prep_crm_opportunity.first_order_pipeline_generated,
+    prep_crm_opportunity.first_order_bookings,
+    prep_crm_opportunity.first_order_closed_deals,
+    prep_crm_opportunity.first_order_closed_opps,
+    prep_crm_opportunity.first_order_closed_won_opps,
+    prep_crm_opportunity.first_order_closed_net_arr,
+
+    -- First order in snapshot quarter
+    prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_saos_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_booked_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_1plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_won_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_net_arr_in_snapshot_quarter,
 
     -- Deal & Logo Counts
     prep_crm_opportunity.new_logo_count,
@@ -294,6 +356,8 @@ final AS (
     -- Incremental AND Ratio Metrics
     prep_crm_opportunity.incremental_acv                                                                    AS iacv,
     prep_crm_opportunity.net_incremental_acv                                                                AS net_iacv,
+    prep_crm_opportunity.incremental_acv, -- adding unaliased fields for some reports
+    prep_crm_opportunity.net_incremental_acv, -- adding unaliased fields for some reports
     prep_crm_opportunity.opportunity_based_iacv_to_net_arr_ratio,
     prep_crm_opportunity.segment_order_type_iacv_to_net_arr_ratio,
     prep_crm_opportunity.calculated_from_ratio_net_arr,
@@ -315,7 +379,10 @@ final AS (
     prep_crm_opportunity.override_arr_basis_clari,  
 
     -- Other
-    prep_crm_opportunity.potential_seat_count
+    prep_crm_opportunity.potential_seat_count,
+    prep_crm_opportunity.edu_services_value,
+    prep_crm_opportunity.investment_services_value,
+    prep_crm_opportunity.probability
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_sales_qualified_source

@@ -63,7 +63,7 @@
      dim_project.project_path,
      dim_namespace.namespace_is_internal,
      dim_namespace.gitlab_plan_title                                   AS ultimate_parent_plan_title,
-     dim_ci_build.scheduling_type,
+     IFF(scheduling_type = 1, TRUE, FALSE)                             AS is_dag_pipeline,
      CASE 
        WHEN dim_ci_pipeline.ref LIKE '%/merge' 
          AND dim_ci_pipeline.ci_pipeline_source = 'merge_request_event'
@@ -73,8 +73,6 @@
          THEN 'merge_train'
        WHEN dim_ci_pipeline.ci_pipeline_source = 'merge_request_event'
          THEN 'detached_merge_request'
-       WHEN dim_ci_build.scheduling_type = 1
-         THEN 'dag_pipeline'
        ELSE dim_ci_pipeline.ci_pipeline_source 
      END                                                                AS ci_pipeline_source
 

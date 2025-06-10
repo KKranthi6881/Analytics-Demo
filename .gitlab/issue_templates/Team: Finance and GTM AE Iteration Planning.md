@@ -11,9 +11,7 @@ How many days do you plan on working next iteration? We want this to be transpar
 | @chrissharp |              |                                                         |
 | @j_kim      |              |                                                         |
 | @dantenel   |              |                                                         |
-| @annie-analyst |           |                                                         |
-| @annapiaseczna |           |                                                         |
-| @csnehansh  |              |                                                         |    
+| @annapiaseczna |           |                                                         |    
 
 # Capacity
 
@@ -24,9 +22,7 @@ How many points do you expect to complete next iteration? Use the above section 
 | @chrissharp |                |       |
 | @j_kim      |                |       |
 | @dantenel   |                |       |
-| @annie-analyst |             |       |
-| @annapiaseczna |             |       |
-| @csnehansh  |                |       |    
+| @annapiaseczna |             |       |    
 
 # Open Issues
 
@@ -75,11 +71,10 @@ Do you have any personal development time planned in the next iteration? Remembe
 | @chrissharp |        |       |
 | @j_kim      |        |       |
 | @dantenel   |        |       |
-| @annie-analyst |        |       |
-| @annapiaseczna |        |       |
-| @csnehansh  |              |                 |    
+| @annapiaseczna |     |    | 
 
 
 Please leave any questions, comments, or concerns in the comments.
 
 /label ~"AE Sub Team::GTM" ~"AE Sub Team::Finance" ~"Iteration Planning"
+/assign @chrissharp @j_kim @dantenel @annapiaseczna @iweeks

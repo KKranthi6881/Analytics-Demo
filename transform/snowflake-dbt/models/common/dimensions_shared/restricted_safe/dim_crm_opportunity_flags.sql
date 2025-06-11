@@ -65,6 +65,12 @@ WITH prep_crm_opportunity AS (
       is_eligible_age_analysis,
       is_eligible_churn_contraction,
 
+      -- Deal related
+      is_sdr_sao,
+      is_net_arr_pipeline_created_snapshot,
+      is_swing_deal,
+      is_net_most_likely_opportunity,
+
       -- Competitor Flags
       competitors_other_flag,
       competitors_gitlab_core_flag,

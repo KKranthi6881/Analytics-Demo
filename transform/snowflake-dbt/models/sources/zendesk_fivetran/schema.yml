@@ -37,3 +37,12 @@ models:
       data_tests:
       - not_null
       - unique
+
+  - name: zendesk_fivetran_schedule_source
+    description: '{{ doc("zendesk_fivetran_schedule_source") }}'
+  
+  - name: zendesk_fivetran_schedule_holiday_source
+    description: '{{ doc("zendesk_fivetran_schedule_holiday_source") }}'
+    
+  - name: zendesk_fivetran_ticket_schedule_source
+    description: '{{ doc("zendesk_fivetran_ticket_schedule_source") }}'

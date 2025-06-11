@@ -315,7 +315,8 @@ final AS (
     prep_crm_opportunity.override_arr_basis_clari,  
 
     -- Other
-    prep_crm_opportunity.potential_seat_count
+    prep_crm_opportunity.potential_seat_count,
+    prep_crm_opportunity.booked_ps_value
 
   FROM prep_crm_opportunity
   LEFT JOIN prep_sales_qualified_source

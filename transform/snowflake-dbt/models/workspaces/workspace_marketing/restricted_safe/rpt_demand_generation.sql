@@ -44,18 +44,40 @@
     AND date_day BETWEEN '2023-01-31' AND LEAST(CURRENT_DATE - 1,current_first_day_of_fiscal_quarter)
 )
 
--- , rpt_sales_dev_activity_worked AS (
---   -- This isn't ideal, but our worked logic is on this report right now.
---   -- This CTE gets the worked state of people who have been worked to join to the final CTE below.
---   SELECT
---     worked_mql_person_id,
---     max(last_worked_by_date) as last_worked_by_date
---   FROM
---     rpt_sales_dev_activity
---   WHERE
---     worked_mql_person_id IS NOT NULL
---   GROUP BY ALL
--- )
+, single_row_date_helper AS (
+  -- joined on the last CTE as a cross join so every row has this field.
+  SELECT
+  current_day_of_fiscal_quarter_normalised - 1,
+  FROM dim_date
+  WHERE
+  day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised
+)
+
+, previous_quarter_date AS (
+  SELECT
+    fiscal_quarter_name_fy,
+    current_fiscal_quarter_name_fy,
+    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS previous_fiscal_quarter_name_fy,
+    LAG(fiscal_quarter_name_fy, 4) OVER (ORDER BY date_day) AS previous_fiscal_year_quarter_name_fy,
+  FROM common.dim_date
+  WHERE is_third_business_day_of_fiscal_quarter
+    AND date_day <= CURRENT_DATE
+    AND fiscal_year >= 2021
+    QUALIFY fiscal_year > 2022
+)
+
+, rpt_sales_dev_activity_worked AS (
+  -- This isn't ideal, but our worked logic is on this report right now.
+  -- This CTE gets the worked state of people who have been worked to join to the final CTE below.
+  SELECT
+    worked_mql_person_id,
+    max(last_worked_by_date) as last_worked_by_date
+  FROM
+    rpt_sales_dev_activity
+  WHERE
+    worked_mql_person_id IS NOT NULL
+  GROUP BY ALL
+)
 
 , mart_crm_opportunity_daily_snapshot_filtered AS (
   SELECT 
@@ -497,17 +519,23 @@
     mart_crm_person.person_score,
 
     -- Inquiry Date
-    inq_date.fiscal_quarter_name_fy           AS inq_fiscal_quarter_name,
-    inq_date.day_of_fiscal_quarter_normalised AS inq_day_of_fiscal_quarter_normalised,
-    inq_date.day_of_fiscal_year_normalised    AS inq_day_of_fiscal_year_normalised,
+    inq_date.fiscal_quarter_name_fy                               AS inq_fiscal_quarter_name,
+    inq_date.day_of_fiscal_quarter_normalised                     AS inq_day_of_fiscal_quarter_normalised,
+    inq_date.day_of_fiscal_year_normalised                        AS inq_day_of_fiscal_year_normalised,
+    previous_inq_date.previous_fiscal_quarter_name_fy             AS inq_previous_fiscal_quarter_name,
+    previous_inq_date.previous_fiscal_year_quarter_name_fy        AS inq_previous_fiscal_year_quarter_name,
     -- MQL Dates
-    mql_date.fiscal_quarter_name_fy           AS mql_fiscal_quarter_name,
-    mql_date.day_of_fiscal_quarter_normalised AS mql_day_of_fiscal_quarter_normalised,
-    mql_date.day_of_fiscal_year_normalised    AS mql_day_of_fiscal_year_normalised,
+    mql_date.fiscal_quarter_name_fy                               AS mql_fiscal_quarter_name,
+    mql_date.day_of_fiscal_quarter_normalised                     AS mql_day_of_fiscal_quarter_normalised,
+    mql_date.day_of_fiscal_year_normalised                        AS mql_day_of_fiscal_year_normalised,
+    previous_mql_date.previous_fiscal_quarter_name_fy             AS mql_previous_fiscal_quarter_name,
+    previous_mql_date.previous_fiscal_year_quarter_name_fy        AS mql_previous_fiscal_year_quarter_name,
     -- Touchpoints Dates
-    touchpoint_date.fiscal_quarter_name_fy           AS touchpoint_fiscal_quarter_name,
-    touchpoint_date.day_of_fiscal_quarter_normalised AS touchpoint_day_of_fiscal_quarter_normalised,
-    touchpoint_date.day_of_fiscal_year_normalised    AS touchpoint_day_of_fiscal_year_normalised,
+    touchpoint_date.fiscal_quarter_name_fy                        AS touchpoint_fiscal_quarter_name,
+    touchpoint_date.day_of_fiscal_quarter_normalised              AS touchpoint_day_of_fiscal_quarter_normalised,
+    touchpoint_date.day_of_fiscal_year_normalised                 AS touchpoint_day_of_fiscal_year_normalised,
+    previous_touchpoint_date.previous_fiscal_quarter_name_fy      AS touchpoint_previous_fiscal_quarter_name,
+    previous_touchpoint_date.previous_fiscal_year_quarter_name_fy AS touchpoint_previous_fiscal_year_quarter_name,
 
     touchpoint_base.dim_campaign_id,
     touchpoint_base.dim_crm_touchpoint_id,
@@ -579,18 +607,28 @@
   FROM mart_crm_person
   LEFT JOIN map_person_territory
     ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
+  
   LEFT JOIN dim_date mql_date
     ON mart_crm_person.mql_date_first_pt = mql_date.date_day
+  LEFT JOIN previous_quarter_date previous_mql_date
+    ON previous_mql_date.fiscal_quarter_name_fy = mql_date.fiscal_quarter_name_fy
+  
   LEFT JOIN dim_date inq_date
     ON mart_crm_person.inquiry_date_pt = inq_date.date_day
+  LEFT JOIN previous_quarter_date previous_inq_date
+    ON previous_inq_date.fiscal_quarter_name_fy = inq_date.fiscal_quarter_name_fy
+  
   FULL OUTER JOIN touchpoint_base
     ON mart_crm_person.dim_crm_person_id = touchpoint_base.dim_crm_person_id
     AND
     -- Filter to reduce data source size to be accurate from FY24+ 
     (mart_crm_person.inquiry_date_pt >= {{ min_date }} OR 
     mart_crm_person.mql_date_first_pt >= {{ min_date }} )
+  
   LEFT JOIN dim_date touchpoint_date
     ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
+  LEFT JOIN previous_quarter_date previous_touchpoint_date
+    ON previous_touchpoint_date.fiscal_quarter_name_fy = touchpoint_date.fiscal_quarter_name_fy
 )
 
 , final AS (
@@ -717,18 +755,25 @@
     person_touchpoint_combined.inq_fiscal_quarter_name,
     person_touchpoint_combined.inq_day_of_fiscal_quarter_normalised,
     person_touchpoint_combined.inq_day_of_fiscal_year_normalised,
+    person_touchpoint_combined.inq_previous_fiscal_quarter_name,
+    person_touchpoint_combined.inq_previous_fiscal_year_quarter_name,
     -- MQL date
     person_touchpoint_combined.mql_fiscal_quarter_name,
     person_touchpoint_combined.mql_day_of_fiscal_quarter_normalised,
     person_touchpoint_combined.mql_day_of_fiscal_year_normalised,
+    person_touchpoint_combined.mql_previous_fiscal_quarter_name,
+    person_touchpoint_combined.mql_previous_fiscal_year_quarter,
     -- Touchpoint Date
     person_touchpoint_combined.touchpoint_fiscal_quarter_name,
     person_touchpoint_combined.touchpoint_day_of_fiscal_quarter_normalised,
     person_touchpoint_combined.touchpoint_day_of_fiscal_year_normalised,
+    person_touchpoint_combined.touchpoint_previous_fiscal_quarter_name,
+    person_touchpoint_combined.touchpoint_previous_fiscal_year_quarter_name,
+
 
     -- Worked Date and State
-    -- rpt_sales_dev_activity_worked.worked_mql_person_id,
-    -- rpt_sales_dev_activity_worked.last_worked_by_date,
+    rpt_sales_dev_activity_worked.worked_mql_person_id,
+    rpt_sales_dev_activity_worked.last_worked_by_date,
   
     opportunity_base.dim_crm_opportunity_id,
     opportunity_base.order_type,
@@ -768,7 +813,7 @@
     opportunity_base.pipeline_created_fiscal_year,
     opportunity_base.day_of_fiscal_quarter_normalised AS pipeline_day_of_fiscal_quarter_normalised,
     opportunity_base.day_of_fiscal_year_normalised AS pipeline_day_of_fiscal_year_normalised,
-    opportunity_base.current_day_of_fiscal_quarter_normalised,
+    single_row_date_helper.current_day_of_fiscal_quarter_normalised,
     opportunity_base.report_area, -- to be used for opportunity / sales reporting 
     opportunity_base.report_geo,
     opportunity_base.report_region,
@@ -789,8 +834,9 @@
     ON person_touchpoint_combined.dim_crm_opportunity_id = opportunity_base.dim_crm_opportunity_id
   LEFT JOIN mart_crm_account
     ON IFNULL(opportunity_base.dim_crm_account_id, person_touchpoint_combined.dim_crm_account_id) = mart_crm_account.dim_crm_account_id
-  -- LEFT JOIN rpt_sales_dev_activity_worked
-  --   ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity_worked.worked_mql_person_id
+  LEFT JOIN rpt_sales_dev_activity_worked
+    ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity_worked.worked_mql_person_id
+  CROSS JOIN single_row_date_helper
 )
 
 SELECT *

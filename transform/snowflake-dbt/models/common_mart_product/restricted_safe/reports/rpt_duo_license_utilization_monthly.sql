@@ -222,21 +222,32 @@ final AS (
         combined_duo_info.is_duo_subscription_paid,
         combined_duo_info.is_duo_core_features_enabled,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
-        ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                             AS paid_duo_seats,
-        ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                            AS count_seats_assigned,
-        ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))                                           AS duo_core_license_user_count,
-        ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))                                          AS duo_core_billable_user_count,
-        ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
+        CASE
+            WHEN combined_duo_info.add_on_name = 'GitLab Duo Core'
+                -- Consider Duo Core License Users instead of Base Tier License User, and Duo Seats Count for the Other Duo Add-ons. 
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_license_user_count))
+            ELSE ZEROIFNULL(MAX(combined_duo_info.duo_seats))
+        END                                                                                                      AS paid_duo_seats,
+        CASE
+            WHEN combined_duo_info.add_on_name = 'GitLab Duo Core'
+                -- Consider Duo Core Billable Users for Duo Core, and Seat Assigned Count for the Other Duo Add-ons.
+                THEN ZEROIFNULL(MAX(combined_duo_info.duo_core_billable_user_count))
+            ELSE ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))
+        END                                                                                                      AS count_seats_assigned,
+        CASE
+            WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' 
+            -- For Duo Core records: Only count users where enabled_by_duo_add_on = 'duo_core'
+            -- For other add-on records: Count users but exclude those with enabled_by_duo_add_on != 'duo_core'
+                THEN ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on = 'Duo Core'
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
-                              ELSE NULL END))                                                                    AS duo_active_users,
-        ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on = 'Duo Core'
+                              ELSE NULL END))
+            ELSE ZEROIFNULL(COUNT(DISTINCT CASE WHEN mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
                               THEN mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id 
-                              ELSE NULL END))                                                                    AS duo_core_active_users,
+                              ELSE NULL END))
+        END                                                                                                      AS duo_active_users,
         ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                                 AS pct_usage_seat_utilization,
-        ZEROIFNULL(duo_core_active_users / NULLIF(MAX(combined_duo_info.duo_core_license_user_count), 0))        AS pct_duo_core_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,
         ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                             AS pct_assignment_seat_utilization,
-        ZEROIFNULL(duo_core_billable_user_count / NULLIF(duo_core_license_user_count, 0))                        AS pct_duo_core_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                             AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                               AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,

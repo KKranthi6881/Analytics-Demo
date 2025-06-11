@@ -1340,7 +1340,7 @@ models:
         description: '{{ doc("add_on_type_original") }}'
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q','duo_core']
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core', 'duo_nano']
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: active_user_count

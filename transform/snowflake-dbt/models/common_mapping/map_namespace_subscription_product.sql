@@ -27,6 +27,7 @@ SELECT DISTINCT
   prep_charge_mrr_daily_with_namespace.subscription_version,
   prep_charge_mrr_daily_with_namespace.dim_product_detail_id,
   prep_charge_mrr_daily_with_namespace.charge_type,
+  prep_charge_mrr_daily_with_namespace.is_positive_mrr,
   {{ dbt_utils.generate_surrogate_key
     (
       [

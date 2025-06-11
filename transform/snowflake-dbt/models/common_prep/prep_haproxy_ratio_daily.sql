@@ -33,7 +33,8 @@ haproxy_isp AS (
     date_day,
     'gitlab-production'                                           AS gcp_project_id,
     'Compute Engine'                                              AS gcp_service_description,
-    'Network Egress via Carrier Peering Network - Americas Based' AS gcp_sku_description,  -- specific SKU mapping
+    'Network Egress via Carrier Peering Network - Americas Based' AS gcp_sku_description,
+    NULL                                                          AS plan_name,
     'shared'                                                      AS infra_label,
     NULL                                                          AS env_label,
     NULL                                                          AS runner_label,
@@ -51,7 +52,8 @@ haproxy_inter AS (
     date_day,
     'gitlab-production'                               AS gcp_project_id,
     'Compute Engine'                                  AS gcp_service_description,
-    'Network Inter Zone Egress'                       AS gcp_sku_description, -- specific SKU mapping
+    'Network Inter Zone Egress'                       AS gcp_sku_description,
+    NULL                                              AS plan_name,
     NULL                                              AS infra_label,
     NULL                                              AS env_label,
     NULL                                              AS runner_label,
@@ -66,7 +68,8 @@ haproxy_inter AS (
     date_day,
     'gitlab-production'                               AS gcp_project_id,
     'Compute Engine'                                  AS gcp_service_description,
-    'Network Inter Zone Data Transfer Out'            AS gcp_sku_description, -- specific SKU mapping
+    'Network Inter Zone Data Transfer Out'            AS gcp_sku_description,
+    NULL                                              AS plan_name,
     NULL                                              AS infra_label,
     NULL                                              AS env_label,
     NULL                                              AS runner_label,
@@ -82,7 +85,8 @@ haproxy_inter AS (
     date_day,
     'gitlab-production'                                                      AS gcp_project_id,
     'Compute Engine'                                                         AS gcp_service_description,
-    'Network Data Transfer Out via Carrier Peering Network - Americas Based' AS gcp_sku_description, -- specific SKU mapping
+    'Network Data Transfer Out via Carrier Peering Network - Americas Based' AS gcp_sku_description,
+    NULL                                                                     AS plan_name,
     NULL                                                                     AS infra_label,
     NULL                                                                     AS env_label,
     NULL                                                                     AS runner_label,
@@ -100,7 +104,8 @@ haproxy_cdn AS (
     date_day,
     'gitlab-production'                      AS gcp_project_id,
     'Networking'                             AS gcp_service_description,
-    NULL                                     AS gcp_sku_description, -- all CDN skus
+    NULL                                     AS gcp_sku_description,
+    NULL                                     AS plan_name,
     NULL                                     AS infra_label,
     NULL                                     AS env_label,
     NULL                                     AS runner_label,

@@ -12,6 +12,7 @@
     ('prep_seat_link_installation_daily', 'prep_seat_link_installation_daily'),
     ('fct_ping_instance', 'fct_ping_instance'),
     ('gitlab_dotcom_subscription_add_on_purchases_snapshots_base', 'gitlab_dotcom_subscription_add_on_purchases_snapshots_base'),
+    ('gitlab_dotcom_namespace_settings_snapshots_base', 'gitlab_dotcom_namespace_settings_snapshots_base'),
     ('gitlab_dotcom_subscription_user_add_on_assignment_versions', 'gitlab_dotcom_subscription_user_add_on_assignment_versions_source'),
     ('gitlab_dotcom_subscription_user_add_on_assignments', 'gitlab_dotcom_subscription_user_add_on_assignments_source'),
     ('gitlab_dotcom_memberships', 'gitlab_dotcom_memberships'),
@@ -37,7 +38,8 @@ zuora_base AS (
 
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Pro', prep_charge_mrr_daily.quantity, NULL))            AS duo_pro_license_users_zuora,
     SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo Enterprise', prep_charge_mrr_daily.quantity, NULL))     AS duo_enterprise_license_users_zuora,
-    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'Enterprise Agile Planning', prep_charge_mrr_daily.quantity, NULL)) AS enterprise_agile_planning_license_users_zuora
+    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'Enterprise Agile Planning', prep_charge_mrr_daily.quantity, NULL)) AS enterprise_agile_planning_license_users_zuora,
+    SUM(IFF(SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) = 'GitLab Duo with Amazon Q', prep_charge_mrr_daily.quantity, NULL))  AS duo_amazon_q_license_users_zuora
 
   FROM prep_charge_mrr_daily
   LEFT JOIN prep_namespace
@@ -46,7 +48,7 @@ zuora_base AS (
     ON prep_charge_mrr_daily.dim_product_detail_id = prep_product_detail.dim_product_detail_id
   WHERE prep_product_detail.is_licensed_user = TRUE
     AND prep_product_detail.product_category = 'Add On Services'
-    AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning')
+    AND SPLIT_PART(prep_product_detail.product_rate_plan_category, ' - ', 2) IN ('GitLab Duo Pro', 'GitLab Duo Enterprise', 'Enterprise Agile Planning', 'GitLab Duo with Amazon Q')
     AND reporting_date BETWEEN '2024-02-01' AND CURRENT_DATE -- first duo pro arr
     AND (prep_charge_mrr_daily.dim_namespace_id IS NOT NULL OR prep_charge_mrr_daily.dim_installation_id IS NOT NULL) -- Exclude records where either of the dim_namespace_id or dim_installation_id are null
   GROUP BY ALL
@@ -58,10 +60,12 @@ seat_link_base AS (
   SELECT
     report_date,
     dim_installation_id,
-    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_purchased_seats, NULL))        AS duo_pro_license_users_seat_link,
-    MAX(IFF(add_on_type = 'GitLab Duo Pro', addon_assigned_seats, NULL))         AS duo_pro_billable_users_seat_link,
-    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_purchased_seats, NULL)) AS duo_enterprise_license_users_seat_link,
-    MAX(IFF(add_on_type = 'GitLab Duo Enterprise', addon_assigned_seats, NULL))  AS duo_enterprise_billable_users_seat_link
+    MAX(duo_pro_license_users)          AS duo_pro_license_users_seat_link,
+    MAX(duo_pro_billable_users)         AS duo_pro_billable_users_seat_link,
+    MAX(duo_enterprise_license_users)   AS duo_enterprise_license_users_seat_link,
+    MAX(duo_enterprise_billable_users)  AS duo_enterprise_billable_users_seat_link,
+    MAX(duo_amazon_q_license_users)     AS duo_amazon_q_license_users_seat_link,
+    MAX(duo_amazon_q_billable_users)    AS duo_amazon_q_billable_users_seat_link
   FROM prep_seat_link_installation_daily
   WHERE dim_installation_id IS NOT NULL
   GROUP BY report_date, dim_installation_id
@@ -73,18 +77,24 @@ service_ping_base AS (
   SELECT
     ping_created_at::DATE                    AS reporting_date,
     dim_installation_id,
+    is_duo_core_features_enabled,
     duo_pro_purchased_seats                  AS duo_pro_license_users_service_ping,
     duo_pro_assigned_seats                   AS duo_pro_billable_users_service_ping,
     duo_enterprise_purchased_seats           AS duo_enterprise_license_users_service_ping,
-    duo_enterprise_assigned_seats            AS duo_enterprise_billable_users_service_ping
+    duo_enterprise_assigned_seats            AS duo_enterprise_billable_users_service_ping,
+    duo_amazon_q_purchased_seats             AS duo_amazon_q_license_users_service_ping,
+    duo_amazon_q_assigned_seats              AS duo_amazon_q_billable_users_service_ping
   FROM fct_ping_instance
   WHERE dim_installation_id IS NOT NULL
-    AND (
-      duo_pro_purchased_seats IS NOT NULL
-      OR duo_pro_assigned_seats IS NOT NULL
-      OR duo_enterprise_purchased_seats IS NOT NULL
-      OR duo_enterprise_assigned_seats IS NOT NULL
-    )
+    AND COALESCE(
+      duo_pro_purchased_seats,
+      duo_pro_assigned_seats,
+      duo_enterprise_purchased_seats,
+      duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats,
+      is_duo_core_features_enabled
+    ) IS NOT NULL
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY
       ping_created_at::DATE,
@@ -211,6 +221,18 @@ dotcom_assignment_base AS (
 
 ),
 
+namespaces_with_duo_core_enabled AS (
+  SELECT DISTINCT
+    dim_date.date_day,
+    dim_namespace_id,
+    is_duo_core_features_enabled
+  FROM gitlab_dotcom_namespace_settings_snapshots_base
+  INNER JOIN dim_date
+    ON dim_date.date_day >= valid_from
+    AND (dim_date.date_day < valid_to OR valid_to IS NULL)
+  WHERE is_duo_core_features_enabled = TRUE  -- Only get records where the flag is TRUE
+),
+
 dotcom_duo_trials AS (
 
   SELECT DISTINCT
@@ -283,6 +305,12 @@ joined AS (
       dotcom_assignment_base.namespace_is_internal
     )::BOOLEAN                                                                 AS namespace_is_internal,
 
+    COALESCE(
+      service_ping_base.is_duo_core_features_enabled,
+      namespaces_with_duo_core_enabled.is_duo_core_features_enabled,
+      FALSE  -- Default to FALSE when not found in either source
+    )::BOOLEAN                                                                 AS is_duo_core_features_enabled,
+
     -- Duo Pro License Users
     COALESCE(
       zuora_base.duo_pro_license_users_zuora,
@@ -312,6 +340,17 @@ joined AS (
     -- Enterprise Agile Planning License Users
     zuora_base.enterprise_agile_planning_license_users_zuora::INT              AS enterprise_agile_planning_license_users_zuora,
 
+    -- Duo with Amazon Q License Users
+    COALESCE(
+      zuora_base.duo_amazon_q_license_users_zuora,
+      service_ping_base.duo_amazon_q_license_users_service_ping,
+      seat_link_base.duo_amazon_q_license_users_seat_link
+    )::INT                                                                     AS duo_amazon_q_license_users_coalesced,
+
+    zuora_base.duo_amazon_q_license_users_zuora::INT                           AS duo_amazon_q_license_users_zuora,
+    seat_link_base.duo_amazon_q_license_users_seat_link::INT                   AS duo_amazon_q_license_users_seat_link,
+    service_ping_base.duo_amazon_q_license_users_service_ping::INT             AS duo_amazon_q_license_users_service_ping,
+
     -- Duo Pro Billable Users
     COALESCE(
       dotcom_assignment_base.duo_pro_billable_users_assignment_table,
@@ -333,7 +372,18 @@ joined AS (
 
     dotcom_assignment_base.duo_enterprise_billable_users_assignment_table::INT AS duo_enterprise_billable_users_assignment_table,
     seat_link_base.duo_enterprise_billable_users_seat_link::INT                AS duo_enterprise_billable_users_seat_link,
-    service_ping_base.duo_enterprise_billable_users_service_ping::INT          AS duo_enterprise_billable_users_service_ping
+    service_ping_base.duo_enterprise_billable_users_service_ping::INT          AS duo_enterprise_billable_users_service_ping,
+
+    -- Duo with Amazon Q Billable Users
+
+    COALESCE(
+      service_ping_base.duo_amazon_q_billable_users_service_ping,
+      seat_link_base.duo_amazon_q_billable_users_seat_link
+    )::INT                                                                     AS duo_amazon_q_billable_users_coalesced,
+
+    seat_link_base.duo_amazon_q_billable_users_seat_link::INT                  AS duo_amazon_q_billable_users_seat_link,
+    service_ping_base.duo_amazon_q_billable_users_service_ping::INT            AS duo_amazon_q_billable_users_service_ping
+
 
   FROM zuora_base
   FULL OUTER JOIN seat_link_base
@@ -345,6 +395,9 @@ joined AS (
   FULL OUTER JOIN dotcom_assignment_base
     ON zuora_base.reporting_date = dotcom_assignment_base.reporting_date
       AND zuora_base.dim_namespace_id = dotcom_assignment_base.dim_namespace_id
+  LEFT JOIN namespaces_with_duo_core_enabled
+    ON zuora_base.reporting_date = namespaces_with_duo_core_enabled.date_day 
+    AND zuora_base.dim_namespace_id = namespaces_with_duo_core_enabled.dim_namespace_id
 
 )
 
@@ -354,6 +407,7 @@ SELECT
   joined.dim_namespace_id,
 
   joined.namespace_is_internal,
+  joined.is_duo_core_features_enabled,
 
   CASE
     WHEN EXISTS (
@@ -407,6 +461,11 @@ SELECT
 
   joined.enterprise_agile_planning_license_users_zuora,
 
+  joined.duo_amazon_q_license_users_coalesced,
+  joined.duo_amazon_q_license_users_zuora,
+  joined.duo_amazon_q_license_users_seat_link,
+  joined.duo_amazon_q_license_users_service_ping,
+
   joined.duo_pro_billable_users_coalesced,
   joined.duo_pro_billable_users_assignment_table,
   joined.duo_pro_billable_users_seat_link,
@@ -415,6 +474,10 @@ SELECT
   joined.duo_enterprise_billable_users_coalesced,
   joined.duo_enterprise_billable_users_assignment_table,
   joined.duo_enterprise_billable_users_seat_link,
-  joined.duo_enterprise_billable_users_service_ping
+  joined.duo_enterprise_billable_users_service_ping,
+
+  joined.duo_amazon_q_billable_users_coalesced,
+  joined.duo_amazon_q_billable_users_seat_link,
+  joined.duo_amazon_q_billable_users_service_ping
 
 FROM joined

@@ -1,53 +1,7 @@
 version: 2
 
 models:
-  - name: wk_sales_clari_net_arr_forecast
-    description: Forecast table combining the different API sub-payloads together
-    columns:
-      - name: forecast_id
-        data_tests:
-          - not_null
-      - name: user_full_name
-        data_tests:
-          - not_null
-      - name: user_email
-        data_tests:
-          - not_null
-      - name: crm_user_id
-        data_tests:
-          - not_null
-      - name: sales_team_role
-        data_tests:
-          - not_null
-      - name: parent_role
-      - name: fiscal_quarter
-        data_tests:
-          - not_null
-      - name: field_name
-        data_tests:
-          - not_null
-      - name: week_number
-        data_tests:
-          - not_null
-      - name: week_start_date
-        data_tests:
-          - not_null
-      - name: week_end_date
-        data_tests:
-          - not_null
-      - name: field_type
-        data_tests:
-          - not_null
-      - name: forecast_value
-      - name: is_updated
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - forecast_id
-            - fiscal_quarter
-            - week_start_date
-            - crm_user_id
-            - field_name
+
   - name: wk_rpt_crm_opportunity_reduced
     description: a table with reduced column list from mart_crm_opportunity that is used for testing entitlement tables for Tableau
     columns:
@@ -86,10 +40,6 @@ models:
   - name: wk_sales_gds_fo_buckets
     description: >
       Derives the source of first orders using namespace and trial information
-  - name: wk_sales_gds_forecast_consolidated
-    description: >
-      Monthly forecast model for the Global Digital SMB team
-
   - name: wk_sales_sfdc_opportunity_product_snapshot
     description: >
       This references the snapshots of the SFDC opportunity products snapshot source table
@@ -219,3 +169,127 @@ models:
   - name: rpt_forecast_bookings_bucketing
     description: >
       This model is utilized as the base for the weekly sales forecast model. It categorizes different types of booked pipeline and can be used to build reporting on past quarter bookings.
+  - name: wk_rpt_premium_ultimate_journey_current_state
+    description: Current state model showing each account's journey stage in the Premium-Ultimate progression, based on milestone achievements rather than current usage metrics.
+    columns:
+      - name: dim_crm_account_id
+        description: Unique identifier for the CRM account
+        data_tests:
+          - not_null
+          - unique
+      - name: crm_account_name
+        description: Name of the CRM account
+      - name: journey_stage
+        description: Current journey stage based on milestone achievements (Premium Purchase, Premium Ramped, Premium Expansion, Ultimate Consideration, Ultimate Purchase, Ultimate Onboarding, Ultimate Ramped)
+      - name: current_tier
+        description: Current subscription tier (Currently Premium or Currently Ultimate)
+      - name: first_premium_date
+        description: Date when the account first purchased Premium
+      - name: first_ultimate_date
+        description: Date when the account first purchased Ultimate
+      - name: first_premium_ramped_date
+        description: Date when the account first achieved Premium ramped status
+      - name: first_premium_expansion_date
+        description: Date of the first Premium license expansion (with >10% increase)
+      - name: first_ultimate_expansion_date
+        description: Date of the first Ultimate license expansion (with >10% increase)
+      - name: first_security_feature_date
+        description: Date when security features were first used
+      - name: security_ramped_date
+        description: Date when security features achieved ramped status (Green)
+      - name: deployment_types
+        description: List of deployment types for this account (Self-Managed, GitLab.com, etc.)
+      - name: deployment_type_count
+        description: Number of different deployment types for this account
+      - name: account_level_days_to_ultimate
+        description: Days between first Premium purchase and first Ultimate purchase
+      - name: sa_activity_count
+        description: Number of Solution Architect activities for this account
+      - name: completed_demo_count
+        description: Number of completed demos for this account
+  - name: wk_rpt_premium_ultimate_journey_transitions
+    description: Historical model tracking account transitions between journey stages over time, showing entry and exit dates and duration in each stage.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_account_id
+            - stage_name
+            - entry_date
+    columns:
+      - name: dim_crm_account_id
+        description: Unique identifier for the CRM account
+      - name: crm_account_name
+        description: Name of the CRM account
+      - name: stage_name
+        description: Journey stage name (Premium Purchase, Premium Ramped, etc.)
+      - name: entry_date
+        description: Date when the account entered this stage
+      - name: exit_date
+        description: Date when the account exited this stage (NULL if current stage)
+      - name: days_in_stage
+        description: Number of days the account has been in or was in this stage
+      - name: stage_sequence
+        description: Logical sequence number of this stage (1=Premium Purchase through 8=Ultimate Ramped)
+      - name: next_stage
+        description: Name of the next stage the account moved to (NULL if current stage)
+      - name: current_journey_stage
+        description: Current journey stage from the current_state model
+      - name: current_tier
+        description: Current subscription tier (Currently Premium or Currently Ultimate)
+      - name: is_current_stage
+        description: Boolean flag indicating if this is the account's current stage
+      - name: deployment_types
+        description: List of deployment types for this account (Self-Managed, GitLab.com, etc.)
+      - name: deployment_type_count
+        description: Number of different deployment types for this account
+      - name: trigger_activity
+        description: Type of activity that triggered entry into this stage (e.g., Subscription Start, Product Usage Milestone, License Expansion)
+      - name: trigger_detail
+        description: Specific details about what triggered the stage entry (e.g., 'Started Ultimate trial before purchase', 'Achieved Green security health score')
+  - name: wk_rpt_premium_ultimate_journey_all_events
+    description: Comprehensive event log capturing all activities across the Premium-Ultimate customer journey timeline, including subscriptions, product usage, sales activities, and marketing touchpoints.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - dim_crm_account_id
+            - event_date
+            - stage_name
+            - source_type
+            - specific_deployment_type
+    columns:
+      - name: dim_crm_account_id
+        description: Unique identifier for the CRM account
+      - name: crm_account_name
+        description: Name of the CRM account
+      - name: parent_crm_account_name
+        description: Name of the parent CRM account for organizational hierarchy
+      - name: parent_crm_account_industry
+        description: Industry classification of the parent account
+      - name: parent_crm_account_sales_segment
+        description: Sales segment classification (Enterprise, Mid-Market, SMB, etc.)
+      - name: parent_crm_account_geo_region
+        description: Geographic region of the parent account
+      - name: parent_crm_account_max_family_employee_count
+        description: Maximum employee count across the account family
+      - name: stage_name
+        description: Journey stage associated with this event (Premium Purchase, Premium Ramped, Premium Expansion, Ultimate Consideration, Ultimate Purchase, Ultimate Onboarding, Ultimate Ramped, Ultimate Expansion)
+        data_tests:
+          - accepted_values:
+              values: ['Premium Purchase', 'Premium Ramped', 'Premium Expansion', 'Ultimate Consideration', 'Ultimate Purchase', 'Ultimate Onboarding', 'Ultimate Ramped', 'Ultimate Expansion']
+      - name: event_date
+        description: Date when this event occurred
+        data_tests:
+          - not_null
+      - name: source_type
+        description: Type of activity that generated this event
+        data_tests:
+          - accepted_values:
+              values: ['subscription_purchase', 'license_expansion', 'premium_usage_ramp', 'ultimate_trial', 'security_feature_usage', 'ultimate_opportunity', 'ultimate_campaign', 'ultimate_event', 'sa_activity', 'demo_completion', 'security_ramped']
+      - name: specific_deployment_type
+        description: Specific deployment type for this event (Self-Managed, GitLab.com, etc.)
+      - name: subscription_arr
+        description: Annual Recurring Revenue associated with subscription events
+      - name: license_quantity
+        description: Number of licenses associated with subscription events
+      - name: source_type_description
+        description: Human-readable description of the source type

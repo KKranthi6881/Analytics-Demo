@@ -64,3 +64,10 @@ The context JSON we are interested in is the `web_page` context:
 We then need to extract the `id` from the data blob to retrieve the `web_page_id`.
 
 {% enddocs %}
+
+
+{% docs snowplow_sessions_tmp %}
+
+This model aggregates Snowplow page views into user sessions, providing a comprehensive view of user engagement with GitLab. It calculates key session metrics like duration, page view counts, and engagement levels, and captures detailed context about the user and environment. The session data includes first and last page information, user attributes, device details, and GitLab-specific context. This model serves as an intermediate table for session-based analysis and is used by downstream models for understanding user behavior patterns.
+
+{% enddocs %}

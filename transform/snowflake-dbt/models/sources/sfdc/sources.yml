@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: salesforce
-    tags: ["tdf","sfdc"]
+    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: salesforce_v2_stitch
     loader: Stitch

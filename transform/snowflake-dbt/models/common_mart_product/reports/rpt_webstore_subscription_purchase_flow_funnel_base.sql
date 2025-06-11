@@ -1,7 +1,8 @@
 {{ config(
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
-    snowflake_warehouse=generate_warehouse_name('XL')
+    snowflake_warehouse=generate_warehouse_name('XL'),
+    tags=['mnpi_exception']
 ) }}
 
 {{ simple_cte([

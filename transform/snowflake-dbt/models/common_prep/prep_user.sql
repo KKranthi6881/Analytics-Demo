@@ -50,7 +50,8 @@ user_preferences AS (
   SELECT
     user_id,
     COALESCE(early_access_program_participant::VARCHAR, 'Unknown') AS early_access_program_participant,
-    COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone
+    COALESCE(timezone::VARCHAR, 'Unknown')                         AS timezone,
+    COALESCE(text_editor_type::VARCHAR, 'Unknown')                 AS text_editor_type
   FROM gitlab_dotcom_user_preferences
 
 ),
@@ -68,13 +69,13 @@ user_details AS (
       WHEN 5 THEN 'other'
       WHEN 6 THEN 'joining_team'
       WHEN -1 THEN 'Unknown'
-    END AS jobs_to_be_done,
+    END                                             AS jobs_to_be_done,
     initial_email_opt_in_value,
     job_title,
     registration_objective,
     role,
-    role_id, 
-    COALESCE(setup_for_company::VARCHAR, 'Unknown')                AS setup_for_company,
+    role_id,
+    COALESCE(setup_for_company::VARCHAR, 'Unknown') AS setup_for_company,
     it_job_title_hierarchy
   FROM gitlab_dotcom_user_details
 
@@ -126,6 +127,12 @@ renamed AS (
       WHEN account_age <= 60 THEN '5 - 31 to 60 days'
       WHEN account_age > 60 THEN '6 - Over 60 days'
     END                                                                                         AS account_age_cohort,
+    source.color_mode_id,
+    CASE
+      WHEN color_mode_id = 1 THEN 'Light'
+      WHEN color_mode_id = 2 THEN 'Dark'
+      WHEN color_mode_id = 3 THEN 'System'
+    END                                                                                         AS color_mode,
     COALESCE(source.state IN ('blocked', 'banned'), FALSE)                                      AS is_blocked_user,
     source.notification_email_domain,
     notification_email_domain.classification                                                    AS notification_email_domain_classification,
@@ -149,6 +156,61 @@ renamed AS (
     source.public_email,
     user_details.initial_email_opt_in_value,
     source.created_by_id,
+    source.group_view                                                                           AS group_view_id,
+    CASE
+      WHEN source.group_view = 1 THEN 'Details'
+      WHEN source.group_view = 2 THEN 'Security Dashboard'
+    END                                                                                         AS group_view,
+    source.dashboard                                                                            AS dashboard_id,
+    CASE
+      WHEN source.dashboard = 0 THEN 'Projects'
+      WHEN source.dashboard = 1 THEN 'Stars'
+      WHEN source.dashboard = 2 THEN 'Project Activity'
+      WHEN source.dashboard = 3 THEN 'Starred Project Activity'
+      WHEN source.dashboard = 4 THEN 'Groups'
+      WHEN source.dashboard = 5 THEN 'Todos'
+      WHEN source.dashboard = 6 THEN 'Issues'
+      WHEN source.dashboard = 7 THEN 'Merge Requests'
+      WHEN source.dashboard = 8 THEN 'Operations'
+      WHEN source.dashboard = 9 THEN 'Followed User Activity'
+      WHEN source.dashboard = 10 THEN 'Your Activity'
+      WHEN source.dashboard = 11 THEN 'Member Projects'
+    END                                                                                         AS dashboard,
+    source.layout                                                                               AS layout_id,
+    CASE
+      WHEN source.layout = 0 THEN 'Fixed'
+      WHEN source.layout = 1 THEN 'Fluid'
+    END                                                                                         AS layout,
+    source.project_view                                                                         AS project_view_id,
+    CASE
+      WHEN source.project_view = 0 THEN 'Readme'
+      WHEN source.project_view = 1 THEN 'Activity'
+      WHEN source.project_view = 2 THEN 'Files'
+      WHEN source.project_view = 3 THEN 'Wiki'
+    END                                                                                         AS project_view,
+    source.color_scheme_id,
+    CASE
+      WHEN source.color_scheme_id = 1 THEN 'Light'
+      WHEN source.color_scheme_id = 2 THEN 'Dark'
+      WHEN source.color_scheme_id = 3 THEN 'Solarized Light'
+      WHEN source.color_scheme_id = 4 THEN 'Solarized Dark'
+      WHEN source.color_scheme_id = 5 THEN 'Monokai'
+      WHEN source.color_scheme_id = 6 THEN 'None'
+    END                                                                                         AS color_scheme,
+    source.theme_id,
+    CASE
+      WHEN source.theme_id = 1 THEN 'Indigo'
+      WHEN source.theme_id = 2 THEN 'Gray'
+      WHEN source.theme_id = 3 THEN 'Neutral'
+      WHEN source.theme_id = 4 THEN 'Blue'
+      WHEN source.theme_id = 5 THEN 'Green'
+      WHEN source.theme_id = 6 THEN 'Light Indigo'
+      WHEN source.theme_id = 7 THEN 'Light Blue'
+      WHEN source.theme_id = 8 THEN 'Light Green'
+      WHEN source.theme_id = 9 THEN 'Red'
+      WHEN source.theme_id = 10 THEN 'Light Red'
+      WHEN source.theme_id = 11 THEN 'Dark Mode'
+    END                                                                                         AS theme,
 
     --flags
     source.is_admin,
@@ -172,6 +234,7 @@ renamed AS (
     COALESCE(user_preferences.early_access_program_participant, 'Not Found')                    AS early_access_program_participant,
     COALESCE(user_preferences.timezone, 'Not Found')                                            AS timezone,
     COALESCE(user_details.jobs_to_be_done, 'Not Found')                                         AS jobs_to_be_done,
+    COALESCE(user_preferences.text_editor_type, 'Not Found')                                    AS text_editor_type,
     COALESCE(customer_leads.for_business_use, 'Not Found')                                      AS for_business_use,
     COALESCE(customer_leads.employee_count, 'Not Found')                                        AS employee_count,
     COALESCE(customer_leads.country, 'Not Found')                                               AS country,
@@ -203,5 +266,5 @@ renamed AS (
 
 )
 
-SELECT * 
+SELECT *
 FROM renamed

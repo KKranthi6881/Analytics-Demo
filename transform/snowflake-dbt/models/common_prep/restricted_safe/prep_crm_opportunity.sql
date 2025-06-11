@@ -297,7 +297,7 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissed,
+    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
       AND base.is_edu_oss_live = 0
@@ -359,6 +359,26 @@ final AS (
         THEN 1
       ELSE 0
     END                                                                                               AS is_net_arr_pipeline_created,
+    /*
+    A snapshot version of is_net_arr_pipeline_created to support XDR Comp reporting
+    https://gitlab.com/gitlab-data/analytics/-/issues/23163
+    */
+    CASE
+      WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        AND base.is_edu_oss = 0
+        AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
+        AND base.opportunity_category IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
+        AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
+        AND (
+          net_arr > 0
+          OR base.opportunity_category = 'Credit'
+        )
+        AND base.sales_qualified_source != 'Web Direct Generated'
+        AND (base.is_jihu_account != TRUE OR base.is_jihu_account IS NULL)
+        AND base.stage_1_discovery_date IS NOT NULL
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_net_arr_pipeline_created_snapshot,
     COALESCE(
       base.close_date <= CURRENT_DATE()
       AND base.is_closed = 'TRUE'
@@ -469,6 +489,7 @@ final AS (
     base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
 
     -- opportunity attributes
+    -- To be deprecated: deal_size, calculated_deal_size (deal_size_bucket is now the SSOT field)
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
         THEN '1 - Small (<5k)'
@@ -499,6 +520,21 @@ final AS (
         THEN '8. (>1000k)'
       ELSE 'Other'
     END                                                                                               AS calculated_deal_size,
+
+    -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1. <$5K'
+      WHEN net_arr >= 5000 AND net_arr < 30000
+        THEN '2. $5K-$30K'
+      WHEN net_arr >= 30000 AND net_arr < 100000
+        THEN '3. $30K-$100K'
+      WHEN net_arr >= 100000 AND net_arr < 300000
+        THEN '4. $100K-$300K'
+      WHEN net_arr >= 300000 
+        THEN '5. $300K+'
+      ELSE 'Other'
+    END                                                                                               AS deal_size_bucket,
     CASE
       WHEN net_arr > -5000
         THEN '1. < 5k'
@@ -617,11 +653,16 @@ final AS (
 
     -- counts and arr totals by pipeline stage
     CASE
-      WHEN is_decommissed = 1
-        THEN -1
-      WHEN is_credit = 1
-        THEN 0
-      ELSE 1
+      WHEN new_logo_count != 0
+        THEN new_logo_count
+      ELSE
+        CASE
+          WHEN is_decommissioned = 1
+            THEN -1
+          WHEN is_credit = 1
+            THEN 0
+          ELSE 1
+        END
     END                                                                                               AS calculated_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,
@@ -965,6 +1006,223 @@ final AS (
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND is_booked_net_arr = TRUE 
+      THEN professional_services_value
+      ELSE NULL 
+    END                                                                                                  AS booked_ps_value_in_snapshot_quarter,
+
+
+    -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
+    -- FO open 1+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos,
+    -- FO open 3+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos,
+    -- FO open 4+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos,
+    -- FO pipegen count
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated,
+    -- FO bookings count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals,
+    -- FO closed deals count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals,
+    -- FO closed opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps,
+    -- FO closed won opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps,
+    -- FO open 1+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline,
+    -- FO open 3+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline,
+    -- FO open 4+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline,
+    -- FO pipegen sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated,
+    -- FO bookings sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings,
+    -- FO closed net arr sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr,
+
+    -- First Order in snapshot quarter fields
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_closed = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals_in_snapshot_quarter,    
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        

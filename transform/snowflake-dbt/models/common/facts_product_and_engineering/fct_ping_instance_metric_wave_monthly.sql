@@ -8,21 +8,9 @@
     ('dates', 'dim_date'),
     ('seat_link', 'fct_usage_self_managed_seat_link'),
     ('ping_instance_wave', 'fct_ping_instance_metric_wave'),
-    ('dim_host_instance_type','dim_host_instance_type')
+    ('instance_type_ordering', 'dim_host_instance_type')
 
 ]) }}
-
-, instance_type_ordering AS (
-    SELECT
-      *,
-      CASE
-        WHEN instance_type = 'Production' THEN 1
-        WHEN instance_type = 'Non-Production' THEN 2
-        WHEN instance_type = 'Unknown' THEN 3
-        ELSE 4
-      END AS ordering_field
-    FROM dim_host_instance_type
-)
 
 , sm_subscriptions AS (
 
@@ -75,6 +63,7 @@
       ping_instance_wave_sm.license_sha256,
       ping_instance_wave_sm.license_md5,
       ping_instance_wave_sm.cleaned_version,
+      ping_instance_wave_sm.major_minor_version_num,
       ping_instance_wave_sm.dim_location_country_id,
       ping_instance_wave_sm.installation_creation_date,
       ping_instance_wave_sm.ping_delivery_type,
@@ -302,7 +291,7 @@
         ping_instance_wave_sm.hostname
         ORDER BY
           ping_instance_wave_sm.ping_created_at DESC,
-          instance_type_ordering.ordering_field ASC --prioritizing Production instances
+          instance_type_ordering.instance_type_ordering_field ASC --prioritizing Production instances
     ) = 1
 
 )

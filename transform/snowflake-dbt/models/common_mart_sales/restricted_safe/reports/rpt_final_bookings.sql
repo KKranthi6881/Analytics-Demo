@@ -26,7 +26,15 @@ WITH live_actuals AS (
     booked_deal_count,
     closed_won_opps,
     created_arr,
-    created_deals
+    created_deals,
+    first_order_pipeline_generated,
+    first_order_bookings,
+    first_order_saos_generated,
+    first_order_booked_deals,
+    first_order_closed_deals,
+    first_order_closed_opps,
+    first_order_closed_won_opps,
+    first_order_closed_net_arr
   FROM {{ref('mart_crm_opportunity')}}
 
 ),
@@ -91,7 +99,13 @@ booked_arr AS (
     SUM(live_actuals.booked_deal_count) AS total_booked_deal_count,
     SUM(live_actuals.closed_won_opps) AS total_closed_won_opps,
     SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN live_actuals.booked_net_arr ELSE NULL END) AS total_positive_booked_net_arr,
-    SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN 1 ELSE NULL END) AS total_positive_booked_deal_count
+    SUM(CASE WHEN live_actuals.booked_net_arr > 0 THEN 1 ELSE NULL END) AS total_positive_booked_deal_count,
+    SUM(live_actuals.first_order_bookings) AS total_first_order_bookings,
+    SUM(live_actuals.first_order_booked_deals) AS total_first_order_booked_deals,
+    SUM(live_actuals.first_order_closed_deals) AS total_first_order_closed_deals,
+    SUM(live_actuals.first_order_closed_opps) AS total_first_order_closed_opps,
+    SUM(live_actuals.first_order_closed_won_opps) AS total_first_order_closed_won_opps,
+    SUM(live_actuals.first_order_closed_net_arr) AS total_first_order_closed_net_arr
   FROM live_actuals
   {{ dbt_utils.group_by(n=20) }}
 
@@ -121,7 +135,9 @@ created_arr AS (
     live_actuals.subscription_type,
     live_actuals.stage_name,
     SUM(live_actuals.created_arr) AS total_created_arr,
-    SUM(live_actuals.created_deals) AS total_created_deal_count
+    SUM(live_actuals.created_deals) AS total_created_deal_count,
+    SUM(live_actuals.first_order_pipeline_generated) AS total_first_order_pipeline_generated,
+    SUM(live_actuals.first_order_saos_generated) AS total_first_order_saos_generated
   FROM live_actuals
   {{ dbt_utils.group_by(n=20) }}
 
@@ -235,7 +251,15 @@ final AS (
     booked_arr.total_booked_deal_count                                             AS booked_deal_count_in_snapshot_quarter,  
     booked_arr.total_closed_won_opps                                               AS closed_won_opps_in_snapshot_quarter,  
     booked_arr.total_positive_booked_net_arr                                       AS positive_booked_net_arr_in_snapshot_quarter,  
-    booked_arr.total_positive_booked_deal_count                                    AS positive_booked_deal_count_in_snapshot_quarter  
+    booked_arr.total_positive_booked_deal_count                                    AS positive_booked_deal_count_in_snapshot_quarter,
+    booked_arr.total_first_order_bookings                                          AS first_order_bookings_in_snapshot_quarter,
+    booked_arr.total_first_order_booked_deals                                      AS first_order_booked_deals_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_deals                                      AS first_order_closed_deals_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_opps                                       AS first_order_closed_opps_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_won_opps                                   AS first_order_closed_won_opps_in_snapshot_quarter,
+    booked_arr.total_first_order_closed_net_arr                                    AS first_order_closed_net_arr_in_snapshot_quarter,
+    created_arr.total_first_order_pipeline_generated                               AS first_order_pipeline_generated_in_snapshot_quarter,
+    created_arr.total_first_order_saos_generated                                   AS first_order_saos_generated_in_snapshot_quarter
   FROM base
   INNER JOIN snapshot_date
     ON base.snapshot_fiscal_quarter_date = snapshot_date.first_day_of_fiscal_quarter

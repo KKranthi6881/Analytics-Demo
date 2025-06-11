@@ -484,7 +484,7 @@ This is an alias of `event_label` from the Snowplow data
 
 **Filters Applied to Model:**
 
-- Include events from the app_id `gitlab_ide_extension`
+- Include events from the app_id `gitlab_ide_extension`, `gitlab_ide_extension_sm`, and `gitlab_ide_extension_dedicated`
 - Exclude events without an `event_label` (aka `suggestion_id`)
 - Exclude suggestions that do not have a `suggestion_requested` event
 - Exclude suggestions that have more than one event for a given `event_action`
@@ -579,5 +579,19 @@ of `suggestions_requested` or `suggestion_requested`. Therefore these events can
 **Other Comments:**
 - Schema for `code_suggestions_context` [here](https://gitlab.com/gitlab-org/iglu/-/tree/master/public/schemas/com.gitlab/code_suggestions_context)
   - Note: Not all fields in the context are available on the gateway request event (ex: `model_name` is not available)
+
+{% enddocs %}
+
+
+{% docs rpt_product_usage_health_score_account_roll_up %}
+
+Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granularity from one record per _installation/namespace_ and subscription per month to one record per _account_ per month. This table is the SSOT for Use Case Adoption scores in the Gainsight scorecard. The model includes aggregated usage metrics, weighted utilization scores, and color-coded health indicators.
+
+{% enddocs %}
+
+
+{% docs rpt_webstore_subscription_purchase_flow_funnel_base %}
+
+This data model stores Snowplow events related to the purchases on the Webstore for GitLab.com. This dataset can be used to understand user purchase journeys in detail and run funnel analysis to commute metrics like conversion rate, drop-off points etc. The model only includes events from March 7, 2022 onward, when the correct tracking was  first implemented for the purchase funnel.
 
 {% enddocs %}

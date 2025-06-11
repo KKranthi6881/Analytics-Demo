@@ -243,3 +243,12 @@ models:
           description: ' {{ doc("model_provider") }}'
         - name: resolution_strategy
           description: ' {{ doc("total_tokens") }}'
+        - name: feature_enablement_type
+          description: ' {{ doc("feature_enablement_type") }}'
+        - name: unique_instance_id
+          description: ' {{ doc("unique_instance_id") }}'
+        - name: ultimate_parent_namespace_id
+          description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+
+    - name: snowplow_sessions_tmp
+      description: '{{ doc("snowplow_sessions_tmp") }}'

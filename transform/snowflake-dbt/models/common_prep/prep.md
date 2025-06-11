@@ -949,6 +949,12 @@ Directory of team_members' employment dates.
 
 {% enddocs %}
 
+{% docs prep_team_member_org_history %}
+
+Directory of team_members' department, employee type, and entity changes.
+
+{% enddocs %}
+
 {% docs prep_trial %}
 
 Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`

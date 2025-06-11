@@ -4315,3 +4315,40 @@ models:
 
       - name: lvl_10_team_id
         description: ID of the level 10 team
+
+  - name: prep_team_member_org_history
+    description: '{{ doc("prep_team_member_org_history") }}'
+    columns:
+      - name: team_member_org_pk
+        description: The primary key for the grain of the table (employee_id, hire_rank, valid_from)
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Team member employee ID in Workday
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid  
+      - name: org_combination_id
+        description: A unique ID for each team member and their organization information
+      - name: department_id
+        description: the workday system generated ID for department if available. For legacy data a surrogate key is generated based on department name
+      - name: department_id_type
+        description: denotes whether the department_id is the workday system generated ID or created based on department name for legacy data
+      - name: department
+        description: department name as it was listed on the valid_from date in the source system
+      - name: division
+        description: division name as it was listed on the valid_from date in the source system
+      - name: cost_center
+        description: cost center name as it was listed on the valid_from date in the source system
+      - name: entity
+        description: legal entity assigned to the team member
+      - name: employee_type
+        description: employee type assigned to the team member
+

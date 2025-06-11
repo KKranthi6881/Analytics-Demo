@@ -47,10 +47,10 @@
 , single_row_date_helper AS (
   -- joined on the last CTE as a cross join so every row has this field.
   SELECT
-  current_day_of_fiscal_quarter_normalised - 1,
+  current_day_of_fiscal_quarter_normalised - 1 as current_day_of_fiscal_quarter_normalised,
   FROM dim_date
   WHERE
-  day_of_fiscal_quarter_normalised = current_day_of_fiscal_quarter_normalised
+  date_actual = current_date_actual
 )
 
 , previous_quarter_date AS (
@@ -59,11 +59,11 @@
     current_fiscal_quarter_name_fy,
     LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS previous_fiscal_quarter_name_fy,
     LAG(fiscal_quarter_name_fy, 4) OVER (ORDER BY date_day) AS previous_fiscal_year_quarter_name_fy,
-  FROM common.dim_date
+  FROM dim_date
   WHERE is_third_business_day_of_fiscal_quarter
     AND date_day <= CURRENT_DATE
-    AND fiscal_year >= 2021
-    QUALIFY fiscal_year > 2022
+    AND fiscal_year >= 2015
+    QUALIFY fiscal_year > 2016
 )
 
 , rpt_sales_dev_activity_worked AS (
@@ -183,8 +183,6 @@
   LEFT JOIN dim_date
     ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
   WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
-    AND mart_crm_opportunity_daily_snapshot.dim_crm_account_id != '0014M00001kGcORQA0'  -- test account
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY dim_crm_opportunity_id ORDER BY snapshot_date ASC) = 1
 )
 
 , opportunity_snapshot_base_qtd AS (
@@ -629,6 +627,8 @@
     ON touchpoint_base.bizible_touchpoint_date = touchpoint_date.date_day
   LEFT JOIN previous_quarter_date previous_touchpoint_date
     ON previous_touchpoint_date.fiscal_quarter_name_fy = touchpoint_date.fiscal_quarter_name_fy
+  WHERE 1=1
+    -- is_exclude_from_reporting = FALSE
 )
 
 , final AS (
@@ -762,7 +762,7 @@
     person_touchpoint_combined.mql_day_of_fiscal_quarter_normalised,
     person_touchpoint_combined.mql_day_of_fiscal_year_normalised,
     person_touchpoint_combined.mql_previous_fiscal_quarter_name,
-    person_touchpoint_combined.mql_previous_fiscal_year_quarter,
+    person_touchpoint_combined.mql_previous_fiscal_year_quarter_name,
     -- Touchpoint Date
     person_touchpoint_combined.touchpoint_fiscal_quarter_name,
     person_touchpoint_combined.touchpoint_day_of_fiscal_quarter_normalised,
@@ -809,10 +809,14 @@
     opportunity_base.opportunity_name,
     opportunity_base.parent_crm_account_geo_pubsec_segment,
     opportunity_base.pipe_council_grouping,
+
     opportunity_base.pipeline_created_fiscal_quarter_name,
-    opportunity_base.pipeline_created_fiscal_year,
+    opportunity_base.pipeline_created_fiscal_year,    
+    previous_quarter_date.previous_fiscal_quarter_name_fy      AS pipeline_previous_fiscal_quarter_name,
+    previous_quarter_date.previous_fiscal_year_quarter_name_fy AS pipeline_previous_fiscal_year_quarter_name,
+
     opportunity_base.day_of_fiscal_quarter_normalised AS pipeline_day_of_fiscal_quarter_normalised,
-    opportunity_base.day_of_fiscal_year_normalised AS pipeline_day_of_fiscal_year_normalised,
+    opportunity_base.day_of_fiscal_year_normalised    AS pipeline_day_of_fiscal_year_normalised,
     single_row_date_helper.current_day_of_fiscal_quarter_normalised,
     opportunity_base.report_area, -- to be used for opportunity / sales reporting 
     opportunity_base.report_geo,
@@ -836,6 +840,8 @@
     ON IFNULL(opportunity_base.dim_crm_account_id, person_touchpoint_combined.dim_crm_account_id) = mart_crm_account.dim_crm_account_id
   LEFT JOIN rpt_sales_dev_activity_worked
     ON person_touchpoint_combined.dim_crm_person_id = rpt_sales_dev_activity_worked.worked_mql_person_id
+  LEFT JOIN previous_quarter_date
+    ON opportunity_base.pipeline_created_fiscal_quarter_name = previous_quarter_date.fiscal_quarter_name_fy
   CROSS JOIN single_row_date_helper
 )
 

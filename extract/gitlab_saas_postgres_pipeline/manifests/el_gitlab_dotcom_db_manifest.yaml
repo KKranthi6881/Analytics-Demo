@@ -2178,6 +2178,7 @@ tables:
       , original_position
       , resolved_at
       , resolved_by_id
+      , review_id
       , discussion_id
       , NULL AS note_html
       , cached_markdown_version

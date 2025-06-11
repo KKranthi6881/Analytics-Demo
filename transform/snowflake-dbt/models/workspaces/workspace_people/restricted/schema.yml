@@ -330,15 +330,6 @@ models:
   - name: wk_talent_acquisition_offices
     description: Talent acquisition offices model that provides a hierarchical view of Greenhouse offices
       associated with job postings.
-      Key business rules:
-      * Each job_id can have multiple offices assigned or none at all
-      * Office details and hierarchy are sourced from greenhouse_offices_source
-      * Office assignments to jobs are identified through greenhouse_jobs_offices_source
-      * Each office record represents a layer of the hierarchy (if a level 3 office exists, 
-        level 1 and level 2 records will also appear, which may look like duplicates when 
-        multiple level 3 hierarchies share the same parent levels)
-      * Jobs with no office assignments are included to support Tableau categorization needs
-    
     columns:
       - name: job_id
         description: Unique identifier for the job posting from Greenhouse. Includes all jobs regardless of whether they have office assignments.

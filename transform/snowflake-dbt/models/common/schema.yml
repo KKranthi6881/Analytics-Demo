@@ -7074,6 +7074,8 @@ models:
           description: Total net ARR that has been closed.
         - name: created_and_won_same_quarter_net_arr
           description: Net ARR from opportunities which were created and won in the same fiscal quarter.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
         
         # Deal & Logo Counts
         - name: new_logo_count
@@ -7174,6 +7176,8 @@ models:
           description: Amount on an opportunity that is from Investment Services only
         - name: aggregate_partner
           description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
     - v: 2
       columns:
       - name: crm_opportunity_snapshot_id

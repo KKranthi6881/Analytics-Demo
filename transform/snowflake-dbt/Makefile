@@ -13,6 +13,7 @@ DBT_MODELS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep -v 'macr
 DBT_MACROS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep 'macros/.*\.sql' | xargs -n1 basename | sed -E "s/(.sql)//g" | paste -sd " " - )
 DBT_MACRO_DEPENDENT_MODELS:=$(shell for macro in $(DBT_MACROS_CHANGED); do grep -r "$$macro" --include="*.sql" --include="*.py" models/ | sed -E 's/.*models\/.*\/([^\/]+)\.(sql|py).*/\1/'; done | sort -u)
 
+# Include all impacted models, including those that depend on updated macros
 DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDENT_MODELS)" | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs)
 
 DBT_MODELS_DOWNSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -; else echo ""; fi)

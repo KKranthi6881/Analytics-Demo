@@ -11,14 +11,23 @@ GIT_CHANGES_ROOT=$$(if [ "$(MODE)" = "CI" ] ; then echo "$(CI_CHANGES)" ; else e
 # Changed files by type
 DBT_MODELS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep -v 'macros/' | grep '\.sql\|\.csv\|models/.*\.py' | xargs -n1 basename | sed -E "s/(.sql|.csv|.py)//g" )
 DBT_MACROS_CHANGED:=$(shell echo $(GIT_CHANGES_ROOT) | xargs -n1 | grep 'macros/.*\.sql' | xargs -n1 basename | sed -E "s/(.sql)//g" | paste -sd " " - )
-DBT_MACRO_DEPENDENT_MODELS:=$(shell for macro in $(DBT_MACROS_CHANGED); do grep -r "$$macro" --include="*.sql" --include="*.py" models/ | sed -E 's/.*models\/.*\/([^\/]+)\.(sql|py).*/\1/'; done | sort -u)
 
-# Include all impacted models, including those that depend on updated macros
+# Find macros that directly depend on changed macros (1st level dependency)
+DBT_DEPENDENT_MACROS:=$(shell for macro in $(DBT_MACROS_CHANGED); do grep -r "{{.*$$macro.*}}" --include="*.sql" macros/ | sed -E 's/.*macros\/.*\/([^\/]+)\.sql.*/\1/'; done | sort -u)
+
+# Combine directly changed macros and their dependent macros into a complete list
+DBT_ALL_AFFECTED_MACROS:=$(shell echo "$(DBT_MACROS_CHANGED) $(DBT_DEPENDENT_MACROS)" | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs)
+
+# Find all models that depend on any affected macro (directly changed or dependent)
+DBT_MACRO_DEPENDENT_MODELS:=$(shell for macro in $(DBT_ALL_AFFECTED_MACROS); do grep -r "$$macro" --include="*.sql" --include="*.py" models/ | sed -E 's/.*models\/.*\/([^\/]+)\.(sql|py).*/\1/'; done | sort -u)
+
+# Combine directly changed models and models affected by macro changes into a single list
 DBT_ALL_AFFECTED_MODELS:=$(shell echo "$(DBT_MODELS_CHANGED) $(DBT_MACRO_DEPENDENT_MODELS)" | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs)
 
 DBT_MODELS_DOWNSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | awk '{print $$1"+"}' | paste -sd "," -; else echo ""; fi)
 DBT_MODELS_UPSTREAM:=$(shell if [ ! -z "$(DBT_ALL_AFFECTED_MODELS)" ]; then echo "$(DBT_ALL_AFFECTED_MODELS)" | tr ' ' '\n' | sed 's/^/+/' | paste -sd "," -; else echo ""; fi)
 
+# Add upstream and downstream operators if provided by the user
 DBT_MODELS_OPERATORS = $(addprefix $(UPSTREAM),$(addsuffix $(DOWNSTREAM),$(DBT_ALL_AFFECTED_MODELS)))
 
 DBT_CONTIG_VARS=$$(if [ ! -z "$(SELECTION)" ]; then echo ""; else echo "\"DOWNSTREAM_LIST\":\"$(DBT_MODELS_DOWNSTREAM)\",\"UPSTREAM_LIST\":\"$(DBT_MODELS_UPSTREAM)\""; fi)
@@ -56,6 +65,8 @@ debug:
 	@echo "GIT_CHANGES_ROOT: $(GIT_CHANGES_ROOT)"
 	@echo "DBT_MODELS_CHANGED: $(DBT_MODELS_CHANGED)"
 	@echo "DBT_MACROS_CHANGED: $(DBT_MACROS_CHANGED)"
+	@echo "DBT_DEPENDENT_MACROS: $(DBT_DEPENDENT_MACROS)"
+	@echo "DBT_ALL_AFFECTED_MACROS: $(DBT_ALL_AFFECTED_MACROS)"
 	@echo "DBT_MACRO_DEPENDENT_MODELS: $(DBT_MACRO_DEPENDENT_MODELS)"
 	@echo "DBT_ALL_AFFECTED_MODELS: $(DBT_ALL_AFFECTED_MODELS)"
 	@echo "DBT_MODELS_DOWNSTREAM: $(DBT_MODELS_DOWNSTREAM)"

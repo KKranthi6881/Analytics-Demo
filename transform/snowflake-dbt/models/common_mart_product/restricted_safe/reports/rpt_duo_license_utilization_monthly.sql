@@ -169,14 +169,35 @@ final AS (
         combined_duo_info.add_on_name,
         combined_duo_info.clean_paired_tier                                                                      AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
+        IFF(combined_duo_info.is_product_entity_associated_w_subscription = FALSE 
+            OR combined_duo_info.major_minor_version_id IS NULL, 
+            -- seat assignment metrics started getting captured in 17.5, so seat assignment reporting may be appropriate as null if prior to instrumentation.
+            'Incomplete Data', 'Complete Data')                                                                  AS data_completeness_status,
+        -- Add ranking to identify primary add-on for each subscription + account combination
+        ROW_NUMBER() OVER (
+            PARTITION BY 
+                combined_duo_info.reporting_month, 
+                combined_duo_info.dim_subscription_id,
+                combined_duo_info.dim_crm_account_id
+            ORDER BY
+                MAX(duo_seat_assignments.duo_billable_user_count) DESC,
+                -- Tiebreaker: Enterprise > Pro > Amazon Q > Core
+                CASE 
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Enterprise' THEN 1
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Pro' THEN 2
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo with Amazon Q' THEN 3
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' THEN 4
+                    ELSE 5
+                END
+        ) AS is_primary_addon,
         combined_duo_info.is_duo_subscription_paid,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
-        ZEROIFNULL(MAX(combined_duo_info.duo_seats))                                                             AS paid_duo_seats,
-        ZEROIFNULL(MAX(duo_seat_assignments.duo_billable_user_count))                                            AS count_seats_assigned,
-        ZEROIFNULL(COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id))    AS duo_active_users,
-        ZEROIFNULL(duo_active_users / NULLIF(paid_duo_seats, 0))                                                 AS pct_usage_seat_utilization,
+        (MAX(combined_duo_info.duo_seats))                                                                       AS paid_duo_seats,
+        (MAX(duo_seat_assignments.duo_billable_user_count))                                                      AS count_seats_assigned,
+        (COUNT(DISTINCT mart_behavior_structured_event_ai_gateway_flattened.gitlab_global_user_id))              AS duo_active_users,
+        (duo_active_users / NULLIF(paid_duo_seats, 0))                                                           AS pct_usage_seat_utilization,
         IFF(pct_usage_seat_utilization > 1, 1, pct_usage_seat_utilization)                                       AS standard_pct_usage_seat_utilization,
-        ZEROIFNULL(count_seats_assigned / NULLIF(paid_duo_seats, 0))                                             AS pct_assignment_seat_utilization,
+        (count_seats_assigned / NULLIF(paid_duo_seats, 0))                                                       AS pct_assignment_seat_utilization,
         IFF(pct_assignment_seat_utilization > 1, 1, pct_assignment_seat_utilization)                             AS standard_pct_assignment_seat_utilization,
         COALESCE(combined_duo_info.is_oss_or_edu_rate_plan, FALSE)                                               AS is_oss_or_edu_rate_plan,
         combined_duo_info.account_owner,
@@ -201,6 +222,7 @@ final AS (
         AND combined_duo_info.reporting_month = DATE_TRUNC(MONTH, mart_behavior_structured_event_ai_gateway_flattened.behavior_date)::DATE
         AND mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
     GROUP BY ALL
+    QUALIFY is_primary_addon = 1  -- Only keep the primary add-on for each subscription + account combination
 
 )
 

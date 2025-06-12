@@ -1,446 +1,50 @@
 version: 2
 
 models:
-  - name: vulnmapper_tracking_issue_source
-    description: Vulnerability tracking issue from VulnMapper
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the tracking issue
-        data_tests:
-          - unique
-          - not_null
-      - name: id
-        description: The provider-assigned ID (i.e. GitLab issue ID) of the tracking issue
-        data_tests:
-          - unique
-          - not_null
-      - name: description
-        description: The tracking issue description
-        data_tests:
-          - not_null
-      - name: project_uuid
-        description: The VulnMapper UUID of the project the tracking issue exists in
-        data_tests:
-          - not_null
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider responsible for the tracking issue
-        data_tests:
-          - not_null
-      - name: state
-        description: The state of the tracking issue (opened/closed)
-        data_tests:
-          - not_null
-      - name: internal_id
-        description: The tracking issue's internal ID (i.e. GitLab issue IID)
-      - name: url
-        description: The URL for the tracking issue
-      - name: owner
-        description: The calculated responsible GitLab owner for the issue (i.e. a team, individual) if known
-      - name: created_at
-        description: The creation timestamp for the tracking issue
-      - name: updated_at
-        description: The last update timestamp for the tracking issue
+  - name: vulnmapper_container_fix_statuses_source
+    description: Container fix status information from VulnMapper
 
-  - name: vulnmapper_tracking_issue_vulnerability_mapping_source
-    description: Join table / mapping for vulnerabilities and tracking issues from VulnMapper
-    columns:
-      - name: vulnerability_uuid
-        description: The internal Vulnmapper UUID for the mapped vulnerability
-        data_tests:
-          - not_null
-      - name: tracking_issue_uuid
-        description: The internal Vulnmapper UUID for the mapped tracking issue
-        data_tests:
-          - not_null
+  - name: vulnmapper_container_images_source
+    description: Container image information from VulnMapper
 
-  - name: vulnmapper_advisory_source
-    description: A known security advisory from VulnMapper
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the advisory
-        data_tests:
-          - unique
-          - not_null
-      - name: identifier
-        description: The identifier (i.e. CVE/GHSA) for the advisory
-        data_tests:
-          - not_null
-      - name: description
-        description: The advisory description
-        data_tests:
-          - not_null
-      - name: url
-        description: The URL for the tracking issue
-        data_tests:
-          - not_null
-      - name: score
-        description: The score (i.e. CVSS) provided by the advisory issuer, if any
-      - name: impact
-        description: The impact/severity provided by the advisory issuer, if any
-      - name: vector
-        description: The vector string used by the issuer for calculating the advisory score and impact, if any
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider (i.e. NVD) responsible for the advisory
-        data_tests:
-          - not_null
-      - name: created_at
-        description: The creation timestamp for the tracking issue
-      - name: updated_at
-        description: The last update timestamp for the tracking issue
+  - name: vulnmapper_deviation_requests_source
+    description: Deviation request information from VulnMapper
 
-  - name: vulnmapper_deviation_request_source
-    description: FedRAMP Deviation Requests known and managed by VulnMapper
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the deviation request
-        data_tests:
-          - unique
-          - not_null
-      - name: type
-        description: The Deviation Request type (i.e. Risk Adjustment, Operational Requirement)
-        data_tests:
-          - not_null
-      - name: identifier
-        description: The advisory identifier this Deviation Request covers
-        data_tests:
-          - not_null
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider (i.e. NVD) responsible for the deviation request
-        data_tests:
-          - not_null
-      - name: internal_id
-        description: The deviation request's internal ID (i.e. GitLab issue IID)
-      - name: title
-        description: The title of the Deviation Request
-        data_tests:
-          - not_null
-      - name: package_name
-        description: The software package (if any) the deviation request covers
-      - name: description
-        description: The description (body) of the deviation request
-        data_tests:
-          - not_null
-      - name: created_at
-        description: The creation timestamp for the deviation request
-      - name: updated_at
-        description: The last update timestamp for the deviation request
+  - name: vulnmapper_operating_systems_source
+    description: Operating system information from VulnMapper
 
-  - name: vulnmapper_vulnerability_source
-    description: A detected vulnerability tracked by VulnMapper
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the detected vulnerability
-        data_tests:
-          - unique
-          - not_null
-      - name: project_uuid
-        description: The VulnMapper UUID of the project (i.e. Wiz project, GCP project, GitLab project) the vulnerability detection is in
-        data_tests:
-          - not_null
-      - name: advisory_uuid
-        description: The VulnMapper UUID of the advisory (i.e. CVE/GHSA) the vulnerability detection refers to
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The operating system version (if any) the vulnerability was detected against
-      - name: url
-        description: The URL for the vulnerability detection
-      - name: description
-        description: The description of the vulnerability detection
-      - name: location
-        description: The location (i.e. image details, package details) of the vulnerability detection
-      - name: scanner_type
-        description: The type of scanner (i.e. container, dependency, network) which created the vulnerability detection
-      - name: finding_type
-        description: The type of finding/detection (i.e. source code, secret, IaaS)
-      - name: provider_vuln_id
-        description: The internal ID used by the vulnerability detection data source to refer to the detection
-        data_tests:
-          - not_null
-      - name: provider_description
-        description: The detailed description of the vulnerability detection provided by the detection provider, if any
-      - name: state
-        description: The state of the vulnerability detection (resolved/detected/acknowledged/dismissed)
-        data_tests:
-          - not_null
-      - name: severity
-        description: The reported severity of the vulnerability detection (i.e. critical), if any
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider responsible for the vulnerability detection
-        data_tests:
-          - not_null
-      - name: owner
-        description: The calculated responsible GitLab owner for the vulnerability detection (i.e. a team, individual) if known
-      - name: created_at
-        description: The creation timestamp for the detected vulnerability
-      - name: updated_at
-        description: The last update timestamp for the detected vulnerability
-      - name: first_detected_at
-        description: The first detection timestamp of the detected vulnerability
-      - name: first_detected_at
-        description: The first detection timestamp of the detected vulnerability
-      - name: last_detected_at
-        description: The most recent/final detection timestamp of the detected vulnerability
-      - name: resolved_at
-        description: The timestamp of when the detected vulnerability was resolved
+  - name: vulnmapper_package_fix_statuses_source
+    description: Package fix status information from VulnMapper
 
-  - name: vulnmapper_container_image_source
-    description: A container image tracked by VulnMapper
-      - name: uuid
-        description: The internal Vulnmapper UUID for the container image
-        data_tests:
-          - unique
-          - not_null
-      - name: image_spec
-        description: The OCI image specification of the tracked image, including registry and version
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The base operating system version (if any) detected for the container image
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider responsible for the container image, if any
-      - name: owner
-        description: The calculated responsible GitLab owner for the container image (i.e. a team, individual) if known
-      - name: created_at
-        description: The creation timestamp for the container image
-      - name: updated_at
-        description: The last update timestamp for the container image
+  - name: vulnmapper_packages_source
+    description: Package information from VulnMapper
 
-  - name: vulnmapper_package_source
-    description: A software package tracked by VulnMapper
-      - name: uuid
-        description: The internal Vulnmapper UUID for the package
-        data_tests:
-          - unique
-          - not_null
-      - name: name
-        description: The ecosystem-specific name for the package (i.e. OS package name, PyPI package name)
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The base operating system version (if any) detected for the package
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider responsible for the package, if any
-      - name: created_at
-        description: The creation timestamp for the package
-      - name: updated_at
-        description: The last update timestamp for the package
+  - name: vulnmapper_project_groups_source
+    description: Project group information from VulnMapper
 
-  - name: vulnmapper_server_source
-    description: A server (compute workload) tracked by VulnMapper
-      - name: uuid
-        description: The internal Vulnmapper UUID for the server
-        data_tests:
-          - unique
-          - not_null
-      - name: name
-        description: The provider-specific name of the server (i.e. hostname, VM name, instance description)
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The base operating system version (if any) detected for the server
-        data_tests:
-          - not_null
-      - name: provider_server_Id
-        description: The provider-specific unique identifier for the server (i.e instance ID)
-        data_tests:
-          - not_null
-      - name: status
-        description: The operational status of the server as reported by the provider (i.e. running, stopped, shutdown, etc.)
-        data_tests:
-          - not_null
-      - name: provider_uuid
-        description: The UUID of the VulnMapper provider responsible for the server
-        data_tests:
-          - not_null
-      - name: created_at
-        description: The creation timestamp for the server
-      - name: updated_at
-        description: The last update timestamp for the server
+  - name: vulnmapper_projects_source
+    description: Project information from VulnMapper
 
-  - name: vulnmapper_operating_system_source
-    description: A normalized operating system with version information known to VulnMapper
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the operating system
-        data_tests:
-          - unique
-          - not_null
-      - name: operating_system_type
-        description: The type or family of Operating System (i.e. Red Hat, Ubuntu, Windows)
-        data_tests:
-          - not_null
-      - name: operating_system_release
-        description: The release (version) of Operating System (i.e. 20.04, 12.1)
-        data_tests:
-          - not_null
-      - name: operating_system_codename
-        description: The development codename (if known) for the Operating System (i.e. Trusty Tahr)
-      - name: created_at
-        description: The creation timestamp for the operating system
-      - name: updated_at
-        description: The last update timestamp for the operating system
+  - name: vulnmapper_providers_source
+    description: Provider information from VulnMapper
 
-  - name: vulnmapper_vulnerability_package_mapping_source
-    description: Maps the VulnMapper UUID of a vulnerability detection to an impacted package
-    columns:
-      - name: vulnerability_uuid
-        description: The VulnMapper UUID of a vulnerability detection to join
-        data_tests:
-          - not_null
-      - name: package_uuid
-        description: The VulnMapper UUID of a package to join        
-        data_tests:
-          - not_null
+  - name: vulnmapper_servers_source
+    description: Server information from VulnMapper
+    
+  - name: vulnmapper_tracking_issues_source
+    description: Tracking issue information from VulnMapper
 
-  - name: vulnmapper_vulnerability_server_mapping_source
-    description: Maps the VulnMapper UUID of a vulnerability detection to an impacted server
-    columns:
-      - name: vulnerability_uuid
-        description: The VulnMapper UUID of a vulnerability detection to join
-        data_tests:
-          - not_null
-      - name: server_uuid
-        description: The VulnMapper UUID of a server to join
-        data_tests:
-          - not_null
+  - name: vulnmapper_vulnerabilities_source
+    description: Vulnerability information from VulnMapper
 
-  - name: vulnmapper_vulnerability_container_image_mapping_source
-    description: Maps the VulnMapper UUID of a vulnerability detection to an impacted container image
-    columns:
-      - name: vulnerability_uuid
-        description: The VulnMapper UUID of a vulnerability detection to join
-        data_tests:
-          - not_null
-      - name: container_uuid
-        description: The VulnMapper UUID of a container image to join
-        data_tests:
-          - not_null
+  - name: vulnmapper_tracking_issues_vulnerabilities_mapping_source
+    description: Mapping between tracking issues and vulnerabilities from VulnMapper
 
-  - name: vulnmapper_package_fix_status_source
-    description: The computed fix availability addressing an advisory for an impacted package
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the package fix status
-        data_tests:
-          - unique
-          - not_null
-      - name: package_uuid
-        description: The VulnMapper UUID for the package which this fix status relates to
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The VulnMapper UUID for the operating system which this fix status relates to, if relevant
-      - name: advisory_uuid
-        description: The VulnMapper UUID for the advisory which this fix status was sourced from/relates to
-        data_tests:
-          - not_null
-      - name: fix_status
-        description: The computed fix status/availability for the linked advisory impacting the linked package (i.e. available, pending, wontfix)
-        data_tests:
-          - not_null
-      - name: created_at
-        description: The creation timestamp for the operating system
-      - name: updated_at
-        description: The last update timestamp for the operating system
+  - name: vulnmapper_vulnerabilities_container_images_mapping_source
+    description: Mapping between vulnerabilities and container images from VulnMapper
 
-  - name: vulnmapper_container_fix_status_source
-    description: The computed fix availability addressing an advisory for an impacted container image
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the container fix status
-        data_tests:
-          - unique
-          - not_null
-      - name: container_uuid
-        description: The VulnMapper UUID for the container image which this fix status relates to
-        data_tests:
-          - not_null
-      - name: operating_system_uuid
-        description: The VulnMapper UUID for the operating system which this fix status relates to, if known
-      - name: advisory_uuid
-        description: The VulnMapper UUID for the advisory which this fix status was sourced from/relates to
-        data_tests:
-          - not_null
-      - name: fix_status
-        description: The computed fix status/availability for the linked advisory impacting the linked container image (i.e. available, pending, wontfix)
-        data_tests:
-          - not_null
-      - name: created_at
-        description: The creation timestamp for the operating system
-      - name: updated_at
-        description: The last update timestamp for the operating system
-
-  - name: vulnmapper_provider_source
-    description: VulnMapper provider details
-    columns:
-      - name: uuid
-        description: The VulnMapper UUID for the provider
-        data_tests:
-          - not_null
-      - name: name
-        description: The VulnMapper name for the provider, if any (i.e. metrics_snowflake)
-      - name: description
-        description: The friendly name/description for the provider (i.e. Snowflake Metrics Exporter)
-
-  - name: vulnmapper_project_source
-    description: VulnMapper project information, represents project details linked to vulnerabilities, issues, etc.
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the project
-        data_tests:
-          - unique
-          - not_null
-      - name: provider_uuid
-        description: The VulnMapper UUID for the provider which is tracking/provides this project
-        data_tests:
-          - not_null
-      - name: path
-        description: The provider-specific path representing this project (i.e. GitLab project path, Wiz project hierarchy)
-        data_tests:
-          - not_null
-      - name: provider_project_id
-        description: The provider-specific unique identifier for this project (i.e. GitLab project ID, Wiz project UUID)
-        data_tests:
-          - not_null
-      - name: public
-        description: Provider-specific visibility of this project (i.e. GitLab public vs private projects)
-        data_tests:
-          - not_null
-      - name: group_uuid
-        description: The parent group UUID (stored in project_group collection) in the project hierarchy (i.e. GitLab group), if any
-      - name: created_at
-        description: The creation timestamp for the operating system
-      - name: updated_at
-        description: The last update timestamp for the operating system
-
-  - name: vulnmapper_project_group_source
-    description: VulnMapper project parent group information, represents groups which are parents to projects
-    columns:
-      - name: uuid
-        description: The internal Vulnmapper UUID for the project group
-        data_tests:
-          - unique
-          - not_null
-      - name: provider_uuid
-        description: The VulnMapper UUID for the provider which is tracking/provides this project group
-        data_tests:
-          - not_null
-      - name: path
-        description: The provider-specific path representing this project group (i.e. GitLab group path, Wiz project folder)
-        data_tests:
-          - not_null
-      - name: provider_project_id
-        description: The provider-specific unique identifier for this group (i.e. GitLab project ID, Wiz project UUID)
-        data_tests:
-          - not_null
-      - name: public
-        description: Provider-specific visibility of this project group (i.e. GitLab public vs private groups)
-        data_tests:
-          - not_null
-      - name: parent_group_uuid
-        description: The parent group UUID in the project hierarchy (i.e. GitLab group), if any, top-level will not have a parent
-      - name: created_at
-        description: The creation timestamp for the operating system
-      - name: updated_at
-        description: The last update timestamp for the operating system
+  - name: vulnmapper_vulnerabilities_packages_mapping_source
+    description: Mapping between vulnerabilities and packages from VulnMapper
+    
+  - name: vulnmapper_vulnerabilities_servers_mapping_source
+    description: Mapping between vulnerabilities and servers from VulnMapper

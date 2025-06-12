@@ -48,7 +48,10 @@ filtered_source as (
 
 , base AS (
 
-    SELECT *
+    SELECT 
+      * EXCLUDE(contexts),
+      derived_tstamp::DATE AS derived_tstamp_date,
+      TRY_PARSE_JSON(contexts) AS contexts
     FROM filtered_source
 
 )

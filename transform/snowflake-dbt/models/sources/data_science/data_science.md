@@ -43,5 +43,5 @@ Lookalike predictions for which non-paid accounts (no ARR) look like members of 
 {% enddocs %}
 
 {% docs internal_issues_with_sentiment_scores_source %}
-TBD
+Sentiment predictions indicating emotional tone of comments in GitLab project, rolled up to issue level 
 {% enddocs %}

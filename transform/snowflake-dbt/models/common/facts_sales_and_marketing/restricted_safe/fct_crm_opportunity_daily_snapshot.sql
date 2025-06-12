@@ -583,6 +583,7 @@ final AS (
     prep_crm_opportunity.open_3plus_deal_count,
     prep_crm_opportunity.open_4plus_deal_count,
     prep_crm_opportunity.booked_deal_count,
+    prep_crm_opportunity.booked_ps_value,
 
     prep_crm_opportunity.first_order_open_1plus_saos,
     prep_crm_opportunity.first_order_open_3plus_saos,

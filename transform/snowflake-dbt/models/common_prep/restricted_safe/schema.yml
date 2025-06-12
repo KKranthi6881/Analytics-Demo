@@ -608,6 +608,8 @@ models:
       - name: first_order_closed_net_arr_in_snapshot_quarter
         description: >
           Total Net ARR value of closed First Order deals within the same fiscal quarter as the snapshot (snapshot_fiscal_quarter_date = close_fiscal_quarter_date)
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
 
 
   - name: prep_crm_opportunity_live

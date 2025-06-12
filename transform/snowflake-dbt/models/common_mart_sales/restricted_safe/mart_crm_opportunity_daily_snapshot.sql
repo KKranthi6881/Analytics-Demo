@@ -588,6 +588,7 @@ final AS (
     fct_crm_opportunity.closed_net_arr,
     fct_crm_opportunity.xdr_net_arr_stage_1,
     fct_crm_opportunity.xdr_net_arr_stage_3,
+    fct_crm_opportunity.booked_ps_value,
 
     fct_crm_opportunity.first_order_open_1plus_saos,
     fct_crm_opportunity.first_order_open_3plus_saos,

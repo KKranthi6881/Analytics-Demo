@@ -3351,6 +3351,20 @@ models:
         description: Boolean indicating if the option to hide project limits is enabled.
       - name: include_private_contributions
         description: Boolean indicating if the user includes private project contributions in their public stats.
+      - name: color_mode
+        description: User's preferred color mode setting
+      - name: group_view
+        description: User's preferred view when visiting groups 
+      - name: project_view
+        description: User's preferred initial view when visiting projects
+      - name: dashboard
+        description: User's preferred dashboard layout
+      - name: layout
+        description: User's preferred page layout setting 
+      - name: theme
+        description: User's preferred navigation theme 
+      - name: color_scheme
+        description: User's preferred syntax highlighting theme 
 
 
   - name: dim_ci_runner
@@ -3461,6 +3475,8 @@ models:
         description: '{{ doc("is_deleted") }}'
       - name: is_deleted_updated_at
         description: '{{ doc("is_deleted_updated_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: dim_epic
     description: '{{ doc("dim_epic") }}'
@@ -7060,6 +7076,8 @@ models:
           description: Total net ARR that has been closed.
         - name: created_and_won_same_quarter_net_arr
           description: Net ARR from opportunities which were created and won in the same fiscal quarter.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
         
         # Deal & Logo Counts
         - name: new_logo_count
@@ -7160,6 +7178,8 @@ models:
           description: Amount on an opportunity that is from Investment Services only
         - name: aggregate_partner
           description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+        - name: booked_ps_value
+          description: '{{ doc("booked_ps_value") }}'
     - v: 2
       columns:
       - name: crm_opportunity_snapshot_id
@@ -11129,3 +11149,40 @@ models:
         description: '{{ doc("billable_user_count") }}'
       - name: utilization_rate
         description: '{{ doc("license_utilization") }}'
+
+  - name: fct_team_member_org_history
+    description: '{{ doc("fct_team_member_org_history") }}'
+    columns:
+      - name: team_member_org_pk
+        description: A unique ID for each team member's record
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Workday Employee Identification
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date        
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid
+      - name: org_combination_id
+        description: A unique ID for each team member and their organization information
+      - name: department_id
+        description: the workday system generated ID for department if available. For legacy data a surrogate key is generated based on department name
+      - name: department_id_type
+        description: denotes whether the department_id is the workday system generated ID or created based on department name for legacy data
+      - name: department
+        description: department name as it was listed on the valid_from date in the source system
+      - name: division
+        description: division name as it was listed on the valid_from date in the source system
+      - name: cost_center
+        description: cost center name as it was listed on the valid_from date in the source system
+      - name: entity
+        description: legal entity assigned to the team member
+      - name: employee_type
+        description: employee type assigned to the team member
+

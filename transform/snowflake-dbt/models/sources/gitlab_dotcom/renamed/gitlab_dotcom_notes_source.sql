@@ -20,6 +20,7 @@ WITH all_notes AS (
     original_position::VARCHAR                            AS original_position,
     resolved_at::TIMESTAMP                                AS resolved_at,
     resolved_by_id::NUMBER                                AS resolved_by_id,
+    review_id::VARCHAR                                    AS review_id,
     discussion_id::VARCHAR                                AS discussion_id,
     cached_markdown_version::NUMBER                       AS cached_markdown_version,
     resolved_by_push::BOOLEAN                             AS resolved_by_push,

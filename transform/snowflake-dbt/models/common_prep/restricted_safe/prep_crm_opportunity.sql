@@ -12,7 +12,8 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
+    ('base_opportunity_hierarchy_sk_override_fy26', 'base_opportunity_hierarchy_sk_override_fy26')
 ]) }},
 
 sfdc_opportunity AS (
@@ -845,12 +846,17 @@ final AS (
             close_fiscal_year_live
           )
     END                                                                                               AS dim_crm_opp_owner_stamped_hierarchy_sk,
-    UPPER(
-      CASE 
-          WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
-          THEN base.dim_crm_user_hierarchy_account_user_sk_live 
-          ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
-      END
+    -- The following calculation involving COALESCE() is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs 
+    -- until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk to use stamped values instead of live ones.
+    COALESCE(
+      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
+      UPPER(
+        CASE 
+            WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
+            THEN base.dim_crm_user_hierarchy_account_user_sk_live 
+            ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
+        END
+      )                                                                                                 
     )                                                                                                 AS dim_crm_current_account_set_hierarchy_sk,
     DATEDIFF(MONTH, arr_created_fiscal_quarter_date, close_fiscal_quarter_date)                       AS arr_created_to_close_diff,
     CASE
@@ -1239,6 +1245,7 @@ final AS (
     IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
     IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
     IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
+    IFF(is_booked_net_arr = TRUE, professional_services_value, NULL)                                     AS booked_ps_value,
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (
@@ -1275,6 +1282,9 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
+  LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
+    ON base.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
+
 )
 
 SELECT *

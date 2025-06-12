@@ -1,9 +1,23 @@
 {{ simple_cte([
     ('targets', 'fct_sales_funnel_target_pivoted'),
     ('actuals', 'fct_crm_opportunity_daily_snapshot'),
-    ('prep_date', 'prep_date'),
-    ('fct_crm_opportunity', 'fct_crm_opportunity')
+    ('prep_date', 'prep_date')
 ]) }},
+
+fct_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('fct_crm_opportunity', v=2) }}
+
+),
+
+max_snapshot_date AS (
+
+  SELECT MAX(snapshot_date) AS max_snapshot_date_actuals
+  FROM actuals
+  WHERE snapshot_date >= DATEADD('day', -3, CURRENT_DATE())
+
+),
 
 live_actuals AS (
 
@@ -72,7 +86,11 @@ quarterly_actuals AS (
     live_actuals.dim_crm_current_account_set_hierarchy_sk,
     live_actuals.dim_sales_qualified_source_id,
     live_actuals.dim_order_type_id,
-    SUM(live_actuals.booked_net_arr) AS total_booked_net_arr
+    SUM(live_actuals.booked_net_arr)              AS total_booked_net_arr,
+    SUM(live_actuals.created_arr)                 AS total_created_arr,
+    SUM(live_actuals.booked_ps_value)             AS total_booked_ps_value,
+    SUM(live_actuals.first_order_booked_deals)    AS total_first_order_booked_deals,
+    SUM(live_actuals.first_order_saos_generated)  AS total_first_order_saos_generated 
   FROM live_actuals
   {{ dbt_utils.group_by(n=5) }}
 
@@ -133,10 +151,12 @@ base AS (
     prep_date.first_day_of_fiscal_year,
     prep_date.current_first_day_of_fiscal_year,
     combined_data.fiscal_quarter_date,
-    combined_data.fiscal_quarter_name
+    combined_data.fiscal_quarter_name,
+    max_snapshot_date.max_snapshot_date_actuals
   FROM combined_data
   INNER JOIN prep_date
     ON combined_data.fiscal_quarter_name = prep_date.fiscal_quarter_name_fy
+  CROSS JOIN max_snapshot_date
   WHERE prep_date.first_day_of_fiscal_year >=  DATEADD('year', -3, prep_date.current_first_day_of_fiscal_year)
 
 ),
@@ -153,6 +173,7 @@ final AS (
     base.dim_crm_current_account_set_hierarchy_sk,
     base.dim_order_type_id,
     base.dim_sales_qualified_source_id,
+    base.max_snapshot_date_actuals,
     SUM(total_targets.pipeline_created_total_quarter_target)                                             AS pipeline_created_total_quarter_target,
     SUM(total_targets.net_arr_total_quarter_target)                                                      AS net_arr_total_quarter_target,
     SUM(total_targets.ps_value_total_quarter_target)                                                     AS ps_value_total_quarter_target,
@@ -165,10 +186,22 @@ final AS (
     SUM(daily_actuals.open_1plus_net_arr_in_snapshot_quarter)                                            AS open_1plus_net_arr,
     SUM(daily_actuals.open_3plus_net_arr_in_snapshot_quarter)                                            AS open_3plus_net_arr,
     SUM(daily_actuals.open_4plus_net_arr_in_snapshot_quarter)                                            AS open_4plus_net_arr,
-    SUM(daily_actuals.created_arr_in_snapshot_quarter)                                                   AS created_arr,
-    SUM(daily_actuals.first_order_booked_deals_in_snapshot_quarter)                                      AS first_order_booked_deals,
-    SUM(daily_actuals.first_order_saos_generated_in_snapshot_quarter)                                    AS first_order_saos_generated, 
-    SUM(daily_actuals.booked_ps_value_in_snapshot_quarter)                                               AS booked_ps_value,
+    CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
+        THEN SUM(quarterly_actuals.total_created_arr)
+      ELSE SUM(daily_actuals.created_arr_in_snapshot_quarter)
+    END                                                                                                  AS created_arr,
+    CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
+        THEN SUM(quarterly_actuals.total_first_order_booked_deals)
+      ELSE SUM(daily_actuals.first_order_booked_deals_in_snapshot_quarter)
+    END                                                                                                  AS first_order_booked_deals,
+    CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
+        THEN SUM(quarterly_actuals.total_first_order_saos_generated)
+      ELSE SUM(daily_actuals.first_order_saos_generated_in_snapshot_quarter)
+    END                                                                                                  AS first_order_saos_generated,
+    CASE WHEN base.date_actual = base.last_day_of_fiscal_quarter
+        THEN SUM(quarterly_actuals.total_booked_ps_value)
+      ELSE SUM(daily_actuals.booked_ps_value_in_snapshot_quarter)
+    END                                                                                                  AS booked_ps_value,
     SUM(quarterly_actuals.total_booked_net_arr)                                                          AS total_booked_net_arr
   FROM base
   LEFT JOIN total_targets
@@ -186,7 +219,7 @@ final AS (
       AND base.dim_sales_qualified_source_id = quarterly_actuals.dim_sales_qualified_source_id
       AND base.dim_crm_current_account_set_hierarchy_sk = quarterly_actuals.dim_crm_current_account_set_hierarchy_sk
       AND base.dim_order_type_id = quarterly_actuals.dim_order_type_id
-  {{ dbt_utils.group_by(n=9) }}
+  {{ dbt_utils.group_by(n=10) }}
 
 )
 

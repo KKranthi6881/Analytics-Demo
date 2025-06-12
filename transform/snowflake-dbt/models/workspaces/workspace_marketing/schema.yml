@@ -225,3 +225,12 @@ models:
 
   - name: rpt_product_usage_marketing
     description: Product usage, Trial, and Namespace data combined together.
+
+  - name: map_person_territory
+    description: Territory mapping of leads for Geo / Region / Area
+    columns:
+      - name: dim_crm_person_id
+        description: Unique key for this model.
+        data_tests:
+          - not_null
+          - unique

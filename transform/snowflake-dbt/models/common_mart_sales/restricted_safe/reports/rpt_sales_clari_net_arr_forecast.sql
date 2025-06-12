@@ -35,8 +35,9 @@ net_arr_forecast AS (
   -- multiple user_id's per crm_user_id, keep latest entry only
   -- could add `forecast_id` to QUALIFY, but better to alert if there are dups to fix underlying problem
   QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY net_arr_entries.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, net_arr_entries.field_id
-      ORDER BY net_arr_entries.uploaded_at DESC) = 1
+    PARTITION BY net_arr_entries.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, net_arr_entries.field_id
+    ORDER BY net_arr_entries.uploaded_at DESC
+  ) = 1
 
 ),
 
@@ -50,7 +51,7 @@ logo_forecast AS (
     users.sales_team_role,
     users.parent_role,
     new_logos.fiscal_quarter,
-    fields.field_name,
+    IFF(fields.field_name = 'Base - New Logo Forecast', 'New Logo Forecast', fields.field_name),
     time_frames.week_number,
     time_frames.week_start_date,
     time_frames.week_end_date,
@@ -62,8 +63,9 @@ logo_forecast AS (
   INNER JOIN fields ON new_logos.field_id = fields.field_id
   INNER JOIN time_frames ON new_logos.time_frame_id = time_frames.time_frame_id
   QUALIFY ROW_NUMBER() OVER (
-      PARTITION BY new_logos.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, new_logos.field_id
-      ORDER BY new_logos.uploaded_at DESC) = 1
+    PARTITION BY new_logos.fiscal_quarter, time_frames.week_start_date, users.crm_user_id, new_logos.field_id
+    ORDER BY new_logos.uploaded_at DESC
+  ) = 1
 
 ),
 

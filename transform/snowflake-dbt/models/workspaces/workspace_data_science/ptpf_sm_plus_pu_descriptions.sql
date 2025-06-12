@@ -296,10 +296,6 @@ devops_metrics AS (
 ),
 
 -- devops_scores CTE
--- Purpose: Assigns scores to DevOps metrics
--- Uses percentile rankings to score different aspects of DevOps practices
--- Weights different metrics based on their importance to DevOps maturity
--- Contributes to overall maturity assessment
 devops_scores AS (
     SELECT 
         *,
@@ -321,9 +317,6 @@ devops_scores AS (
 
 -- collab_metrics CTE
 -- Purpose: Calculates normalized metrics for collaboration activities
--- Computes ratios for review participation and comment activity
--- Measures project management tool adoption
--- Provides basis for collaboration maturity scoring
 collab_metrics AS (
     SELECT 
         *,
@@ -348,9 +341,6 @@ collab_metrics AS (
 
 -- collab_scores CTE
 -- Purpose: Assigns scores to collaboration metrics
--- Uses percentile rankings to score different aspects of collaboration
--- Weights metrics based on their importance to team collaboration
--- Contributes to overall maturity assessment
 collab_scores AS (
     SELECT 
         *,
@@ -375,9 +365,6 @@ collab_scores AS (
 
 -- security_metrics CTE
 -- Purpose: Calculates advanced security usage metrics
--- Uses logarithmic scaling for scan volumes to handle wide ranges
--- Measures security feature diversity and coverage
--- Evaluates consistency of security practices
 security_metrics AS (
     SELECT 
         *,
@@ -443,10 +430,6 @@ security_metrics AS (
 ),
 
 -- security_scores CTE
--- Purpose: Assigns scores to security metrics
--- Uses sophisticated scoring approach including volume, coverage, and consistency
--- Weights different aspects of security practices
--- Contributes significantly to overall maturity assessment
 security_scores AS (
     SELECT 
         *,
@@ -475,10 +458,6 @@ security_scores AS (
 ),
 
 -- final_scores CTE
--- Purpose: Aggregates all category scores into final scoring components
--- Combines scores from core development, DevOps, collaboration, and security
--- Maintains original weighting for each category
--- Prepares data for final maturity calculation
 final_scores AS (
     SELECT 
         *,
@@ -497,10 +476,6 @@ final_scores AS (
 ),
 
 -- weighted_scores CTE
--- Purpose: Calculates final instance maturity score and determines maturity level
--- Applies category weights to get total score
--- Calculates percentile thresholds for maturity level determination
--- Establishes the final maturity classification
 weighted_scores AS (
     SELECT 
         *,
@@ -544,10 +519,6 @@ weighted_scores AS (
 ),
 
 -- security_metrics_for_use_summary CTE
--- Purpose: Gathers detailed security metrics for usage pattern analysis
--- Collects metrics on different types of security scanning activities
--- Tracks compliance controls and security review processes
--- Used to identify security-focused usage patterns
 security_metrics_for_use_summary AS (
     SELECT 
         DIM_INSTALLATION_ID,
@@ -583,9 +554,6 @@ security_metrics_for_use_summary AS (
 
 -- security_output_for_use_summary CTE
 -- Purpose: Analyzes security usage patterns and identifies high-complexity scenarios
--- Creates flags for different levels of security tool usage and complexity
--- Identifies instances with sophisticated security needs
--- Contributes to overall usage pattern analysis
 security_output_for_use_summary AS (
 SELECT 
     DIM_INSTALLATION_ID,
@@ -623,10 +591,6 @@ FROM security_metrics_for_use_summary
 ),
 
 -- pipeline_metrics_for_use_summary CTE
--- Purpose: Gathers detailed pipeline and CI/CD metrics for usage pattern analysis
--- Tracks pipeline volume, complexity, runner infrastructure, and deployment patterns
--- Monitors multi-project pipeline configurations and webhook usage
--- Used to identify sophisticated CI/CD usage patterns
 pipeline_metrics_for_use_summary AS (
     SELECT 
         DIM_INSTALLATION_ID,
@@ -667,10 +631,6 @@ pipeline_metrics_for_use_summary AS (
 ),
 
 -- pipeline_output_for_use_summary CTE
--- Purpose: Analyzes pipeline usage patterns and identifies high-complexity scenarios
--- Creates flags for different levels of pipeline complexity and scale
--- Evaluates deployment complexity and runner infrastructure needs
--- Contributes to overall usage pattern analysis for CI/CD features
 pipeline_output_for_use_summary AS (
 SELECT 
     DIM_INSTALLATION_ID,
@@ -731,10 +691,6 @@ FROM pipeline_metrics_for_use_summary
 ),
 
 -- collaboration_input_for_use_summary CTE
--- Purpose: Gathers detailed collaboration and user activity metrics
--- Tracks code review participation, project management activities, and team interactions
--- Monitors user engagement across different collaboration features
--- Used to identify patterns of team coordination and project organization
 collaboration_input_for_use_summary AS (
     SELECT 
         DIM_INSTALLATION_ID,
@@ -769,10 +725,6 @@ collaboration_input_for_use_summary AS (
 ),
 
 -- collaboration_output_for_use_summary CTE
--- Purpose: Analyzes collaboration patterns and identifies high-engagement scenarios
--- Creates flags for different levels of user activity and review complexity
--- Evaluates project scale and team coordination patterns
--- Helps identify instances with sophisticated collaboration needs
 collaboration_output_for_use_summary AS (
 SELECT 
     DIM_INSTALLATION_ID,
@@ -834,10 +786,6 @@ FROM collaboration_input_for_use_summary
 ),
 
 -- availability_metrics_for_use_summary CTE
--- Purpose: Gathers metrics related to high availability and deployment reliability
--- Tracks deployment success rates, environment complexity, and infrastructure integration
--- Monitors business-critical feature usage and deployment patterns
--- Used to identify instances requiring enterprise-grade availability
 availability_metrics_for_use_summary AS (
     SELECT 
         DIM_INSTALLATION_ID,
@@ -878,10 +826,6 @@ availability_metrics_for_use_summary AS (
 ),
 
 -- availability_output_for_use_summary CTE
--- Purpose: Analyzes availability patterns and identifies high-reliability needs
--- Creates flags for deployment reliability risks and infrastructure complexity
--- Evaluates high-availability readiness and business-critical usage
--- Helps identify instances requiring enterprise-grade availability features
 availability_output_for_use_summary AS (
 SELECT 
     DIM_INSTALLATION_ID,
@@ -961,10 +905,6 @@ FROM availability_metrics_for_use_summary
 ),
 
 -- integration_metrics_for_use_summary CTE
--- Purpose: Gathers metrics about external tool integration patterns
--- Tracks integration with CI/CD tools, package registries, and communication platforms
--- Monitors usage of project management integrations
--- Used to identify complex multi-tool environments and integration needs
 integration_metrics_for_use_summary AS (
     SELECT 
         DIM_INSTALLATION_ID,
@@ -1017,10 +957,6 @@ integration_metrics_for_use_summary AS (
 ),
 
 -- integration_output_for_use_summary CTE
--- Purpose: Analyzes integration patterns and identifies tool sprawl scenarios
--- Creates flags for different types of integration complexity
--- Evaluates diversity of tool usage across different categories
--- Helps identify instances with complex integration needs
 integration_output_for_use_summary AS (
 SELECT 
     DIM_INSTALLATION_ID,
@@ -1120,10 +1056,6 @@ FROM integration_metrics_for_use_summary
 ),
 
 -- product_usage_summary_aggregation CTE
--- Purpose: The final boss! Combines all usage patterns into a comprehensive analysis
--- Aggregates flags and indicators from all previous analysis CTEs
--- Generates detailed usage descriptions based on observed patterns
--- Provides the ultimate insight into instance complexity and maturity
 product_usage_summary_aggregation AS(
 SELECT
     -- Pull in all security metrics for comprehensive analysis
@@ -1168,7 +1100,7 @@ SELECT
     e.is_high_pm_overlap,            -- Shows project management tool diversity
     e.is_critical_sprawl,            -- Overall tool sprawl indicator
 
-    -- Dynamic usage pattern description - The crown jewel of our analysis!
+    -- Dynamic usage pattern description
     COALESCE(
         -- Start with user activity assessment
         CASE 
@@ -1339,7 +1271,6 @@ SELECT
             ELSE ''
         END,
         
-        -- Default case if no significant patterns detected
         'No significant usage patterns detected.'
     ) as "Notable Product Usage Detail"
 
@@ -1354,11 +1285,6 @@ LEFT JOIN integration_output_for_use_summary e
     ON a.DIM_INSTALLATION_ID = e.DIM_INSTALLATION_ID
 ),
 
--- CHAMPIONSHIP WINNING FINAL SELECT STATEMENT
--- Purpose: The victory lap! Brings together all our analysis into a beautiful final output
--- Combines raw metrics, calculated scores, maturity levels, and detailed usage patterns
--- Provides the complete picture of each GitLab instance's usage and complexity
--- This is what we've been working towards - the complete instance analysis! 
 final_scored_instances AS(
 SELECT 
     -- Instance Information

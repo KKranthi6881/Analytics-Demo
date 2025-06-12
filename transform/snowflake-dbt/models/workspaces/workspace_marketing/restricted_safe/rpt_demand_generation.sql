@@ -71,7 +71,7 @@
   -- This CTE gets the worked state of people who have been worked to join to the final CTE below.
   SELECT
     worked_mql_person_id,
-    max(last_worked_by_date) as last_worked_by_date
+    max(activity_date) as last_activity_date
   FROM
     rpt_sales_dev_activity
   WHERE
@@ -773,7 +773,7 @@
 
     -- Worked Date and State
     rpt_sales_dev_activity_worked.worked_mql_person_id,
-    rpt_sales_dev_activity_worked.last_worked_by_date,
+    rpt_sales_dev_activity_worked.last_activity_date,
   
     opportunity_base.dim_crm_opportunity_id,
     opportunity_base.order_type,

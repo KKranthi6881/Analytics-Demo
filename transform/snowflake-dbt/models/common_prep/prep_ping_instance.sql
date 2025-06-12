@@ -212,28 +212,28 @@
 
     SELECT
       combined_ping_with_subscription_id.*,
-      raw_usage_data_payload:license_billable_users::NUMBER                                                         AS license_billable_users,
-      TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                                                   AS license_trial_ends_on,
-      (raw_usage_data_payload:license_subscription_id::TEXT)                                                        AS license_subscription_id,
-      raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER                                  AS umau_value,
-      raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                                                        AS duo_pro_purchased_seats,
-      raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                                                         AS duo_pro_assigned_seats,
-      raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                                                 AS duo_enterprise_purchased_seats,
-      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                                                  AS duo_enterprise_assigned_seats,
-      raw_usage_data_payload:duo_seats.amazon_q_purchased::NUMBER                                                   AS duo_amazon_q_purchased_seats,
+      raw_usage_data_payload:license_billable_users::NUMBER                                                                                           AS license_billable_users,
+      TO_DATE(raw_usage_data_payload:license_trial_ends_on::TEXT)                                                                                     AS license_trial_ends_on,
+      (raw_usage_data_payload:license_subscription_id::TEXT)                                                                                          AS license_subscription_id,
+      raw_usage_data_payload:usage_activity_by_stage_monthly.manage.events::NUMBER                                                                    AS umau_value,
+      raw_usage_data_payload:duo_seats.pro_purchased::NUMBER                                                                                          AS duo_pro_purchased_seats,
+      raw_usage_data_payload:duo_seats.pro_assigned::NUMBER                                                                                           AS duo_pro_assigned_seats,
+      raw_usage_data_payload:duo_seats.enterprise_purchased::NUMBER                                                                                   AS duo_enterprise_purchased_seats,
+      raw_usage_data_payload:duo_seats.enterprise_assigned::NUMBER                                                                                    AS duo_enterprise_assigned_seats,
+      raw_usage_data_payload:duo_seats.amazon_q_purchased::NUMBER                                                                                     AS duo_amazon_q_purchased_seats,
       /*
       Since there is no seat assignment for Gitlab Duo with Amazon Q at launch and the product is sold 1:1 with base tier seats,
       we assume the Duo with Amazon Q billable seats are equal to the base tier billable seats.
       */
-      IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)      AS duo_amazon_q_assigned_seats,
-      raw_usage_data_payload:settings.duo_core_features_enabled::BOOLEAN               AS is_duo_core_features_enabled,
-      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)         AS is_internal,
+      IFF(duo_amazon_q_purchased_seats IS NOT NULL, license_billable_users, NULL)                                                                     AS duo_amazon_q_assigned_seats,
+      IFF(raw_usage_data_payload:settings.duo_core_features_enabled = '-1', NULL,raw_usage_data_payload:settings.duo_core_features_enabled)::BOOLEAN  AS is_duo_core_features_enabled,
+      IFF(internal_installations.dim_installation_id IS NOT NULL, TRUE, FALSE)                                                                        AS is_internal,
       CASE
         WHEN combined_ping_with_subscription_id.hostname ILIKE 'staging.%'
           OR combined_ping_with_subscription_id.hostname = 'dr.gitlab.com' THEN TRUE
         ELSE FALSE 
-      END                                                                                                           AS is_staging,
-      COALESCE(license_subscription_id, combined_ping_with_subscription_id.dim_subscription_id_license)             AS dim_subscription_id,
+      END                                                                                                                                             AS is_staging,
+      COALESCE(license_subscription_id, combined_ping_with_subscription_id.dim_subscription_id_license)                                               AS dim_subscription_id,
       self_managed_product_tier.dim_product_tier_id
 
     FROM combined_ping_with_subscription_id
@@ -247,7 +247,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-17",
-    updated_date="2025-05-06"
+    updated_date="2025-06-03"
 ) }}

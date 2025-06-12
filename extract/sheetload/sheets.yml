@@ -19,10 +19,6 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - abuse_top_storage_data
-  - name: ar_aging_details
-    owner: '@s_mccauley'
-    tabs:
-      - ar_aging_details
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 

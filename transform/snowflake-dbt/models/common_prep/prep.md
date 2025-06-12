@@ -893,9 +893,13 @@ A JSON array continaing the latest add_on_type, purchased_seats and assigned_sea
 
 Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
 
+Current possible values include: `code_suggestions`, `duo_enterprise`, `product_analytics`, `duo_amazon_q`, `duo_core`, `duo_nano`.
+
 This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
 
-Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+**Known Issues:**
+- `duo_nano` should ideally appear as `duo_core` in the source data
+- Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
 
 {% enddocs %}
 
@@ -942,6 +946,12 @@ Unioned monthly partitions for all Snowplow sessions.
 {% docs prep_team_member_history %}
 
 Directory of team_members' employment dates.
+
+{% enddocs %}
+
+{% docs prep_team_member_org_history %}
+
+Directory of team_members' department, employee type, and entity changes.
 
 {% enddocs %}
 

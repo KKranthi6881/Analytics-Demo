@@ -1389,6 +1389,8 @@ models:
         description: The Sales Dev Rep's Manager's full name. 
       - name: sales_dev_rep_user_full_name
         description: The Sales Dev Rep's Full Name
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
 
 
   - name: mart_crm_opportunity_daily_snapshot
@@ -1456,6 +1458,8 @@ models:
         description: Amount on an opportunity that is from Investment Services only
       - name: aggregate_partner
         description: The Aggregate Partner field shows the primary partner, using the Resale Partner first, or the Deal Registration partner if the Resale Partner isn't available.
+      - name: booked_ps_value
+        description: '{{ doc("booked_ps_value") }}'
 
   - name: mart_crm_opportunity_stamped_hierarchy_hist
     description: >-
@@ -1753,28 +1757,6 @@ models:
           - relationships:
               to: ref('fct_targets_actuals_daily_snapshot')
               field: targets_actuals_daily_snapshot_pk
-
-  - name: mart_crm_opportunity_7th_day_weekly_snapshot
-    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot`. Hierarchy fields, Account-related fields, and additional date fields are added to the fact model. 
-    columns:
-      - name: crm_opportunity_snapshot_id
-        description: Unique identifier of a crm opportunity in the daily snapshot models
-        data_tests:
-          - not_null
-          - unique
-          - relationships:
-              to: ref('fct_crm_opportunity_7th_day_weekly_snapshot')
-              field: crm_opportunity_snapshot_id
-  - name: mart_crm_opportunity_7th_day_weekly_snapshot_aggregate
-    description: mart model derived from `fct_crm_opportunity_7th_day_weekly_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 
-    columns:
-      - name: opportunity_weekly_snapshot_aggregate_pk
-        data_tests:
-          - not_null
-          - unique
-          - relationships:
-              to: ref('fct_crm_opportunity_7th_day_weekly_snapshot_aggregate')
-              field: opportunity_weekly_snapshot_aggregate_pk
 
   - name: mart_crm_opportunity_daily_snapshot_aggregate
     description: mart model derived from `fct_crm_opportunity_daily_snapshot_aggregate`. Hierarchy fields and additional date fields are added to the fact model. 

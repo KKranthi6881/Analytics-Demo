@@ -11,7 +11,8 @@
     ('mart_crm_opportunity', 'mart_crm_opportunity'),
     ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
     ('dim_date', 'dim_date'),
-    ('dim_crm_user', 'dim_crm_user')
+    ('dim_crm_user', 'dim_crm_user'),
+    ('map_person_territory', 'map_person_territory')
 ]) }}
 
 , snapshot_dates AS (
@@ -428,6 +429,9 @@
     mart_crm_person.account_demographics_region,
     mart_crm_person.account_demographics_sales_segment,
     mart_crm_person.account_demographics_area,
+    map_person_territory.report_geo           AS report_person_geo,
+    map_person_territory.report_region        AS report_person_region,
+    map_person_territory.report_area          AS report_person_area, 
     mart_crm_person.is_exclude_from_reporting AS is_excluded_from_reporting,
     mart_crm_person.is_mql,
     mart_crm_person.is_inquiry,
@@ -535,6 +539,8 @@
     touchpoint_base.time_decay_model_weight,
     touchpoint_base.touchpoint_sales_stage
   FROM mart_crm_person
+  LEFT JOIN map_person_territory
+    ON mart_crm_person.dim_crm_person_id = map_person_territory.dim_crm_person_id
   LEFT JOIN dim_date mql_date
     ON mart_crm_person.mql_date_first_pt = mql_date.date_day
   LEFT JOIN dim_date inq_date
@@ -570,6 +576,9 @@
     IFNULL(mart_crm_account.parent_crm_account_region, person_touchpoint_combined.account_demographics_region) AS account_demographics_region,
     IFNULL(mart_crm_account.parent_crm_account_area, person_touchpoint_combined.account_demographics_area) AS account_demographics_area,
     IFNULL(mart_crm_account.parent_crm_account_sales_segment, person_touchpoint_combined.account_demographics_sales_segment) AS account_demographics_sales_segment,
+    person_touchpoint_combined.report_person_geo,
+    person_touchpoint_combined.report_person_region,
+    person_touchpoint_combined.report_person_area,
     mart_crm_account.parent_crm_account_geo, -- To be used for Account Level Reporting 
     mart_crm_account.parent_crm_account_region,
     mart_crm_account.parent_crm_account_area,

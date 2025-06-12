@@ -1,3 +1,8 @@
+{{ config(
+    tags=["product", "mnpi_exception"],
+    )
+}}
+
 WITH latest_ptpf AS (
 
   SELECT *

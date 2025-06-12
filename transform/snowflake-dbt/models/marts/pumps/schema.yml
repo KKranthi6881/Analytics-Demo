@@ -34,16 +34,16 @@ models:
         description: Returns unknown ID (MD5(-1)) if the `account_id` from `fct_product_usage_wave_1_3_metrics_monthly` is not found in `dim_billing_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: Returns unknown ID (MD5(-1)) if the `dim_crm_account_id` from `dim_billing_account` is not found in `dim_crm_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_status
         description: Status of the subscription at the time the usage ping was created.
       - name: subscription_start_date
@@ -59,7 +59,7 @@ models:
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: Actual date that the usage ping was created.
       - name: dim_usage_ping_id
@@ -82,6 +82,10 @@ models:
         description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
       - name: duo_enterprise_billable_user_count
         description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_user_count
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_user_count
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
       - name: umau_28_days_user
         description: '{{ doc("umau_28_days_user_desc") }}'
       - name: action_monthly_active_users_project_repo_28_days_user
@@ -562,6 +566,8 @@ models:
         description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
+      - name: ci_builds_28_days_event_post_16_9
+        description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
       - name: is_latest_data
         description: Flags the row with the most recently received data from Usage Ping
       - name: primary_key
@@ -590,16 +596,16 @@ models:
         description: Returns unknown ID (MD5(-1)) if the `account_id` from `fct_product_usage_wave_1_3_metrics_monthly` is not found in `dim_billing_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: Returns unknown ID (MD5(-1)) if the `dim_crm_account_id` from `dim_billing_account` is not found in `dim_crm_account`.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_status
         description: Status of the subscription at the time the usage ping was created.
       - name: subscription_start_date
@@ -615,7 +621,7 @@ models:
       - name: snapshot_date_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_created_at
         description: Actual date that the usage ping was created.
       - name: dim_usage_ping_id
@@ -642,6 +648,10 @@ models:
         description: '{{ doc("duo_enterprise_license_users_coalesced") }}'
       - name: duo_enterprise_billable_user_count
         description: '{{ doc("duo_enterprise_billable_users_coalesced") }}'
+      - name: duo_amazon_q_license_user_count
+        description: '{{ doc("duo_amazon_q_license_users_coalesced") }}'
+      - name: duo_amazon_q_billable_user_count
+        description: '{{ doc("duo_amazon_q_billable_users_coalesced") }}'
       - name: umau_28_days_user
         description: '{{ doc("umau_28_days_user_desc") }}'
       - name: action_monthly_active_users_project_repo_28_days_user
@@ -1122,6 +1132,8 @@ models:
         description: '{{ doc("pipeline_schedules_all_time_user_desc") }}'
         data_tests:
           - dbt_utils.at_least_one
+      - name: ci_builds_28_days_event_post_16_9
+        description: '{{ doc("ci_builds_28_days_event_post_16_9_desc") }}'
       - name: is_latest_data
         description: Flags the row with the most recently received data from Usage Ping
       - name: primary_key

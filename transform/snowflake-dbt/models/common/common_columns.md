@@ -438,12 +438,12 @@ The name (URL) of the host. This appears as `hostname` in the ping payload. In S
 
 {% docs ping_delivery_type %}
 
-How the product is delivered to the installation (Self-Managed, SaaS). GitLab Dedicated installations are assigned a delivery type of `SaaS`. `ping_delivery_type` is determined using `dim_instance_id`/`uuid` and `is_saas_dedicated` and is defined as 
+How the product is delivered to the installation (Self-Managed, SaaS). GitLab Dedicated installations are assigned a delivery type of `SaaS`. `ping_delivery_type` is determined using `dim_instance_id`/`uuid` and `is_saas_dedicated` and is defined as
 
 ``` sql
 CASE
   WHEN dim_instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'SaaS' --dim_instance_id is synonymous with uuid
-  WHEN is_saas_dedicated = TRUE THEN 'SaaS' 
+  WHEN is_saas_dedicated = TRUE THEN 'SaaS'
   ELSE 'Self-Managed'
 END AS ping_delivery_type
 ```
@@ -550,7 +550,7 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% docs latest_version_available_at_ping_creation %}
 
-The most recent version that is available at the time the ping is created. 
+The most recent version that is available at the time the ping is created.
 
 {% enddocs %}
 
@@ -562,23 +562,13 @@ There are some cases when `version_is_prerelease = FALSE` and the field is still
 
 {% enddocs %}
 
-{% docs is_internal_ping_model %}
+{% docs is_internal_installation %}
 
-Boolean flag set to True if the installation meets our defined "internal" criteria. However, this field seems to also capture some Self-Managed customers, so the best way to identify a gitlab.com installation is using `ping_delivery_type = 'SaaS'`. `is_internal` is defined as
-
-``` sql
-CASE
-  WHEN ping_delivery_type = 'SaaS'                  THEN TRUE
-  WHEN installation_type = 'gitlab-development-kit' THEN TRUE
-  WHEN hostname = 'gitlab.com'                      THEN TRUE
-  WHEN hostname ILIKE '%.gitlab.com'                THEN TRUE
-  ELSE FALSE 
-END AS is_internal 
-```
+Boolean flag set to True if the installation is listed in the `internal_gitlab_installations.csv` seed file. This identification is implemented through a left join with the seed file. Currently, these are manually identified and added to the seed file.
 
 {% enddocs %}
 
-{% docs is_staging_ping_model %}
+{% docs is_staging_installation %}
 
 Boolean flag which is set to True if the installations meets our defined "staging" criteria (i.e., `staging` is in the host name). This is a directional identification and is not exhaustive of all staging installations. `is_staging` is defined as
 
@@ -589,7 +579,7 @@ CASE
     'staging.gitlab.com',
     'dr.gitlab.com'
     )                             THEN TRUE
-  ELSE FALSE 
+  ELSE FALSE
 END AS is_staging
 ```
 
@@ -603,7 +593,7 @@ Boolean flag which is set to True if the installation has a valid trial license 
 
 {% docs license_trial_ping_model %}
 
-Boolean flag which is set to True if the installation has a valid trial license at Service Ping creation. This field can be NULL if no license information is provided. There are cases where `license_trial = TRUE` even when an installation is outside of a trial period, so be cautious using this field. 
+Boolean flag which is set to True if the installation has a valid trial license at Service Ping creation. This field can be NULL if no license information is provided. There are cases where `license_trial = TRUE` even when an installation is outside of a trial period, so be cautious using this field.
 
 {% enddocs %}
 
@@ -634,6 +624,18 @@ The number of Duo Enterprise seats purchased for the installation
 {% docs duo_enterprise_assigned_seats %}
 
 The number of Duo Enterprise seats assigned for the installation
+
+{% enddocs %}
+
+{% docs duo_amazon_q_purchased_seats %}
+
+The number of Duo with Amazon Q seats purchased for the installation
+
+{% enddocs %}
+
+{% docs duo_amazon_q_assigned_seats %}
+
+The number of Duo with Amazon Q billable seats for the installation. Since version 1 of this SKU does not have seat assignment, this field assumes the number of billable users is equal to the number of base tier billable users reported by the installation since the SKU is sold with the same number of base tier seats as add-on seats.
 
 {% enddocs %}
 
@@ -753,10 +755,6 @@ The name of the product rate plan charge
 {% docs charge_type %}
 
 Type of the charge
-
-{% enddocs %}
-
-{% docs parent_crm_account_upa_country %}
 
 {% enddocs %}
 
@@ -894,7 +892,15 @@ The peak active (defined as non-blocked) user count ever reported over the lifet
 
 {% docs license_user_count %}
 
-Count of licensed users purchased with the customer's subscription.
+Count of total number of user seats purchased with the customer's subscription.
+
+{% enddocs %}
+
+{% docs billable_user_count %}
+
+The count of users that consume a user seat with the customer's subscription. Billable users are active user accounts that count against the purchased license quota. billable user count represents actual usage that impacts billing - it's not just about having an account, but about having sufficient permissions and active status to use paid features. This count is what GitLab uses to verify license compliance and to determine if additional licenses need to be purchased.
+
+So while license user count shows how many total seats a customer has purchased, billable user count shows how many of those seats are actually being consumed by active, eligible users.
 
 {% enddocs %}
 
@@ -992,7 +998,7 @@ The date the license expires
 
 The add-ons associated with the license. In [the handbook](https://about.gitlab.com/handbook/support/license-and-renewals/#common-terminology), the term "add-on" is defined as
 
-> An optional extra that can be purchased to increase the limits of what is available in GitLab. Common examples of this are a Seat add-on where additional seats are purchased during the subscription term, or an additional Storage or Units of Compute purchase (on SaaS only). 
+> An optional extra that can be purchased to increase the limits of what is available in GitLab. Common examples of this are a Seat add-on where additional seats are purchased during the subscription term, or an additional Storage or Units of Compute purchase (on SaaS only).
 
 {% enddocs %}
 
@@ -1162,7 +1168,7 @@ JSON object containing the `usage_activity_by_stage_monthly` metrics
 
 {% docs gitaly_clusters %}
 
-Count of total GitLab Managed clusters, both enabled and disabled
+The count of Gitaly clusters configured for the instance both enabled and disabled. Gitaly is GitLab's service that provides access to Git repositories.
 
 {% enddocs %}
 
@@ -1459,6 +1465,14 @@ An attribute of an opportunity to designate what type or order it is. This is st
 
 An attribute of an opportunity to designate what type or order it is. This is stamped on the close date of the opportunity. In its latest version, Order Type has logic incorporated to filter out additional CI Minutes and credits as First Order, per the [Salesforce Documentation](https://gitlab.my.salesforce.com/00N4M00000Ib7ly?setupid=OpportunityFields).
 
+With the updated definition of `new_logo_count` in FY26, a calculation is introduced to the existing order_type:
+- If `order_type` is '1. New - First Order', but `new_logo_count` is 0, the (calculated) `order_type` becomes '7. PS / Other'. These cases represent EDU/OSS Opportunities or Opportunities with `opportunity_category` = 'Decommission'.
+- If `new_logo_count` is not 0, the (calculated) `order_type` becomes '1. New - First Order',  regardless of the original `order_type` value.
+
+This change ensures consistency between order_type and new_logo_count, allowing order_type = '1. New - First Order' to align properly.
+
+For more information on the FY26 new_logo_count definition change, please refer to the [First Orders in FY26](https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/) Internal Handbook page.
+
 {% enddocs %}
 
 {% docs dim_sales_funnel_kpi_sk %}
@@ -1541,7 +1555,7 @@ The type of event i.e if an event is a strutured event OR an unstructured event 
 
 {% docs event_name_behavior_model %}
 
-Event type of an unstructured event (i.e. change form, click link, submit form etc). Note: WHEN `event=struct` THEN this value will always be `event` and WHEN `event=page_ping` THEN it will be `page_ping` and WHEN `event=page_view` it will be `page_view` 
+Event type of an unstructured event (i.e. change form, click link, submit form etc). Note: WHEN `event=struct` THEN this value will always be `event` and WHEN `event=page_ping` THEN it will be `page_ping` and WHEN `event=page_view` it will be `page_view`
 
 {% enddocs %}
 
@@ -1553,15 +1567,15 @@ The platform is used to distinguish server side events and web events. When `pla
 
 {% docs environment_behavior_model %}
 
-Gitlab.com environment (production, staging etc) of the event. 
+Gitlab.com environment (production, staging etc) of the event.
 
 {% enddocs %}
 
 {% docs event_category %}
 
-The event category i.e. The page or backend section of the application. Example: `projects:merge_requests:creations:new`, `InvitesController`, `projects:issues:designs` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+The event category i.e. The page or backend section of the application. Example: `projects:merge_requests:creations:new`, `InvitesController`, `projects:issues:designs` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`) and **can not be NULL**
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1569,7 +1583,7 @@ Note:
 
 {% docs event_action %}
 
-The action the user takes, or aspect that’s being instrumented. Example: `invite_email_sent`, `join_clicked` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+The action the user takes, or aspect that’s being instrumented. Example: `invite_email_sent`, `join_clicked` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
 Note:
 - It is only populated for strutured events (`event=struct`) and **can not be NULL**
@@ -1579,9 +1593,9 @@ Note:
 
 {% docs event_label %}
 
-An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1591,21 +1605,21 @@ Note:
 
 {% docs clean_event_label %}
 
-An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string which identifies the specific object being actioned. Example: `invite_email`, `content_editor` etc. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
-- It includes [REGEX logic](https://docs.snowflake.com/en/sql-reference/functions/regexp_like) to standardize the namespace identifiers in this field. 
+- It includes [REGEX logic](https://docs.snowflake.com/en/sql-reference/functions/regexp_like) to standardize the namespace identifiers in this field.
 Example: If `REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')` THEN `identifier_containing_numbers` ELSE `event_label`.
 
 {% enddocs %}
 
 {% docs event_property %}
 
-An optional string describing the object or the action performed on it. Example: There are four different possible merge request actions: “create”, “merge”, “comment”, and “close”. Each of these would be a possible property value. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema). 
+An optional string describing the object or the action performed on it. Example: There are four different possible merge request actions: “create”, “merge”, “comment”, and “close”. Each of these would be a possible property value. See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1615,7 +1629,7 @@ Note:
 
 An optional numeric data to quantify or further describe the user action. Example: `1` could mean success and `0` could mean failure of an event . See [GitLab Event schema for more details](https://docs.gitlab.com/ee/development/snowplow/index.html#event-schema).
 
-Note: 
+Note:
 - It is only populated for strutured events (`event=struct`)
 - The value of this field is not standardized and depends on implementing engineer
 
@@ -1623,7 +1637,7 @@ Note:
 
 {% docs max_timestamp_behavior_model %}
 
-The timestamp of the last event for that combination of columns/primary key. This is (defined as `MAX(behavior_at)`). The logic behind using max_timestamp is to avoid daily incremental refresh for all dimensions. 
+The timestamp of the last event for that combination of columns/primary key. This is (defined as `MAX(behavior_at)`). The logic behind using max_timestamp is to avoid daily incremental refresh for all dimensions.
 
 {% enddocs %}
 
@@ -1665,7 +1679,7 @@ The date when the event happened (YYYY-MM-DD). This is based on the `derived_tst
 
 {% docs tracker_version %}
 
-Information about the event tracker version. 
+Information about the event tracker version.
 
 {% enddocs %}
 
@@ -1695,7 +1709,7 @@ Unique User ID set by Snowplow when the user visits GitLab.com for the first tim
 
 {% docs contexts %}
 
-JSON object for custom contexts implemented during tracking implementation. [More information on Snowplow contexts](https://docs.snowplow.io/docs/understanding-your-pipeline/canonical-event/#contexts). [More information on GitLab standard context](https://docs.gitlab.com/ee/development/snowplow/schemas.html#gitlab_standard) 
+JSON object for custom contexts implemented during tracking implementation. [More information on Snowplow contexts](https://docs.snowplow.io/docs/understanding-your-pipeline/canonical-event/#contexts). [More information on GitLab standard context](https://docs.gitlab.com/ee/development/snowplow/schemas.html#gitlab_standard)
 
 {% enddocs %}
 
@@ -1707,7 +1721,7 @@ The page URL example: 'http://www.example.com'.
 
 {% docs page_url_host_path %}
 
-The page URL path of the event **with** the host (gitlab.com) information. Example: `gitlab.com/namespace9495566/project21362945/-/merge_requests/1575`. 
+The page URL path of the event **with** the host (gitlab.com) information. Example: `gitlab.com/namespace9495566/project21362945/-/merge_requests/1575`.
 
 {% enddocs %}
 
@@ -1725,7 +1739,7 @@ Scheme i.e. protocol. Example: 'https'.
 
 {% docs page_url_host %}
 
-Host/Domain information 
+Host/Domain information
 
 {% enddocs %}
 
@@ -1785,7 +1799,7 @@ This field is populated with the Querystring passed in the URL. Example: Branch 
 
 {% docs clean_url_path %}
 
-This field includes [REGEX logic](https://dbt.gitlabdata.com/#!/macro/macro.gitlab_snowflake.clean_url) to standardize the page_url_path field. Example: If `page_url_path` = `/groups/abc/-/group_members` THEN `clean_url_path` = `groups/abc/group_members`. 
+This field includes [REGEX logic](https://dbt.gitlabdata.com/#!/macro/macro.gitlab_snowflake.clean_url) to standardize the page_url_path field. Example: If `page_url_path` = `/groups/abc/-/group_members` THEN `clean_url_path` = `groups/abc/group_members`.
 
 {% enddocs %}
 
@@ -1833,7 +1847,7 @@ If the page URL is part of any page within the Group/Project Security feature on
 
 {% docs min_timestamp_behavior_model %}
 
-The timestamp of the first event for that combination of columns/primary key. This field is defined as MIN (behavior_at). 
+The timestamp of the first event for that combination of columns/primary key. This field is defined as MIN (behavior_at).
 
 {% enddocs %}
 
@@ -1851,13 +1865,13 @@ Surrogate key consisting of referer_url, app_id and referer_url_scheme, easily J
 
 {% docs page_view_start_at %}
 
-Timestamp of when a web page was first rendered for that `fct_behavior_website_page_view_sk`. 
+Timestamp of when a web page was first rendered for that `fct_behavior_website_page_view_sk`.
 
 {% enddocs %}
 
 {% docs page_view_end_at %}
 
-Timestamp of when a web page was last rendered for that `fct_behavior_website_page_view_sk`. 
+Timestamp of when a web page was last rendered for that `fct_behavior_website_page_view_sk`.
 
 {% enddocs %}
 
@@ -1869,37 +1883,37 @@ The referer URL. Example: 'www.google.de/'
 
 {% docs referer_url_path %}
 
-URL path of the referrer page. 
+URL path of the referrer page.
 
 {% enddocs %}
 
 {% docs engaged_seconds %}
 
-Total time (in seconds) user was on the page. This is calculated as difference between page_view_start_at and page_view_end_at. 
+Total time (in seconds) user was on the page. This is calculated as difference between page_view_start_at and page_view_end_at.
 
 {% enddocs %}
 
 {% docs page_load_time_in_ms %}
 
-Total time (in milliseconds) for the page to render. 
+Total time (in milliseconds) for the page to render.
 
 {% enddocs %}
 
 {% docs page_view_index %}
 
-It is the number of page views per user. 
+It is the number of page views per user.
 
 {% enddocs %}
 
 {% docs page_view_in_session_index %}
 
-It is the number of the page views per user per session. 
+It is the number of the page views per user per session.
 
 {% enddocs %}
 
 {% docs event_id_behavior_model %}
 
-Unique identifier for each event. 
+Unique identifier for each event.
 
 {% enddocs %}
 
@@ -2106,7 +2120,7 @@ A change in the quantity of seats purchased.
 
 {% docs price_change_arr %}
 
-The price changes represents discounts provided to the customer. 
+The price changes represents discounts provided to the customer.
 
 {% enddocs %}
 
@@ -2118,7 +2132,7 @@ Change in ARR due to an upward or downward change in the product purchased (i.e.
 
 {% docs end_arr %}
 
-The ARR at the end of the arr_month. 
+The ARR at the end of the arr_month.
 
 {% enddocs %}
 
@@ -2161,43 +2175,49 @@ The unique identifier of the release of an application.
 {% docs vsa_readout %}
 
 The sentiment from the Value Stream Assessment readout meeting.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElh/view)
 
 {% enddocs %}
 
 {% docs vsa_start_date_net_arr %}
 
 The stamped Opportunity Net ARR when Value Stream Assessment start date is populated and is after the opportunity created date. Otherwise, will stamp $0.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGEli/view)
 
 {% enddocs %}
 
 {% docs vsa_start_date %}
 
 Date of the Value Stream Assessment kickoff call with the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationship
 
 {% enddocs %}
 
 {% docs vsa_url %}
 
 The URL to the Value Stream Assesment readout presentation.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGEll/view)
 
 {% enddocs %}
 
 {% docs vsa_status %}
 
 The status of the Value Stream Assessment.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElk/view)
 
 {% enddocs %}
 
 {% docs vsa_end_date %}
 
 The date the Value Stream Assessment readout is presented to the prospect/customer.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGElf/view)
 
 {% enddocs %}
 
 {% docs installation_creation_date %}
 
-Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml) 
-Service Ping metric. For installations where the root user (id = 1) is not deleted, it returns the root user creation date. For installations where the root user 
+Based off of the [`installation_creation_date`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/license/20230228110448_installation_creation_date.yml)
+Service Ping metric. For installations where the root user (id = 1) is not deleted, it returns the root user creation date. For installations where the root user
 is deleted, it returns the earliest available user creation date.
 
 {% enddocs %}
@@ -2211,30 +2231,35 @@ The most recent Account-level At-Risk Update timeline activity in Gainsight, syn
 {% docs won_arr_basis_for_clari %}
 
 This will be used for forecasting, and depending on the Renewal Forecast field would calculate the Won ARR Basis portion for a given opp. For example, reduce ARR Basis being booked if Net ARR is negative in contractions.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgys/view)
 
 {% enddocs %}
 
 {% docs arr_basis_for_clari %}
 
 This is the ARR Basis of the opportunity, except for contract resets where we are taking it from the subscription. In some cases where we have more than 1 credit opp, we would require a manual override of this value in order to capture the ARR Basis for all the subscriptions being consolidated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyp/view)
 
 {% enddocs %}
 
 {% docs forecasted_churn_for_clari %}
 
 This field forecasts churn before the opportunity is closed as lost or won if it is contraction.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyq/view)
 
 {% enddocs %}
 
 {% docs override_arr_basis_clari %}
 
 Field that allows for manual overrides in the event when the reset is a consolidation of more than 1 subscription.  This field allows us to manually override the ARR Basis (for Clari) value since we would need to take into account all of the subscriptions consolidated.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijgyr/view)
 
 {% enddocs %}
 
 {% docs downgrade_details %}
 
 Field where rep can add in more details as to why the customer has downgraded.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ibf7r/view)
 
 {% enddocs %}
 
@@ -2318,7 +2343,8 @@ Boolean flag set to True if the namespace has code suggestions enabled. This app
 
 {% docs intended_product_tier %}
 
-The intended product tier looking to be purchased for this opportunity.
+The intended product tier looking to be purchased for this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000Foah1/view)
 
 {% enddocs %}
 
@@ -2337,13 +2363,13 @@ The surrogate key of `prep_namespace_order_trial` model. Currently identified by
 
 {% docs trial_type %}
 
-Indicates the type of trial offering, such as Premium/Ultimate subscription or GitLab Duo Pro add-on. The default value is 1 for both Premium and Ultimate trials, and 2 for GitLab DuoPro trials.
+Represents the numerical identifier for different trial offerings in the GitLab product suite as per [this mapping](https://gitlab.com/gitlab-data/analytics/-/issues/21199#trial-type-to-product-mapping). This field is used to categorize trials based on the product or combination of products being tested. It includes trials for various GitLab tiers (e.g., Premium, Ultimate) and add-ons (e.g., Duo Pro, Duo Enterprise), as well as combinations of these offerings.
 
 {% enddocs %}
 
 {% docs trial_type_name %}
 
-Specifies the name of the trial offering type. The value 1 corresponds to Premium/Ultimate trials, while 2 corresponds to GitLab Duo Pro trials.
+Provides a human-readable name corresponding to the trial_type. This field translates the numerical trial_type into descriptive labels that clearly identify the nature of each trial offering. It includes names for standalone product trials as well as combination trials that include multiple GitLab tiers or add-ons.
 
 {% enddocs %}
 
@@ -2524,13 +2550,25 @@ Boolean flag set to True if the epic's namespace is identified as an internal Gi
 
 {% docs cycle_time_in_days %}
 
-Number of days since created date of opportunity till its closure. For renewal opportunities created date = ARR created date 
+Number of days since created date of opportunity till its closure. For renewal opportunities created date = ARR created date
 
 {% enddocs %}
 
 {% docs is_health_score_metric %}
 
  Boolean flag set to True if the metric is used in Gainsight for customer health scoring.
+
+{% enddocs %}
+
+{% docs is_lighthouse_metric %}
+
+ Boolean flag set to True if the metric is a [Lightouse Metric](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
+
+{% enddocs %}
+
+{% docs is_leading_indicator_metric %}
+
+ Boolean flag set to True if the metric is a [Leading Indicator](https://internal.gitlab.com/handbook/enterprise-data/data-catalog/product-adoption-lighthouse-metrics/).
 
 {% enddocs %}
 
@@ -2811,6 +2849,24 @@ Unique request id for each request in Snowplow.
 
 {% enddocs %}
 
+{% docs feature_enablement_type %}
+
+Enablement type (`add_on` or `tier`) for the namespace that allow the user to use the tracked feature in Snowplow
+
+{% enddocs %}
+
+{% docs unique_instance_id %}
+
+[Unique ID of the GitLab instance](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/settings/unique_instance_id.yml), updated to ensure uniqueness
+
+{% enddocs %}
+
+{% docs model_provider %}
+
+Source of the model (Amazon Q, self-hosted, etc.)
+
+{% enddocs %}
+
 {% docs interface %}
 
 Interface where the Snowplow request originates from, e.g. Duo Chat
@@ -2925,13 +2981,13 @@ Flag indicating the Snowplow event includes fields from the [Code Suggestions Co
 
 {% enddocs %}
 
-{% docs code_suggestions_model_engine %}
+{% docs model_engine %}
 
 Model engine used for the completions.
 
 {% enddocs %}
 
-{% docs code_suggestions_model_name %}
+{% docs model_name %}
 
 Model name used for the completions.
 
@@ -2998,7 +3054,7 @@ Flag to indicate whether the request for a suggestion was triggered automaticall
 {% enddocs %}
 
 {% docs code_suggestions_options_count %}
- 
+
 The total number of options provided for the current suggestion. A user can select from one of these options.
 
 {% enddocs %}
@@ -3059,21 +3115,33 @@ Set of final context items sent to AI Gateway
 
 {% enddocs %}
 
+{% docs code_suggestions_resolution_strategies %}
+
+Strategies used to resolve the context item
+
+{% enddocs %}
+
 {% docs code_suggestions_context_items_count %}
 
 The count of context items sent to AI Gateway
 
 {% enddocs %}
 
-{% docs code_suggestions_input_tokens %}
+{% docs input_tokens %}
 
 Total tokens used in request to model provider
 
 {% enddocs %}
 
-{% docs code_suggestions_output_tokens %}
+{% docs output_tokens %}
 
 Total output tokens received from model provider
+
+{% enddocs %}
+
+{% docs total_tokens %}
+
+Sum of total output tokens received from model provider and total input tokens used in request to model provider
 
 {% enddocs %}
 
@@ -3092,6 +3160,12 @@ Total context tokens used in request to model provider
 {% docs code_suggestions_debounce_interval%}
 
 Number of milliseconds we wait between last keystroke and API request for Code Suggestions
+
+{% enddocs %}
+
+{% docs code_suggestions_region%}
+
+GCP location where the code suggestions request was processed
 
 {% enddocs %}
 
@@ -3187,7 +3261,7 @@ Name of the redis event (for Redis HLL/unique metrics) or the redis key (for Red
 
 {% docs performance_timing_context %}
 
-Performance Timing fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/org.w3/PerformanceTiming/jsonschema/1-0-0). 
+Performance Timing fields added to Snowplow as defined in the [schema](https://github.com/snowplow/iglu-central/blob/master/schemas/org.w3/PerformanceTiming/jsonschema/1-0-0).
 
 Definitions for these attributes can be found [here](https://www.w3.org/TR/navigation-timing/#sec-navigation-timing-interface).
 
@@ -3450,6 +3524,14 @@ Flag indicates if any namespace associated with the Code Suggestion is internal.
 
 {% enddocs %}
 
+{% docs code_suggestions_installation_is_internal %}
+
+Flag indicates if any installation associated with the Code Suggestion is internal to GitLab. Since a Code Suggestion event can be associated with multiple installations (stored in the `dim_installation_ids` array), we evaluate all installations to determine if any are internal.
+
+This flag is derived from the `is_internal` column in the `dim_installation` table and is set to TRUE if at least one installation ID in the array matches an entry in the `internal_gitlab_installations` seed.
+
+{% enddocs %}
+
 {% docs code_suggestions_suggestion_id %}
 
 The unique identifier for the code suggestion. Appears as `event_label` on the Snowplow events
@@ -3507,6 +3589,12 @@ Timestamp of the `suggestion_error` event. This event is sent when the suggestio
 {% docs code_suggestions_load_time_in_ms %}
 
 The difference (in ms) between the `suggestion_requested` and `suggestion_loaded` events
+
+{% enddocs %}
+
+{% docs code_suggestions_time_to_show_in_ms %}
+
+Total time in milliseconds from request to showing the suggestion to the user.
 
 {% enddocs %}
 
@@ -3584,36 +3672,36 @@ Boolean flag set to `TRUE` if the suggestion had a `suggestion_stream_completed`
 
 {% docs dimensions_checked_at %}
 
-A timestamp used for checking when the last time the dimensions for the record were updated. 
+A timestamp used for checking when the last time the dimensions for the record were updated.
 
 {% enddocs %}
 
 {% docs has_merge_trains_enabled %}
- 
+
 Flag to indicate a project has turned on the [Merge Trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html) feature
 
 {% enddocs %}
 
 {% docs cost_factor %}
- 
+
 For Shared Runners, whenever a user runs jobs on a specific machine type the cost to GitLab needs to be multiplied by a cost factor as the larger the machine the more expensive it is to run.
 
 {% enddocs %}
 
 {% docs ping_instance_metric_monthly_pk %}
- 
+
 Primary key for the model, consisting of dim_installation_id, metrics_path, and ping_created_date_month
 
 {% enddocs %}
 
 {% docs is_deleted %}
- 
+
 The flag indicating if the record has been deleted
 
 {% enddocs %}
 
 {% docs is_deleted_updated_at %}
- 
+
 The timestamp of when the `is_deleted` flag has been updated
 
 {% enddocs %}
@@ -3642,33 +3730,27 @@ Calculated field based on the [mapping](https://gitlab.com/gitlab-org/gitlab/-/b
 
 {% enddocs %}
 
-{% docs cloud_connector_environment_name %}
-
-Name of the source environment, such as `production` or `staging`
-
-{% enddocs %}
-
-{% docs cloud_connector_backend %}
+{% docs cloud_connector_backend_services %}
 
 Name of the backend who is serving the feature.
 
 {% enddocs %}
 
-{% docs cloud_connector_feature_name %}
+{% docs cloud_connector_feature_category %}
 
 Name of the cloud connector feature such as code_suggestions, duo_chat etc.
-
-{% enddocs %}
-
-{% docs cloud_connector_bundled_with_add_on_name %}
-
-Name of the add-on under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
 
 {% enddocs %}
 
 {% docs cloud_connector_unit_primitive_name %}
 
 Name of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_description %}
+
+Description of the unit primitive bundled with the add-on. Unit primitive is a smallest logical feature that a permission/access scope can govern.
 
 {% enddocs %}
 
@@ -3687,6 +3769,53 @@ Minimum required GitLab version to use the feature.
 {% docs cloud_connector_min_gitlab_version_for_free_access %}
 
 Minimum required GitLab version to use the feature during free_access period (beta). If it's not set, the feature is available for all GitLab versions.
+
+{% enddocs %}
+{% docs cloud_connector_engineering_group %}
+
+Engineering group who maintains the unit primitive.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_license_types %}
+
+Name of the license(s) under which the group of unit primitives are bundled and sold together.
+
+{% enddocs %}
+
+{% docs cloud_connector_available_to_add_ons %}
+
+Name of the add-on(s) under which the group of unit primitives are bundled and sold together. For Ex - code_suggestions and duo_chat are 2 UP sold together under `DUO_PRO` add-on.
+
+{% enddocs %}
+
+{% docs cloud_connector_documentation_url %}
+
+URL linking to unit primitive documentation.
+
+{% enddocs %}
+
+{% docs cloud_connector_introduced_by_url %}
+
+URL linking to MR where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_unit_primitive_issue_url %}
+
+URL linking to issue where unit primitive was introduced.
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecated_by_url %}
+
+URL linking to MR where unit primitive was deprecated
+
+{% enddocs %}
+
+{% docs cloud_connector_deprecation_message %}
+
+ Describes unit primitive deprecation
 
 {% enddocs %}
 
@@ -3722,7 +3851,7 @@ A unique number that identifies the charge. This number is returned as a string.
 
 {% docs rate_plan_charge_version %}
 
-The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge. 
+The version of the rate plan charge. Each time a charge is amended, Zuora creates a new version of the rate plan charge.
 
 {% enddocs %}
 
@@ -3766,7 +3895,7 @@ Unique identifier of the rate plan charge.
 
 {% docs dim_product_detail_id %}
 
-Unique identifier of the product rate plan charge. 
+Unique identifier of the product rate plan charge.
 
 A product rate plan charge represents a charge model or a set of fees associated with a product rate plan, which is the part of a product that your customers subscribe to. Each product rate plan can have multiple product rate plan charges.
 
@@ -3890,8 +4019,8 @@ Difference between MRR and the previous MRR of a charge
 
 {% docs delta_mrr %}
 
-When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is 
-equal to `-previous_mrr`. 
+When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is
+equal to `-previous_mrr`.
 
 When the subscription is cancelled and it is the last segment of the charge, then the delta_mrr is equal to `-previous_mrr`.
 
@@ -3913,7 +4042,7 @@ Monthly recurring revenue * 12
 
 {% docs previous_arr %}
 
-Previous ARR associated with the 
+Previous ARR associated with the
 
 {% enddocs %}
 
@@ -3965,8 +4094,8 @@ quantity - previous_quantity
 
 {% docs delta_quantity %}
 
-When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is 
-equal to `-previous_quantity`. 
+When a subscription is active, the subscription ended before today and this charge is the last segment of the charges, the delta_mrr is
+equal to `-previous_quantity`.
 
 When the subscription is cancelled and it is the last segment of the charge, then the delta_mrr is equal to `-previous_quantity`.
 
@@ -4069,6 +4198,12 @@ Flag to identify SKUs that should whose quantities should be counted as licensed
 
 {% enddocs %}
 
+{% docs is_licensed_user_add_on %}
+
+Flag to identify SKUs that should whose quantities should be counted as licensed users for add ons. It works by excluding `Storage` product_tier, administration fees, storage costs, and SKUs that are in the "Base Products" `product_category`.
+
+{% enddocs %}
+
 {% docs duo_pro_license_users_coalesced %}
 
 Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order:
@@ -4076,8 +4211,8 @@ Coalesced `Duo Pro Licensed Users` count from multiple sources in priority order
 2. Service Ping (Self-Managed fallback)
 3. Seat Link (final Self-Managed fallback)
 
-For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source 
-for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora 
+For Self-Managed, when Zuora data is unavailable, Service Ping is used as it's the source
+for many other critical Self-Managed metrics. Seat Link data is used only if both Zuora
 and Service Ping data are unavailable.
 
 {% enddocs %}
@@ -4090,7 +4225,7 @@ Coalesced `Duo Pro Billable Users` count from multiple sources in priority order
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
 
 {% enddocs %}
 
@@ -4114,6 +4249,5147 @@ Coalesced `Duo Enterprise Billable Users` count from multiple sources in priorit
 2. Seat Link (Self-Managed fallback)
 
 For Self-Managed, Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
-For GitLab.com, future implementation will rely on assignment tables which is not added yet.
+For GitLab.com, the count comes from Postgres assignment tables.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_license_users_coalesced %}
+
+Coalesced `Duo with Amazon Q Licensed Users` count from multiple sources in priority order:
+
+1. Zuora (Single Source of Truth)
+2. Service Ping (fallback)
+3. Seat Link (final fallback)
+
+When Zuora data is unavailable, Service Ping is used as it's the source for many critical Self-Managed metrics. Seat Link data is used only if both Zuora and Service Ping data are unavailable.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_billable_users_coalesced %}
+
+Coalesced `Duo with Amazon Q Licensed Users` count from multiple sources in priority order:
+
+1. Service Ping (primary for Self-Managed)
+2. Seat Link (Self-Managed fallback)
+
+Service Ping is prioritized as it's the source for many critical Self-Managed metrics. Seat Link data is used only if Service Ping data is unavailable.
+
+In version 1 of Duo with Amazon Q reporting, there is no seat assignment. Since this SKU is sold 1:1 with the base tier seats, it is assumed that the same billable users can be applied from the base tier seats to the add-on seats.
+
+{% enddocs %}
+
+{% docs is_null_user %}
+
+Indicates if the user is NULL (does not exist).
+
+{% enddocs %}
+
+{% docs latest_event_date_timestamp %}
+
+The latest event_date_timestamp for that grain. Used in downstream fct_event_namespace_monthly model to calculate the plan.
+
+{% enddocs %}
+
+{% docs pipeline_name_internal_only %}
+
+Name of the pipeline. Populated only for internal pipelines.
+
+{% enddocs %}
+
+{% docs finance_pl_category %}
+
+Finance allocation for Profit & Loss reporting. This buckets internal costs into Free, Paid, or Internal.
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name_for_pipegen_grouping %}
+
+This field can be used for grouping Pipeline Generation metrics in SFDC Opportunity Snapshot models.
+
+Logic:
+1. If arr_created_date is in the current fiscal quarter or in future fiscal quarters, the live close_fiscal_quarter_name is returned.
+2. If arr_created_date is in past fiscal quarters, the snapshotted close_fiscal_quarter_name is returned.
+
+{% enddocs %}
+
+{% docs finance_pl_percent %}
+
+Percent of net cost in GCP attributed to a P&L category for Profit & Loss reporting based on usage.
+
+{% enddocs %}
+
+{% docs commit_count %}
+
+Total commits associated with a project
+
+{% enddocs %}
+
+{% docs storage_size %}
+
+Amount of storage used by a project
+
+{% enddocs %}
+
+{% docs repository_size %}
+
+Total repository size of a project
+
+{% enddocs %}
+
+{% docs container_registry_size %}
+
+Total container registry size of a project
+
+{% enddocs %}
+
+{% docs lfs_objects_size %}
+
+Total Git Large Files size of a project
+
+{% enddocs %}
+
+{% docs build_artifacts_size %}
+
+Total build artifacts size of a project
+
+{% enddocs %}
+
+{% docs packages_size %}
+
+Total packages size of a project
+
+{% enddocs %}
+
+{% docs wiki_size %}
+
+Total wiki size of a project
+
+{% enddocs %}
+
+{% docs shared_runners_seconds %}
+
+Number of shared runner seconds used by a project
+
+{% enddocs %}
+
+{% docs build_artifacts_gb %}
+
+Total build artifacts size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs repo_size_gb %}
+
+Total repository size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs container_registry_gb %}
+
+Total container registry size of a project in gigabytes
+
+{% enddocs %}
+
+{% docs is_paid_duo %}
+
+Boolean flag set to TRUE when the event is associated with a namespace or installation that has an active GitLab Duo subscription with positive MRR
+
+{% enddocs %}
+
+{% docs is_positive_mrr %}
+
+Boolean flag indicating whether a subscription has positive Monthly Recurring Revenue (MRR)
+
+{% enddocs %}
+
+
+{% docs scheduling_type %}
+
+[Enum](https://gitlab.com/gitlab-org/gitlab/-/blob/3dc80fdbc2098f5b2e87a9601daa9eb5e2d2d685/app/models/commit_status.rb#L40) denoting whether a build is a DAG.
+
+{% enddocs %}
+
+{% docs dim_ci_build_id %}
+
+Unique identifier of a CI build
+
+{% enddocs %}
+
+{% docs dim_ci_runner_id %}
+
+Unique identifier of a CI runner
+
+{% enddocs %}
+
+{% docs dim_ci_pipeline_id %}
+
+Unique identifier of a CI pipeline
+
+{% enddocs %}
+
+{% docs dim_ci_stage_id %}
+
+Unique identifier of a CI stage
+
+{% enddocs %}
+
+{% docs ci_build_created_date %}
+
+Date a CI build was created
+
+{% enddocs %}
+
+{% docs ci_build_created_date_id %} 
+
+Date id a CI build was created which can be joined to `dim_date`
+
+{% enddocs %}
+
+{% docs ci_build_start_date %} 
+
+Date a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_started_at %} 
+
+Time a CI build was started
+
+{% enddocs %}
+
+{% docs ci_build_finished_at %} 
+
+Time a CI build finished running
+
+{% enddocs %}
+
+{% docs ci_pipeline_created_at %} 
+
+Time a CI pipeline was created
+
+{% enddocs %}
+
+{% docs ci_build_duration_in_s %} 
+
+Difference between the CI build's start and finish time, in seconds
+
+{% enddocs %}
+
+{% docs public_projects_minutes_cost_factor %} 
+
+Cost factor for public projects for CI runners
+
+{% enddocs %}
+
+{% docs private_projects_minutes_cost_factor %} 
+
+Cost factor for private projects for CI runners
+
+{% enddocs %}
+
+{% docs is_paid_by_gitlab %} 
+
+Flag indicating if a CI runner is internal, thus paid for by GitLab
+
+{% enddocs %}
+
+{% docs project_visibility_level %} 
+
+Visibility (public/private/etc.) of a project
+
+{% enddocs %}
+
+{% docs project_path %} 
+
+Path of a GitLab project
+
+{% enddocs %}
+
+{% docs ci_pipeline_source %} 
+
+Source of a CI pipeline (ex. push, merge, trigger, etc.)
+
+{% enddocs %}
+
+{% docs ultimate_parent_plan_title %} 
+
+GitLab plan of a namespace's ultimate parent
+
+{% enddocs %}
+
+{% docs date_actual %}
+
+Date written in YYYY-MM-DD format
+
+{% enddocs %}
+
+{% docs gcp_project_id %}
+
+The ID of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_name %}
+
+The name of the Google Cloud project that generated the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_project_labels %}
+
+Labels associated with a GCP line item related to the project
+
+{% enddocs %}
+
+{% docs gcp_service_description %}
+
+The Google Cloud service that reported the Cloud Billing data.
+
+{% enddocs %}
+
+{% docs gcp_sku_id %}
+
+The ID of the resource used by the service in GCP.
+
+{% enddocs %}
+
+{% docs gcp_sku_description %}
+
+A description of the resource type used by the service. For example, a resource type for Cloud Storage is Standard Storage US.
+
+{% enddocs %}
+
+{% docs gcp_infra_label %}
+
+Infrastructure label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_env_label %}
+
+Environment label used in GCP
+
+{% enddocs %}
+
+{% docs gcp_runner_label %}
+
+Runner label used in GCP 
+
+{% enddocs %}
+
+{% docs gcp_full_path %}
+
+Full path of the GCP project
+
+{% enddocs %}
+
+{% docs gcp_usage_unit %}
+
+The base unit in which resource usage is measured. For example, the base unit for standard storage is byte-seconds.
+
+{% enddocs %}
+
+{% docs gcp_pricing_unit %}
+
+The unit in which resource usage is measured, according to the Cloud Billing Catalog API.
+
+{% enddocs %}
+
+{% docs gcp_from_mapping %}
+
+Helper dimension to track where allocation splits come from in GCP Billing allocation pipeline
+
+{% enddocs %}
+
+{% docs gcp_usage_start_time %}
+
+The start time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_end_time %}
+
+The end time of the hourly usage window within which the given cost was calculated. The usage and costs for all services is displayed with hourly granularity, which means long running service usage is spread across multiple hourly windows.
+
+{% enddocs %}
+
+{% docs gcp_usage_amount %}
+
+The quantity of usage unit used in Google Cloud
+
+{% enddocs %}
+
+{% docs gcp_usage_amount_in_pricing_units %}
+
+The quantity of pricing unit used in GCP service
+
+{% enddocs %}
+
+{% docs gcp_cost_before_credits %}
+
+The cost of the GCP usage before any credits, to a precision of up to six decimal places. To get the total cost including credits, any credits should be added to cost.
+
+{% enddocs %}
+
+{% docs gcp_net_cost %}
+
+Cost of GCP service usage after credits are applied
+
+{% enddocs %}
+
+{% docs gcp_product_component %}
+
+Field constructed based on the source of the allocation, infrastructure labels, or GCP project ids to group the allocated lines by product component.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_type %}
+
+Field constructed based on GCP service or SKU description to broadly group the allocated lines by a SKU used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_finance_sku_subtype %}
+
+Field constructed based on GCP service description to broadly group the allocated lines by a SKU subtype used in financial reporting.
+
+{% enddocs %}
+
+{% docs gcp_level_0 %}
+
+First level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_1 %}
+
+Second level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_2 %}
+
+Third level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_3 %}
+
+Fourth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_level_4 %}
+
+Fifth level in the GCP hierarchy
+
+{% enddocs %}
+
+{% docs gcp_folder_id %}
+
+Unique identifier of a GCP folder used to organize projects.
+
+{% enddocs %}
+
+{% docs gcp_folder_name %}
+
+Name of a GCP folder used to organize projects.
+
+{% enddocs %}
+
+{% docs gcp_resource_location %}
+
+Location of GCP usage at the level of a multi-region, country, region, or zone; or global for resources don't have a specific location.
+
+{% enddocs %}
+
+{% docs gcp_resource_zone %}
+
+When resource location is a zone, this field is the zone of GCP usage, e.g. us-central1-a.
+
+{% enddocs %}
+
+{% docs gcp_resource_region %}
+
+When GCP resource location is a region or zone, this field is the region of usage, e.g. us-central1.
+
+{% enddocs %}
+
+{% docs gcp_resource_country %}
+
+When GCP resource location is a country, region, or zone, this field is the country of usage, e.g. US.
+
+{% enddocs %}
+
+{% docs gcp_resource_labels %}
+
+The GCP label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_system_labels %}
+
+The GCP system-generated label on the resource where the usage occurred. 
+
+{% enddocs %}
+
+{% docs gcp_currency %}
+
+The currency that the GCP cost is billed in.
+
+{% enddocs %}
+
+{% docs gcp_currency_conversion_rate %}
+
+The exchange rate from US dollars to the local currency used in GCP to determine costs. That is, cost ÷ currency_conversion_rate is the cost in US dollars.
+
+{% enddocs %}
+
+{% docs gcp_cost_type %}
+
+The type of cost this GCP line item represents: regular, tax, adjustment, or rounding error.
+
+{% enddocs %}
+
+{% docs gcp_credits %}
+
+Value of the credits associated with Google Cloud and Google Maps Platform SKUs
+
+{% enddocs %}
+
+{% docs gcp_service_id %}
+
+The ID of the GCP service that the usage is associated with.
+
+{% enddocs %}
+
+{% docs gcp_credit_description  %}
+
+The purpose or origin of the GCP credit
+
+{% enddocs %}
+
+{% docs executor_type %}
+
+Type of exector for CI runners, mapped to text values based on the Product team's [feedback](https://gitlab.com/gitlab-data/product-analytics/-/issues/2534).
+
+{% enddocs %}
+
+{% docs hostname %}
+
+The hostname of the self-managed GitLab instance.
+
+{% enddocs %}
+
+{% docs created_at %}
+
+Timestamp when the record was created.
+
+{% enddocs %}
+
+{% docs updated_at %}
+
+Timestamp when the record was last updated.
+
+{% enddocs %}
+
+{% docs dbt_updated_at %}
+
+Timestamp indicating when this record was last updated by dbt.
+
+{% enddocs %}
+
+{% docs dbt_created_at %}
+
+Timestamp indicating when this record was created by dbt.
+
+{% enddocs %}
+
+{% docs dim_note_id %}
+
+Unique identifier for the note record.
+
+{% enddocs %}
+
+{% docs noteable_type %}
+
+The type of object the note is attached to (e.g., Issue, MergeRequest, Snippet, Commit).
+
+{% enddocs %}
+
+{% docs author_id %}
+
+The identifier of the user who authored the note.
+
+{% enddocs %}
+
+{% docs attachment %}
+
+Information about any file attachments included with the note.
+
+{% enddocs %}
+
+{% docs line_code %}
+
+Reference to code line if the note is referring to specific code.
+
+{% enddocs %}
+
+{% docs commit_id %}
+
+The identifier of the commit associated with the note, if applicable.
+
+{% enddocs %}
+
+{% docs noteable_id %}
+
+The identifier of the object the note is attached to.
+
+{% enddocs %}
+
+{% docs is_system_note %}
+
+Boolean flag indicating whether this is a system-generated note rather than a user comment.
+
+{% enddocs %}
+
+{% docs note_updated_by_id %}
+
+The identifier of the user who last updated the note, if different from the author.
+
+{% enddocs %}
+
+{% docs position_number %}
+
+Position information for the note if it refers to a specific location.
+
+{% enddocs %}
+
+{% docs original_position %}
+
+Original position information for the note if it has been moved.
+
+{% enddocs %}
+
+{% docs resolved_at %}
+
+Timestamp when the note was resolved, if applicable.
+
+{% enddocs %}
+
+{% docs resolved_by_id %}
+
+The identifier of the user who resolved the note, if applicable.
+
+{% enddocs %}
+
+{% docs discussion_id %}
+
+Identifier for the discussion thread to which this note belongs.
+
+{% enddocs %}
+
+{% docs cached_markdown_version %}
+
+Version identifier for the cached markdown rendering.
+
+{% enddocs %}
+
+{% docs resolved_by_push %}
+
+Boolean flag indicating whether the note was resolved automatically by a push.
+
+{% enddocs %}
+
+{% docs dim_resource_milestone_id %}
+
+Unique identifier for the resource milestone event record.
+
+{% enddocs %}
+
+{% docs duo_pro_license_user_count %}
+
+The number of Duo Pro licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_pro_billable_user_count %}
+
+The number of billable users for Duo Pro.
+
+{% enddocs %}
+
+{% docs duo_pro_license_utilization %}
+
+The ratio of Duo Pro billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_user_count %}
+
+The number of Duo Enterprise licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_enterprise_billable_user_count %}
+
+The number of billable users for Duo Enterprise.
+
+{% enddocs %}
+
+{% docs duo_enterprise_license_utilization %}
+
+The ratio of Duo Enterprise billable users to licensed users.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_license_user_count %}
+
+The number of Duo with Amazon Q licenses purchased.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_billable_user_count %}
+
+The number of billable users for Duo with Amazon Q.  At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+
+{% enddocs %}
+
+{% docs duo_amazon_q_license_utilization %}
+
+The ratio of Duo with Amazon Q billable users to licensed users. At launch, seat assignment is not available for this SKU, so the billable users number will be equal to the base tier billable users.
+
+{% enddocs %}
+
+{% docs duo_total_billable_user_count %}
+
+The total number of billable users across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_user_count %}
+
+The total number of purchased licenses across all Duo offerings.
+
+{% enddocs %}
+
+{% docs duo_total_license_utilization %}
+
+The overall ratio of Duo billable users to licensed users.
+
+{% enddocs %}
+
+{% docs license_utilization %}
+
+The ratio of billable users to licensed users, indicating how much of the purchased license capacity is being utilized.
+
+{% enddocs %}
+
+{% docs hostname_or_namespace_id %}
+
+The hostname for self-managed instances or namespace_id for SaaS instances, used for display purposes.
+
+{% enddocs %}
+
+{% docs instance_type %}
+
+The type of instance (e.g., Production, Testing, Development).
+
+{% enddocs %}
+
+{% docs issue_id %}
+
+The unique identifier of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs epic_id %}
+
+The unique identifier of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs user_request_in %}
+
+Indicates where the user request originated from.
+
+{% enddocs %}
+
+{% docs issue_epic_title %}
+
+The title of the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_url %}
+
+The URL to access the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_created_at %}
+
+The timestamp when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_date %}
+
+The date when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_created_month %}
+
+The first day of the month when the issue or epic was created.
+
+{% enddocs %}
+
+{% docs issue_epic_state_name %}
+
+The current state of the issue or epic (e.g., open, closed, in progress).
+
+{% enddocs %}
+
+{% docs issue_epic_closed_at %}
+
+The timestamp when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_date %}
+
+The date when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_closed_month %}
+
+The first day of the month when the issue or epic was closed, if applicable.
+
+{% enddocs %}
+
+{% docs issue_epic_labels %}
+
+Array of labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_deliverable %}
+
+The deliverable output associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_group_extended %}
+
+The extended product group categorization for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_group %}
+
+The primary product group for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_category %}
+
+The product category associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_product_stage %}
+
+The product stage for the issue or epic within the product lifecycle.
+
+{% enddocs %}
+
+{% docs issue_epic_type %}
+
+Indicates whether the record represents an issue or an epic.
+
+{% enddocs %}
+
+{% docs issue_status %}
+
+The current status of the issue, if applicable.
+
+{% enddocs %}
+
+{% docs issue_theme_labels %}
+
+Array of theme labels associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs epic_status %}
+
+The current status of the epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_path %}
+
+The hierarchical path of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs parent_epic_title %}
+
+The title of the parent epic, if applicable.
+
+{% enddocs %}
+
+{% docs upvote_count %}
+
+The number of upvotes received for the issue or epic.
+
+{% enddocs %}
+
+{% docs issue_epic_weight %}
+
+The assigned weight/effort estimation for the issue or epic.
+
+{% enddocs %}
+
+{% docs strategic_account_leader %}
+
+The strategic account leader assigned to the CRM account.
+
+{% enddocs %}
+
+{% docs customer_reach %}
+
+Metric indicating the reach or impact of the customer.
+
+{% enddocs %}
+
+{% docs crm_account_arr %}
+
+The Annual Recurring Revenue (ARR) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color %}
+
+The health score color (Red, Yellow, Green) of the CRM account.
+
+{% enddocs %}
+
+{% docs crm_account_next_renewal_month %}
+
+The first day of the month when the CRM account is next scheduled for renewal.
+
+{% enddocs %}
+
+{% docs sum_request_priority %}
+
+The summed priority score of the user requests associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs unique_accounts %}
+
+The number of unique CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_name_array %}
+
+Array of names of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_health_score_color_array %}
+
+Array of health score colors of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_parent_sales_segment_array %}
+
+Array of parent sales segments of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_tam_array %}
+
+Array of Technical Account Managers (TAMs) of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs crm_account_strategic_account_leader_array %}
+
+Array of Strategic Account Leaders of CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_customer_reach %}
+
+The total customer reach value of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_arr %}
+
+The total Annual Recurring Revenue (ARR) of all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr %}
+
+The total net ARR of open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_fo %}
+
+The total net ARR of open first-order opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_open_opp_net_arr_growth %}
+
+The total growth in net ARR from open opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_opportunity_reach %}
+
+The total opportunity reach value across all opportunities associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_opp_net_arr %}
+
+The total net ARR of lost opportunities across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_crm_account_lost_customer_arr %}
+
+The total ARR of lost customers across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_lost_arr %}
+
+The total lost ARR across all CRM accounts associated with the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_net_arr %}
+
+The total net ARR of opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_net_arr %}
+
+The total net ARR of open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_seats %}
+
+The total number of seats associated with opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs sum_linked_crm_opp_open_seats %}
+
+The total number of seats associated with open opportunities directly linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs retention_score %}
+
+The score indicating the retention impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs growth_score %}
+
+The score indicating the growth impact potential of addressing this issue or epic.
+
+{% enddocs %}
+
+{% docs combined_score %}
+
+The combined retention and growth impact score for this issue or epic.
+
+{% enddocs %}
+
+{% docs priority_score %}
+
+The overall priority score for this issue or epic based on business impact.
+
+{% enddocs %}
+
+{% docs weighted_priority_score %}
+
+The priority score weighted by the issue or epic weight (effort estimation).
+
+{% enddocs %}
+
+{% docs weighted_priority_score_input %}
+
+Formatted string containing the weighted priority score or a message to input effort if missing.
+
+{% enddocs %}
+
+{% docs unique_opportunities %}
+
+The number of unique sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs unique_open_opportunities %}
+
+The number of unique open sales opportunities linked to this issue or epic.
+
+{% enddocs %}
+
+{% docs opportunity_id_array %}
+
+Array of opportunity IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs zendesk_ticket_id_array %}
+
+Array of Zendesk ticket IDs linked to the issue or epic.
+
+{% enddocs %}
+
+{% docs primary_key %}
+
+Unique identifier for each record, typically created using a hash of multiple fields.
+
+{% enddocs %}
+
+{% docs snapshot_month %}
+
+First day of the month in which data is being reported.
+
+{% enddocs %}
+
+{% docs customer_since_date %}
+
+The date this account first became a customer, the customer_since_date from the dim_crm_account table
+
+{% enddocs %}
+
+{% docs account_age_months %}
+
+The number of months between the customer_since_date and the snapshot_month
+
+{% enddocs %}
+
+{% docs subscription_age_months %}
+
+The number of months between subscription_start_date and the snapshot_month
+
+{% enddocs %}
+
+{% docs combined_instance_creation_date %}
+
+The date the instance was created. This field coalesces installation_creation_date and namespace_creation_date to create one common field of instnace creation date for SaaS and Self-Managed instances
+
+{% enddocs %}
+
+{% docs instance_age_days %}
+
+The number of days between combined_instance_creation_date and ping_created_at. The age of the instance in days at any given ping_created_at date
+
+{% enddocs %}
+
+{% docs instance_age_months %}
+
+The number of months between combined_instance_creation_date and ping_created_at. The age of the instance in months at any given ping_created_at date
+
+{% enddocs %}
+
+{% docs ultimate_subscription_flag %}
+
+This field is a flag that designates if a subscription is an ultimate subscription or not. 1 = Ultimate subscription, 0 = Non-Ultimate subscription
+
+{% enddocs %}
+
+{% docs is_oss_program %}
+
+This field is a flag that designates if a subscription is an OSS program or not. True = OSS Subscription, False = Not an OSS Subscription
+
+{% enddocs %}
+
+{% docs instance_identifier %}
+
+Either the dim_installation_id for Self-Managed instances or the dim_namespace_id for SaaS instances. This field is the unique identifier for instances/installations for all customers (Self-Manged and SaaS)
+
+{% enddocs %}
+
+{% docs license_user_count_source %}
+
+The source that is populating the license_user_count value. Possible values are Zuora, gitlabdotcom, or Service Ping
+
+{% enddocs %}
+
+{% docs license_utilization_score %}
+
+The score value (number) for License Utilization that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
+
+{% enddocs %}
+
+{% docs license_utilization_color %}
+
+The color of the score for License Utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#license-utilization
+
+{% enddocs %}
+
+{% docs user_engagement %}
+
+The percentage of billable users who have performed an activity within the past 28 days (last_activity_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs user_engagement_score %}
+
+The score value (number) for User Engagement that is used by Gainsight for scorecard colors. This field will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#user-engagement
+
+{% enddocs %}
+
+{% docs user_engagement_color %}
+
+The color of the score for User Engagement either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#user-engagement
+
+{% enddocs %}
+
+{% docs action_monthly_active_users_project_repo_28_days_user_clean %}
+
+Count of monthly active users who have performed any Git operation (red/write/push). This metric is used to calculate git_operation_utilization for the SCM Use Case Adoption Score. The Metrics Dictionary page for this metric is https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/metrics/counts_28d/20210216182040_action_monthly_active_users_project_repo.yml
+
+{% enddocs %}
+
+{% docs git_operation_utilization %}
+
+The percentage of billable users who have performed any Git operation (read/write/push) within the past 28 days (action_monthly_active_users_project_repo_28_days_user_clean divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs scm_score %}
+
+The score value (number) for the SCM Use Case Adoption Score that is used by Gainsight for scorecard colors. This field is based on git_operation_utilization and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
+
+{% enddocs %}
+
+{% docs scm_color %}
+
+The color of the score for the SCM Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#source-code-management-scm
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization %}
+
+The percentage of billable users who have triggered a pipeline within the past 28 days (ci_pipelines_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_score %}
+
+The score value (number) for ci_pipeline_utilization that is used by Gainsight for calculating the CI Use Case Adoption Score. This field is based on ci_pipeline_utilization and will either be 25, 63, or 88 which reflects red, yellow and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_color %}
+
+The color of the score for ci_pipeline_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_score %}
+
+The score value (number) for the CI Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on ci_pipeline_utilization and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs ci_color %}
+
+The color of the score for the CI Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-integration-ci
+
+{% enddocs %}
+
+{% docs completed_deployments_l28d %}
+
+The number of deployments completed in the past 28 days (successful_deployments_28_days_event plus failed_deployments_28_days_event). This metric is used to calculate successful_deployments_pct for the CD Use Case Adoption Score.
+
+{% enddocs %}
+
+{% docs deployments_utilization %}
+
+The percentage of billable users who have triggered a deployment within the past 28 days (deployments_28_days_user divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs deployments_utilization_score %}
+
+The score value (number) for deployments_utilization that is used in calculating the CD Use Case Adoption Score. This field is based on deployments_utilization and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_utilization_color %}
+
+The color of the score for deployments_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d %}
+
+The number of deployments per billable user within the past 28 days (deployments_28_days_event divided by billable_user_count)
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d_score %}
+
+The score value (number) for deployments_per_user_l28d that is used in calculating the CD Use Case Adoption Score. This field is based on deployments_per_user_l28d and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs deployments_per_user_l28d_color %}
+
+The color of the score for deployments_per_user_l28d either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs successful_deployments_pct %}
+
+The percentage of completed deployments that were successful in the past 28 days (successful_deployments_28_days_event divided by completed_deployments_l28d)
+
+{% enddocs %}
+
+{% docs successful_deployments_pct_score %}
+
+The score value (number) for successful_deployments_pct that is used by Gainsight for calculating the CD Use Case Adoption Score. This field is based on successful_deployments_pct and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs successful_deployments_pct_color %}
+
+The color of the score for successful_deployments_pct either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs cd_measure_count %}
+
+The count of non-null scores for CD metrics (deployments_utilization_score, deployments_per_user_l28d_score, and successful_deployments_pct_score). This field is used as the denominator in cd_score so that all metrics are weighted evenly in the CD Use Case Adoption Score without null scores affecting the weighting
+
+{% enddocs %}
+
+{% docs cd_score %}
+
+The score value (number) for the CD Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on deployments_utilization, deployments_per_user_l28d, and successful_deployments_pct and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs cd_color %}
+
+The color of the score for the CD Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#continuous-deployment-cd
+
+{% enddocs %}
+
+{% docs sum_of_all_scans_l28d %}
+
+The sum of security scans run in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing. This metric is used to calculate average_scans_per_pipeline for the Security Use Case Adoption Score
+
+{% enddocs %}
+
+{% docs secret_detection_scan_percentage %}
+
+The percentage of security scans that were Secret Detection in the past 28 days (secret_detection_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs dependency_scanning_scan_percentage %}
+
+The percentage of security scans that were Dependency Scanning in the past 28 days (dependency_scanning_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs container_scanning_scan_percentage %}
+
+The percentage of security scans that were Container Scanning in the past 28 days (container_scanning_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs dast_scan_percentage %}
+
+The percentage of security scans that were DAST in the past 28 days (dast_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs sast_scan_percentage %}
+
+The percentage of security scans that were SAST in the past 28 days (sast_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs coverage_fuzzing_scan_percentage %}
+
+The percentage of security scans that were Coverage Fuzzing in the past 28 days (coverage_fuzzing_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs api_fuzzing_scan_percentage %}
+
+The percentage of security scans that were API Fuzzing in the past 28 days (api_fuzzing_scans_28_days_event divided by sum_of_all_scans_l28d)
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization %}
+
+The percentage of billable users creating secure scanners ci builds within the last 28 days (user_unique_users_all_secure_scanners_28_days_user divided billable_user_count)
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization_score %}
+
+The score value (number) for secure_scanners_utilization that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on secure_scanners_utilization and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs secure_scanners_utilization_color %}
+
+The color of the score for secure_scanners_utilization either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline %}
+
+The average number of security scans per internal CI pipeline in the past 28 days (sum_of_all_scans_l28d divided by ci_internal_pipelines_28_days_event)
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline_score %}
+
+The score value (number) for average_scans_per_pipeline that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on average_scans_per_pipeline and will either be 25, 63, or 88 which reflect red, yellow and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs average_scans_per_pipeline_color %}
+
+The color of the score for average_scans_per_pipeline either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs secret_detection_usage_flag %}
+
+This field is a flag for if Secret Detection security scans are being used. If secret_detection_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs dependency_scanning_usage_flag %}
+
+This field is a flag for if Dependency Scanning security scans are being used. If dependency_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs container_scanning_usage_flag %}
+
+This field is a flag for if Container Scanning security scans are being used. If container_scanning_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs dast_usage_flag %}
+
+This field is a flag for if DAST security scans are being used. If dast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs sast_usage_flag %}
+
+This field is a flag for if SAST security scans are being used. If sast_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs coverage_fuzzing_usage_flag %}
+
+This field is a flag for if Coverage Fuzzing security scans are being used. If coverage_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs api_fuzzing_usage_flag %}
+
+This field is a flag for if API Fuzzing security scans are being used. If api_fuzzing_scans_28_days_event is > 0 then 1 otherwise 0. This field is then used to calculate number_of_scanner_types
+
+{% enddocs %}
+
+{% docs number_of_scanner_types %}
+
+The number of security scan types being used in the past 28 days that are either Secret Detection, Dependency Scanning, Container Scanning, DAST, SAST, Coverage Fuzzing, or API Fuzzing (secret_detection_usage_flag + dependency_scanning_usage_flag + container_scanning_usage_flag + dast_usage_flag + sast_usage_flag + coverage_fuzzing_usage_flag + api_fuzzing_usage_flag)
+
+{% enddocs %}
+
+{% docs number_of_scanner_types_score %}
+
+The score value (number) for number_of_scanner_types that is used by Gainsight for calculating the Security Use Case Adoption Score. This field is based on number_of_scanner_types and will either be 25, 63, or 88 which reflect red, yellow, and green respectively. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs number_of_scanner_types_color %}
+
+The color of the score for number_of_scanner_types either Red, Yellow, or Green. This color will match what is displayed in Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_measure_count %}
+
+The count of non-null scores for Security metrics (secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types). This field is used as the denominator in security_score so that all metrics are weighted evenly in the Security Use Case Adoption Score without null scores affecting the weighting
+
+{% enddocs %}
+
+{% docs security_score %}
+
+The score value (number) for the Security Use Case Adoption Score that is used by Gainsight for the scorecard colors. This field is based on secure_scanners_utilization, average_scans_per_pipeline, and number_of_scanner_types and will either be 25, 63, or 88 which reflects red, yellow, and green respectively. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_color %}
+
+The color of the score for the Security Use Case Adoption Score either Red, Yellow, or Green. This color will match what is displayed in Gainsight. This field will populate for all subscription types so that there is visibility into Security usage for Non-Ultimate subscriptions but only Ultimate subscriptions are scored on the Security Use Case for Gainsight scorecards and any Platform Adoption reporting/analysis. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_score_ultimate_only %}
+
+This is the same as security_score but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring and is used by Gainsight. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs security_color_ultimate_only %}
+
+This is the same as security_color but will be null for all Non-Ultimate subscriptions. This is the source of truth for Security Use Case Adoption Scoring. The criteria for how this score is calculated can be found here https://about.gitlab.com/handbook/customer-success/product-usage-data/use-case-adoption/#security-devsecops
+
+{% enddocs %}
+
+{% docs license_utilization_weight %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs user_engagement_weight %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs scm_weight %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs ci_weight %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs cd_weight %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs security_weight %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs remaining_weight %}
+
+This field is used in calculating the weights of License Utilization, User Engagement, SCM, CI, CD, and Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_license_utilization_weight %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_user_engagement_weight %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_scm_weight %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_ci_weight %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_cd_weight %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_security_weight %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_license_utilization_score %}
+
+This field is used to calculate the weighting of License Utilization in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_user_engagement_score %}
+
+This field is used to calculate the weighting of User Engagement in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_scm_score %}
+
+This field is used to calculate the weighting of SCM in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_ci_score %}
+
+This field is used to calculate the weighting of CI in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_cd_score %}
+
+This field is used to calculate the weighting of CD in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs adjusted_security_score %}
+
+This field is used to calculate the weighting of Security in the Overall Product Score without null scores affecting the weighting. This is only relevant to Gainsight
+
+{% enddocs %}
+
+{% docs overall_product_score %}
+
+This is the score value (number) for the Overall Product Score. This field mimics how Gainsight sets the Overall Product Score
+
+{% enddocs %}
+
+{% docs overall_product_color %}
+
+This is the color of the overall_product_score either Red, Yellow, or Green. This color will match what is displayed in Gainsight for the color of the Overall Product Score. If the overall_product_score is <= 50 then Red, > 50 and <= 75 then Yellow, > 75 then Green
+
+{% enddocs %}
+
+{% docs scm_adopted %}
+
+This field is a flag for if the SCM Use Case has been adopted. If the scm_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs ci_adopted %}
+
+This field is a flag for if the CI Use Case has been adopted. If the ci_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs cd_adopted %}
+
+This field is a flag for if the CD Use Case has been adopted. If the cd_color field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs security_adopted %}
+
+This field is a flag for if the Security Use Case has been adopted. If the security_color_ultimate_only field is Green then 1 otherwise 0
+
+{% enddocs %}
+
+{% docs total_use_cases_adopted %}
+
+The total number of Use Cases that are considered adopted. This is the sum of scm_adopted, ci_adopted, cd_adopted, and security_adopted
+
+{% enddocs %}
+
+{% docs adopted_use_case_names_array %}
+
+An array field that lists out the names of the Use Cases that are considered adopted
+
+{% enddocs %}
+
+{% docs adopted_use_case_names_string %}
+
+A string field that lists out the names of the Use Cases that are considered adopted
+
+{% enddocs %}
+
+{% docs is_primary_instance_subscription %}
+
+A flag to indicate if the subscription is being received from a primary production instance or not
+
+{% enddocs %}
+
+{% docs ci_color_previous_month %}
+
+CI use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs ci_color_previous_3_month %}
+
+CI use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_previous_month %}
+
+CI pipeline utilization % previous months
+
+{% enddocs %}
+
+{% docs ci_pipeline_utilization_previous_3_month %}
+
+CI pipeline utilization % previous 3 months
+
+{% enddocs %}
+
+{% docs scm_color_previous_month %}
+
+SCM use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs scm_color_previous_3_month %}
+
+SCM use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs cd_color_previous_month %}
+
+CD use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs cd_color_previous_3_month %}
+
+CD use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs security_color_previous_month %}
+
+Security use case adoption color on previous month
+
+{% enddocs %}
+
+{% docs security_color_previous_3_month %}
+
+Security use case adoption color on previous 3 months
+
+{% enddocs %}
+
+{% docs account_arr_reporting_usage_data %}
+
+The Annual Recurring Revenue (ARR) for the account that is reporting usage data.
+
+{% enddocs %}
+
+{% docs account_ultimate_arr_reporting_usage_data %}
+
+The ARR for Ultimate tier subscriptions within the account that are reporting usage data.
+
+{% enddocs %}
+
+{% docs pct_of_account_arr_reporting_usage_data %}
+
+The percentage of total account ARR that is reporting usage data.
+
+{% enddocs %}
+
+{% docs pct_of_account_ultimate_arr_reporting_usage_data %}
+
+The percentage of account's Ultimate tier ARR that is reporting usage data.
+
+{% enddocs %}
+
+{% docs account_weighted_license_utilization %}
+
+The weighted average of license utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_user_engagement %}
+
+The weighted average of user engagement scores across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_scm_utilization %}
+
+The weighted average of Source Code Management (SCM) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_ci_utilization %}
+
+The weighted average of Continuous Integration (CI) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_ci_builds_per_billable_user %}
+
+The weighted average of CI builds per billable user across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_cd_utilization %}
+
+The weighted average of Continuous Deployment (CD) utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_weighted_security_utilization %}
+
+The weighted average of security feature utilization across all installations for the account.
+
+{% enddocs %}
+
+{% docs account_level_license_utilization_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for license utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_user_engagement_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for user engagement at the account level.
+
+{% enddocs %}
+
+{% docs account_level_scm_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for SCM utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_ci_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CI utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_ci_lighthouse_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CI usage based on lighthouse metrics at the account level.
+
+{% enddocs %}
+
+{% docs account_level_cd_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for CD utilization at the account level.
+
+{% enddocs %}
+
+{% docs account_level_security_color %}
+
+The color-coded health indicator (Red, Yellow, Green) for security feature utilization at the account level.
+
+{% enddocs %}
+
+{% docs max_ping_created_at %}
+
+The latest timestamp from service ping data included in this account rollup.
+
+{% enddocs %}
+
+{% docs dim_issue_sk %}
+
+The unique identifier for each of the issues.
+
+{% enddocs %}
+
+{% docs time_engaged_in_s_tier %}
+
+Range of time spent by the user on the page
+
+{% enddocs %}
+
+{% docs referer_url %}
+
+The referer URL
+
+{% enddocs %}
+
+{% docs browser %}
+
+The name and version of the visitor's browser
+
+{% enddocs %}
+
+{% docs entity_id %}
+
+The external ID of the entity datum
+
+{% enddocs %}
+
+{% docs redirect_time_in_ms %}
+
+Time to redirect the visitor
+
+{% enddocs %}
+
+{% docs unload_time_in_ms %}
+
+Time to complete the unload event
+
+{% enddocs %}
+
+{% docs app_cache_time_in_ms %}
+
+Time to fetch resource from relevant application cache
+
+{% enddocs %}
+
+{% docs dns_time_in_ms %}
+
+Time to complete domain lookup
+
+{% enddocs %}
+
+{% docs tcp_time_in_ms %}
+
+Time to establish connection
+
+{% enddocs %}
+
+{% docs request_time_in_ms %}
+
+Time between the user agent sending a request and receiving the first byte of the response
+
+{% enddocs %}
+
+{% docs response_time_in_ms %}
+
+Time to complete the response
+
+{% enddocs %}
+
+{% docs processing_time_in_ms %}
+
+Processing time
+
+{% enddocs %}
+
+{% docs dom_loading_to_interactive_time_in_ms %}
+
+Time for the current document readiness to change from 'loading' to 'interactive'
+
+{% enddocs %}
+
+{% docs dom_interactive_to_complete_time_in_ms %}
+
+Time for the current document readiness to change from 'interactive' to 'complete'
+
+{% enddocs %}
+
+{% docs onload_time_in_ms %}
+
+Time to complete the load event
+
+{% enddocs %}
+
+{% docs total_time_in_ms %}
+
+Total time from navigation start to load event completion
+
+{% enddocs %}
+
+{% docs table_name %}
+
+The name of the table that underwent clustering
+
+{% enddocs %}
+
+{% docs ping_date %}
+
+Actual date when ping is executed and data is extracted into Data Warehouse. This value determinates when data is processed.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_projects_with_repositories_enabled %}
+
+Count of monthly active users who accessed projects with repositories enabled in the last 28 days. This metric indicates the level of engagement with source code repositories within the GitLab instance.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_configure_project_clusters_enabled %}
+
+Count of users who interacted with projects that have Kubernetes clusters enabled in the last 28 days. This metric helps measure adoption of GitLab's Kubernetes integration features.
+
+{% enddocs %}
+
+{% docs counts_template_repositories %}
+
+Total count of template repositories created since instance creation. Template repositories allow users to bootstrap new projects with predefined content and structure.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_sast_jobs %}
+
+Count of users who ran SAST (Static Application Security Testing) jobs in the last 28 days. This metric indicates adoption of security scanning features for static code analysis.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_create_projects_enforcing_code_owner_approval %}
+
+Count of projects with code owner approval enforcement enabled within the namespace. This metric reflects the adoption of governance controls around code changes.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_g_project_management_issue_iteration_changed_monthly %}
+
+Count of unique users who changed issue iterations in the last 28 days. This metric indicates usage of agile project management features within GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_projects_jira_dvcs_server_active %}
+
+Count of projects actively integrated with Jira DVCS Server in the last 28 days. This metric measures adoption of the Jira integration for self-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs counts_projects_imported_from_github %}
+
+Count of projects that have been imported from GitHub into the namespace or instance since creation. This metric indicates migration activity from GitHub to GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_internal_pipelines %}
+
+Count of users who triggered internal CI pipelines in the last 28 days. This metric measures user engagement with GitLab's continuous integration capabilities.
+
+{% enddocs %}
+
+{% docs counts_todos %}
+
+Total count of todos (to-do items) created within the namespace or instance since creation. Todos help users keep track of work that requires their attention.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_incident_management_total_unique_counts_monthly %}
+
+Count of unique users who interacted with incident management features in the last 28 days. This metric indicates adoption of GitLab's incident response capabilities.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_release_releases %}
+
+Count of users who created or managed releases in the last 28 days. This metric reflects engagement with GitLab's release management features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_projects_jira_active %}
+
+Count of projects actively integrated with any Jira deployment in the last 28 days. This metric measures overall adoption of Jira integration.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_analytics_g_analytics_valuestream_monthly %}
+
+Count of unique users who accessed Value Stream analytics in the last 28 days. This metric indicates usage of DevOps performance measurement tools.
+
+{% enddocs %}
+
+{% docs counts_network_policy_forwards %}
+
+Total count of network policy forward events since instance creation. This metric relates to Kubernetes network policy monitoring.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_action_monthly_active_users_project_repo %}
+
+Count of monthly active users who performed actions on projects or repositories in the last 28 days. This is a key metric indicating core SCM activity.
+
+{% enddocs %}
+
+{% docs counts_ci_builds %}
+
+Total count of CI build events since instance creation. This metric shows the cumulative usage of continuous integration features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_service_desk_issues %}
+
+Count of users who interacted with service desk issues in the last 28 days. This metric indicates adoption of GitLab's customer service capabilities.
+
+{% enddocs %}
+
+{% docs counts_source_code_pushes %}
+
+Total count of source code push events since instance creation. This is a fundamental metric indicating code contribution activity.
+
+{% enddocs %}
+
+{% docs counts_projects_jenkins_active %}
+
+Total count of projects with active Jenkins integration since instance creation. This metric indicates how many projects are using Jenkins alongside GitLab.
+
+{% enddocs %}
+
+{% docs counts_network_policy_drops %}
+
+Total count of network policy drop events since instance creation. This metric relates to Kubernetes network security enforcement.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_pipelines %}
+
+Count of users who used CI pipelines in the last 28 days. This metric measures active engagement with GitLab's continuous integration features.
+
+{% enddocs %}
+
+{% docs counts_requirement_test_reports_ci %}
+
+Total count of requirement test reports generated by CI since instance creation. This metric indicates usage of requirements management features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_container_scanning_jobs %}
+
+Count of users who ran container scanning jobs in the last 28 days. This metric indicates adoption of container security scanning features.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_active %}
+
+Total count of projects with active Jira integration since instance creation. This metric shows the cumulative adoption of Jira integration.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_builds %}
+
+Count of users who triggered CI builds in the last 28 days. This metric measures active engagement with GitLab's CI build features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_epics %}
+
+Count of users who interacted with epics in the last 28 days. This metric indicates adoption of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_issues %}
+
+Total count of issues created since instance creation. This is a fundamental metric showing cumulative issue tracking activity.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_total_unique_counts_monthly %}
+
+Count of unique users who edited issues in the last 28 days. This metric indicates active engagement with issue management.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_code_review_i_code_review_user_approve_mr_monthly %}
+
+Count of unique users who approved merge requests in the last 28 days. This metric measures engagement with code review processes.
+
+{% enddocs %}
+
+{% docs counts_requirements_with_test_report %}
+
+Total count of requirements with test reports since instance creation. This metric indicates usage of advanced requirements management features.
+
+{% enddocs %}
+
+{% docs counts_ci_internal_pipelines %}
+
+Total count of internal CI pipeline events since instance creation. This metric shows the cumulative usage of GitLab's native CI pipelines.
+
+{% enddocs %}
+
+{% docs counts_projects_github_active %}
+
+Total count of projects with active GitHub integration since instance creation. This metric indicates how many projects are using GitHub alongside GitLab.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_epics_usage_total_unique_counts_monthly %}
+
+Count of unique users who interacted with epics in the last 28 days. This metric indicates adoption of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_ci_runners %}
+
+Total count of CI runners registered since instance creation. This metric shows the scale of the CI execution infrastructure.
+
+{% enddocs %}
+
+{% docs counts_projects_drone_ci_active %}
+
+Total count of projects with active Drone CI integration since instance creation. This metric indicates how many projects are using Drone CI alongside GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_secret_detection_jobs %}
+
+Count of users who ran secret detection jobs in the last 28 days. This metric indicates adoption of security scanning for secrets in code.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_unique_users_all_secure_scanners %}
+
+Count of unique users who used any security scanner in the last 28 days. This is an aggregate metric indicating overall security scanning adoption.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_verify_ci_pipelines %}
+
+Total count of users who have ever used CI pipelines. This metric measures the cumulative adoption of GitLab's continuous integration features.
+
+{% enddocs %}
+
+{% docs counts_secret_detection_jobs %}
+
+Total count of secret detection job events since instance creation. This metric shows the cumulative usage of security scanning for secrets.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_user_packages_total_unique_counts_monthly %}
+
+Count of unique users who interacted with packages in the last 28 days. This metric indicates adoption of GitLab's package registry.
+
+{% enddocs %}
+
+{% docs counts_protected_branches %}
+
+Total count of protected branch events since instance creation. This metric indicates usage of branch protection features for code governance.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_release_deployments %}
+
+Count of users who performed deployments in the last 28 days. This metric measures engagement with GitLab's continuous deployment features.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_terraform_p_terraform_state_api_unique_users_monthly %}
+
+Count of unique users who accessed the Terraform state API in the last 28 days. This metric indicates adoption of GitLab's Terraform integration.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_dependency_scanning_jobs %}
+
+Count of users who ran dependency scanning jobs in the last 28 days. This metric indicates adoption of security scanning for vulnerabilities in dependencies.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_verify_ci_builds %}
+
+Total count of users who have ever run CI builds. This metric measures the cumulative adoption of GitLab's CI build features.
+
+{% enddocs %}
+
+{% docs counts_projects_with_repositories_enabled %}
+
+Total count of projects with repositories enabled since instance creation. This metric indicates the core SCM usage within GitLab.
+
+{% enddocs %}
+
+{% docs counts_merge_requests %}
+
+Total count of merge request events since instance creation. This is a fundamental metric showing cumulative code review activity.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_manage_issues_imported_jira %}
+
+Count of issues imported from Jira in the last 28 days. This metric has been deprecated but is retained for historical analysis.
+
+{% enddocs %}
+
+{% docs counts_epics %}
+
+Total count of epic events since instance creation. This metric shows the cumulative usage of GitLab's portfolio management features.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_dvcs_server_active %}
+
+Total count of projects with active Jira DVCS Server integration since instance creation. This metric indicates integration with self-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_merge_requests_with_required_codeowners %}
+
+Count of users who interacted with merge requests that have required code owners in the last 28 days. This metric indicates usage of advanced code governance features.
+
+{% enddocs %}
+
+{% docs counts_monthly_deployments %}
+
+Count of deployment events in the last 28 days. This metric measures recent continuous deployment activity.
+
+{% enddocs %}
+
+{% docs counts_monthly_packages %}
+
+Count of package events in the last 28 days. This metric measures recent activity in GitLab's package registry.
+
+{% enddocs %}
+
+{% docs counts_dast_jobs %}
+
+Total count of DAST (Dynamic Application Security Testing) job events since instance creation. This metric shows cumulative usage of dynamic web security scanning.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_plan_issues %}
+
+Count of users who interacted with issues in the last 28 days. This metric indicates active engagement with issue management.
+
+{% enddocs %}
+
+{% docs counts_epics_deepest_relationship_level %}
+
+The deepest level of relationship in epic hierarchies within the namespace or instance. This metric indicates the complexity of portfolio management structures.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_manage_events %}
+
+Count of unique monthly active users (UMAU) in the last 28 days. This is a key metric indicating overall adoption and engagement with GitLab.
+
+{% enddocs %}
+
+{% docs counts_projects_jira_dvcs_cloud_active %}
+
+Total count of projects with active Jira DVCS Cloud integration since instance creation. This metric indicates integration with cloud-hosted Jira instances.
+
+{% enddocs %}
+
+{% docs counts_commit_comment %}
+
+Total count of commit comment events since instance creation. This metric indicates engagement with code review at the commit level.
+
+{% enddocs %}
+
+{% docs counts_projects_with_packages %}
+
+Total count of projects with packages since instance creation. This metric indicates adoption of GitLab's package registry features.
+
+{% enddocs %}
+
+{% docs counts_projects_bamboo_active %}
+
+Total count of projects with active Bamboo integration since instance creation. This metric indicates how many projects are using Bamboo alongside GitLab.
+
+{% enddocs %}
+
+{% docs counts_license_management_jobs %}
+
+Total count of license management job events since instance creation. This metric shows cumulative usage of license compliance scanning.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_verify_ci_pipeline_config_repository %}
+
+Count of users who configured CI pipelines in repositories in the last 28 days. This metric indicates active management of CI/CD configurations.
+
+{% enddocs %}
+
+{% docs counts_ci_external_pipelines %}
+
+Total count of external CI pipeline events since instance creation. This metric shows integration with external CI systems.
+
+{% enddocs %}
+
+{% docs counts_auto_devops_enabled %}
+
+Total count of Auto DevOps enabled events since instance creation. This metric indicates adoption of GitLab's automated DevOps capabilities.
+
+{% enddocs %}
+
+{% docs counts_service_desk_issues %}
+
+Total count of service desk issue events since instance creation. This metric shows cumulative usage of customer service capabilities.
+
+{% enddocs %}
+
+{% docs counts_remote_mirrors %}
+
+Total count of remote mirror events since instance creation. This metric indicates usage of repository mirroring features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_license_management_jobs %}
+
+Count of users who ran license management jobs in the last 28 days. This metric indicates adoption of license compliance scanning features.
+
+{% enddocs %}
+
+{% docs counts_projects %}
+
+Total count of project creation events since instance creation. This is a fundamental metric showing the scale of collaboration within GitLab.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_package_projects_with_packages %}
+
+Count of projects with package events in the last 28 days. This metric indicates recent adoption of GitLab's package registry features.
+
+{% enddocs %}
+
+{% docs redis_hll_counters_issues_edit_g_project_management_issue_milestone_changed_monthly %}
+
+Count of unique users who changed issue milestones in the last 28 days. This metric indicates usage of project planning features.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_create_merge_requests %}
+
+Count of users who created merge requests in the last 28 days. This metric indicates active engagement with code review processes.
+
+{% enddocs %}
+
+{% docs instance_auto_devops_enabled %}
+
+Boolean flag (1 or 0) indicating whether Auto DevOps is enabled at the instance level. This setting can influence the default behavior for new projects.
+
+{% enddocs %}
+
+{% docs usage_activity_by_stage_monthly_secure_user_dast_jobs %}
+
+Count of users who ran DAST (Dynamic Application Security Testing) jobs in the last 28 days. This metric indicates adoption of dynamic web security scanning.
+
+{% enddocs %}
+
+{% docs dim_crm_opportunity_id %}
+
+Unique identifier for the Salesforce Opportunities.
+
+{% enddocs %}
+
+{% docs merged_crm_opportunity_id %}
+
+If the closed lost reason is that the Opp was merged into another Opportunity than this field will be the id for that opportunity record.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJHnI/view) 
+
+{% enddocs %}
+
+{% docs duplicate_opportunity_id %}
+
+ID of a duplicate Opportunity, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVvZC/view) 
+
+{% enddocs %}
+
+{% docs dim_crm_user_hierarchy_sk %}
+
+Surrogate key for the CRM user hierarchy, connecting the Opportunity to the sales organization structure.
+
+{% enddocs %}
+
+{% docs dim_crm_user_id %}
+
+Unique identifier of a Salesforce user.
+
+{% enddocs %}
+
+{% docs owner_id %}
+
+The Salesforce ID of the user who owns the opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Owner/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner %}
+
+Full name of the user who owns the Opportunity in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1Xya/view)
+
+{% enddocs %}
+
+{% docs crm_sales_dev_rep_id %}
+
+ID of the Sales Development Representative.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HmyBe/view)
+
+{% enddocs %}
+
+{% docs crm_business_dev_rep_id %}
+
+ID of the Business Development Representative.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWRT3/view)
+
+
+{% enddocs %}
+
+{% docs record_type_id %}
+
+Identifier for the record type classification of the Opportunity in Salesforce.
+The sub-type of the [contact](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Contact&setupid=ContactRecords&retURL=%2Fui%2Fsetup%2FSetup%3Fsetupid%3DContact) or [lead](https://gitlab.my.salesforce.com/ui/setup/rectype/RecordTypes?type=Lead&setupid=LeadRecords&) defined in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/RecordType/view)
+
+{% enddocs %}
+
+{% docs ssp_id %}
+
+Salesforce Opportunity field that stores the original dim_crm_opportunity_id in a multi-year ramp deal structure, enabling proper revenue allocation by linking related opportunities across the deal lifecycle.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ijfs3/view)
+
+{% enddocs %}
+
+{% docs ga_client_id %}
+
+Google Analytics client ID associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbA02/view)
+
+{% enddocs %}
+
+{% docs contract_reset_opportunity_id %}
+
+Lookup field that looks from a Credit Opportunity to a Contract Reset Opportunity. 
+[ISSUE](https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/2262)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWR5u/view)
+
+{% enddocs %}
+
+{% docs invoice_number %}
+
+The invoice number associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N610000039vZg/view)
+
+{% enddocs %}
+
+{% docs opportunity_name %}
+
+The name of the Opportunity in Salesforce.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Name/view)
+
+{% enddocs %}
+
+{% docs forecast_category_name %}
+
+The forecast category assigned to the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/ForecastCategoryName/view)
+
+{% enddocs %}
+
+{% docs opportunity_category %}
+
+The category of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDSW/view)
+
+{% enddocs %}
+
+{% docs tam_notes %}
+
+Notes entered by the Technical Account Manager/ Customer Success Manager regarding the Opportunity. They are entered through Gainsight.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDjb/view)
+
+
+{% enddocs %}
+
+{% docs opportunity_term %}
+
+The term length of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFw/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_growth_type %}
+
+Classification of the Opportunity into four categories: Add-On Growth, Growth on Renewal, Contraction on Renewal, Lost on Renewal.
+Based on macro growth_type using `order_type` and `arr_basis`
+
+{% enddocs %}
+
+{% docs deployment_preference %}
+
+The deployment preferences for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I0f6H/view)
+
+{% enddocs %}
+
+{% docs record_type_name %}
+
+The record type name in Salesforce.
+
+{% enddocs %}
+
+{% docs qsr_status %}
+
+The picklist field on Salesforce Opportunity objects that tracks the Quarterly Subscription Reconciliation process status with values "Pending, Processed, Failed".
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGDjj/view)
+
+{% enddocs %}
+
+{% docs startup_type %}
+
+Indicates what type of startup Opportunity (Seed vs. Early Stage)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL00000001c2/view)
+
+{% enddocs %}
+
+{% docs next_steps %}
+
+Free text field that provides insight into the next step to continue progressing the Opportunity through the Sales Pipeline.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOtHP/view)
+
+{% enddocs %}
+
+{% docs competitors %}
+
+List of competitors identified for the Opportunity. This field is also used in the command plan for the competitors.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs solutions_to_be_replaced %}
+
+Solutions that will be replaced by implementing GitLab
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHido/view)
+
+{% enddocs %}
+
+{% docs professional_services_value %}
+
+Amount on an Opportunity that is from Professional Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1NfR/view)
+
+{% enddocs %}
+
+{% docs edu_services_value %}
+
+Amount on an Opportunity that is from Educational Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000027qvC/view)
+
+{% enddocs %}
+
+{% docs investment_services_value %}
+
+Amount on an Opportunity that is from Investment Services only
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000002mr0r/view)
+
+{% enddocs %}
+
+{% docs primary_solution_architect %}
+
+The name of the primary Solution Architect (SA) assigned to support the Opportunity. This field is used by the Solution Architect Org to track which SA is responsible for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hC/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_product_category %}
+
+The primary product category associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJBtv/view)
+
+{% enddocs %}
+
+{% docs product_details %}
+
+Detailed information about the products included in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000FApSB/view)
+
+{% enddocs %}
+
+{% docs products_purchased %}
+
+The list of products purchased in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I02Zc/view)
+
+{% enddocs %}
+
+{% docs opportunity_health %}
+
+The Account's health status at the time of the Opportunity, updated throughout the Opportunity until it is closed. This field is entered through Gainsight CTA.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDix/view)
+
+{% enddocs %}
+
+{% docs manager_confidence %}
+
+A percentage field that captures the Sales Manager's confidence level for Top Deals and Top Renewals.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FocEz/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss %}
+
+Primary reason why the Opportunity was lost or unqualified, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N610000063krF/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss_details %}
+
+Detailed explanation of why the Opportunity was lost or unqualified, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000AxCtk/view)
+
+{% enddocs %}
+
+{% docs reason_for_loss_staged %}
+
+Combination of `reason_for_loss` and `reason_for_downgrade`.
+
+{% enddocs %}
+
+{% docs reason_for_loss_calc %}
+
+Grouping of `reason_for_loss` and `reason_for_downgrade` to broader categories.
+
+{% enddocs %}
+
+{% docs downgrade_reason %}
+
+Primary reason why the Opportunity was downgraded, if applicable.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ibf7s/view)
+
+{% enddocs %}
+
+{% docs churn_contraction_type %}
+
+Classification of the type of churn or contraction.
+
+{% enddocs %}
+
+{% docs churn_contraction_net_arr_bucket %}
+
+Bucket categorization for churn/contraction net ARR amount
+
+{% enddocs %}
+
+{% docs auto_renewal_status %}
+
+Flag with on/off. Indicates whether a current subscription will automatically renew for the same term as their current subscription after the expiration of the current term
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HGIOV/view)
+
+{% enddocs %}
+
+{% docs renewal_risk_category %}
+
+Renewal forecasting field indicating whether the customer will renew, churn or contract (actionable or not)
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbAcT/view)
+
+{% enddocs %}
+
+{% docs renewal_swing_arr %}
+
+The revenue the Account team believes can be saved on an at-risk Renewal if action is taken
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HNNRH/view)
+
+{% enddocs %}
+
+{% docs renewal_manager %}
+
+Renewals Manager supporting this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbAcO/view)
+
+{% enddocs %}
+
+{% docs renewal_forecast_health %}
+
+Red, Yellow, Green health rating based on the Net ARR field
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOrqw/view)
+
+{% enddocs %}
+
+{% docs is_won %}
+
+Boolean flag indicating if the Opportunity has been won.
+
+{% enddocs %}
+
+{% docs is_closed %}
+
+Boolean flag indicating if the Opportunity has been closed (won or lost).
+
+{% enddocs %}
+
+{% docs is_lost %}
+
+Boolean flag indicating if the Opportunity has been lost.
+
+{% enddocs %}
+
+{% docs is_open %}
+
+Boolean flag indicating if the Opportunity is in any open stage (not closed lost, closed won, unqualified, or duplicate).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_active %}
+
+Boolean flag indicating if the Opportunity is currently active.
+
+{% enddocs %}
+
+{% docs is_stage_1_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 1 ('1-Discovery') or beyond. 
+Returns 1 when the stage_name is one of: '1-Discovery', '2-Developing', '2-Scoping', '3-Technical Evaluation', '4-Proposal', 'Closed Won', '5-Negotiating', '6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_stage_3_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 3 ('3-Technical Evaluation') or beyond.
+Returns 1 when the stage_name is one of: '3-Technical Evaluation', '4-Proposal', 'Closed Won', '5-Negotiating', '6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_stage_4_plus %}
+
+Boolean flag indicating if the Opportunity is in stage 4 ('4-Proposal') or beyond.
+Returns 1 when the stage_name is one of: '4-Proposal', 'Closed Won', '5-Negotiating','6-Awaiting Signature', or '7-Closing'. 
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_closed_won %}
+
+Boolean flag indicating if the Opportunity has been closed as won.
+
+{% enddocs %}
+
+{% docs is_edu_oss %}
+
+Boolean flag indicating if the Opportunity is for an education or open source software deal.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu68/view)
+
+{% enddocs %}
+
+{% docs is_ps_opp %}
+
+Boolean flag indicating if the Opportunity is for professional services.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu63/view)
+
+{% enddocs %}
+
+{% docs is_public_sector_opp %}
+
+Boolean flag indicating if the Opportunity is for the public sector.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPFxP/view)
+
+{% enddocs %}
+
+{% docs is_sao %}
+
+Boolean flag indicating if the Opportunity is a Sales Accepted Opportunity (SAO).
+Returns TRUE when all the following conditions are met:
+1. The Opportunity has a `sales_accepted_date` (not NULL)
+2. The Opportunity is not an education/open source Opportunity (`is_edu_oss_live` = 0)
+3. The stage name of the Opportunity is not marked as duplicate (`stage_name` != '10-Duplicate')
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_new_logo_first_order %}
+
+Boolean flag indicating if the Opportunity is a New Logo First Order.
+Returns TRUE when both of the following conditions are met:
+1. The `new_logo_count` does not equal 0
+2. The account is not a Jihu account
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_renewal %}
+
+Boolean flag indicating if the Opportunity is categorized as a renewal.
+Returns 1 when the `subscription_type` field contains the word 'renewal'.
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_refund %}
+
+Boolean flag indicating if the Opportunity represents a refund to the customer.
+a Salesforce [formula field](https://gitlab.my.salesforce.com/00N6100000IOu5u) with the help text "Counts the number of refund opps."
+
+{% enddocs %}
+
+{% docs is_web_portal_purchase %}
+
+Boolean flag indicating if the Opportunity originated from a web portal purchase.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HJmTK/view)
+
+{% enddocs %}
+
+{% docs is_registration_from_portal %}
+
+Boolean flag indicating if the Opportunity registration came from the portal.
+
+{% enddocs %}
+
+{% docs is_credit %}
+
+Boolean flag indicating if the Opportunity is categorized as a credit.
+
+{% enddocs %}
+
+{% docs is_downgrade %}
+
+Boolean flag indicating if the Opportunity is a downgrade.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu5y/view)
+
+{% enddocs %}
+
+{% docs is_contract_reset %}
+
+Boolean flag indicating if the Opportunity is categorized as a contract reset.
+
+{% enddocs %}
+
+{% docs fpa_master_bookings_flag %}
+
+Boolean flag for Sales Finance to identify master bookings.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjeIm/view)
+
+{% enddocs %}
+
+{% docs is_net_arr_pipeline_created %}
+
+Boolean flag created in the warehouse to flag Net ARR Pipeline Created.
+
+{% enddocs %}
+
+{% docs is_net_arr_closed_deal %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is counted as net ARR closed deal.
+
+{% enddocs %}
+
+{% docs is_booked_net_arr %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has booked net ARR. 
+Uses the FPA Master Bookings Flag from Salesforce when available.
+When the FPA flag is not available, returns 1 (TRUE) when both of these conditions are met:
+1. The account is not a Jihu account (is_jihu_account_live != TRUE or NULL)
+2. Either:
+   - The Opportunity is won (is_won = 1), OR
+   - The Opportunity is both a renewal (is_renewal = 1) AND lost (is_lost = 1)
+Returns 0 (FALSE) otherwise.
+
+Reference: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
+
+{% enddocs %}
+
+{% docs is_win_rate_calc %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity should be included in win rate calculations.
+Returns TRUE when ALL of the following conditions are met:
+1. The Opportunity's close date is on or before the current date
+2. The Opportunity is closed (`is_closed` = 'TRUE')
+3. The Opportunity is not education/open source (`is_edu_oss_live` = 0)
+4. The account is not a Jihu account (`is_jihu_account_live` != TRUE or NULL)
+5. The Opportunity was not lost due to being merged (`reason_for_loss` IS NULL or != 'Merged into another opportunity')
+6. The Opportunity's qualified source is not 'Web Direct Generated'
+7. The parent CRM account geo is not 'JIHU'
+8. The Opportunity's stage name is not '10-Duplicate' or '9-Unqualified'
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs is_risky %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has been flagged as risky.
+Returns TRUE when ANY of the following conditions are met:
+1. The Opportunity has been in its current stage for more than 30 days (`days_in_stage` > 30)
+2. The `incremental_acv` value exceeds $100,000 (`incremental_acv` > 100000)
+3. The Opportunity has been pushed at least once (`pushed_count` > 0)
+Returns FALSE otherwise.
+
+{% enddocs %}
+
+{% docs critical_deal_flag %}
+
+Boolean flag indicating if the Opportunity is a critical deal.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVlnB/view)
+
+{% enddocs %}
+
+{% docs valid_deal_count %}
+
+A Salesforce Opportunity field that gives a -1, 0, or 1 value based on whether or not it should be counted as a true closed won for accounting/reporting purposes
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000022pen/view)
+
+{% enddocs %}
+
+{% docs is_abm_tier_sao %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is an ABM tier Sales Accepted Opportunity.
+
+{% enddocs %}
+
+{% docs is_abm_tier_closed_won %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is an ABM tier closed won Opportunity.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_deleted %}
+
+Boolean flag indicating if the Opportunity has been deleted in SFDC.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_is_duplicate %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity has been identified as a duplicate.
+
+{% enddocs %}
+
+{% docs is_excluded_from_pipeline_created %}
+
+Boolean flag is_excluded_from_pipeline_created, indicating if the Opportunity is excluded from pipeline creation metrics.
+
+{% enddocs %}
+
+{% docs is_comp_new_logo_override %}
+
+Boolean flag indicating if the Opportunity is eligible for new logo compensation treatment, regardless of standard qualification rules.
+Based on SFDC field `comp_new_logo_override` (https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjbrZ/view)
+
+{% enddocs %}
+
+{% docs is_eligible_open_pipeline %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for open pipeline reporting.
+Returns 1 when ALL of the following conditions are met:
+1. The order type contains 'growth' or 'new'
+2. The Opportunity is not education/open source (`is_edu_oss_live` = 0)
+3. The Opportunity is in stage 1 or beyond (`is_stage_1_plus` = 1)
+4. The forecast category is not 'Omitted'
+5. The opportunity is open (`is_open` = 1)
+6. The account is not a Jihu account (`is_jihu_account_live` != TRUE or NULL)
+Returns 0 otherwise.
+
+{% enddocs %}
+
+{% docs is_eligible_asp_analysis %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in ASP analysis.
+
+{% enddocs %}
+
+{% docs is_eligible_age_analysis %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in age analysis.
+
+{% enddocs %}
+
+{% docs is_eligible_churn_contraction %}
+
+Boolean flag created in the warehouse, indicating if the Opportunity is eligible for inclusion in churn/contraction analysis.
+
+{% enddocs %}
+
+{% docs competitors_other_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Other.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_gitlab_core_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitLab Core.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_none_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is None.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_github_enterprise_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitHub Enterprise.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bitbucket_server_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bitbucket Server.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_unknown_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Unknown.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_github_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitHub.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_gitlab_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is GitLab.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_jenkins_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Jenkins.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_azure_devops_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Azure DevOps.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_svn_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is SVN.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bitbucket_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bitbucket.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_atlassian_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Atlassian.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_perforce_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Perforce.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_visual_studio_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Visual Studio.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_azure_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Azure.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_amazon_code_commit_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Amazon CodeCommit.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_circleci_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is CircleCI.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_bamboo_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is Bamboo.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs competitors_aws_flag %}
+
+Boolean flag created in the warehouse, indicating if one of the listed competitors is AWS.
+Based on the SFDC field competitors [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N61000004mLhT/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_role %}
+
+Role of the Opportunity owner
+
+{% enddocs %}
+
+{% docs opportunity_owner_manager %}
+
+Manager of the Opportunity owner.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVo28/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_department %}
+
+This field is used to categorize sales assisted vs. web direct deals and is used in month close and analysis.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IJImp/view)
+
+{% enddocs %}
+
+{% docs opportunity_owner_title %}
+
+Title of the Opportunity owner.
+
+{% enddocs %}
+
+{% docs sales_qualified_source_name %}
+
+Source that qualified the lead for sales.
+Based on [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HZPjd/view) with mapping/cleaning in the warehouse.
+Please refer to `sales_qualified_source_cleaning` macro
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_sqs_bucket_engagement %}
+
+Engagement bucket classification based on the sales qualified source.
+Please refer to `sqs_bucket_engagement` macro
+
+{% enddocs %}
+
+{% docs sales_qualified_source_name_simplified %}
+
+A simplified version of sales_qualified_source, grouped into `Non-SDR Generated` and `SDR Generated` which will allow the join to targets
+
+{% enddocs %}
+
+{% docs order_type_grouped %}
+
+Grouped classification of the `order_type` for reporting purposes.
+
+{% enddocs %}
+
+{% docs dr_partner_engagement_name %}
+
+Based on `dr_partner_engagement` field.
+
+{% enddocs %}
+
+{% docs dr_partner_deal_type %}
+
+Map field from Lead object during conversion. Lead Field Name = [Partners] Deal Registration Type
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zb/view)
+
+{% enddocs %}
+
+{% docs dr_partner_engagement %}
+
+This field Identified the engagement of the partner who registered the deal
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zc/view)
+
+{% enddocs %}
+
+{% docs dr_status %}
+
+Status of the deal registration process.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDze/view)
+
+{% enddocs %}
+
+{% docs dr_primary_registration %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDzk/view)
+
+{% enddocs %}
+
+{% docs dr_deal_id %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbDzc/view)
+
+{% enddocs %}
+
+{% docs aggregate_partner %}
+
+The aggregate_partner field is a conditional field that pulls data from either the Resale Partner or the Deal Registration Partner based on the deal path and availability of partner information.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FnsAt/view)
+
+{% enddocs %}
+
+{% docs calculated_partner_track %}
+
+Calculated classification of the partner track for this Opportunity based on `deal_path`, `partner_track`, `partner_account_partner_track`, `fulfillment_partner_partner_track`
+(Created in the warehouse)
+
+{% enddocs %}
+
+{% docs partner_account %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib0zy/view)
+
+{% enddocs %}
+
+{% docs partner_discount %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hM/view)
+
+{% enddocs %}
+
+{% docs partner_discount_calc %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbD6L/view)
+
+{% enddocs %}
+
+{% docs partner_margin_percentage %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2e/view)
+
+{% enddocs %}
+
+{% docs partner_track %}
+
+This is the Partner Track value from DR - Partner Account stamped first time when the Opportunity is created or associated with Partner Account
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbRgE/view)
+
+{% enddocs %}
+
+{% docs platform_partner %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9zf/view)
+
+{% enddocs %}
+
+{% docs resale_partner_track %}
+
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IjeK2/view)
+
+{% enddocs %}
+
+{% docs resale_partner_name %}
+
+Name of the resale partner associated with this Opportunity.
+
+{% enddocs %}
+
+{% docs fulfillment_partner %}
+
+Partner responsible for fulfillment of this Opportunity.
+
+{% enddocs %}
+
+{% docs influence_partner %}
+
+Partner who influenced the deal
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib9ze/view)
+
+{% enddocs %}
+
+{% docs distributor %}
+
+Distributor associated with this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib338/view)
+
+{% enddocs %}
+
+{% docs fulfillment_partner_name %}
+
+Name of the fulfillment partner associated with this Opportunity.
+
+{% enddocs %}
+
+{% docs partner_account_name %}
+
+The name of the Opportunity's related partner account, from SFDC.
+
+{% enddocs %}
+
+{% docs partner_gitlab_program %}
+
+Based on `gitlab_partner_program` in SFDC Account Object [SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbGWx/view)
+
+{% enddocs %}
+
+{% docs alliance_type_name %}
+
+Name of the alliance type for the Opportunity.
+Please refer to `alliance_partner` macro.
+
+{% enddocs %}
+
+{% docs alliance_type_short_name %}
+
+Short name for the `alliance_type_name`.
+Pleae refer to `alliance_partner_short` macro.
+
+{% enddocs %}
+
+{% docs sdr_or_bdr %}
+
+Sales or Business Development Representative assigned.
+
+{% enddocs %}
+
+{% docs iqm_submitted_by_role %}
+
+This is the Role that submitted this Opp for an IQM.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW1VS/view)
+
+{% enddocs %}
+
+{% docs sdr_pipeline_contribution %}
+
+This field displays the SDRs estimated pipeline value.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib4nl/view)
+
+{% enddocs %}
+
+{% docs channel_type_name %}
+
+Name of the channel type for the Opportunity.
+Based on `channel_type` - please refer to `channel_type` macro
+
+{% enddocs %}
+
+{% docs deal_path_name %}
+
+Name of the deal path for the Opportunity.
+
+{% enddocs %}
+
+{% docs opportunity_deal_size %}
+
+Classification of the deal size based on `net_arr`
+
+{% enddocs %}
+
+{% docs deal_category %}
+
+Categorization of the deal based on `order_type`
+
+{% enddocs %}
+
+{% docs deal_group %}
+
+Group classification for the deal based on `order_type`
+
+{% enddocs %}
+
+{% docs deal_size %}
+
+Size classification based on deal value (`net_arr`).
+
+{% enddocs %}
+
+{% docs calculated_deal_size %}
+
+Granular size classification based on deal value (`net_arr`).
+
+{% enddocs %}
+
+{% docs deal_path_engagement %}
+
+Classification of the engagement path for the deal based on live `deal_path` field.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_stage_name %}
+
+Stage name of the Opportunity in the sales process.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/StageName/view)
+
+{% enddocs %}
+
+{% docs stage_name_3plus %}
+
+Grouping of stage names where all stages with numbers <=2 are in Pipeline and all above are +3 Pipeline.
+
+{% enddocs %}
+
+{% docs stage_name_4plus %}
+
+Grouping of stage names where all stages with numbers <=3 are in Pipeline and all above are +4 Pipeline.
+
+{% enddocs %}
+
+{% docs stage_category %}
+
+Classification of stage - open/won/lost
+
+{% enddocs %}
+
+{% docs days_in_0_pending_acceptance %}
+
+Number of days the opportunity spent in Stage 0 (Pending Acceptance).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEI/view)
+
+{% enddocs %}
+
+{% docs days_in_1_discovery %}
+
+Number of days the opportunity spent in Stage 1 (Discovery).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNES/view)
+
+{% enddocs %}
+
+{% docs days_in_2_scoping %}
+
+Number of days the opportunity spent in Stage 2 (Scoping).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEX/view)
+
+{% enddocs %}
+
+{% docs days_in_3_technical_evaluation %}
+
+Number of days the opportunity spent in Stage 3 (Technical Evaluation).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEc/view)
+
+{% enddocs %}
+
+{% docs days_in_4_proposal %}
+
+Number of days the opportunity spent in Stage 4 (Proposal).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEh/view)
+
+{% enddocs %}
+
+{% docs days_in_5_negotiating %}
+
+Number of days the opportunity spent in Stage 5 (Negotiating).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlNEm/view)
+
+{% enddocs %}
+
+{% docs days_in_stage %}
+
+Integer field created in the warehouse, calculating the number of days an Opportunity has been in its current stage.
+Computed as the difference in days between the date the Opportunity entered its current stage and the current date, plus 1.
+The calculation is stage-specific and uses the corresponding stage entry date:
+- For '0-Pending Acceptance': uses `stage_0_pending_acceptance_date`
+- For '1-Discovery': uses `stage_1_discovery_date`
+- For '2-Scoping': uses `stage_2_scoping_date`
+- For '3-Technical Evaluation': uses `stage_3_technical_evaluation_date`
+- For '4-Proposal': uses `stage_4_proposal_date`
+- For '5-Negotiating': uses `stage_5_negotiating_date`
+- For '6-Awaiting Signature': uses `stage_6_awaiting_signature_date`
+Returns NULL for opportunities in stages not listed above.
+
+{% enddocs %}
+
+{% docs calculated_age_in_days %}
+
+Age of the Opportunity between opportunity created date and opportunity closed date.
+
+{% enddocs %}
+
+{% docs days_in_sao %}
+
+Number of days the opportunity has been a Sales Accepted Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib8xV/view)
+
+{% enddocs %}
+
+{% docs days_since_last_activity %}
+
+Number of days since the last activity was recorded on this Opportunity.
+Calculated with `last_activity_date` field
+
+{% enddocs %}
+
+{% docs first_order_open_1plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 1+ stage 
+
+{% enddocs %}
+
+{% docs first_order_open_3plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 3+ stage 
+
+{% enddocs %}
+
+{% docs first_order_open_4plus_pipeline %}
+
+Total Net ARR value of First Order Open Pipeline in 4+ stage
+
+{% enddocs %}
+
+{% docs first_order_pipeline_generated %}
+
+Total Net ARR value of First Order Pipeline generated 
+
+{% enddocs %}
+
+{% docs first_order_bookings %}
+
+Total Net ARR value of First Order bookings
+
+{% enddocs %}
+
+{% docs first_order_open_1plus_saos %}
+
+Count of open 1+ First Order Sales Accepted Opportunities (FO Open Pipeline in 1+ stage)
+
+{% enddocs %}
+
+{% docs first_order_open_3plus_saos %}
+
+Count of open 3+ First Order Sales Accepted Opportunities (FO Open Pipeline in 3+ stage)
+
+{% enddocs %}
+
+{% docs first_order_open_4plus_saos %}
+
+Count of open 4+ First Order Sales Accepted Opportunities (FO Open Pipeline in 4+ stage)
+
+{% enddocs %}
+
+{% docs first_order_saos_generated %}
+
+Count of First Order Sales Accepted Opportunities generated (FO Pipeline Generation)
+
+{% enddocs %}
+
+{% docs first_order_booked_deals %}
+
+Count of First Order deals that were booked
+
+{% enddocs %}
+
+{% docs parent_crm_account_geo %}
+
+Geo of the parent CRM account. Based on `account_geo` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj9/view) 
+
+{% enddocs %}
+
+{% docs parent_crm_account_geo_pubsec_segment %}
+
+Geo of the parent CRM account, with special formatting for PubSec accounts.
+- For PubSec accounts (where `account_sales_segment = 'pubsec'`), this field combines the geographic region and sales segment in the format: `[account_geo]-PUBSEC`.
+- For non-PubSec accounts, this field contains just the geographic region (`account_geo`).
+Example values: "AMER", "EMEA", "APAC", "AMER-PUBSEC", "EMEA-PUBSEC"
+
+{% enddocs %}
+
+{% docs parent_crm_account_region %}
+
+Region of the parent CRM account. Based on `account_region` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjG/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_area %}
+
+Area of the parent CRM account. Based on `account_area` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj6/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_business_unit %}
+
+Business unit of the parent CRM account. Based on `account_business_unit` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N8X00000HNN4X/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_role_type %}
+
+Role type of the parent CRM account. Based on `account_role_type` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N8X00000HNNJN/view)
+
+{% enddocs %}
+
+{% docs parent_crm_account_max_family_employee %}
+
+Account Maximum Family Employee count of the parent CRM account. Based on `account_max_family_employee` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj5/view)
+With the Help text: Represents the highest employee count value within an account hierarchy 
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_country %}
+
+UPA country of the parent CRM account. Based on `account_upa_country` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjB/view)
+With the Help text: Highest level parent account address 2 character country code value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_state %}
+
+UPA state of the parent CRM account. Based on `account_upa_state` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjD/view)
+With the Help text: Highest level parent account address full state/province value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_city %}
+
+UPA city of the parent CRM account. Based on `account_upa_city` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjA/view)
+With the Help text: Highest level parent account address city value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_street %}
+
+UPA street address of the parent CRM account. Based on `account_upa_street` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjE/view)
+With the Help text: Highest level parent account street address value within an account hierarchy
+
+{% enddocs %}
+
+{% docs parent_crm_account_upa_postal_code %}
+
+UPA postal code of the parent CRM account. Based on `account_upa_postal_code` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IjfjC/view)
+With the Help text: Highest level parent account address postal code value within an account hierarchy
+
+{% enddocs %}
+
+{% docs account_user_role %}
+
+Role of the primary user associated with the account for this Opportunity.
+Based on `owner_role` from `dim_crm_account`
+
+{% enddocs %}
+
+{% docs crm_account_employee_count %}
+
+Number of employees at the CRM account associated with this Opportunity. Based on `account_employee_count` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ijfj7/view)
+
+{% enddocs %}
+
+{% docs crm_account_zi_technologies %}
+ 
+Based on `zi_technologies` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000Ib91r/view)
+
+{% enddocs %}
+
+{% docs is_jihu_account %}
+
+Boolean flag indicating if the account is a JiHu account.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbWUq/view)
+
+{% enddocs %}
+
+{% docs admin_manual_source_number_of_employees %}
+
+Based on `admin_manual_source_number_of_employees` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N6100000IOtCK/view)
+With the Help text: This is the source for the number of employees that was used to override the number of employees - that the Admin found to reference
+
+{% enddocs %}
+
+{% docs admin_manual_source_account_address %}
+
+Based on `admin_manual_source_account_address` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000ISD84/view)
+With the Help text: This is the source of the information that the Admin has used to overwrite the information on this account as it pertains to the address of the account in regards to ownership and territory assignment
+
+{% enddocs %}
+
+{% docs parent_crm_account_lam_dev_count %}
+
+LAM dev count of the parent CRM account. Based on `lam_dev_count` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IWQ9v/view)
+
+{% enddocs %}
+
+{% docs is_compensation_target_account %}
+
+This field is used for compensation purposes only to identify pre-approved new logo target accounts. Based on `compensation_target_account` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00N4M00000IbWUp/view)
+
+{% enddocs %}
+
+{% docs is_base_prospect_account %}
+
+Boolean field to indicate if the account is a base prospect account in SFDC. Based on `is_base_prospect_account` from SFDC Account Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Account/FieldsAndRelationships/00NPL0000078IyD/view)
+
+{% enddocs %}
+
+{% docs base_account_report_segment %}
+
+Indicates the reporting segment for base accounts (e.g. 'Base -Large') determined from a combination of is_base_prospect_account and the account's employee count. Discussed in this issue https://gitlab.com/gitlab-data/analytics/-/issues/23174
+
+{% enddocs %}
+
+{% docs is_mid_market_plus %}
+
+Boolean flag indicating if the account is classified as Mid-Market or higher segment.
+
+{% enddocs %}
+
+{% docs report_segment %}
+
+User segment reporting key. Based on `crm_user_sales_segment` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_geo %}
+
+User geo reporting key. Based on `crm_user_geo` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_geo_pubsec_segment %}
+
+User geo pubsec segment reporting key. Based on `crm_user_geo_pubsec_segment` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_region %}
+
+User region reporting key. Based on `crm_user_region` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_area %}
+
+User area reporting key. Based on `crm_user_area` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_business_unit %}
+
+User business unit reporting key. Based on `crm_user_business_unit` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_name %}
+
+User role name reporting key. Based on `crm_user_role_name` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_1 %}
+
+Level 1 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_1` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_2 %}
+
+Level 2 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_2` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_3 %}
+
+Level 3 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_3` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_4 %}
+
+Level 4 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_4` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs report_role_level_5 %}
+
+Level 5 of the user role hierarchy used for reporting purposes. Based on `crm_user_role_level_5` from `dim_crm_user_hierarchy`
+
+{% enddocs %}
+
+{% docs pipe_council_grouping %}
+
+The pipe council field is role level grouping that is used for the monthly pipeline council meeting, and it corresponds with the different sales teams that sales analytics and strategy report on.
+
+{% enddocs %}
+
+{% docs cp_why_do_anything_at_all %}
+
+Rationale for taking action in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2b/view)
+
+{% enddocs %}
+
+{% docs cp_why_now %}
+
+Timing justification in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2a/view)
+
+{% enddocs %}
+
+{% docs cp_identify_pain %}
+
+Identified pain points in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2T/view)
+
+{% enddocs %}
+
+{% docs cp_metrics %}
+
+Metrics for success in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2U/view)
+
+{% enddocs %}
+
+{% docs cp_value_driver %}
+
+Value drivers identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Y/view)
+
+{% enddocs %}
+
+{% docs cp_why_gitlab %}
+
+Justification for selecting GitLab in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Z/view)
+
+{% enddocs %}
+
+{% docs cp_champion %}
+
+Champion identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2M/view)
+
+{% enddocs %}
+
+{% docs cp_economic_buyer %}
+
+Economic buyer identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2R/view)
+
+{% enddocs %}
+
+{% docs cp_partner %}
+
+Partner identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbA0o/view)
+
+{% enddocs %}
+
+{% docs cp_decision_process %}
+
+Decision-making process in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2Q/view)
+
+{% enddocs %}
+
+{% docs cp_decision_criteria %}
+
+Decision criteria in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2P/view)
+
+{% enddocs %}
+
+{% docs cp_paper_process %}
+
+Paper process in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2V/view)
+
+{% enddocs %}
+
+{% docs cp_use_cases %}
+
+Use cases identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2X/view)
+
+{% enddocs %}
+
+{% docs cp_help %}
+
+Help needed identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2S/view)
+
+{% enddocs %}
+
+{% docs cp_close_plan %}
+
+Plan for closing the deal in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2N/view)
+
+{% enddocs %}
+
+{% docs cp_review_notes %}
+
+Review notes in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbGY3/view)
+
+{% enddocs %}
+
+{% docs cp_risks %}
+
+Risks identified in the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IPH2W/view)
+
+{% enddocs %}
+
+{% docs cp_score %}
+
+Overall score for the command plan.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IVkqx/view)
+
+{% enddocs %}
+
+{% docs primary_campaign_source_id %}
+
+ID of the primary campaign associated with the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Campaign/view)
+
+{% enddocs %}
+
+{% docs generated_source %}
+
+Source that generated the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HZPjd/view)
+
+{% enddocs %}
+
+{% docs sales_path %}
+
+"Web Direct" or "Sales Assisted" for the Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HK3WV/view)
+
+{% enddocs %}
+
+{% docs subscription_type %}
+
+Type of subscription for the Opportunity (New Business, Renewal, etc.).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Type/view)
+
+{% enddocs %}
+
+{% docs number_of_sa_activity_tasks %}
+
+Count of activities completed by Solutions Architects for the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000FnsCs/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_close_status %}
+
+Result of the Technical Evaluation on this Opportunity as validated by the Solution Architect.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCuA/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_end_date %}
+
+Technical Evaluation end date as validated by the Solution Architect for this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCu5/view)
+
+{% enddocs %}
+
+{% docs sa_tech_evaluation_start_date %}
+
+Technical Evaluation start date as validated by the Solution Architect for this Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCu0/view)
+
+{% enddocs %}
+
+{% docs ptc_predicted_arr %}
+
+This field contains the predicted amount of ARR after renewal, generated by a machine learning model when the subscription is within 6 months of renewal date.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000000GET/view)
+
+{% enddocs %}
+
+{% docs ptc_predicted_renewal_risk_category %}
+
+This field contains the predicted renewal risk category, generated by a machine learning model when the subscription is within 6 months of renewal date.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL0000000GEU/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_date %}
+
+Date when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_month %}
+
+Month when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_quarter_date %}
+
+Fiscal quarter date when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_quarter_name %}
+
+Fiscal quarter name when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_created_fiscal_year %}
+
+Fiscal year when the Opportunity was created.
+
+{% enddocs %}
+
+{% docs sales_accepted_date %}
+
+The `sales_accepted_date` from SFDC Opportunity Object. 
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HmPaK/view)
+Note that there can be opportunities with sales accepted dates that aren't sales accepted opportunities. This is indicated with the `is_sao` and `is_sdr_sao` boolean flags.
+
+{% enddocs %}
+
+{% docs sales_accepted_month %}
+
+Month of `sales_accepted_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_accepted_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_accepted_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_accepted_fiscal_year %}
+
+Fiscal year of `sales_accepted_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs close_date %}
+
+Date when the opportunity was closed (won or lost).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/CloseDate/view)
+
+{% enddocs %}
+
+{% docs close_month %}
+
+Month of `close_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_date %}
+
+Fiscal quarter of `close_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs close_fiscal_quarter_name %}
+
+Fiscal quarter name of `close_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs close_fiscal_year %}
+
+Fiscal year of `close_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_date %}
+
+The `stage_0_pending_acceptance_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJM/view)
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_month %}
+
+Month of `stage_0_pending_acceptance_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_0_pending_acceptance_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_0_pending_acceptance_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_0_pending_acceptance_fiscal_year %}
+
+Fiscal year of `stage_0_pending_acceptance_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_1_discovery_date %}
+
+The `stage_1_discovery_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJH/view)
+
+{% enddocs %}
+
+{% docs stage_1_discovery_month %}
+
+Month of `stage_1_discovery_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_1_discovery_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_1_discovery_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_1_discovery_fiscal_year %}
+
+Fiscal year of `stage_1_discovery_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_2_scoping_date %}
+
+The `stage_2_scoping_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJR/view)
+
+{% enddocs %}
+
+{% docs stage_2_scoping_month %}
+
+Month of `stage_2_scoping_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_2_scoping_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_2_scoping_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_2_scoping_fiscal_year %}
+
+Fiscal year of `stage_2_scoping_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_date %}
+
+The `stage_3_technical_evaluation_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlHCu/view)
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_month %}
+
+Month of `stage_3_technical_evaluation_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_3_technical_evaluation_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_3_technical_evaluation_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_3_technical_evaluation_fiscal_year %}
+
+Fiscal year of `stage_3_technical_evaluation_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_4_proposal_date %}
+
+The `stage_4_proposal_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJW/view)
+
+{% enddocs %}
+
+{% docs stage_4_proposal_month %}
+
+Month of `stage_4_proposal_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_4_proposal_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_4_proposal_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_4_proposal_fiscal_year %}
+
+Fiscal year of `stage_4_proposal_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_date %}
+
+The `stage_5_negotiating_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJb/view)
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_month %}
+
+Month of `stage_5_negotiating_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_5_negotiating_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_5_negotiating_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_5_negotiating_fiscal_year %}
+
+Fiscal year of `stage_5_negotiating_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_date %}
+
+The `stage_6_awaiting_signature_date_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000I1XyV/view)
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_month %}
+
+Month of `stage_6_awaiting_signature_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_awaiting_signature_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_awaiting_signature_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_awaiting_signature_date_fiscal_year %}
+
+Fiscal year of `stage_6_awaiting_signature_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_date %}
+
+The `stage_6_closed_won_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJg/view)
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_month %}
+
+Month of `stage_6_closed_won_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_closed_won_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_closed_won_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_closed_won_fiscal_year %}
+
+Fiscal year of `stage_6_closed_won_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_date %}
+
+The `stage_6_closed_lost_date` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHkJl/view)
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_month %}
+
+Month of `stage_6_closed_lost_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_quarter_date %}
+
+Fiscal quarter of `stage_6_closed_lost_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_quarter_name %}
+
+Fiscal quarter name of `stage_6_closed_lost_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs stage_6_closed_lost_fiscal_year %}
+
+Fiscal year of `stage_6_closed_lost_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_date %}
+
+Start date of the subscription associated with this Opportunity.
+With the Help text: The Start Date from the Zuora quote that is either Primary or was Sent to Zuora.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFx/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_month %}
+
+Month of `subscription_start_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_quarter_date %}
+
+Fiscal quarter of `subscription_start_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_quarter_name %}
+
+Fiscal quarter name of `subscription_start_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_start_fiscal_year %}
+
+Fiscal year of `subscription_start_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_date %}
+
+End date of the subscription associated with this Opportunity.
+With the Help text: The End Date from the Zuora quote that is either Primary or was Sent to Zuora.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HyrFt/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_month %}
+
+Month of `subscription_end_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_quarter_date %}
+
+Fiscal quarter of `subscription_end_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_quarter_name %}
+
+Fiscal quarter name of `subscription_end_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_subscription_end_fiscal_year %}
+
+Fiscal year of `subscription_end_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs subscription_renewal_date %}
+
+Field that captures the Current Term End Date from the active subscription when a renewal Opportunity is created, serving as the definitive deadline by which a customer contract must be renewed.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N8X00000HNNRM/view)
+
+{% enddocs %}
+
+{% docs sales_qualified_date %}
+
+With the Help text: Populated when an opp is Sales Qualified is marked as TRUE.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000GmSF5/view)
+
+{% enddocs %}
+
+{% docs sales_qualified_month %}
+
+Month of `sales_qualified_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_qualified_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_qualified_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_qualified_fiscal_year %}
+
+Fiscal year of `sales_qualified_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs last_activity_date %}
+
+Date of the last activity recorded on this Opportunity.
+
+{% enddocs %}
+
+{% docs last_activity_month %}
+
+Month of `last_activity_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_quarter_date %}
+
+Fiscal quarter of `last_activity_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_quarter_name %}
+
+Fiscal quarter name of `last_activity_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs last_activity_fiscal_year %}
+
+Fiscal year of `last_activity_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs sales_last_activity_date %}
+
+Date of the last sales activity recorded on this Opportunity.
+With the Help text: Date Stamped based on Sales Activity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIMQ/view)
+
+{% enddocs %}
+
+{% docs sales_last_activity_month %}
+
+Month of `sales_last_activity_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_quarter_date %}
+
+Fiscal quarter of `sales_last_activity_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_quarter_name %}
+
+Fiscal quarter name of `sales_last_activity_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs sales_last_activity_fiscal_year %}
+
+Fiscal year of `sales_last_activity_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs technical_evaluation_date %}
+
+The `technical_evaluation_date` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HlHCu/view)
+
+{% enddocs %}
+
+{% docs technical_evaluation_month %}
+
+Month of `technical_evaluation_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_quarter_date %}
+
+Fiscal quarter of `technical_evaluation_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_quarter_name %}
+
+Fiscal quarter name of `technical_evaluation_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs technical_evaluation_fiscal_year %}
+
+Fiscal year of `technical_evaluation_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs arr_created_date %}
+
+The `arr_created_date` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000ISAEK/view)
+With the Help text: This tracks the date that the ARR was added to an opportunity. Stamped via WFR
+
+{% enddocs %}
+
+{% docs arr_created_month %}
+
+Month of `arr_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_quarter_date %}
+
+Fiscal quarter of `arr_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `arr_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs arr_created_fiscal_year %}
+
+Fiscal year of `arr_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs pipeline_created_date %}
+
+Same as `arr_created_date`
+
+{% enddocs %}
+
+{% docs pipeline_created_month %}
+
+Month of `pipeline_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_quarter_date %}
+
+Fiscal quarter of `pipeline_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `pipeline_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs pipeline_created_fiscal_year %}
+
+Fiscal year of `pipeline_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs net_arr_created_date %}
+
+Same as `arr_created_date`
+
+{% enddocs %}
+
+{% docs net_arr_created_month %}
+
+Month of `net_arr_created_date` represented as the first day of the month in YYYY-MM-DD format (e.g., '2025-01-01').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_quarter_date %}
+
+Fiscal quarter of `net_arr_created_date` represented as the first day of the fiscal quarter in YYYY-MM-DD format (e.g., '2024-11-01').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_quarter_name %}
+
+Fiscal quarter name of `net_arr_created_date` (e.g., 'FY25-Q4').
+
+{% enddocs %}
+
+{% docs net_arr_created_fiscal_year %}
+
+Fiscal year of `net_arr_created_date` in YYYY format (e.g., 2025).
+
+{% enddocs %}
+
+{% docs assignable_feature_set %}
+
+The product feature set (GitLab, Duo Pro, Duo Enterprise, Duo with Amazon Q, etc.)
+
+{% enddocs %}
+
+{% docs assignable_feature_set_clean %}
+
+Standardized version of the assignable feature set for easier querying
+
+{% enddocs %}
+
+{% docs report_date %}
+
+The date for which the data is reported.
+
+{% enddocs %}
+
+{% docs license_users_source %}
+
+Identifies the source system from which the license users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
+{% docs billable_users_source %}
+
+Identifies the source system from which the billable users count was obtained. This helps with data lineage and understanding the origin of the data.
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_amount %}
+
+`amount` field from SFDC Opportunity Object.
+With the Help text: This is the same as Total Contract Value. It takes the value of the entire agreement.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Amount/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_recurring_amount %}
+
+`recurring_amount` field from SFDC Opportunity Object with all Recurring dollars (Gitlab Seats, Storage).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDn/view)
+
+{% enddocs %}
+
+{% docs sfdc_opportunity_arr %}
+
+`arr` field (`Booked ARR`) from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIE2/view)
+
+{% enddocs %}
+
+{% docs true_up_amount %}
+
+`true_up_amount` field from SFDC Opportunity Object with One-time True Up dollars for renewals.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbCVy/view)
+
+{% enddocs %}
+
+{% docs proserv_amount %}
+
+`proserv_amount` field from SFDC Opportunity Object with all professional services dollars in the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDi/view)
+
+{% enddocs %}
+
+{% docs other_non_recurring_amount %}
+
+`other_non_recurring_amount` field from SFDC Opportunity Object with all other one-time fee products (Additional CI Minutes).
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDs/view)
+
+{% enddocs %}
+
+{% docs renewal_amount %}
+
+Deprecated field in SFDC
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000H0Q8L/view)
+
+{% enddocs %}
+
+{% docs total_contract_value %}
+
+The value of the entire agreement. `amount` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/Amount/view)
+
+{% enddocs %}
+
+{% docs calculated_discount %}
+
+The calculated discount applied to the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IW7hR/view)
+
+{% enddocs %}
+
+{% docs arr_basis %}
+
+`arr_basis` field from SFDC Opportunity Object for renewals only current subscription ARR.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbIDx/view)
+
+{% enddocs %}
+
+{% docs created_arr %}
+
+Created ARR associated with the Opportunity. `is_net_arr_pipeline_created` needs to be true for the Opportunity to be eligible.
+
+{% enddocs %}
+
+{% docs raw_net_arr %}
+
+The raw net ARR of the opportunity before adjustments.
+
+{% enddocs %}
+
+{% docs net_arr %}
+
+`net_arr` field from SFDC Opportunity Object with the net change to ARR of the Opportunity
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000Ib5n8/view)
+
+{% enddocs %}
+
+{% docs net_arr_stage_1 %}
+
+`net_arr_stage_1` field from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2f/view)
+With the Help text: The Net ARR value of this opportunity as it crosses into Stage 1
+
+{% enddocs %}
+
+{% docs enterprise_agile_planning_net_arr %}
+
+The net ARR related to the Enterprise Agile Planning element of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000001SrVT/view)
+
+{% enddocs %}
+
+{% docs duo_net_arr %}
+
+The net arr related to the GitLab Duo element of the Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000001SrVS/view)
+
+{% enddocs %}
+
+{% docs open_1plus_net_arr %}
+
+Net ARR for opportunities in Stage 1 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs open_3plus_net_arr %}
+
+Net ARR for opportunities in Stage 3 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs open_4plus_net_arr %}
+
+Net ARR for opportunities in Stage 4 or later and eligible for open pipeline.
+
+{% enddocs %}
+
+{% docs booked_net_arr %}
+
+Total booked net ARR associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs positive_open_net_arr %}
+
+Open net ARR that is positive (greater than zero).
+
+{% enddocs %}
+
+{% docs positive_booked_net_arr %}
+
+Booked net ARR that is positive (greater than zero).
+
+{% enddocs %}
+
+{% docs closed_net_arr %}
+
+Total net ARR that has been closed.
+
+{% enddocs %}
+
+{% docs created_and_won_same_quarter_net_arr %}
+
+Net ARR from Opportunities which were created and won in the same fiscal quarter.
+
+{% enddocs %}
+
+{% docs new_logo_count %}
+
+Count of New Logo represented by this Opportunity.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IbfIz/view)
+Please note that the definition of this field in Salesforce was changed in March 2025. The `new_logo_count` is calculated in `prep_crm_opportunity_calcs` to align the past definitions (pre-change) with the new one.
+
+{% enddocs %}
+
+{% docs calculated_deal_count %}
+
+Count of deals that are not credits, subtracting out decommissions.
+
+{% enddocs %}
+
+{% docs open_1plus_deal_count %}
+
+Total pipeline deal count in stage 1 or later.
+
+{% enddocs %}
+
+{% docs open_3plus_deal_count %}
+
+Total pipeline deal count in stage 3 or later.
+
+{% enddocs %}
+
+{% docs open_4plus_deal_count %}
+
+Total pipeline deal count in stage 4 or later.
+
+{% enddocs %}
+
+{% docs booked_deal_count %}
+
+Count of deals that have been booked (with `is_booked_net_arr` filter).
+
+{% enddocs %}
+
+{% docs positive_booked_deal_count %}
+
+Count of booked deals with positive net ARR.
+
+{% enddocs %}
+
+{% docs positive_open_deal_count %}
+
+Count of open deals with positive Net ARR.
+
+{% enddocs %}
+
+{% docs closed_deals %}
+
+Count of deals that have been closed (with `is_closed` filter).
+
+{% enddocs %}
+
+{% docs closed_won_opps %}
+
+The `closed_won_opps` field counts opportunities marked as closed and won (`is_closed_won` = TRUE) and eligible for win rate calculations (`is_win_rate_calc` = TRUE), otherwise set to 0. It quantifies successful deal closures.
+
+{% enddocs %}
+
+{% docs closed_opps %}
+
+The `closed_opps` field tallies all opportunities eligible for win rate calculations (`is_win_rate_calc` = TRUE), encompassing both won and lost deals, or sets to 0 if not eligible.
+
+{% enddocs %}
+
+{% docs created_deals %}
+
+Count of all created deals.
+
+{% enddocs %}
+
+{% docs churned_contraction_deal_count %}
+
+Count of churn or contraction deals (with `is_eligible_churn_contraction` filter).
+
+{% enddocs %}
+
+{% docs churned_contraction_net_arr %}
+
+Net ARR from churned or contraction Opportunities (with `is_eligible_churn_contraction` filter).
+
+{% enddocs %}
+
+{% docs booked_churned_contraction_deal_count %}
+
+Count of booked churn or contraction deals.
+1. It's either:
+   - A renewal that was lost (`is_renewal` = 1 AND `is_lost` = 1), OR
+   - A won Opportunity (`is_won` = 1)
+2. AND it's eligible to be classified as churn or contraction (`is_eligible_churn_contraction` = 1)
+
+{% enddocs %}
+
+{% docs booked_churned_contraction_net_arr %}
+
+Net ARR from booked churn or contraction Opportunities.
+Same condition as `booked_churned_contraction_deal_count` with `net_arr`  
+
+{% enddocs %}
+
+{% docs iacv %}
+
+`Incremental ACV` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HJpyB/view)
+With the Help text: For New Business or Add On, takes all first year recurring revenue + true ups. If Renewal, the recurring revenue + true ups minus the Renewal ACV. If the Renewal ACV is null, then the Incremental ACV is null.
+
+{% enddocs %}
+
+{% docs net_iacv %}
+
+`Net IACV` field from SFDC Opportunity Object
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000IOu5U/view)
+With the Help text: This will track the Net IACV, which takes all bookings and subtracts from Lost Renewal ACV. Won deals (not downgrades or refunds) will have positive values while downgrades, refunds, and lost renewals will have negative values.
+
+{% enddocs %}
+
+{% docs opportunity_based_iacv_to_net_arr_ratio %}
+
+The ratio of incremental annual contract value to net ARR for Opportunities with following conditions:
+1. The Opportunity is won (`is_won` = 1)
+2. The Opportunity is not a Contract Reset (`opportunity_category_live` != 'Contract Reset')
+3. Both Raw Net ARR and Net Incremental ACV values exist and are non-zero
+The ratio is calculated as: Raw Net ARR / Net Incremental ACV
+
+{% enddocs %}
+
+{% docs segment_order_type_iacv_to_net_arr_ratio %}
+
+The ratio of incremental annual contract value to net ARR assigned to this opportunity based on its segment and order type. This field is a helper used to map old IACV values to new net ARR values, which were updated for all opportunities closed prior to 2021-02-01.
+
+{% enddocs %}
+
+{% docs calculated_from_ratio_net_arr %}
+
+Net ARR assigned to an opportunity based on its stage, segment, and net incremental annual contract value.
+
+{% enddocs %}
+
+{% docs weighted_linear_iacv %}
+
+Weighted linear incremental annual contract value.
+
+{% enddocs %}
+
+{% docs closed_buckets %}
+
+A categorical field that groups opportunities based on the `days_in_sao` status before closing.
+Please refer to the CASE statement for detailed logic.
+
+{% enddocs %}
+
+{% docs count_campaigns %}
+
+Count of campaigns associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs count_crm_attribution_touchpoints %}
+
+Count of CRM attribution touchpoints associated with the Opportunity.
+
+{% enddocs %}
+
+{% docs xdr_net_arr_stage_1 %}
+
+`xdr_net_arr_stage_1` from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2g/view)
+With the Help text: Estimate of the Net ARR value of this opportunity based on a per-Geo/Segment/deal type average and median
+
+{% enddocs %}
+
+{% docs xdr_net_arr_stage_3 %}
+
+`stage_3_net_arr__c` (`xdr_net_arr_stage_3`) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00NPL000000SR2h/view)
+
+{% enddocs %}
+
+{% docs potential_seat_count %}
+
+`how_many_seats_are_they_interested_in__c` (potential_seat_count) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N6100000HHpRP/view)
+With the Help text: How many seats are they interested in purchasing?
+
+{% enddocs %}
+
+{% docs is_net_most_likely_opportunity %}
+
+`Net_50_50__c` (Net Most Likely) from SFDC Opportunity Object.
+[SFDC field](https://gitlab.lightning.force.com/lightning/setup/ObjectManager/Opportunity/FieldsAndRelationships/00N4M00000IWSQK/view)
+Checkbox (boolean) field that is checked by ASM when an Opportunity is part of the forecast for the Opportunity's closing quarter.
+
+{% enddocs %}
+
+{% docs is_trial_subscription %}
+
+Boolean field indicating if a subscription is a trial.
+
+{% enddocs %}
+
+{% docs booked_ps_value %}
+
+Booked `professional_services_value` (with `is_booked_net_arr` = TRUE filter). See the `professional_services_value` definition for additional details on the underlying definition. 
+
+{% enddocs %}
+
+{% docs target_branch %}
+
+Branch someone requests to merge changes into.
 
 {% enddocs %}

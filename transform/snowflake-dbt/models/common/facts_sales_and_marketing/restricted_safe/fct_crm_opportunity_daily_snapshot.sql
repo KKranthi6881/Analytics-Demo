@@ -138,10 +138,12 @@ final AS (
     prep_crm_opportunity.parent_crm_account_geo_live,
     prep_crm_opportunity.order_type_live,
     prep_crm_opportunity.order_type_grouped_live,
+    prep_crm_opportunity.close_fiscal_quarter_name_live,
 
     prep_crm_opportunity.order_type,
     prep_crm_opportunity.opportunity_term_base,
     prep_crm_opportunity.sales_qualified_source,
+    prep_crm_opportunity.sales_qualified_source_name_simplified,
     prep_crm_opportunity.crm_opp_owner_sales_segment_stamped,
     prep_crm_opportunity.crm_opp_owner_geo_stamped,
     prep_crm_opportunity.crm_opp_owner_region_stamped,
@@ -198,7 +200,6 @@ final AS (
     prep_crm_opportunity.sales_path,
     prep_crm_opportunity.sales_qualified_date,
     prep_crm_opportunity.iqm_submitted_by_role,
-    prep_crm_opportunity.sales_type,
     prep_crm_opportunity.subscription_type,
     prep_crm_opportunity.net_new_source_categories,
     prep_crm_opportunity.source_buckets,
@@ -299,6 +300,7 @@ final AS (
     prep_crm_opportunity.renewal_swing_arr,
     prep_crm_opportunity.renewal_manager,
     prep_crm_opportunity.renewal_forecast_health,
+    prep_crm_opportunity.is_net_most_likely_opportunity,
     prep_crm_opportunity.sales_segment,
     prep_crm_opportunity.parent_segment,
     prep_crm_opportunity.days_in_0_pending_acceptance,
@@ -388,7 +390,6 @@ final AS (
     prep_crm_opportunity.dbt_valid_from,
     prep_crm_opportunity.dbt_valid_to,
     prep_crm_opportunity.is_live,
-    prep_crm_opportunity.primary_key,
     prep_crm_opportunity.created_date_id,
     prep_crm_opportunity.sales_accepted_date_id,
     prep_crm_opportunity.close_date_id,
@@ -408,6 +409,7 @@ final AS (
     prep_crm_opportunity.subscription_end_date_id,
     prep_crm_opportunity.sales_qualified_date_id,
     prep_crm_opportunity.close_fiscal_quarter_date,
+    prep_crm_opportunity.close_fiscal_quarter_name,
     prep_crm_opportunity.close_day_of_fiscal_quarter_normalised,
     prep_crm_opportunity.close_fiscal_year,
     prep_crm_opportunity.arr_created_date_id,
@@ -426,7 +428,11 @@ final AS (
     prep_crm_opportunity.landing_quarter_relative_to_snapshot_date,
     prep_crm_opportunity.snapshot_to_close_diff,
     prep_crm_opportunity.arr_created_to_close_diff,
-
+    CASE 
+      WHEN prep_crm_opportunity.arr_created_date >= prep_date.current_first_day_of_fiscal_quarter
+        THEN prep_crm_opportunity.close_fiscal_quarter_name_live
+      ELSE prep_crm_opportunity.close_fiscal_quarter_name
+    END AS close_fiscal_quarter_name_for_pipegen_grouping,
 
     -- Flags
     prep_crm_opportunity.is_abm_tier_sao,
@@ -440,13 +446,14 @@ final AS (
     prep_crm_opportunity.is_stage_4_plus,
     prep_crm_opportunity.is_lost,
     prep_crm_opportunity.is_renewal,
-    prep_crm_opportunity.is_decommissed,
+    prep_crm_opportunity.is_decommissioned,
     prep_crm_opportunity.is_sao,
     prep_crm_opportunity.is_sdr_sao,
     prep_crm_opportunity.is_net_arr_closed_deal,
     prep_crm_opportunity.is_new_logo_first_order,
     prep_crm_opportunity.is_booked_net_arr,
     prep_crm_opportunity.is_net_arr_pipeline_created,
+    prep_crm_opportunity.is_net_arr_pipeline_created_snapshot,
     prep_crm_opportunity.is_win_rate_calc,
     prep_crm_opportunity.is_closed_won,
     prep_crm_opportunity.is_eligible_open_pipeline,
@@ -486,6 +493,7 @@ final AS (
     prep_crm_opportunity.deal_path_engagement,
     prep_crm_opportunity.deal_size,
     prep_crm_opportunity.calculated_deal_size,
+    prep_crm_opportunity.deal_size_bucket,
     prep_crm_opportunity.stage_name_3plus,
     prep_crm_opportunity.stage_name_4plus,
     prep_crm_opportunity.calculated_deal_count,
@@ -540,6 +548,23 @@ final AS (
     prep_crm_opportunity.positive_open_net_arr_in_snapshot_quarter,
     prep_crm_opportunity.closed_deals_in_snapshot_quarter,
     prep_crm_opportunity.closed_net_arr_in_snapshot_quarter,
+    prep_crm_opportunity.booked_ps_value_in_snapshot_quarter,
+
+    prep_crm_opportunity.first_order_open_1plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_saos_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_saos_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_booked_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_1plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_3plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_open_4plus_pipeline_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_pipeline_generated_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_bookings_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_deals_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_won_opps_in_snapshot_quarter,
+    prep_crm_opportunity.first_order_closed_net_arr_in_snapshot_quarter,
+
     prep_crm_opportunity.created_arr,
     prep_crm_opportunity.closed_won_opps,
     prep_crm_opportunity.closed_opps,
@@ -557,7 +582,24 @@ final AS (
     prep_crm_opportunity.open_1plus_deal_count,
     prep_crm_opportunity.open_3plus_deal_count,
     prep_crm_opportunity.open_4plus_deal_count,
-    prep_crm_opportunity.booked_deal_count
+    prep_crm_opportunity.booked_deal_count,
+    prep_crm_opportunity.booked_ps_value,
+
+    prep_crm_opportunity.first_order_open_1plus_saos,
+    prep_crm_opportunity.first_order_open_3plus_saos,
+    prep_crm_opportunity.first_order_open_4plus_saos,
+    prep_crm_opportunity.first_order_saos_generated,
+    prep_crm_opportunity.first_order_booked_deals,
+    prep_crm_opportunity.first_order_open_1plus_pipeline,
+    prep_crm_opportunity.first_order_open_3plus_pipeline,
+    prep_crm_opportunity.first_order_open_4plus_pipeline,
+    prep_crm_opportunity.first_order_pipeline_generated,
+    prep_crm_opportunity.first_order_bookings,
+    prep_crm_opportunity.first_order_closed_deals,
+    prep_crm_opportunity.first_order_closed_opps,
+    prep_crm_opportunity.first_order_closed_won_opps,
+    prep_crm_opportunity.first_order_closed_net_arr
+
   FROM prep_crm_opportunity
   LEFT JOIN prep_crm_user_hierarchy
     ON prep_crm_opportunity.dim_crm_opp_owner_stamped_hierarchy_sk = prep_crm_user_hierarchy.dim_crm_user_hierarchy_sk
@@ -602,7 +644,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@rkohnke",
+    updated_by="@j_kim",
     created_date="2022-02-23",
-    updated_date="2024-09-20"
+    updated_date="2025-04-07"
 ) }}

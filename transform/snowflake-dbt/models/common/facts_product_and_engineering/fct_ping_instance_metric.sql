@@ -109,6 +109,8 @@
       duo_pro_assigned_seats                                        AS duo_pro_assigned_seats,
       duo_enterprise_purchased_seats                                AS duo_enterprise_purchased_seats,
       duo_enterprise_assigned_seats                                 AS duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats                                  AS duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats                                   AS duo_amazon_q_assigned_seats,
       product_tier                                                  AS product_tier,
       main_edition                                                  AS main_edition,
       metrics_path                                                  AS metrics_path,
@@ -179,6 +181,8 @@
       duo_pro_assigned_seats                                                                                      AS duo_pro_assigned_seats,
       duo_enterprise_purchased_seats                                                                              AS duo_enterprise_purchased_seats,
       duo_enterprise_assigned_seats                                                                               AS duo_enterprise_assigned_seats,
+      duo_amazon_q_purchased_seats                                                                                AS duo_amazon_q_purchased_seats,
+      duo_amazon_q_assigned_seats                                                                                 AS duo_amazon_q_assigned_seats,
       license_subscription_id                                                                                     AS dim_subscription_license_id,
       is_license_mapped_to_subscription                                                                           AS is_license_mapped_to_subscription,
       is_license_subscription_id_valid                                                                            AS is_license_subscription_id_valid,
@@ -191,7 +195,7 @@
 {{ dbt_audit(
     cte_ref="flattened_high_level",
     created_by="@icooper-acp",
-    updated_by="@utkarsh060",
+    updated_by="@michellecooper",
     created_date="2022-03-08",
-    updated_date="2024-10-29"
+    updated_date="2025-04-16"
 ) }}

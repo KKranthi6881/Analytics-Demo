@@ -18,7 +18,7 @@
 	('mart_event_valid', 'mart_event_valid'),
 	('fct_usage_storage', 'fct_usage_storage'),
   ('dim_marketing_contact_no_pii', 'dim_marketing_contact_no_pii'),
-  ('dim_crm_person', 'dim_crm_person')
+  ('mart_crm_person', 'mart_crm_person')
     ])
 }},
 
@@ -135,21 +135,23 @@ charges AS ( --First paid subscription for ultimate namespace
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     charges.subscription_start_date                                           AS first_paid_subscription_start_date,
-    DATEDIFF('days', namespace_created_date, charges.subscription_start_date)
+    DATEDIFF('DAYS', namespace_created_date, charges.subscription_start_date)
       AS days_since_namespace_creation_at_first_paid_subscription,
     SPLIT_PART(charges.product_tier_name, ' - ', 2)                           AS first_paid_plan_name, --product_category: SaaS - Premium, SaaS - Ultimate, etc
+    charges.subscription_sales_type                                           AS first_paid_subscription_sales_type,
     IFF(
       charges.subscription_created_by_id IN ('2c92a0fd55822b4d015593ac264767f2', '2c92a0107bde3653017bf00cd8a86d5a'),
       TRUE, FALSE
-    )                                                                         AS first_paid_plan_purchased_through_subscription_portal -- logic to be moved to fact_charge model
+    )                                                                         AS first_paid_plan_purchased_through_subscription_portal, -- logic to be moved to fact_charge model
+    IFF(charges.order_type = '1. First Order', '1. New - First Order', charges.order_type) AS first_paid_subscription_order_type
   FROM namespaces
   INNER JOIN mart_charge AS charges
     ON namespaces.ultimate_parent_namespace_id = charges.ultimate_parent_namespace_id
-  WHERE charges.product_tier_name != 'Storage' --exclude storage payments
-    AND charges.product_tier_name NOT LIKE 'Self-Managed%' --exclude SM plans
+  WHERE charges.is_licensed_user_base_product = TRUE --exclude add-ons, support, etc
+    AND charges.product_deployment_type = 'GitLab.com' --limit to GitLab.com only
     AND charges.dim_namespace_id IS NOT NULL
     AND charges.mrr > 0
-  QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date) = 1
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY namespaces.ultimate_parent_namespace_id ORDER BY charges.subscription_start_date, charges.order_type) = 1
 
 ),
 
@@ -301,17 +303,18 @@ creator_attributes AS ( --ultimate namespace creator attributes
   SELECT DISTINCT
     namespaces.ultimate_parent_namespace_id,
     dim_marketing_contact_no_pii.sfdc_record_id,
-    role            AS namespace_creator_role,
-    jobs_to_be_done AS namespace_creator_jtbd,
+    role               AS namespace_creator_role,
+    jobs_to_be_done    AS namespace_creator_jtbd,
     is_first_order_person,
-    is_defaulted_trial
+    is_defaulted_trial,
+    sales_segment_name AS namespace_creator_sales_segment
   FROM namespaces
   INNER JOIN dim_user -- including all users with a membership to the ultimate parent regardless of creator status
     ON namespaces.creator_id = dim_user.dim_user_id
   LEFT JOIN dim_marketing_contact_no_pii -- Join on PQL information from PQL information
     ON namespaces.creator_id = dim_marketing_contact_no_pii.gitlab_dotcom_user_id
-  LEFT JOIN dim_crm_person -- Get is_first_order_person
-    ON dim_marketing_contact_no_pii.sfdc_record_id = dim_crm_person.sfdc_record_id
+  LEFT JOIN mart_crm_person -- Get is_first_order_person, is_defaulted_trial, sales_segment
+    ON dim_marketing_contact_no_pii.sfdc_record_id = mart_crm_person.sfdc_record_id
 
 ),
 
@@ -385,6 +388,50 @@ user_registration AS (
 
 ),
 
+ai_gw AS (
+
+  SELECT *
+  FROM {{ ref('mart_behavior_structured_event_ai_gateway_flattened') }}
+  WHERE behavior_at::DATE >= '2024-08-03' --date of AI GW data becomes SSOT
+
+),
+
+feature_adoption AS (
+
+  SELECT
+    namespaces.ultimate_parent_namespace_id,
+    namespaces.namespace_created_date,
+    ai_gw.feature_category,
+    MIN(behavior_at::DATE) AS first_feature_adoption_date
+  FROM namespaces
+  INNER JOIN ai_gw 
+    ON namespaces.ultimate_parent_namespace_id = ai_gw.enabled_by_ultimate_parent_namespace_id
+  GROUP BY ALL
+
+),
+
+feature_adoption_grouping AS (
+
+  SELECT
+    ultimate_parent_namespace_id,
+    ARRAY_AGG(
+      OBJECT_CONSTRUCT(
+        'feature_category',
+        feature_category,
+        'first_feature_adoption_date',
+        first_feature_adoption_date,
+        'days_since_namespace_creation_at_feature_adoption_date',
+        DATEDIFF('DAY', namespace_created_date, first_feature_adoption_date)
+      )
+    ) WITHIN GROUP (
+      ORDER BY
+        feature_category
+    ) AS duo_features_adoption
+  FROM feature_adoption
+  GROUP BY ALL
+
+),
+
 base AS (
 
   SELECT DISTINCT
@@ -432,8 +479,11 @@ base AS (
     charges.first_paid_subscription_start_date,
     charges.days_since_namespace_creation_at_first_paid_subscription,
     charges.first_paid_plan_name,
+    charges.first_paid_subscription_sales_type,
     COALESCE(charges.first_paid_plan_purchased_through_subscription_portal, FALSE)
       AS is_first_paid_plan_purchased_through_subscription_portal,
+    charges.first_paid_subscription_order_type,
+    IFF(charges.first_paid_subscription_order_type = '1. New - First Order', TRUE, FALSE) AS first_paid_subscription_is_first_order,
     DATEDIFF(DAYS, namespaces.namespace_created_date, team_activation.team_activation_date)
       AS days_since_namespace_creation_at_activation_event, -- all possible team activation events
     team_activation.activation_event_array, -- all possible team activation events within 14 days
@@ -450,6 +500,7 @@ base AS (
     creator_attributes.namespace_creator_role,
     creator_attributes.namespace_creator_jtbd,
     creator_attributes.is_first_order_person                                                       AS namespace_creator_is_first_order_person, -- SFDC is_first_order from the lead / contact record
+    creator_attributes.namespace_creator_sales_segment,
     days_since_namespace_creation_at_first_plan_event_date,
     days_since_namespace_creation_at_first_secure_event_date,
     days_since_namespace_creation_at_first_create_event_date,
@@ -467,6 +518,7 @@ base AS (
       AS days_since_latest_release_event_date,
     stage_adoption_order,
     COALESCE(total_stages_adopted, 0)                                                              AS total_stages_adopted, --stages per ultimate namespace up to current
+    feature_adoption_grouping.duo_features_adoption,--array that includes all features' adoption per namespace
     billable_members.billable_member_count                                                         AS current_billable_member_count,
     storage.storage_gib                                                                            AS current_month_storage_gib,
     first_last_activity.min_event_date                                                             AS first_activity_date,
@@ -501,6 +553,8 @@ base AS (
     ON namespaces.ultimate_parent_namespace_id = team_activation.ultimate_parent_namespace_id
   LEFT JOIN user_registration
     ON namespaces.creator_id = user_registration.user_id
+  LEFT JOIN feature_adoption_grouping
+    ON namespaces.ultimate_parent_namespace_id = feature_adoption_grouping.ultimate_parent_namespace_id
 
 )
 
@@ -509,5 +563,5 @@ base AS (
     created_by="@snalamaru",
     updated_by="@ddeng1",
     created_date="2023-11-10",
-    updated_date="2024-11-20"
+    updated_date="2025-04-17"
 ) }}

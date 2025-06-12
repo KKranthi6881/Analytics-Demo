@@ -49,6 +49,21 @@ credit_rates AS (
   FROM {{ ref('snowflake_contract_rates_source') }}
 ),
 
+cortex_functions AS (
+  SELECT 
+    query_id,
+    SUM(cortex_function_tokens) AS query_cortex_function_tokens,
+    SUM(cortex_function_token_credits) AS query_cortex_function_token_credits,
+    ARRAY_AGG(OBJECT_CONSTRUCT(
+      'cortex_model_name', NULLIF(cortex_model_name,''),
+      'cortex_function_name', cortex_function_name, 
+      'cortex_function_tokens', cortex_function_tokens, 
+      'cortex_function_token_credits', cortex_function_token_credits)
+    ) AS query_cortex_functions
+  FROM {{ ref('snowflake_cortex_functions_query_usage_history_source') }}
+  GROUP BY 1
+),
+
 expanded AS (
 
   SELECT
@@ -87,29 +102,34 @@ expanded AS (
     source.partitions_total,
     source.partitions_scanned,
     query_metering.total_attributed_credits,
-    ROUND(credit_rates.contract_rate * query_metering.total_attributed_credits, 2)    AS dollars_spent,
-    IFF(team_members.employee_id IS NULL, user_types.user_type, 'Team Member')        AS user_type,
-    IFF(user_types.user_type IS NULL, team_members.division, user_types.division)     AS division,
-    IFF(user_types.user_type IS NULL, team_members.department, user_types.department) AS department,
-    TRY_PARSE_JSON(REGEXP_SUBSTR(source.query_text, '\{\"app\".*\}'))                 AS dbt_metadata,
-    dbt_metadata['dbt_version']::VARCHAR                                              AS dbt_version,
-    dbt_metadata['profile_name']::VARCHAR                                             AS dbt_profile_name,
-    dbt_metadata['target_name']::VARCHAR                                              AS dbt_target_name,
-    dbt_metadata['target_user']::VARCHAR                                              AS dbt_target_user,
-    dbt_metadata['invocation_id']::VARCHAR                                            AS dbt_invocation_id,
-    dbt_metadata['run_started_at']::VARCHAR                                           AS dbt_run_started_at,
-    dbt_metadata['full_refresh']::BOOLEAN                                             AS is_model_full_refresh,
-    dbt_metadata['is_full_refresh']::BOOLEAN                                          AS is_invocation_full_refresh,
-    dbt_metadata['materialized']::VARCHAR                                             AS model_materialization,
-    dbt_metadata['runner']::VARCHAR                                                   AS dbt_runner,
-    dbt_metadata['file']::VARCHAR                                                     AS resource_file,
-    dbt_metadata['node_id']::VARCHAR                                                  AS resource_id,
-    dbt_metadata['node_name']::VARCHAR                                                AS resource_name,
-    dbt_metadata['resource_type']::VARCHAR                                            AS resource_type,
-    dbt_metadata['package_name']::VARCHAR                                             AS package_name,
-    dbt_metadata['relation']['database']::VARCHAR                                     AS relation_database,
-    dbt_metadata['relation']['schema']::VARCHAR                                       AS relation_schema,
-    dbt_metadata['relation']['identifier']::VARCHAR                                   AS relation_identifier,
+    (credit_rates.contract_rate * query_metering.total_attributed_credits)::NUMBER(38,2) AS dollars_spent,
+    (credit_rates.contract_rate * 
+        cortex_functions.query_cortex_function_token_credits)::NUMBER(38,2)               AS cortex_function_dollars_spent,
+    cortex_functions.query_cortex_function_tokens,
+    cortex_functions.query_cortex_function_token_credits,
+    cortex_functions.query_cortex_functions,
+    IFF(team_members.employee_id IS NULL, user_types.user_type, 'Team Member')           AS user_type,
+    IFF(user_types.user_type IS NULL, team_members.division, user_types.division)        AS division,
+    IFF(user_types.user_type IS NULL, team_members.department, user_types.department)    AS department,
+    TRY_PARSE_JSON(REGEXP_SUBSTR(source.query_text, '\{\"app\".*\}'))                    AS dbt_metadata,
+    dbt_metadata['dbt_version']::VARCHAR                                                 AS dbt_version,
+    dbt_metadata['profile_name']::VARCHAR                                                AS dbt_profile_name,
+    dbt_metadata['target_name']::VARCHAR                                                 AS dbt_target_name,
+    dbt_metadata['target_user']::VARCHAR                                                 AS dbt_target_user,
+    dbt_metadata['invocation_id']::VARCHAR                                               AS dbt_invocation_id,
+    dbt_metadata['run_started_at']::VARCHAR                                              AS dbt_run_started_at,
+    dbt_metadata['full_refresh']::BOOLEAN                                                AS is_model_full_refresh,
+    dbt_metadata['is_full_refresh']::BOOLEAN                                             AS is_invocation_full_refresh,
+    dbt_metadata['materialized']::VARCHAR                                                AS model_materialization,
+    dbt_metadata['runner']::VARCHAR                                                      AS dbt_runner,
+    dbt_metadata['file']::VARCHAR                                                        AS resource_file,
+    dbt_metadata['node_id']::VARCHAR                                                     AS resource_id,
+    dbt_metadata['node_name']::VARCHAR                                                   AS resource_name,
+    dbt_metadata['resource_type']::VARCHAR                                               AS resource_type,
+    dbt_metadata['package_name']::VARCHAR                                                AS package_name,
+    dbt_metadata['relation']['database']::VARCHAR                                        AS relation_database,
+    dbt_metadata['relation']['schema']::VARCHAR                                          AS relation_schema,
+    dbt_metadata['relation']['identifier']::VARCHAR                                      AS relation_identifier,
     CASE
       WHEN rlike(dbt_runner,'[0-9]+-[0-9]+-?[0-9]*$') THEN 'ci'
       WHEN rlike(dbt_runner,'.+__.+__.+__.+__.+__.+$') THEN 'airflow'
@@ -142,6 +162,8 @@ expanded AS (
   LEFT JOIN team_members
     ON user_map.employee_id = team_members.employee_id
       AND DATE_TRUNC('day', source.query_start_at) = team_members.date_actual
+  LEFT JOIN cortex_functions
+    ON source.query_id = cortex_functions.query_id
 
 )
 

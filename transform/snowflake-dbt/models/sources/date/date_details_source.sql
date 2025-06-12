@@ -101,6 +101,7 @@ calculated AS (
     IFF(DATE_TRUNC('month', last_day_of_fiscal_year) = date_actual, TRUE, FALSE)            AS is_first_day_of_last_month_of_fiscal_year,
     DATEADD('day', 7, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa,
     DATEADD('day', 4, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa_fifth,
+    DATEADD('day', 3, DATEADD('month', 1, first_day_of_month))                              AS snapshot_date_fpa_fourth,
     DATEADD('day', 44, DATEADD('month', 1, first_day_of_month))                             AS snapshot_date_billings,
     COUNT(date_actual) OVER (PARTITION BY first_day_of_month)                               AS days_in_month_count,
     COUNT(date_actual) OVER (PARTITION BY fiscal_quarter_name_fy)                           AS days_in_fiscal_quarter_count,
@@ -124,7 +125,20 @@ calculated AS (
       ELSE 0
     END                                                                                     AS is_first_day_of_fiscal_quarter_week,
 
-    DATEDIFF('day', date_day, last_day_of_month)                                            AS days_until_last_day_of_month
+    DATEDIFF('day', date_day, last_day_of_month)                                            AS days_until_last_day_of_month,
+
+    ROW_NUMBER() OVER (
+      PARTITION BY fiscal_quarter_name_fy
+      ORDER BY CASE 
+        WHEN day_of_week NOT IN (6, 7) AND is_holiday = 0 
+          THEN date_day 
+      END NULLS LAST
+    )                                                                                       AS business_day_of_quarter,
+    CASE 
+      WHEN business_day_of_quarter = 3 
+        THEN 1 
+      ELSE 0 
+    END                                                                                     AS is_third_business_day_of_fiscal_quarter
 
   FROM date_spine
 
@@ -146,7 +160,8 @@ current_date_information AS (
     week_of_fiscal_quarter            AS current_week_of_fiscal_quarter,
     day_of_month                      AS current_day_of_month,
     day_of_fiscal_quarter             AS current_day_of_fiscal_quarter,
-    day_of_fiscal_year                AS current_day_of_fiscal_year
+    day_of_fiscal_year                AS current_day_of_fiscal_year,
+    days_in_fiscal_quarter_count      AS current_days_in_fiscal_quarter_count
 
   FROM calculated
   WHERE CURRENT_DATE = date_actual
@@ -201,6 +216,7 @@ final AS (
     calculated.is_first_day_of_last_month_of_fiscal_year,
     calculated.snapshot_date_fpa,
     calculated.snapshot_date_fpa_fifth,
+    calculated.snapshot_date_fpa_fourth,
     calculated.snapshot_date_billings,
     calculated.days_in_month_count,
     calculated.days_in_fiscal_quarter_count,
@@ -210,6 +226,7 @@ final AS (
     calculated.day_of_fiscal_year_normalised,
     calculated.is_first_day_of_fiscal_quarter_week,
     calculated.days_until_last_day_of_month,
+    calculated.is_third_business_day_of_fiscal_quarter,
     current_date_information.current_date_actual,
     current_date_information.current_day_name,
     current_date_information.current_first_day_of_week,
@@ -221,6 +238,7 @@ final AS (
     current_date_information.current_fiscal_quarter_name_fy,
     current_date_information.current_first_day_of_month,
     current_date_information.current_first_day_of_fiscal_quarter,
+    current_date_information.current_days_in_fiscal_quarter_count,
     current_date_information.current_day_of_month,
     current_date_information.current_day_of_fiscal_quarter,
     current_date_information.current_day_of_fiscal_year,

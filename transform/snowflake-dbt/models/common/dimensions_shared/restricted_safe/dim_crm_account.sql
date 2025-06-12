@@ -72,6 +72,7 @@ final AS (
     prep_crm_account.parent_crm_account_industry,
     prep_crm_account.parent_crm_account_business_unit,
     prep_crm_account.parent_crm_account_geo,
+    prep_crm_account.parent_crm_account_geo_pubsec_segment,
     prep_crm_account.parent_crm_account_region,
     prep_crm_account.parent_crm_account_area,
     prep_crm_account.parent_crm_account_territory,
@@ -117,6 +118,8 @@ final AS (
     prep_crm_account.demandbase_trending_offsite_intent,
     prep_crm_account.demandbase_trending_onsite_engagement,
     prep_crm_account.account_domains,
+    prep_crm_account.account_domain_1,
+    prep_crm_account.account_domain_2,
     prep_crm_account.is_locally_managed_account,
     prep_crm_account.is_strategic_account,
     prep_crm_account.partner_track,
@@ -202,6 +205,15 @@ final AS (
     prep_crm_account.six_sense_account_intent_score,
     prep_crm_account.six_sense_segments,
 
+    --Product Activity
+    prep_crm_account.activity_level,
+    prep_crm_account.match_confidence,
+    prep_crm_account.gitlab_edition,
+    prep_crm_account.product_usage_summary,
+    prep_crm_account.notable_product_usage_detail,
+    prep_crm_account.host_name,
+    prep_crm_account.ptp_insight,
+
     --Qualified Fields
     prep_crm_account.qualified_days_since_last_activity,
     prep_crm_account.qualified_signals_active_session_time,
@@ -238,6 +250,8 @@ final AS (
     prep_crm_account.is_zi_circle_ci_present,
     prep_crm_account.is_zi_bit_bucket_present,
     prep_crm_account.is_excluded_from_zoom_info_enrich,
+    prep_crm_account.is_base_prospect_account,
+    prep_crm_account.it_spend,
 
     --dates
     prep_crm_account.crm_account_created_date,

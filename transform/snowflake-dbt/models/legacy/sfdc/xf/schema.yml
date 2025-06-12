@@ -58,26 +58,6 @@ models:
         data_tests:
           - not_null
 
-  - name: sfdc_opportunity_snapshot_history
-    description: This model constrains the scope of sfdc_opportunity_snapshots_base to the columns in sfdc_opportunity_xf and their corresponding aliases.
-    columns:
-        - name: account_id
-          data_tests:
-            - not_null
-        - name: opportunity_id
-          data_tests:
-            - not_null
-        - name: opportunity_name
-          data_tests:
-            - not_null
-        - name: stage_name
-          data_tests:
-            - not_null
-        - name: valid_from
-          data_tests:
-            - not_null
-        - name: net_arr_converted
-          description: Takes the net_iacv and multiples by a conversion factor to estimate what net_arr was on a historical, snapshot basis.
   - name: sfdc_opportunity_xf
     description: This model contains meta information on each Salesforce opportunity enriched with stage, source, and user information. Note that `sales_segment` and `parent_segment` are derived from the Stamped Sales Segment for an opportunity and do not change over time. The current segmentation of an opportunity's account is available in `sfdc_accounts_xf`.
     columns:

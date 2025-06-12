@@ -15,7 +15,11 @@ WITH gitlab_ide_extension_events AS (
     {{ dbt_utils.star(from=ref('mart_behavior_structured_event_code_suggestion'), except=["CREATED_BY",
     "UPDATED_BY","CREATED_DATE","UPDATED_DATE","MODEL_CREATED_DATE","MODEL_UPDATED_DATE","DBT_UPDATED_AT","DBT_CREATED_AT"]) }}
   FROM {{ ref('mart_behavior_structured_event_code_suggestion') }}
-  WHERE app_id = 'gitlab_ide_extension' --events that can be used to calculate suggestion outcome
+  WHERE app_id IN (
+    'gitlab_ide_extension',
+    'gitlab_ide_extension_sm',
+    'gitlab_ide_extension_dedicated'
+  ) --events that can be used to calculate suggestion outcome
     AND event_label IS NOT NULL --required field in order to stitch the events together
     {% if is_incremental() %}
 
@@ -162,6 +166,7 @@ suggestion_level AS (
     requested.dim_crm_account_ids,
     requested.crm_account_names,
     requested.namespace_is_internal,
+    requested.installation_is_internal,
     requested.product_deployment_type,
     requested.gsc_instance_version,
     requested.total_context_size_bytes,
@@ -170,9 +175,14 @@ suggestion_level AS (
     requested.context_items,
     requested.context_items_count,
     requested.debounce_interval,
+    requested.resolution_strategies,
+    requested.feature_enablement_type,
 
     --Fields that are not available on requested event. If not limited to a single possible event type, default to loaded event, fall back to others to maximize coverage
     accepted.accepted_option,
+    COALESCE(requested.region, loaded.region, shown.region,
+      accepted.region, rejected.region,
+      cancelled.region)                                                                             AS region,
     COALESCE(loaded.model_engine, shown.model_engine,
       accepted.model_engine, rejected.model_engine,
       cancelled.model_engine)                                                                       AS model_engine,
@@ -267,6 +277,6 @@ suggestion_level AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2024-04-09",
-    updated_date="2024-08-23"
+    updated_date="2025-05-30"
 ) }}
 

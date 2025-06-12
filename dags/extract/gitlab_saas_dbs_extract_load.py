@@ -11,7 +11,7 @@ from airflow.contrib.operators.kubernetes_pod_operator import KubernetesPodOpera
 from airflow.operators.dummy_operator import DummyOperator
 
 from airflow_utils import (
-    DATA_IMAGE,
+    DATA_IMAGE_3_10,
     clone_repo_cmd,
     gitlab_defaults,
     slack_failed_task,
@@ -46,6 +46,11 @@ from kube_secrets import (
     GITLAB_OPS_DB_PASS,
     GITLAB_OPS_DB_HOST,
     GITLAB_OPS_DB_NAME,
+    GITLAB_COM_SECURE_DB_HOST,
+    GITLAB_COM_SECURE_DB_NAME,
+    GITLAB_COM_SECURE_DB_PASS,
+    GITLAB_COM_SECURE_DB_USER,
+    GITLAB_COM_SECURE_PG_PORT,
     PG_PORT,
     SNOWFLAKE_ACCOUNT,
     SNOWFLAKE_LOAD_PASSWORD,
@@ -296,6 +301,53 @@ config_dict: Dict[Any, Any] = {
         "task_name": "gitlab-com-scd",
         "description": "This DAG does Full extract & load of gitlab.com database Cells (Postgres) to snowflake",
     },
+    "el_gitlab_com_secure": {
+        "cloudsql_instance_name": None,
+        "dag_name": "el_saas_gitlab_com_secure",
+        "database_type": "secure",
+        "env_vars": {"HOURS": "96"},
+        "extract_schedule_interval": "30 2,15 */1 * *",
+        "incremental_backfill_interval": "30 2,15 * * *",
+        "secrets": [
+            GITLAB_COM_SECURE_DB_USER,
+            GITLAB_COM_SECURE_DB_PASS,
+            GITLAB_COM_SECURE_DB_HOST,
+            GITLAB_COM_SECURE_DB_NAME,
+            GITLAB_COM_SECURE_PG_PORT,
+            GITLAB_METADATA_DB_NAME,
+            GITLAB_METADATA_DB_HOST,
+            GITLAB_METADATA_DB_PASS,
+            GITLAB_METADATA_PG_PORT,
+            GITLAB_METADATA_DB_USER,
+            GITLAB_METADATA_SCHEMA,
+        ],
+        "start_date": datetime(2025, 3, 25),
+        "task_name": "gitlab-com",
+        "description": "This DAG does Incremental extract & load of gitlab.com database(Postgres) to snowflake",
+        "description_incremental": "This DAG does backfill of incremental table extract & load of gitlab.com database(Postgres) to snowflake",
+    },
+    "el_gitlab_com_secure_scd": {
+        "cloudsql_instance_name": None,
+        "dag_name": "el_saas_gitlab_com_secure_scd",
+        "database_type": "secure",
+        "env_vars": {},
+        "extract_schedule_interval": "30 3,15 */1 * *",
+        "secrets": [
+            GITLAB_COM_SECURE_DB_USER,
+            GITLAB_COM_SECURE_DB_PASS,
+            GITLAB_COM_SECURE_DB_HOST,
+            GITLAB_COM_SECURE_DB_NAME,
+            GITLAB_COM_SECURE_PG_PORT,
+            GITLAB_METADATA_DB_NAME,
+            GITLAB_METADATA_DB_HOST,
+            GITLAB_METADATA_DB_PASS,
+            GITLAB_METADATA_PG_PORT,
+            GITLAB_METADATA_DB_USER,
+        ],
+        "start_date": datetime(2025, 3, 25),
+        "task_name": "gitlab-com-scd",
+        "description": "This DAG does Full extract & load of gitlab.com database(Postgres) to snowflake",
+    },
 }
 
 
@@ -438,6 +490,7 @@ def get_check_replica_snapshot_command(dag_name):
     )
     check_ci_cmd = f"{base_snapshot_command} check_snapshot_ci"
     check_main_cmd = f"{base_snapshot_command} check_snapshot_main_db_incremental"
+    check_secure_cmd = f"{base_snapshot_command} check_snapshot_secure_db_incremental"
     if "el_saas_gitlab_com_ci" in dag_name:
         print("Checking CI DAG...")
         check_replica_snapshot_command = (
@@ -460,6 +513,14 @@ def get_check_replica_snapshot_command(dag_name):
             f"{check_ci_cmd} && "
             f"{check_main_cmd}"
         )
+    elif (
+        dag_name == "el_saas_gitlab_com_secure"
+        or dag_name == "el_saas_gitlab_com_secure_scd"
+    ):
+        print("Checking gitlab_dotcom_secure DAG...")
+        check_replica_snapshot_command = (
+            f"{clone_and_setup_extraction_cmd} && " f"{check_secure_cmd}"
+        )
     return check_replica_snapshot_command
 
 
@@ -469,7 +530,7 @@ def get_check_replica_snapshot_task(dag_name, dag_obj):
     """
     check_replica_snapshot_task = KubernetesPodOperator(
         **gitlab_defaults,
-        image=DATA_IMAGE,
+        image=DATA_IMAGE_3_10,
         task_id="check_replica_snapshot",
         name="check_replica_snapshot",
         secrets=[
@@ -484,6 +545,11 @@ def get_check_replica_snapshot_task(dag_name, dag_obj):
             GITLAB_COM_DB_NAME,
             GITLAB_COM_PG_PORT,
             GITLAB_COM_SCD_PG_PORT,
+            GITLAB_COM_SECURE_DB_NAME,
+            GITLAB_COM_SECURE_DB_HOST,
+            GITLAB_COM_SECURE_DB_PASS,
+            GITLAB_COM_SECURE_PG_PORT,
+            GITLAB_COM_SECURE_DB_USER,
         ],
         env_vars={**gitlab_pod_env_vars, **config["env_vars"]},
         affinity=get_affinity("extraction"),
@@ -554,7 +620,7 @@ for source_name, config in config_dict.items():
 
                 incremental_extract = KubernetesPodOperator(
                     **gitlab_defaults,
-                    image=DATA_IMAGE,
+                    image=DATA_IMAGE_3_10,
                     task_id=f"{task_identifier}-pgp-extract",
                     name=f"{task_identifier}-pgp-extract",
                     pool=get_task_pool(config["task_name"]),
@@ -583,7 +649,7 @@ for source_name, config in config_dict.items():
 
                     deletes_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=f"{task_identifier}-pgp-extract-deletes",
                         name=f"{task_identifier}-pgp-extract-deletes",
                         pool=get_task_pool(config["task_name"]),
@@ -650,7 +716,7 @@ for source_name, config in config_dict.items():
                     )
                     sync_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=task_identifier,
                         name=task_identifier,
                         pool=get_task_pool(config["task_name"]),
@@ -718,7 +784,7 @@ for source_name, config in config_dict.items():
 
                     scd_extract = KubernetesPodOperator(
                         **gitlab_defaults,
-                        image=DATA_IMAGE,
+                        image=DATA_IMAGE_3_10,
                         task_id=task_identifier,
                         name=task_identifier,
                         pool=get_task_pool(config["task_name"]),

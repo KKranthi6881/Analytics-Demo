@@ -1221,3 +1221,30 @@ models:
         description: The identifier of subscription in dim_subscriptions table
         data_tests:
           - not_null
+
+  - name: wk_rpt_coupa_po_report
+    description: Coupa report to aggregrate PO lines and provide summary of POs and their contract start and end date and total contract value
+    columns:
+      - name: po_number
+        description: unique PO number
+        data_tests:
+          - not_null
+          - unique
+      - name: vendor
+        description: supplier name pulled from supplier table
+      - name: description
+        description: pulls in the first line description for that unique PO from the order_line table
+      - name: department
+        description: middle of the account.name string to pull the Coupa Department field
+      - name: po_start_date
+        description: contract start date
+      - name: po_end_date
+        description: contract end date
+      - name: total_contract_value
+        description: total value of aggregrated PO lines by PO number
+        
+  - name: wk_mart_atr_new_sku_detail
+    description: This is workspace model for testing 'Day 5 ATR Detail (New SKU)' used by the FP&A team
+    columns:
+      - name: arr
+

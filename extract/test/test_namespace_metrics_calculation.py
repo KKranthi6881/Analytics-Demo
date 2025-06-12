@@ -33,6 +33,7 @@ def get_metrics_calculation(set_env_variables):
     """
     _ = set_env_variables
     metrics_calculation = NamespaceMetricsCalculation()
+    metrics_calculation.metrics_to_backfill = ["metric1", "metric3"]
     metrics_calculation.end_date = datetime.now()
     metrics_calculation.start_date_28 = metrics_calculation.end_date - timedelta(
         days=28
@@ -47,8 +48,8 @@ def get_usage_ping_queries(metrics_calculation):
     Fixture for namespace file
     """
 
-    return metrics_calculation.get_queries(
-        file_name="usage_ping_namespace_queries.json"
+    return metrics_calculation.read_namespace_queries(
+        file_name="metrics_and_queries/database_namespace_queries.json"
     )
 
 
@@ -128,7 +129,7 @@ def test_queries_error(metrics_calculation):
     Test file loading
     """
     with pytest.raises(FileNotFoundError):
-        metrics_calculation.get_queries(file_name="THIS_DOES_NOT_EXITS.json")
+        metrics_calculation.read_namespace_queries(file_name="THIS_DOES_NOT_EXITS.json")
 
 
 def test_json_file_consistency_level(queries):
@@ -320,7 +321,7 @@ def test_multiple_select_statement(queries, metrics_calculation):
 
 
 @pytest.mark.parametrize(
-    "queries, filter_func, expected_count, run_backfill",
+    "queries, expected_count, run_backfill",
     [
         (
             [
@@ -328,7 +329,6 @@ def test_multiple_select_statement(queries, metrics_calculation):
                 {"time_window_query": False, "counter_name": "metric2"},
                 {"time_window_query": True, "counter_name": "metric3"},
             ],
-            None,
             3,
             False,
         ),
@@ -338,14 +338,11 @@ def test_multiple_select_statement(queries, metrics_calculation):
                 {"time_window_query": False, "counter_name": "metric2"},
                 {"time_window_query": True, "counter_name": "metric3"},
             ],
-            lambda x: x["time_window_query"]
-            and x["counter_name"] in ["metric1", "metric3"],
             3,
             False,
         ),
         (
             [],
-            None,
             0,
             False,
         ),
@@ -355,44 +352,77 @@ def test_multiple_select_statement(queries, metrics_calculation):
                 {"time_window_query": False, "counter_name": "metric2"},
                 {"time_window_query": True, "counter_name": "metric3"},
             ],
-            lambda x: x["counter_name"] == "non_existent_metric",
             3,
             False,
         ),
     ],
 )
-def test_get_metrics_no(
-    metrics_calculation, queries, filter_func, expected_count, run_backfill
-):
+def test_get_query_count(metrics_calculation, queries, expected_count, run_backfill):
     """
     Test the get_metrics_no function with various scenarios
     """
     assert (
-        metrics_calculation.get_metrics_no(
-            queries, metrics_filter=filter_func, run_backfill=run_backfill
-        )
+        metrics_calculation.get_query_count(queries, run_backfill=run_backfill)
         == expected_count
     )
 
 
 @pytest.mark.parametrize(
-    "namespace, expected_result",
+    "original_queries, expected_result",
     [
-        ({"time_window_query": True, "counter_name": "metric1"}, True),
-        ({"time_window_query": False, "counter_name": "metric1"}, False),
-        ({"time_window_query": True, "counter_name": "metric2"}, False),
-        ({"time_window_query": True, "counter_name": "metric3"}, True),
-        ({"time_window_query": False, "counter_name": "metric3"}, False),
-        ({"time_window_query": True, "counter_name": "metric4"}, False),
+        ([{"time_window_query": True, "counter_name": "metric1"}], 1),
+        ([{"time_window_query": False, "counter_name": "metric1"}], 0),
+        ([{"time_window_query": True, "counter_name": "metric2"}], 0),
+        (
+            [
+                {"time_window_query": True, "counter_name": "metric1"},
+                {"time_window_query": True, "counter_name": "metric3"},
+            ],
+            2,
+        ),
+        ([{"time_window_query": False, "counter_name": "metric3"}], 0),
+        ([{"time_window_query": True, "counter_name": "metric4"}], 0),
     ],
 )
-def test_filter_metrics(metrics_calculation, namespace, expected_result):
+def test_filter_backfill_queries(
+    metrics_calculation, original_queries, expected_result
+):
     """
-    Test the filter_metrics function
+    Test the filter_backfill_queries function
+    The only queries to remain should be based off the metrics declared here:
+    metrics_calculation.metrics_to_backfill = ["metric1", "metric3"]
     """
-    filter_list = ["metric1", "metric3"]
-    filter_func = metrics_calculation.filter_metrics(filter_list)
+    filtered_backfill_queries = metrics_calculation.filter_backfill_queries(
+        original_queries
+    )
 
     assert (
-        filter_func(namespace) == expected_result
-    ), f"Failed for namespace: {namespace}"
+        len(filtered_backfill_queries) == expected_result
+    ), f"Failed for original_queries: {original_queries}"
+
+
+def test_get_namespace_queries_without_backfill(metrics_calculation):
+    """
+    Test queries
+    :param metrics_calculation:
+    :return:
+    """
+    # Mock dependencies
+    metrics_calculation.read_namespace_queries = mock.MagicMock(
+        return_value=["query1", "query2", "query3"]
+    )
+    metrics_calculation.utils = mock.MagicMock()
+    metrics_calculation.utils.config = {
+        "some_metrics_type": {"source_file": "some_file.yml"}
+    }
+    metrics_calculation.metrics_type = "some_metrics_type"
+    metrics_calculation.chunks = mock.MagicMock(return_value=(0, 3))
+
+    result = metrics_calculation.get_namespace_queries(run_backfill=False)
+
+    # Assertions
+    metrics_calculation.read_namespace_queries.assert_called_once_with(
+        file_name="some_file.yml"
+    )
+    metrics_calculation.chunks.assert_called_once_with(namespace_size=3)
+    assert result == ["query1", "query2", "query3"]

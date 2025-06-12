@@ -105,7 +105,10 @@ renamed AS (
     bdr_account_strategy__c                                                           AS bdr_account_strategy,
     account_bdr_assigned_user_role__c                                                 AS account_bdr_assigned_user_role,
     domains__c                                                                        AS account_domains,
+    dascoopcomposer__domain_1__c                                                      AS account_domain_1,
+    dascoopcomposer__domain_2__c                                                      AS account_domain_2,
     fy22_new_logo_target_list__c                                                      AS compensation_target_account,
+    split_hierarchy__c                                                                AS is_split_hierarchy,
 
     --6 Sense Fields
     x6sense_6qa__c::BOOLEAN                                                           AS has_six_sense_6_qa,
@@ -136,12 +139,32 @@ renamed AS (
     qualified_signals_session_count__c                                                AS qualified_signals_session_count,
     q_visitor_count__c                                                                AS qualified_visitors_count,
 
+    --Product Activity
+    number_of_active_namespace__c                                                     AS core_score,
+    last_updated_date_usage_data__c                                                   AS usage_data_last_updated_date,
+    first_ping__c                                                                     AS first_ping_date,
+    last_ping__c                                                                      AS last_ping_date,
+    number_of_active_stages_in_company__c                                             AS gitlab_version,
+    number_of_active_users_in_company__c                                              AS monthly_active_users,
+    num_active_namespace_exceeding_storage__c                                         AS devops_score,
+    git_operation_users__c                                                            AS collaboration_score,
+    account_count__c                                                                  AS security_score,
+    ci_builds_count_all_time__c                                                       AS total_activity_score,
+    activity_level__c                                                                 AS activity_level,
+    match_confidence__c                                                               AS match_confidence,
+    gitlab_edition__c                                                                 AS gitlab_edition,
+    list_of_shared_accounts__c                                                        AS product_usage_summary,
+    list_of_namespaces__c                                                             AS notable_product_usage_detail,
+    total_billable_users__c                                                           AS ptp_scores,
+    host_name__c                                                                      AS host_name,
+    ptp_insight__c                                                                    AS ptp_insight,
+
     -- account demographics fields
 
     -- Add sales_segment_cleaning macro to avoid duplication in downstream models
-    {{ sales_segment_cleaning('account_demographics_sales_segment__c') }}                                                                                   AS account_sales_segment,
+    {{ sales_segment_cleaning('account_demographics_sales_segment__c') }}             AS account_sales_segment,
     -- Add legacy field to support public company metrics reporting: https://gitlab.com/gitlab-data/analytics/-/issues/20290
-    {{ sales_segment_cleaning('old_segment__c') }}                                                                                   AS account_sales_segment_legacy,
+    {{ sales_segment_cleaning('old_segment__c') }}                                    AS account_sales_segment_legacy,
     account_demographics_geo__c                                                       AS account_geo,
     account_demographics_region__c                                                    AS account_region,
     account_demographics_area__c                                                      AS account_area,
@@ -217,13 +240,14 @@ renamed AS (
 
     -- ************************************
     -- NF: 2020-12-17
-    -- these three fields are used to identify accounts owned by
+    -- these fields are used to identify accounts owned by
     -- reps within hierarchies that they do not fully own
     -- or even within different regions
 
     locally_managed__c                                                                AS is_locally_managed_account,
     strategic__c                                                                      AS is_strategic_account,
-
+    base_prospect_account__c                                                          AS is_base_prospect_account,
+    it_spend__c                                                                       AS it_spend,
     -- ************************************
     -- New SFDC Account Fields for FY22 Planning
     next_fy_account_owner_temp__c                                                     AS next_fy_account_owner_temp,

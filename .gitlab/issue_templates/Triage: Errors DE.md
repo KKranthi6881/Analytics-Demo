@@ -14,7 +14,9 @@ Downstream Airflow tasks or dbt models that were skipped: <!-- None -->
 
 ## DE Triage Guidelines
 
-* See the [handbook](https://about.gitlab.com/handbook/business-technology/data-team/how-we-work/triage/#triage-common-issues) for common triage issues.
+* Document this issue's resolution in the comments so that this error can be searchable for future triagers.
+* See the [handbook](https://handbook.gitlab.com/handbook/enterprise-data/how-we-work/triage/#triage-common-issues) for common triage issues.
+
 
 <details>
 <summary><b>Source freshness failures</b></summary>
@@ -27,4 +29,4 @@ Downstream Airflow tasks or dbt models that were skipped: <!-- None -->
 
 
 
-/label ~Triage ~"Team::Data Platform" ~Break-Fix ~"Priority::1-Ops" ~"workflow::1 - triage"
+/label ~Triage ~"Team::Data Platform" ~Break-Fix ~"Priority::1-Ops" ~"workflow::1 - triage" ~"Champion::Data Team" 

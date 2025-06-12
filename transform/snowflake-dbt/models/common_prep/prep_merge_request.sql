@@ -118,6 +118,7 @@
           AND ARRAY_CONTAINS('community contribution'::variant, agg_labels.labels),
         TRUE, FALSE)                                                                            AS is_community_contributor_related,
       target_project.namespace_is_internal,
+      gitlab_dotcom_merge_requests_source.target_branch,
 
       -- merge request metrics
       gitlab_dotcom_merge_request_metrics_source.merged_at,
@@ -178,5 +179,5 @@
     created_by="@mpeychet_",
     updated_by="@michellecooper",
     created_date="2021-06-17",
-    updated_date="2024-11-14"
+  updated_date="2025-06-05"
 ) }}

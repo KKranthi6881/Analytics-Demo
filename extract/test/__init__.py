@@ -13,7 +13,11 @@ test_paths = [
     "extract/data_classification",
     "extract/gitlab_data_yaml",
     "extract/kantata/src",
+    "extract/zip_sandbox/src",
     "extract/hackerone/src",
+    "extract/ecosystems/src",
+    "extract/mailgun/src",
+    "extract/zendesk/src",
 ]
 absolute_test_path = os.path.dirname(os.path.realpath(__file__))
 

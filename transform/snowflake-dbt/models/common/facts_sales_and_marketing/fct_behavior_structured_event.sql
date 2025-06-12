@@ -41,6 +41,7 @@ structured_event_renamed AS (
       clean_url_path,
       page_url_fragment,
       app_id,
+      deployment_type,
       dim_behavior_browser_sk,
       dim_behavior_operating_system_sk,
       dim_behavior_website_page_sk,
@@ -152,8 +153,14 @@ structured_event_renamed AS (
       client_type,
       client_name,
       client_version,
-      feature_category
-
+      feature_category,
+      region,
+      resolution_strategies,
+      model_provider,
+      total_tokens,
+      feature_enablement_type,
+      unique_instance_id,
+      dim_ultimate_parent_namespace_id
 
     FROM {{ ref('prep_snowplow_unnested_events_all') }}
     WHERE event = 'struct'
@@ -195,8 +202,11 @@ structured_events_w_dim AS (
       events_with_plan.dim_behavior_event_sk,
       {{ get_keyed_nulls('events_with_plan.dim_plan_sk') }} AS dim_plan_sk,
       events_with_plan.instance_id                          AS dim_instance_id,
+      events_with_plan.deployment_type,
+      events_with_plan.unique_instance_id,
       events_with_plan.host_name,
       events_with_plan.dim_plan_id,
+      events_with_plan.dim_ultimate_parent_namespace_id,
 
       -- Time Attributes
       events_with_plan.dvce_created_tstamp,
@@ -237,6 +247,13 @@ structured_events_w_dim AS (
       events_with_plan.client_name,
       events_with_plan.client_version,
       events_with_plan.feature_category,
+      events_with_plan.total_tokens,
+      events_with_plan.input_tokens,
+      events_with_plan.output_tokens,
+      events_with_plan.model_provider,
+      events_with_plan.model_engine,
+      events_with_plan.model_name,
+      events_with_plan.feature_enablement_type,
 
       -- Degenerate Dimensions (IDE Extension Version Context Attributes)
       events_with_plan.ide_extension_version_context,
@@ -263,8 +280,6 @@ structured_events_w_dim AS (
 
       -- Degenerate Dimensions (Code Suggestions)
       events_with_plan.code_suggestions_context,
-      events_with_plan.model_engine,
-      events_with_plan.model_name,
       events_with_plan.prefix_length,
       events_with_plan.suffix_length,
       events_with_plan.language,
@@ -286,11 +301,11 @@ structured_events_w_dim AS (
       events_with_plan.content_below_cursor_size_bytes,
       events_with_plan.context_items,
       events_with_plan.context_items_count,
-      events_with_plan.input_tokens,
-      events_with_plan.output_tokens,
       events_with_plan.context_tokens_sent,
       events_with_plan.context_tokens_used,
       events_with_plan.debounce_interval,
+      events_with_plan.region,
+      events_with_plan.resolution_strategies,
 
       -- Degenerate Dimensions (Service Ping)
       events_with_plan.gitlab_service_ping_context,
@@ -348,5 +363,5 @@ structured_events_w_dim AS (
     created_by="@michellecooper",
     updated_by="@michellecooper",
     created_date="2022-09-01",
-    updated_date="2024-11-27"
+    updated_date="2025-05-29"
 ) }}

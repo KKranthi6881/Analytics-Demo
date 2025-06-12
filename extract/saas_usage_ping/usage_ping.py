@@ -10,7 +10,6 @@ import json
 import logging
 import os
 import sys
-import time
 from logging import info
 from typing import Any, Dict, List, Tuple
 
@@ -18,6 +17,7 @@ import pandas as pd
 import yaml
 from engine_factory import EngineFactory
 from fire import Fire
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from utils import Utils
 
@@ -214,7 +214,7 @@ class UsagePing:
         """
         try:
             metrics_data = error_data = None
-            query_output = pd.read_sql(sql=sql_query, con=con)
+            query_output = pd.read_sql(sql=text(sql_query), con=con)
             # standardize column case across pandas versions
             query_output.columns = query_output.columns.str.lower()
             # info(query_output)
@@ -308,18 +308,9 @@ class UsagePing:
         """
         Call the Non SQL Metrics API and store the results in Snowflake RAW database
         """
-        # url = "https://gitlab.com/api/v4/usage_data/non_sql_metrics"
-        # redis_metrics = self.utils.get_response_as_dict(url=url)
+        url = "https://gitlab.com/api/v4/usage_data/non_sql_metrics"
 
-        # ======= Temporary fix ======
-        # allow user to cp local file into pod
-        time.sleep(60)
-        pod_file_path = "/tmp/non_sql_metrics.json"
-        with open(pod_file_path, "r") as file:
-            json_str = file.read()
-            redis_metrics = json.loads(json_str)
-        # ======= end Temporary fix ======
-
+        redis_metrics = self.utils.get_response_as_dict(url=url)
         redis_metadata = self.utils.keep_meta_data(json_data=redis_metrics)
 
         payload_source = self.utils.REDIS_KEY

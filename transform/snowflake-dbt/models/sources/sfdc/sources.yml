@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: salesforce
-    tags: ["tdf","sfdc"]
+    tags: ["tdf"]
     database: '{{ env_var("SNOWFLAKE_LOAD_DATABASE") }}'
     schema: salesforce_v2_stitch
     loader: Stitch
@@ -153,6 +153,8 @@ sources:
         identifier: '"GROUP"'
       - name: account_share
         identifier: accountshare
+      - name: account_team_member
+        identifier: accountteammember
       - name: opportunity_share
         identifier: opportunityshare
       - name: user_territory_association

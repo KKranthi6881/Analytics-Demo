@@ -122,16 +122,22 @@ The user name of the snowflake user.  This is different than the user email and 
 
 {% docs map_namespace_subscription_product %}
 
-This model maps namespaces to their most recent paid GitLab.com (SaaS) subscription product, excluding one-time charges and specific product offerings. 
+This model maps namespaces to their most recent paid GitLab.com (SaaS) subscription product, excluding one-time charges and specific product offerings.
 
-It provides a daily snapshot of active subscription product(s) for each namespace by expanding the subscription-product across the effective dates of the associated charge.
+It provides a daily snapshot of active subscription product(s) for each namespace by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
 
 {% enddocs %}
 
 {% docs map_installation_subscription_product %}
 
-This model maps installations to their most recent paid Self-Managed subscription product, excluding one-time charges and specific product offerings. 
+This model maps installations to their most recent paid Self-Managed or Dedicated subscription product, excluding one-time charges and specific product offerings.
 
-It provides a daily snapshot of active subscription product(s) for each namespace by expanding the subscription-product across the effective dates of the associated charge.
+It provides a daily snapshot of active subscription product(s) for each installation by sourcing data from the unified `prep_charge_mrr_daily_with_namespace_and_installation` model which expands the subscription-product across the effective dates of the associated charge.
+
+{% enddocs %}
+
+{% docs map_product_tier_charge %}
+
+Table for mapping Zuora Product Rate Plans Charges to Product Tier, Delivery Type, and Ranking.
 
 {% enddocs %}

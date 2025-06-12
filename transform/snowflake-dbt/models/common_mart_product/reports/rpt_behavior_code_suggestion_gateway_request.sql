@@ -28,6 +28,8 @@ WITH gitlab_ai_gateway_request_events AS (
     prefix_length,
     suffix_length,
     is_direct_connection,
+    region,
+    feature_enablement_type,
 
     --attribution properties
     gitlab_global_user_id,
@@ -37,6 +39,7 @@ WITH gitlab_ai_gateway_request_events AS (
     namespace_ids,
     ultimate_parent_namespace_ids,
     namespace_is_internal,
+    installation_is_internal,
     dim_crm_account_ids,
     crm_account_names,
 

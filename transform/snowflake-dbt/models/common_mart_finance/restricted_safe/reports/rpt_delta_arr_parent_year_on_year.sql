@@ -1,9 +1,16 @@
 {{ simple_cte([
     ('dim_date','dim_date'),
     ('dim_crm_account_daily_snapshot', 'dim_crm_account_daily_snapshot'),
-    ('dim_crm_account', 'dim_crm_account'),
-    ('rpt_arr', 'rpt_arr_snapshot_combined')
+    ('dim_crm_account', 'dim_crm_account')
 ]) }},
+
+rpt_arr AS (
+    -- exclude charges billed by the minute https://gitlab.com/gitlab-data/analytics/-/issues/incident/22849
+    SELECT *
+    FROM {{ ref('rpt_arr_snapshot_combined')}}
+    WHERE IFNULL(product_rate_plan_charge_name, 'not_applicable') NOT LIKE ('Hosted Runners%')
+
+),
 
 dim_crm_account_live AS (
 
@@ -77,9 +84,11 @@ py_arr_with_cy_parent AS (
     ON child_account_arrs.child_account_id = dim_crm_account_daily_snapshot.dim_crm_account_id
     AND dim_crm_account_daily_snapshot.snapshot_date = CASE WHEN delta_arr_month < '2024-03-01'
                                                             THEN DATEADD('year', 1, snapshot_date_fpa)
-                                                            ELSE DATEADD('year', 1, snapshot_date_fpa_fifth) 
+                                                            WHEN delta_arr_month < '2025-05-01'
+                                                            THEN DATEADD('year', 1, snapshot_date_fpa_fifth)
+                                                            ELSE DATEADD('year', 1, snapshot_date_fpa_fourth) 
                                                             END
-  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01
+  -- join logic for the switch between 8th and 5th day snapshot from 2024-03-01 and 5th and 4th day snapshot from 2025-05-01
   {{ dbt_utils.group_by(n=4) }}
 
 ),

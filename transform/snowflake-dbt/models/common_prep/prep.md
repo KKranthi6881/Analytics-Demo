@@ -893,9 +893,13 @@ A JSON array continaing the latest add_on_type, purchased_seats and assigned_sea
 
 Original add-on type from source data. May contain values like `code_suggestions`, which is [declared](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/gitlab_subscriptions/add_on.rb#L20) as an add-on in our codebase but renamed to `GitLab Duo Pro` in data models for accuracy.
 
+Current possible values include: `code_suggestions`, `duo_enterprise`, `product_analytics`, `duo_amazon_q`, `duo_core`, `duo_nano`.
+
 This field is retained to monitor upstream changes via dbt tests, while `add_on_type` contains renamed versions.
 
-Note: Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
+**Known Issues:**
+- `duo_nano` should ideally appear as `duo_core` in the source data
+- Plans exist to rename `code_suggestions` to `duo_pro` in the future. [More info](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/?sort=updated_desc&state=opened&search=rename%20code_suggestions&first_page_size=20)
 
 {% enddocs %}
 
@@ -945,6 +949,12 @@ Directory of team_members' employment dates.
 
 {% enddocs %}
 
+{% docs prep_team_member_org_history %}
+
+Directory of team_members' department, employee type, and entity changes.
+
+{% enddocs %}
+
 {% docs prep_trial %}
 
 Grain: `internal_order_id` - `dim_namespace_id` - `dim_subscription_id` - `order_updated_at`
@@ -979,5 +989,132 @@ This order exemplifies perfectly what is happening in the table `customers_db_or
 {% docs prep_ping_instance_date_flags %}
 
 A table to calculate the window functions over all of the `prep_ping_instance` data.  These calculations were separated from the `dim_ping_instance` table to improve efficiency of the model.
+
+{% enddocs %}
+
+{% docs prep_ramp_subscription %}
+
+A table to show the ramps booked - union of the legacy and new ramp structure.
+
+{% enddocs %}
+
+{% docs prep_repo_storage_ratio_daily %}
+
+**prep_repo_storage_ratio_daily**
+
+    Mission: Map daily repository storage usage to Profit & Loss categories.
+    Objective: Provide daily repository storage usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: repository storage usage per day and per namespace plan type
+
+{% enddocs %}
+
+{% docs prep_container_registry_ratio_daily %}
+
+**prep_container_registry_ratio_daily**
+
+    Mission: Map daily container registry usage to Profit & Loss categories.
+    Objective: Provide daily container registry usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: Container registry usage per namespace per day
+
+{% enddocs %}
+
+{% docs prep_ci_runner_ratio_daily %}
+
+**prep_ci_runner_ratio_daily**
+
+    Mission: Map daily CI runner usage to Profit & Loss categories.
+    Objective: Provide daily CI runner usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab API: ci_minutes consumption per type of customer and plan over time
+
+{% enddocs %}
+
+{% docs prep_ci_build_artifact_ratio_daily %}
+
+**prep_ci_build_artifact_ratio_daily**
+
+    Mission: Map daily build artifacts usage to Profit & Loss categories.
+    Objective: Provide daily build artifacts usage data by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: GitLab Storage per namespace statistics, namespace_pl_daily
+
+{% enddocs %}
+
+{% docs prep_gitlab_dotcom_project_statistics_daily_snapshot %}
+
+Daily snapshot of statitics related to a GitLab project
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_attribute_ratio_daily %}
+
+**prep_gcp_billing_attribute_daily**
+
+    Mission: Map daily GCP Billing attributes (folder/project/etc.) to Profit & Loss categories.
+    Objective: Provide daily GCP attributes by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: Seed files mapping GCP attributes to P&L categories
+
+{% enddocs %}
+
+{% docs prep_haproxy_ratio_daily %}
+
+**prep_haproxy_ratio_daily**
+
+    Mission: Map daily HAProxy usage to Profit & Loss categories.
+    Objective: Provide daily HAProxy usage by pl_category for cost analysis and reporting.
+    Granularity: Daily
+    Inputs: Mimir logging of egress bytes
+
+{% enddocs %}
+
+{% docs prep_pubsub_ratio_daily %}
+
+**prep_pubsub_ratio_daily**
+
+    Mission: Map daily PubSub usage to Profit & Loss categories.
+    Objective: Provide daily PubSub usage by pl_category for cost analysis and reporting.
+    Granularity: Daily
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_credit %}
+
+Credits associated with a GCP Billing line item. These will be combined with the costs before credits to undestand the net cost of a line item.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_project_ancestry %}
+
+Hierarchical resource information for each GCP project.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_project_full_path %}
+
+A full path for each GCP project calculated from the project's ancestors on a given day.
+
+{% enddocs %}
+
+{% docs prep_gcp_billing_resource_label %}
+
+Labels (key/value pairs) associated with a GCP project.
+
+{% enddocs %}
+
+
+
+{% docs prep_resource_milestone %}
+
+This model captures events related to milestone assignments for issues and merge requests in GitLab. It extracts and transforms data from resource_milestone_events and joins with related dimensions such as projects, issues, and merge requests. The model includes important metadata about who performed the milestone assignment action and when it occurred. This serves as a foundation for analyses of project planning, milestone utilization, and release management processes.
+
+{% enddocs %}
+
+
+{% docs prep_epic_issue %}
+
+This model represents the relationship between epics and issues in GitLab, forming a many-to-many mapping between these two entities.  It combines data from prep_issue and prep_epic, joined through the epic_issues relationship table from the GitLab database. The model tracks which issues belong to which epics and their relative positioning within epics, enabling hierarchical issue organization and tracking. This serves as a foundation for downstream analyses of work organization, portfolio management, and issue hierarchy within the GitLab product.
 
 {% enddocs %}

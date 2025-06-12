@@ -2,7 +2,11 @@ WITH final AS (
 
     SELECT
         marketo_lead_id AS dim_marketo_person_id,
-        {{ dbt_utils.generate_surrogate_key(['sfdc_contact_id', 'sfdc_lead_id']) }} AS dim_crm_person_id,
+        CASE
+          WHEN sfdc_contact_id IS NOT NULL
+            THEN {{ dbt_utils.generate_surrogate_key(['sfdc_contact_id']) }}
+            ELSE {{ dbt_utils.generate_surrogate_key(['sfdc_lead_id']) }}
+          END AS dim_crm_person_id,
         email_hash,
         sfdc_lead_id,
         sfdc_contact_id,
@@ -34,7 +38,7 @@ WITH final AS (
         behavior_score AS marketo_behavior_score,
         opt_in_date AS marketo_opt_in_date,
         active_user_c AS is_active_user,
-        created_date_time_c AS marketo_created_date_time,
+        created_at AS marketo_created_date_time,
         newsletter_segment_c_lead AS marketo_newsletter_segment,
         subscribe_webcast_c AS is_subscribed_webcast,
         subscribe_live_events_c AS is_subscribed_live_events,
@@ -102,5 +106,5 @@ WITH final AS (
     created_by="@rkohnke",
     updated_by="@rkohnke",
     created_date="2024-03-25",
-    updated_date="2024-03-25"
+    updated_date="2025-01-14"
 ) }}

@@ -29,7 +29,7 @@ This model is used for xMAU/PI reporting and is the source for paid GitLab.com x
   - This is intended to match the installation-level Service Ping metrics by getting a 28-day count
 
 **Other Comments:**
-- The [Definitive Guide to xMAU Analysis](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/) contains additional information about xMAU reporting
+- The [Definitive Guide to xMAU Analysis](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/) contains additional information about xMAU reporting
 - Not all stages are captured in the model. This is due to limitations in replicating Service Ping counters using the gitlab.com db Postgres replica
 
 {% enddocs %}
@@ -119,7 +119,7 @@ ORDER BY 1,2,3
 **Other Comments:**
 - Metrics can be introduced on different versions for CE and EE.
 - The `milestone` field of the [metrics dictionary](https://metrics.gitlab.com/) can also be used to identify the version when a metric was instrumented, but there are a couple of limitations. First, many metrics are just labeled `< 13.9`, so there is a lack of more detail for older metrics. Second, since metrics can be introduced on different versions for CE and EE, `milestone` could be incorrect for one edition/distribution.
-- First/last version is dependent on the metric appearing in a Service Ping payload. There are cases where this value is incorrect due to installations somehow sending the metrics from previous versions, but there is no other complete SSOT for when a metric was introduced.
+- First/last version is dependent on the metric appearing in a Service Ping payload. As discussed [here](https://gitlab.com/gitlab-data/analytics/-/issues/13411#note_2426862410), there are cases where this value is incorrect due to installations sending the metrics from previous versions. An example of how this could happen is something goes wrong in the upgrade process and the installation reports a GitLab version that it is not truly on. However, there is no other complete SSOT for when a metric was introduced.
 
 {% enddocs %}
 
@@ -211,7 +211,7 @@ _Note: This model is not expected to be used much (if at all) for analysis. The 
 - `reporting_count` and `not_reporting_count` are defined by the `estimation_grain` (either count of subscriptions or count of seats)
 - Subscription and seat totals are specific to the month, metric, edition, _and_ grain
 - `percent_reporting`, `reporting_count`, and `not_reporting_count` are specific to the month, metric, edition, _and_ grain
-- The [Self-Managed Estimation Algorithm handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
+- The [Self-Managed Estimation Algorithm handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
 
 {% enddocs %}
 
@@ -245,7 +245,7 @@ _Note: This model is not expected to be used much (if at all) for analysis. The 
   - `reported metric - seat based estimation` looks at how many seats are associated with subscriptions that reported the metric
 - `percent_reporting` is defined as `reporting_count / (reporting_count + not_reporting_count)`
 - `reporting_count` and `not_reporting_count` are defined by the `estimation_grain` (either count of subscriptions or count of seats)
-- The [Self-Managed Estimation Algorithm handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
+- The [Self-Managed Estimation Algorithm handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
 
 {% enddocs %}
 
@@ -280,13 +280,13 @@ _Note: This model is not expected to be used much (if at all) for analysis. The 
 - `percent_reporting` is defined as `reporting_count / (reporting_count + not_reporting_count)`
 - `reporting_count` and `not_reporting_count` are defined by the `estimation_grain` (either count of subscriptions or count of seats)
 - For a given month, metric, and grain, `percent_reporting`, `reporting_count`, and `not_reporting_count` is the same across all editions
-- The [Self-Managed Estimation Algorithm handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
+- The [Self-Managed Estimation Algorithm handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
 
 {% enddocs %}
 
 {% docs rpt_ping_metric_totals_w_estimates_monthly %}
 
-**Description:** Total, recorded, and estimated usage for Self-Managed and SaaS Service Ping metrics. This model is used for xMAU/PI reporting and is the source for Service Ping data in the `[td_xmau]` snippet. You can read more about our estimation methodology on [this handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/estimation-xmau-algorithm.html)
+**Description:** Total, recorded, and estimated usage for Self-Managed and SaaS Service Ping metrics. This model is used for xMAU/PI reporting and is the source for Service Ping data in the `[td_xmau]` snippet. You can read more about our estimation methodology on [this handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/estimation-xmau-algorithm.html)
 
 **Data Grain:**
 - ping_created_date_month
@@ -318,10 +318,10 @@ _Note: This model is not expected to be used much (if at all) for analysis. The 
 - The estimation_grain for SaaS is `SaaS`. Therefore, to pull in the values used for xMAU/PI reporting, you want to use the filter `estimation_grain IN ('metric/version check - subscription based estimation', 'SaaS')`
 
 **Other Comments:**
-- The [Definitive Guide to xMAU Analysis](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/) contains additional information about xMAU reporting
-- The [Self-Managed Estimation Algorithm handbook page](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
+- The [Definitive Guide to xMAU Analysis](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/) contains additional information about xMAU reporting
+- The [Self-Managed Estimation Algorithm handbook page](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/xmau-analysis/estimation-xmau-algorithm.html) contains more details about the estimation methodology
 - Service Ping data is Sums, Counts and Percents of Usage (called metrics) along with the Server Instance Configuration information is collected at a point in time for each Instance and sent to GitLab Corporate.  This is normally done on a weekly basis.  The Instance Owner determines whether this data will be sent or not and how much will be sent.  Implementations can be Customer Hosted (Self-Managed) or GitLab Hosted (referred to as SaaS or Dotcom data).  Multiple Instances can be hosted on Self-Managed Implementations like GitLab Implementations. 
-- The different types of Service Pings are shown here for the [Self-Managed Service Ping](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#self-managed-service-ping) and the [GitLab Hosted Implementation Service Pings](https://about.gitlab.com/handbook/business-technology/data-team/data-catalog/saas-service-ping-automation/#saas-service-ping).
+- The different types of Service Pings are shown here for the [Self-Managed Service Ping](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#self-managed-service-ping) and the [GitLab Hosted Implementation Service Pings](https://handbook.gitlab.com/handbook/enterprise-data/data-catalog/saas-service-ping-automation/#saas-service-ping).
 - [Service Ping Guide](https://docs.gitlab.com/ee/development/service_ping/) shows a technical overview of the Service Ping data flow.
 
 {% enddocs %}
@@ -484,7 +484,7 @@ This is an alias of `event_label` from the Snowplow data
 
 **Filters Applied to Model:**
 
-- Include events from the app_id `gitlab_ide_extension`
+- Include events from the app_id `gitlab_ide_extension`, `gitlab_ide_extension_sm`, and `gitlab_ide_extension_dedicated`
 - Exclude events without an `event_label` (aka `suggestion_id`)
 - Exclude suggestions that do not have a `suggestion_requested` event
 - Exclude suggestions that have more than one event for a given `event_action`
@@ -579,5 +579,19 @@ of `suggestions_requested` or `suggestion_requested`. Therefore these events can
 **Other Comments:**
 - Schema for `code_suggestions_context` [here](https://gitlab.com/gitlab-org/iglu/-/tree/master/public/schemas/com.gitlab/code_suggestions_context)
   - Note: Not all fields in the context are available on the gateway request event (ex: `model_name` is not available)
+
+{% enddocs %}
+
+
+{% docs rpt_product_usage_health_score_account_roll_up %}
+
+Pulls from `rpt_product_usage_health_score_account_calcs`, reducing the granularity from one record per _installation/namespace_ and subscription per month to one record per _account_ per month. This table is the SSOT for Use Case Adoption scores in the Gainsight scorecard. The model includes aggregated usage metrics, weighted utilization scores, and color-coded health indicators.
+
+{% enddocs %}
+
+
+{% docs rpt_webstore_subscription_purchase_flow_funnel_base %}
+
+This data model stores Snowplow events related to the purchases on the Webstore for GitLab.com. This dataset can be used to understand user purchase journeys in detail and run funnel analysis to commute metrics like conversion rate, drop-off points etc. The model only includes events from March 7, 2022 onward, when the correct tracking was  first implemented for the purchase funnel.
 
 {% enddocs %}

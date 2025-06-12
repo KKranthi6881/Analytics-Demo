@@ -100,6 +100,8 @@ joined AS (
     converted_trials.subscription_start_date,
     trials.order_created_at,
     trials.order_updated_at,
+    trials.trial_type,
+    trials.trial_type_name,
     (trials.order_start_date)::DATE                         AS trial_start_date,
     (trials.order_end_date)::DATE                           AS trial_end_date,
     customers.country,
@@ -112,7 +114,7 @@ joined AS (
   LEFT JOIN namespaces
     ON trials.gitlab_namespace_id = namespaces.namespace_id
   LEFT JOIN users
-    ON customers.customer_provider_user_id = users.user_id
+    ON customers.customer_provider_user_id::VARCHAR = users.user_id::VARCHAR
   LEFT JOIN converted_trials
     ON trials.order_id = converted_trials.order_id
 
@@ -152,6 +154,8 @@ final AS (
 
     joined.order_created_at,
     joined.order_updated_at,
+    joined.trial_type,
+    joined.trial_type_name,
     joined.trial_start_date,
     joined.trial_end_date
 
@@ -162,7 +166,7 @@ final AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@michellecooper",
-    updated_by="@michellecooper",
+    updated_by="@utkarsh060",
     created_date="2024-10-23",
-    updated_date="2024-10-23"
+    updated_date="2025-02-03"
 ) }}

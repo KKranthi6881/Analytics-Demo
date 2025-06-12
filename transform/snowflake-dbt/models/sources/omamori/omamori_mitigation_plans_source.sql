@@ -16,6 +16,8 @@ renamed AS (
     json_value['reviewed_by_id']::INT                               AS reviewed_by_id,
     (json_value['executed_at']::NUMBER(36, 3) / 1000000)::TIMESTAMP AS executed_at,
     json_value['executed_by_id']::INT                               AS executed_by_id,
+    (json_value['closed_at']::NUMBER(36, 3) / 1000000)::TIMESTAMP   AS closed_at,
+    json_value['closed_by_id']::INT                                 AS closed_by_id,    
     (json_value['updated_at']::NUMBER(36, 3) / 1000000)::TIMESTAMP  AS updated_at,
     uploaded_at_gcs
   FROM source

@@ -38,6 +38,11 @@ models:
             - offer_type
 - name: sheetload_bizible_to_pathfactory_mapping_source
   description: Mapping file for bizible URLs to PathFactory content types. 
+  columns:
+    - name: bizible_url
+      data_tests:
+        - not_null
+        - unique
 - name: sheetload_abm_key_account_list_source
   description: Mapping file for quarterly ABM key account lists to enable historical reporting.
 - name: sheetload_books_source
@@ -60,8 +65,6 @@ models:
   description: All team members that passed the product adoption dashboard viewer certification
 - name: sheetload_cert_sales_funnel_dashboard_user_source
 - name: sheetload_cert_sales_funnel_dashboard_developer_source
-
-- name: sheetload_data_team_csat_survey_fy2021_q4_source
 - name: sheetload_days_sales_outstanding_source
   description: Days sales outstanding = Total Ending AR / Total Credit Sales (billing) x Number of Days in the Period
   columns:
@@ -96,6 +99,12 @@ models:
   description: Load of FY25 Account Geo/Area mapping to accommodate FY25 MQL Target conversion rate calculation. 
   columns: 
     - name: account_id 
+      data_tests:
+        - not_null
+- name: sheetload_fy_mgp_targets_source
+  description: Current FY Marketing Generated Pipeline Targets. 
+  columns: 
+    - name: role_level_1 
       data_tests:
         - not_null
 - name: sheetload_gcp_active_cud_source
@@ -174,6 +183,32 @@ models:
       description: This is the id that ties the issue to gitlab_dotcom data.
     - name: kpi_name_pi_yaml
       description: KPI name as it appears in performance_indicators_yaml file.
+- name: sheetload_lead_country_to_territory_mapping_source
+  description: Maps lead country to territory
+  columns: 
+  - name: country_iso_code
+    description: The ISO code for the lead's country.
+    data_tests:
+    - not_null
+  - name: min_employees
+    description: The minimum employee count for any lead record in that country.
+  - name: max_employees
+    description: The maximum employee count for any lead record in that country.
+  - name: geo
+    description: The lead's geo, based on country. 
+  - name: region
+    description: The lead's region, based on country. 
+  - name: area 
+    description: The lead's area, based on country. 
+- name: sheetload_lead_to_country_code_mapping_source
+  description: Maps lead country name to ISO code
+  columns: 
+  - name: country_name_variant
+    description: Variation on standard naming of countries.
+  - name: standard_country_name
+    description: The lead's standard country name.
+  - name: country_iso_code
+    description: The ISO code for the lead's country.
 - name: sheetload_linkedin_recruiter_source
   description: This is the source of linkedin recruiter inmail data for each month by sourcer .
   columns:
@@ -496,17 +531,14 @@ models:
       data_tests:
       - not_null
       - unique
+- name: sheetload_instance_classification_university_oss_source
+  description: Meta data to mark if an instance is likely a university or open source project
+  columns:
+    - name: domain
+      data_tests:
+      - not_null
 - name: sheetload_sales_funnel_targets_matrix_source
   description: Sales funnel target matrix source data
-  columns:
-    - name: kpi_name
-      data_tests:
-      - not_null
-    - name: month
-      data_tests:
-      - not_null
-- name: sheetload_sales_funnel_partner_alliance_targets_matrix_source
-  description: Sales funnel matrix source data for partner and alliances targets
   columns:
     - name: kpi_name
       data_tests:
@@ -669,3 +701,29 @@ models:
   description: Manual mapping for licenses that did not have a subscription mapping
 - name: sheetload_multiple_delivery_types_per_month_charge_ids_source
   description: Used in the Health Scoring lineage to correct for customers that transitioned from a Self-Managed subscription to Dedicated in the middle of the month
+- name: sheetload_team_health_data_source
+  description: This contains results from the Team Health Check Survey for people managers
+  columns:
+    - name: timestamp
+    - name: email_address
+    - name: question
+    - name: rating_description
+    - name: rating_value
+- name: sheetload_hostnames_to_domains_source
+  description: This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts. This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
+  columns:
+    - name: host_name
+    - name: company_domain
+    - name: cleaned_company_domain
+    - name: dim_crm_account_id
+- name: sheetload_crowdin_translation_contributions_source
+  description: The spreadsheet captures a range of translator activities from Crowdin, such as the number of translations submitted, votes cast, and approvals received. This data is intended to support the integration of Crowdin translators into GitLab’s broader community contributor ecosystem. By aligning their efforts with existing contribution tracking and reward mechanisms, we aim to recognize their valuable input, enhance cross-platform engagement, and encourage sustained participation across both translation and development communities. https://gitlab.com/gitlab-com/localization/localization-team/-/issues/242
+- name: sheetload_static_targets_web_direct_fy26_source
+  description: A static file with New Logo Web Direct Targets for FY26 - for use in the First Orders Dashboard.
+  columns:
+    - name: time_period
+    - name: fiscal_quarter_start_date
+    - name: geo
+    - name: sales_qualified_source_name
+    - name: segment
+    - name: target

@@ -56,7 +56,7 @@ This macro applies correct mapping to the deal_path field based on current busin
 
 
 {% docs integrated_budget_holder %}
-This macro applies correct mapping to the campaign budget_holder field based on current business terminology, it combines data from online and offline touchpoints. See issue https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/1473
+This macro applies correct mapping to the campaign budget_holder field based on current business terminology, it combines data from online and offline touchpoints. See issue https://gitlab.com/gitlab-com/marketing/marketing-strategy-performance/-/issues/1473 and this MR https://gitlab.com/gitlab-data/analytics/-/merge_requests/11520#note_2310568015 for mapping.
 {% enddocs %}
 
 
@@ -70,11 +70,27 @@ Standardizes the cleaning for task/event cleaning to strip out PII from the task
 {% enddocs %}
 
 
-{% docs mart_crm_opportunity_snapshot_fields %}
-This macro manages all the fields that need to be included in the opportunity snapshot marts (daily snapshot and 7th day weekly snapshot). This ensures parity between the two models at all times.
-fct_table parameter is required to determine the name of the fact table it should pull the fields from.
-{% enddocs %}
-
 {% docs bizible_touchpoint_offer_type %}
 This macro groups various attributes of Bizible Touchpoints into specific offer type groupings. 
+{% enddocs %}
+
+{% docs mart_arr_with_zero_dollar_charges_source %}
+This macro manages the source creation of the models mart_arr_with_zero_dollar_charges and mart_arr_weekly_with_zero_dollar_charges
+{% enddocs %}
+
+{% docs mart_arr_with_zero_dollar_charges_fields %}
+This macro manages all the fields that are to be included in the mrr marts (monthly and weekly). This ensures that any columns that are in mart_arr_with_zero_dollar_charges should be kept up to date in mart_arr_weekly_with_zero_dollar_charges as well.
+The fct_table parameter is required to determine the name of the fact table it should pull the fields from.
+{% enddocs %}
+
+{% docs integrated_campaign_type %}
+This maps the UTM values from campaign type from urls and to our SFDC Campaign Types.
+Online touchpoints are often linked to SFDC Campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Type from the URL.
+{% enddocs %}
+
+{% docs integrated_campaign_region %}
+This maps the UTM values from campaign region from urls and to our SFDC campaign region.
+Online touchpoints are often linked to SFDC campaigns with a type, but that type isn't already correct.
+This mapping perferms the Campaign Region from the URL.
 {% enddocs %}

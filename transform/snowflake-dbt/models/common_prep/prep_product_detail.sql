@@ -81,10 +81,8 @@ WITH zuora_product AS (
         ELSE FALSE
       END                                                                               AS is_oss_or_edu_rate_plan,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
+        WHEN zuora_product_rate_plan_charge.is_seat = FALSE 
+        OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%administration%'
         THEN FALSE
         ELSE TRUE
       END                                                                               AS is_licensed_user,
@@ -102,17 +100,22 @@ WITH zuora_product AS (
           '24x7 US Citizen Support - Monthly'
           )
         THEN FALSE
+        WHEN LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%duo%'
+        THEN FALSE
         ELSE is_licensed_user
       END                                                                               AS is_licensed_user_base_product,
       CASE
-        WHEN common_product_tier.product_tier_name = 'Storage' 
-            OR zuora_product_rate_plan.product_rate_plan_name LIKE '%EDU%'
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Administration%' 
-            OR product_rate_plan_charge_name LIKE 'Dedicated - Storage%'
-            OR product_rate_plan_charge_name = 'GitLab Dedicated for US Public Sector - Administration Fee [Small] - 1 Year'
-        THEN FALSE
-        ELSE TRUE
+        WHEN is_licensed_user = TRUE AND is_licensed_user_base_product = FALSE THEN TRUE
+        ELSE FALSE
+      END                                                                               AS is_licensed_user_add_on,
+      CASE
+         WHEN zuora_product_rate_plan_charge.is_seat = FALSE
+         OR is_oss_or_edu_rate_plan = TRUE 
+         OR LOWER(zuora_product_rate_plan_charge.product_rate_plan_charge_name) LIKE '%administration%' 
+            THEN FALSE
+            ELSE TRUE
       END                                                                               AS is_arpu,
+      zuora_product_rate_plan_charge.is_seat,
       MIN(zuora_product_rate_plan_charge_tier.price)                                    AS billing_list_price
     FROM zuora_product
     INNER JOIN sfdc_zuora_product 
@@ -133,7 +136,7 @@ WITH zuora_product AS (
     WHERE zuora_product.is_deleted = FALSE
       AND zuora_product_rate_plan_charge_tier.currency = 'USD'
       AND zuora_product_rate_plan_charge_tier.active = TRUE
-    {{ dbt_utils.group_by(n=23) }}
+    GROUP BY ALL
     ORDER BY 1, 3
 
 ), final AS (--add annualized billing list price
@@ -162,7 +165,30 @@ WITH zuora_product AS (
           OR LOWER(product_name)                    LIKE '%5 year%'
           THEN (billing_list_price/5)
         ELSE billing_list_price
-      END                                                                               AS annual_billing_list_price
+      END                                                                               AS annual_billing_list_price,
+      CASE
+        WHEN product_rate_plan_category ILIKE '%Enterprise Agile Planning%'
+          THEN 'Enterprise Agile Planning'
+        WHEN product_rate_plan_category ILIKE '%Duo Pro%'
+          THEN 'Duo Pro'
+        WHEN product_rate_plan_category ILIKE '%Duo Enterprise%'
+          THEN 'Duo Enterprise'
+        WHEN product_rate_plan_category ILIKE '%Duo with Amazon Q%'
+          THEN 'Duo with Amazon Q'
+        WHEN product_rate_plan_category ILIKE ANY (
+          '%Basic%',
+          '%Bronze%',
+          '%Starter%',
+          '%Silver%',
+          '%Premium%',
+          '%Ultimate%',
+          '%Dedicated%',
+          '%Standard%',
+          '%GitLab Enterprise Edition%'
+          )
+          THEN 'GitLab'
+        ELSE NULL
+      END                                                                             AS assignable_feature_set
     FROM joined
 
 )
@@ -172,5 +198,5 @@ WITH zuora_product AS (
     created_by="@ischweickartDD",
     updated_by="@michellecooper",
     created_date="2020-12-16",
-    updated_date="2024-09-20"
+    updated_date="2025-04-28"
 ) }}

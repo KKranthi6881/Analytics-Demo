@@ -38,8 +38,10 @@ sources:
       - name: cert_sales_funnel_dashboard_developer
       - name: clari_ai_projection
       - name: clari_export_forecast_net_iacv
+      - name: instance_classification_university_oss
       - name: communication_certificate
       - name: compensation_certificate
+      - name: crowdin_translation_contributions
       - name: data_team_capacity
       - name: days_sales_outstanding
       - name: days_to_close
@@ -56,6 +58,7 @@ sources:
       - name: fmm_kpi_targets
       - name: fy23_quota
       - name: fy25_account_geo_map
+      - name: fy_mgp_targets
       - name: ga360_customdimensions
       - name: gcp_active_cud
       - name: gitlab_contributing_organizations
@@ -78,6 +81,8 @@ sources:
       - name: job_roles_prior_to_2020_02
       - name: kpi_status
       - name: leading_organization_entry_dates
+      - name: lead_country_to_territory_mapping
+      - name: lead_to_country_code_mapping
       - name: linkedin_recruiter
       - name: location_factor_targets
       - name: manual_arr_true_up_allocation
@@ -108,7 +113,6 @@ sources:
       - name: sales_dev_targets_fy25
       - name: sales_training_completion_dates
       - name: sales_funnel_targets_matrix
-      - name: sales_funnel_partner_alliance_targets_matrix
       - name: sdr_bdr_metric_targets
       - name: territory_mapping
       - name: scalable_employment_values
@@ -138,3 +142,10 @@ sources:
       - name: zero_dollar_subscription_to_paid_subscription
       - name: license_md5_to_subscription_mapping
       - name: multiple_delivery_types_per_month_charge_ids
+      - name: team_health_data
+      - name: hostnames_to_domains
+        description: >
+          This sheetload is used to augment the algorithm reconciliation between Free Self-managed pings to CRM accounts.
+          This table is the result of using Claude's to infer on the company domains based on the Free Self-managed host_names.
+      - name: static_targets_web_direct_fy26
+

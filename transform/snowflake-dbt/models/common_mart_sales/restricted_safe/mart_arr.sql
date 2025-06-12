@@ -30,6 +30,11 @@ WITH dim_billing_account AS (
   SELECT *
   FROM {{ ref('dim_subscription') }}
 
+), dim_crm_opportunity AS (
+
+  SELECT *
+  FROM {{ ref('dim_crm_opportunity', v=2) }}
+
 ), fct_mrr AS (
 
   SELECT
@@ -109,6 +114,8 @@ WITH dim_billing_account AS (
       dim_subscription.subscription_sales_type                                        AS subscription_sales_type,
       dim_subscription.subscription_name                                              AS subscription_name,
       dim_subscription.subscription_name_slugify                                      AS subscription_name_slugify,
+      dim_subscription.dim_crm_opportunity_id                                         AS dim_crm_opportunity_id,
+      dim_subscription.dim_crm_opportunity_id_original                                AS dim_crm_opportunity_id_original,
       dim_subscription.oldest_subscription_in_cohort                                  AS oldest_subscription_in_cohort,
       dim_subscription.subscription_lineage                                           AS subscription_lineage,
       dim_subscription.subscription_cohort_month                                      AS subscription_cohort_month,
@@ -145,7 +152,9 @@ WITH dim_billing_account AS (
       dim_product_detail.product_rate_plan_name                                       AS product_rate_plan_name,
       dim_product_detail.is_licensed_user                                             AS is_licensed_user,
       dim_product_detail.is_licensed_user_base_product                                AS is_licensed_user_base_product,
+      dim_product_detail.is_licensed_user_add_on                                      AS is_licensed_user_add_on,
       dim_product_detail.is_arpu                                                      AS is_arpu,
+      dim_product_detail.is_oss_or_edu_rate_plan                                      AS is_oss_or_edu_rate_plan,
 
       --charge info
       fct_mrr.dim_charge_id,
@@ -156,10 +165,15 @@ WITH dim_billing_account AS (
       fct_mrr.unit_of_measure                                                         AS unit_of_measure,
       fct_mrr.mrr                                                                     AS mrr,
       fct_mrr.arr                                                                     AS arr,
-      fct_mrr.quantity                                                                AS quantity
+      fct_mrr.quantity                                                                AS quantity,
+
+      --opportunity information
+      dim_crm_opportunity.order_type
     FROM fct_mrr
     INNER JOIN dim_subscription
       ON dim_subscription.dim_subscription_id = fct_mrr.dim_subscription_id
+    LEFT JOIN dim_crm_opportunity
+      ON dim_crm_opportunity.dim_crm_opportunity_id = dim_subscription.dim_crm_opportunity_id
     INNER JOIN dim_product_detail
       ON dim_product_detail.dim_product_detail_id = fct_mrr.dim_product_detail_id
     INNER JOIN dim_billing_account
@@ -208,6 +222,11 @@ WITH dim_billing_account AS (
 
     SELECT
       cohort_diffs.*,
+      CASE
+        WHEN cohort_diffs.months_since_parent_account_cohort_start = 0 AND cohort_diffs.is_oss_or_edu_rate_plan = FALSE 
+          THEN TRUE
+        ELSE FALSE
+      END                                        AS is_landed_arr_first_order, 
       arr_band_calc
     FROM cohort_diffs
     LEFT JOIN parent_arr_band_calc
@@ -219,7 +238,8 @@ WITH dim_billing_account AS (
 {{ dbt_audit(
     cte_ref="final_table",
     created_by="@msendal",
-    updated_by="@chrissharp",
+    updated_by="@apiaseczna",
     created_date="2020-09-04",
-    updated_date="2024-12-17"
+    updated_date="2025-04-08"
 ) }}
+

@@ -57,9 +57,13 @@ SELECT
     WHEN department IN ('Quality', 'Platforms')
       THEN 'Internal Infrastructure'
     WHEN department = 'Infrastructure'
-      THEN 'Core Infrastructure'
+      THEN 'Infrastructure Platforms'
     WHEN department = 'Incubation Engineering'
-      THEN 'Expansion'
+      THEN 'Sec & Monetization'
+    WHEN department = 'Expansion'
+      THEN 'Sec & Monetization'      
+    WHEN department = 'Assigned Support Engineer'
+      THEN 'ASE'
     WHEN department = 'Product Management'
       THEN 'Product Leadership'
     WHEN department = 'Product Monetization'
@@ -78,12 +82,24 @@ SELECT
       THEN 'Enterprise Data'
     WHEN department = 'Community Relations'
       THEN 'Developer Relations'
+    WHEN department = 'Accounting'
+      THEN 'Accounting Operations'
+    WHEN department = 'Finance'
+      THEN 'FP&A'      
     ELSE department
   END AS modified_department,
   CASE
-    WHEN department IN ('Commercial Sales', 'Enterprise Sales')
-      THEN 'Y'
-      ELSE 'N'
+  WHEN modified_department IN ('Commercial Sales', 'Enterprise Sales', 'PubSec - FED', 'PubSec - SLED') 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Commercial' 
+    THEN 'Y'
+  WHEN modified_department ILIKE '%- Enterprise'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Direct Sales -%'
+    THEN 'Y'
+  WHEN modified_department ILIKE 'Global Digital -%'
+    THEN 'Y'
+  ELSE 'N'
   END AS is_quota_carrying,
   is_active,
   current_timestamp AS last_updated

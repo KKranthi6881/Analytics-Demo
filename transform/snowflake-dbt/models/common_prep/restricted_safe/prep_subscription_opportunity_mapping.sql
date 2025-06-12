@@ -294,11 +294,12 @@ WITH zuora_account_source AS (
     INNER JOIN invoice_item_amount ii
       ON dupes.dim_subscription_id = ii.dim_subscription_id
         AND dupes.invoice_number = ii.invoice_number
-    INNER JOIN {{ ref('dim_crm_opportunity') }} AS opp
-      ON ii.invoice_number = opp.invoice_number
-    INNER JOIN {{ ref('fct_crm_opportunity') }} AS fct_opp
-      ON opp.dim_crm_opportunity_id = fct_opp.dim_crm_opportunity_id
-    WHERE opp.stage_name <> '10-Duplicate'
+
+    INNER JOIN {{ ref('fct_crm_opportunity', v=2) }} AS fct_opp
+      ON ii.invoice_number = fct_opp.invoice_number
+    INNER JOIN {{ ref('dim_crm_opportunity', v=2) }} AS opp
+      ON fct_opp.dim_crm_opportunity_id = opp.dim_crm_opportunity_id
+    WHERE fct_opp.stage_name <> '10-Duplicate'
 
 ), multiple_opps_on_one_invoice_matches AS (
   

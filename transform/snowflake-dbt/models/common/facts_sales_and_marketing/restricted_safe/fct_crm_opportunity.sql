@@ -86,12 +86,13 @@
       {{ get_keyed_nulls('sfdc_opportunity.dim_crm_user_id') }}                                                                   AS dim_crm_user_id,
       {{ get_keyed_nulls('prep_crm_account.dim_crm_user_id') }}                                                                   AS dim_crm_account_user_id,
       {{ get_keyed_nulls('order_type.dim_order_type_id') }}                                                                       AS dim_order_type_id,
-      {{ get_keyed_nulls('order_type_current.dim_order_type_id') }}                                                                  AS dim_order_type_current_id,
+      {{ get_keyed_nulls('order_type_current.dim_order_type_id') }}                                                               AS dim_order_type_current_id,
       {{ get_keyed_nulls('dr_partner_engagement.dim_dr_partner_engagement_id') }}                                                 AS dim_dr_partner_engagement_id,
       {{ get_keyed_nulls('alliance_type.dim_alliance_type_id') }}                                                                 AS dim_alliance_type_id,
       {{ get_keyed_nulls('alliance_type_current.dim_alliance_type_id') }}                                                         AS dim_alliance_type_current_id,
       {{ get_keyed_nulls('channel_type.dim_channel_type_id') }}                                                                   AS dim_channel_type_id,
       {{ get_keyed_nulls('sales_qualified_source.dim_sales_qualified_source_id') }}                                               AS dim_sales_qualified_source_id,
+      sfdc_opportunity.dim_sales_qualified_source_id_simplified,
       {{ get_keyed_nulls('deal_path.dim_deal_path_id') }}                                                                         AS dim_deal_path_id,
       {{ get_keyed_nulls('crm_account_dimensions.dim_parent_sales_segment_id,sales_segment.dim_sales_segment_id') }}              AS dim_parent_sales_segment_id,
       crm_account_dimensions.dim_parent_sales_territory_id,
@@ -304,6 +305,7 @@
       sfdc_opportunity.booked_churned_contraction_net_arr,
       sfdc_opportunity.renewal_amount,
       sfdc_opportunity.total_contract_value,
+      sfdc_opportunity.professional_services_value,
       sfdc_opportunity.days_in_stage,
       sfdc_opportunity.calculated_age_in_days,
       sfdc_opportunity.days_since_last_activity,
@@ -323,6 +325,7 @@
       sfdc_opportunity.positive_open_net_arr,
       sfdc_opportunity.closed_deals,
       sfdc_opportunity.closed_net_arr,
+      sfdc_opportunity.number_of_sa_activity_tasks,
 
       -- PTC related fields
       sfdc_opportunity.ptc_predicted_arr,
@@ -367,7 +370,7 @@
 {{ dbt_audit(
     cte_ref="final_opportunities",
     created_by="@mcooperDD",
-    updated_by="@rkohnke",
+    updated_by="@chrissharp",
     created_date="2020-11-30",
-    updated_date="2024-05-23"
+    updated_date="2025-03-12"
 ) }}

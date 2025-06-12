@@ -69,6 +69,7 @@ WITH prep_amendment AS (
          THEN NULL
        ELSE subscription_opportunity_mapping.dim_crm_opportunity_id
     END                                                                             AS dim_crm_opportunity_id,
+    subscription.dim_crm_opportunity_id_original,
     subscription.dim_crm_opportunity_id_current_open_renewal,
     subscription.dim_crm_opportunity_id_closed_lost_renewal,
     {{ get_keyed_nulls('prep_amendment.dim_amendment_id') }}                        AS dim_amendment_id_subscription,
@@ -160,6 +161,7 @@ WITH prep_amendment AS (
       subscription.dim_billing_account_id_invoice_owner_account,
       subscription.dim_billing_account_id_creator_account,
       subscription.dim_crm_opportunity_id,
+      subscription.dim_crm_opportunity_id_original,
       subscription.dim_crm_opportunity_id_current_open_renewal,
       subscription.dim_crm_opportunity_id_closed_lost_renewal,
       subscription.dim_amendment_id_subscription,
@@ -243,7 +245,7 @@ WITH prep_amendment AS (
 {{ dbt_audit(
     cte_ref="final",
     created_by="@snalamaru",
-    updated_by="@mdrussell",
+    updated_by="@apiaseczna",
     created_date="2020-12-16",
-    updated_date="2024-11-05"
+    updated_date="2025-04-04"
 ) }}

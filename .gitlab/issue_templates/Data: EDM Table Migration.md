@@ -9,7 +9,7 @@ In order to cleanly migrate a table to the EDM format, we need to go through the
 
 * [ ] issue number:
 
-We need to create a table in common that follows the principles of our [Enterprise Dimension Model described here](https://about.gitlab.com/handbook/business-technology/data-team/platform/edw/)
+We need to create a table in common that follows the principles of our [Enterprise Dimension Model described here](https://handbook.gitlab.com/handbook/enterprise-data/platform/edw/)
 
 ### Removing references in SiSense
 

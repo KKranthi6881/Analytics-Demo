@@ -13,6 +13,7 @@ from google.cloud.storage.bucket import Bucket
 from gitlabdata.orchestration_utils import (
     snowflake_engine_factory,
     query_executor,
+    execute_query_str,
 )
 
 LOAD_DAY = os.environ["LOAD_DAY"]
@@ -110,9 +111,9 @@ def table_truncate_to_daily_load(
     engine = snowflake_engine_factory(conn_dict or env, "LOADER", schema)
     try:
         connection = engine.connect()
-        connection.execute(begin_work)
-        results = connection.execute(truncate_table).fetchall()
-        connection.execute(end_work)
+        execute_query_str(connection, begin_work)
+        results = execute_query_str(connection, truncate_table).fetchall()
+        execute_query_str(connection, end_work)
     finally:
         connection.close()
         engine.dispose()

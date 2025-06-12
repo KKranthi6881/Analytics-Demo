@@ -1,3 +1,7 @@
+{{ config(
+    tags=["six_hourly"]
+) }}
+
 WITH source AS (
 
     SELECT *
@@ -45,6 +49,7 @@ WITH source AS (
       source.time_to_first_response,
       source.next_steps,
       source.next_steps_date,
+      source.next_steps_history,
       source.is_deleted,
       source.primary_deal_registration,
       source.case_close_reason,

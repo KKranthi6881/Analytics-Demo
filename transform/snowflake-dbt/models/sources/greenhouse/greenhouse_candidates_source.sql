@@ -8,12 +8,10 @@ WITH source as (
     SELECT
             --keys
             id::NUMBER              AS candidate_id,
-            recruiter_id::NUMBER    AS candidate_recruiter_id,
-            coordinator_id::NUMBER  AS candidate_coordinator_id,
-
+            first_name::varchar     AS candidate_first_name,
+            last_name::varchar      AS candidate_last_name,
+            preferred_name::varchar AS candidate_preferred_name,
             --info
-            recruiter::varchar      AS candidate_recruiter,
-            coordinator::varchar    AS candidate_coordinator,
             company::varchar        AS candidate_company,
             title::varchar          AS candidate_title,
             created_at::timestamp   AS candidate_created_at,

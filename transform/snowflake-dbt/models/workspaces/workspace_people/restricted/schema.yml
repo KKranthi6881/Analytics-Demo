@@ -165,6 +165,8 @@ models:
       - name: sent_at
       - name: resolved_at
       - name: updated_at
+      - name: candidate_country
+      - name: candidate_region
   - name: wk_talent_acquisition_requisition_opening
     columns: 
       - name: job_opening_id
@@ -199,7 +201,6 @@ models:
       - name: job_closed_at
       - name: job_updated_at
       - name: hiring_plan
-      - name: requisition_title
       - name: employment_type
       - name: job_grade
       - name: quota_coverage_type
@@ -252,6 +253,10 @@ models:
       - name: job_post_id
       - name: applied_at
       - name: application_status
+      - name: application_recruiter,
+      - name: application_recruiter_id,
+      - name: application_coordinator,
+      - name: application_coordinator_id,  
       - name: source_name
       - name: source_type
       - name: prospect
@@ -271,12 +276,7 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
-      - name: candidate_recruiter_id
-      - name: candidate_coordinator_id
-      - name: candidate_recruiter
-      - name: recruiter_id
-      - name: coordinator_id
-      - name: canddidate_coordinator
+      - name: candidate_preferred_name
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at
@@ -321,4 +321,48 @@ models:
       - name: cost_center
       - name: office_id
       - name: office_name
+  - name: sheetload_team_health_data
+    columns:
+      - name: timestamp
+      - name: email_address
+      - name: question
+      - name: rating_description
+      - name: rating_value
+  - name: wk_talent_acquisition_offices
+    description: Talent acquisition offices model that provides a hierarchical view of Greenhouse offices
+      associated with job postings.
+    columns:
+      - name: job_id
+        description: Unique identifier for the job posting from Greenhouse. Includes all jobs regardless of whether they have office assignments.
+      - name: office_id
+        description: Unique identifier for the office from Greenhouse. Will be NULL for jobs that have no office assignments.
+      - name: office_name
+        description: Name of the office as defined in Greenhouse
+      - name: office_hierarchy_level
+        description: The hierarchical level of this office within the organization structure.
+          Level 1 represents top-level offices (no parent), with subsequent levels representing
+          deeper nested offices. Limited to maximum 3 levels.
+        tests:
+          - accepted_values:
+              values: [1, 2, 3]
+      - name: office_parent_id
+        description: Identifier of the parent office in the hierarchy. NULL for top-level offices.
+      - name: office_created_at
+        description: Timestamp when the office record was created in Greenhouse
+      - name: office_updated_at
+        description: Timestamp when the office record was last updated in Greenhouse
+      - name: lvl_1_office_name
+        description: Name of the level 1 (top-level) office in the hierarchy
+      - name: lvl_1_office_id
+        description: Identifier of the level 1 (top-level) office in the hierarchy
+      - name: lvl_2_office_name
+        description: Name of the level 2 office in the hierarchy 
+      - name: lvl_2_office_id
+        description: Identifier of the level 2 office in the hierarchy 
+      - name: lvl_3_office_name
+        description: Name of the level 3 office in the hierarchy 
+      - name: lvl_3_office_id
+        description: Identifier of the level 3 office in the hierarchy 
+
+
       

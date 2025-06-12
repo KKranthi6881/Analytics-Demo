@@ -27,9 +27,13 @@ models:
         - name: event_id
         - name: rejection_reason_id
         - name: converted_prospect_application_id
+        - name: application_recruiter_id
+        - name: application_coordinator_id
         - name: application_status
           data_tests:
             - not_null
+        - name: application_recruiter
+        - name: application_coordinator
         - name: prospect
         - name: pipeline_percent
         - name: migrated
@@ -306,10 +310,12 @@ models:
           data_tests:
             - not_null
             - unique
-        - name: candidate_recruiter_id
-        - name: candidate_coordinator_id
-        - name: candidate_recruiter
-        - name: candidate_coordinator
+        - name: candidate_preferred_name
+          description: The candidate's preferred name, if different from their legal name
+        - name: candidate_first_name
+          description: The candidate's first name
+        - name: candidate_last_name
+          description: The candidate's last name
         - name: candidate_company
         - name: candidate_title
         - name: candidate_created_at
@@ -494,7 +500,6 @@ models:
         - dbt_utils.unique_combination_of_columns:
             combination_of_columns:
               - job_post_id
-              - job_post_location
       columns:
         - name: job_post_id
           data_tests:
@@ -510,9 +515,6 @@ models:
           data_tests:
             - not_null
         - name: job_post_language
-          data_tests:
-            - not_null
-        - name: job_post_location
           data_tests:
             - not_null
         - name: job_post_created_at
@@ -1059,3 +1061,23 @@ models:
     - name: greenhouse_survey_builder_answers_source
     - name: greenhouse_survey_builder_surveys_source
     - name: greenhouse_delivered_candidate_surveys_source
+    - name: greenhouse_job_post_locations_source
+      description: Source model for Greenhouse job post locations data
+      columns:
+        - name: job_post_location_id
+          description: Unique identifier for the job post location
+          tests:
+            - not_null
+            - unique
+        - name: job_post_location
+          description: Name of the location where the job is posted
+        - name: input_type
+          description: Type of location input (e.g., Free text, User defined list)
+        - name: job_post_id
+          description: Foreign key to the job post model
+        - name: organization_id
+          description: Identifier for the organization within Greenhouse
+        - name: job_post_location_created_at
+          description: Timestamp when the job post location was created in Greenhouse
+        - name: job_post_location_updated_at
+          description: Timestamp when the job post location was last updated in Greenhouse

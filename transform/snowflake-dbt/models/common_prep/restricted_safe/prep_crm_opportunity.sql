@@ -1,1476 +1,1292 @@
 {{ config(
     tags=["six_hourly"],
     materialized="incremental",
-    unique_key="primary_key",
+    unique_key="crm_opportunity_snapshot_id",
     on_schema_change="sync_all_columns"
 ) }}
 
 {{ simple_cte([
     ('net_iacv_to_net_arr_ratio', 'net_iacv_to_net_arr_ratio'),
     ('dim_date', 'dim_date'),
-    ('sfdc_opportunity_stage_source', 'sfdc_opportunity_stage_source'),
-    ('sfdc_opportunity_source', 'sfdc_opportunity_source'),
-    ('sfdc_opportunity_snapshots_source','sfdc_opportunity_snapshots_source'),
     ('sfdc_opportunity_stage', 'sfdc_opportunity_stage_source'),
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
-    ('sfdc_account_snapshots_source','sfdc_account_snapshots_source')
-]) }}
+    ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
+    ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
+    ('base_opportunity_hierarchy_sk_override_fy26', 'base_opportunity_hierarchy_sk_override_fy26')
+]) }},
 
-, first_contact  AS (
+sfdc_opportunity AS (
 
-    SELECT
-      opportunity_id,                                                             -- opportunity_id
-      contact_id                                                                  AS sfdc_contact_id,
-      {{ dbt_utils.generate_surrogate_key(['contact_id']) }}                      AS dim_crm_person_id,
-      ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC)   AS row_num
-    FROM {{ ref('sfdc_opportunity_contact_role_source')}}
+  SELECT *
+  FROM {{ ref('prep_crm_opportunity_daily') }}
+  {% if is_incremental() %}
+    WHERE 
+      -- First run in a new day: Get all data since the last successful run, 
+      -- including the last successful run's data to update the is_live flag.
+      (
+        CURRENT_DATE() > (SELECT MAX(snapshot_date) FROM {{ this }})
+        AND snapshot_date >= (SELECT MAX(snapshot_date) FROM {{ this }})
+      )
+      -- Subsequent runs on the same day: Only get new/updated records since the last run.
+      OR dbt_valid_from > (SELECT MAX(dbt_valid_from) FROM {{ this }})
+  {% endif %}
 
-), account_history_final AS (
- 
+),
+
+base AS (
+
   SELECT
-    account_id_18 AS dim_crm_account_id,
-    owner_id AS dim_crm_user_id,
-    ultimate_parent_id AS dim_crm_parent_account_id,
+    sfdc_opportunity.*,
+    sfdc_account_snapshot.dim_crm_user_id        AS dim_crm_account_user_id,
+    sfdc_account_snapshot.parent_crm_account_geo,
+    sfdc_account_snapshot.crm_account_owner_sales_segment,
+    sfdc_account_snapshot.crm_account_owner_geo,
+    sfdc_account_snapshot.crm_account_owner_region,
+    sfdc_account_snapshot.crm_account_owner_area,
+    sfdc_account_snapshot.crm_account_owner_sales_segment_geo_region_area,
+    account_owner.dim_crm_user_hierarchy_sk      AS dim_crm_user_hierarchy_account_user_sk,
+    account_owner.user_role_name                 AS crm_account_owner_role,
+    account_owner.user_role_level_1              AS crm_account_owner_role_level_1,
+    account_owner.user_role_level_2              AS crm_account_owner_role_level_2,
+    account_owner.user_role_level_3              AS crm_account_owner_role_level_3,
+    account_owner.user_role_level_4              AS crm_account_owner_role_level_4,
+    account_owner.user_role_level_5              AS crm_account_owner_role_level_5,
+    account_owner.title                          AS crm_account_owner_title,
+    fulfillment_partner.crm_account_name         AS fulfillment_partner_account_name,
+    fulfillment_partner.partner_track            AS fulfillment_partner_partner_track,
+    partner_account.crm_account_name             AS partner_account_account_name,
+    partner_account.partner_track                AS partner_account_partner_track,
+    sfdc_account_snapshot.is_jihu_account,
+    sfdc_account_snapshot.dim_parent_crm_account_id,
+    CASE
+      WHEN sfdc_opportunity.user_segment_stamped IS NULL
+        OR is_open = 1
+        THEN sfdc_account_snapshot.crm_account_owner_sales_segment
+      ELSE sfdc_opportunity.user_segment_stamped
+    END                                          AS opportunity_owner_user_segment,
+    sfdc_user_snapshot.user_role_name            AS opportunity_owner_role,
+    sfdc_user_snapshot.user_role_level_1         AS crm_opp_owner_role_level_1,
+    sfdc_user_snapshot.user_role_level_2         AS crm_opp_owner_role_level_2,
+    sfdc_user_snapshot.user_role_level_3         AS crm_opp_owner_role_level_3,
+    sfdc_user_snapshot.user_role_level_4         AS crm_opp_owner_role_level_4,
+    sfdc_user_snapshot.user_role_level_5         AS crm_opp_owner_role_level_5,
+    sfdc_user_snapshot.title                     AS opportunity_owner_title,
+    sfdc_account_snapshot.crm_account_owner_role AS opportunity_account_owner_role
+  FROM sfdc_opportunity
+  LEFT JOIN sfdc_account_snapshot
+    ON sfdc_opportunity.dim_crm_account_id = sfdc_account_snapshot.dim_crm_account_id
+      AND sfdc_opportunity.snapshot_id = sfdc_account_snapshot.snapshot_id
+  LEFT JOIN sfdc_account_snapshot AS fulfillment_partner
+    ON fulfillment_partner = fulfillment_partner.dim_crm_account_id
+      AND sfdc_opportunity.snapshot_id = fulfillment_partner.snapshot_id
+  LEFT JOIN sfdc_account_snapshot AS partner_account
+    ON sfdc_opportunity.partner_account = partner_account.dim_crm_account_id
+      AND sfdc_opportunity.snapshot_id = partner_account.snapshot_id
+  LEFT JOIN sfdc_user_snapshot
+    ON sfdc_opportunity.dim_crm_user_id = sfdc_user_snapshot.dim_crm_user_id
+      AND sfdc_opportunity.snapshot_id = sfdc_user_snapshot.snapshot_id
+  LEFT JOIN sfdc_user_snapshot AS account_owner
+    ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
+      AND sfdc_opportunity.snapshot_id = account_owner.snapshot_id
+
+),
+
+first_contact AS (
+
+  SELECT
+    opportunity_id,                                                             -- opportunity_id
+    contact_id                 AS sfdc_contact_id,
+    {{ dbt_utils.generate_surrogate_key(['contact_id']) }} AS dim_crm_person_id
+  FROM {{ ref('sfdc_opportunity_contact_role_source') }}
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY opportunity_id ORDER BY created_date ASC) = 1
+
+),
+
+account_history_final AS (
+
+  SELECT
+    account_id_18                     AS dim_crm_account_id,
+    owner_id                          AS dim_crm_user_id,
+    ultimate_parent_id                AS dim_crm_parent_account_id,
     abm_tier_1_date,
     abm_tier_2_date,
     abm_tier,
-    MIN(dbt_valid_from)::DATE AS valid_from,
-    MAX(dbt_valid_to)::DATE AS valid_to
+    CAST(MIN(dbt_valid_from) AS DATE) AS valid_from,
+    CAST(MAX(dbt_valid_to) AS DATE)   AS valid_to
   FROM sfdc_account_snapshots_source
   WHERE abm_tier_1_date >= '2022-02-01'
     OR abm_tier_2_date >= '2022-02-01'
-  {{dbt_utils.group_by(n=6)}}
+  {{ dbt_utils.group_by(n=6) }}
 
-), attribution_touchpoints AS (
+),
 
-    SELECT *
-    FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
-    WHERE is_deleted = 'FALSE'
+attribution_touchpoints AS (
 
-), linear_attribution_base AS ( --the number of attribution touches a given opp has in total
-    --linear attribution IACV of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
-    SELECT
-     opportunity_id                                         AS dim_crm_opportunity_id,
-     COUNT(DISTINCT attribution_touchpoints.touchpoint_id)  AS count_crm_attribution_touchpoints
-    FROM  attribution_touchpoints
-    GROUP BY 1
+  SELECT *
+  FROM {{ ref('sfdc_bizible_attribution_touchpoint_source') }}
+  WHERE is_deleted = 'FALSE'
 
-), campaigns_per_opp as (
+),
 
-    SELECT
-      opportunity_id                                        AS dim_crm_opportunity_id,
-      COUNT(DISTINCT attribution_touchpoints.campaign_id)   AS count_campaigns
-    FROM attribution_touchpoints
-    GROUP BY 1
+opportunity_attribution_metrics AS (
 
-), snapshot_dates AS (
-
-    SELECT *
-    FROM dim_date
-    WHERE date_actual::DATE >= '2020-02-01' -- Restricting snapshot model to only have data from this date forward. More information https://gitlab.com/gitlab-data/analytics/-/issues/14418#note_1134521216
-      AND date_actual < CURRENT_DATE
-
-    {% if is_incremental() %}
-
-      AND date_actual > (SELECT MAX(snapshot_date) FROM {{ this }} WHERE is_live = 0)
-
-    {% endif %}
-
-), live_date AS (
-
-    SELECT *
-    FROM dim_date
-    WHERE date_actual = CURRENT_DATE
-
-), sfdc_account_snapshot AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_account_daily_snapshot') }}
-
-), sfdc_user_snapshot AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_user_daily_snapshot') }}
-
-), sfdc_account AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_account') }}
-
-), sfdc_user AS (
-
-    SELECT *
-    FROM {{ ref('prep_crm_user') }}
-
-), sfdc_opportunity_snapshot AS (
-
-    SELECT
-      sfdc_opportunity_snapshots_source.account_id                                                                  AS dim_crm_account_id,
-      sfdc_opportunity_snapshots_source.opportunity_id                                                              AS dim_crm_opportunity_id,
-      sfdc_opportunity_snapshots_source.owner_id                                                                    AS dim_crm_user_id,
-      sfdc_account_snapshot.dim_crm_user_id                                                                         AS dim_crm_account_user_id,
-      sfdc_opportunity_snapshots_source.parent_opportunity_id                                                       AS dim_parent_crm_opportunity_id,
-      sfdc_opportunity_snapshots_source.order_type_stamped                                                          AS order_type,
-      sfdc_opportunity_snapshots_source.opportunity_term                                                            AS opportunity_term_base,
-      {{ sales_qualified_source_cleaning('sfdc_opportunity_snapshots_source.sales_qualified_source') }}             AS sales_qualified_source,
-      sfdc_opportunity_snapshots_source.user_segment_stamped                                                        AS crm_opp_owner_sales_segment_stamped,
-      sfdc_opportunity_snapshots_source.user_geo_stamped                                                            AS crm_opp_owner_geo_stamped,
-      sfdc_opportunity_snapshots_source.user_region_stamped                                                         AS crm_opp_owner_region_stamped,
-      sfdc_opportunity_snapshots_source.user_area_stamped                                                           AS crm_opp_owner_area_stamped,
-      sfdc_opportunity_snapshots_source.user_segment_geo_region_area_stamped                                        AS crm_opp_owner_sales_segment_geo_region_area_stamped,
-      sfdc_opportunity_snapshots_source.user_business_unit_stamped                                                  AS crm_opp_owner_business_unit_stamped,
-      sfdc_opportunity_snapshots_source.created_date::DATE                                                          AS created_date,
-      sfdc_opportunity_snapshots_source.sales_accepted_date::DATE                                                   AS sales_accepted_date,
-      sfdc_opportunity_snapshots_source.close_date::DATE                                                            AS close_date,
-      sfdc_opportunity_snapshots_source.net_arr                                                                     AS raw_net_arr,
-      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity_snapshots_source.opportunity_id','snapshot_dates.date_id'])}}   AS crm_opportunity_snapshot_id,
-      snapshot_dates.date_id                                                                                        AS snapshot_id,
-      snapshot_dates.date_actual                                                                                    AS snapshot_date,
-      snapshot_dates.first_day_of_month                                                                             AS snapshot_month,
-      snapshot_dates.fiscal_year                                                                                    AS snapshot_fiscal_year,
-      snapshot_dates.fiscal_quarter_name_fy                                                                         AS snapshot_fiscal_quarter_name,
-      snapshot_dates.first_day_of_fiscal_quarter                                                                    AS snapshot_fiscal_quarter_date,
-      snapshot_dates.day_of_fiscal_quarter_normalised                                                               AS snapshot_day_of_fiscal_quarter_normalised,
-      snapshot_dates.day_of_fiscal_year_normalised                                                                  AS snapshot_day_of_fiscal_year_normalised,
-      snapshot_dates.last_day_of_fiscal_quarter                                                                     AS snapshot_last_day_of_fiscal_quarter,
-      sfdc_account_snapshot.parent_crm_account_geo,
-      sfdc_account_snapshot.crm_account_owner_sales_segment,
-      sfdc_account_snapshot.crm_account_owner_geo,
-      sfdc_account_snapshot.crm_account_owner_region,
-      sfdc_account_snapshot.crm_account_owner_area,
-      sfdc_account_snapshot.crm_account_owner_sales_segment_geo_region_area,
-      account_owner.dim_crm_user_hierarchy_sk                                                                       AS dim_crm_user_hierarchy_account_user_sk,
-      account_owner.user_role_name                                                                                  AS crm_account_owner_role,
-      account_owner.user_role_level_1                                                                               AS crm_account_owner_role_level_1,
-      account_owner.user_role_level_2                                                                               AS crm_account_owner_role_level_2,
-      account_owner.user_role_level_3                                                                               AS crm_account_owner_role_level_3,
-      account_owner.user_role_level_4                                                                               AS crm_account_owner_role_level_4,
-      account_owner.user_role_level_5                                                                               AS crm_account_owner_role_level_5,
-      account_owner.title                                                                                           AS crm_account_owner_title,
-      fulfillment_partner.crm_account_name AS fulfillment_partner_account_name,
-      fulfillment_partner.partner_track AS fulfillment_partner_partner_track,
-      partner_account.crm_account_name AS partner_account_account_name,
-      partner_account.partner_track AS partner_account_partner_track,
-      sfdc_account_snapshot.is_jihu_account,
-      sfdc_account_snapshot.dim_parent_crm_account_id,
-      CASE
-        WHEN sfdc_opportunity_snapshots_source.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
-                                                              'Closed Won', '10-Duplicate')
-            THEN 0
-        ELSE 1
-      END                                                                                                         AS is_open,
-      CASE
-        WHEN sfdc_opportunity_snapshots_source.user_segment_stamped IS NULL
-          OR is_open = 1
-          THEN sfdc_account_snapshot.crm_account_owner_sales_segment
-        ELSE sfdc_opportunity_snapshots_source.user_segment_stamped
-      END                                                                                                         AS opportunity_owner_user_segment,
-      sfdc_user_snapshot.user_role_name                                                                           AS opportunity_owner_role,
-      sfdc_user_snapshot.user_role_level_1                                                                        AS crm_opp_owner_role_level_1,
-      sfdc_user_snapshot.user_role_level_2                                                                        AS crm_opp_owner_role_level_2,
-      sfdc_user_snapshot.user_role_level_3                                                                        AS crm_opp_owner_role_level_3,
-      sfdc_user_snapshot.user_role_level_4                                                                        AS crm_opp_owner_role_level_4,
-      sfdc_user_snapshot.user_role_level_5                                                                        AS crm_opp_owner_role_level_5,
-      sfdc_user_snapshot.title                                                                                    AS opportunity_owner_title,
-      sfdc_account_snapshot.crm_account_owner_role                                                                AS opportunity_account_owner_role,
-      {{ dbt_utils.star(from=ref('sfdc_opportunity_snapshots_source'), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED",
-                                                                               "IS_WON", "ORDER_TYPE", "OPPORTUNITY_TERM", "SALES_QUALIFIED_SOURCE", 
-                                                                               "DBT_UPDATED_AT", "CREATED_DATE", "SALES_ACCEPTED_DATE", "CLOSE_DATE", 
-                                                                               "NET_ARR", "DEAL_SIZE"],relation_alias="sfdc_opportunity_snapshots_source")}},
-      0 AS is_live
-    FROM sfdc_opportunity_snapshots_source
-    INNER JOIN snapshot_dates
-      ON sfdc_opportunity_snapshots_source.dbt_valid_from::DATE <= snapshot_dates.date_actual
-        AND (sfdc_opportunity_snapshots_source.dbt_valid_to::DATE > snapshot_dates.date_actual OR sfdc_opportunity_snapshots_source.dbt_valid_to IS NULL)
-    LEFT JOIN sfdc_account_snapshot AS fulfillment_partner
-      ON sfdc_opportunity_snapshots_source.fulfillment_partner = fulfillment_partner.dim_crm_account_id
-        AND snapshot_dates.date_id = fulfillment_partner.snapshot_id
-    LEFT JOIN sfdc_account_snapshot AS partner_account
-      ON sfdc_opportunity_snapshots_source.partner_account = partner_account.dim_crm_account_id
-        AND snapshot_dates.date_id = partner_account.snapshot_id
-    LEFT JOIN sfdc_account_snapshot
-      ON sfdc_opportunity_snapshots_source.account_id = sfdc_account_snapshot.dim_crm_account_id
-        AND snapshot_dates.date_id = sfdc_account_snapshot.snapshot_id
-    LEFT JOIN sfdc_user_snapshot
-      ON sfdc_opportunity_snapshots_source.owner_id = sfdc_user_snapshot.dim_crm_user_id
-        AND snapshot_dates.date_id = sfdc_user_snapshot.snapshot_id
-    LEFT JOIN sfdc_user_snapshot AS account_owner
-      ON sfdc_account_snapshot.dim_crm_user_id = account_owner.dim_crm_user_id
-        AND snapshot_dates.date_id = account_owner.snapshot_id
-    WHERE sfdc_opportunity_snapshots_source.account_id IS NOT NULL
-      AND sfdc_opportunity_snapshots_source.is_deleted = FALSE
-
-), sfdc_opportunity_live AS (
-
-    SELECT
-      sfdc_opportunity_source.account_id                                                                    AS dim_crm_account_id,
-      sfdc_opportunity_source.opportunity_id                                                                AS dim_crm_opportunity_id,
-      sfdc_opportunity_source.owner_id                                                                      AS dim_crm_user_id,
-      sfdc_account.dim_crm_user_id                                                                          AS dim_crm_account_user_id,
-      sfdc_opportunity_source.parent_opportunity_id                                                         AS dim_parent_crm_opportunity_id,
-      sfdc_opportunity_source.order_type_stamped                                                            AS order_type,
-      sfdc_opportunity_source.opportunity_term                                                              AS opportunity_term_base,
-      {{ sales_qualified_source_cleaning('sfdc_opportunity_source.sales_qualified_source') }}               AS sales_qualified_source,
-      sfdc_opportunity_source.user_segment_stamped                                                          AS crm_opp_owner_sales_segment_stamped,
-      sfdc_opportunity_source.user_geo_stamped                                                              AS crm_opp_owner_geo_stamped,
-      sfdc_opportunity_source.user_region_stamped                                                           AS crm_opp_owner_region_stamped,
-      sfdc_opportunity_source.user_area_stamped                                                             AS crm_opp_owner_area_stamped,
-      sfdc_opportunity_source.user_segment_geo_region_area_stamped                                          AS crm_opp_owner_sales_segment_geo_region_area_stamped,
-      sfdc_opportunity_source.user_business_unit_stamped                                                    AS crm_opp_owner_business_unit_stamped,
-      sfdc_opportunity_source.created_date::DATE                                                            AS created_date,
-      sfdc_opportunity_source.sales_accepted_date::DATE                                                     AS sales_accepted_date,
-      sfdc_opportunity_source.close_date::DATE                                                              AS close_date,
-      sfdc_opportunity_source.net_arr                                                                       AS raw_net_arr,
-      {{ dbt_utils.generate_surrogate_key(['sfdc_opportunity_source.opportunity_id',"'99991231'"])}}        AS crm_opportunity_snapshot_id,
-      '99991231'                                                                                            AS snapshot_id,
-      live_date.date_actual                                                                                 AS snapshot_date,
-      live_date.first_day_of_month                                                                          AS snapshot_month,
-      live_date.fiscal_year                                                                                 AS snapshot_fiscal_year,
-      live_date.fiscal_quarter_name_fy                                                                      AS snapshot_fiscal_quarter_name,
-      live_date.first_day_of_fiscal_quarter                                                                 AS snapshot_fiscal_quarter_date,
-      live_date.day_of_fiscal_quarter_normalised                                                            AS snapshot_day_of_fiscal_quarter_normalised,
-      live_date.day_of_fiscal_year_normalised                                                               AS snapshot_day_of_fiscal_year_normalised,
-      live_date.last_day_of_fiscal_quarter                                                                  AS snapshot_last_day_of_fiscal_quarter,
-      sfdc_account.parent_crm_account_geo                                                                   AS parent_crm_account_geo,
-      account_owner.dim_crm_user_hierarchy_sk                                                               AS dim_crm_user_hierarchy_account_user_sk,
-      account_owner.crm_user_sales_segment                                                                  AS crm_account_owner_sales_segment,
-      account_owner.crm_user_geo                                                                            AS crm_account_owner_geo,
-      account_owner.crm_user_region                                                                         AS crm_account_owner_region,
-      account_owner.crm_user_area                                                                           AS crm_account_owner_area,
-      account_owner.crm_user_sales_segment_geo_region_area                                                  AS crm_account_owner_sales_segment_geo_region_area,
-      account_owner.user_role_name                                                                          AS crm_account_owner_role,
-      account_owner.user_role_level_1                                                                       AS crm_account_owner_role_level_1,
-      account_owner.user_role_level_2                                                                       AS crm_account_owner_role_level_2,
-      account_owner.user_role_level_3                                                                       AS crm_account_owner_role_level_3,
-      account_owner.user_role_level_4                                                                       AS crm_account_owner_role_level_4,
-      account_owner.user_role_level_5                                                                       AS crm_account_owner_role_level_5,
-      account_owner.title                                                                                   AS crm_account_owner_title,
-      fulfillment_partner.crm_account_name                                                                  AS fulfillment_partner_account_name,
-      fulfillment_partner.partner_track                                                                     AS fulfillment_partner_partner_track,
-      partner_account.crm_account_name                                                                      AS partner_account_account_name,
-      partner_account.partner_track                                                                         AS partner_account_partner_track,
-      sfdc_account.is_jihu_account,
-      sfdc_account.dim_parent_crm_account_id                                                                AS dim_parent_crm_account_id,
-      CASE
-        WHEN sfdc_opportunity_source.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 
-                                                    'Closed Won', '10-Duplicate')
-            THEN 0
-        ELSE 1
-      END                                                                                                   AS is_open,
-      CASE
-        WHEN sfdc_opportunity_source.user_segment_stamped IS NULL
-          OR is_open = 1
-          THEN account_owner.crm_user_sales_segment
-        ELSE sfdc_opportunity_source.user_segment_stamped
-      END                                                                                                   AS opportunity_owner_user_segment,
-      opportunity_owner.user_role_name                                                                      AS opportunity_owner_role,
-      opportunity_owner.user_role_level_1                                                                   AS crm_opp_owner_role_level_1,
-      opportunity_owner.user_role_level_2                                                                   AS crm_opp_owner_role_level_2,
-      opportunity_owner.user_role_level_3                                                                   AS crm_opp_owner_role_level_3,
-      opportunity_owner.user_role_level_4                                                                   AS crm_opp_owner_role_level_4,
-      opportunity_owner.user_role_level_5                                                                   AS crm_opp_owner_role_level_5,
-      opportunity_owner.title                                                                               AS opportunity_owner_title,
-      sfdc_account.crm_account_owner_role                                                                   AS opportunity_account_owner_role,
-      {{ dbt_utils.star(from=ref('sfdc_opportunity_source'), except=["ACCOUNT_ID", "OPPORTUNITY_ID", "OWNER_ID", "PARENT_OPPORTUNITY_ID", "ORDER_TYPE_STAMPED", "IS_WON", 
-                                                                     "ORDER_TYPE", "OPPORTUNITY_TERM","SALES_QUALIFIED_SOURCE", "DBT_UPDATED_AT", 
-                                                                     "CREATED_DATE", "SALES_ACCEPTED_DATE", "CLOSE_DATE", "NET_ARR", "DEAL_SIZE"],relation_alias="sfdc_opportunity_source")}},
-      NULL                                                                                                  AS dbt_scd_id,
-      CURRENT_DATE()                                                                                        AS dbt_valid_from,
-      CURRENT_DATE()                                                                                        AS dbt_valid_to,
-      1                                                                                                     AS is_live
-    FROM sfdc_opportunity_source
-    LEFT JOIN live_date
-      ON CURRENT_DATE() = live_date.date_actual
-    LEFT JOIN sfdc_account AS fulfillment_partner
-      ON sfdc_opportunity_source.fulfillment_partner = fulfillment_partner.dim_crm_account_id
-    LEFT JOIN sfdc_account AS partner_account
-      ON sfdc_opportunity_source.partner_account = partner_account.dim_crm_account_id
-    LEFT JOIN sfdc_account
-      ON sfdc_opportunity_source.account_id= sfdc_account.dim_crm_account_id
-    LEFT JOIN sfdc_user AS account_owner
-      ON sfdc_account.dim_crm_user_id = account_owner.dim_crm_user_id
-    LEFT JOIN sfdc_user AS opportunity_owner
-      ON sfdc_opportunity_source.owner_id = opportunity_owner.dim_crm_user_id
-    WHERE sfdc_opportunity_source.account_id IS NOT NULL
-      AND sfdc_opportunity_source.is_deleted = FALSE
-
-), sfdc_opportunity AS (
-
-    SELECT *
-    FROM sfdc_opportunity_snapshot
-
-    UNION ALL 
-
-    SELECT * 
-    FROM sfdc_opportunity_live
-
-), sfdc_zqu_quote_source AS (
-
-    SELECT *
-    FROM {{ ref('sfdc_zqu_quote_source') }}
-    WHERE is_deleted = FALSE
-
-), quote AS (
-
-    SELECT DISTINCT
-      sfdc_zqu_quote_source.zqu__opportunity                AS dim_crm_opportunity_id,
-      sfdc_zqu_quote_source.zqu_quote_id                    AS dim_quote_id,
-      sfdc_zqu_quote_source.zqu__start_date::DATE           AS quote_start_date,
-      (ROW_NUMBER() OVER (PARTITION BY sfdc_zqu_quote_source.zqu__opportunity ORDER BY sfdc_zqu_quote_source.created_date DESC))
-                                                            AS record_number
-    FROM sfdc_zqu_quote_source
-    INNER JOIN sfdc_opportunity
-      ON sfdc_zqu_quote_source.zqu__opportunity = sfdc_opportunity.dim_crm_opportunity_id
-    WHERE stage_name IN ('Closed Won', '8-Closed Lost')
-      AND zqu__primary = TRUE
-    QUALIFY record_number = 1
-
-), sao_base AS (
-  
+  --the number of attribution touches a given opp has in total
+  --linear attribution IACV of an opp / all touches (count_touches) for each opp - weighted by the number of touches in the given bucket (campaign,channel,etc)
   SELECT
-   --IDs
-    sfdc_opportunity.dim_crm_opportunity_id,
-  
-  --Opp Data  
+    opportunity_id                                        AS dim_crm_opportunity_id,
+    COUNT(DISTINCT attribution_touchpoints.touchpoint_id) AS count_crm_attribution_touchpoints,
+    COUNT(DISTINCT attribution_touchpoints.campaign_id)   AS count_campaigns
+  FROM attribution_touchpoints
+  GROUP BY 1
 
-    sfdc_opportunity.sales_accepted_date,
-    CASE 
-      WHEN sfdc_opportunity.is_edu_oss = 0
-          AND sfdc_opportunity.stage_name != '10-Duplicate'
-          AND sales_accepted_date BETWEEN valid_from AND valid_to
-        THEN TRUE
-      ELSE FALSE
-    END AS is_abm_tier_sao  
-  FROM sfdc_opportunity
-  LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
-  WHERE abm_tier IS NOT NULL
-  AND sales_accepted_date IS NOT NULL
-  AND sales_accepted_date >= '2022-02-01'
-  AND (abm_tier_1_date IS NOT NULL
-    OR abm_tier_2_date IS NOT NULL)
-  AND is_abm_tier_sao = TRUE
+),
 
-), cw_base AS (
-  
+sfdc_zqu_quote_source AS (
+
+  SELECT *
+  FROM {{ ref('sfdc_zqu_quote_source') }}
+  WHERE is_deleted = FALSE
+
+),
+
+quote AS (
+
+  SELECT DISTINCT
+    sfdc_zqu_quote_source.zqu__opportunity              AS dim_crm_opportunity_id,
+    sfdc_zqu_quote_source.zqu_quote_id                  AS dim_quote_id,
+    CAST(sfdc_zqu_quote_source.zqu__start_date AS DATE) AS quote_start_date
+  FROM sfdc_zqu_quote_source
+  INNER JOIN base
+    ON sfdc_zqu_quote_source.zqu__opportunity = base.dim_crm_opportunity_id
+  WHERE base.stage_name IN ('Closed Won', '8-Closed Lost')
+    AND sfdc_zqu_quote_source.zqu__primary = TRUE
+    AND NOT sfdc_zqu_quote_source.is_deleted
+  QUALIFY (ROW_NUMBER() OVER (PARTITION BY sfdc_zqu_quote_source.zqu__opportunity ORDER BY sfdc_zqu_quote_source.created_date DESC)) = 1
+
+),
+
+sao_base AS (
+
   SELECT
-   --IDs
-    sfdc_opportunity.dim_crm_opportunity_id,
-  
-  --Opp Data  
-    sfdc_opportunity.close_date,
-    CASE 
-      WHEN stage_name = 'Closed Won'
-        AND close_date BETWEEN valid_from AND valid_to
-        THEN TRUE
-      ELSE FALSE
-    END AS is_abm_tier_closed_won 
-  FROM sfdc_opportunity
+    --IDs
+    base.dim_crm_opportunity_id,
+
+    --Opp Data  
+
+    base.sales_accepted_date,
+    IFF(base.is_edu_oss = 0 AND base.stage_name != '10-Duplicate' AND sales_accepted_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_sao
+  FROM base
   LEFT JOIN account_history_final
-    ON sfdc_opportunity.dim_crm_account_id=account_history_final.dim_crm_account_id
+    ON base.dim_crm_account_id = account_history_final.dim_crm_account_id
   WHERE abm_tier IS NOT NULL
-  AND close_date IS NOT NULL
-  AND close_date >= '2022-02-01'
-  AND (abm_tier_1_date IS NOT NULL
-    OR abm_tier_2_date IS NOT NULL)
-  AND is_abm_tier_closed_won = TRUE
-  
-), abm_tier_id AS (
+    AND sales_accepted_date IS NOT NULL
+    AND sales_accepted_date >= '2022-02-01'
+    AND (
+      abm_tier_1_date IS NOT NULL
+      OR abm_tier_2_date IS NOT NULL
+    )
+    AND is_abm_tier_sao = TRUE
 
-    SELECT
-        dim_crm_opportunity_id
-    FROM sao_base
-    UNION
-    SELECT
-        dim_crm_opportunity_id
-    FROM cw_base
+),
 
-), abm_tier_unioned AS (
-  
-SELECT
-  abm_tier_id.dim_crm_opportunity_id,
-  is_abm_tier_sao,
-  is_abm_tier_closed_won
-FROM abm_tier_id
-LEFT JOIN sao_base
-  ON abm_tier_id.dim_crm_opportunity_id=sao_base.dim_crm_opportunity_id  
-LEFT JOIN cw_base
-  ON abm_tier_id.dim_crm_opportunity_id=cw_base.dim_crm_opportunity_id    
+cw_base AS (
 
-), final AS (
+  SELECT
+    --IDs
+    base.dim_crm_opportunity_id,
 
-    SELECT DISTINCT
-      -- opportunity information
-      sfdc_opportunity.*,
-      sfdc_opportunity.crm_opportunity_snapshot_id||'-'||sfdc_opportunity.is_live                  AS primary_key,
+    --Opp Data  
+    base.close_date,
+    IFF(stage_name = 'Closed Won' AND close_date BETWEEN valid_from AND valid_to, TRUE, FALSE) AS is_abm_tier_closed_won
+  FROM base
+  LEFT JOIN account_history_final
+    ON base.dim_crm_account_id = account_history_final.dim_crm_account_id
+  WHERE abm_tier IS NOT NULL
+    AND close_date IS NOT NULL
+    AND close_date >= '2022-02-01'
+    AND (
+      abm_tier_1_date IS NOT NULL
+      OR abm_tier_2_date IS NOT NULL
+    )
+    AND is_abm_tier_closed_won = TRUE
 
-      -- dates & date ids
-      {{ get_date_id('sfdc_opportunity.created_date') }}                                          AS created_date_id,
-      {{ get_date_id('sfdc_opportunity.sales_accepted_date') }}                                   AS sales_accepted_date_id,
-      {{ get_date_id('sfdc_opportunity.close_date') }}                                            AS close_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_0_pending_acceptance_date') }}                       AS stage_0_pending_acceptance_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_1_discovery_date') }}                                AS stage_1_discovery_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_2_scoping_date') }}                                  AS stage_2_scoping_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_3_technical_evaluation_date') }}                     AS stage_3_technical_evaluation_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_4_proposal_date') }}                                 AS stage_4_proposal_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_5_negotiating_date') }}                              AS stage_5_negotiating_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_6_awaiting_signature_date') }}                       AS stage_6_awaiting_signature_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_6_closed_won_date') }}                               AS stage_6_closed_won_date_id,
-      {{ get_date_id('sfdc_opportunity.stage_6_closed_lost_date') }}                              AS stage_6_closed_lost_date_id,
-      {{ get_date_id('sfdc_opportunity.technical_evaluation_date') }}                             AS technical_evaluation_date_id,
-      {{ get_date_id('sfdc_opportunity.last_activity_date') }}                                    AS last_activity_date_id,
-      {{ get_date_id('sfdc_opportunity.sales_last_activity_date') }}                              AS sales_last_activity_date_id,
-      {{ get_date_id('sfdc_opportunity.subscription_start_date') }}                               AS subscription_start_date_id,
-      {{ get_date_id('sfdc_opportunity.subscription_end_date') }}                                 AS subscription_end_date_id,
-      {{ get_date_id('sfdc_opportunity.sales_qualified_date') }}                                  AS sales_qualified_date_id,
+),
 
-      sfdc_opportunity_live.close_date                                                            AS close_date_live,
-      close_date.first_day_of_fiscal_quarter                                                      AS close_fiscal_quarter_date,
-      90 - DATEDIFF(DAY, sfdc_opportunity.snapshot_date, close_date.last_day_of_fiscal_quarter)   AS close_day_of_fiscal_quarter_normalised,
-      -- The fiscal year has to be created from scratch instead of joining to the date model because of sales practices which put close dates out 100+ years in the future
-      CASE 
-        WHEN DATE_PART('month', sfdc_opportunity.close_date) < 2
-          THEN DATE_PART('year', sfdc_opportunity.close_date)
-        ELSE (DATE_PART('year', sfdc_opportunity.close_date)+1) 
-      END                                                                                         AS close_fiscal_year,
+abm_tier_id AS (
 
-      CASE 
-        WHEN DATE_PART('month', sfdc_opportunity_live.close_date) < 2
-          THEN DATE_PART('year', sfdc_opportunity_live.close_date)
-        ELSE (DATE_PART('year', sfdc_opportunity_live.close_date)+1) 
-      END                                                                                         AS close_fiscal_year_live,
+  SELECT dim_crm_opportunity_id
+  FROM sao_base
 
-      {{ get_date_id('sfdc_opportunity.iacv_created_date')}}                                      AS arr_created_date_id,
-      sfdc_opportunity.iacv_created_date                                                          AS arr_created_date,
-      arr_created_date.fiscal_quarter_name_fy                                                     AS arr_created_fiscal_quarter_name,
-      arr_created_date.first_day_of_fiscal_quarter                                                AS arr_created_fiscal_quarter_date,
-      created_date.fiscal_quarter_name_fy                                                         AS created_fiscal_quarter_name,
-      created_date.first_day_of_fiscal_quarter                                                    AS created_fiscal_quarter_date,
-      subscription_start_date.fiscal_quarter_name_fy                                              AS subscription_start_date_fiscal_quarter_name,
-      subscription_start_date.first_day_of_fiscal_quarter                                         AS subscription_start_date_fiscal_quarter_date,
+  UNION
 
-      COALESCE(net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr,0)                             AS segment_order_type_iacv_to_net_arr_ratio,
+  SELECT dim_crm_opportunity_id
+  FROM cw_base
 
+),
 
-      -- live fields
+abm_tier_unioned AS (
 
-      sfdc_opportunity_live.sales_qualified_source                                                AS sales_qualified_source_live,
-      sfdc_opportunity_live.sales_qualified_source_grouped                                        AS sales_qualified_source_grouped_live,
-      sfdc_opportunity_live.is_edu_oss                                                            AS is_edu_oss_live,
-      sfdc_opportunity_live.opportunity_category                                                  AS opportunity_category_live,
-      sfdc_opportunity_live.is_jihu_account                                                       AS is_jihu_account_live,
-      sfdc_opportunity_live.deal_path                                                             AS deal_path_live,
-      sfdc_opportunity_live.parent_crm_account_geo                                                AS parent_crm_account_geo_live,
-      sfdc_opportunity_live.order_type_grouped                                                    AS order_type_grouped_live,
-      sfdc_opportunity_live.order_type                                                            AS order_type_live,
+  SELECT DISTINCT
+    abm_tier_id.dim_crm_opportunity_id,
+    is_abm_tier_sao,
+    is_abm_tier_closed_won
+  FROM abm_tier_id
+  LEFT JOIN sao_base
+    ON abm_tier_id.dim_crm_opportunity_id = sao_base.dim_crm_opportunity_id
+  LEFT JOIN cw_base
+    ON abm_tier_id.dim_crm_opportunity_id = cw_base.dim_crm_opportunity_id
 
+),
 
-      -- net arr
-      CASE
-        WHEN sfdc_opportunity_stage.is_won = 1 -- only consider won deals
-          AND sfdc_opportunity_live.opportunity_category <> 'Contract Reset' -- contract resets have a special way of calculating net iacv
-          AND COALESCE(sfdc_opportunity.raw_net_arr,0) <> 0
-          AND COALESCE(sfdc_opportunity.net_incremental_acv,0) <> 0
-            THEN COALESCE(sfdc_opportunity.raw_net_arr / sfdc_opportunity.net_incremental_acv,0)
-        ELSE NULL
-      END                                                                     AS opportunity_based_iacv_to_net_arr_ratio,
-      -- If there is no opportunity, use a default table ratio
-      -- I am faking that using the upper CTE, that should be replaced by the official table
-      -- calculated net_arr
-      -- uses ratios to estimate the net_arr based on iacv if open or net_iacv if closed
-      -- if there is an opportunity based ratio, use that, if not, use default from segment / order type
-      -- NUANCE: Lost deals might not have net_incremental_acv populated, so we must rely on iacv
-      -- Using opty ratio for open deals doesn't seem to work well
-      CASE
-        WHEN sfdc_opportunity.stage_name NOT IN ('8-Closed Lost', '9-Unqualified', 'Closed Won', '10-Duplicate')  -- OPEN DEAL
-            THEN COALESCE(sfdc_opportunity.incremental_acv,0) * COALESCE(segment_order_type_iacv_to_net_arr_ratio,0)
-        WHEN sfdc_opportunity.stage_name IN ('8-Closed Lost')                       -- CLOSED LOST DEAL and no Net IACV
-          AND COALESCE(sfdc_opportunity.net_incremental_acv,0) = 0
-            THEN COALESCE(sfdc_opportunity.incremental_acv,0) * COALESCE(segment_order_type_iacv_to_net_arr_ratio,0)
-        WHEN sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Won')         -- REST of CLOSED DEAL
-            THEN COALESCE(sfdc_opportunity.net_incremental_acv,0) * COALESCE(opportunity_based_iacv_to_net_arr_ratio,segment_order_type_iacv_to_net_arr_ratio)
-        ELSE NULL
-      END                                                                     AS calculated_from_ratio_net_arr,
-      -- For opportunities before start of FY22, as Net ARR was WIP, there are a lot of opties with IACV or Net IACV and no Net ARR
-      -- Those were later fixed in the opportunity object but stayed in the snapshot table.
-      -- To account for those issues and give a directionally correct answer, we apply a ratio to everything before FY22
-      CASE
-        WHEN  sfdc_opportunity.snapshot_date::DATE < '2021-02-01' -- All deals before cutoff and that were not updated to Net ARR
-          THEN calculated_from_ratio_net_arr
-        WHEN  sfdc_opportunity.snapshot_date::DATE >= '2021-02-01'  -- After cutoff date, for all deals earlier than FY19 that are closed and have no net arr
-              AND sfdc_opportunity.close_date::DATE < '2018-02-01'
-              AND sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 'Closed Won', '10-Duplicate')
-              AND COALESCE(sfdc_opportunity.raw_net_arr,0) = 0
-          THEN calculated_from_ratio_net_arr
-        ELSE COALESCE(sfdc_opportunity.raw_net_arr,0) -- Rest of deals after cut off date
-      END                                                                     AS net_arr,
+final AS (
 
-      -- opportunity flags
-      is_abm_tier_sao,
-      is_abm_tier_closed_won,
-      CASE
-        WHEN (sfdc_opportunity.days_in_stage > 30
-          OR sfdc_opportunity.incremental_acv > 100000
-          OR sfdc_opportunity.pushed_count > 0)
-          THEN TRUE
-          ELSE FALSE
-      END                                                                                         AS is_risky,
-      CASE
-        WHEN sfdc_opportunity.opportunity_term_base IS NULL THEN
-          DATEDIFF('month', quote.quote_start_date, sfdc_opportunity.subscription_end_date)
-        ELSE sfdc_opportunity.opportunity_term_base
-      END                                                                                         AS opportunity_term,
-      -- opportunity stage information
-      sfdc_opportunity_stage.is_active                                                            AS is_active,
-      sfdc_opportunity_stage.is_won                                                               AS is_won,
-      IFF(sfdc_opportunity.stage_name IN ('1-Discovery', '2-Developing', '2-Scoping','3-Technical Evaluation', '4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing'), 1, 0) AS is_stage_1_plus,
-      IFF(sfdc_opportunity.stage_name IN ('3-Technical Evaluation', '4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing'), 1, 0) AS is_stage_3_plus,
-      IFF(sfdc_opportunity.stage_name IN ('4-Proposal', 'Closed Won','5-Negotiating', '6-Awaiting Signature', '7-Closing'), 1, 0) AS is_stage_4_plus,
-      IFF(sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Lost'), 1, 0) AS is_lost,
-      IFF(LOWER(sfdc_opportunity.subscription_type) like '%renewal%', 1, 0) AS is_renewal,
-      IFF(sfdc_opportunity_live.opportunity_category IN ('Decommission'), 1, 0) AS is_decommissed,
+  SELECT
+    base.*,
 
-     -- flags
-      CASE
-        WHEN sfdc_opportunity.sales_accepted_date IS NOT NULL
-          AND sfdc_opportunity_live.is_edu_oss = 0
-          AND sfdc_opportunity.stage_name != '10-Duplicate'
-            THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_sao,
-      CASE
-        WHEN is_sao = TRUE
-          AND sfdc_opportunity_live.sales_qualified_source IN (
-                                        'SDR Generated'
-                                        , 'BDR Generated'
-                                        )
-            THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_sdr_sao,
-      CASE
-        WHEN (
-               (sfdc_opportunity.subscription_type = 'Renewal' AND sfdc_opportunity.stage_name = '8-Closed Lost')
-                 OR sfdc_opportunity.stage_name = 'Closed Won'
-              )
-            AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-          THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_net_arr_closed_deal,
-      CASE
-        WHEN (sfdc_opportunity.new_logo_count = 1
-          OR sfdc_opportunity.new_logo_count = -1
-          )
-          AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-          THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_new_logo_first_order,
-      -- align is_booked_net_arr with fpa_master_bookings_flag definition from salesforce: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
-      -- coalesce both flags so we don't have NULL values for records before the fpa_master_bookings_flag was created
-      COALESCE(
-        sfdc_opportunity.fpa_master_bookings_flag, 
-        CASE
-          WHEN (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL) 
-            AND (sfdc_opportunity_stage.is_won = 1
-                  OR (
-                      is_renewal = 1
-                      AND is_lost = 1)
-                    )
-              THEN 1
-            ELSE 0
-        END)                                            AS is_booked_net_arr, 
-      /* 
-        Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created 
-      Definition changed for is_pipeline_created_eligible and if we coalesce both, the values will be inaccurate for 
-      snapshots before the definition changed in SFDC: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5331
-      Use is_net_arr_pipeline_created as the SSOT 
-      */
-        CASE
-          WHEN sfdc_opportunity_live.order_type IN ('1. New - First Order' ,'2. New - Connected', '3. Growth')
-            AND sfdc_opportunity_live.is_edu_oss  = 0
-            AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
-            AND sfdc_opportunity_live.opportunity_category IN ('Standard','Internal Correction','Ramp Deal','Credit','Contract Reset','Contract Reset/Ramp Deal')
-            AND sfdc_opportunity.stage_name NOT IN ('00-Pre Opportunity','10-Duplicate', '9-Unqualified','0-Pending Acceptance')
-            AND (net_arr > 0
-              OR sfdc_opportunity_live.opportunity_category = 'Credit')
-            AND sfdc_opportunity_live.sales_qualified_source != 'Web Direct Generated'
-            AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-            AND sfdc_opportunity.stage_1_discovery_date IS NOT NULL
-          THEN 1
-          ELSE 0
-        END                                                                                      AS is_net_arr_pipeline_created,
-      CASE
-        WHEN sfdc_opportunity.close_date <= CURRENT_DATE()
-         AND sfdc_opportunity.is_closed = 'TRUE'
-         AND sfdc_opportunity_live.is_edu_oss = 0
-         AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-         AND (sfdc_opportunity.reason_for_loss IS NULL OR sfdc_opportunity.reason_for_loss != 'Merged into another opportunity')
-         AND sfdc_opportunity_live.sales_qualified_source != 'Web Direct Generated'
-         AND sfdc_opportunity_live.parent_crm_account_geo != 'JIHU'
-         AND sfdc_opportunity.stage_name NOT IN ('10-Duplicate', '9-Unqualified')
-            THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_win_rate_calc,
-      CASE
-        WHEN sfdc_opportunity_stage.is_won = 'TRUE'
-          AND sfdc_opportunity.is_closed = 'TRUE'
-          AND sfdc_opportunity_live.is_edu_oss = 0
-            THEN TRUE
-        ELSE FALSE
-      END                                                                                         AS is_closed_won,
-      CASE
-        WHEN LOWER(sfdc_opportunity_live.order_type_grouped) LIKE ANY ('%growth%', '%new%')
-          AND sfdc_opportunity_live.is_edu_oss = 0
-          AND is_stage_1_plus = 1
-          AND sfdc_opportunity.forecast_category_name != 'Omitted'
-          AND sfdc_opportunity.is_open = 1
-          AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-         THEN 1
-         ELSE 0
-      END                                                                                         AS is_eligible_open_pipeline,
-      CASE
-        WHEN sfdc_opportunity.sales_accepted_date IS NOT NULL
-          AND sfdc_opportunity_live.is_edu_oss = 0
-          AND sfdc_opportunity.is_deleted = 0
-            THEN 1
-        ELSE 0
-      END                                                                                         AS is_eligible_sao,
-      CASE
-        WHEN sfdc_opportunity_live.is_edu_oss = 0
-          AND sfdc_opportunity.is_deleted = 0
-          -- For ASP we care mainly about add on, new business, excluding contraction / churn
-          AND sfdc_opportunity_live.order_type IN ('1. New - First Order','2. New - Connected','3. Growth')
-          -- Exclude Decomissioned as they are not aligned to the real owner
-          -- Contract Reset, Decomission
-          AND sfdc_opportunity_live.opportunity_category IN ('Standard','Ramp Deal','Internal Correction')
-          -- Exclude Deals with nARR < 0
-          AND net_arr > 0
-            THEN 1
-          ELSE 0
-      END                                                                                         AS is_eligible_asp_analysis,
-      CASE
-        WHEN sfdc_opportunity.close_date <= CURRENT_DATE()
-         AND is_booked_net_arr = TRUE
-         AND sfdc_opportunity_live.is_edu_oss = 0
-         AND (sfdc_opportunity_live.is_jihu_account != TRUE OR sfdc_opportunity_live.is_jihu_account IS NULL)
-         AND (sfdc_opportunity.reason_for_loss IS NULL OR sfdc_opportunity.reason_for_loss != 'Merged into another opportunity')
-         AND sfdc_opportunity_live.sales_qualified_source != 'Web Direct Generated'
-         AND sfdc_opportunity_live.deal_path != 'Web Direct'
-         AND sfdc_opportunity_live.order_type IN ('1. New - First Order','2. New - Connected','3. Growth','4. Contraction','6. Churn - Final','5. Churn - Partial')
-         AND sfdc_opportunity_live.parent_crm_account_geo != 'JIHU'
-         AND (sfdc_opportunity_live.opportunity_category IN ('Standard') OR (
-            /* Include only first year ramp deals. The ssp_id should be either equal to the SFDC id (18)
-            or equal to the SFDC id (15) for first year ramp deals */
-            sfdc_opportunity_live.opportunity_category = 'Ramp Deal' AND 
-            LEFT(sfdc_opportunity.dim_crm_opportunity_id, LENGTH(sfdc_opportunity.ssp_id)) = sfdc_opportunity.ssp_id))
-            THEN 1
-        ELSE 0
-      END                                                                                         AS is_eligible_age_analysis,
-      CASE
-        WHEN sfdc_opportunity_live.is_edu_oss = 0
-          AND sfdc_opportunity.is_deleted = 0
-          AND (sfdc_opportunity_stage.is_won = 1
-              OR (is_renewal = 1 AND is_lost = 1))
-          AND sfdc_opportunity_live.order_type IN ('1. New - First Order','2. New - Connected','3. Growth','4. Contraction','6. Churn - Final','5. Churn - Partial')
-            THEN 1
-          ELSE 0
-      END                                                                                         AS is_eligible_net_arr,
-      CASE
-        WHEN sfdc_opportunity_live.is_edu_oss = 0
-          AND sfdc_opportunity.is_deleted = 0
-          AND sfdc_opportunity_live.order_type IN ('4. Contraction','6. Churn - Final','5. Churn - Partial')
-            THEN 1
-          ELSE 0
-      END                                                                                         AS is_eligible_churn_contraction,
-      CASE
-        WHEN sfdc_opportunity.stage_name IN ('10-Duplicate')
-            THEN 1
-        ELSE 0
-      END                                                                                         AS is_duplicate,
-      CASE
-        WHEN sfdc_opportunity_live.opportunity_category IN ('Credit')
-          THEN 1
-        ELSE 0
-      END                                                                                         AS is_credit,
-      CASE
-        WHEN sfdc_opportunity_live.opportunity_category IN ('Contract Reset')
-          THEN 1
-        ELSE 0
-      END                                                                                         AS is_contract_reset,
+    -- date fields
+    close_date.first_day_of_fiscal_quarter                                                            AS close_fiscal_quarter_date,
+    close_date.fiscal_quarter_name_fy                                                                 AS close_fiscal_quarter_name,
+    90 - DATEDIFF(DAY, base.snapshot_date, close_date.last_day_of_fiscal_quarter)                     AS close_day_of_fiscal_quarter_normalised,
+    arr_created_date.fiscal_quarter_name_fy                                                           AS arr_created_fiscal_quarter_name,
+    arr_created_date.first_day_of_fiscal_quarter                                                      AS arr_created_fiscal_quarter_date,
+    created_date.fiscal_quarter_name_fy                                                               AS created_fiscal_quarter_name,
+    created_date.first_day_of_fiscal_quarter                                                          AS created_fiscal_quarter_date,
+    subscription_start_date.fiscal_quarter_name_fy                                                    AS subscription_start_date_fiscal_quarter_name,
+    subscription_start_date.first_day_of_fiscal_quarter                                               AS subscription_start_date_fiscal_quarter_date,
+    COALESCE(net_iacv_to_net_arr_ratio.ratio_net_iacv_to_net_arr, 0)                                  AS segment_order_type_iacv_to_net_arr_ratio,
 
-      -- alliance type fields
+    -- net arr
+    CASE
+      WHEN sfdc_opportunity_stage.is_won = 1 -- only consider won deals
+        AND base.opportunity_category_live != 'Contract Reset' -- contract resets have a special way of calculating net iacv
+        AND COALESCE(base.raw_net_arr, 0) != 0
+        AND COALESCE(base.net_incremental_acv, 0) != 0
+        THEN COALESCE(base.raw_net_arr / base.net_incremental_acv, 0)
+    END                                                                                               AS opportunity_based_iacv_to_net_arr_ratio,
+    CASE
+      WHEN base.stage_name NOT IN ('8-Closed Lost', '9-Unqualified', 'Closed Won', '10-Duplicate')  -- OPEN DEAL
+        THEN COALESCE(base.incremental_acv, 0) * COALESCE(segment_order_type_iacv_to_net_arr_ratio, 0)
+      WHEN base.stage_name IN ('8-Closed Lost')                       -- CLOSED LOST DEAL and no Net IACV
+        AND COALESCE(base.net_incremental_acv, 0) = 0
+        THEN COALESCE(base.incremental_acv, 0) * COALESCE(segment_order_type_iacv_to_net_arr_ratio, 0)
+      WHEN base.stage_name IN ('8-Closed Lost', 'Closed Won')         -- REST of CLOSED DEAL
+        THEN COALESCE(base.net_incremental_acv, 0) * COALESCE(opportunity_based_iacv_to_net_arr_ratio, segment_order_type_iacv_to_net_arr_ratio)
+    END                                                                                               AS calculated_from_ratio_net_arr,
+    -- For opportunities before start of FY22, as Net ARR was WIP, there are a lot of opties with IACV or Net IACV and no Net ARR
+    -- Those were later fixed in the opportunity object but stayed in the snapshot table.
+    -- To account for those issues and give a directionally correct answer, we apply a ratio to everything before FY22
+    CASE
+      WHEN CAST(base.snapshot_date AS DATE) < '2021-02-01' -- All deals before cutoff and that were not updated to Net ARR
+        THEN calculated_from_ratio_net_arr
+      WHEN CAST(base.snapshot_date AS DATE) >= '2021-02-01'  -- After cutoff date, for all deals earlier than FY19 that are closed and have no net arr
+        AND CAST(base.close_date AS DATE) < '2018-02-01'
+        AND base.stage_name IN ('8-Closed Lost', 'Closed Lost', '9-Unqualified', 'Closed Won', '10-Duplicate')
+        AND COALESCE(base.raw_net_arr, 0) = 0
+        THEN calculated_from_ratio_net_arr
+      ELSE COALESCE(base.raw_net_arr, 0) -- Rest of deals after cut off date
+    END                                                                                               AS net_arr,
 
-      {{ alliance_partner_current('sfdc_opportunity.fulfillment_partner_account_name', 'sfdc_opportunity.partner_account_account_name', 'sfdc_opportunity.partner_track', 'sfdc_opportunity.resale_partner_track', 'sfdc_opportunity.deal_path', 'sfdc_opportunity.is_focus_partner') }} AS alliance_type_current,
-      {{ alliance_partner_short_current('sfdc_opportunity.fulfillment_partner_account_name', 'sfdc_opportunity.partner_account_account_name', 'sfdc_opportunity.partner_track', 'sfdc_opportunity.resale_partner_track', 'sfdc_opportunity.deal_path', 'sfdc_opportunity.is_focus_partner') }} AS alliance_type_short_current,
+    -- opportunity flags
+    abm_tier_unioned.is_abm_tier_sao,
+    abm_tier_unioned.is_abm_tier_closed_won,
+    COALESCE(
+      base.opportunity_term_base, 
+      DATEDIFF('month', quote.quote_start_date, base.subscription_end_date)
+      )                                                                                                AS opportunity_term,
 
-      {{ alliance_partner('sfdc_opportunity.fulfillment_partner_account_name', 'sfdc_opportunity.partner_account_account_name', 'sfdc_opportunity.close_date', 'sfdc_opportunity.partner_track', 'sfdc_opportunity.resale_partner_track', 'sfdc_opportunity.deal_path', 'sfdc_opportunity.is_focus_partner') }} AS alliance_type,
-      {{ alliance_partner_short('sfdc_opportunity.fulfillment_partner_account_name', 'sfdc_opportunity.partner_account_account_name', 'sfdc_opportunity.close_date', 'sfdc_opportunity.partner_track', 'sfdc_opportunity.resale_partner_track', 'sfdc_opportunity.deal_path', 'sfdc_opportunity.is_focus_partner') }} AS alliance_type_short,
-
-      sfdc_opportunity.fulfillment_partner_account_name AS resale_partner_name,
-
-      --  quote information
-      quote.dim_quote_id,
-      quote.quote_start_date,
-
-      -- contact information
-      first_contact.dim_crm_person_id,
-      first_contact.sfdc_contact_id,
-
-      -- Record type information
-      sfdc_record_type_source.record_type_name,
-
-      -- attribution information
-      linear_attribution_base.count_crm_attribution_touchpoints,
-      campaigns_per_opp.count_campaigns,
-      sfdc_opportunity.incremental_acv/linear_attribution_base.count_crm_attribution_touchpoints   AS weighted_linear_iacv,
-
-     -- opportunity attributes
+    -- flags
+    sfdc_opportunity_stage.is_active,
+    sfdc_opportunity_stage.is_won,
+    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
+    COALESCE(
+      base.sales_accepted_date IS NOT NULL
+      AND base.is_edu_oss_live = 0
+      AND base.stage_name != '10-Duplicate', FALSE
+    )                                                                                                 AS is_sao,
+    COALESCE(
+      is_sao = TRUE
+      AND base.sales_qualified_source_live IN (
+        'SDR Generated',
+        'BDR Generated'
+      ), FALSE
+    )                                                                                                 AS is_sdr_sao,
+    COALESCE((
+      (base.subscription_type = 'Renewal' AND base.stage_name = '8-Closed Lost')
+      OR base.stage_name = 'Closed Won'
+    )
+    AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL), FALSE)              AS is_net_arr_closed_deal,
+    COALESCE((
+      base.new_logo_count = 1
+      OR base.new_logo_count = -1
+    )
+    AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL), FALSE)              AS is_new_logo_first_order,
+    -- align is_booked_net_arr with fpa_master_bookings_flag definition from salesforce: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/1805
+    -- coalesce both flags so we don't have NULL values for records before the fpa_master_bookings_flag was created
+    COALESCE(
+      base.fpa_master_bookings_flag,
       CASE
-        WHEN sfdc_opportunity.days_in_sao < 0                  THEN '1. Closed in < 0 days'
-        WHEN sfdc_opportunity.days_in_sao BETWEEN 0 AND 30     THEN '2. Closed in 0-30 days'
-        WHEN sfdc_opportunity.days_in_sao BETWEEN 31 AND 60    THEN '3. Closed in 31-60 days'
-        WHEN sfdc_opportunity.days_in_sao BETWEEN 61 AND 90    THEN '4. Closed in 61-90 days'
-        WHEN sfdc_opportunity.days_in_sao BETWEEN 91 AND 180   THEN '5. Closed in 91-180 days'
-        WHEN sfdc_opportunity.days_in_sao BETWEEN 181 AND 270  THEN '6. Closed in 181-270 days'
-        WHEN sfdc_opportunity.days_in_sao > 270                THEN '7. Closed in > 270 days'
-        ELSE NULL
-      END                                                                                         AS closed_buckets,
-      CASE
-        WHEN net_arr > -5000
-            AND is_eligible_churn_contraction = 1
-          THEN '1. < 5k'
-        WHEN net_arr > -20000
-          AND net_arr <= -5000
-          AND is_eligible_churn_contraction = 1
-          THEN '2. 5k-20k'
-        WHEN net_arr > -50000
-          AND net_arr <= -20000
-          AND is_eligible_churn_contraction = 1
-          THEN '3. 20k-50k'
-        WHEN net_arr > -100000
-          AND net_arr <= -50000
-          AND is_eligible_churn_contraction = 1
-          THEN '4. 50k-100k'
-        WHEN net_arr < -100000
-          AND is_eligible_churn_contraction = 1
-          THEN '5. 100k+'
-      END                                                 AS churn_contraction_net_arr_bucket,
-      CASE
-        WHEN sfdc_opportunity.created_date < '2022-02-01'
-          THEN 'Legacy'
-        WHEN sfdc_opportunity.crm_sales_dev_rep_id IS NOT NULL AND sfdc_opportunity.crm_business_dev_rep_id IS NOT NULL
-          THEN 'SDR & BDR'
-        WHEN sfdc_opportunity.crm_sales_dev_rep_id IS NOT NULL
-          THEN 'SDR'
-        WHEN sfdc_opportunity.crm_business_dev_rep_id IS NOT NULL
-          THEN 'BDR'
-        WHEN sfdc_opportunity.crm_business_dev_rep_id IS NULL AND sfdc_opportunity.crm_sales_dev_rep_id IS NULL
-          THEN 'No XDR Assigned'
-      END                                               AS sdr_or_bdr,
-      CASE
-        WHEN sfdc_opportunity_stage.is_won = 1
-          THEN '1.Won'
-        WHEN is_lost = 1
-          THEN '2.Lost'
-        WHEN sfdc_opportunity.is_open = 1
-          THEN '0. Open'
-        ELSE 'N/A'
-      END                                                                                         AS stage_category,
-      CASE
-       WHEN sfdc_opportunity_live.order_type = '1. New - First Order'
-         THEN '1. New'
-       WHEN sfdc_opportunity_live.order_type IN ('2. New - Connected', '3. Growth', '5. Churn - Partial','6. Churn - Final','4. Contraction')
-         THEN '2. Growth'
-       ELSE '3. Other'
-     END                                                                   AS deal_group,
-     CASE
-       WHEN sfdc_opportunity_live.order_type = '1. New - First Order'
-         THEN '1. New'
-       WHEN sfdc_opportunity_live.order_type IN ('2. New - Connected', '3. Growth')
-         THEN '2. Growth'
-       WHEN sfdc_opportunity_live.order_type IN ('4. Contraction')
-         THEN '3. Contraction'
-       WHEN sfdc_opportunity_live.order_type IN ('5. Churn - Partial','6. Churn - Final')
-         THEN '4. Churn'
-       ELSE '5. Other'
-      END                                                                                       AS deal_category,
-      COALESCE(sfdc_opportunity.reason_for_loss, sfdc_opportunity.downgrade_reason)               AS reason_for_loss_staged,
-      CASE
-        WHEN reason_for_loss_staged IN ('Do Nothing','Other','Competitive Loss','Operational Silos')
-          OR reason_for_loss_staged IS NULL
-          THEN 'Unknown'
-        WHEN reason_for_loss_staged IN ('Missing Feature','Product value/gaps','Product Value / Gaps',
-                                          'Stayed with Community Edition','Budget/Value Unperceived')
-          THEN 'Product Value / Gaps'
-        WHEN reason_for_loss_staged IN ('Lack of Engagement / Sponsor','Went Silent','Evangelist Left')
-          THEN 'Lack of Engagement / Sponsor'
-        WHEN reason_for_loss_staged IN ('Loss of Budget','No budget')
-          THEN 'Loss of Budget'
-        WHEN reason_for_loss_staged = 'Merged into another opportunity'
-          THEN 'Merged Opp'
-        WHEN reason_for_loss_staged = 'Stale Opportunity'
-          THEN 'No Progression - Auto-close'
-        WHEN reason_for_loss_staged IN ('Product Quality / Availability','Product quality/availability')
-          THEN 'Product Quality / Availability'
-        ELSE reason_for_loss_staged
-     END                                                                                        AS reason_for_loss_calc,
-     CASE
-       WHEN (
-              (
-                is_renewal = 1
-                  AND is_lost = 1
-               )
-                OR sfdc_opportunity_stage.is_won = 1
-              )
-               AND sfdc_opportunity_live.order_type IN ('4. Contraction','5. Churn - Partial')
-          THEN 'Contraction'
-               WHEN (
-              (
-                is_renewal = 1
-                  AND is_lost = 1
-               )
-                OR sfdc_opportunity_stage.is_won = 1
-              )
-               AND sfdc_opportunity_live.order_type = '6. Churn - Final'
-          THEN 'Churn'
-        ELSE NULL
-     END                                                                                        AS churn_contraction_type,
-     CASE
-        WHEN is_renewal = 1
-          AND subscription_start_date_fiscal_quarter_date >= close_fiscal_quarter_date
-         THEN 'On-Time'
-        WHEN is_renewal = 1
-          AND subscription_start_date_fiscal_quarter_date < close_fiscal_quarter_date
-            THEN 'Late'
-      END                                                                                       AS renewal_timing_status,
-      CASE
-        WHEN net_arr > -5000
-          THEN '1. < 5k'
-        WHEN net_arr > -20000 AND net_arr <= -5000
-          THEN '2. 5k-20k'
-        WHEN net_arr > -50000 AND net_arr <= -20000
-          THEN '3. 20k-50k'
-        WHEN net_arr > -100000 AND net_arr <= -50000
-          THEN '4. 50k-100k'
-        WHEN net_arr < -100000
-          THEN '5. 100k+'
-      END                                                                                       AS churned_contraction_net_arr_bucket,
-      CASE
-        WHEN sfdc_opportunity_live.deal_path = 'Direct'
-          THEN 'Direct'
-        WHEN sfdc_opportunity_live.deal_path = 'Web Direct'
-          THEN 'Web Direct'
-        WHEN sfdc_opportunity_live.deal_path = 'Partner'
-            AND sfdc_opportunity_live.sales_qualified_source = 'Partner Generated'
-          THEN 'Partner Sourced'
-        WHEN sfdc_opportunity_live.deal_path = 'Partner'
-            AND sfdc_opportunity_live.sales_qualified_source != 'Partner Generated'
-          THEN 'Partner Co-Sell'
-      END                                                                                       AS deal_path_engagement,
-      CASE
-        WHEN net_arr > 0 AND net_arr < 5000
-          THEN '1 - Small (<5k)'
-        WHEN net_arr >=5000 AND net_arr < 25000
-          THEN '2 - Medium (5k - 25k)'
-        WHEN net_arr >=25000 AND net_arr < 100000
-          THEN '3 - Big (25k - 100k)'
-        WHEN net_arr >= 100000
-          THEN '4 - Jumbo (>100k)'
-        ELSE 'Other'
-      END                                                          AS deal_size,
-      CASE
-        WHEN net_arr > 0 AND net_arr < 1000
-          THEN '1. (0k -1k)'
-        WHEN net_arr >=1000 AND net_arr < 10000
-          THEN '2. (1k - 10k)'
-        WHEN net_arr >=10000 AND net_arr < 50000
-          THEN '3. (10k - 50k)'
-        WHEN net_arr >=50000 AND net_arr < 100000
-          THEN '4. (50k - 100k)'
-        WHEN net_arr >= 100000 AND net_arr < 250000
-          THEN '5. (100k - 250k)'
-        WHEN net_arr >= 250000 AND net_arr < 500000
-          THEN '6. (250k - 500k)'
-        WHEN net_arr >= 500000 AND net_arr < 1000000
-          THEN '7. (500k-1000k)'
-        WHEN net_arr >= 1000000
-          THEN '8. (>1000k)'
-        ELSE 'Other'
-      END                                                                                         AS calculated_deal_size,
-      CASE
-        WHEN
-          sfdc_opportunity.stage_name IN (
-            '00-Pre Opportunity',
-            '0-Pending Acceptance',
-            '0-Qualifying',
-            'Developing',
-            '1-Discovery',
-            '2-Developing',
-            '2-Scoping'
-          )
-          THEN 'Pipeline'
-        WHEN
-          sfdc_opportunity.stage_name IN (
-            '3-Technical Evaluation',
-            '4-Proposal',
-            '5-Negotiating',
-            '6-Awaiting Signature',
-            '7-Closing'
-          )
-          THEN '3+ Pipeline'
-        WHEN sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Lost')
-          THEN 'Lost'
-        WHEN sfdc_opportunity.stage_name IN ('Closed Won')
-          THEN 'Closed Won'
-        ELSE 'Other'
-      END AS stage_name_3plus,
-      CASE
-        WHEN
-          sfdc_opportunity.stage_name IN (
-            '00-Pre Opportunity',
-            '0-Pending Acceptance',
-            '0-Qualifying',
-            'Developing',
-            '1-Discovery',
-            '2-Developing',
-            '2-Scoping',
-            '3-Technical Evaluation'
-          )
-          THEN 'Pipeline'
-        WHEN
-          sfdc_opportunity.stage_name IN (
-            '4-Proposal', '5-Negotiating', '6-Awaiting Signature', '7-Closing'
-          )
-          THEN '4+ Pipeline'
-        WHEN sfdc_opportunity.stage_name IN ('8-Closed Lost', 'Closed Lost')
-          THEN 'Lost'
-        WHEN sfdc_opportunity.stage_name IN ('Closed Won')
-          THEN 'Closed Won'
-        ELSE 'Other'
-      END AS stage_name_4plus,
-
-      -- counts and arr totals by pipeline stage
-       CASE
-        WHEN is_decommissed = 1
-          THEN -1
-        WHEN is_credit = 1
-          THEN 0
-        ELSE 1
-      END                                               AS calculated_deal_count,
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          AND is_stage_1_plus = 1
-            THEN calculated_deal_count
-        ELSE 0
-      END                                               AS open_1plus_deal_count,
-
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          AND is_stage_3_plus = 1
-            THEN calculated_deal_count
-        ELSE 0
-      END                                               AS open_3plus_deal_count,
-
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          AND is_stage_4_plus = 1
-            THEN calculated_deal_count
-        ELSE 0
-      END                                               AS open_4plus_deal_count,
-      CASE
-        WHEN is_booked_net_arr = 1 
-          THEN calculated_deal_count
-        ELSE 0
-      END                                               AS booked_deal_count,
-      CASE
-        WHEN is_eligible_churn_contraction = 1
-          THEN calculated_deal_count
-        ELSE 0
-      END                                               AS churned_contraction_deal_count,
-      CASE
-        WHEN (
-              (
-                is_renewal = 1
-                  AND is_lost = 1
-               )
-                OR sfdc_opportunity_stage.is_won = 1
-              )
-              AND is_eligible_churn_contraction = 1
-          THEN calculated_deal_count
-        ELSE 0
-      END                                                 AS booked_churned_contraction_deal_count,
-      CASE
-        WHEN
-          (
-            (
-              is_renewal = 1
-                AND is_lost = 1
-              )
-            OR sfdc_opportunity_stage.is_won = 1
+        WHEN (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+          AND (
+            sfdc_opportunity_stage.is_won = 1
+            OR (
+              base.is_renewal = 1
+              AND is_lost = 1
             )
-            AND is_eligible_churn_contraction = 1
-          THEN net_arr
+          )
+          THEN 1
         ELSE 0
-      END                                                 AS booked_churned_contraction_net_arr,
+      END
+    )                                                                                                 AS is_booked_net_arr,
+    /*
+        Stop coalescing is_pipeline_created_eligible and is_net_arr_pipeline_created
+      Definition changed for is_pipeline_created_eligible and if we coalesce both, the values will be inaccurate for
+      snapshots before the definition changed in SFDC: https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5331
+      Use is_net_arr_pipeline_created as the SSOT
+      */
+    CASE
+      WHEN base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        AND base.is_edu_oss_live = 0
+        AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
+        AND base.opportunity_category_live IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
+        AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
+        AND (
+          net_arr > 0
+          OR base.opportunity_category_live = 'Credit'
+        )
+        AND base.sales_qualified_source_live != 'Web Direct Generated'
+        AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+        AND base.stage_1_discovery_date IS NOT NULL
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_net_arr_pipeline_created,
+    /*
+    A snapshot version of is_net_arr_pipeline_created to support XDR Comp reporting
+    https://gitlab.com/gitlab-data/analytics/-/issues/23163
+    */
+    CASE
+      WHEN base.order_type IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        AND base.is_edu_oss = 0
+        AND arr_created_date.first_day_of_fiscal_quarter IS NOT NULL
+        AND base.opportunity_category IN ('Standard', 'Internal Correction', 'Ramp Deal', 'Credit', 'Contract Reset', 'Contract Reset/Ramp Deal')
+        AND base.stage_name NOT IN ('00-Pre Opportunity', '10-Duplicate', '9-Unqualified', '0-Pending Acceptance')
+        AND (
+          net_arr > 0
+          OR base.opportunity_category = 'Credit'
+        )
+        AND base.sales_qualified_source != 'Web Direct Generated'
+        AND (base.is_jihu_account != TRUE OR base.is_jihu_account IS NULL)
+        AND base.stage_1_discovery_date IS NOT NULL
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_net_arr_pipeline_created_snapshot,
+    COALESCE(
+      base.close_date <= CURRENT_DATE()
+      AND base.is_closed = 'TRUE'
+      AND base.is_edu_oss_live = 0
+      AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+      AND (base.reason_for_loss IS NULL OR base.reason_for_loss != 'Merged into another opportunity')
+      AND base.sales_qualified_source_live != 'Web Direct Generated'
+      AND base.parent_crm_account_geo_live != 'JIHU'
+      AND base.stage_name NOT IN ('10-Duplicate', '9-Unqualified'), FALSE
+    )                                                                                                 AS is_win_rate_calc,
+    COALESCE(
+      sfdc_opportunity_stage.is_won = 'TRUE'
+      AND base.is_closed = 'TRUE'
+      AND base.is_edu_oss_live = 0, FALSE
+    )                                                                                                 AS is_closed_won,
+    CASE
+      WHEN LOWER(base.order_type_grouped_live) LIKE ANY ('%growth%', '%new%')
+        AND base.is_edu_oss_live = 0
+        AND base.is_stage_1_plus = 1
+        AND base.forecast_category_name != 'Omitted'
+        AND base.is_open = 1
+        AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_open_pipeline,
+    CASE
+      WHEN base.sales_accepted_date IS NOT NULL
+        AND base.is_edu_oss_live = 0
+        AND base.is_deleted = 0
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_sao,
+    CASE
+      WHEN base.is_edu_oss_live = 0
+        AND base.is_deleted = 0
+        -- For                                                          ASP we care mainly about add on, new business, excluding contraction / churn
+        AND base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth')
+        -- Exclude Decomissioned as they are not aligned to the real owner
+        -- Contract Reset, Decomission
+        AND base.opportunity_category_live IN ('Standard', 'Ramp Deal', 'Internal Correction')
+        -- Exclude Deals with nARR < 0
+        AND net_arr > 0
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_asp_analysis,
+    CASE
+      WHEN base.close_date <= CURRENT_DATE()
+        AND is_booked_net_arr = TRUE
+        AND base.is_edu_oss_live = 0
+        AND (base.is_jihu_account_live != TRUE OR base.is_jihu_account_live IS NULL)
+        AND (base.reason_for_loss IS NULL OR base.reason_for_loss != 'Merged into another opportunity')
+        AND base.sales_qualified_source_live != 'Web Direct Generated'
+        AND base.deal_path_live != 'Web Direct'
+        AND base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth', '4. Contraction', '6. Churn - Final', '5. Churn - Partial')
+        AND base.parent_crm_account_geo_live != 'JIHU'
+        AND (base.opportunity_category_live IN ('Standard') OR (
+          /* Include only first year ramp deals. The ssp_id should be either equal to the SFDC id (18)
+            or equal to the SFDC id (15) for first year ramp deals */
+          base.opportunity_category_live = 'Ramp Deal'
+          AND LEFT(base.dim_crm_opportunity_id, LENGTH(base.ssp_id)) = base.ssp_id
+        ))
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_age_analysis,
+    CASE
+      WHEN base.is_edu_oss_live = 0
+        AND base.is_deleted = 0
+        AND (
+          sfdc_opportunity_stage.is_won = 1
+          OR (base.is_renewal = 1 AND is_lost = 1)
+        )
+        AND base.order_type_live IN ('1. New - First Order', '2. New - Connected', '3. Growth', '4. Contraction', '6. Churn - Final', '5. Churn - Partial')
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_net_arr,
+    CASE
+      WHEN base.is_edu_oss_live = 0
+        AND base.is_deleted = 0
+        AND base.order_type_live IN ('4. Contraction', '6. Churn - Final', '5. Churn - Partial')
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_eligible_churn_contraction,
+    IFF(base.opportunity_category_live IN ('Credit'), 1, 0)                                           AS is_credit,
+    IFF(base.opportunity_category_live IN ('Contract Reset'), 1, 0)                                   AS is_contract_reset,
 
-      CASE
-        WHEN is_eligible_churn_contraction = 1
-          THEN net_arr
-        ELSE 0
-      END                                                 AS churned_contraction_net_arr,
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          THEN net_arr
-        ELSE 0
-      END                                                AS open_1plus_net_arr,
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          AND is_stage_3_plus = 1
-            THEN net_arr
-        ELSE 0
-      END                                                AS open_3plus_net_arr,
-      CASE
-        WHEN is_eligible_open_pipeline = 1
-          AND is_stage_4_plus = 1
-            THEN net_arr
-        ELSE 0
-      END                                                AS open_4plus_net_arr,
-      CASE
-        WHEN is_booked_net_arr = 1 
-          THEN net_arr
-        ELSE 0
-      END                                                 AS booked_net_arr,
-      CASE
-        WHEN sfdc_opportunity_live.deal_path = 'Partner'
-          THEN REPLACE(COALESCE(sfdc_opportunity.partner_track, sfdc_opportunity.partner_account_partner_track, sfdc_opportunity.fulfillment_partner_partner_track,'Open'),'select','Select')
-        ELSE 'Direct'
-      END                                                                                           AS calculated_partner_track,
-      CASE
-        WHEN
-        sfdc_opportunity.dim_parent_crm_account_id IN (
+    -- alliance type fields
+    {{ alliance_partner_current('base.fulfillment_partner_account_name', 'base.partner_account_account_name', 'base.partner_track', 'base.resale_partner_track', 'base.deal_path', 'base.is_focus_partner') }}
+                                                                                                      AS alliance_type_current,
+    {{ alliance_partner_short_current('base.fulfillment_partner_account_name', 'base.partner_account_account_name', 'base.partner_track', 'base.resale_partner_track', 'base.deal_path', 'base.is_focus_partner') }}
+                                                                                                      AS alliance_type_short_current,
+    {{ alliance_partner('base.fulfillment_partner_account_name', 'base.partner_account_account_name', 'base.close_date', 'base.partner_track', 'base.resale_partner_track', 'base.deal_path', 'base.is_focus_partner') }}
+                                                                                                      AS alliance_type,
+    {{ alliance_partner_short('base.fulfillment_partner_account_name', 'base.partner_account_account_name', 'base.close_date', 'base.partner_track', 'base.resale_partner_track', 'base.deal_path', 'base.is_focus_partner') }}
+                                                                                                      AS alliance_type_short,
+    fulfillment_partner_account_name                                                                  AS resale_partner_name,
+
+    --  quote information
+    quote.dim_quote_id,
+    quote.quote_start_date,
+    -- contact information
+    first_contact.dim_crm_person_id,
+    first_contact.sfdc_contact_id,
+    -- Record type information
+    sfdc_record_type_source.record_type_name,
+    -- attribution information
+    opportunity_attribution_metrics.count_crm_attribution_touchpoints,
+    opportunity_attribution_metrics.count_campaigns,
+    base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
+
+    -- opportunity attributes
+    -- To be deprecated: deal_size, calculated_deal_size (deal_size_bucket is now the SSOT field)
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1 - Small (<5k)'
+      WHEN net_arr >= 5000 AND net_arr < 25000
+        THEN '2 - Medium (5k - 25k)'
+      WHEN net_arr >= 25000 AND net_arr < 100000
+        THEN '3 - Big (25k - 100k)'
+      WHEN net_arr >= 100000
+        THEN '4 - Jumbo (>100k)'
+      ELSE 'Other'
+    END                                                                                               AS deal_size,
+    CASE
+      WHEN net_arr > 0 AND net_arr < 1000
+        THEN '1. (0k -1k)'
+      WHEN net_arr >= 1000 AND net_arr < 10000
+        THEN '2. (1k - 10k)'
+      WHEN net_arr >= 10000 AND net_arr < 50000
+        THEN '3. (10k - 50k)'
+      WHEN net_arr >= 50000 AND net_arr < 100000
+        THEN '4. (50k - 100k)'
+      WHEN net_arr >= 100000 AND net_arr < 250000
+        THEN '5. (100k - 250k)'
+      WHEN net_arr >= 250000 AND net_arr < 500000
+        THEN '6. (250k - 500k)'
+      WHEN net_arr >= 500000 AND net_arr < 1000000
+        THEN '7. (500k-1000k)'
+      WHEN net_arr >= 1000000
+        THEN '8. (>1000k)'
+      ELSE 'Other'
+    END                                                                                               AS calculated_deal_size,
+
+    -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1. <$5K'
+      WHEN net_arr >= 5000 AND net_arr < 30000
+        THEN '2. $5K-$30K'
+      WHEN net_arr >= 30000 AND net_arr < 100000
+        THEN '3. $30K-$100K'
+      WHEN net_arr >= 100000 AND net_arr < 300000
+        THEN '4. $100K-$300K'
+      WHEN net_arr >= 300000 
+        THEN '5. $300K+'
+      ELSE 'Other'
+    END                                                                                               AS deal_size_bucket,
+    CASE
+      WHEN net_arr > -5000
+        THEN '1. < 5k'
+      WHEN net_arr > -20000 AND net_arr <= -5000
+        THEN '2. 5k-20k'
+      WHEN net_arr > -50000 AND net_arr <= -20000
+        THEN '3. 20k-50k'
+      WHEN net_arr > -100000 AND net_arr <= -50000
+        THEN '4. 50k-100k'
+      WHEN net_arr < -100000
+        THEN '5. 100k+'
+    END                                                                                               AS churned_contraction_net_arr_bucket,
+    CASE
+      WHEN net_arr > -5000
+        AND is_eligible_churn_contraction = 1
+        THEN '1. < 5k'
+      WHEN net_arr > -20000
+        AND net_arr <= -5000
+        AND is_eligible_churn_contraction = 1
+        THEN '2. 5k-20k'
+      WHEN net_arr > -50000
+        AND net_arr <= -20000
+        AND is_eligible_churn_contraction = 1
+        THEN '3. 20k-50k'
+      WHEN net_arr > -100000
+        AND net_arr <= -50000
+        AND is_eligible_churn_contraction = 1
+        THEN '4. 50k-100k'
+      WHEN net_arr < -100000
+        AND is_eligible_churn_contraction = 1
+        THEN '5. 100k+'
+    END                                                                                               AS churn_contraction_net_arr_bucket,
+    CASE
+      WHEN sfdc_opportunity_stage.is_won = 1
+        THEN '1.Won'
+      WHEN is_lost = 1
+        THEN '2.Lost'
+      WHEN base.is_open = 1
+        THEN '0. Open'
+      ELSE 'N/A'
+    END                                                                                               AS stage_category,
+    CASE
+      WHEN base.order_type_live = '1. New - First Order'
+        THEN '1. New'
+      WHEN base.order_type_live IN ('2. New - Connected', '3. Growth', '5. Churn - Partial', '6. Churn - Final', '4. Contraction')
+        THEN '2. Growth'
+      ELSE '3. Other'
+    END                                                                                               AS deal_group,
+    CASE
+      WHEN base.order_type_live = '1. New - First Order'
+        THEN '1. New'
+      WHEN base.order_type_live IN ('2. New - Connected', '3. Growth')
+        THEN '2. Growth'
+      WHEN base.order_type_live IN ('4. Contraction')
+        THEN '3. Contraction'
+      WHEN base.order_type_live IN ('5. Churn - Partial', '6. Churn - Final')
+        THEN '4. Churn'
+      ELSE '5. Other'
+    END                                                                                               AS deal_category,
+    CASE
+      WHEN (
+        (
+          base.is_renewal = 1
+          AND is_lost = 1
+        )
+        OR sfdc_opportunity_stage.is_won = 1
+      )
+      AND base.order_type_live IN ('4. Contraction', '5. Churn - Partial')
+        THEN 'Contraction'
+      WHEN (
+        (
+          base.is_renewal = 1
+          AND is_lost = 1
+        )
+        OR sfdc_opportunity_stage.is_won = 1
+      )
+      AND base.order_type_live = '6. Churn - Final'
+        THEN 'Churn'
+    END                                                                                               AS churn_contraction_type,
+    CASE
+      WHEN base.is_renewal = 1
+        AND subscription_start_date_fiscal_quarter_date >= close_fiscal_quarter_date
+        THEN 'On-Time'
+      WHEN base.is_renewal = 1
+        AND subscription_start_date_fiscal_quarter_date < close_fiscal_quarter_date
+        THEN 'Late'
+    END                                                                                               AS renewal_timing_status,
+    CASE
+      WHEN base.deal_path_live = 'Direct'
+        THEN 'Direct'
+      WHEN base.deal_path_live = 'Web Direct'
+        THEN 'Web Direct'
+      WHEN base.deal_path_live = 'Partner'
+        AND base.sales_qualified_source_live = 'Partner Generated'
+        THEN 'Partner Sourced'
+      WHEN base.deal_path_live = 'Partner'
+        AND base.sales_qualified_source_live != 'Partner Generated'
+        THEN 'Partner Co-Sell'
+    END                                                                                               AS deal_path_engagement,
+    CASE -- Only two SQS target values from FY26 https://gitlab.com/gitlab-data/analytics/-/issues/22166
+      WHEN close_fiscal_year >= 2026 
+        AND base.sales_qualified_source != 'SDR Generated'
+          THEN 'Non-SDR Generated'
+      WHEN is_sao = TRUE -- account for 'Stage 1 Opportunities' in actuals
+        AND sales_accepted_date >= '2025-02-01' -- FY26
+        AND base.sales_qualified_source != 'SDR Generated'
+          THEN 'Non-SDR Generated'
+      WHEN is_net_arr_pipeline_created = TRUE -- account for 'Net ARR Pipeline Created' in actuals
+        AND arr_created_date >= '2025-02-01' -- FY26
+        AND base.sales_qualified_source != 'SDR Generated'
+          THEN 'Non-SDR Generated'
+      ELSE base.sales_qualified_source 
+    END                                                                                               AS sales_qualified_source_name_simplified,
+    {{ dbt_utils.generate_surrogate_key(['sales_qualified_source_name_simplified']) }}                AS dim_sales_qualified_source_id_simplified,
+
+
+    -- counts and arr totals by pipeline stage
+    CASE
+      WHEN new_logo_count != 0
+        THEN new_logo_count
+      ELSE
+        CASE
+          WHEN is_decommissioned = 1
+            THEN -1
+          WHEN is_credit = 1
+            THEN 0
+          ELSE 1
+        END
+    END                                                                                               AS calculated_deal_count,
+    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
+    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,
+    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_4_plus = 1, calculated_deal_count, 0)         AS open_4plus_deal_count,
+    IFF(is_booked_net_arr = 1, calculated_deal_count, 0)                                              AS booked_deal_count,
+    IFF(is_eligible_churn_contraction = 1, calculated_deal_count, 0)                                  AS churned_contraction_deal_count,
+    CASE 
+      WHEN (
+            (base.is_renewal = 1 AND is_lost = 1)
+            OR sfdc_opportunity_stage.is_won = 1
+          )
+          AND is_eligible_churn_contraction = 1 
+      THEN calculated_deal_count
+      ELSE 0 
+    END                                                                                               AS booked_churned_contraction_deal_count,
+    CASE 
+      WHEN (
+            (base.is_renewal = 1 AND is_lost = 1)
+            OR sfdc_opportunity_stage.is_won = 1
+          )
+          AND is_eligible_churn_contraction = 1 
+      THEN net_arr 
+      ELSE 0 
+    END                                                                                               AS booked_churned_contraction_net_arr,
+    IFF(is_eligible_churn_contraction = 1, net_arr, 0)                                                AS churned_contraction_net_arr,
+    IFF(is_eligible_open_pipeline = 1, net_arr, 0)                                                    AS open_1plus_net_arr,
+    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, net_arr, 0)                       AS open_3plus_net_arr,
+    IFF(is_eligible_open_pipeline = 1 AND base.is_stage_4_plus = 1, net_arr, 0)                       AS open_4plus_net_arr,
+    IFF(is_booked_net_arr = 1, net_arr, 0)                                                            AS booked_net_arr,
+    CASE
+      WHEN base.deal_path_live = 'Partner'
+        THEN REPLACE(COALESCE(partner_track, partner_account_partner_track, fulfillment_partner_partner_track, 'Open'), 'select', 'Select')
+      ELSE 'Direct'
+    END                                                                                               AS calculated_partner_track,
+    CASE
+      WHEN
+        base.dim_parent_crm_account_id IN (
           '001610000111bA3',
           '0016100001F4xla',
           '0016100001CXGCs',
           '00161000015O9Yn',
           '0016100001b9Jsc'
         )
-        AND sfdc_opportunity.close_date < '2020-08-01'
+        AND base.close_date < '2020-08-01'
         THEN 1
       -- NF 2021 - Pubsec extreme deals
       WHEN
-        sfdc_opportunity.dim_crm_opportunity_id IN ('0064M00000WtZKUQA3', '0064M00000Xb975QAB')
-        AND (sfdc_opportunity.snapshot_date < '2021-05-01' OR sfdc_opportunity.is_live = 1)
+        base.dim_crm_opportunity_id IN ('0064M00000WtZKUQA3', '0064M00000Xb975QAB')
+        AND (base.snapshot_date < '2021-05-01')
         THEN 1
       -- exclude vision opps from FY21-Q2
       WHEN arr_created_fiscal_quarter_name = 'FY21-Q2'
-        AND sfdc_opportunity.snapshot_day_of_fiscal_quarter_normalised = 90
-        AND sfdc_opportunity.stage_name IN (
+        AND base.snapshot_day_of_fiscal_quarter_normalised = 90
+        AND base.stage_name IN (
           '00-Pre Opportunity', '0-Pending Acceptance', '0-Qualifying'
         )
         THEN 1
       -- NF 20220415 PubSec duplicated deals on Pipe Gen -- Lockheed Martin GV - 40000 Ultimate Renewal
       WHEN
-        sfdc_opportunity.dim_crm_opportunity_id IN (
+        base.dim_crm_opportunity_id IN (
           '0064M00000ZGpfQQAT', '0064M00000ZGpfVQAT', '0064M00000ZGpfGQAT'
         )
         THEN 1
-       -- remove test accounts
-       WHEN
-         sfdc_opportunity.dim_crm_account_id = '0014M00001kGcORQA0'
-         THEN 1
-       --remove test accounts
-       WHEN (sfdc_opportunity.dim_parent_crm_account_id = ('0016100001YUkWVAA1')
-            OR sfdc_opportunity.dim_crm_account_id IS NULL)
-         THEN 1
-       -- remove jihu accounts
-       WHEN sfdc_opportunity_live.is_jihu_account = 1
-         THEN 1
-       -- remove deleted opps
-        WHEN sfdc_opportunity.is_deleted = 1
-          THEN 1
-         ELSE 0
-      END AS is_excluded_from_pipeline_created,
-      CASE
-        WHEN sfdc_opportunity.is_open = 1
-          THEN DATEDIFF(days, sfdc_opportunity.created_date, sfdc_opportunity.snapshot_date)
-        WHEN sfdc_opportunity.is_open = 0 AND sfdc_opportunity.snapshot_date < sfdc_opportunity.close_date
-          THEN DATEDIFF(days, sfdc_opportunity.created_date, sfdc_opportunity.snapshot_date)
-        ELSE DATEDIFF(days, sfdc_opportunity.created_date, sfdc_opportunity.close_date)
-      END                                                       AS calculated_age_in_days,
-      CASE
-        WHEN arr_created_fiscal_quarter_date = close_fiscal_quarter_date
+      -- remove test accounts
+      WHEN
+        base.dim_crm_account_id = '0014M00001kGcORQA0'
+        THEN 1
+      --remove test accounts
+      WHEN (
+        base.dim_parent_crm_account_id = ('0016100001YUkWVAA1')
+        OR base.dim_crm_account_id IS NULL
+      )
+        THEN 1
+      -- remove jihu accounts
+      WHEN base.is_jihu_account_live = 1
+        THEN 1
+      -- remove deleted opps
+      WHEN base.is_deleted = 1
+        THEN 1
+      ELSE 0
+    END                                                                                               AS is_excluded_from_pipeline_created,
+    CASE
+      WHEN base.is_open = 1
+        THEN DATEDIFF(DAYS, base.created_date, base.snapshot_date)
+      WHEN base.is_open = 0 AND base.snapshot_date < base.close_date
+        THEN DATEDIFF(DAYS, base.created_date, base.snapshot_date)
+      ELSE DATEDIFF(DAYS, base.created_date, base.close_date)
+    END                                                                                               AS calculated_age_in_days,
+    CASE 
+      WHEN arr_created_fiscal_quarter_date = close_fiscal_quarter_date 
           AND is_net_arr_pipeline_created = 1
-            THEN net_arr
-        ELSE 0
-      END                                                         AS created_and_won_same_quarter_net_arr,
-      IFF(sfdc_opportunity.comp_new_logo_override = 'Yes', 1, 0) AS is_comp_new_logo_override,
-      IFF(arr_created_date.fiscal_quarter_name_fy = sfdc_opportunity.snapshot_fiscal_quarter_name AND is_net_arr_pipeline_created = 1, net_arr, 0) AS created_in_snapshot_quarter_net_arr,
-      IFF(arr_created_date.fiscal_quarter_name_fy = sfdc_opportunity.snapshot_fiscal_quarter_name AND is_net_arr_pipeline_created = 1, calculated_deal_count, 0) AS created_in_snapshot_quarter_deal_count,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Other'),1,0) AS competitors_other_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'GitLab Core'),1,0) AS competitors_gitlab_core_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'None'),1,0) AS competitors_none_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'GitHub Enterprise'),1,0) AS competitors_github_enterprise_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'BitBucket Server'),1,0) AS competitors_bitbucket_server_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Unknown'),1,0) AS competitors_unknown_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'GitHub.com'),1,0) AS competitors_github_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'GitLab.com'),1,0) AS competitors_gitlab_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Jenkins'),1,0) AS competitors_jenkins_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Azure DevOps'),1,0) AS competitors_azure_devops_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'SVN'),1,0) AS competitors_svn_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'BitBucket.Org'),1,0) AS competitors_bitbucket_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Atlassian'),1,0) AS competitors_atlassian_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Perforce'),1,0) AS competitors_perforce_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Visual Studio Team Services'),1,0) AS competitors_visual_studio_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Azure'),1,0) AS competitors_azure_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Amazon Code Commit'),1,0) AS competitors_amazon_code_commit_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'CircleCI'),1,0) AS competitors_circleci_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'Bamboo'),1,0) AS competitors_bamboo_flag,
-      IFF(CONTAINS(sfdc_opportunity.competitors, 'AWS'),1,0) AS competitors_aws_flag,
+      THEN net_arr
+      ELSE 0 
+    END                                                                                                  AS created_and_won_same_quarter_net_arr,
+    CASE 
+      WHEN arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE 0 
+    END                                                                                                  AS created_in_snapshot_quarter_net_arr,
+    CASE 
+      WHEN arr_created_date.fiscal_quarter_name_fy = base.snapshot_fiscal_quarter_name 
+          AND is_net_arr_pipeline_created = 1
+      THEN calculated_deal_count
+      ELSE 0 
+    END                                                                                                  AS created_in_snapshot_quarter_deal_count,
     CASE
-        WHEN close_fiscal_year_live < 2024
-          THEN CONCAT(
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_sales_segment_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_geo_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_region_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_area_stamped),
-                    '-',
-                    close_fiscal_year
-                    )
-        WHEN close_fiscal_year_live = 2024 AND LOWER(sfdc_opportunity_live.crm_opp_owner_business_unit_stamped) = 'comm'
-          THEN CONCAT(
-                    UPPER(sfdc_opportunity.crm_opp_owner_business_unit_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity.crm_opp_owner_geo_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity.crm_opp_owner_sales_segment_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity.crm_opp_owner_region_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity.crm_opp_owner_area_stamped),
-                    '-',
-                    close_fiscal_year_live
-                    )
-        WHEN close_fiscal_year_live = 2024 AND LOWER(sfdc_opportunity_live.crm_opp_owner_business_unit_stamped) = 'entg'
-          THEN CONCAT(
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_business_unit_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_geo_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_region_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_area_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_sales_segment_stamped),
-                    '-',
-                    close_fiscal_year_live
-                    )
-        WHEN close_fiscal_year_live = 2024
-          AND (sfdc_opportunity_live.crm_opp_owner_business_unit_stamped IS NOT NULL AND LOWER(sfdc_opportunity_live.crm_opp_owner_business_unit_stamped) NOT IN ('comm', 'entg')) -- some opps are closed by non-sales reps, so fill in their values completely
-          THEN CONCAT(
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_business_unit_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_sales_segment_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_geo_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_region_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_area_stamped),
-                    '-',
-                    close_fiscal_year_live
-                    )
-        WHEN close_fiscal_year_live = 2024 AND sfdc_opportunity_live.crm_opp_owner_business_unit_stamped IS NULL -- done for data quality issues
-          THEN CONCAT(
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_sales_segment_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_geo_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_region_stamped),
-                    '-',
-                    UPPER(sfdc_opportunity_live.crm_opp_owner_area_stamped),
-                    '-',
-                    close_fiscal_year_live
-                    )
-        WHEN close_fiscal_year_live >= 2025
-          THEN CONCAT(
+      WHEN close_fiscal_year_live < 2024
+        THEN CONCAT(
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_geo_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_region_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_area_stamped_live),
+            '-',
+            close_fiscal_year
+          )
+      WHEN close_fiscal_year_live = 2024 AND LOWER(base.crm_opp_owner_business_unit_stamped_live) = 'comm'
+        THEN CONCAT(
+            UPPER(base.crm_opp_owner_business_unit_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_geo_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_region_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_area_stamped_live),
+            '-',
+            close_fiscal_year_live
+          )
+      WHEN close_fiscal_year_live = 2024 AND LOWER(base.crm_opp_owner_business_unit_stamped_live) = 'entg'
+        THEN CONCAT(
+            UPPER(base.crm_opp_owner_business_unit_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_geo_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_region_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_area_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
+            '-',
+            close_fiscal_year_live
+          )
+      WHEN close_fiscal_year_live = 2024
+        AND (base.crm_opp_owner_business_unit_stamped_live IS NOT NULL AND LOWER(base.crm_opp_owner_business_unit_stamped_live) NOT IN ('comm', 'entg')) -- some opps are closed by non-sales reps, so fill in their values completely
+        THEN CONCAT(
+            UPPER(base.crm_opp_owner_business_unit_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_geo_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_region_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_area_stamped_live),
+            '-',
+            close_fiscal_year_live
+          )
+      WHEN close_fiscal_year_live = 2024 AND base.crm_opp_owner_business_unit_stamped_live IS NULL -- done for data quality issues
+        THEN CONCAT(
+            UPPER(base.crm_opp_owner_sales_segment_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_geo_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_region_stamped_live),
+            '-',
+            UPPER(base.crm_opp_owner_area_stamped_live),
+            '-',
+            close_fiscal_year_live
+          )
+      WHEN close_fiscal_year_live >= 2025
+        THEN CONCAT(
 
-                      UPPER(COALESCE(sfdc_opportunity_live.opportunity_owner_role, sfdc_opportunity_live.opportunity_account_owner_role)),
-                      '-',
-                      close_fiscal_year_live
-                      ) 
-      END AS dim_crm_opp_owner_stamped_hierarchy_sk, 
-
+            UPPER(COALESCE(base.opportunity_owner_role_live, base.opportunity_account_owner_role_live)),
+            '-',
+            close_fiscal_year_live
+          )
+    END                                                                                               AS dim_crm_opp_owner_stamped_hierarchy_sk,
+    -- The following calculation involving COALESCE() is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs 
+    -- until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk to use stamped values instead of live ones.
+    COALESCE(
+      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
       UPPER(
-        IFF(sfdc_opportunity_live.close_date < close_date_live.current_first_day_of_fiscal_year, sfdc_opportunity_live.dim_crm_user_hierarchy_account_user_sk, dim_crm_opp_owner_stamped_hierarchy_sk)
-      ) AS dim_crm_current_account_set_hierarchy_sk,
-
-      DATEDIFF(MONTH, arr_created_fiscal_quarter_date, close_fiscal_quarter_date) AS arr_created_to_close_diff,
-      CASE        
-        WHEN arr_created_to_close_diff BETWEEN 0 AND 2 THEN 'CQ'
-        WHEN arr_created_to_close_diff BETWEEN 3 AND 5 THEN 'CQ+1'
-        WHEN arr_created_to_close_diff BETWEEN 6 AND 8 THEN 'CQ+2'
-        WHEN arr_created_to_close_diff BETWEEN 9 AND 11 THEN 'CQ+3'
-        WHEN arr_created_to_close_diff >= 12 THEN 'CQ+4 >='
-      END AS landing_quarter_relative_to_arr_created_date,  
-
-      DATEDIFF(MONTH, sfdc_opportunity.snapshot_fiscal_quarter_date, close_fiscal_quarter_date) AS snapshot_to_close_diff,
-
-      CASE
-        WHEN snapshot_to_close_diff BETWEEN 0 AND 2 THEN 'CQ'
-        WHEN snapshot_to_close_diff BETWEEN 3 AND 5 THEN 'CQ+1'
-        WHEN snapshot_to_close_diff BETWEEN 6 AND 8 THEN 'CQ+2'
-        WHEN snapshot_to_close_diff BETWEEN 9 AND 11 THEN 'CQ+3'
-        WHEN snapshot_to_close_diff >= 12 THEN 'CQ+4 >='
-      END AS landing_quarter_relative_to_snapshot_date,  
-
+        CASE 
+            WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
+            THEN base.dim_crm_user_hierarchy_account_user_sk_live 
+            ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
+        END
+      )                                                                                                 
+    )                                                                                                 AS dim_crm_current_account_set_hierarchy_sk,
+    DATEDIFF(MONTH, arr_created_fiscal_quarter_date, close_fiscal_quarter_date)                       AS arr_created_to_close_diff,
     CASE
-      WHEN is_renewal = 1 
-          AND is_eligible_age_analysis = 1
-            THEN DATEDIFF(day, arr_created_date, close_date.date_actual)
-      WHEN is_renewal = 0 
-          AND is_eligible_age_analysis = 1
-            THEN DATEDIFF(day, sfdc_opportunity.created_date, close_date.date_actual) 
-    END                                                           AS cycle_time_in_days,
-    -- Snapshot Quarter Metrics
-
-    -- This code calculates sales metrics for each snapshot quarter
+      WHEN arr_created_to_close_diff BETWEEN 0 AND 2 THEN 'CQ'
+      WHEN arr_created_to_close_diff BETWEEN 3 AND 5 THEN 'CQ+1'
+      WHEN arr_created_to_close_diff BETWEEN 6 AND 8 THEN 'CQ+2'
+      WHEN arr_created_to_close_diff BETWEEN 9 AND 11 THEN 'CQ+3'
+      WHEN arr_created_to_close_diff >= 12 THEN 'CQ+4 >='
+    END                                                                                               AS landing_quarter_relative_to_arr_created_date,
+    DATEDIFF(MONTH, base.snapshot_fiscal_quarter_date, close_fiscal_quarter_date)                     AS snapshot_to_close_diff,
     CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
-        AND is_net_arr_pipeline_created = 1 
-          THEN net_arr
-      ELSE NULL
-    END                                                         AS created_arr_in_snapshot_quarter,
-
+      WHEN snapshot_to_close_diff BETWEEN 0 AND 2 THEN 'CQ'
+      WHEN snapshot_to_close_diff BETWEEN 3 AND 5 THEN 'CQ+1'
+      WHEN snapshot_to_close_diff BETWEEN 6 AND 8 THEN 'CQ+2'
+      WHEN snapshot_to_close_diff BETWEEN 9 AND 11 THEN 'CQ+3'
+      WHEN snapshot_to_close_diff >= 12 THEN 'CQ+4 >='
+    END                                                                                               AS landing_quarter_relative_to_snapshot_date,
     CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+      WHEN base.is_renewal = 1
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
+      WHEN base.is_renewal = 0
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
+    END                                                                                               AS cycle_time_in_days,
+  -- Snapshot Quarter Metrics
+  -- This code calculates sales metrics for each snapshot quarter
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS created_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
         AND is_closed_won = TRUE 
-          AND is_win_rate_calc = TRUE
-            THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS closed_won_opps_in_snapshot_quarter,
-
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
         AND is_win_rate_calc = TRUE
-          THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS closed_opps_in_snapshot_quarter,
-
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND is_booked_net_arr = TRUE
-          THEN net_arr
-      ELSE NULL
-    END                                                         AS booked_net_arr_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
-        AND is_net_arr_pipeline_created = 1 
-          THEN calculated_deal_count 
-      ELSE NULL
-    END                                                         AS created_deals_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_renewal = 1 
-          AND  is_eligible_age_analysis = 1
-            THEN DATEDIFF(day, arr_created_date, close_date.date_actual)
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_renewal = 0 
-          AND  is_eligible_age_analysis = 1
-            THEN DATEDIFF(day, sfdc_opportunity.created_date, close_date.date_actual) 
-      ELSE NULL
-    END                                                         AS cycle_time_in_days_in_snapshot_quarter, 
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND is_booked_net_arr = TRUE 
-        THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS booked_deal_count_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1
-            THEN net_arr
-      ELSE NULL
-    END                                                          AS open_1plus_net_arr_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1
-          AND is_stage_3_plus = 1
-            THEN net_arr
-      ELSE NULL
-    END                                                          AS open_3plus_net_arr_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1
-          AND is_stage_4_plus = 1
-            THEN net_arr
-      ELSE NULL
-    END                                                          AS open_4plus_net_arr_in_snapshot_quarter,
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS closed_won_opps_in_snapshot_quarter,
     CASE 
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date  
-        AND is_eligible_open_pipeline = 1
-          THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS open_1plus_deal_count_in_snapshot_quarter,
-
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_win_rate_calc = TRUE
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS booked_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date 
+          AND is_net_arr_pipeline_created = 1
+      THEN calculated_deal_count
+      ELSE NULL 
+    END                                                                                                  AS created_deals_in_snapshot_quarter,
     CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date  
-        AND is_eligible_open_pipeline = 1
-        AND is_stage_3_plus = 1
-          THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS open_3plus_deal_count_in_snapshot_quarter,
-
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date  
-        AND is_eligible_open_pipeline = 1
-        AND is_stage_4_plus = 1
-          THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS open_4plus_deal_count_in_snapshot_quarter,
-
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+        AND base.is_renewal = 1
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, arr_created_date, close_date.date_actual)
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+        AND base.is_renewal = 0
+        AND is_eligible_age_analysis = 1
+        THEN DATEDIFF(DAY, base.created_date, close_date.date_actual)
+    END                                                                                                  AS cycle_time_in_days_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                   AS booked_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_1plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_3plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS open_4plus_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_1plus_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+        AND is_eligible_open_pipeline = 1 
+        AND base.is_stage_3_plus = 1 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_3plus_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                    AS open_4plus_deal_count_in_snapshot_quarter,
     -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND is_booked_net_arr = TRUE 
-          AND net_arr > 0
-        THEN 1
-      ELSE NULL
-    END                                                         AS positive_booked_deal_count_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND is_booked_net_arr = TRUE 
-          AND net_arr > 0
-        THEN net_arr
-      ELSE NULL
-    END                                                         AS positive_booked_net_arr_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1
-            AND net_arr > 0
-        THEN 1
-      ELSE NULL
-    END                                                         AS positive_open_deal_count_in_snapshot_quarter,
-    CASE
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
-        AND is_eligible_open_pipeline = 1
-            AND net_arr > 0
-        THEN net_arr
-      ELSE NULL
-    END                                                         AS positive_open_net_arr_in_snapshot_quarter,
     CASE 
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND sfdc_opportunity.is_closed = 'TRUE' 
-          THEN calculated_deal_count 
-        ELSE NULL
-    END                                                         AS closed_deals_in_snapshot_quarter,
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+          AND net_arr > 0 
+      THEN 1 
+      ELSE NULL 
+    END                                                                                                    AS positive_booked_deal_count_in_snapshot_quarter,
     CASE 
-      WHEN sfdc_opportunity.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
-        AND sfdc_opportunity.is_closed = 'TRUE' 
-          THEN net_arr 
-      ELSE NULL
-    END                                                         AS closed_net_arr_in_snapshot_quarter, 
-    -- Overall Sales Metrics
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_booked_net_arr = TRUE 
+          AND net_arr > 0 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS positive_booked_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND net_arr > 0 
+      THEN 1 
+      ELSE NULL 
+    END                                                                                                    AS positive_open_deal_count_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND is_eligible_open_pipeline = 1 
+          AND net_arr > 0 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                    AS positive_open_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND base.is_closed = 'TRUE'
+      THEN calculated_deal_count 
+      ELSE NULL 
+    END                                                                                                   AS closed_deals_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND base.is_closed = 'TRUE'
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND is_booked_net_arr = TRUE 
+      THEN professional_services_value
+      ELSE NULL 
+    END                                                                                                  AS booked_ps_value_in_snapshot_quarter,
+
+
+    -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
+    -- FO open 1+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos,
+    -- FO open 3+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos,
+    -- FO open 4+ pipeline count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos,
+    -- FO pipegen count
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated,
+    -- FO bookings count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals,
+    -- FO closed deals count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals,
+    -- FO closed opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps,
+    -- FO closed won opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps,
+    -- FO open 1+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline,
+    -- FO open 3+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline,
+    -- FO open 4+ pipeline sum
+    CASE 
+      WHEN new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline,
+    -- FO pipegen sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated,
+    -- FO bookings sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings,
+    -- FO closed net arr sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr,
+
+    -- First Order in snapshot quarter fields
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_3_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_eligible_open_pipeline = 1
+          AND base.is_stage_4_plus = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_saos_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_net_arr_pipeline_created = 1
+      THEN new_logo_count
+      ELSE NULL 
+    END                                                                                                  AS first_order_saos_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_closed = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals_in_snapshot_quarter,    
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_1plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_3_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_3plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0
+          AND is_eligible_open_pipeline = 1 
+          AND base.is_stage_4_plus = 1 
+      THEN net_arr 
+      ELSE NULL 
+    END                                                                                                  AS first_order_open_4plus_pipeline_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = arr_created_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_net_arr_pipeline_created = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_pipeline_generated_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND is_booked_net_arr = 1
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
+
+    {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
+    close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
 
     -- This code calculates sales metrics without specific quarter alignment
-    CASE
-      WHEN is_net_arr_pipeline_created = 1 
-          THEN net_arr
-      ELSE NULL
-    END                                                         AS created_arr,
-
-    CASE
-      WHEN is_closed_won = TRUE 
-          AND is_win_rate_calc = TRUE
-            THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS closed_won_opps,
-
-    CASE
-      WHEN is_win_rate_calc = TRUE
-          THEN calculated_deal_count
-      ELSE NULL
-    END                                                         AS closed_opps,
-    CASE
-      WHEN is_net_arr_pipeline_created = 1 
-          THEN calculated_deal_count 
-      ELSE NULL
-    END                                                         AS created_deals, 
-
+    IFF(is_net_arr_pipeline_created = 1, net_arr, NULL)                                                  AS created_arr,
+    IFF(is_closed_won = TRUE AND is_win_rate_calc = TRUE, calculated_deal_count, NULL)                   AS closed_won_opps,
+    IFF(is_win_rate_calc = TRUE, calculated_deal_count, NULL)                                            AS closed_opps,
+    IFF(is_net_arr_pipeline_created = 1, calculated_deal_count, NULL)                                    AS created_deals,
     -- Fields to calculate average deal size. Net arr in the numerator / deal count in the denominator
-    CASE
-      WHEN is_booked_net_arr = TRUE 
-          AND net_arr > 0
-        THEN 1
-      ELSE NULL
-    END                                                         AS positive_booked_deal_count,
-    CASE
-      WHEN is_booked_net_arr = TRUE 
-          AND net_arr > 0
-        THEN net_arr
-      ELSE NULL
-    END                                                         AS positive_booked_net_arr,
-    CASE
-      WHEN is_eligible_open_pipeline = 1
-            AND net_arr > 0
-        THEN 1
-      ELSE NULL
-    END                                                         AS positive_open_deal_count,
-    CASE
-      WHEN is_eligible_open_pipeline = 1
-            AND net_arr > 0
-        THEN net_arr
-      ELSE NULL
-    END                                                         AS positive_open_net_arr,
+    IFF(is_booked_net_arr = TRUE AND net_arr > 0, 1, NULL)                                               AS positive_booked_deal_count,
+    IFF(is_booked_net_arr = TRUE AND net_arr > 0, net_arr, NULL)                                         AS positive_booked_net_arr,
+    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, 1, NULL)                                          AS positive_open_deal_count,
+    IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
+    IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
+    IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
+    IFF(is_booked_net_arr = TRUE, professional_services_value, NULL)                                     AS booked_ps_value,
+    -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
-      WHEN sfdc_opportunity.is_closed = 'TRUE' 
-          THEN calculated_deal_count 
-        ELSE NULL
-    END                                                         AS closed_deals,
-    CASE 
-      WHEN sfdc_opportunity.is_closed = 'TRUE' 
-          THEN net_arr 
-      ELSE NULL
-    END                                                         AS closed_net_arr
-  FROM sfdc_opportunity
+      WHEN ROW_NUMBER() OVER (
+          PARTITION BY base.dim_crm_opportunity_id 
+          ORDER BY base.snapshot_date DESC
+      ) = 1 
+      AND base.is_deleted = FALSE
+        THEN TRUE
+      ELSE FALSE 
+    END                                                                                                  AS is_live
+  FROM base
   INNER JOIN sfdc_opportunity_stage
-    ON sfdc_opportunity.stage_name = sfdc_opportunity_stage.primary_label
+    ON base.stage_name = sfdc_opportunity_stage.primary_label
   LEFT JOIN quote
-    ON sfdc_opportunity.dim_crm_opportunity_id = quote.dim_crm_opportunity_id
-  LEFT JOIN linear_attribution_base
-    ON sfdc_opportunity.dim_crm_opportunity_id = linear_attribution_base.dim_crm_opportunity_id
-  LEFT JOIN campaigns_per_opp
-    ON sfdc_opportunity.dim_crm_opportunity_id = campaigns_per_opp.dim_crm_opportunity_id
+    ON base.dim_crm_opportunity_id = quote.dim_crm_opportunity_id
+  LEFT JOIN opportunity_attribution_metrics
+    ON base.dim_crm_opportunity_id = opportunity_attribution_metrics.dim_crm_opportunity_id
   LEFT JOIN first_contact
-    ON sfdc_opportunity.dim_crm_opportunity_id = first_contact.opportunity_id AND first_contact.row_num = 1
-  LEFT JOIN sfdc_opportunity_live
-    ON sfdc_opportunity_live.dim_crm_opportunity_id = sfdc_opportunity.dim_crm_opportunity_id
+    ON base.dim_crm_opportunity_id = first_contact.opportunity_id
   LEFT JOIN dim_date AS close_date
-    ON sfdc_opportunity.close_date = close_date.date_actual
+    ON base.close_date = close_date.date_actual
   LEFT JOIN dim_date AS close_date_live
-    ON sfdc_opportunity_live.close_date = close_date_live.date_actual
+    ON base.close_date_live = close_date_live.date_actual
   LEFT JOIN dim_date AS created_date
-    ON sfdc_opportunity.created_date = created_date.date_actual
+    ON base.created_date = created_date.date_actual
   LEFT JOIN dim_date AS arr_created_date
-    ON sfdc_opportunity.iacv_created_date::DATE = arr_created_date.date_actual
+    ON CAST(base.iacv_created_date AS DATE) = arr_created_date.date_actual
   LEFT JOIN dim_date AS subscription_start_date
-    ON sfdc_opportunity.subscription_start_date::DATE = subscription_start_date.date_actual
+    ON CAST(base.subscription_start_date AS DATE) = subscription_start_date.date_actual
   LEFT JOIN net_iacv_to_net_arr_ratio
-    ON sfdc_opportunity.opportunity_owner_user_segment = net_iacv_to_net_arr_ratio.user_segment_stamped
-      AND sfdc_opportunity.order_type = net_iacv_to_net_arr_ratio.order_type
-  LEFT JOIN sfdc_record_type_source 
-    ON sfdc_opportunity.record_type_id = sfdc_record_type_source.record_type_id
+    ON base.opportunity_owner_user_segment = net_iacv_to_net_arr_ratio.user_segment_stamped
+      AND base.order_type = net_iacv_to_net_arr_ratio.order_type
+  LEFT JOIN sfdc_record_type_source
+    ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
-    ON sfdc_opportunity.dim_crm_opportunity_id=abm_tier_unioned.dim_crm_opportunity_id
-      AND sfdc_opportunity.is_live = 1
+    ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
+  LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
+    ON base.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
 
 )
 
-{{ dbt_audit(
-    cte_ref="final",
-    created_by="@michellecooper",
-    updated_by="@rkohnke",
-    created_date="2022-02-23",
-    updated_date="2024-09-20"
-) }}
+SELECT *
+FROM final
+WHERE NOT is_deleted

@@ -16,8 +16,6 @@ sources:
         warn_after: {count: 1, period: day}
 
     tables:
-      - name: grants_to_user
-      - name: grants_to_role
       - name: roles
       - name: task_history
         identifier: task_history_view
@@ -40,4 +38,7 @@ sources:
       - name: tables
       - name: tag_references
       - name: databases
+      - name: automatic_clustering_history
+      - name: cortex_functions_usage_history
+      - name: cortex_functions_query_usage_history
 

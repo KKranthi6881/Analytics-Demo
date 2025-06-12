@@ -55,43 +55,6 @@
 
 {% enddocs %}
 
-{% docs finops_pipeline_desc_ba_pl_daily %}
-
-**build_artifacts_pl_daily**
-
-    Mission: Map daily build artifacts usage to Profit & Loss categories.
-    Objective: Provide daily build artifacts usage data by pl_category for cost analysis and reporting.
-    Granularity: Daily
-    Inputs: GitLab Storage per namespace statistics, namespace_pl_daily
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    snapshot_day: date - Date of the snapshot
-    finance_pl: varchar - Profit & Loss category
-    build_artifacts_gb: float - Build artifacts size in GB
-    percent_build_artifacts_size: float - Percentage of build artifacts size
-
-{% enddocs %}
-
-{% docs finops_pipeline_desc_runners_pl_daily %}
-
-**ci_runners_pl_daily**
-
-    Mission: Map daily CI runner usage to Profit & Loss categories.
-    Objective: Provide daily CI runner usage data by pl_category for cost analysis and reporting.
-    Granularity: Daily
-    Inputs: GitLab API: ci_minutes consumption per type of customer and plan over time
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    reporting_day: date - Date of the report
-    mapping: varchar - Mapping data
-    pl: varchar - Profit & Loss category
-    total_ci_minutes: number - Total CI minutes used
-    pct_ci_minutes: number - Percentage of CI minutes used
-
-{% enddocs %}
-
 {% docs finops_pipeline_desc_combined %}
 
 **combined_pl_mappings**
@@ -111,24 +74,6 @@
     pl_category: varchar - Profit & Loss category
     pl_percent: float - Percentage of Profit & Loss category
     from_mapping: varchar - Source of mapping
-
-{% enddocs %}
-
-{% docs finops_pipeline_desc_container_registry_pl %}
-
-**container_registry_pl_daily**
-
-    Mission: Map daily container registry usage to Profit & Loss categories.
-    Objective: Provide daily container registry usage data by pl_category for cost analysis and reporting.
-    Granularity: Daily
-    Inputs: GitLab API: Container registry usage per namespace per day
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    snapshot_day: date - Date of the snapshot
-    finance_pl: varchar - Profit & Loss category
-    container_registry_gb: float - Container registry size in GB
-    percent_container_registry_size: float - Percentage of container registry size
 
 {% enddocs %}
 
@@ -183,23 +128,6 @@
 
 {% enddocs %}
 
-{% docs finops_pipeline_desc_namespace_pl %}
-
-**namespace_pl_daily**
-
-    Mission: Maintain a daily history of active namespaces and their associated Profit & Loss categories.
-    Objective: Provide an historical view of namespace usage by pl_category for analysis and reporting.
-    Input: GitLab Product Information
-    Granularity: Daily
-    Inputs: N/A
-
-    date_day: date - Date of the record
-    dim_namespace_id: number - Namespace identifier
-    dim_plan_id: number - Plan identifier
-    finance_pl: varchar - Profit & Loss category
-
-{% enddocs %}
-
 {% docs finops_pipeline_desc_projects_pl %}
 
 **projects_pl**
@@ -214,24 +142,6 @@
     project_id: varchar - Project identifier
     type: varchar - Type of allocation
     allocation: number - Allocation value
-
-{% enddocs %}
-
-{% docs finops_pipeline_desc_repo_storage_pl_daily %}
-
-**repo_storage_pl_daily**
-
-    Mission: Map daily repository storage usage to Profit & Loss categories.
-    Objective: Provide daily repository storage usage data by pl_category for cost analysis and reporting.
-    Granularity: Daily
-    Inputs: GitLab API: repository storage usage per day and per namespace plan type
-    Accuracy rating: Very High
-    Completeness rating: Very High
-
-    snapshot_day: date - Date of the snapshot
-    finance_pl: varchar - Profit & Loss category
-    repo_size_gb: float - Repository size in GB
-    percent_repo_size_gb: float - Percentage of repository size
 
 {% enddocs %}
 
@@ -284,5 +194,137 @@
     sku_description: varchar - SKU description
     type: varchar - Type of allocation
     allocation: number - Allocation value
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_usage_cost %}
+
+The  model processes raw ClickHouse billing usage cost data.
+
+**API Reference:** [ClickHouse Usage Cost API](https://clickhouse.com/docs/cloud/manage/api/swagger#/paths/~1v1~1organizations~1%7BorganizationId%7D~1usageCost/get)
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_environment_name %}
+
+Name of the environment where the usage occurred. This field identifies the specific environment context for the billing data.
+Example:
+1. Development
+2. Dedicated
+3. Production SaaS
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_cost_date %}
+
+The date when the cost was incurred. This represents the billing period date for the usage charges.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_data_warehouse_id %}
+
+Unique identifier for the data warehouse instance that generated the costs. Used to track usage across different warehouse instances.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_index %}
+
+Sequential index number from the flattened cost array. This field maintains the original order of cost records within each JSON payload.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_service_id %}
+
+Identifier for the specific service that incurred the costs. Links costs to particular ClickHouse services or features.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_entity_type %}
+
+Type classification of the entity that generated the costs (e.g., warehouse, database, user). Helps categorize different cost-generating resources.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_entity_id %}
+
+Unique identifier for the specific entity that incurred the costs. Used for detailed cost attribution and tracking.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_entity_name %}
+
+Human-readable name of the entity that generated the costs. Provides friendly identification of cost-generating resources.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_organization_tier %}
+
+The organizational tier or plan level associated with the usage. Indicates the service level or pricing tier for the organization.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_total_chc %}
+
+Total ClickHouse Credits (CHC) consumed for this specific cost record. Represents the primary billing unit for this usage instance.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_discount %}
+
+Discount amount applied to the usage costs. Shows any promotional credits or discounts that reduced the total billing amount.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_inter_region_tier1_chc %}
+
+ClickHouse Credits consumed for inter-region tier 1 data transfer. Represents costs for data movement between regions at the highest performance tier.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_inter_region_tier2_chc %}
+
+ClickHouse Credits consumed for inter-region tier 2 data transfer. Represents costs for data movement between regions at the second performance tier.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_inter_region_tier3_chc %}
+
+ClickHouse Credits consumed for inter-region tier 3 data transfer. Represents costs for data movement between regions at the third performance tier.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_inter_region_tier4_chc %}
+
+ClickHouse Credits consumed for inter-region tier 4 data transfer. Represents costs for data movement between regions at the lowest performance tier.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_public_data_transfer_chc %}
+
+ClickHouse Credits consumed for public data transfer operations. Covers costs for data egress to public internet or external systems.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_compute_chc %}
+
+ClickHouse Credits consumed for compute operations. 
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_grand_total_chc %}
+
+Grand total ClickHouse Credits for the entire result set.
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_currency %}
+
+Currency for the calculation (`USD` in this case).
+
+{% enddocs %}
+
+{% docs wk_clickhouse_billing_uploaded_at %}
+
+Timestamp when the billing data was uploaded to the system.
 
 {% enddocs %}

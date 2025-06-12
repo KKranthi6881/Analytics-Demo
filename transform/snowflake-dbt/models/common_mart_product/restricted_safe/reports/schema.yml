@@ -833,7 +833,7 @@ models:
       - name: duo_active_users
         description: >
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
-          Excludes Duo Core users to focus only on paid add-on license utilization.
+          For paid Duo add-ons, This metric specifically counts users whose activities were enabled by paid add-ons.
           For Duo Core, This metric specifically counts users whose activities were enabled by Duo Core.
           Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned
@@ -912,7 +912,7 @@ models:
       - name: duo_active_users
         description: >
           Count of distinct users interacting with paid GitLab Duo features via the AI Gateway.
-          Excludes Duo Core users to focus only on paid add-on license utilization.
+          For paid Duo add-ons, This metric specifically counts users whose activities were enabled by paid add-ons.
           For Duo Core, This metric specifically counts users whose activities were enabled by Duo Core.
           Uses ZEROIFNULL to handle periods with no active users.
       - name: count_seats_assigned

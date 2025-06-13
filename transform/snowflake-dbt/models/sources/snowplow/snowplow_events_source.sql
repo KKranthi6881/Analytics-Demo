@@ -88,9 +88,10 @@ events_with_flattened_columns AS (
             ]
         )
       }},
-      IFF(google_analytics_id = '', NULL,
-          SPLIT_PART(google_analytics_id, '.', 3) || '.' ||
-          SPLIT_PART(google_analytics_id, '.', 4))::VARCHAR                                                                                                   AS google_analytics_client_id,
+      IFF(google_analytics_id = '', 
+          NULL,
+          SPLIT_PART(google_analytics_id, '.', 3) || '.' || SPLIT_PART(google_analytics_id, '.', 4)
+          )::VARCHAR                                                                                                                                           AS google_analytics_client_id,
       CASE
         WHEN gsc_realm IN ('SaaS','saas')
           THEN 'SaaS'
@@ -254,10 +255,21 @@ events_with_flattened_columns AS (
 derived_fields AS (
 
   SELECT 
-    *,
-    IFF(REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
+    * EXCLUDE (instance_version,gitlab_instance_version,gsc_delivery_type,delivery_type,gsc_instance_id,gsc_host_name,host_name,instance_id,global_user_id,gitlab_global_user_id,gsc_model_engine, model_engine,gsc_model_name, model_name,gsc_input_tokens, input_tokens,gsc_output_tokens, output_tokens, gitlab_feature_enablement_type, feature_enablement_type,os_timezone),
+    COALESCE(instance_version, gitlab_instance_version)                                                                                                       AS instance_version,
+    COALESCE(gsc_delivery_type, delivery_type)                                                                                                                AS delivery_type,
+    COALESCE(gsc_instance_id, instance_id)                                                                                                                    AS instance_id,
+    COALESCE(gsc_host_name, host_name)                                                                                                                        AS host_name,
+    COALESCE(global_user_id, gitlab_global_user_id)                                                                                                           AS gitlab_global_user_id,
+    ARRAY_SIZE(context_items)                                                                                                                                 AS context_items_count,
+    COALESCE(gsc_model_engine, model_engine)                                                                                                                  AS model_engine,
+    COALESCE(gsc_model_name, model_name)                                                                                                                      AS model_name,
+    COALESCE(gsc_input_tokens, input_tokens)                                                                                                                  AS input_tokens,
+    COALESCE(gsc_output_tokens, output_tokens)                                                                                                                AS output_tokens,
+    COALESCE(feature_enablement_type, gitlab_feature_enablement_type)                                                                                         AS feature_enablement_type,
+    IFF(REGEXP_LIKE(se_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
                                           'identifier_containing_numbers', se_label)                                                                            AS clean_event_label,
-    {{ clean_url('page_url_path') }}                                                                                                                            AS clean_url_path,
+    {{ clean_url('page_urlpath') }}                                                                                                                             AS clean_url_path,
     /* Deployment type:
 
     - Dedicated: Check app_id suffix first as it's the most specific identifier
@@ -284,7 +296,7 @@ derived_fields AS (
          AND (
          (
            -- js backend tracker
-           tracker_version LIKE 'js%'
+           v_tracker LIKE 'js%'
            AND COALESCE(lower(page_url), '') NOT LIKE 'http://localhost:%'
          )
          OR
@@ -315,7 +327,7 @@ derived_fields AS (
         WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
         ELSE FALSE
       END                                                                                                                                                       AS is_staging_event,
-      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
+      {{dbt_utils.get_url_parameter(field='page_urlquery', url_parameter='glm_source')}}                                                                        AS glm_source,
 
       -- cut flags
       IFF(
@@ -350,7 +362,7 @@ derived_fields AS (
             WHEN LEFT(os_timezone, 13) = 'Europe/Zurich' THEN 'Europe/Zurich'
             WHEN NOT REGEXP_LIKE(os_timezone,'^[A-Za-z0-9_+-]+\/[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+)*$') THEN NULL
             ELSE os_timezone
-          END
+          END,
         '%2F', '/'
         )                                                                                                                                                   AS os_timezone,
       IFF(
@@ -364,6 +376,7 @@ derived_fields AS (
 ), renaming AS (
 
   SELECT 
+      -- Most data types taken from https://docs.snowplow.io/docs/fundamentals/canonical-event/
       app_id::VARCHAR AS app_id,
       br_colordepth::VARCHAR                                                                                 AS browser_colordepth,
       br_cookies::BOOLEAN                                                                                    AS has_browser_cookies,
@@ -387,87 +400,89 @@ derived_fields AS (
       collector_tstamp::TIMESTAMP                                                                            AS collector_tstamp,
       contexts::VARIANT                                                                                      AS contexts,
       behavior_at::TIMESTAMP                                                                                 AS behavior_at,
-      doc_charset::VARCHAR                                                                          AS doc_charset,
-      TRY_TO_NUMERIC(doc_height)                                                                    AS doc_height,
-      TRY_TO_NUMERIC(doc_width)                                                                     AS doc_width,
-      domain_sessionid::VARCHAR                                                                     AS session_id,
-      domain_sessionidx::INT                                                                        AS session_index,
-      domain_userid::VARCHAR                                                                        AS user_snowplow_domain_id,
-      dvce_created_tstamp::TIMESTAMP                                                                AS dvce_created_tstamp,
-      is_device_mobile::BOOLEAN                                                                     AS is_device_mobile,
-      dvce_screenheight::INT                                                                        AS device_screen_height,
-      dvce_screenwidth::INT                                                                         AS device_screed_width,
-      dvce_sent_tstamp::TIMESTAMP                                                                   AS device_sent_tstamp,
-      dvce_type::VARCHAR                                                                            AS device_type,
-      etl_tstamp::TIMESTAMP                                                                         AS etl_timestamp,
-      event::VARCHAR                                                                                AS event,
-      event_format::VARCHAR                                                                         AS event_format,
-      event_id::VARCHAR                                                                             AS event_id,
-      event_name::VARCHAR                                                                           AS event_name,
-      event_vendor::VARCHAR                                                                         AS event_vendor,
-      event_version::VARCHAR                                                                        AS event_version,
-      IFNULL(geo_city, 'Unknown')::VARCHAR                                                          AS user_city,
-      IFNULL(geo_country, 'Unknown')::VARCHAR                                                       AS user_country,
-      IFNULL(geo_region, 'Unknown')::VARCHAR                                                        AS user_region,
-      IFNULL(geo_region_name, 'Unknown')::VARCHAR                                                   AS user_region_name,
-      IFNULL(geo_timezone, 'Unknown')::VARCHAR                                                      AS user_timezone_name,
-      name_tracker::VARCHAR                                                                         AS name_tracker,
-      network_userid                                                                                AS network_user_id,
-      os_family::VARCHAR                                                                            AS os,
-      os_manufacturer::VARCHAR                                                                      AS os_manufacturer,
-      os_name::VARCHAR                                                                              AS os_name,
-      os_timezone::VARCHAR                                                                          AS os_timezone,
-      page_referrer                                                                                 AS referrer_url,
-      page_title,
-      page_url,
-      page_urlfragment                                                                              AS page_url_fragment,
-      page_urlhost                                                                                  AS page_url_host,
-      page_urlpath                                                                                  AS page_url_path,
-      page_urlport                                                                                  AS page_url_port,
-      page_urlquery                                                                                 AS page_url_query,
-      page_urlscheme                                                                                AS page_url_scheme,
-      platform,
-      TRY_TO_NUMERIC(pp_xoffset_max)                                                                AS pp_xoffset_max,
-      TRY_TO_NUMERIC(pp_xoffset_min)                                                                AS pp_xoffset_min,
-      TRY_TO_NUMERIC(pp_yoffset_max)                                                                AS pp_yoffset_max,
-      TRY_TO_NUMERIC(pp_yoffset_min)                                                                AS pp_yoffset_min,
-      refr_urlfragment                                                                              AS referrer_url_fragment,
-      refr_urlhost                                                                                  AS referrer_url_host,
-      refr_urlpath                                                                                  AS referrer_url_path,
-      refr_urlport                                                                                  AS referrer_url_port,
-      refr_urlquery                                                                                 AS referrer_url_query,
-      refr_urlscheme                                                                                AS referrer_url_scheme,
-      se_action                                                                                     AS event_action,
-      se_category                                                                                   AS event_category,
-      se_label                                                                                      AS event_label,
-      se_property                                                                                   AS event_property,
-      se_value                                                                                      AS event_value,
-      unstruct_event,
-      user_fingerprint,
-      useragent,
-      v_collector                                                                                   AS collector_version,
-      v_etl                                                                                         AS etl_version,
-      v_tracker                                                                                     AS tracker_version,
-      uploaded_at,
-      COALESCE(instance_version, gitlab_instance_version)                                           AS instance_version,
-      COALESCE(gsc_delivery_type, delivery_type)                                                    AS delivery_type,
-      COALESCE(gsc_instance_id, instance_id)                                                        AS instance_id,
-      COALESCE(gsc_host_name, host_name)                                                            AS host_name,
-      COALESCE(global_user_id, gitlab_global_user_id)                                               AS gitlab_global_user_id,
-      ARRAY_SIZE(context_items)                                                                     AS context_items_count,
-      COALESCE(gsc_model_engine, model_engine)                                                      AS model_engine,
-      COALESCE(gsc_model_name, model_name)                                                          AS model_name,
-      COALESCE(gsc_input_tokens, input_tokens)                                                      AS input_tokens,
-      COALESCE(gsc_output_tokens, output_tokens)                                                    AS output_tokens,
-      COALESCE(feature_enablement_type, gitlab_feature_enablement_type)                             AS feature_enablement_type,
-      lc_targeturl                                                                                  AS link_click_target_url,
-      NULLIF(lc_elementid,'')                                                                       AS link_click_element_id,
-      sf_formid                                                                                     AS submit_form_id,
-      cf_formid                                                                                     AS change_form_id,
-      cf_type                                                                                       AS change_form_type,
-      cf_elementid                                                                                  AS change_form_element_id,
-      ff_elementid                                                                                  AS focus_form_element_id,
-      ff_nodename                                                                                   AS focus_form_node_name,
+      doc_charset::VARCHAR                                                                                   AS doc_charset,
+      TRY_TO_NUMERIC(doc_height)                                                                             AS doc_height,
+      TRY_TO_NUMERIC(doc_width)                                                                              AS doc_width,
+      domain_sessionid::VARCHAR                                                                              AS session_id,
+      domain_sessionidx::INT                                                                                 AS session_index,
+      domain_userid::VARCHAR                                                                                 AS user_snowplow_domain_id,
+      dvce_created_tstamp::TIMESTAMP                                                                         AS dvce_created_tstamp,
+      is_device_mobile::BOOLEAN                                                                              AS is_device_mobile,
+      dvce_screenheight::INT                                                                                 AS device_screen_height,
+      dvce_screenwidth::INT                                                                                  AS device_screed_width,
+      dvce_sent_tstamp::TIMESTAMP                                                                            AS device_sent_tstamp,
+      dvce_type::VARCHAR                                                                                     AS device_type,
+      etl_tstamp::TIMESTAMP                                                                                  AS etl_timestamp,
+      event::VARCHAR                                                                                         AS event,
+      event_format::VARCHAR                                                                                  AS event_format,
+      event_id::VARCHAR                                                                                      AS event_id,
+      event_name::VARCHAR                                                                                    AS event_name,
+      event_vendor::VARCHAR                                                                                  AS event_vendor,
+      event_version::VARCHAR                                                                                 AS event_version,
+      IFNULL(geo_city, 'Unknown')::VARCHAR                                                                   AS user_city,
+      IFNULL(geo_country, 'Unknown')::VARCHAR                                                                AS user_country,
+      IFNULL(geo_region, 'Unknown')::VARCHAR                                                                 AS user_region,
+      IFNULL(geo_region_name, 'Unknown')::VARCHAR                                                            AS user_region_name,
+      IFNULL(geo_timezone, 'Unknown')::VARCHAR                                                               AS user_timezone_name,
+      name_tracker::VARCHAR                                                                                  AS name_tracker,
+      network_userid                                                                                         AS network_user_id,
+      os_family::VARCHAR                                                                                     AS os,
+      os_manufacturer::VARCHAR                                                                               AS os_manufacturer,
+      os_name::VARCHAR                                                                                       AS os_name,
+      os_timezone::VARCHAR                                                                                   AS os_timezone,
+      page_referrer::VARCHAR                                                                                 AS referrer_url,
+      page_title::VARCHAR                                                                                    AS page_title,
+      page_url::VARCHAR                                                                                      AS page_url,
+      page_urlfragment::VARCHAR                                                                              AS page_url_fragment,
+      page_urlhost::VARCHAR                                                                                  AS page_url_host,
+      page_urlpath::VARCHAR                                                                                  AS page_url_path,
+      page_urlport::VARCHAR                                                                                  AS page_url_port,
+      page_urlquery::VARCHAR                                                                                 AS page_url_query,
+      page_urlscheme::VARCHAR                                                                                AS page_url_scheme,
+      platform::VARCHAR                                                                                      AS platform,
+      TRY_TO_NUMERIC(pp_xoffset_max)                                                                         AS pp_xoffset_max,
+      TRY_TO_NUMERIC(pp_xoffset_min)                                                                         AS pp_xoffset_min,
+      TRY_TO_NUMERIC(pp_yoffset_max)                                                                         AS pp_yoffset_max,
+      TRY_TO_NUMERIC(pp_yoffset_min)                                                                         AS pp_yoffset_min,
+      refr_urlfragment::VARCHAR                                                                              AS referrer_url_fragment,
+      refr_urlhost::VARCHAR                                                                                  AS referrer_url_host,
+      refr_urlpath::VARCHAR                                                                                  AS referrer_url_path,
+      refr_urlport::VARCHAR                                                                                  AS referrer_url_port,
+      refr_urlquery::VARCHAR                                                                                 AS referrer_url_query,
+      refr_urlscheme::VARCHAR                                                                                AS referrer_url_scheme,
+      se_action::VARCHAR                                                                                     AS event_action,
+      se_category::VARCHAR                                                                                   AS event_category,
+      se_label::VARCHAR                                                                                      AS event_label,
+      se_property::VARCHAR                                                                                   AS event_property,
+      se_value::DECIMAL                                                                                      AS event_value,
+      unstruct_event::VARIANT,
+      user_fingerprint::INT                                                                                  AS user_fingerprint,
+      useragent::VARCHAR                                                                                     AS useragent,
+      v_collector                                                                                            AS collector_version,
+      v_etl                                                                                                  AS etl_version,
+      v_tracker                                                                                              AS tracker_version,
+      lc_targeturl                                                                                           AS link_click_target_url,
+      NULLIF(lc_elementid,'')                                                                                AS link_click_element_id,
+      sf_formid                                                                                              AS submit_form_id,
+      cf_formid                                                                                              AS change_form_id,
+      cf_type                                                                                                AS change_form_type,
+      cf_elementid                                                                                           AS change_form_element_id,
+      ff_elementid                                                                                           AS focus_form_element_id,
+      ff_nodename                                                                                            AS focus_form_node_name,
+      uploaded_at::TIMESTAMP                                                                                 AS uploaded_at,
+      -- context columns are currently assigned a data type in the events_with_flattned_context CTE
+      -- This may change in future iterations of how we flatten these columns
+      instance_version,
+      delivery_type,
+      instance_id,
+      host_name,
+      gitlab_global_user_id,
+      context_items_count,
+      model_engine,
+      model_name,
+      input_tokens,
+      output_tokens,
+      feature_enablement_type,
       web_page_context,
       has_web_page_context,
       web_page_id,
@@ -572,7 +587,10 @@ derived_fields AS (
       is_good_snowplow_record,
       is_staging_event,
       glm_source,
-      is_page_view_event
+
+      -- Cut flags
+      is_page_view_event::BOOLEAN                                                                            AS is_page_view_event
+
   FROM derived_fields
 
 

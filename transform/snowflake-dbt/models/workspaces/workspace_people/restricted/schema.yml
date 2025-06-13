@@ -363,6 +363,15 @@ models:
         description: Name of the level 3 office in the hierarchy 
       - name: lvl_3_office_id
         description: Identifier of the level 3 office in the hierarchy 
-
-
+  - name: rpt_current_hierarchy_filter
+    columns:
+      - name: team_id
+      - name: level
+      - name: level_team_id
+      - name: level_team_code
+      - name: level_team_manager_name
+      - name: level_team_manager_employee_id
+      - name: level_team_name
+      - name: level_is_team_active
       
+        

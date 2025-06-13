@@ -8,7 +8,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: prep_amendment
     description: Prep table for Zuora Amendments that increment subscription versions. This prep table will be used in Facts and Dimensions.
@@ -17,7 +17,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "arr"]
+        tags: ["tdf"]
 
   - name: prep_app_release
     description: '{{ doc("prep_app_release") }}'
@@ -55,7 +55,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "sales_funnel"]
+        tags: ["tdf"]
 
   - name: prep_environment
     description: Prep table for the source data of the data being exposed in dimensional tables where various sources are combined.
@@ -64,7 +64,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common"]
+        tags: ["tdf"]
 
   - name: prep_epic_user_request_collaboration_project
     description: ' {{ doc("prep_epic_user_request_collaboration_project") }} '
@@ -664,11 +664,11 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ultimate_parent_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_is_ultimate_parent
         description: '{{ doc("namespace_is_ultimate_parent") }}'
       - name: namespace_is_internal
@@ -679,7 +679,7 @@ models:
         description: '{{ doc("namespace_type") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: has_avatar
       - name: namespace_created_at
       - name: namespace_updated_at
@@ -724,7 +724,7 @@ models:
         description: Flags whether the namespace is currently valid. `FALSE` if the namespace has been deleted.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: namespace_name_unmasked
         description: '{{ doc("namespace_name_unmasked") }}'
         meta:
@@ -1003,7 +1003,7 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         description: account id from SFDC identifing the customer
       - name: dim_billing_account_id
@@ -1021,7 +1021,7 @@ models:
           - not_null
           - accepted_values:
               values: ['Active', 'Cancelled', 'Draft', 'Expired']
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_version
         description: The version number of the subscription
       - name: is_auto_renew
@@ -1075,6 +1075,8 @@ models:
         description: '{{ doc("subscription_created_datetime_adjusted") }}'
       - name: next_subscription_created_datetime
         description: '{{ doc("next_subscription_created_datetime") }}'
+      - name: is_trial_subscription
+        description: '{{ doc("is_trial_subscription") }}'
 
   - name: prep_subscription_lineage
     description:  '{{doc("prep_subscription_lineage")}}'
@@ -1134,20 +1136,20 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_historical
         description: Product pricing tiers prior to [tier renaming](https://gitlab-com.gitlab.io/packaging-and-pricing/pricing-handbook/handbook/renaming_tiers/) (early 2021).
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_historical_short
         description: Pulls the product tier from `product_tier_historical` with the delivery type removed
       - name: product_tier_name
         description: Product [pricing tiers](https://about.gitlab.com/handbook/marketing/strategic-marketing/tiers/) for both SaaS and Self-Managed customers. Includes the mapping from SaaS - Silver to SaaS - Premium, and from SaaS - Gold to SaaS - Ultimate.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: product_tier_name_short
         description: Pulls the product tier from `product_tier_name` with the delivery type removed
       - name: product_delivery_type
@@ -1165,19 +1167,19 @@ models:
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_md5
         description: The md5 hash of the license file. Use this field to join to fct_usage_ping_payloads.
         data_tests:
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: license_sha256
         description: The license_sha256 is a secure hash created off the license file to be compliant with FIPS. This field can be used to join to the Service ping data.
         data_tests: 
           - not_null
           - unique
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
         description: The unique identifier of a version of a subscription.
       - name: subscription_name
@@ -1211,33 +1213,33 @@ models:
       - name: customers_db_order_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: order_subscription_id
         description: Zuora subscription ID listed on the order in the Customers source database.
       - name: dim_subscription_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_original
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id_previous
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_crm_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_billing_account_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_product_tier_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: subscription_name
         description: The unique identifier of a subscription.
       - name: active_user_count
@@ -1246,14 +1248,14 @@ models:
         description: '{{ doc("license_user_count") }}'
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: max_historical_user_count
         description: '{{ doc("max_historical_user_count") }}'
       - name: report_date
         description: Day on which Seat Link usage data is reported. Should always be last day of month for historical months.
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: is_last_seat_link_report_per_subscription
         description: Flags if the row contains the most recent seat link record received for the subscription.
       - name: is_last_seat_link_report_per_order
@@ -1338,7 +1340,7 @@ models:
         description: '{{ doc("add_on_type_original") }}'
         data_tests:
           - accepted_values:
-              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q']
+              values: ['code_suggestions', 'duo_enterprise', 'product_analytics', 'duo_amazon_q', 'duo_core', 'duo_nano']
       - name: license_user_count
         description: '{{ doc("license_user_count") }}'
       - name: active_user_count
@@ -1349,6 +1351,18 @@ models:
         description: '{{ doc("purchased_seats") }}'
       - name: addon_assigned_seats
         description: '{{ doc("assigned_seats") }}'
+      - name: duo_pro_license_users
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_billable_users
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_license_users
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_billable_users
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_license_users
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_billable_users
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_gainsight_source_model_counts
     description: '{{ doc("prep_gainsight_source_model_counts") }}'
@@ -1364,17 +1378,17 @@ models:
       - name: dim_namespace_id
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: dim_subscription_id
       - name: dim_crm_account_id
       - name: reporting_month
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: ping_date
         data_tests:
           - not_null
-        tags: ["tdf", "common", "gainsight"]
+        tags: ["tdf", "gainsight"]
       - name: usage_activity_by_stage_monthly.manage.events
         description: umau_28_days_user
       - name: usage_activity_by_stage_monthly.create.action_monthly_active_users_project_repo
@@ -1761,6 +1775,8 @@ models:
           - not_null
       - name: first_commit_at
         description: '{{ doc("first_commit_at") }}'
+      - name: target_branch
+        description: '{{ doc("target_branch") }}'
 
   - name: prep_member_accepted_invites
     description: '{{ doc("prep_member_accepted_invites") }}'
@@ -2317,6 +2333,18 @@ models:
         description: '{{ doc("ping_delivery_type") }}'
       - name: ping_deployment_type
         description: '{{ doc("ping_deployment_type") }}'
+      - name: duo_pro_purchased_seats
+        description: '{{ doc("duo_pro_purchased_seats") }}'
+      - name: duo_pro_assigned_seats
+        description: '{{ doc("duo_pro_assigned_seats") }}'
+      - name: duo_enterprise_purchased_seats
+        description: '{{ doc("duo_enterprise_purchased_seats") }}'
+      - name: duo_enterprise_assigned_seats
+        description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
 
   - name: prep_ping_instance_date_flags
     description: '{{ doc("prep_ping_instance_date_flags") }}'
@@ -2383,6 +2411,10 @@ models:
         description: '{{ doc("duo_enterprise_purchased_seats") }}'
       - name: duo_enterprise_assigned_seats
         description: '{{ doc("duo_enterprise_assigned_seats") }}'
+      - name: duo_amazon_q_purchased_seats
+        description: '{{ doc("duo_amazon_q_purchased_seats") }}'
+      - name: duo_amazon_q_assigned_seats
+        description: '{{ doc("duo_amazon_q_assigned_seats") }}'
       - name: metrics_path
         description: '{{ doc("metrics_path") }}'
       - name: metric_value
@@ -2718,6 +2750,8 @@ models:
         description: ' {{ doc("feature_category") }}'
       - name: feature_enablement_type
         description: ' {{ doc("feature_enablement_type") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }}'
 
   - name: prep_snowplow_page_views_all
     description: View combining all snowplow_page_view partitions.
@@ -2952,7 +2986,9 @@ models:
       - name: management_level
         description: The team member's management level.
       - name: job_grade
-        description: The team member's job grade.
+        description: Masked. The team member's job grade.
+        meta:
+          masking_policy: analyst_people_sensitive
       - name: entity
         description: The team member's entity.
         meta:
@@ -3514,7 +3550,7 @@ models:
       - name: recorded_hours
         description: How many hours were recorded as OOO for this event.
       - name: absence_status
-        description: The team member's absence status.
+        description: Masked. The team member's absence status.
         meta:
           masking_policy: analyst_people_sensitive
       - name: employee_day_length
@@ -3524,7 +3560,6 @@ models:
       - name: pto_type_name
         meta:
           masking_policy: analyst_people_sensitive
-
 
   - name: prep_crm_case_history
     description: '{{ doc("prep_crm_case_history") }}'
@@ -3644,7 +3679,7 @@ models:
       - name: job_role
         description: The team member's job role
       - name: job_grade
-        description: The team member's job grade
+        description: Masked. The team member's job grade
         meta:
           masking_policy: analyst_people_sensitive
       - name: job_specialty_single
@@ -4053,3 +4088,270 @@ models:
         description: ' {{ doc("client_version") }}'
       - name: feature_category
         description: ' {{ doc("feature_category") }}'
+      - name: dim_ultimate_parent_namespace_id
+        description: ' {{ doc("dim_ultimate_parent_namespace_id") }} '
+
+  - name: prep_epic_issue
+    description: '{{ doc("prep_epic_issue") }}'
+    columns:
+      - name: dim_epic_issue_sk
+        description: Surrogate key generated as an MD5 hash uniquely identifying each epic-issue relationship.
+      - name: epic_issue_id
+        description: Natural key representing the unique identifier of the relationship between an epic and an issue.
+      - name: dim_issue_sk
+        description: '{{ doc("dim_issue_sk") }}'
+      - name: dim_epic_sk
+        description: Foreign key to the epic dimension table, linking to the specific epic in this relationship.
+      - name: issue_id
+        description: '{{ doc("issue_id") }}'
+      - name: epic_id
+        description: '{{ doc("epic_id") }}'
+      - name: epic_issue_relative_position
+        description: Numeric value indicating the relative position or order of this issue within the epic, used for sorting and display purposes.
+      - name: created_by
+        description: '{{ doc("created_by") }}'
+      - name: updated_by
+        description: '{{ doc("updated_by") }}'
+      - name: model_created_date
+        description: '{{ doc("model_created_date") }}'
+      - name: model_updated_date
+        description: '{{ doc("model_updated_date") }}'
+      - name: dbt_updated_at
+        description: '{{ doc("dbt_updated_at") }}'
+      - name: dbt_created_at
+        description: '{{ doc("dbt_created_at") }}'
+  - name: prep_current_hierarchy
+    description: This model creates a comprehensive hierarchical view of the organizational structure from Workday HCM data.
+      It builds a 10-level deep hierarchy of supervisory organizations, mapping each team to its superior teams
+      and capturing team details and manager information at each level.
+    
+    columns:
+      - name: team_id
+        description: Unique identifier for the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_code
+        description: Code identifier for the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_name
+        description: Name of the team/supervisory organization
+        tests:
+          - not_null
+
+      - name: team_manager_employee_id
+        description: Employee ID of the team manager
+
+      - name: team_manager_name
+        description: Full name of the team manager
+
+      - name: is_team_active
+        description: Boolean flag indicating if the team is currently active
+        tests:
+          - not_null
+
+      - name: hierarchy_level
+        description: Numeric value (1-10) indicating the depth of the team in the organizational hierarchy
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+      # Level 1 (Top level) information
+      - name: lvl_1_team_name
+        description: Name of the level 1 (top level) team in the hierarchy
+
+      - name: lvl_1_team_manager_name
+        description: Name of the level 1 team manager
+
+      - name: lvl_1_team_manager_employee_id
+        description: Employee ID of the level 1 team manager
+
+      - name: lvl_1_team_code
+        description: Code of the level 1 team
+
+      - name: lvl_1_team_id
+        description: ID of the level 1 team
+
+      # Level 2 information
+      - name: lvl_2_team_name
+        description: Name of the level 2 team in the hierarchy
+
+      - name: lvl_2_team_manager_name
+        description: Name of the level 2 team manager
+
+      - name: lvl_2_team_manager_employee_id
+        description: Employee ID of the level 2 team manager
+
+      - name: lvl_2_team_code
+        description: Code of the level 2 team
+
+      - name: lvl_2_team_id
+        description: ID of the level 2 team
+
+      # Level 3 information
+      - name: lvl_3_team_name
+        description: Name of the level 3 team in the hierarchy
+
+      - name: lvl_3_team_manager_name
+        description: Name of the level 3 team manager
+
+      - name: lvl_3_team_manager_employee_id
+        description: Employee ID of the level 3 team manager
+
+      - name: lvl_3_team_code
+        description: Code of the level 3 team
+
+      - name: lvl_3_team_id
+        description: ID of the level 3 team
+
+      # Level 4 information
+      - name: lvl_4_team_name
+        description: Name of the level 4 team in the hierarchy
+
+      - name: lvl_4_team_manager_name
+        description: Name of the level 4 team manager
+
+      - name: lvl_4_team_manager_employee_id
+        description: Employee ID of the level 4 team manager
+
+      - name: lvl_4_team_code
+        description: Code of the level 4 team
+
+      - name: lvl_4_team_id
+        description: ID of the level 4 team
+
+      # Level 5 information
+      - name: lvl_5_team_name
+        description: Name of the level 5 team in the hierarchy
+
+      - name: lvl_5_team_manager_name
+        description: Name of the level 5 team manager
+
+      - name: lvl_5_team_manager_employee_id
+        description: Employee ID of the level 5 team manager
+
+      - name: lvl_5_team_code
+        description: Code of the level 5 team
+
+      - name: lvl_5_team_id
+        description: ID of the level 5 team
+
+      # Level 6 information
+      - name: lvl_6_team_name
+        description: Name of the level 6 team in the hierarchy
+
+      - name: lvl_6_team_manager_name
+        description: Name of the level 6 team manager
+
+      - name: lvl_6_team_manager_employee_id
+        description: Employee ID of the level 6 team manager
+
+      - name: lvl_6_team_code
+        description: Code of the level 6 team
+
+      - name: lvl_6_team_id
+        description: ID of the level 6 team
+
+      # Level 7 information
+      - name: lvl_7_team_name
+        description: Name of the level 7 team in the hierarchy
+
+      - name: lvl_7_team_manager_name
+        description: Name of the level 7 team manager
+
+      - name: lvl_7_team_manager_employee_id
+        description: Employee ID of the level 7 team manager
+
+      - name: lvl_7_team_code
+        description: Code of the level 7 team
+
+      - name: lvl_7_team_id
+        description: ID of the level 7 team
+
+      # Level 8 information
+      - name: lvl_8_team_name
+        description: Name of the level 8 team in the hierarchy
+
+      - name: lvl_8_team_manager_name
+        description: Name of the level 8 team manager
+
+      - name: lvl_8_team_manager_employee_id
+        description: Employee ID of the level 8 team manager
+
+      - name: lvl_8_team_code
+        description: Code of the level 8 team
+
+      - name: lvl_8_team_id
+        description: ID of the level 8 team
+
+      # Level 9 information
+      - name: lvl_9_team_name
+        description: Name of the level 9 team in the hierarchy
+
+      - name: lvl_9_team_manager_name
+        description: Name of the level 9 team manager
+
+      - name: lvl_9_team_manager_employee_id
+        description: Employee ID of the level 9 team manager
+
+      - name: lvl_9_team_code
+        description: Code of the level 9 team
+
+      - name: lvl_9_team_id
+        description: ID of the level 9 team
+
+      # Level 10 information
+      - name: lvl_10_team_name
+        description: Name of the level 10 team in the hierarchy
+
+      - name: lvl_10_team_manager_name
+        description: Name of the level 10 team manager
+
+      - name: lvl_10_team_manager_employee_id
+        description: Employee ID of the level 10 team manager
+
+      - name: lvl_10_team_code
+        description: Code of the level 10 team
+
+      - name: lvl_10_team_id
+        description: ID of the level 10 team
+
+  - name: prep_team_member_org_history
+    description: '{{ doc("prep_team_member_org_history") }}'
+    columns:
+      - name: team_member_org_pk
+        description: The primary key for the grain of the table (employee_id, hire_rank, valid_from)
+        data_tests:
+          - not_null
+      - name: dim_team_member_sk
+        description: A unique ID for each team member.
+        data_tests:
+          - not_null
+      - name: employee_id
+        description: Team member employee ID in Workday
+      - name: hire_rank
+        description: Hire event of a team member ranked earliest by date
+      - name: valid_from
+        description: The first date the record was valid (YYYY-MM-DD). This column can be used to order the different "versions" of a record. This value is used to dedupe records.
+      - name: valid_to
+        description: The last date the record was valid  
+      - name: org_combination_id
+        description: A unique ID for each team member and their organization information
+      - name: department_id
+        description: the workday system generated ID for department if available. For legacy data a surrogate key is generated based on department name
+      - name: department_id_type
+        description: denotes whether the department_id is the workday system generated ID or created based on department name for legacy data
+      - name: department
+        description: department name as it was listed on the valid_from date in the source system
+      - name: division
+        description: division name as it was listed on the valid_from date in the source system
+      - name: cost_center
+        description: cost center name as it was listed on the valid_from date in the source system
+      - name: entity
+        description: legal entity assigned to the team member
+      - name: employee_type
+        description: employee type assigned to the team member
+

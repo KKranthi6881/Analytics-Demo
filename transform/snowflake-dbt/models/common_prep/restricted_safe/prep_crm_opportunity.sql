@@ -12,7 +12,8 @@
     ('sfdc_record_type_source', 'sfdc_record_type_source'),
     ('sfdc_account_snapshots_source','sfdc_account_snapshots_source'),
     ('sfdc_account_snapshot','prep_crm_account_daily_snapshot'),
-    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot')
+    ('sfdc_user_snapshot','prep_crm_user_daily_snapshot'),
+    ('base_opportunity_hierarchy_sk_override_fy26', 'base_opportunity_hierarchy_sk_override_fy26')
 ]) }},
 
 sfdc_opportunity AS (
@@ -297,7 +298,7 @@ final AS (
     -- flags
     sfdc_opportunity_stage.is_active,
     sfdc_opportunity_stage.is_won,
-    IFF(base.opportunity_category_live IN ('Decommission'), 1, 0)                                     AS is_decommissed,
+    IFF(base.opportunity_category_live = 'Decommission', 1, 0)                                        AS is_decommissioned,
     COALESCE(
       base.sales_accepted_date IS NOT NULL
       AND base.is_edu_oss_live = 0
@@ -489,6 +490,7 @@ final AS (
     base.incremental_acv / opportunity_attribution_metrics.count_crm_attribution_touchpoints          AS weighted_linear_iacv,
 
     -- opportunity attributes
+    -- To be deprecated: deal_size, calculated_deal_size (deal_size_bucket is now the SSOT field)
     CASE
       WHEN net_arr > 0 AND net_arr < 5000
         THEN '1 - Small (<5k)'
@@ -519,6 +521,21 @@ final AS (
         THEN '8. (>1000k)'
       ELSE 'Other'
     END                                                                                               AS calculated_deal_size,
+
+    -- new SSOT deal size bucketing aligned with Sales Systems https://gitlab.com/gitlab-com/sales-team/field-operations/systems/-/issues/5720  
+    CASE
+      WHEN net_arr > 0 AND net_arr < 5000
+        THEN '1. <$5K'
+      WHEN net_arr >= 5000 AND net_arr < 30000
+        THEN '2. $5K-$30K'
+      WHEN net_arr >= 30000 AND net_arr < 100000
+        THEN '3. $30K-$100K'
+      WHEN net_arr >= 100000 AND net_arr < 300000
+        THEN '4. $100K-$300K'
+      WHEN net_arr >= 300000 
+        THEN '5. $300K+'
+      ELSE 'Other'
+    END                                                                                               AS deal_size_bucket,
     CASE
       WHEN net_arr > -5000
         THEN '1. < 5k'
@@ -637,11 +654,16 @@ final AS (
 
     -- counts and arr totals by pipeline stage
     CASE
-      WHEN is_decommissed = 1
-        THEN -1
-      WHEN is_credit = 1
-        THEN 0
-      ELSE 1
+      WHEN new_logo_count != 0
+        THEN new_logo_count
+      ELSE
+        CASE
+          WHEN is_decommissioned = 1
+            THEN -1
+          WHEN is_credit = 1
+            THEN 0
+          ELSE 1
+        END
     END                                                                                               AS calculated_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_1_plus = 1, calculated_deal_count, 0)         AS open_1plus_deal_count,
     IFF(is_eligible_open_pipeline = 1 AND base.is_stage_3_plus = 1, calculated_deal_count, 0)         AS open_3plus_deal_count,
@@ -824,12 +846,17 @@ final AS (
             close_fiscal_year_live
           )
     END                                                                                               AS dim_crm_opp_owner_stamped_hierarchy_sk,
-    UPPER(
-      CASE 
-          WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
-          THEN base.dim_crm_user_hierarchy_account_user_sk_live 
-          ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
-      END
+    -- The following calculation involving COALESCE() is intended to temporarily reconcile BASE Opportunities that have incorrect hierarchy SKs 
+    -- until we update the logic of dim_crm_opp_owner_stamped_hierarchy_sk to use stamped values instead of live ones.
+    COALESCE(
+      base_hierarchy_sk.dim_crm_current_account_set_hierarchy_sk,
+      UPPER(
+        CASE 
+            WHEN base.close_date_live < close_date_live.current_first_day_of_fiscal_year 
+            THEN base.dim_crm_user_hierarchy_account_user_sk_live 
+            ELSE dim_crm_opp_owner_stamped_hierarchy_sk 
+        END
+      )                                                                                                 
     )                                                                                                 AS dim_crm_current_account_set_hierarchy_sk,
     DATEDIFF(MONTH, arr_created_fiscal_quarter_date, close_fiscal_quarter_date)                       AS arr_created_to_close_diff,
     CASE
@@ -985,6 +1012,13 @@ final AS (
       THEN net_arr 
       ELSE NULL 
     END                                                                                                  AS closed_net_arr_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND is_booked_net_arr = TRUE 
+      THEN professional_services_value
+      ELSE NULL 
+    END                                                                                                  AS booked_ps_value_in_snapshot_quarter,
+
 
     -- FY26 First Order (New Logo) metrics. Metric names are aligned with https://internal.gitlab.com/handbook/enterprise-data/data-governance/data-catalog/gtm-operating-performance/first-orders/
     -- FO open 1+ pipeline count
@@ -1024,6 +1058,28 @@ final AS (
       THEN new_logo_count 
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals,
+    -- FO closed deals count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals,
+    -- FO closed opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps,
+    -- FO closed won opps count
+    CASE 
+      WHEN new_logo_count != 0 
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE 
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps,
     -- FO open 1+ pipeline sum
     CASE 
       WHEN new_logo_count != 0
@@ -1061,6 +1117,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings,
+    -- FO closed net arr sum
+    CASE 
+      WHEN new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr,
 
     -- First Order in snapshot quarter fields
     CASE 
@@ -1101,6 +1164,28 @@ final AS (
       ELSE NULL 
     END                                                                                                  AS first_order_booked_deals_in_snapshot_quarter,
     CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND base.is_closed = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_deals_in_snapshot_quarter,    
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_opps_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date 
+          AND new_logo_count != 0
+          AND is_closed_won = TRUE
+          AND is_win_rate_calc = TRUE
+      THEN new_logo_count 
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_won_opps_in_snapshot_quarter,
+    CASE 
       WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
           AND new_logo_count != 0
           AND is_eligible_open_pipeline = 1 
@@ -1137,6 +1222,13 @@ final AS (
       THEN net_arr
       ELSE NULL 
     END                                                                                                  AS first_order_bookings_in_snapshot_quarter,
+    CASE 
+      WHEN base.snapshot_fiscal_quarter_date = close_fiscal_quarter_date
+          AND new_logo_count != 0 
+          AND base.is_closed = TRUE
+      THEN net_arr
+      ELSE NULL 
+    END                                                                                                  AS first_order_closed_net_arr_in_snapshot_quarter,    
 
     {{ get_date_id('base.close_date_live') }}                                                            AS close_date_live_date_id,
     close_date_live.fiscal_quarter_name_fy                                                               AS close_fiscal_quarter_name_live,                        
@@ -1153,6 +1245,7 @@ final AS (
     IFF(is_eligible_open_pipeline = 1 AND net_arr > 0, net_arr, NULL)                                    AS positive_open_net_arr,
     IFF(base.is_closed = 'TRUE', calculated_deal_count, NULL)                                            AS closed_deals,
     IFF(base.is_closed = 'TRUE', net_arr, NULL)                                                          AS closed_net_arr,
+    IFF(is_booked_net_arr = TRUE, professional_services_value, NULL)                                     AS booked_ps_value,
     -- Updated is_live flag using window function, exclude deleted opportunities
     CASE 
       WHEN ROW_NUMBER() OVER (
@@ -1189,6 +1282,9 @@ final AS (
     ON base.record_type_id = sfdc_record_type_source.record_type_id
   LEFT JOIN abm_tier_unioned
     ON base.dim_crm_opportunity_id = abm_tier_unioned.dim_crm_opportunity_id
+  LEFT JOIN base_opportunity_hierarchy_sk_override_fy26 AS base_hierarchy_sk
+    ON base.dim_crm_opportunity_id = base_hierarchy_sk.dim_crm_opportunity_id
+
 )
 
 SELECT *

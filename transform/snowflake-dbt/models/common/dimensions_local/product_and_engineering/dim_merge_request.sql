@@ -59,6 +59,7 @@ WITH prep_merge_request AS (
       is_included_in_engineering_metrics,
       is_part_of_product,
       namespace_is_internal,
+      target_branch,
 
       merged_at,
       first_comment_at,
@@ -84,5 +85,5 @@ WITH prep_merge_request AS (
     created_by="@mpeychet_",
     updated_by="@michellecooper",
     created_date="2021-06-17",
-    updated_date="2024-11-14"
+    updated_date="2024-06-05"
 ) }}

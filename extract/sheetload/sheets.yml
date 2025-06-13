@@ -19,10 +19,6 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - abuse_top_storage_data
-  - name: ar_aging_details
-    owner: '@s_mccauley'
-    tabs:
-      - ar_aging_details
   - name: gitlab_data_driven_attribution_weights
     owner: '@rkohnke'
     tabs: 
@@ -79,6 +75,10 @@ sheets:
     owner: '@rkohnke'
     tabs:
       - fy25_account_geo_map
+  - name: fy_mgp_targets
+    owner: '@degan'
+    tabs: 
+      - fy_mgp_targets
   - name: engineering_contributing_organizations
     owner: '@kwiebers'
     tabs:
@@ -133,6 +133,10 @@ sheets:
     owner: '@pempey'
     tabs:
       - hiring_manager_survey_responses
+  - name: instance_classification_university_oss
+    owner: '@lmai'
+    tabs:
+      - instance_classification_university_oss
   - name: job_roles_prior_to_2020_02
     owner: '@pluthra'
     tabs:
@@ -141,6 +145,11 @@ sheets:
     owner: '@kathleentam'
     tabs:
       - kpi_status
+  - name: lead_to_country_code_mapping
+    owner: '@dmicovic'
+    tabs:
+      - lead_to_country_code_mapping
+      - lead_country_to_territory_mapping
   - name: linkedin_recruiter
     owner: '@pluthra'
     tabs:
@@ -393,3 +402,7 @@ sheets:
     owner: '@mxiao-gitlab'
     tabs:
       - crowdin_translation_contributions
+  - name: static_targets_web_direct_fy26
+    owner: '@annie'
+    tabs:
+      - static_targets_web_direct_fy26

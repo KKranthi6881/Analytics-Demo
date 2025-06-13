@@ -1,6 +1,8 @@
-{{ config(
-    tags=["six_hourly"]
-) }}
+{{ config({
+    "tags": ["six_hourly"],
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_flags_sk', not_null_test_cols = []) }}"
+    })
+}}
 
 WITH prep_crm_opportunity AS (
 
@@ -63,6 +65,12 @@ WITH prep_crm_opportunity AS (
       is_eligible_age_analysis,
       is_eligible_churn_contraction,
 
+      -- Deal related
+      is_sdr_sao,
+      is_net_arr_pipeline_created_snapshot,
+      is_swing_deal,
+      is_net_most_likely_opportunity,
+
       -- Competitor Flags
       competitors_other_flag,
       competitors_gitlab_core_flag,
@@ -87,8 +95,15 @@ WITH prep_crm_opportunity AS (
 
     FROM prep_crm_opportunity
 
+),
+
+final AS (
+
+  SELECT 
+    {{ dbt_utils.generate_surrogate_key(get_opportunity_flag_fields()) }} AS dim_crm_opportunity_flags_sk,
+    *
+  FROM distinct_values
+
 )
-SELECT 
-  {{ dbt_utils.generate_surrogate_key(get_opportunity_flag_fields()) }} AS dim_crm_opportunity_flags_sk,
-  *
-FROM distinct_values
+SELECT *
+FROM final

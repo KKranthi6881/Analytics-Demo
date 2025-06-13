@@ -25,14 +25,18 @@ macros:
     description: '{{ doc("sales_qualified_source_grouped")}}'
   - name: sqs_bucket_engagement
     description: '{{ doc("sqs_bucket_engagement")}}'
+  - name: integrated_gtm
+    description: Categorizes gtm data for campaigns into the integrated_gtm categories.
+  - name: integrated_campaign_type
+    description: '{{ doc("integrated_campaign_type")}}'
+  - name: integrated_campaign_region
+    description: '{{ doc("integrated_campaign_region")}}'
   - name: integrated_budget_holder
     description: '{{ doc("integrated_budget_holder")}}'
   - name: date_spine_7th_day
     description: '{{ doc("date_spine_7th_day")}}'
   - name: partner_marketing_task_subject_cleaning
     description: '{{ doc("partner_marketing_task_subject_cleaning")}}'
-  - name: mart_crm_opportunity_snapshot_fields
-    description: '{{ doc("mart_crm_opportunity_snapshot_fields")}}'
   - name: bizible_touchpoint_offer_type
     description: '{{ doc("bizible_touchpoint_offer_type")}}'
   - name: mart_arr_with_zero_dollar_charges_source

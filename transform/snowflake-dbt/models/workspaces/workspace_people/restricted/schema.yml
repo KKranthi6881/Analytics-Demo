@@ -276,6 +276,7 @@ models:
   - name: wk_talent_acquisition_candidate
     columns: 
       - name: candidate_id
+      - name: candidate_preferred_name
       - name: candidate_company
       - name: candidate_title
       - name: candidate_created_at
@@ -327,15 +328,41 @@ models:
       - name: question
       - name: rating_description
       - name: rating_value
-  - name: rpt_current_hierarchy_filter
+  - name: wk_talent_acquisition_offices
+    description: Talent acquisition offices model that provides a hierarchical view of Greenhouse offices
+      associated with job postings.
     columns:
-      - name: team_id
-      - name: level
-      - name: level_team_id
-      - name: level_team_code
-      - name: level_team_manager_name
-      - name: level_team_manager_employee_id
-      - name: level_team_name
-      - name: level_is_team_active
-      
+      - name: job_id
+        description: Unique identifier for the job posting from Greenhouse. Includes all jobs regardless of whether they have office assignments.
+      - name: office_id
+        description: Unique identifier for the office from Greenhouse. Will be NULL for jobs that have no office assignments.
+      - name: office_name
+        description: Name of the office as defined in Greenhouse
+      - name: office_hierarchy_level
+        description: The hierarchical level of this office within the organization structure.
+          Level 1 represents top-level offices (no parent), with subsequent levels representing
+          deeper nested offices. Limited to maximum 3 levels.
+        tests:
+          - accepted_values:
+              values: [1, 2, 3]
+      - name: office_parent_id
+        description: Identifier of the parent office in the hierarchy. NULL for top-level offices.
+      - name: office_created_at
+        description: Timestamp when the office record was created in Greenhouse
+      - name: office_updated_at
+        description: Timestamp when the office record was last updated in Greenhouse
+      - name: lvl_1_office_name
+        description: Name of the level 1 (top-level) office in the hierarchy
+      - name: lvl_1_office_id
+        description: Identifier of the level 1 (top-level) office in the hierarchy
+      - name: lvl_2_office_name
+        description: Name of the level 2 office in the hierarchy 
+      - name: lvl_2_office_id
+        description: Identifier of the level 2 office in the hierarchy 
+      - name: lvl_3_office_name
+        description: Name of the level 3 office in the hierarchy 
+      - name: lvl_3_office_id
+        description: Identifier of the level 3 office in the hierarchy 
+
+
       

@@ -6,7 +6,7 @@ sources:
     schema: clari
     loader: Airflow
     loaded_at_field: uploaded_at
-    
+
     quoting:
       database: true
       schema: false
@@ -18,6 +18,7 @@ sources:
 
     tables:
       - name: net_arr
+      - name: new_logo
 
   - name: clari_static
     database: '{{ env_var("SNOWFLAKE_STATIC_DATABASE") }}'

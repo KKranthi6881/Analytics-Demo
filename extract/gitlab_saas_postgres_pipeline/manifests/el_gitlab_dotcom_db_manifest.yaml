@@ -34,7 +34,7 @@ tables:
       , NULL AS options
       , allow_failure
       , NULL AS stage
-      , trigger_request_id
+      , NULL AS trigger_request_id -- #23896
       , stage_idx
       , tag
       , NULL AS ref
@@ -827,6 +827,27 @@ tables:
       FROM container_repositories
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
+  compliance_framework_security_policies:
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'compliance_framework_security_policies'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , framework_id
+      , policy_configuration_id
+      , created_at
+      , updated_at
+      , policy_index
+      , project_id
+      , namespace_id
+      , security_policy_id
+      FROM compliance_framework_security_policies
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
   compliance_management_frameworks:
     deletes_exempt: True
     is_incremental: True
@@ -879,6 +900,24 @@ tables:
       , created_at
       , updated_at
       FROM compliance_requirements_controls
+      WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
+        AND '{END_TIMESTAMP}'::timestamp
+  compromised_password_detections:
+    dbt_source_model: true
+    deletes_exempt: True
+    is_incremental: True
+    database_type: main
+    export_schema: 'gitlab_com'
+    export_table: 'compromised_password_detections'
+    export_table_primary_key: id
+    import_db: GITLAB_DB
+    import_query: |-
+      SELECT id
+      , user_id
+      , resolved_at
+      , created_at
+      , updated_at
+      FROM compromised_password_detections
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
   csv_issue_imports:
@@ -1974,6 +2013,7 @@ tables:
     import_db: GITLAB_DB
     import_query: |-
       SELECT namespace_id
+      , creator_id
       , created_at
       , updated_at
       , NULL AS free_user_cap_over_limit_notified_at
@@ -2105,6 +2145,7 @@ tables:
       , early_access_program_participant
       , early_access_program_joined_by_id
       , seat_control
+      , duo_nano_features_enabled
       FROM namespace_settings
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp
@@ -2137,6 +2178,7 @@ tables:
       , original_position
       , resolved_at
       , resolved_by_id
+      , review_id
       , discussion_id
       , NULL AS note_html
       , cached_markdown_version
@@ -2721,7 +2763,7 @@ tables:
       , label_id
       , user_id
       , created_at
-      , cached_markdown_version
+      , NULL AS cached_markdown_version
       , reference
       , NULL AS reference_html
       FROM resource_label_events
@@ -3246,6 +3288,9 @@ tables:
       , gitpod_enabled
       , use_new_navigation
       , early_access_program_participant
+      , text_editor_type
+      , merge_request_dashboard_list_type
+      , keyboard_shortcuts_enabled
       FROM user_preferences
       WHERE updated_at BETWEEN '{BEGIN_TIMESTAMP}'::timestamp
         AND '{END_TIMESTAMP}'::timestamp

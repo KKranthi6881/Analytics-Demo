@@ -2,6 +2,7 @@
     materialized='incremental',
     unique_key='behavior_structured_event_pk',
     tags=['mnpi_exception','product'],
+    full_refresh= only_force_full_refresh(),
     on_schema_change='sync_all_columns',
     snowflake_warehouse=generate_warehouse_name('XL')
   ) }}
@@ -58,7 +59,12 @@ code_suggestions_context AS (
   FROM fct_behavior_structured_event_code_suggestion
   WHERE behavior_at >= '2023-08-25'
     AND has_code_suggestions_context = TRUE
-    AND app_id IN ('gitlab_ai_gateway', 'gitlab_ide_extension') --"official" Code Suggestions app_ids
+    AND app_id IN (
+      'gitlab_ai_gateway', 
+      'gitlab_ide_extension',
+      'gitlab_ide_extension_sm',
+      'gitlab_ide_extension_dedicated'
+    ) --"official" Code Suggestions app_ids
     AND NOT (COALESCE(ide_name, '') = 'Visual Studio Code' AND COALESCE(extension_version, '') = '3.76.0')
     {% if is_incremental() %}
       AND (
@@ -142,6 +148,7 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.has_code_suggestions_context,
     code_suggestions_context.has_ide_extension_version_context,
     code_suggestions_context.dim_instance_id,
+    code_suggestions_context.unique_instance_id,
     code_suggestions_context.host_name,
     code_suggestions_context.is_streaming,
     code_suggestions_context.gitlab_global_user_id,
@@ -183,7 +190,8 @@ filtered_code_suggestion_events AS (
     code_suggestions_context.context_tokens_used,
     code_suggestions_context.debounce_interval,
     code_suggestions_context.region,
-    code_suggestions_context.resolution_strategies
+    code_suggestions_context.resolution_strategies,
+    code_suggestions_context.feature_enablement_type
   FROM code_suggestions_context
   LEFT JOIN dim_behavior_event
     ON code_suggestions_context.dim_behavior_event_sk = dim_behavior_event.dim_behavior_event_sk

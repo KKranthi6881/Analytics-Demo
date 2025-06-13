@@ -1,14 +1,24 @@
-{{ config(
-    tags=["six_hourly"]
-) }}
+{{ config({
+    "tags": ["six_hourly"],
+    "materialized": "incremental",
+    "unique_key": "dim_crm_opportunity_deal_sk",
+    "on_schema_change": "sync_all_columns",
+    "post-hook": "{{ missing_member_column(primary_key = 'dim_crm_opportunity_deal_sk', not_null_test_cols = []) }}"
+    })
+}}
+
 
 WITH prep_crm_opportunity AS (
-
     SELECT *
     FROM {{ref('prep_crm_opportunity')}}
-    WHERE is_live = TRUE
+    {% if is_incremental() %}
 
-), distinct_values AS (
+    WHERE snapshot_date >= (CURRENT_DATE - 1)
+
+    {% endif %}
+),
+
+distinct_values AS (
 
     SELECT DISTINCT
 
@@ -18,31 +28,21 @@ WITH prep_crm_opportunity AS (
       deal_group,
       deal_size,
       calculated_deal_size,
+      deal_size_bucket,
       deal_path_engagement
 
     FROM prep_crm_opportunity
 
 ),
-unioned AS (
 
-  SELECT 
-      {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }} AS dim_crm_opportunity_deal_sk,
-      *
-  FROM distinct_values
+final AS (
 
-  UNION ALL
-
-  -- Missing member info
-  SELECT
-  MD5('-1')                                                                 AS dim_crm_opportunity_deal_sk,
-  'Missing deal_path'                                                       AS deal_path,
-  'Missing opportunity_deal_size'                                           AS opportunity_deal_size,
-  'Missing deal_category'                                                   AS deal_category,
-  'Missing deal_group'                                                      AS deal_group,
-  'Missing deal_size'                                                       AS deal_size,
-  'Missing calculated_deal_size'                                            AS calculated_deal_size,
-  'Missing deal_path_engagement'                                            AS deal_path_engagement
-
+    SELECT 
+        {{ dbt_utils.generate_surrogate_key(get_opportunity_deal_fields()) }} AS dim_crm_opportunity_deal_sk,
+        *
+    FROM distinct_values
+    
 )
+
 SELECT *
-FROM unioned
+FROM final

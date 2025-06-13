@@ -49,9 +49,11 @@
 
   {%- endset -%}
 
+  {%- set current_relation = ref(table_name) -%}
+
   {%- set value_list = dbt_utils.get_query_results_as_dict(sql_statement) -%}
               
-    {%- if value_list and value_list['QUALIFIED_NAME'] -%}
+    {%- if value_list and value_list['TABLE_SCHEMA'] -%}
 
         {%- if excluded_col -%}
 
@@ -63,16 +65,46 @@
 
           {% endfor %}
 
-        {%- endif -%}
+        {%- endif -%}        
           
-        {% for qualified_name, column_names in zip(value_list['QUALIFIED_NAME'], value_list['COLUMN_NAMES']) -%} 
+        {% for qualified_name in value_list['TABLE_SCHEMA'] -%} 
 
-            {%- set columns_names_list = column_names.split(',') -%}
+            {% if qualified_name|lower == current_relation.schema|lower %}
+              {% set partition_relation = current_relation %}
+            {% else %}
+              {%- set partition_relation = current_relation.replace_path(database=database, schema=qualified_name|lower) -%}
+            {% endif %}
 
-            {%- set columns_without_exclusions =  (columns_names_list | reject('in', excluded_fields) | list) | join(', ')   -%}
+            {%- set schema_changes =  check_for_schema_changes(current_relation, partition_relation) -%}
 
+            {%- set columns_names_list = schema_changes['target_columns'] | map(attribute="column") | list | sort -%}
+
+            {%- set columns_names_list = (columns_names_list + (schema_changes['source_not_in_target'] | map(attribute="column") | list)) | sort -%} 
+
+            {%- set columns_without_exclusions =  (columns_names_list | reject('in', excluded_fields) | list) -%}
+
+            {%- if schema_changes['schema_changed'] -%}          
+
+              {%- for col in schema_changes['source_not_in_target'] -%}
+                {%- for i in range(columns_without_exclusions|length) -%}
+                  {%- if columns_without_exclusions[i] == col.column -%}
+                    {%- do columns_without_exclusions.pop(i) -%}
+                    {%- do columns_without_exclusions.insert(i, 'NULL AS ' + col.column) -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- endfor -%}
+
+            {%- endif -%} 
+
+            {%- set columns_without_exclusions = columns_without_exclusions  | join(', ') -%}
+
+            {% if columns_without_exclusions|length == 0 %}
+              {{ exceptions.raise_compiler_error("No columns found for relation: " ~ partition_relation) }}
+            {% endif %}
+              
               SELECT {{columns_without_exclusions}}
-              FROM "{{ database }}".{{ qualified_name }}
+              FROM {{ partition_relation }}
               {%- if boolean_filter_statement %}
               WHERE {{ boolean_filter_statement }}
               {%- endif -%}
@@ -84,8 +116,9 @@
             
     {%- else -%}
 
-
-        {{ return("/* No models found to union in schema_union_all */") }}
+        SELECT *
+        FROM {{ current_relation }}
+        /* No models found to union in schema_union_all */
 
     {%- endif %}
 

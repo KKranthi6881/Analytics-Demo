@@ -111,6 +111,7 @@ final as (
     dim_crm_opportunity.renewal_swing_arr,
     dim_crm_opportunity.renewal_manager,
     dim_crm_opportunity.renewal_forecast_health,
+    dim_crm_opportunity_flags.is_net_most_likely_opportunity,
   
     -- Useful flags
     dim_crm_opportunity_flags.is_won,
@@ -208,6 +209,9 @@ final as (
       WHEN close_fiscal_year < 2026
         OR close_fiscal_year IS NULL
         THEN dim_crm_user_hierarchy.crm_user_sales_segment
+    -- capturing all opps which are being worked on by the base team in F26
+      WHEN dim_crm_user_hierarchy.crm_user_region = 'BASE' 
+        THEN 'BASE - MID-MARKET'
     -- base segments are only built on smb or null report segments, and in FY26
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         AND dim_crm_user_hierarchy.crm_user_sales_segment IS NOT NULL
@@ -233,7 +237,9 @@ final as (
         AND close_fiscal_year >= 2026
         THEN 'SMB - MINUS BASE' END                                AS base_prospect_report_segment,
 
-    CASE 
+    CASE
+      WHEN dim_crm_user_hierarchy.crm_user_region = 'BASE'
+        THEN TRUE
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment != 'SMB' 
         THEN TRUE 
       WHEN dim_crm_user_hierarchy.crm_user_sales_segment = 'SMB' 
@@ -351,6 +357,7 @@ final as (
     dim_crm_opportunity_deal.deal_group,
     dim_crm_opportunity_deal.deal_size,
     dim_crm_opportunity_deal.calculated_deal_size,
+    dim_crm_opportunity_deal.deal_size_bucket,
     dim_crm_opportunity_deal.deal_path_engagement,
   
     -- VSA fields
@@ -555,11 +562,16 @@ final as (
     fct_crm_opportunity.first_order_open_4plus_pipeline,
     fct_crm_opportunity.first_order_pipeline_generated,
     fct_crm_opportunity.first_order_bookings,
+    fct_crm_opportunity.first_order_closed_net_arr,
     fct_crm_opportunity.first_order_open_1plus_saos,
     fct_crm_opportunity.first_order_open_3plus_saos,
     fct_crm_opportunity.first_order_open_4plus_saos,
     fct_crm_opportunity.first_order_saos_generated,
-    fct_crm_opportunity.first_order_booked_deals
+    fct_crm_opportunity.first_order_booked_deals,
+    fct_crm_opportunity.first_order_closed_deals,
+    fct_crm_opportunity.first_order_closed_opps,
+    fct_crm_opportunity.first_order_closed_won_opps,
+    fct_crm_opportunity.booked_ps_value
 
   FROM fct_crm_opportunity
   LEFT JOIN dates_fields_for_opportunities 

@@ -117,3 +117,10 @@ This model returns the `order_type` of decommissioned opportunity_id to support 
 `The opportunity_id_to_decommission` field references another opportunity_id for decommissioning. `sfdc_opportunity_snapshots_source` is then joined to retrieve the `order_type` of the decommissioned `opportunity_id`.
 
 {% enddocs %}
+
+{% docs prep_add_on_assignment_license_billable_user %}
+
+This prep model tracks GitLab.com add-on assignments for Duo products, calculating daily license and 
+billable user counts based on assignment and purchase data from the GitLab.com database.
+
+{% enddocs %}

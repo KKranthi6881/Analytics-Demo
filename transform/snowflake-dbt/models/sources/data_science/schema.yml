@@ -23,6 +23,9 @@ models:
       description: '{{ doc("icp_paid_accounts_scores_source") }}'
     - name: icp_lead_accounts_scores_source
       description: '{{ doc("icp_lead_accounts_scores_source") }}'
+    - name: internal_issues_with_sentiment_scores_source
+      description: '{{ doc("internal_issues_with_sentiment_scores_source") }}'
+
 
 
 

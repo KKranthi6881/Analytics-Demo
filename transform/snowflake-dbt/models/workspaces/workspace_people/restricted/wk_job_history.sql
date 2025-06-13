@@ -110,7 +110,7 @@ staff_hist AS (
   
   SELECT  
     *,
-    COALESCE(LAG(effective_date) OVER ( PARTITION BY employee_id ORDER BY effective_date DESC,date_time_initiated DESC ), '2099-01-01') AS next_effective_date
+    LAG(effective_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER (PARTITION BY employee_id ORDER BY effective_date DESC,date_time_initiated DESC) AS next_effective_date
   FROM {{ ref('staffing_history_approved_source')}}
   
 ),
@@ -163,6 +163,23 @@ staff_hist_promo AS (
   FROM staff_hist
   WHERE business_process_type = 'Promote Employee Inbound' 
   
+),
+
+key_talent AS (
+
+  SELECT *,
+    LAG(effective_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER(PARTITION BY employee_id ORDER BY effective_date DESC, uploaded_at DESC) AS next_effective_date
+  FROM {{ ref('assess_talent_source') }} 
+  WHERE is_deleted = FALSE
+
+),
+
+performance_review AS (
+
+  SELECT *,
+    LAG(review_period_start_date,1,TO_DATE('2099-01-01', 'YYYY-MM-DD')) OVER(PARTITION BY employee_id ORDER BY review_period_start_date DESC, review_period_end_date DESC) AS review_end_date
+  FROM {{ ref('performance_growth_potential_source') }} 
+
 ),
 
 eda AS (
@@ -227,7 +244,10 @@ eda AS (
     start_to_end.term_date,
     start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
-    bonus.total_discretionary_bonuses
+    bonus.total_discretionary_bonuses,
+    COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
+    performance_review.performance_rating,
+    performance_review.growth_potential_rating                                                                      AS potential_rating        
   FROM eda_stage
   LEFT JOIN start_to_end
     ON eda_stage.employee_id = start_to_end.employee_id
@@ -256,6 +276,14 @@ eda AS (
     ON eda_stage.employee_id = team_member_job_history.employee_id
       AND eda_stage.date_actual >= team_member_job_history.valid_from
       AND eda_stage.date_actual <= team_member_job_history.valid_to
+  LEFT JOIN key_talent
+    ON eda_stage.employee_id = key_talent.employee_id
+      AND eda_stage.date_actual >= key_talent.effective_date
+      AND eda_stage.date_actual < key_talent.next_effective_date
+  LEFT JOIN performance_review
+    ON eda_stage.employee_id = performance_review.employee_id
+      AND eda_stage.date_actual >= review_period_start_date
+      AND eda_stage.date_actual < review_end_date      
   WHERE date_actual <= CURRENT_DATE()
 
   UNION
@@ -324,7 +352,10 @@ eda AS (
     start_to_end.term_date,
     start_to_end.term_rank_asc                                                                                      AS term_rank,
     start_to_end.last_date,
-    bonus.total_discretionary_bonuses
+    bonus.total_discretionary_bonuses,
+    COALESCE(key_talent.is_key_talent, FALSE)                                                                       AS is_key_talent,
+    performance_review.performance_rating,
+    performance_review.growth_potential_rating                                                                      AS potential_rating
   FROM eda_stage
   LEFT JOIN start_to_end
     ON eda_stage.employee_id = start_to_end.employee_id
@@ -361,6 +392,14 @@ eda AS (
     ON eda_stage.employee_id = team_member_job_history.employee_id
       AND eda_stage.date_actual >= team_member_job_history.valid_from
       AND eda_stage.date_actual <= team_member_job_history.valid_to
+  LEFT JOIN key_talent
+    ON eda_stage.employee_id = key_talent.employee_id
+      AND eda_stage.date_actual >= key_talent.effective_date
+      AND eda_stage.date_actual < key_talent.next_effective_date
+  LEFT JOIN performance_review
+    ON eda_stage.employee_id = performance_review.employee_id
+      AND eda_stage.date_actual >= review_period_start_date
+      AND eda_stage.date_actual < review_end_date      
   WHERE is_termination_date
     AND date_actual <= CURRENT_DATE() 
 
@@ -389,7 +428,10 @@ pr AS (
     department                  AS pr_department,
     division                    AS pr_division,
     total_direct_reports        AS pr_total_direct_reports,
-    hire_rank                   AS pr_hire_rank
+    hire_rank                   AS pr_hire_rank,
+    is_key_talent               AS pr_is_key_talent,
+    performance_rating          AS pr_performance_rating,
+    potential_rating            AS pr_potential_rating
   FROM eda 
 
 ),
@@ -412,7 +454,7 @@ hist_stage AS (
     reports_to_id        AS cur_reports_to_id,
     team_id              AS cur_team_id,
     country              AS cur_country,
-    regiON               AS cur_region,
+    region               AS cur_region,
     location_factor      AS cur_location_factor,
     cost_center          AS cur_cost_center,
     employee_type        AS cur_employee_type,
@@ -438,6 +480,9 @@ hist_stage AS (
     termination_reason,
     exit_impact,
     total_discretionary_bonuses,
+    is_key_talent,
+    performance_rating,
+    potential_rating,    
     pr.*,
     CASE
       WHEN hire_date = cur_date_actual THEN 1
@@ -462,6 +507,9 @@ hist_stage AS (
       WHEN cur_is_promotion = 'TRUE' THEN 1
       WHEN cur_is_transfer = 'TRUE' AND cur_transfer_job_change = 'TRUE' THEN 1
       WHEN total_discretionary_bonuses >= 1 THEN 1
+      WHEN COALESCE(is_key_talent, FALSE) != COALESCE(pr_is_key_talent, FALSE) THEN 1
+      WHEN COALESCE(performance_rating,'1') != COALESCE(pr_performance_rating,'1') THEN 1
+      WHEN COALESCE(potential_rating,'1') != COALESCE(pr_potential_rating,'1') THEN 1      
       ELSE 0
     END AS filter
   FROM eda cur
@@ -551,6 +599,9 @@ SELECT
     WHEN COALESCE(hist_stage.cur_job_id,'1') != COALESCE(pr_job_id,'1') THEN 'Job Title Change'
     WHEN COALESCE(hist_stage.cur_job_family,'1') != COALESCE(pr_job_family,'1') THEN 'Job Family Change'
     WHEN hist_stage.total_discretionary_bonuses >= 1 THEN 'Discretionary Bonus'
+    WHEN COALESCE(hist_stage.is_key_talent, FALSE) != COALESCE(pr_is_key_talent, FALSE) THEN 'Talent Change'
+    WHEN COALESCE(hist_stage.performance_rating, '1') != COALESCE(pr_performance_rating, '1') THEN 'Talent Change'
+    WHEN COALESCE(hist_stage.potential_rating, '1') != COALESCE(pr_potential_rating, '1') THEN 'Talent Change'    
     ELSE NULL
   END                                AS job_change_reason,
   hist_stage.cur_country             AS country,
@@ -579,8 +630,11 @@ SELECT
   termination_reason,
   exit_impact,
   job_date.job_start_date,
-  LEAST(last_date,job_date.job_end_date) AS job_end_date,
+  LEAST(last_date,job_date.job_end_date)  AS job_end_date,
   COALESCE(total_discretionary_bonuses,0) AS discretionary_bonus_count,
+  is_key_talent,
+  performance_rating,
+  potential_rating,  
   pr_job.job_role                         AS prior_job_role,
   pr_job.job_title                        AS prior_job_title,
   pr_job.job_start_date                   AS prior_job_start_date,

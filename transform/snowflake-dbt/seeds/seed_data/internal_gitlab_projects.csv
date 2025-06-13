@@ -167,6 +167,7 @@ gitlab-org/security-products/demos/pmd,25582534
 gitlab-org/security-products/demos/socket-io,25582535
 gitlab-org/security-products/demos/spring-framework,25582562
 gitlab-com/gl-security/product-security/inventory,26580586
+gitlab-com/gl-security/product-security/vulnerability-management/vulnerability-management-internal/aws-inspector-vulnerabilities,56897439
 gitlab-org/opstrace/cortex-operator,32304444
 gitlab-com/gl-security/security-assurance/team-security-dedicated-compliance/team-files,35717415
 gitlab-org/plan-stage/frontend-engineers/test-project,37633363
@@ -612,3 +613,6 @@ gitlab-com/account-management/continuous-planning/example-collab-group,79783885
 gitlab-com/account-management/apac/singapore/grab,12839710
 gitlab-com/account-management/apac/australia/bhp,12601053
 gitlab-com/account-management/eastern-north-america/southwest-airlines,9855311
+gitlab-com/gl-security/security-operations/redteam/redteam-internal/red-team-maturity-model,47963922
+gitlab-com/gl-security/security-operations/threat-intelligence/threat-intelligence-maturity-model,56848905
+gitlab-internal/trust-and-safety/reports,15544159

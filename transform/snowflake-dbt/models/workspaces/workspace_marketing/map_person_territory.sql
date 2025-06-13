@@ -77,22 +77,45 @@
     -- All other values (non-US locations, null, invalid) return NULL
     ELSE NULL
     END AS ent_region_us,
+    CASE 
+      WHEN UPPER(dim_crm_account.parent_crm_account_territory) LIKE '%BASE%' 
+      THEN TRUE 
+      ELSE FALSE 
+    END AS is_base_territory, 
     COALESCE(
       dim_crm_account.parent_crm_account_geo, 
       sheetload_lead_country_to_territory_mapping.geo,
       'UNKNOWN'
     )                                                                                                  AS report_geo,
     COALESCE(
-      dim_crm_account.parent_crm_account_region, 
+      IFF(is_base_territory, 'BASE', dim_crm_account.parent_crm_account_region), 
       sheetload_lead_country_to_territory_mapping.region,
       ent_region_us,
       'UNKNOWN'
     )                                                                                                  AS report_region,
     COALESCE(
-      dim_crm_account.parent_crm_account_area, 
+      IFF(is_base_territory, dim_crm_account.parent_crm_account_region, dim_crm_account.parent_crm_account_area), 
       sheetload_lead_country_to_territory_mapping.area,
       'UNKNOWN'
-    )                                                                                                  AS report_area
+    )                                                                                                  AS report_area,
+    CASE 
+      WHEN dim_crm_account.parent_crm_account_sales_segment IS NOT NULL
+        THEN UPPER(dim_crm_account.parent_crm_account_sales_segment) 
+      WHEN report_geo IN ('AMER','EMEA', 'APJ') AND report_region = 'COMM' 
+        THEN 'MID-MARKET'
+      WHEN report_area = 'LATAM' AND number_of_employees_final <= 3999     
+        THEN 'MID-MARKET'
+      WHEN report_area = 'JPCOMM' 
+        THEN 'MID-MARKET'
+      WHEN report_geo = 'SMB' AND report_region = 'BASE' 
+        THEN 'MID-MARKET'
+      WHEN report_geo = 'SMB' 
+        THEN 'SMB'
+      WHEN report_geo IN ('AMER', 'EMEA', 'APJ') 
+        THEN 'LARGE'
+      WHEN report_geo = 'JIHU' 
+        THEN 'JIHU'
+    END                                                                                                AS report_sales_segment
   FROM dim_crm_person
   LEFT JOIN fct_crm_account
     ON dim_crm_person.dim_crm_account_id = fct_crm_account.dim_crm_account_id
@@ -114,7 +137,8 @@
     report_country_iso_2_country_code,
     report_geo,
     report_region,
-    report_area
+    report_area,
+    report_sales_segment
   FROM prep
 )
 

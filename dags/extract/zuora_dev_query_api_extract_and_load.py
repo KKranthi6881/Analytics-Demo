@@ -45,6 +45,7 @@ default_args = {
 # Create the DAG
 dag = DAG(
     "el_zuora_dev_query_api",
+    description="Multi-environment Zuora data extraction: DEV (10000796) and STG (10000719)",
     default_args=default_args,
     schedule_interval="0 3 * * *",
     concurrency=2,
@@ -65,9 +66,17 @@ tables = manifest.get("tables")
 
 start_task = DummyOperator(task_id="start_zuora_extraction", dag=dag)
 
-dev_parent = DummyOperator(task_id="extract_zuora_dev", dag=dag)
+dev_parent = DummyOperator(
+    task_id="extract_zuora_dev",
+    doc_md="**DEV Environment**: Extracts data from Zuora Development instance (10000796)",
+    dag=dag,
+)
 
-stg_parent = DummyOperator(task_id="extract_zuora_stg", dag=dag)
+stg_parent = DummyOperator(
+    task_id="extract_zuora_stg",
+    doc_md="**STG Environment**: Extracts data from Zuora Staging instance (10000719)",
+    dag=dag,
+)
 
 start_task >> [dev_parent, stg_parent]
 

@@ -115,8 +115,8 @@
         THEN 'LARGE'
       WHEN report_geo = 'JIHU' 
         THEN 'JIHU'
-    ELSE 'SMB' 
-  END                                                                                                AS report_sales_segment
+      ELSE 'SMB' 
+    END                                                                                                AS report_sales_segment
   FROM dim_crm_person
   LEFT JOIN fct_crm_account
     ON dim_crm_person.dim_crm_account_id = fct_crm_account.dim_crm_account_id

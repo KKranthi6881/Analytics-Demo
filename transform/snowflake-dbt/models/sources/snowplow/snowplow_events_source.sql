@@ -249,66 +249,83 @@ events_with_flattened_columns AS (
 
     FROM filtered_source
 
+), 
 
-), renaming AS (
+derived_fields AS (
 
   SELECT 
-      app_id::VARCHAR AS app_id,
-      br_colordepth::VARCHAR                                                                                 AS browser_colordepth,
-      br_cookies::BOOLEAN                                                                                    AS has_browser_cookies,
-      br_family::VARCHAR                                                                                     AS browser_name,
-      br_features_director::BOOLEAN                                                                          AS has_browser_features_director,
-      br_features_flash::BOOLEAN                                                                             AS has_browser_features_flash,
-      br_features_gears::BOOLEAN                                                                             AS has_browser_features_gears,
-      br_features_java::BOOLEAN                                                                              AS has_browser_features_java,
-      br_features_pdf::BOOLEAN                                                                               AS has_browser_features_pdf,
-      br_features_quicktime::BOOLEAN                                                                         AS has_browser_features_quicktime,
-      br_features_realplayer::BOOLEAN                                                                        AS has_browser_features_realplayer,
-      br_features_silverlight::BOOLEAN                                                                       AS has_browser_features_silverlight,
-      br_features_windowsmedia::BOOLEAN                                                                      AS has_browser_features_windowsmedia,
-      br_lang::VARCHAR                                                                                       AS browser_language,
-      br_name::VARCHAR                                                                                       AS browser_major_version,
-      br_renderengine::VARCHAR                                                                               AS browser_engine,
-      br_type::VARCHAR                                                                                       AS browser_type,
-      br_version::VARCHAR                                                                                    AS browser_minor_version,
-      br_viewheight::INT                                                                                     AS browser_view_height,
-      br_viewwidth::INT                                                                                      AS browser_view_width,
-      collector_tstamp::TIMESTAMP                                                                            AS collector_tstamp,
-      contexts::VARIANT                                                                                      AS contexts,
+    *,
+    IFF(REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
+                                          'identifier_containing_numbers', se_label)                                                                            AS clean_event_label,
+    {{ clean_url('page_url_path') }}                                                                                                                            AS clean_url_path,
+    /* Deployment type:
+
+    - Dedicated: Check app_id suffix first as it's the most specific identifier
+    - SM: Check app_id suffix or Self-Managed delivery type 
+    - GitLab.com: Default for remaining SaaS instances or specific instance ID
+
+    This order helps avoid misclassifying Dedicated instances as GitLab.com
+    */
+    CASE  
+      WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
+      WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
+      WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
+    END                                                                                                                                                         AS deployment_type,
+    CASE
+      WHEN LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL
+        THEN TRUE
+      ELSE FALSE 
+    END                                                                                                                                                         AS is_bad_unstruct_event,
+    REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                    AS page_url_host_path,
+    REGEXP_REPLACE(page_referrer, '^https?:\/\/')                                                                                                               AS referrer_url_host_path,
+    'GitLab'                                                                                                                                                    AS infra_source,
+     IFF(app_id IS NOT NULL
+         AND derived_tstamp IS NOT NULL
+         AND (
+         (
+           -- js backend tracker
+           tracker_version LIKE 'js%'
+           AND COALESCE(lower(page_url), '') NOT LIKE 'http://localhost:%'
+         )
+         OR
+         (
+           -- ruby backend tracker
+           v_tracker LIKE 'rb%'
+         )
+         OR
+         (
+           -- code suggestions events
+           v_tracker LIKE 'py%'
+         )
+         OR
+         (
+           -- jetbrains plugin events
+           v_tracker LIKE 'java%'
+         )
+        )
+        AND IFF(event_name IN ('submit_form', 'focus_form', 'change_form') AND derived_tstamp < '2021-05-26'
+            , FALSE
+            , TRUE)
+        , TRUE
+        , FALSE
+        )                                                                                                                                                       AS is_good_snowplow_record,
+      CASE
+        WHEN app_id = 'gitlab-staging' THEN TRUE
+        WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
+        WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
+        ELSE FALSE
+      END                                                                                                                                                       AS is_staging_event,
+      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
+
+      -- cut flags
       IFF(
-        DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970,
-        derived_tstamp, 
-        collector_tstamp
-        )::TIMESTAMP                                                                                AS behavior_at,
-      doc_charset::VARCHAR                                                                          AS doc_charset,
-      TRY_TO_NUMERIC(doc_height)                                                                    AS doc_height,
-      TRY_TO_NUMERIC(doc_width)                                                                     AS doc_width,
-      domain_sessionid::VARCHAR                                                                     AS session_id,
-      domain_sessionidx::INT                                                                        AS session_index,
-      domain_userid::VARCHAR                                                                        AS user_snowplow_domain_id,
-      dvce_created_tstamp::TIMESTAMP                                                                AS dvce_created_tstamp,
-      IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)    AS is_device_mobile,
-      dvce_screenheight                                                                             AS device_screen_height,
-      dvce_screenwidth                                                                              AS device_screed_width,
-      dvce_sent_tstamp                                                                              AS device_sent_tstamp,
-      dvce_type                                                                                     AS device_type,
-      etl_tstamp,
-      event,
-      event_format,
-      event_id,
-      event_name,
-      event_vendor,
-      event_version,
-      IFNULL(geo_city, 'Unknown')::VARCHAR                                                         AS user_city,
-      IFNULL(geo_country, 'Unknown')::VARCHAR                                                      AS user_country,
-      IFNULL(geo_region, 'Unknown')::VARCHAR                                                       AS user_region,
-      IFNULL(geo_region_name, 'Unknown')::VARCHAR                                                  AS user_region_name,
-      IFNULL(geo_timezone, 'Unknown')::VARCHAR                                                     AS user_timezone_name,
-      name_tracker,
-      network_userid                                                                                AS network_user_id,
-      os_family                                                                                     AS os,
-      os_manufacturer,
-      os_name,
+          event_name IN ('page_ping', 'page_view')
+          AND domain_sessionid IS NOT NULL
+          AND domain_sessionidx IS NOT NULL
+          AND domain_userid IS NOT NULL
+          , TRUE
+          , FALSE
+          )                                                                                                                                                     AS is_page_view_event,
       REPLACE(
           CASE
             WHEN os_timezone = 'Asia/Calcutt' THEN 'Asia/Calcutta'
@@ -335,7 +352,71 @@ events_with_flattened_columns AS (
             ELSE os_timezone
           END
         '%2F', '/'
-        )                                                                                           AS os_timezone,
+        )                                                                                                                                                   AS os_timezone,
+      IFF(
+        DATE_PART('year', TRY_TO_TIMESTAMP(derived_tstamp)) > 1970,
+        derived_tstamp, 
+        collector_tstamp
+        )                                                                                                                                                   AS behavior_at,
+      IFF(dvce_type = 'Tablet' AND dvce_ismobile::BOOLEAN = TRUE, FALSE, dvce_ismobile::BOOLEAN)                                                            AS is_device_mobile
+  FROM events_with_flattened_columns
+
+), renaming AS (
+
+  SELECT 
+      app_id::VARCHAR AS app_id,
+      br_colordepth::VARCHAR                                                                                 AS browser_colordepth,
+      br_cookies::BOOLEAN                                                                                    AS has_browser_cookies,
+      br_family::VARCHAR                                                                                     AS browser_name,
+      br_features_director::BOOLEAN                                                                          AS has_browser_features_director,
+      br_features_flash::BOOLEAN                                                                             AS has_browser_features_flash,
+      br_features_gears::BOOLEAN                                                                             AS has_browser_features_gears,
+      br_features_java::BOOLEAN                                                                              AS has_browser_features_java,
+      br_features_pdf::BOOLEAN                                                                               AS has_browser_features_pdf,
+      br_features_quicktime::BOOLEAN                                                                         AS has_browser_features_quicktime,
+      br_features_realplayer::BOOLEAN                                                                        AS has_browser_features_realplayer,
+      br_features_silverlight::BOOLEAN                                                                       AS has_browser_features_silverlight,
+      br_features_windowsmedia::BOOLEAN                                                                      AS has_browser_features_windowsmedia,
+      br_lang::VARCHAR                                                                                       AS browser_language,
+      br_name::VARCHAR                                                                                       AS browser_major_version,
+      br_renderengine::VARCHAR                                                                               AS browser_engine,
+      br_type::VARCHAR                                                                                       AS browser_type,
+      br_version::VARCHAR                                                                                    AS browser_minor_version,
+      br_viewheight::INT                                                                                     AS browser_view_height,
+      br_viewwidth::INT                                                                                      AS browser_view_width,
+      collector_tstamp::TIMESTAMP                                                                            AS collector_tstamp,
+      contexts::VARIANT                                                                                      AS contexts,
+      behavior_at::TIMESTAMP                                                                                 AS behavior_at,
+      doc_charset::VARCHAR                                                                          AS doc_charset,
+      TRY_TO_NUMERIC(doc_height)                                                                    AS doc_height,
+      TRY_TO_NUMERIC(doc_width)                                                                     AS doc_width,
+      domain_sessionid::VARCHAR                                                                     AS session_id,
+      domain_sessionidx::INT                                                                        AS session_index,
+      domain_userid::VARCHAR                                                                        AS user_snowplow_domain_id,
+      dvce_created_tstamp::TIMESTAMP                                                                AS dvce_created_tstamp,
+      is_device_mobile::BOOLEAN                                                                     AS is_device_mobile,
+      dvce_screenheight::INT                                                                        AS device_screen_height,
+      dvce_screenwidth::INT                                                                         AS device_screed_width,
+      dvce_sent_tstamp::TIMESTAMP                                                                   AS device_sent_tstamp,
+      dvce_type::VARCHAR                                                                            AS device_type,
+      etl_tstamp::TIMESTAMP                                                                         AS etl_timestamp,
+      event::VARCHAR                                                                                AS event,
+      event_format::VARCHAR                                                                         AS event_format,
+      event_id::VARCHAR                                                                             AS event_id,
+      event_name::VARCHAR                                                                           AS event_name,
+      event_vendor::VARCHAR                                                                         AS event_vendor,
+      event_version::VARCHAR                                                                        AS event_version,
+      IFNULL(geo_city, 'Unknown')::VARCHAR                                                          AS user_city,
+      IFNULL(geo_country, 'Unknown')::VARCHAR                                                       AS user_country,
+      IFNULL(geo_region, 'Unknown')::VARCHAR                                                        AS user_region,
+      IFNULL(geo_region_name, 'Unknown')::VARCHAR                                                   AS user_region_name,
+      IFNULL(geo_timezone, 'Unknown')::VARCHAR                                                      AS user_timezone_name,
+      name_tracker::VARCHAR                                                                         AS name_tracker,
+      network_userid                                                                                AS network_user_id,
+      os_family::VARCHAR                                                                            AS os,
+      os_manufacturer::VARCHAR                                                                      AS os_manufacturer,
+      os_name::VARCHAR                                                                              AS os_name,
+      os_timezone::VARCHAR                                                                          AS os_timezone,
       page_referrer                                                                                 AS referrer_url,
       page_title,
       page_url,
@@ -480,88 +561,22 @@ events_with_flattened_columns AS (
       total_tokens,
       model_provider,
       unique_instance_id,
-      ultimate_parent_namespace_id
-  FROM events_with_flattened_columns
+      ultimate_parent_namespace_id,
+      clean_event_label,
+      clean_url_path,
+      deployment_type,
+      is_bad_unstruct_event,
+      page_url_host_path,
+      referrer_url_host_path,
+      infra_source,
+      is_good_snowplow_record,
+      is_staging_event,
+      glm_source,
+      is_page_view_event
+  FROM derived_fields
 
-
-), derived_fields AS (
-
-  SELECT 
-    *,
-    IFF(REGEXP_LIKE(event_label, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
-                                          'identifier_containing_numbers', event_label)                                                                         AS clean_event_label,
-    {{ clean_url('page_url_path') }}                                                                                                                            AS clean_url_path,
-    /* Deployment type:
-
-    - Dedicated: Check app_id suffix first as it's the most specific identifier
-    - SM: Check app_id suffix or Self-Managed delivery type 
-    - GitLab.com: Default for remaining SaaS instances or specific instance ID
-
-    This order helps avoid misclassifying Dedicated instances as GitLab.com
-    */
-    CASE  
-      WHEN app_id LIKE '%_dedicated' THEN 'Dedicated'
-      WHEN app_id LIKE '%_sm' OR delivery_type = 'Self-Managed' THEN 'Self-Managed'
-      WHEN delivery_type = 'SaaS' OR instance_id = 'ea8bf810-1d6f-4a6a-b4fd-93e8cbd8b57f' THEN 'GitLab.com'
-    END                                                                                                                                                         AS deployment_type,
-    CASE
-      WHEN LENGTH(unstruct_event) > 0 AND TRY_PARSE_JSON(unstruct_event) IS NULL
-        THEN TRUE
-      ELSE FALSE 
-    END                                                                                                                                                         AS is_bad_unstruct_event,
-    REGEXP_REPLACE(page_url, '^https?:\/\/')                                                                                                                    AS page_url_host_path,
-    REGEXP_REPLACE(referrer_url, '^https?:\/\/')                                                                                                                AS referrer_url_host_path,
-    'GitLab'                                                                                                                                                    AS infra_source,
-     IFF(app_id IS NOT NULL
-         AND behavior_at IS NOT NULL
-         AND (
-         (
-           -- js backend tracker
-           tracker_version LIKE 'js%'
-           AND COALESCE(lower(page_url), '') NOT LIKE 'http://localhost:%'
-         )
-         OR
-         (
-           -- ruby backend tracker
-           tracker_version LIKE 'rb%'
-         )
-         OR
-         (
-           -- code suggestions events
-           tracker_version LIKE 'py%'
-         )
-         OR
-         (
-           -- jetbrains plugin events
-           tracker_version LIKE 'java%'
-         )
-        )
-        AND IFF(event_name IN ('submit_form', 'focus_form', 'change_form') AND behavior_at < '2021-05-26'
-            , FALSE
-            , TRUE)
-        , TRUE
-        , FALSE
-        )                                                                                                                                                       AS is_good_snowplow_record,
-      CASE
-        WHEN app_id = 'gitlab-staging' THEN TRUE
-        WHEN LOWER(page_url) LIKE 'https://staging.gitlab.com/%' THEN TRUE
-        WHEN LOWER(page_url) LIKE 'https://customers.stg.gitlab.com/%' THEN TRUE
-        ELSE FALSE
-      END                                                                                                                                                       AS is_staging_event,
-      {{dbt_utils.get_url_parameter(field='page_url_query', url_parameter='glm_source')}}                                                                       AS glm_source,
-
-      -- cut flags
-      IFF(
-          event_name IN ('page_ping', 'page_view')
-          AND session_id IS NOT NULL
-          AND session_index IS NOT NULL
-          AND user_snowplow_domain_id IS NOT NULL
-          , TRUE
-          , FALSE
-          )                                                                                                                                                     AS is_page_view_event
-  FROM renaming
 
 )
 
 SELECT *
-FROM derived_fields
+FROM renaming

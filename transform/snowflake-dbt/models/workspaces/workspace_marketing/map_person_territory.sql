@@ -26,6 +26,10 @@
       dim_crm_person.country
     )                                                                                                  AS person_country_prep,
     IFNULL(
+      dim_crm_person.company_address_state, 
+      dim_crm_person.state_code
+    )                                                                                                  AS person_state_code,
+    IFNULL(
       dim_location_country.country_name, 
       person_country_prep
     )                                                                                                  AS report_country_prep,

@@ -41,3 +41,9 @@ pumps:
     single: True
     owner: '@mfleisher'
     stage: s3_data_pump
+  - model: pump_ptpf_sm_plus_pu_desriptions
+    timestamp_column: updated_at
+    sensitive: True
+    single: True
+    owner: '@rigerta'
+    stage: s3_data_science_pump

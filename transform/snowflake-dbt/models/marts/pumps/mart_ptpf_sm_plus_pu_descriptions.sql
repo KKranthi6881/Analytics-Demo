@@ -1,0 +1,11 @@
+WITH source AS (
+
+  SELECT *
+  FROM {{ ref('model_mart_ptpf_sm_plus_pu_descriptions') }}
+
+)
+
+SELECT
+    *,
+    SYSDATE() as updated_at
+FROM source

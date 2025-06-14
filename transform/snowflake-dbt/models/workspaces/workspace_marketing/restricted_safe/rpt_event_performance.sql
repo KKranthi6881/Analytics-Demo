@@ -344,13 +344,13 @@ opportunity_campaign_snapshot_prep AS (
     account_summary.open_pipeline_live,
     opportunity_snapshot_base.opp_net_arr,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > account_summary.true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date >= account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opp_net_arr 
     END
     AS sourced_pipeline_post_event,
     CASE 
-      WHEN opportunity_snapshot_base.pipeline_created_date > account_summary.true_event_date AND 
+      WHEN opportunity_snapshot_base.pipeline_created_date >= account_summary.true_event_date AND 
       opportunity_snapshot_base.is_net_arr_pipeline_created 
       THEN opportunity_snapshot_base.dim_crm_opportunity_id 
     END
@@ -451,7 +451,8 @@ unified_attribution_touchpoint_base AS (
     sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id AS dim_crm_opportunity_id,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_touchpoint_date,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model / 100 AS mip_weight,
-    0 AS mgp_weight,  -- MIP touchpoints don't have MGP weight
+    0 AS is_mgp_opportunity, - we get MGP snapshot below, 
+    0 AS mgp_weight,  -- we get MGP snapshot below
     'MIP' AS attribution_type
   FROM sfdc_bizible_attribution_touchpoint_snapshots_source
   INNER JOIN snapshot_dates ON
@@ -470,6 +471,11 @@ unified_attribution_touchpoint_base AS (
     mart_crm_attribution_touchpoint.dim_crm_opportunity_id,
     mart_crm_attribution_touchpoint.bizible_touchpoint_date,
     0 AS mip_weight,  -- We get MIP from snapshots, not here
+    CASE 
+      WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
+      THEN IFF(mart_crm_attribution_touchpoint.is_mgp_opportunity = TRUE, 1, 0)
+      ELSE 0
+      END AS mgp_weight AS is_mgp_opportunity, 
     CASE 
       WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
       THEN mart_crm_attribution_touchpoint.gitlab_model_weight 
@@ -492,10 +498,11 @@ consolidated_attribution_touchpoints AS (
     dim_crm_touchpoint_id,
     dim_crm_opportunity_id,
     bizible_touchpoint_date,
+    MAX(is_mgp_opportunity) AS is_mgp_opportunity,
     SUM(mip_weight) AS total_mip_weight,
     SUM(mgp_weight) AS total_mgp_weight
   FROM unified_attribution_touchpoint_base
-  {{dbt_utils.group_by(n=6)}}
+  {{dbt_utils.group_by(n=7)}}
 ),
 
 -- TOUCHPOINT GRAIN COMBINED MODEL WITH OPP INFORMATION
@@ -592,6 +599,7 @@ combined_models AS (
     opportunity_snapshot_base.snapshot_is_eligible_open_pipeline,
     opportunity_snapshot_base.snapshot_is_net_arr_pipeline_created,
     opportunity_snapshot_base.snapshot_is_booked_net_arr,
+    consolidated_attribution_touchpoints.is_mgp_opportunity,
 
     --Metrics
     opportunity_snapshot_base.opp_net_arr,
@@ -616,6 +624,7 @@ aggregated_opportunity_influenced_performance AS (
     combined_models.dim_campaign_id,
     combined_models.dim_crm_account_id,
     combined_models.dim_crm_opportunity_id,
+    combined_models.is_mgp_opportunity,
     combined_models.true_event_date,
     combined_models.event_snapshot_type,
     combined_models.opportunity_snapshot_date,
@@ -752,6 +761,7 @@ final AS (
     opportunity_snapshot_base.snapshot_is_eligible_open_pipeline,
     opportunity_snapshot_base.snapshot_is_net_arr_pipeline_created,
     opportunity_snapshot_base.snapshot_is_booked_net_arr,
+    aggregated_opportunity_influenced_performance.is_mgp_opportunity,
     opportunity_campaign_snapshot_base.open_pipeline_at_event_date_flag,
     opportunity_campaign_snapshot_base.open_pipeline_current_date_flag,
     opportunity_campaign_snapshot_base.sourced_pipeline_post_event_flag,

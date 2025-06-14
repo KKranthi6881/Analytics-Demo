@@ -475,7 +475,7 @@ unified_attribution_touchpoint_base AS (
       WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
       THEN IFF(mart_crm_attribution_touchpoint.is_mgp_opportunity = TRUE, 1, 0)
       ELSE 0
-      END AS mgp_weight AS is_mgp_opportunity, 
+      END AS is_mgp_opportunity, 
     CASE 
       WHEN mart_crm_attribution_touchpoint.pipeline_created_date <= snapshot_dates.date_day
       THEN mart_crm_attribution_touchpoint.gitlab_model_weight 

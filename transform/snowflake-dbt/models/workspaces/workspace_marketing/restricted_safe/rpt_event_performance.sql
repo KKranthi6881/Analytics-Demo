@@ -502,7 +502,7 @@ consolidated_attribution_touchpoints AS (
     SUM(mip_weight) AS total_mip_weight,
     SUM(mgp_weight) AS total_mgp_weight
   FROM unified_attribution_touchpoint_base
-  {{dbt_utils.group_by(n=7)}}
+  {{dbt_utils.group_by(n=6)}}
 ),
 
 -- TOUCHPOINT GRAIN COMBINED MODEL WITH OPP INFORMATION

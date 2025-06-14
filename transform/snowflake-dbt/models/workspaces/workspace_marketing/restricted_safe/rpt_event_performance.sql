@@ -632,7 +632,7 @@ aggregated_opportunity_influenced_performance AS (
     SUM(CASE WHEN is_net_arr_pipeline_created = 1 THEN gitlab_model_net_arr END) AS marketing_generated_pipeline
   FROM
     combined_models
-  {{dbt_utils.group_by(n=6)}}
+  {{dbt_utils.group_by(n=7)}}
 
 ),
 

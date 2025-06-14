@@ -451,7 +451,7 @@ unified_attribution_touchpoint_base AS (
     sfdc_bizible_attribution_touchpoint_snapshots_source.opportunity_id AS dim_crm_opportunity_id,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_touchpoint_date,
     sfdc_bizible_attribution_touchpoint_snapshots_source.bizible_weight_custom_model / 100 AS mip_weight,
-    0 AS is_mgp_opportunity, - we get MGP snapshot below, 
+    0 AS is_mgp_opportunity, -- we get MGP snapshot below, 
     0 AS mgp_weight,  -- we get MGP snapshot below
     'MIP' AS attribution_type
   FROM sfdc_bizible_attribution_touchpoint_snapshots_source

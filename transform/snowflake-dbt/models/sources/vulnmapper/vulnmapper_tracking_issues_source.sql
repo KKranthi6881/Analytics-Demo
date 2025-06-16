@@ -18,9 +18,10 @@ renamed AS (
         id                                                  AS issue_id,
         url                                                 AS issue_url,
         title                                               AS issue_title,
-        providertrackingstate                              AS provider_tracking_state,
-        providerinternalid                                 AS provider_internal_id,
-        owner                                               AS issue_owner
+        providertrackingstate                               AS provider_tracking_state,
+        providerinternalid                                  AS provider_internal_id,
+        owner                                               AS issue_owner,
+        loaded_at                                           AS loaded_at
 
     FROM source
 

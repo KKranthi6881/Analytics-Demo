@@ -22,15 +22,16 @@ renamed AS (
         location                                            AS vulnerability_location,
         scannertype                                         AS scanner_type,
         findingtype                                         AS finding_type,
-        providertrackingid                                 AS provider_tracking_id,
-        providertrackingdescription                        AS provider_tracking_description,
-        providertrackingstate                              AS provider_tracking_state,
-        providertrackingseverity                           AS provider_tracking_severity,
+        providertrackingid                                  AS provider_tracking_id,
+        providertrackingdescription                         AS provider_tracking_description,
+        providertrackingstate                               AS provider_tracking_state,
+        providertrackingseverity                            AS provider_tracking_severity,
         owner                                               AS vulnerability_owner,
 
         --dates
         createdat                                           AS created_at,
-        updatedat                                           AS updated_at
+        updatedat                                           AS updated_at,
+        loaded_at                                           AS loaded_at
 
     FROM source
 

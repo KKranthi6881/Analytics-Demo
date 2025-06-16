@@ -69,7 +69,7 @@ final AS (
     is_follow_up,
     is_2fa,
     is_engineering_involved,
-    is_resolved,
+    solved_at,
     is_closed
 
   FROM source

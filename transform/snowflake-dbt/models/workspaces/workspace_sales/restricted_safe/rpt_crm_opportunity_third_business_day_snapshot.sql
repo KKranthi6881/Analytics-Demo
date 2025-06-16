@@ -1,11 +1,11 @@
 {{ config(materialized='table') }}
 
 {{ simple_cte([
-    'dim_date',
-    'mart_crm_attribution_touchpoint',
-    'mart_crm_opportunity_daily_snapshot',
-    'mart_crm_opportunity',
-    'mart_crm_account'
+    ('dim_date', 'dim_date'),
+    ('mart_crm_attribution_touchpoint', 'mart_crm_attribution_touchpoint'),
+    ('mart_crm_opportunity_daily_snapshot', 'mart_crm_opportunity_daily_snapshot'),
+    ('mart_crm_opportunity', 'mart_crm_opportunity'),
+    ('mart_crm_account', 'mart_crm_account')
 ]) }}
 
 , current_date_values AS (
@@ -290,10 +290,12 @@ SELECT
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
-    WHEN is_sdr_first_order_booked_deal != 0
-      THEN mart_crm_opportunity.net_arr
+    WHEN new_logo_count != 0 
+    AND opp_row_num = 1 
+    AND mart_crm_opportunity.is_booked_net_arr = TRUE
+    THEN mart_crm_opportunity.net_arr
   END                                                                                                                                     AS first_order_booked_net_arr,
-  IFNULL(opportunity_snapshot_base.net_arr, mart_crm_opportunity.net_arr)                                                                 AS net_arr,
+  IFF(opp_row_num = 1, mart_crm_opportunity.net_arr,0)                                                                                    AS net_arr_live, 
   mart_crm_opportunity.net_arr_stage_1,
   mart_crm_opportunity.xdr_net_arr_stage_1,
   mart_crm_opportunity.xdr_net_arr_stage_3

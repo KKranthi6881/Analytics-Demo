@@ -11179,3 +11179,12 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: dim_ticket
+    description: Dimensional model showing relevant fields for support tickets.
+    columns:
+      - name: dim_ticket_id
+        description: A unique ID for each support ticket.
+        data_tests:
+          - not_null
+          - unique

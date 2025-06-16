@@ -4364,3 +4364,12 @@ models:
           - not_null
           - unique
 
+  - name: prep_support_ticket
+    description: This model prepares data for the dimension model for support tickets.
+    columns:
+      - name: dim_ticket_id
+        description: A unique ID for each support ticket
+        data_tests:
+          - not_null
+          - unique
+

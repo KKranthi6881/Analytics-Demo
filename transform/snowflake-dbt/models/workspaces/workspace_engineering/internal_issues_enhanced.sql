@@ -90,7 +90,7 @@ product_categories_yml AS (
 
 dim_user AS (
 
-  SELECT dim_user_id, is_bot, is_blocked_user, user_name, notification_email_domain
+  SELECT dim_user_id, is_bot, is_blocked_user, user_name
   FROM {{ ref('dim_user') }}
 
 ),
@@ -170,7 +170,7 @@ final AS (
     COALESCE(dim_user.is_bot,FALSE)                                                                                                                                                                                                                                                                     AS is_created_by_bot,
     COALESCE(dim_user.is_blocked_user,FALSE)                                                                                                                                                                                                                                                            AS author_is_blocked_user,
     dim_user.user_name                                                                                                                                                                                                                                                                                  AS author_user_name,
-    IFF(notification_email_domain = 'gitlab.com', TRUE, FALSE)                                                                                                                                                                                                                                          AS author_is_team_member,
+    IFF(members.user_id IS NOT NULL, TRUE, FALSE)                                                                                                                                                                                                                                                       AS author_is_team_member,
     internal_issues.project_id                                                                                                                                                                                                                                                                          AS project_id,
     internal_issues.issue_created_at                                                                                                                                                                                                                                                                    AS created_at,
     internal_issues.issue_updated_at                                                                                                                                                                                                                                                                    AS updated_at,
@@ -277,6 +277,8 @@ final AS (
     ON internal_issues.milestone_id = milestones.milestone_id
   LEFT JOIN issue_note_move
     ON internal_issues.issue_id = issue_note_move.noteable_id
+  LEFT JOIN {{ ref('map_team_member_user')}} AS members
+    ON internal_issues.author_id = members.user_id
 )
 
 SELECT *

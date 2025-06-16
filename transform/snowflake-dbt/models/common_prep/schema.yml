@@ -4382,7 +4382,7 @@ models:
           - not_null
           - unique
 
-  - name: prep_support_organistaion
+  - name: prep_support_organisation
     description: This model prepares data for the dimension model for organisations in Zendesk.
     columns:
       - name: dim_support_organisation_id

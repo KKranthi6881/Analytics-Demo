@@ -1,6 +1,6 @@
 WITH organization_source AS (
     SELECT *
-    FROM {{ ref('prep_support_organistaion') }}
+    FROM {{ ref('prep_support_organisation') }}
 ),
 
 final AS (

@@ -175,6 +175,7 @@ WITH biz_person AS (
       net_new_source_categories,
       number_of_employees,
       NULL AS company_address_country,
+      NULL AS company_address_state,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -209,6 +210,7 @@ WITH biz_person AS (
       partner_prospect_owner_name,
       mailing_country                               AS country,
       mailing_state                                 AS state,
+      mailing_state_code                            AS state_code,
       last_activity_date,
       NULL                                          AS employee_bucket,
       CASE
@@ -397,6 +399,7 @@ WITH biz_person AS (
       net_new_source_categories,
       number_of_employees,
       company_address_country,
+      company_address_state,
       bizible_touchpoint_position,
       bizible_marketing_channel_path,
       bizible_touchpoint_date,
@@ -431,6 +434,7 @@ WITH biz_person AS (
       partner_prospect_owner_name,
       country,
       state,
+      state_code,
       last_activity_date,
       employee_bucket,
       CASE

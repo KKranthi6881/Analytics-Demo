@@ -114,7 +114,7 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
         AND subscription_status IN ('Active','Cancelled')
         AND dim_product_detail.product_tier_name NOT IN ('Not Applicable', 'Storage')
         -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/24057
-          AND dim_charge.rate_plan_charge_amendement_type != 'RemoveProduct' 
+        AND dim_charge.rate_plan_charge_amendement_type != 'RemoveProduct' 
         -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/19656
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)

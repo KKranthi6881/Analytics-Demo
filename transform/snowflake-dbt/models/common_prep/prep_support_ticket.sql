@@ -1,12 +1,5 @@
 {{ config(
-    materialized='table',
-    indexes=[
-        {'columns': ['dim_ticket_id'], 'type': 'btree'},
-        {'columns': ['dim_requester_id'], 'type': 'btree'},
-        {'columns': ['dim_assignee_id'], 'type': 'btree'},
-        {'columns': ['dim_organization_id'], 'type': 'btree'},
-        {'columns': ['created_at'], 'type': 'btree'}
-    ]
+    materialized='table'
 ) }}
 
 WITH ticket_source AS (
@@ -30,19 +23,18 @@ ticket_enriched AS (
         -- Primary identifiers
         ticket_source.ticket_id AS dim_ticket_id,
         ticket_source.external_id,
-        ticket_source.ticket_url,
         
         -- Foreign keys
-        ticket_source.assignee_id AS dim_assignee_id,
-        ticket_source.brand_id AS dim_brand_id,
+        ticket_source.assignee_id,
+        ticket_source.brand_id,
         ticket_source.forum_topic_id,
-        ticket_source.organization_id AS dim_organization_id,
-        ticket_source.requester_id AS dim_requester_id,
-        ticket_source.submitter_id AS dim_submitter_id,
-        ticket_source.group_id AS dim_support_group_id,
+        ticket_source.organization_id,
+        ticket_source.requester_id,
+        ticket_source.submitter_id,
+        ticket_source.group_id,
         ticket_source.custom_status_id,
         ticket_source.problem_id,
-        ticket_source.ticket_form_id AS dim_ticket_form_id,
+        ticket_source.ticket_form_id,
         
         -- Ticket attributes
         ticket_source.ticket_type,
@@ -54,6 +46,7 @@ ticket_enriched AS (
         ticket_source.allow_channelback,
         ticket_source.allow_attachments,
         ticket_source.is_from_messaging_channel,
+        ticket_source.ticket_url,
         
         -- GitLab custom fields 
         ticket_source.area_of_focus,

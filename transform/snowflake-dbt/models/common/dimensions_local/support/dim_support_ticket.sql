@@ -1,11 +1,6 @@
-{{ config(
-    materialized='table'
-) }}
-
-WITH prep_support_ticket AS (
-    SELECT *
-    FROM {{ ref('prep_support_ticket') }}
-),
+{{ simple_cte([
+    ('source', 'prep_support_ticket')
+]) }},
 
 final AS (
 
@@ -13,19 +8,18 @@ final AS (
     -- Primary identifiers
     dim_ticket_id,
     external_id,
-    ticket_url,
 
     -- Foreign keys
-    dim_assignee_id,
-    dim_brand_id,
+    assignee_id,
+    brand_id,
     forum_topic_id,
-    dim_organization_id,
-    dim_requester_id,
-    dim_submitter_id,
-    dim_support_group_id,
+    organization_id,
+    requester_id,
+    submitter_id,
+    group_id,
     custom_status_id,
     problem_id,
-    dim_ticket_form_id,
+    ticket_form_id,
 
     -- Ticket attributes
     ticket_type,
@@ -36,6 +30,7 @@ final AS (
     is_public,
     allow_channelback,
     allow_attachments,
+    ticket_url,
 
     -- GitLab custom fields 
     area_of_focus,
@@ -77,7 +72,7 @@ final AS (
     is_resolved,
     is_closed
 
-  FROM prep_support_ticket
+  FROM source
 
 )
 

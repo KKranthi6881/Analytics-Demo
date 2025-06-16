@@ -11188,3 +11188,12 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: dim_support_user
+    description: Dimensional model showing support users.
+    columns:
+      - name: dim_support_user_id
+        description: A unique ID for each support user.
+        data_tests:
+          - not_null
+          - unique

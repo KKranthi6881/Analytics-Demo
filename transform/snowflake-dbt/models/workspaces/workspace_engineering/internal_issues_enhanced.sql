@@ -88,11 +88,10 @@ product_categories_yml AS (
 
 ),
 
-bot_users AS (
+dim_user AS (
 
-  SELECT dim_user_id
+  SELECT dim_user_id, is_bot, is_blocked_user, user_name, notification_email_domain
   FROM {{ ref('dim_user') }}
-  WHERE email_domain LIKE '%noreply.gitlab.com'
 
 ),
 
@@ -168,10 +167,10 @@ final AS (
     internal_issues.issue_id                                                                                                                                                                                                                                                                            AS issue_id,
     internal_issues.issue_iid                                                                                                                                                                                                                                                                           AS issue_iid,
     internal_issues.author_id                                                                                                                                                                                                                                                                           AS author_id,
-    IFF(
-      bots.dim_user_id IS NOT NULL OR internal_issues.author_id = 1786152 OR ARRAY_CONTAINS('automation:bot-authored'::VARIANT, internal_issues.labels),
-      TRUE, FALSE
-    )                                                                                                                                                                                                                                                                                                   AS is_created_by_bot,
+    COALESCE(dim_user.is_bot,FALSE)                                                                                                                                                                                                                                                                     AS is_created_by_bot,
+    COALESCE(dim_user.is_blocked_user,FALSE)                                                                                                                                                                                                                                                            AS author_is_blocked_user,
+    dim_user.user_name                                                                                                                                                                                                                                                                                  AS author_user_name,
+    IFF(notification_email_domain = 'gitlab.com', TRUE, FALSE)                                                                                                                                                                                                                                          AS author_is_team_member,
     internal_issues.project_id                                                                                                                                                                                                                                                                          AS project_id,
     internal_issues.issue_created_at                                                                                                                                                                                                                                                                    AS created_at,
     internal_issues.issue_updated_at                                                                                                                                                                                                                                                                    AS updated_at,
@@ -247,8 +246,8 @@ final AS (
     projects.visibility_level                                                                                                                                                                                                                                                                           AS visibility_level,
     projects.project_path                                                                                                                                                                                                                                                                               AS project_path,
     ns.full_group_path                                                                                                                                                                                                                                                                                  AS full_group_path,
-
     CASE
+      WHEN full_group_path like '%private - masked%' THEN null
       WHEN projects.visibility_level = 'public' AND internal_issues.issue_is_confidential = FALSE
         THEN '[' || REPLACE(REPLACE(LEFT(internal_issues.issue_title, 64), '[', ''), ']', '') || '](https://gitlab.com/' || full_group_path || '/' || projects.project_path || '/-/issues/' || internal_issues.issue_iid || ')'
       ELSE 'https://gitlab.com/' || full_group_path || '/' || projects.project_path || '/-/issues/' || internal_issues.issue_iid
@@ -270,8 +269,8 @@ final AS (
   FROM internal_issues
   LEFT JOIN {{ ref('dim_project') }} AS projects
     ON internal_issues.project_id = projects.dim_project_id
-  LEFT JOIN bot_users AS bots
-    ON internal_issues.author_id = bots.dim_user_id
+  LEFT JOIN dim_user
+    ON internal_issues.author_id = dim_user.dim_user_id
   LEFT JOIN namespaces AS ns
     ON projects.dim_namespace_id = ns.namespace_id
   LEFT JOIN milestones

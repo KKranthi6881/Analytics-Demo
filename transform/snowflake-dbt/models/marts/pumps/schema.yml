@@ -1165,6 +1165,3 @@ models:
         data_tests:
           - not_null
           - unique
-
-  - name: mart_ptpf_sm_plus_pu_descriptions
-    description: '{{ doc("mart_ptpf_sm_plus_pu_descriptions") }}'

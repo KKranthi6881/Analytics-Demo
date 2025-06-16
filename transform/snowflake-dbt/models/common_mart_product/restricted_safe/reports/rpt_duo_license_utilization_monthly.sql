@@ -169,10 +169,6 @@ final AS (
         combined_duo_info.add_on_name,
         combined_duo_info.clean_paired_tier                                                                      AS paired_tier,
         combined_duo_info.is_product_entity_associated_w_subscription,
-        IFF(combined_duo_info.is_product_entity_associated_w_subscription = FALSE 
-            OR combined_duo_info.major_minor_version_id IS NULL, 
-            -- seat assignment metrics started getting captured in 17.5, so seat assignment reporting may be appropriate as null if prior to instrumentation.
-            'Incomplete Data', 'Complete Data')                                                                  AS data_completeness_status,
         -- Add ranking to identify primary add-on for each subscription + account combination
         ROW_NUMBER() OVER (
             PARTITION BY 
@@ -181,10 +177,10 @@ final AS (
                 combined_duo_info.dim_crm_account_id
             ORDER BY
                 MAX(duo_seat_assignments.duo_billable_user_count) DESC,
-                -- Tiebreaker: Enterprise > Pro > Amazon Q > Core
+                -- Tiebreaker: Pro > Enterprise > Amazon Q > Core
                 CASE 
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Enterprise' THEN 1
-                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Pro' THEN 2
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Pro' THEN 1
+                    WHEN combined_duo_info.add_on_name = 'GitLab Duo Enterprise' THEN 2
                     WHEN combined_duo_info.add_on_name = 'GitLab Duo with Amazon Q' THEN 3
                     WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' THEN 4
                     ELSE 5
@@ -222,7 +218,6 @@ final AS (
         AND combined_duo_info.reporting_month = DATE_TRUNC(MONTH, mart_behavior_structured_event_ai_gateway_flattened.behavior_date)::DATE
         AND mart_behavior_structured_event_ai_gateway_flattened.enabled_by_duo_add_on != 'Duo Core'
     GROUP BY ALL
-    QUALIFY is_primary_addon = 1  -- Only keep the primary add-on for each subscription + account combination
 
 )
 

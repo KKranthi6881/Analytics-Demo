@@ -211,6 +211,10 @@ sheets:
     owner: '@ken_aguilar'
     tabs:
       - percent_over_comp_band_historical
+  - name: persona_mapping_keywords
+    owner: '@rkohnke'
+    tabs:
+      - persona_mapping_keywords
   - name: planned_values
     owner: '@iweeks'
     tabs:

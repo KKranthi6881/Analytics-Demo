@@ -339,6 +339,8 @@ models:
   description: Net IACV conversion ratios to Net ARR at the opportunity_id level.
 - name: sheetload_percent_over_comp_band_historical_source
   description: Brings in aggregated values for 2020.01 - 2020.09 for percent over comp band for kpi.
+- name: sheetload_persona_mapping_keywords_source
+  description: A set of title keywords categorized into persona-level groupings to be used to derive personas from person titles.
 - name: sheetload_planned_values_source
   description: Planned values for multiple metrics as defined by Finance Team via Chase
   columns:

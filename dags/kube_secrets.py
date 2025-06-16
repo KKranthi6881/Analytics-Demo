@@ -366,6 +366,13 @@ ZUORA_DEV_API_CLIENT_SECRET = Secret(
     "env", "ZUORA_DEV_API_CLIENT_SECRET", "airflow", "ZUORA_DEV_API_CLIENT_SECRET"
 )
 
+ZUORA_STG_API_CLIENT_ID = Secret(
+    "env", "ZUORA_STG_API_CLIENT_ID", "airflow", "ZUORA_STG_API_CLIENT_ID"
+)
+ZUORA_STG_API_CLIENT_SECRET = Secret(
+    "env", "ZUORA_STG_API_CLIENT_SECRET", "airflow", "ZUORA_STG_API_CLIENT_SECRET"
+)
+
 # Data observability
 MCD_DEFAULT_API_ID = Secret(
     "env", "MCD_DEFAULT_API_ID", "airflow", "MCD_DEFAULT_API_ID"

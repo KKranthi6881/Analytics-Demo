@@ -117,7 +117,7 @@ models:
         1. Tries to join the host_name of the instance to the account domain registered in SFDC.
         2. If above does not work, tries to extract the company name from the host_name and join it to the company name in SFDC
         3. If above does not work, joins the host_name to the email address domain of leads associated to accounts.
-      This model runs in the second of every month. If the run is skipped, will try to run on the next day.
+      This model runs every Tuesday. If the run is skipped, will try to run on the next day.
     columns:
       - name: host_name
         description: host_name of the Free Self-Managed instance

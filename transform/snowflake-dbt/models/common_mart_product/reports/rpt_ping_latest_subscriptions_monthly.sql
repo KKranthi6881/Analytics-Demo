@@ -102,7 +102,7 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
      FROM fct_charge
      INNER JOIN dim_date
         ON effective_start_month <= dim_date.date_actual
-        AND (effective_end_month >= dim_date.date_actual OR effective_end_month IS NULL)
+        AND (effective_end_month > dim_date.date_actual OR effective_end_month IS NULL)
         AND dim_date.day_of_month = 1
      INNER JOIN dim_charge
        ON fct_charge.dim_charge_id = dim_charge.dim_charge_id
@@ -114,8 +114,6 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
         AND subscription_status IN ('Active','Cancelled')
         AND dim_product_detail.product_tier_name NOT IN ('Not Applicable', 'Storage')
         -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/24057
-        AND dim_charge.rate_plan_charge_amendement_type != 'RemoveProduct' 
-        -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/19656
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)
         AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month

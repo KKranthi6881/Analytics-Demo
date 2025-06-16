@@ -33,7 +33,6 @@ WITH all_events AS (
 
       ev.event_id,
 
-      ev.user_id,
       ev.domain_userid,
       ev.network_userid,
 
@@ -61,18 +60,6 @@ WITH all_events AS (
       ev.refr_urlquery,
       ev.refr_urlfragment,
 
-      ev.refr_medium,
-      ev.refr_source,
-      ev.refr_term,
-
-      ev.mkt_medium,
-      ev.mkt_source,
-      ev.mkt_term,
-      ev.mkt_content,
-      ev.mkt_campaign,
-      ev.mkt_clickid,
-      ev.mkt_network,
-
       ev.geo_country,
       NULL AS geo_zipcode,
       NULL AS geo_latitude,
@@ -83,11 +70,6 @@ WITH all_events AS (
       ev.geo_timezone,
 
       NULL AS user_ipaddress,
-
-      ev.ip_isp,
-      ev.ip_organization,
-      ev.ip_domain,
-      ev.ip_netspeed,
 
       ev.app_id,
 

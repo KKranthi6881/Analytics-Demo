@@ -7961,7 +7961,6 @@ models:
         description: '{{ doc("page_type") }}' 
       - name: page_sub_type
         description: '{{ doc("page_sub_type") }}' 
-      - name: referrer_medium
       - name: url_namespace_id
         description: '{{ doc("behavior_url_namespace_id") }}' 
       - name: url_project_id

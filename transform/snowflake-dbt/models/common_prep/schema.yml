@@ -4355,3 +4355,12 @@ models:
       - name: employee_type
         description: employee type assigned to the team member
 
+  - name: prep_ticket_field_history
+    description: This model prepares data for the fact table recording changes to ticket fields.
+    columns:
+      - name: fct_ticket_field_change_id
+        description: A unique ID for each time a ticket field changes.
+        data_tests:
+          - not_null
+          - unique
+

@@ -285,17 +285,20 @@ SELECT
       THEN mart_crm_opportunity.xdr_net_arr_stage_3
   END                                                                                                                                     AS bdr_stage_3_net_arr,
   CASE
-    WHEN IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created) = 1
-      THEN IFNULL(opportunity_snapshot_base.net_arr, mart_crm_opportunity.net_arr)
-    ELSE 0
-  END                                                                                                                                     AS pipeline_net_arr,
-  CASE
     WHEN mart_crm_opportunity.new_logo_count != 0 
     AND opp_row_num = 1 
     AND mart_crm_opportunity.is_booked_net_arr = TRUE
     THEN mart_crm_opportunity.net_arr
   END                                                                                                                                     AS first_order_booked_net_arr,
   IFF(opp_row_num = 1, mart_crm_opportunity.net_arr,0)                                                                                    AS net_arr_live, 
+    CASE
+    WHEN  mart_crm_opportunity.is_net_arr_pipeline_created = 1
+      AND current_quarter_pipeline_created_date IS NOT NULL 
+      THEN net_arr_live 
+    WHEN IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created) = 1
+      THEN IFNULL(opportunity_snapshot_base.net_arr, mart_crm_opportunity.net_arr)
+    ELSE 0
+  END                                                                                                                                     AS pipeline_net_arr,
   mart_crm_opportunity.net_arr_stage_1,
   mart_crm_opportunity.xdr_net_arr_stage_1,
   mart_crm_opportunity.xdr_net_arr_stage_3

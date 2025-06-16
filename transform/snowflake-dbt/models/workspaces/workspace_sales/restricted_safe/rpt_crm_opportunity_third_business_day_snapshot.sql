@@ -317,9 +317,3 @@ LEFT JOIN dim_date AS close_date
   ON mart_crm_opportunity.close_date = close_date.date_day
 LEFT JOIN mart_crm_account
   ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
-WHERE COALESCE(
-    current_quarter_pipeline_created_date,
-    opportunity_snapshot_base.pipeline_created_date,
-    mart_crm_opportunity.pipeline_created_date
-  ) >= '2023-02-01'
-  OR mart_crm_opportunity.close_date >= '2023-02-01'

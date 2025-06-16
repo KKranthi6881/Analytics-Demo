@@ -11197,3 +11197,12 @@ models:
         data_tests:
           - not_null
           - unique
+
+  - name: dim_support_organistaion
+    description: This model prepares data for the dimension model for organisations in Zendesk.
+    columns:
+      - name: dim_support_organisation_id
+        description: A unique ID for each organisations in Zendesk.
+        data_tests:
+          - not_null
+          - unique

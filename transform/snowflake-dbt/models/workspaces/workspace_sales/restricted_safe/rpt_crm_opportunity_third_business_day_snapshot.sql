@@ -290,7 +290,7 @@ SELECT
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
   CASE
-    WHEN new_logo_count != 0 
+    WHEN mart_crm_opportunity.new_logo_count != 0 
     AND opp_row_num = 1 
     AND mart_crm_opportunity.is_booked_net_arr = TRUE
     THEN mart_crm_opportunity.net_arr

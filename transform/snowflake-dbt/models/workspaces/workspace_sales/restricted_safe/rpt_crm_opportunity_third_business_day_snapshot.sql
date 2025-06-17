@@ -8,53 +8,75 @@
     ('mart_crm_account', 'mart_crm_account')
 ]) }}
 
-, current_date_values AS (
-  --Get current date values to be used across all rows
+, third_business_days AS (
+  --Get all third business days with quarter information for both snapshot dates and current quarter logic
   SELECT
-    current_date_actual - 1                         AS current_date_actual,
-    current_day_of_fiscal_quarter_normalised - 1    AS current_day_of_fiscal_quarter,
-    current_day_of_fiscal_year - 1                  AS current_day_of_fiscal_year,
-    fiscal_quarter_name_fy                          AS current_fiscal_quarter_name_fy,
-    fiscal_year                                     AS current_fiscal_year,
-    is_third_business_day_of_fiscal_quarter         AS is_third_business_day_passed
+    date_day,
+    fiscal_year,
+    fiscal_quarter,
+    fiscal_quarter_name_fy,
+    first_day_of_fiscal_quarter,
+    --LAG values for snapshot dates (looking at previous quarter from each 3rd business day)
+    LAG(fiscal_year, 1) OVER (ORDER BY date_day)            AS snapshot_fiscal_year,
+    LAG(fiscal_quarter, 1) OVER (ORDER BY date_day)         AS snapshot_fiscal_quarter,
+    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS snapshot_fiscal_quarter_name_fy,
+    --Check if current date has passed this third business day
+    CASE 
+      WHEN CURRENT_DATE - 1 >= date_day 
+        THEN TRUE 
+      ELSE FALSE 
+    END AS is_past_third_business_day,
+    --Get the previous quarter name for live data logic
+    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY first_day_of_fiscal_quarter) AS previous_fiscal_quarter_name_fy
   FROM dim_date
-  WHERE date_day = CURRENT_DATE-1
+  WHERE is_third_business_day_of_fiscal_quarter = 1
+    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE + 90 
 
 ),
 
---Determine which quarters should use live data vs snapshots
+current_date_values AS (
+  --Get current date values to be used across all rows
+  SELECT
+    dim_date.current_date_actual                              AS current_date_actual,
+    dim_date.current_day_of_fiscal_quarter_normalised         AS current_day_of_fiscal_quarter,
+    dim_date.current_day_of_fiscal_year                       AS current_day_of_fiscal_year,
+    dim_date.fiscal_quarter_name_fy                           AS current_fiscal_quarter_name_fy,
+    dim_date.fiscal_year                                      AS current_fiscal_year,
+    third_business_days.is_past_third_business_day,
+    third_business_days.previous_fiscal_quarter_name_fy
+  FROM dim_date
+  LEFT JOIN third_business_days
+    ON dim_date.fiscal_quarter_name_fy = third_business_days.fiscal_quarter_name_fy
+  WHERE dim_date.date_day = CURRENT_DATE - 1
+
+),
+
 quarters_to_use_live AS (
-  
-  --Always include current quarter
+  --Determine which quarters should use live data
   SELECT 
     current_fiscal_quarter_name_fy AS fiscal_quarter_name_fy
   FROM current_date_values
   
   UNION
   
-  --Include previous quarter if we haven't passed 3rd business day yet
   SELECT 
-    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM dim_date
-  WHERE date_day = CURRENT_DATE
-    AND (SELECT is_third_business_day_passed FROM current_date_values) = FALSE
+    previous_fiscal_quarter_name_fy AS fiscal_quarter_name_fy
+  FROM current_date_values
+  WHERE is_past_third_business_day = FALSE
+    AND previous_fiscal_quarter_name_fy IS NOT NULL
 
 ),
 
 snapshot_dates AS (
-  --Snapshot on the is_third_business_day_of_fiscal_quarter for final previous quarter's numbers.
+  --Filter third business days for snapshot logic
   SELECT
     date_day,
-    LAG(fiscal_year, 1) OVER (ORDER BY date_day)            AS fiscal_year,
-    LAG(fiscal_quarter, 1) OVER (ORDER BY date_day)         AS fiscal_quarter,
-    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
-  FROM dim_date
-  WHERE (
-    is_third_business_day_of_fiscal_quarter = 1
-    AND date_day <= current_date_actual
-  )
-    AND date_day BETWEEN '2023-01-31' AND CURRENT_DATE - 1
-  QUALIFY LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) IS NOT NULL
+    snapshot_fiscal_year AS fiscal_year,
+    snapshot_fiscal_quarter AS fiscal_quarter,
+    snapshot_fiscal_quarter_name_fy AS fiscal_quarter_name_fy
+  FROM third_business_days
+  WHERE date_day <= CURRENT_DATE - 1
+    AND snapshot_fiscal_quarter_name_fy IS NOT NULL
 
 ),
 

@@ -7,6 +7,7 @@
 
 {{ simple_cte([
     ('dim_gitlab_releases', 'dim_gitlab_releases'),
+    ('dim_ping_metric','dim_ping_metric'),
     ('prep_ping_instance_flattened', 'prep_ping_instance_flattened')
     ])
 }},
@@ -40,23 +41,25 @@ aggregation AS (
 
 details AS (
   SELECT
-    {{ dbt_utils.generate_surrogate_key(['metrics_path', 'ping_edition', 'version_is_prerelease']) }} AS ping_metric_first_last_versions_id,
-    metrics_path,
-    ping_edition,
-    version_is_prerelease,
-    version_numbers,
-    GET(version_numbers, 0)                                                                           AS first_major_minor_version_id_with_counter,
+    {{ dbt_utils.generate_surrogate_key(['aggregation.metrics_path', 'aggregation.ping_edition', 'aggregation.version_is_prerelease']) }} AS ping_metric_first_last_versions_id,
+    aggregation.metrics_path,
+    aggregation.ping_edition,
+    aggregation.version_is_prerelease,
+    aggregation.version_numbers,
+    GET(aggregation.version_numbers, 0)                                                               AS first_major_minor_version_id_with_counter,
     TRUNC(first_major_minor_version_id_with_counter / 100, 0)                                         AS first_major_version_with_counter,
     (first_major_minor_version_id_with_counter - (first_major_version_with_counter * 100))            AS first_minor_version_with_counter,
     CAST (first_major_version_with_counter AS VARCHAR) || '.'
     || CAST (first_minor_version_with_counter AS VARCHAR)                                             AS first_major_minor_version_with_counter,
-    GET(version_numbers, ARRAY_SIZE(version_numbers) - 1)                                             AS last_major_minor_version_id_with_counter,
+    GET(aggregation.version_numbers, ARRAY_SIZE(aggregation.version_numbers) - 1)                     AS last_major_minor_version_id_with_counter,
     TRUNC(last_major_minor_version_id_with_counter / 100, 0)                                          AS last_major_version_with_counter,
     (last_major_minor_version_id_with_counter - (last_major_version_with_counter * 100))              AS last_minor_version_with_counter,
     CAST (last_major_version_with_counter AS VARCHAR) || '.'
     || CAST (last_minor_version_with_counter AS VARCHAR)                                              AS last_major_minor_version_with_counter,
-    installation_counts_hll                                                                           AS dim_installation_count
+    aggregation.installation_counts_hll                                                               AS dim_installation_count
   FROM aggregation
+  INNER JOIN dim_ping_metric
+    ON aggregation.metrics_path = dim_ping_metric.metrics_path
 )
 
 {{ dbt_audit(
@@ -64,5 +67,5 @@ details AS (
     created_by="@icooper-acp",
     updated_by="@pempey",
     created_date="2022-04-07",
-    updated_date="2024-12-27"
+    updated_date="2025-06-17"
 ) }}

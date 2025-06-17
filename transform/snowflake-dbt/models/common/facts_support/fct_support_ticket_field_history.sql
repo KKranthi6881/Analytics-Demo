@@ -9,7 +9,7 @@
 WITH source AS (
 
     SELECT *
-    FROM {{ ref('prep_ticket_field_history') }}
+    FROM {{ ref('prep_support_ticket_field_history') }}
 
 ),
 
@@ -19,8 +19,8 @@ final AS (
       fct_ticket_field_change_id,
 
       --Surrogate keys  
-      dim_ticket_id,
-      dim_support_user_id,
+      ticket_id,
+      user_id,
       
       -- Field change details
       field_name,

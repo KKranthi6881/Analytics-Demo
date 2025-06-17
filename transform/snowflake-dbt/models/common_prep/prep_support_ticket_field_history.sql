@@ -46,8 +46,8 @@ final AS (
         ]) }} AS fct_ticket_field_change_id,
         
         -- Foreign keys for dimensional modeling
-        ticket_id AS dim_ticket_id,
-        user_id AS dim_support_user_id,
+        ticket_id,
+        user_id,
         
         -- Field change details
         field_name,

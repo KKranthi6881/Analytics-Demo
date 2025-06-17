@@ -1,34 +1,23 @@
 {{ simple_cte([
     ('ticket_source', 'zendesk_fivetran_ticket_source'),
-    ('ticket_tags_source', 'zendesk_fivetran_ticket_tag_source'),
-    ('ticket_field_history', 'prep_ticket_field_history'),
+    ('ticket_tags_source', 'zendesk_fivetran_ticket_tag_source')
 ]) }},
 
 ticket_tags AS (
     SELECT 
-        ticket_id as dim_ticket_id,
+        ticket_id,
         COALESCE(
-            LISTAGG(tag_name, ', ') WITHIN GROUP (ORDER BY tag_name), 
+            LISTAGG(lower(tag_name), ', ') WITHIN GROUP (ORDER BY tag_name), 
             ''
         ) AS ticket_tags
     FROM ticket_tags_source
-    GROUP BY dim_ticket_id
-),
-
-solved_tickets AS (
-    SELECT 
-        dim_ticket_id,
-        MIN(updated_at) AS solved_at
-    FROM ticket_field_history
-    WHERE field_name = 'status' 
-        AND field_value = 'solved'
-    GROUP BY dim_ticket_id
+    GROUP BY 1
 ),
 
 ticket_enriched AS (
     SELECT 
       -- Primary identifiers
-      ticket_source.ticket_id AS dim_ticket_id,
+      ticket_source.ticket_id,
       ticket_source.external_id,
       
       -- Foreign keys
@@ -105,15 +94,11 @@ ticket_enriched AS (
           FALSE
       ) AS is_engineering_involved,
 
-      solved_tickets.solved_at,
-
-      IFF(ticket_status = 'closed', TRUE, FALSE) AS is_closed
+      IFF(ticket_status in ('closed', 'solved'), TRUE, FALSE) AS is_closed
 
     FROM ticket_source
     LEFT JOIN ticket_tags
-      ON ticket_source.ticket_id = ticket_tags.dim_ticket_id
-    LEFT JOIN solved_tickets
-      ON ticket_source.ticket_id = solved_tickets.dim_ticket_id
+      ON ticket_source.ticket_id = ticket_tags.ticket_id
 )
 
 SELECT * 

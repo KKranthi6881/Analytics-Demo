@@ -6,7 +6,7 @@ WITH organization_source AS (
 final AS (
 
     SELECT 
-      dim_support_organisation_id,
+      organisation_id,
       group_id,
       external_id,
       salesforce_account_id,

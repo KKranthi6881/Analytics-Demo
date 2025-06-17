@@ -6,7 +6,7 @@ final AS (
 
   SELECT 
     -- Primary identifiers
-    dim_ticket_id,
+    ticket_id,
     external_id,
 
     -- Foreign keys
@@ -69,7 +69,6 @@ final AS (
     is_follow_up,
     is_2fa,
     is_engineering_involved,
-    solved_at,
     is_closed
 
   FROM source

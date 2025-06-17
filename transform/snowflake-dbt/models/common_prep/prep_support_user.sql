@@ -7,7 +7,7 @@ final AS (
     SELECT
 
         --ids
-      user_id           AS dim_support_user_id,
+      user_id,
       custom_role_id,
       default_group_id,
       organization_id

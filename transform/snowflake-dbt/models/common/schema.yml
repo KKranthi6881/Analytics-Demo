@@ -11171,7 +11171,7 @@ models:
 
 
 
-  - name: fct_ticket_field_history
+  - name: fct_support_ticket_field_history
     description: This fact table records changes to ticket fields.
     columns:
       - name: fct_ticket_field_change_id
@@ -11183,7 +11183,7 @@ models:
   - name: dim_support_ticket
     description: Dimensional model showing relevant fields for support tickets.
     columns:
-      - name: dim_ticket_id
+      - name: ticket_id
         description: A unique ID for each support ticket.
         data_tests:
           - not_null
@@ -11192,7 +11192,7 @@ models:
   - name: dim_support_user
     description: Dimensional model showing support users.
     columns:
-      - name: dim_support_user_id
+      - name: user_id
         description: A unique ID for each support user.
         data_tests:
           - not_null
@@ -11201,7 +11201,7 @@ models:
   - name: dim_support_organistaion
     description: This model prepares data for the dimension model for organisations in Zendesk.
     columns:
-      - name: dim_support_organisation_id
+      - name: organization_id
         description: A unique ID for each organisations in Zendesk.
         data_tests:
           - not_null

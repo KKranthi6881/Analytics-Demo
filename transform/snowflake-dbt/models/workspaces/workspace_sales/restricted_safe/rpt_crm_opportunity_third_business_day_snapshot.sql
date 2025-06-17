@@ -13,9 +13,31 @@
   SELECT
     current_date_actual - 1                         AS current_date_actual,
     current_day_of_fiscal_quarter_normalised - 1    AS current_day_of_fiscal_quarter,
-    current_day_of_fiscal_year - 1                  AS current_day_of_fiscal_year
+    current_day_of_fiscal_year - 1                  AS current_day_of_fiscal_year,
+    fiscal_quarter_name_fy                          AS current_fiscal_quarter_name_fy,
+    fiscal_year                                     AS current_fiscal_year,
+    is_third_business_day_of_fiscal_quarter         AS is_third_business_day_passed
+  FROM dim_date
+  WHERE date_day = CURRENT_DATE-1
+
+),
+
+--Determine which quarters should use live data vs snapshots
+quarters_to_use_live AS (
+  
+  --Always include current quarter
+  SELECT 
+    current_fiscal_quarter_name_fy AS fiscal_quarter_name_fy
+  FROM current_date_values
+  
+  UNION
+  
+  --Include previous quarter if we haven't passed 3rd business day yet
+  SELECT 
+    LAG(fiscal_quarter_name_fy, 1) OVER (ORDER BY date_day) AS fiscal_quarter_name_fy
   FROM dim_date
   WHERE date_day = CURRENT_DATE
+    AND (SELECT is_third_business_day_passed FROM current_date_values) = FALSE
 
 ),
 
@@ -46,169 +68,331 @@ mgp_opportunities AS (
 
 ),
 
-opportunity_snapshot_base AS (
+--Historical quarters from snapshots
+historical_opportunities AS (
 
   SELECT
-    mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id,
-    mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
-    mart_crm_opportunity_daily_snapshot.order_type,
-    mart_crm_opportunity_daily_snapshot.is_net_arr_pipeline_created_snapshot,
-    mart_crm_opportunity_daily_snapshot.opportunity_category,
-    mart_crm_opportunity_daily_snapshot.crm_business_dev_rep_id,
-    mart_crm_opportunity_daily_snapshot.crm_sales_dev_rep_id,
-    mart_crm_opportunity_daily_snapshot.stage_name,
-    mart_crm_opportunity_daily_snapshot.is_sao,
-    mart_crm_opportunity_daily_snapshot.stage_1_discovery_date,
-    mart_crm_opportunity_daily_snapshot.new_logo_count,
-    mart_crm_opportunity_daily_snapshot.net_arr,
-    mart_crm_opportunity_daily_snapshot.current_fiscal_quarter_name_fy,
-    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name,
+    'Snapshot'                                                                                                                            AS data_source,
+    snapshot_dates.fiscal_quarter_name_fy                                                                                                 AS snapshot_fiscal_quarter_name_fy,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date                                                              AS snapshot_fiscal_quarter_date,           
+    mart_crm_opportunity.dim_crm_account_id,
+    mart_crm_opportunity.dim_crm_opportunity_id,
+    mart_crm_opportunity.sales_accepted_date,
+    mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
+    mart_crm_opportunity.stage_0_pending_acceptance_date,
+    mart_crm_opportunity.stage_0_pending_acceptance_month,
+    mart_crm_opportunity.stage_0_pending_acceptance_fiscal_quarter_name,
+    mart_crm_opportunity.stage_1_discovery_date,
+    mart_crm_opportunity.stage_1_discovery_month,
+    mart_crm_opportunity.stage_1_discovery_fiscal_quarter_name,
+    mart_crm_opportunity.stage_2_scoping_date,
+    mart_crm_opportunity.stage_2_scoping_month,
+    mart_crm_opportunity.stage_2_scoping_fiscal_quarter_name,
+    mart_crm_opportunity.stage_3_technical_evaluation_date,
+    mart_crm_opportunity.stage_3_technical_evaluation_month,
+    mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
+    --Use snapshot values for pipeline created dates
     mart_crm_opportunity_daily_snapshot.pipeline_created_date,
     mart_crm_opportunity_daily_snapshot.pipeline_created_month,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_date,
     mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_year,
-    dim_date.date_day                         AS pipeline_created_date_day,
-    dim_date.day_of_fiscal_quarter_normalised AS pipeline_created_day_of_fiscal_quarter_normalised,
-    dim_date.day_of_fiscal_year_normalised    AS pipeline_created_day_of_fiscal_year_normalised
+    mart_crm_opportunity.days_in_1_discovery,
+    mart_crm_opportunity.days_in_sao,
+    mart_crm_opportunity.days_since_last_activity,
+    --Use snapshot values for key fields
+    mart_crm_opportunity_daily_snapshot.sales_qualified_source_name,
+    CASE
+      WHEN mart_crm_opportunity_daily_snapshot.sales_qualified_source_name = 'SDR Generated'
+        THEN 'SDR Generated'
+      ELSE 'Non-SDR Generated'
+    END                                                                                                                                   AS sdr_sqs_or_not,
+    mart_crm_opportunity.report_segment,
+    mart_crm_opportunity_daily_snapshot.order_type,
+    mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
+    CASE
+      WHEN mart_crm_opportunity_daily_snapshot.order_type = '2. New - Connected'
+        THEN '3. Growth'
+      ELSE mart_crm_opportunity_daily_snapshot.order_type
+    END                                                                                                                                   AS order_type_grouped,
+    mart_crm_opportunity.report_geo,
+    mart_crm_opportunity.report_region,
+    mart_crm_opportunity.report_area,
+    mart_crm_opportunity.report_geo_pubsec_segment,
+    mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
+    mart_crm_opportunity.report_role_level_1,
+    mart_crm_opportunity.report_role_level_2,
+    mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.pipe_council_grouping,
+    mart_crm_opportunity.parent_crm_account_territory,
+    mart_crm_opportunity.parent_crm_account_sales_segment,
+    mart_crm_opportunity.parent_crm_account_geo,
+    mart_crm_opportunity.parent_crm_account_region,
+    mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.deal_path_name,
+    mart_crm_opportunity.created_date,
+    mart_crm_opportunity.close_date,
+    mart_crm_opportunity_daily_snapshot.new_logo_count                                                                                   AS new_logo_count_snapshot,
+    mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity_daily_snapshot.opportunity_category                                                                             AS opportunity_category_snapshot,
+    mart_crm_opportunity.opportunity_category,
+    mart_crm_opportunity_daily_snapshot.stage_name                                                                                       AS stage_name_snapshot,
+    mart_crm_opportunity.stage_name,
+    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_live,
+    mart_crm_opportunity.product_category,
+    mart_crm_opportunity.product_details,
+    mart_crm_opportunity.products_purchased,
+    mart_crm_opportunity.crm_account_focus_account,
+    mart_crm_opportunity_daily_snapshot.is_sao,
+    mart_crm_opportunity.is_booked_net_arr,
+    mart_crm_opportunity.is_net_arr_closed_deal,
+    mart_crm_opportunity_daily_snapshot.is_net_arr_pipeline_created_snapshot                                                             AS is_net_arr_pipeline_created,
+    mart_crm_opportunity.is_eligible_age_analysis,
+    mart_crm_opportunity.is_eligible_open_pipeline,
+    mart_crm_opportunity.fpa_master_bookings_flag,
+    mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_closed,
+    mart_crm_opportunity.is_won,
+    mart_crm_opportunity.is_jihu_account,
+    mgp_opportunities.is_mgp_opportunity,
+    mart_crm_opportunity.crm_business_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id,
+    mart_crm_opportunity_daily_snapshot.crm_business_dev_rep_id                                                                          AS snapshot_business_dev_rep_id,
+    mart_crm_opportunity_daily_snapshot.crm_sales_dev_rep_id                                                                             AS snapshot_sales_dev_rep_id,
+    mart_crm_opportunity_daily_snapshot.net_arr,
+    mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
+    mart_crm_opportunity.net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_3
   FROM mart_crm_opportunity_daily_snapshot
   INNER JOIN snapshot_dates
     ON mart_crm_opportunity_daily_snapshot.snapshot_date = snapshot_dates.date_day
-  LEFT JOIN dim_date
-    ON mart_crm_opportunity_daily_snapshot.pipeline_created_date = dim_date.date_day
+  INNER JOIN current_date_values
+    ON 1 = 1
+  LEFT JOIN mart_crm_opportunity
+    ON mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id = mart_crm_opportunity.dim_crm_opportunity_id
+  LEFT JOIN mgp_opportunities
+    ON mart_crm_opportunity_daily_snapshot.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
   WHERE snapshot_dates.fiscal_quarter_name_fy = mart_crm_opportunity_daily_snapshot.pipeline_created_fiscal_quarter_name
+    --Exclude quarters that should use live data
+    AND snapshot_dates.fiscal_quarter_name_fy NOT IN (SELECT fiscal_quarter_name_fy FROM quarters_to_use_live)
+
+),
+
+--Current quarter from live data
+current_quarter_opportunities AS (
+
+  SELECT
+    'Live'                                                                                                                                AS data_source,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_name                                                                             AS snapshot_fiscal_quarter_name_fy,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_date                                                                             AS snapshot_fiscal_quarter_date,           
+    mart_crm_opportunity.dim_crm_account_id,
+    mart_crm_opportunity.dim_crm_opportunity_id,
+    mart_crm_opportunity.sales_accepted_date,
+    mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
+    mart_crm_opportunity.stage_0_pending_acceptance_date,
+    mart_crm_opportunity.stage_0_pending_acceptance_month,
+    mart_crm_opportunity.stage_0_pending_acceptance_fiscal_quarter_name,
+    mart_crm_opportunity.stage_1_discovery_date,
+    mart_crm_opportunity.stage_1_discovery_month,
+    mart_crm_opportunity.stage_1_discovery_fiscal_quarter_name,
+    mart_crm_opportunity.stage_2_scoping_date,
+    mart_crm_opportunity.stage_2_scoping_month,
+    mart_crm_opportunity.stage_2_scoping_fiscal_quarter_name,
+    mart_crm_opportunity.stage_3_technical_evaluation_date,
+    mart_crm_opportunity.stage_3_technical_evaluation_month,
+    mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
+    --Use live values for current quarter
+    mart_crm_opportunity.pipeline_created_date,
+    mart_crm_opportunity.pipeline_created_month,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_name,
+    mart_crm_opportunity.pipeline_created_fiscal_quarter_date,
+    mart_crm_opportunity.pipeline_created_fiscal_year,
+    mart_crm_opportunity.days_in_1_discovery,
+    mart_crm_opportunity.days_in_sao,
+    mart_crm_opportunity.days_since_last_activity,
+    mart_crm_opportunity.sales_qualified_source_name,
+    CASE
+      WHEN mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
+        THEN 'SDR Generated'
+      ELSE 'Non-SDR Generated'
+    END                                                                                                                                   AS sdr_sqs_or_not,
+    mart_crm_opportunity.report_segment,
+    mart_crm_opportunity.order_type,
+    mart_crm_opportunity.order_type                                                                                                      AS order_type_live,
+    CASE
+      WHEN mart_crm_opportunity.order_type = '2. New - Connected'
+        THEN '3. Growth'
+      ELSE mart_crm_opportunity.order_type
+    END                                                                                                                                   AS order_type_grouped,
+    mart_crm_opportunity.report_geo,
+    mart_crm_opportunity.report_region,
+    mart_crm_opportunity.report_area,
+    mart_crm_opportunity.report_geo_pubsec_segment,
+    mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
+    mart_crm_opportunity.report_role_level_1,
+    mart_crm_opportunity.report_role_level_2,
+    mart_crm_opportunity.report_role_level_3,
+    mart_crm_opportunity.pipe_council_grouping,
+    mart_crm_opportunity.parent_crm_account_territory,
+    mart_crm_opportunity.parent_crm_account_sales_segment,
+    mart_crm_opportunity.parent_crm_account_geo,
+    mart_crm_opportunity.parent_crm_account_region,
+    mart_crm_opportunity.parent_crm_account_area,
+    mart_crm_opportunity.deal_path_name,
+    mart_crm_opportunity.created_date,
+    mart_crm_opportunity.close_date,
+    mart_crm_opportunity.new_logo_count                                                                                                  AS new_logo_count_snapshot,
+    mart_crm_opportunity.new_logo_count,
+    mart_crm_opportunity.opportunity_category                                                                                            AS opportunity_category_snapshot,
+    mart_crm_opportunity.opportunity_category,
+    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_snapshot,
+    mart_crm_opportunity.stage_name,
+    mart_crm_opportunity.stage_name                                                                                                      AS stage_name_live,
+    mart_crm_opportunity.product_category,
+    mart_crm_opportunity.product_details,
+    mart_crm_opportunity.products_purchased,
+    mart_crm_opportunity.crm_account_focus_account,
+    mart_crm_opportunity.is_sao,
+    mart_crm_opportunity.is_booked_net_arr,
+    mart_crm_opportunity.is_net_arr_closed_deal,
+    mart_crm_opportunity.is_net_arr_pipeline_created,
+    mart_crm_opportunity.is_eligible_age_analysis,
+    mart_crm_opportunity.is_eligible_open_pipeline,
+    mart_crm_opportunity.fpa_master_bookings_flag,
+    mart_crm_opportunity.is_stage_3_plus,
+    mart_crm_opportunity.is_closed,
+    mart_crm_opportunity.is_won,
+    mart_crm_opportunity.is_jihu_account,
+    mgp_opportunities.is_mgp_opportunity,
+    mart_crm_opportunity.crm_business_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id,
+    mart_crm_opportunity.crm_business_dev_rep_id                                                                                         AS snapshot_business_dev_rep_id,
+    mart_crm_opportunity.crm_sales_dev_rep_id                                                                                            AS snapshot_sales_dev_rep_id,
+    mart_crm_opportunity.net_arr,
+    mart_crm_opportunity.net_arr                                                                                                         AS net_arr_live,
+    mart_crm_opportunity.net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_1,
+    mart_crm_opportunity.xdr_net_arr_stage_3
+  FROM mart_crm_opportunity
+  CROSS JOIN current_date_values
+  LEFT JOIN mgp_opportunities
+    ON mart_crm_opportunity.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
+  WHERE mart_crm_opportunity.pipeline_created_fiscal_quarter_name IN (SELECT fiscal_quarter_name_fy FROM quarters_to_use_live)
+
+),
+
+--Union historical and current data
+combined_opportunities AS (
+
+  SELECT * FROM historical_opportunities
+
+  UNION ALL
+
+  SELECT * FROM current_quarter_opportunities
 
 )
 
 SELECT
-  mart_crm_opportunity.dim_crm_account_id,
+  combined_opportunities.data_source,
+  combined_opportunities.snapshot_fiscal_quarter_name_fy,
+  combined_opportunities.snapshot_fiscal_quarter_date,
+  combined_opportunities.dim_crm_account_id,
   mart_crm_account.bdr_prospecting_status,
-  mart_crm_opportunity.dim_crm_opportunity_id,
-  -- As the opportunity can appear multiple times if the pipeline_created_date has changed, for any New Logo Counts etc we need to add the opp_row_num 
-  -- to the filtering to avoid double counting when it comes to bookings (based on live data in the model) 
-  -- Counting the opportunities by opportunity_id for pipeline reporting is still correct based on Sales Analytics POV. 
+  combined_opportunities.dim_crm_opportunity_id,
   ROW_NUMBER() OVER (
-    PARTITION BY mart_crm_opportunity.dim_crm_opportunity_id 
-    ORDER BY close_date DESC
-  )                                                                                                                                      AS opp_row_num,
-  mart_crm_opportunity.sales_accepted_date,
-  mart_crm_opportunity.sales_accepted_fiscal_quarter_name,
+    PARTITION BY combined_opportunities.dim_crm_opportunity_id 
+    ORDER BY combined_opportunities.close_date DESC
+  )                                                                                                                                       AS opp_row_num,
+  combined_opportunities.sales_accepted_date,
+  combined_opportunities.sales_accepted_fiscal_quarter_name,
   stage_1_date.day_of_fiscal_quarter_normalised                                                                                          AS sao_day_of_fiscal_quarter,
   stage_1_date.day_of_fiscal_year_normalised                                                                                             AS sao_day_of_fiscal_year,
   stage_1_date.fiscal_quarters_ago                                                                                                       AS sao_fiscal_quarters_ago,
   pipeline_date.day_of_fiscal_quarter_normalised                                                                                         AS pipeline_day_of_fiscal_quarter,
   pipeline_date.day_of_fiscal_year_normalised                                                                                            AS pipeline_day_of_fiscal_year,
   pipeline_date.fiscal_quarters_ago                                                                                                      AS pipeline_fiscal_quarters_ago,
-  mart_crm_opportunity.stage_0_pending_acceptance_date,
-  mart_crm_opportunity.stage_0_pending_acceptance_month,
-  mart_crm_opportunity.stage_0_pending_acceptance_fiscal_quarter_name,
-  mart_crm_opportunity.stage_1_discovery_date,
-  mart_crm_opportunity.stage_1_discovery_month,
-  mart_crm_opportunity.stage_1_discovery_fiscal_quarter_name,
-  mart_crm_opportunity.stage_2_scoping_date,
-  mart_crm_opportunity.stage_2_scoping_month,
-  mart_crm_opportunity.stage_2_scoping_fiscal_quarter_name,
-  mart_crm_opportunity.stage_3_technical_evaluation_date,
-  mart_crm_opportunity.stage_3_technical_evaluation_month,
-  mart_crm_opportunity.stage_3_technical_evaluation_fiscal_quarter_name,
-  -- The logic below is needed for edge cases when we are pulling the opportunity that already has had a snapshot created (changing ARR created date)
-  -- Without this, the pipeline actuals for the current quarter would be lower than in mart_crm_opportunity as 
-  -- the model would pull the values from the snapshot. 
-  IFF(
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name = opportunity_snapshot_base.current_fiscal_quarter_name_fy,
-    mart_crm_opportunity.pipeline_created_date,
-    NULL
-  )                                                                                                                                       AS current_quarter_pipeline_created_date,
-  IFF(
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name = opportunity_snapshot_base.current_fiscal_quarter_name_fy,
-    mart_crm_opportunity.pipeline_created_month,
-    NULL
-  )                                                                                                                                       AS current_quarter_pipeline_created_month,
-  IFF(
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name = opportunity_snapshot_base.current_fiscal_quarter_name_fy,
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name,
-    NULL
-  )                                                                                                                                       AS current_quarter_pipeline_created_fiscal_quarter_name,
-  IFF(
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name = opportunity_snapshot_base.current_fiscal_quarter_name_fy,
-    mart_crm_opportunity.pipeline_created_fiscal_year,
-    NULL
-  )                                                                                                                                       AS current_quarter_pipeline_created_fiscal_year,
-  COALESCE(
-    current_quarter_pipeline_created_date,
-    opportunity_snapshot_base.pipeline_created_date,
-    mart_crm_opportunity.pipeline_created_date
-  )                                                                                                                                       AS pipeline_created_date,
-  COALESCE(
-    current_quarter_pipeline_created_month,
-    opportunity_snapshot_base.pipeline_created_month,
-    mart_crm_opportunity.pipeline_created_month
-  )                                                                                                                                       AS pipeline_created_month,
-  COALESCE(
-    current_quarter_pipeline_created_fiscal_quarter_name,
-    opportunity_snapshot_base.pipeline_created_fiscal_quarter_name,
-    mart_crm_opportunity.pipeline_created_fiscal_quarter_name
-  )                                                                                                                                       AS pipeline_created_fiscal_quarter_name,
-  COALESCE(
-    current_quarter_pipeline_created_fiscal_year,
-    opportunity_snapshot_base.pipeline_created_fiscal_year,
-    mart_crm_opportunity.pipeline_created_fiscal_year
-  )                                                                                                                                       AS pipeline_created_fiscal_year,
-  mart_crm_opportunity.days_in_1_discovery,
-  mart_crm_opportunity.days_in_sao,
-  mart_crm_opportunity.days_since_last_activity,
-  IFNULL(opportunity_snapshot_base.sales_qualified_source_name, mart_crm_opportunity.sales_qualified_source_name)                         AS sales_qualified_source_name,
-  mart_crm_opportunity.report_segment,
-  IFNULL(opportunity_snapshot_base.order_type, mart_crm_opportunity.order_type)                                                           AS order_type,
-  CASE
-    WHEN IFNULL(opportunity_snapshot_base.order_type, mart_crm_opportunity.order_type) = '2. New - Connected'
-      THEN '3. Growth'
-    ELSE IFNULL(opportunity_snapshot_base.order_type, mart_crm_opportunity.order_type)
-  END                                                                                                                                     AS order_type_grouped,
-  mart_crm_opportunity.report_geo,
-  mart_crm_opportunity.report_region,
-  mart_crm_opportunity.report_area,
-  mart_crm_opportunity.report_geo_pubsec_segment,
-  mart_crm_opportunity.parent_crm_account_geo_pubsec_segment,
-  mart_crm_opportunity.report_role_level_1,
-  mart_crm_opportunity.report_role_level_2,
-  mart_crm_opportunity.report_role_level_3,
-  mart_crm_opportunity.pipe_council_grouping,
-  mart_crm_opportunity.parent_crm_account_territory,
-  mart_crm_opportunity.parent_crm_account_sales_segment,
-  mart_crm_opportunity.parent_crm_account_geo,
-  mart_crm_opportunity.parent_crm_account_region,
-  mart_crm_opportunity.parent_crm_account_area,
-  mart_crm_opportunity.deal_path_name,
-  mart_crm_opportunity.created_date                                                                                                      AS opp_created_date,
-  mart_crm_opportunity.close_date,
+  combined_opportunities.stage_0_pending_acceptance_date,
+  combined_opportunities.stage_0_pending_acceptance_month,
+  combined_opportunities.stage_0_pending_acceptance_fiscal_quarter_name,
+  combined_opportunities.stage_1_discovery_date,
+  combined_opportunities.stage_1_discovery_month,
+  combined_opportunities.stage_1_discovery_fiscal_quarter_name,
+  combined_opportunities.stage_2_scoping_date,
+  combined_opportunities.stage_2_scoping_month,
+  combined_opportunities.stage_2_scoping_fiscal_quarter_name,
+  combined_opportunities.stage_3_technical_evaluation_date,
+  combined_opportunities.stage_3_technical_evaluation_month,
+  combined_opportunities.stage_3_technical_evaluation_fiscal_quarter_name,
+  combined_opportunities.pipeline_created_date,
+  combined_opportunities.pipeline_created_month,
+  combined_opportunities.pipeline_created_fiscal_quarter_name,
+  combined_opportunities.pipeline_created_fiscal_quarter_date,
+  combined_opportunities.pipeline_created_fiscal_year,
+  combined_opportunities.days_in_1_discovery,
+  combined_opportunities.days_in_sao,
+  combined_opportunities.days_since_last_activity,
+  combined_opportunities.sales_qualified_source_name,
+  combined_opportunities.sdr_sqs_or_not,
+  combined_opportunities.report_segment,
+  combined_opportunities.order_type,
+  combined_opportunities.order_type_live,
+  combined_opportunities.order_type_grouped,
+  combined_opportunities.report_geo,
+  combined_opportunities.report_region,
+  combined_opportunities.report_area,
+  combined_opportunities.report_geo_pubsec_segment,
+  combined_opportunities.parent_crm_account_geo_pubsec_segment,
+  combined_opportunities.report_role_level_1,
+  combined_opportunities.report_role_level_2,
+  combined_opportunities.report_role_level_3,
+  combined_opportunities.pipe_council_grouping,
+  combined_opportunities.parent_crm_account_territory,
+  combined_opportunities.parent_crm_account_sales_segment,
+  combined_opportunities.parent_crm_account_geo,
+  combined_opportunities.parent_crm_account_region,
+  combined_opportunities.parent_crm_account_area,
+  combined_opportunities.deal_path_name,
+  combined_opportunities.created_date,
+  combined_opportunities.close_date,
   close_date.day_of_fiscal_quarter_normalised                                                                                            AS close_day_of_fiscal_quarter,
   close_date.day_of_fiscal_year_normalised                                                                                               AS close_day_of_fiscal_year,
   close_date.fiscal_quarter_name_fy                                                                                                      AS close_fiscal_quarter_name,
+  close_date.first_day_of_fiscal_quarter                                                                                                 AS close_fiscal_quarter_date,
   close_date.fiscal_quarters_ago                                                                                                         AS close_fiscal_quarters_ago,
   close_date.fiscal_year                                                                                                                 AS close_fiscal_year,
   current_date_values.current_date_actual,
   current_date_values.current_day_of_fiscal_quarter,
   current_date_values.current_day_of_fiscal_year,
+  combined_opportunities.new_logo_count_snapshot,
   CASE 
     WHEN opp_row_num = 1 
-      THEN IFNULL(opportunity_snapshot_base.new_logo_count, mart_crm_opportunity.new_logo_count)
-      ELSE 0 
-  END                                                                                                                                    AS new_logo_count,
-  IFNULL(opportunity_snapshot_base.opportunity_category, mart_crm_opportunity.opportunity_category)                                      AS opportunity_category,
-  IFNULL(opportunity_snapshot_base.stage_name, mart_crm_opportunity.stage_name)                                                          AS stage_name,
-  mart_crm_opportunity.stage_name                                                                                                        AS stage_name_live,
-  mart_crm_opportunity.product_category,
-  mart_crm_opportunity.product_details,
-  mart_crm_opportunity.products_purchased,
-  mart_crm_opportunity.crm_account_focus_account,
-  IFNULL(opportunity_snapshot_base.is_sao, mart_crm_opportunity.is_sao)                                                                  AS is_sao,  
-  mart_crm_opportunity.is_booked_net_arr,
-  mart_crm_opportunity.is_net_arr_closed_deal,
-  IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created)               AS is_net_arr_pipeline_created,
-  mart_crm_opportunity.is_eligible_age_analysis,
-  mart_crm_opportunity.is_eligible_open_pipeline,
-  mgp_opportunities.is_mgp_opportunity,
-  mart_crm_opportunity.crm_business_dev_rep_id,                                                                                          
-  mart_crm_opportunity.crm_sales_dev_rep_id,                                                                                              
+      THEN combined_opportunities.new_logo_count
+    ELSE 0 
+  END                                                                                                                                     AS new_logo_count,
+  combined_opportunities.opportunity_category_snapshot,
+  combined_opportunities.opportunity_category,
+  combined_opportunities.stage_name_snapshot,
+  combined_opportunities.stage_name,
+  combined_opportunities.stage_name_live,
+  combined_opportunities.product_category,
+  combined_opportunities.product_details,
+  combined_opportunities.products_purchased,
+  combined_opportunities.crm_account_focus_account,
+  combined_opportunities.is_sao,
+  combined_opportunities.is_booked_net_arr,
+  combined_opportunities.is_net_arr_closed_deal,
+  combined_opportunities.is_net_arr_pipeline_created,
+  combined_opportunities.is_eligible_age_analysis,
+  combined_opportunities.is_eligible_open_pipeline,
+  combined_opportunities.fpa_master_bookings_flag,
+  combined_opportunities.is_stage_3_plus,
+  combined_opportunities.is_closed,
+  combined_opportunities.is_won,
+  combined_opportunities.is_jihu_account,
+  combined_opportunities.is_mgp_opportunity,
+  combined_opportunities.crm_business_dev_rep_id,
+  combined_opportunities.crm_sales_dev_rep_id,
   mart_crm_account.bdr_next_steps,
   mart_crm_account.bdr_account_research,
   mart_crm_account.bdr_account_strategy,
@@ -216,107 +400,96 @@ SELECT
   mart_crm_account.bdr_recycle_date,
   mart_crm_account.actively_working_start_date,
   CASE
-    WHEN mart_crm_opportunity.new_logo_count <> 0
-      AND mart_crm_opportunity.is_booked_net_arr = TRUE
-      AND mart_crm_opportunity.sales_qualified_source_name = 'SDR Generated'
-      AND mart_crm_opportunity.opportunity_category != 'Credit'
+    WHEN combined_opportunities.new_logo_count <> 0
+      AND combined_opportunities.is_booked_net_arr = TRUE
+      AND combined_opportunities.sales_qualified_source_name = 'SDR Generated'
+      AND combined_opportunities.opportunity_category <> 'Credit'
       AND opp_row_num = 1
-      THEN mart_crm_opportunity.new_logo_count
+      THEN combined_opportunities.new_logo_count
     ELSE 0
   END                                                                                                                                     AS is_sdr_first_order_booked_deal,
   CASE
-    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL
+    WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
       THEN 'BDR'
-    WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL
+    WHEN combined_opportunities.crm_sales_dev_rep_id IS NOT NULL
       THEN 'SDR'
   END                                                                                                                                     AS sales_dev_bdr_or_sdr,
   COALESCE(
-    opportunity_snapshot_base.crm_business_dev_rep_id,
-    opportunity_snapshot_base.crm_sales_dev_rep_id,
-    mart_crm_opportunity.crm_business_dev_rep_id,
-    mart_crm_opportunity.crm_sales_dev_rep_id
+    combined_opportunities.snapshot_business_dev_rep_id,
+    combined_opportunities.snapshot_sales_dev_rep_id,
+    combined_opportunities.crm_business_dev_rep_id,
+    combined_opportunities.crm_sales_dev_rep_id
   )                                                                                                                                       AS sdr_bdr_user_id,
   CASE
-    WHEN IFNULL(opportunity_snapshot_base.opportunity_category, mart_crm_opportunity.opportunity_category) IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal')
-      AND IFNULL(opportunity_snapshot_base.stage_name, mart_crm_opportunity.stage_name) NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance')
-      AND IFNULL(opportunity_snapshot_base.stage_1_discovery_date, mart_crm_opportunity.stage_1_discovery_date) IS NOT NULL
+    WHEN combined_opportunities.opportunity_category IN ('Standard', 'Ramp Deal', 'Internal Correction', 'Contract Reset/Ramp Deal')
+      AND combined_opportunities.stage_name NOT IN ('10-Duplicate','9-Unqualified','0-Pending Acceptance')
+      AND combined_opportunities.stage_1_discovery_date IS NOT NULL
       AND sdr_bdr_user_id IS NOT NULL
       THEN TRUE
     ELSE FALSE
   END                                                                                                                                     AS is_sales_dev_qualified_opportunity,
   CASE
-    WHEN IFNULL(opportunity_snapshot_base.opportunity_category, mart_crm_opportunity.opportunity_category) != 'Credit'
-      AND IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created) = 1
-      AND IFNULL(opportunity_snapshot_base.sales_qualified_source_name, mart_crm_opportunity.sales_qualified_source_name) = 'SDR Generated'
+    WHEN combined_opportunities.opportunity_category <> 'Credit'
+      AND combined_opportunities.is_net_arr_pipeline_created = 1
+      AND combined_opportunities.sales_qualified_source_name = 'SDR Generated'
       THEN TRUE
     ELSE FALSE
   END                                                                                                                                     AS is_sales_dev_pipeline_created,
   CASE
     WHEN is_sales_dev_qualified_opportunity = TRUE
-      THEN mart_crm_opportunity.dim_crm_opportunity_id
+      THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS sales_accepted_opportunity_id,
   CASE
-    WHEN IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created) = 1
-      THEN mart_crm_opportunity.dim_crm_opportunity_id
+    WHEN combined_opportunities.is_net_arr_pipeline_created = 1
+      THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS pipeline_opportunity_id,
   CASE
-    WHEN mart_crm_opportunity.crm_sales_dev_rep_id IS NOT NULL
+    WHEN combined_opportunities.crm_sales_dev_rep_id IS NOT NULL
       AND is_sales_dev_qualified_opportunity = TRUE
-      THEN mart_crm_opportunity.dim_crm_opportunity_id
+      THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS sdr_sao_id,
   CASE
-    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL
-      AND mart_crm_opportunity.new_logo_count = 1
+    WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
+      AND combined_opportunities.new_logo_count = 1
       AND is_sales_dev_qualified_opportunity = TRUE
-      THEN mart_crm_opportunity.dim_crm_opportunity_id
+      THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS bdr_first_order_sao_id,
   CASE
-    WHEN is_sdr_first_order_booked_deal != 0
-      THEN mart_crm_opportunity.dim_crm_opportunity_id
+    WHEN is_sdr_first_order_booked_deal <> 0
+      THEN combined_opportunities.dim_crm_opportunity_id
   END                                                                                                                                     AS sdr_fo_booked_opportunity_id,
   CASE
-    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL
+    WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
       AND is_sales_dev_qualified_opportunity = TRUE
-      THEN mart_crm_opportunity.net_arr_stage_1
+      THEN combined_opportunities.net_arr_stage_1
   END                                                                                                                                     AS bdr_stage_1_net_arr,
   CASE
-    WHEN mart_crm_opportunity.crm_business_dev_rep_id IS NOT NULL
+    WHEN combined_opportunities.crm_business_dev_rep_id IS NOT NULL
       AND is_sales_dev_qualified_opportunity = TRUE
-      THEN mart_crm_opportunity.xdr_net_arr_stage_3
+      THEN combined_opportunities.xdr_net_arr_stage_3
   END                                                                                                                                     AS bdr_stage_3_net_arr,
   CASE
-    WHEN mart_crm_opportunity.new_logo_count != 0 
-    AND opp_row_num = 1 
-    AND mart_crm_opportunity.is_booked_net_arr = TRUE
-    THEN mart_crm_opportunity.net_arr
-  END                                                                                                                                     AS first_order_booked_net_arr,
-  IFF(opp_row_num = 1, mart_crm_opportunity.net_arr,0)                                                                                    AS net_arr_live, 
-    CASE
-    WHEN  mart_crm_opportunity.is_net_arr_pipeline_created = 1
-      AND current_quarter_pipeline_created_date IS NOT NULL 
-      THEN net_arr_live 
-    WHEN IFNULL(opportunity_snapshot_base.is_net_arr_pipeline_created_snapshot, mart_crm_opportunity.is_net_arr_pipeline_created) = 1
-      THEN IFNULL(opportunity_snapshot_base.net_arr, mart_crm_opportunity.net_arr)
+    WHEN combined_opportunities.is_net_arr_pipeline_created = 1
+      THEN combined_opportunities.net_arr
     ELSE 0
   END                                                                                                                                     AS pipeline_net_arr,
-  mart_crm_opportunity.net_arr_stage_1,
-  mart_crm_opportunity.xdr_net_arr_stage_1,
-  mart_crm_opportunity.xdr_net_arr_stage_3
-FROM mart_crm_opportunity
+  CASE
+    WHEN combined_opportunities.new_logo_count <> 0 
+      AND opp_row_num = 1 
+      AND combined_opportunities.is_booked_net_arr = TRUE
+      THEN combined_opportunities.net_arr
+  END                                                                                                                                     AS first_order_booked_net_arr,
+  IFF(opp_row_num = 1, combined_opportunities.net_arr, 0)                                                                                 AS net_arr_live,
+  combined_opportunities.net_arr_stage_1,
+  combined_opportunities.xdr_net_arr_stage_1,
+  combined_opportunities.xdr_net_arr_stage_3
+FROM combined_opportunities
 CROSS JOIN current_date_values
-LEFT JOIN mgp_opportunities
-  ON mart_crm_opportunity.dim_crm_opportunity_id = mgp_opportunities.dim_crm_opportunity_id
-LEFT JOIN opportunity_snapshot_base
-  ON mart_crm_opportunity.dim_crm_opportunity_id = opportunity_snapshot_base.dim_crm_opportunity_id
 LEFT JOIN dim_date AS stage_1_date
-  ON mart_crm_opportunity.stage_1_discovery_date = stage_1_date.date_day
+  ON combined_opportunities.stage_1_discovery_date = stage_1_date.date_day
 LEFT JOIN dim_date AS pipeline_date
-  ON COALESCE( -- logic from above to cover the edge case when the snapshot already exists for CQ pipeline
-    current_quarter_pipeline_created_date,
-    opportunity_snapshot_base.pipeline_created_date,
-    mart_crm_opportunity.pipeline_created_date
-  ) = pipeline_date.date_day
+  ON combined_opportunities.pipeline_created_date = pipeline_date.date_day
 LEFT JOIN dim_date AS close_date
-  ON mart_crm_opportunity.close_date = close_date.date_day
+  ON combined_opportunities.close_date = close_date.date_day
 LEFT JOIN mart_crm_account
-  ON mart_crm_opportunity.dim_crm_account_id = mart_crm_account.dim_crm_account_id
+  ON combined_opportunities.dim_crm_account_id = mart_crm_account.dim_crm_account_id

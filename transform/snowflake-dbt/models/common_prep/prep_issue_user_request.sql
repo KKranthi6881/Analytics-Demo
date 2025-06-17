@@ -314,7 +314,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@jpeguero",
-    updated_by="@michellecooper",
+    updated_by="@j_kim",
     created_date="2021-10-12",
-    updated_date="2023-09-29"
+    updated_date="2025-06-17"
 ) }}

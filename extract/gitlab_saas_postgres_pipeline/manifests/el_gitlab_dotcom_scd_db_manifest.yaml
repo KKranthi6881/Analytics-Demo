@@ -997,7 +997,6 @@ tables:
     import_query: |-
       SELECT user_id
       , job_title
-      , NULL AS registration_objective
       , provisioned_by_group_id
       , NULL AS provisioned_by_group_at
       , organization

@@ -6,7 +6,7 @@
     ('rpt_lead_to_revenue','rpt_lead_to_revenue'),
     ('dim_quote','dim_quote'),
     ('dim_date', 'dim_date'), 
-    ('zuora_invoice_charges', 'zuora_invoice_charges'), 
+    ('zuora_invoice_charges', 'fct_invoice_item'), 
     ('mart_crm_opportunity', 'mart_crm_opportunity'), 
     ('fct_quote_item','fct_quote_item'),
     ('dim_product_detail','dim_product_detail')
@@ -132,7 +132,7 @@ SELECT DISTINCT
     WHEN zuora_invoice_charges.quantity = 1 OR zuora_invoice_charges.quantity IS NULL THEN seats
     ELSE zuora_invoice_charges.quantity
   END AS number_of_seats,
-  ROW_NUMBER() OVER(PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id, lead_to_revenue.opp_order_type ORDER BY effective_start_date) AS subscription_order,
+  ROW_NUMBER() OVER(PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id, lead_to_revenue.opp_order_type ORDER BY effective_start_month) AS subscription_order,
   IFF(subscription_order = 1 AND /*lead_to_revenue.opp_order_type = '1. New - First Order'*/lead_to_revenue.subscription_type = 'New Business', TRUE, FALSE) AS is_first_subscription_institution
 FROM lead_to_revenue
 LEFT JOIN mart_crm_opportunity
@@ -140,7 +140,7 @@ LEFT JOIN mart_crm_opportunity
 LEFT JOIN dim_quote_final
   ON lead_to_revenue.dim_crm_opportunity_id=dim_quote_final.dim_crm_opportunity_id
 LEFT JOIN zuora_invoice_charges
-  ON dim_quote_final.dim_subscription_id=zuora_invoice_charges.subscription_id
+  ON dim_quote_final.dim_subscription_id=zuora_invoice_charges.dim_subscription_id
 LEFT JOIN date_details opp_created_date
   ON lead_to_revenue.opp_created_date=opp_created_date.date_day
 LEFT JOIN date_details sao_date

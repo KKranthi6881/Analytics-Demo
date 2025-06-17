@@ -41,7 +41,7 @@
       dim_issue_sk,
       "{{this.database}}".{{target.schema}}.regexp_to_array(
           issue_description, 
-          '(?<=(gitlab\.my\.|na34\.)salesforce\.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
+          '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
       ) AS sfdc_link_array,
       "{{this.database}}".{{target.schema}}.regexp_to_array(issue_description, '(?<=gitlab.zendesk.com\/agent\/tickets\/)[0-9]{1,18}')      AS zendesk_link_array,
       SPLIT_PART(REGEXP_SUBSTR(issue_description, '~"customer priority::[0-9]{1,2}'), '::', -1)::NUMBER                                     AS request_priority,
@@ -67,7 +67,7 @@
       dim_issue_sk,
       "{{this.database}}".{{target.schema}}.regexp_to_array(
           note, 
-          '(?<=(gitlab\.my\.|na34\.)salesforce\.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
+          '(?<=(gitlab.my.|na34.)salesforce.com\/)[0-9a-zA-Z]{15,18}|(?<=gitlab\.lightning\.force\.com\/lightning\/r\/(?:Account|Contact|Lead|Opportunity)\/)[0-9a-zA-Z]{15,18}(?=\/view)'
       ) AS sfdc_link_array,
       "{{this.database}}".{{target.schema}}.regexp_to_array(note, '(?<=gitlab.zendesk.com\/agent\/tickets\/)[0-9]{1,18}')      AS zendesk_link_array,
       SPLIT_PART(REGEXP_SUBSTR(note, '~"customer priority::[0-9]{1,2}'), '::', -1)::NUMBER                                     AS request_priority,
@@ -314,7 +314,7 @@
 {{ dbt_audit(
     cte_ref="final",
     created_by="@jpeguero",
-    updated_by="@j_kim",
+    updated_by="@michellecooper",
     created_date="2021-10-12",
-    updated_date="2025-06-17"
+    updated_date="2023-09-29"
 ) }}

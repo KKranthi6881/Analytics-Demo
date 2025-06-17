@@ -430,7 +430,7 @@ SELECT
   joined.billable_users_source,
   joined.license_users,
   joined.billable_users,
-  ZEROIFNULL(joined.license_users / NULLIF(joined.billable_users, 0))                   AS utilization_rate,
+  ZEROIFNULL(joined.billable_users / NULLIF(joined.license_users, 0))                   AS utilization_rate,
 
 FROM joined
 LEFT JOIN prep_subscription

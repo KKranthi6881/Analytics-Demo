@@ -113,7 +113,7 @@ Aggregate mart_charge information (used as the basis of truth), this gets rid of
       WHERE dim_product_detail.product_deployment_type IN ('Self-Managed', 'Dedicated')
         AND subscription_status IN ('Active','Cancelled')
         AND dim_product_detail.product_tier_name NOT IN ('Not Applicable', 'Storage')
-        -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/24057
+        -- filter added to fix https://gitlab.com/gitlab-data/analytics/-/issues/19656
         AND NOT (dim_product_detail.product_rate_plan_name = 'True-Up (Annual) - Dedicated - Ultimate'
                 AND arr = 0)
         AND DATE_TRUNC('MONTH', CURRENT_DATE) > arr_month

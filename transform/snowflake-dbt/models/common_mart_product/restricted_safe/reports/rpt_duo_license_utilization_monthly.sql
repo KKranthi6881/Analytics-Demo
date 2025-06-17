@@ -176,7 +176,7 @@ final AS (
                 combined_duo_info.dim_subscription_id,
                 combined_duo_info.dim_crm_account_id
             ORDER BY
-                MAX(duo_seat_assignments.duo_billable_user_count) DESC,
+                MAX(duo_seat_assignments.duo_billable_user_count) DESC NULLS LAST,
                 -- Tiebreaker: Pro > Enterprise > Amazon Q > Core
                 CASE 
                     WHEN combined_duo_info.add_on_name = 'GitLab Duo Pro' THEN 1
@@ -185,7 +185,7 @@ final AS (
                     WHEN combined_duo_info.add_on_name = 'GitLab Duo Core' THEN 4
                     ELSE 5
                 END
-        ) AS is_primary_addon,
+        )                                                                                                        AS addon_priority_rank,
         combined_duo_info.is_duo_subscription_paid,
         MAX(combined_duo_info.major_minor_version_id)                                                            AS major_minor_version_id,
         (MAX(combined_duo_info.duo_seats))                                                                       AS paid_duo_seats,

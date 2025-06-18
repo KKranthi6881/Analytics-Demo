@@ -62,7 +62,9 @@ WITH map_merged_crm_account AS (
       zuora_rate_plan_charge.mrr*12                                             AS arr,
       zuora_rate_plan_charge.quantity,
       DATE_TRUNC('month',zuora_rate_plan_charge.effective_start_date::DATE)     AS effective_start_month,
-      DATE_TRUNC('month',zuora_rate_plan_charge.effective_end_date::DATE)       AS effective_end_month
+      DATE_TRUNC('month',zuora_rate_plan_charge.effective_end_date::DATE)       AS effective_end_month,
+      zuora_rate_plan_charge.effective_start_date::DATE                         AS effective_start_date,
+      zuora_rate_plan_charge.effective_end_date::DATE                           AS effective_end_date
     FROM zuora_account
     INNER JOIN zuora_subscription
       ON zuora_account.account_id = zuora_subscription.account_id
@@ -120,6 +122,8 @@ WITH map_merged_crm_account AS (
       invoice_charges.service_end_date,
       base_charges.effective_start_month,
       base_charges.effective_end_month,
+      base_charges.effective_start_date,
+      base_charges.effective_end_date,
       base_charges.quantity,
       base_charges.mrr,
       base_charges.arr,

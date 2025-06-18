@@ -57,9 +57,11 @@ monthly_duo_seats AS (
         CASE
             WHEN LOWER(mart_arr_all.product_rate_plan_charge_name) LIKE '%duo%' 
                 THEN SPLIT_PART(mart_arr_all.product_rate_plan_category, ' - ', 2)
+            -- For base-tier records where Duo Core is enabled, this categorizes the record as Duo Core
             WHEN duo_core_enabled_subscriptions.is_duo_core_features_enabled = TRUE 
                 THEN 'GitLab Duo Core'
         END AS add_on_name,
+        -- For base-tier records where Duo Core is enabled, there isn't any actual Duo subscription so set the quantity to be 0 and is_duo_subscription_paid to FALSE
         SUM(CASE WHEN add_on_name != 'GitLab Duo Core'
               THEN mart_arr_all.quantity
               ELSE 0 END)                                              AS d_seats,   

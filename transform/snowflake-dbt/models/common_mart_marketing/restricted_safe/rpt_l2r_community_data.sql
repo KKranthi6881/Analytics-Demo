@@ -132,7 +132,7 @@ SELECT DISTINCT
     WHEN zuora_invoice_charges.quantity = 1 OR zuora_invoice_charges.quantity IS NULL THEN seats
     ELSE zuora_invoice_charges.quantity
   END AS number_of_seats,
-  ROW_NUMBER() OVER(PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id, lead_to_revenue.opp_order_type ORDER BY effective_start_month) AS subscription_order,
+  ROW_NUMBER() OVER(PARTITION BY mart_crm_opportunity.dim_parent_crm_account_id, lead_to_revenue.opp_order_type ORDER BY effective_start_date) AS subscription_order,
   IFF(subscription_order = 1 AND /*lead_to_revenue.opp_order_type = '1. New - First Order'*/lead_to_revenue.subscription_type = 'New Business', TRUE, FALSE) AS is_first_subscription_institution
 FROM lead_to_revenue
 LEFT JOIN mart_crm_opportunity
